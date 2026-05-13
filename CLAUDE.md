@@ -8,12 +8,12 @@
 
 **Terral** is a Next.js monolith for managing Surat Perintah Kerja (SPK) at PT Bangun Djaya Sentosa. API lives inside Next.js Route Handlers. Backend modules live under `src/modules/` for per-folder service boundaries.
 
-| Layer    | Tech                                                              |
-| -------- | ----------------------------------------------------------------- |
-| Runtime  | Bun                                                               |
-| Language | TypeScript (strict)                                               |
-| Backend  | Next.js (App Router) + Drizzle ORM + PostgreSQL + Redis + AWS S3  |
-| Frontend | React 18 inside Next.js + Tailwind CSS (MVP pattern)              |
+| Layer    | Tech                                                             |
+| -------- | ---------------------------------------------------------------- |
+| Runtime  | Bun                                                              |
+| Language | TypeScript (strict)                                              |
+| Backend  | Next.js (App Router) + Drizzle ORM + PostgreSQL + Redis + AWS S3 |
+| Frontend | React 19 inside Next.js + Tailwind CSS 4 (MVP pattern)           |
 
 **Repository layout (flat, no `apps/`):**
 
@@ -24,7 +24,7 @@ terral/
     modules/                 # backend modules (module root + one folder per endpoint)
     features/                # frontend features (MVP pattern)
     components/ hooks/ lib/ middleware/ db/
-    middleware.ts
+    proxy.ts                 # global proxy (Next 16), formerly middleware.ts
   packages/shared/           # Zod schemas + z.infer<> types (@terral/shared)
   deploy/ scripts/ docs/ public/
   docker-compose.yml docker-compose.app.prod.yml docker-compose.db.prod.yml
@@ -53,19 +53,20 @@ terral/
 
 If the tool's skill resolver fails, read the file directly from `.claude/skills/<name>/SKILL.md` and execute its steps. Never invoke a project skill by name.
 
-| Skill                        | When to Use                                                                          |
-| ---------------------------- | ------------------------------------------------------------------------------------ |
-| `add-api-endpoint`           | Replace a TL scaffold with real logic, or add a new REST endpoint                    |
-| `add-frontend-feature`       | Add a page or feature under `src/features/`                                          |
-| `add-simpan-kirim-form`      | Wire the `"Simpan"` (localStorage draft) + `"Kirim"` (API persist) two-button pattern |
-| `add-drizzle-migration`      | Add or change a DB table or column                                                   |
+| Skill                        | When to Use                                                                                  |
+| ---------------------------- | -------------------------------------------------------------------------------------------- |
+| `add-api-endpoint`           | Replace a TL scaffold with real logic, or add a new REST endpoint                            |
+| `add-frontend-feature`       | Add a page or feature under `src/features/`                                                  |
+| `add-simpan-kirim-form`      | Wire the `"Simpan"` (localStorage draft) + `"Kirim"` (API persist) two-button pattern        |
+| `add-drizzle-migration`      | Add or change a DB table or column                                                           |
 | `add-shared-schema`          | Add a cross-cutting literal union or constant to `packages/shared` (not per-endpoint shapes) |
-| `add-audit-log`              | Write an `audit_logs` row alongside a domain mutation, in the same transaction       |
-| `refactor-large-file`        | Split a file that exceeds 250 lines                                                  |
-| `codebase-navigation`        | Trace requests, understand structure                                                 |
-| `git-commit`                 | Commit after verification passes                                                     |
-| `developer-pre-pr-checklist` | Self-review before requesting Tech Lead review                                       |
-| `stop-slop`                  | Remove AI-generic phrasing from prose                                                |
+| `add-audit-log`              | Write an `audit_logs` row alongside a domain mutation, in the same transaction               |
+| `refactor-large-file`        | Split a file that exceeds 250 lines                                                          |
+| `codebase-navigation`        | Trace requests, understand structure                                                         |
+| `git-commit`                 | Commit after verification passes                                                             |
+| `developer-pre-pr-checklist` | Self-review before requesting Tech Lead review                                               |
+| `stop-slop`                  | Remove AI-generic phrasing from prose                                                        |
+| `add-maestro-flow`           | Add a Maestro.dev e2e flow under `e2e/maestro/` that proves an AC against the dev server     |
 
 ## Work Model: Pre-Assigned + API Scaffold
 
@@ -101,8 +102,10 @@ src/modules/<service>/
 Each Next.js `app/api/v1/<path>/route.ts` re-exports verbs from `<service>.route.ts`:
 
 ```typescript
-export { listWorkOrders as GET, createWorkOrder as POST }
-  from "@/modules/work-orders/work-orders.route";
+export {
+  listWorkOrders as GET,
+  createWorkOrder as POST,
+} from "@/modules/work-orders/work-orders.route";
 ```
 
 No `createRoute()`. Next.js route handlers are plain functions. OpenAPI is generated from the per-endpoint operation descriptor via `@asteasolutions/zod-to-openapi` in `src/lib/openapi.ts`; Scalar serves the UI via `@scalar/nextjs-api-reference` at `/api/v1/docs`.
@@ -125,16 +128,16 @@ features/<feature>/
 
 ## Bun Runtime (not Node)
 
-| Use                               | Do not use                                   |
-| --------------------------------- | -------------------------------------------- |
-| `bun <file>`                      | `node`, `ts-node`                            |
-| `bun test`                        | `jest`, `vitest`                             |
+| Use                                                           | Do not use                                  |
+| ------------------------------------------------------------- | ------------------------------------------- |
+| `bun <file>`                                                  | `node`, `ts-node`                           |
+| `bun test`                                                    | `jest`, `vitest`                            |
 | `Bun.password.hash` / `Bun.password.verify` (bcrypt, cost 12) | `bcrypt`, `bcryptjs`, `argon2` npm packages |
-| `bun install`                     | `npm`, `yarn`, `pnpm`                        |
-| `bun run <script>`                | `npm run`                                    |
-| `Bun.file()`                      | `fs.readFile()`                              |
-| `drizzle-orm/bun-sql` + `Bun.SQL` | `drizzle-orm/postgres-js`, `postgres`, `pg`  |
-| `Bun.$\`cmd\``                    | `execa`                                      |
+| `bun install`                                                 | `npm`, `yarn`, `pnpm`                       |
+| `bun run <script>`                                            | `npm run`                                   |
+| `Bun.file()`                                                  | `fs.readFile()`                             |
+| `drizzle-orm/bun-sql` + `Bun.SQL`                             | `drizzle-orm/postgres-js`, `postgres`, `pg` |
+| `Bun.$\`cmd\``                                                | `execa`                                     |
 
 Bun auto-loads `.env`. No dotenv.
 
@@ -161,16 +164,16 @@ Before writing code:
 
 ## Naming
 
-| Element          | Pattern                | Example                         |
-| ---------------- | ---------------------- | ------------------------------- |
-| Files            | kebab-case             | `create.service.ts`             |
-| Folders          | kebab-case             | `work-orders/`                  |
-| Functions        | camelCase, verb-first  | `createWorkOrder`               |
-| Types            | PascalCase             | `CreateWorkOrderInput`          |
-| Constants        | SCREAMING_SNAKE        | `MAX_ATTACHMENT_SIZE_MB`        |
-| Zod schemas      | camelCase + Schema     | `createWorkOrderSchema`         |
-| DB tables        | camelCase, plural      | `workOrders`, `auditLogs`       |
-| SQL column       | snake_case             | `delivery_note_number`          |
+| Element     | Pattern               | Example                   |
+| ----------- | --------------------- | ------------------------- |
+| Files       | kebab-case            | `create.service.ts`       |
+| Folders     | kebab-case            | `work-orders/`            |
+| Functions   | camelCase, verb-first | `createWorkOrder`         |
+| Types       | PascalCase            | `CreateWorkOrderInput`    |
+| Constants   | SCREAMING_SNAKE       | `MAX_ATTACHMENT_SIZE_MB`  |
+| Zod schemas | camelCase + Schema    | `createWorkOrderSchema`   |
+| DB tables   | camelCase, plural     | `workOrders`, `auditLogs` |
+| SQL column  | snake_case            | `delivery_note_number`    |
 
 All identifiers are English. UI copy is Bahasa Indonesia, lives in view files as string literals.
 
@@ -186,8 +189,19 @@ All identifiers are English. UI copy is Bahasa Indonesia, lives in view files as
 ## Error Handling
 
 ```typescript
-export class NotFoundError extends Error { code = "NOT_FOUND"; status = 404; }
-export class ConflictError extends Error { constructor(public code: string, message: string) { super(message); this.status = 409; } }
+export class NotFoundError extends Error {
+  code = "NOT_FOUND";
+  status = 404;
+}
+export class ConflictError extends Error {
+  constructor(
+    public code: string,
+    message: string,
+  ) {
+    super(message);
+    this.status = 409;
+  }
+}
 // etc. in lib/errors.ts
 ```
 
@@ -229,21 +243,21 @@ Imperative mood. Reference task id when applicable: `[BE-S1-08]`. Never add `Co-
 
 ## Absolute Prohibitions
 
-| Violation                        | Why                                                                             |
-| -------------------------------- | ------------------------------------------------------------------------------- |
-| `// TODO`, `// FIXME`            | Ship complete code. Only exception: deferred-FK below.                          |
-| `// simplified for now`          | No partial implementations (except Tech Lead API scaffold, which is explicit).  |
-| Magic numbers or strings         | Use named constants.                                                             |
-| `catch(e) { console.log(e) }`    | Handle errors properly.                                                          |
-| Duplicating functions            | Search first, reuse.                                                             |
-| Files over 300 lines             | Split.                                                                           |
-| `any` type                       | Use proper types.                                                                |
-| Dead code                        | Delete.                                                                          |
-| `node`, `npm`, `jest`            | This is a Bun project.                                                           |
-| Raw `process.env` / `Bun.env`    | Use `@/lib/config`. Exceptions: `drizzle.config.ts`, `scripts/*.ts`.             |
-| Direct DB writes in handlers     | Use repository layer.                                                            |
-| Business logic in handlers       | Use service layer.                                                               |
-| Indonesian identifiers in code   | All code is English. UI copy is Bahasa Indonesia in view files only.             |
+| Violation                      | Why                                                                            |
+| ------------------------------ | ------------------------------------------------------------------------------ |
+| `// TODO`, `// FIXME`          | Ship complete code. Only exception: deferred-FK below.                         |
+| `// simplified for now`        | No partial implementations (except Tech Lead API scaffold, which is explicit). |
+| Magic numbers or strings       | Use named constants.                                                           |
+| `catch(e) { console.log(e) }`  | Handle errors properly.                                                        |
+| Duplicating functions          | Search first, reuse.                                                           |
+| Files over 300 lines           | Split.                                                                         |
+| `any` type                     | Use proper types.                                                              |
+| Dead code                      | Delete.                                                                        |
+| `node`, `npm`, `jest`          | This is a Bun project.                                                         |
+| Raw `process.env` / `Bun.env`  | Use `@/lib/config`. Exceptions: `drizzle.config.ts`, `scripts/*.ts`.           |
+| Direct DB writes in handlers   | Use repository layer.                                                          |
+| Business logic in handlers     | Use service layer.                                                             |
+| Indonesian identifiers in code | All code is English. UI copy is Bahasa Indonesia in view files only.           |
 
 ### Deferred FK (the only permitted TODO)
 
@@ -291,6 +305,14 @@ bun run fmt
 bun run build
 bun run complete-check   # type-check + lint + fmt + test + build
 
+bun run e2e              # Maestro web flows against http://localhost:3000
+bun run e2e:smoke        # only `smoke` tag — boot health
+bun run e2e:flow <path>  # single Maestro flow file
+
 docker compose up db redis -d
 docker compose logs -f
 ```
+
+E2E flows live under `e2e/maestro/`. Authoring guide:
+`docs/E2E_TESTING.md`. Use the `add-maestro-flow` skill when a sprint card
+touches UI behaviour mapped to an `AC-XX.YY`.

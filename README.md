@@ -103,10 +103,11 @@ terral/
 ├── docs/                     Business, technical-specs, api-specs, standards, guides
 ├── deploy/                   Nginx site configs (app + DB-machine stream proxy)
 ├── scripts/                  setup-dev.sh, generate-jwt-keys.ts, reset-db.sh, import-master-data.ts, setup-agent-symlinks.ts
+├── e2e/maestro/              Maestro.dev web flows (one .yaml per AC scenario)
 ├── docker-compose.yml                  Dev: Postgres + Redis
 ├── docker-compose.app.prod.yml         Prod app machine
 ├── docker-compose.db.prod.yml          Prod DB machine
-├── .claude/skills/                     11 task-specific AI agent skills
+├── .claude/skills/                     12 task-specific AI agent skills
 ├── .agents/                            symlink → .claude/
 └── .opencode/                          symlink → .claude/
 ```
@@ -231,6 +232,11 @@ bun run db:studio                 # Drizzle Studio (DB browser)
 bun run openapi:generate          # Regenerate public/openapi.json (auto-run by bun run build)
 bun run openapi:watch             # Regenerate on every route/schema change during dev
 
+# E2E (Maestro.dev web flows; requires `maestro` CLI + running dev server)
+bun run e2e                       # Run every flow under e2e/maestro/
+bun run e2e:smoke                 # `smoke` tag only — boot + OpenAPI docs renders
+bun run e2e:flow e2e/maestro/flows/auth/login-page-renders.yaml
+
 # Auth keys
 bun run generate-jwt-keys         # Regenerate RS256 key pair
 ```
@@ -254,6 +260,7 @@ bun run generate-jwt-keys         # Regenerate RS256 key pair
 | [CODING_STANDARD.md](docs/CODING_STANDARD.md)                                       | TypeScript, Next.js, Drizzle, React, testing patterns                         |
 | [CODE_REVIEW_CHECKLIST.md](docs/CODE_REVIEW_CHECKLIST.md)                           | PR self-review checklist                                                      |
 | [DEPLOYMENT_PLAN.md](docs/DEPLOYMENT_PLAN.md)                                       | Two-VM infra runbook — Docker Compose, Nginx, GHCR, manual triggers           |
+| [E2E_TESTING.md](docs/E2E_TESTING.md)                                               | Maestro.dev authoring guide — flow layout, helpers, AC coverage table         |
 | [TROUBLESHOOTING_GUIDE.md](docs/TROUBLESHOOTING_GUIDE.md)                           | Known failure modes and fixes                                                 |
 
 ---

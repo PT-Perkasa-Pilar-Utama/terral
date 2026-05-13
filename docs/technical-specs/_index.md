@@ -23,6 +23,7 @@
 9. [Authentication and Authorization](09-authentication.md)
 10. [Integration Points](10-integration-points.md)
 11. [Environment Configuration](11-environment-configuration.md)
+12. [Master-Data Autocomplete Strategy](12-autocomplete-strategy.md)
 
 ---
 
