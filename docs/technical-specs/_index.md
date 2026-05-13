@@ -28,15 +28,15 @@
 
 ## Companion Documents
 
-| Document | Purpose |
-| -------- | ------- |
-| [../business/](../business/) | Product source of truth (user stories, sprint breakdown, AC, textual designs) |
-| [../GLOSSARY.md](../GLOSSARY.md) | Bahasa Indonesia to English term dictionary |
-| [../CODING_STANDARD.md](../CODING_STANDARD.md) | Enforced coding rules |
-| [../CODE_REVIEW_CHECKLIST.md](../CODE_REVIEW_CHECKLIST.md) | PR review checklist |
-| [../DEPLOYMENT_PLAN.md](../DEPLOYMENT_PLAN.md) | Dev, Test, Prod deployment runbook |
-| [../DEVELOPMENT_SCENARIO_GUIDE.md](../DEVELOPMENT_SCENARIO_GUIDE.md) | Day 1 and Day 2 developer scenarios |
-| [../ONBOARDING_GUIDE.md](../ONBOARDING_GUIDE.md) | New developer setup |
-| [../TROUBLESHOOTING_GUIDE.md](../TROUBLESHOOTING_GUIDE.md) | Known issue runbook |
-| [../TASK_BREAKDOWN.md](../TASK_BREAKDOWN.md) | Sprint plan with pre-assigned BE and FE ownership |
-| [../api-specs/](../api-specs/) | Endpoint-level API specification |
+| Document                                                             | Purpose                                                                       |
+| -------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| [../business/](../business/)                                         | Product source of truth (user stories, sprint breakdown, AC, textual designs) |
+| [../GLOSSARY.md](../GLOSSARY.md)                                     | Bahasa Indonesia to English term dictionary                                   |
+| [../CODING_STANDARD.md](../CODING_STANDARD.md)                       | Enforced coding rules                                                         |
+| [../CODE_REVIEW_CHECKLIST.md](../CODE_REVIEW_CHECKLIST.md)           | PR review checklist                                                           |
+| [../DEPLOYMENT_PLAN.md](../DEPLOYMENT_PLAN.md)                       | Dev, Test, Prod deployment runbook                                            |
+| [../DEVELOPMENT_SCENARIO_GUIDE.md](../DEVELOPMENT_SCENARIO_GUIDE.md) | Day 1 and Day 2 developer scenarios                                           |
+| [../ONBOARDING_GUIDE.md](../ONBOARDING_GUIDE.md)                     | New developer setup                                                           |
+| [../TROUBLESHOOTING_GUIDE.md](../TROUBLESHOOTING_GUIDE.md)           | Known issue runbook                                                           |
+| [../TASK_BREAKDOWN.md](../TASK_BREAKDOWN.md)                         | Sprint plan with pre-assigned BE and FE ownership                             |
+| [../api-specs/](../api-specs/)                                       | Endpoint-level API specification                                              |

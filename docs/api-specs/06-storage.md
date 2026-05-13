@@ -10,11 +10,11 @@ Upload a single file. Returns the stored key and a presigned download URL.
 
 Form fields (multipart):
 
-| Field     | Type   | Required | Description                                                        |
-| --------- | ------ | -------- | ------------------------------------------------------------------ |
-| `file`    | file   | Yes      | Binary. Max 10 MB (configurable via `MAX_ATTACHMENT_SIZE_MB`).     |
-| `path`    | string | Yes      | Logical path under the env prefix (e.g. `work-orders/260110-0017/`). |
-| `scope`   | string | Yes      | Module name for audit: `work_orders`, `documents`, `audit`.        |
+| Field   | Type   | Required | Description                                                          |
+| ------- | ------ | -------- | -------------------------------------------------------------------- |
+| `file`  | file   | Yes      | Binary. Max 10 MB (configurable via `MAX_ATTACHMENT_SIZE_MB`).       |
+| `path`  | string | Yes      | Logical path under the env prefix (e.g. `work-orders/260110-0017/`). |
+| `scope` | string | Yes      | Module name for audit: `work_orders`, `documents`, `audit`.          |
 
 Server behavior:
 
@@ -41,12 +41,12 @@ Response 201:
 
 Errors:
 
-| Code                | HTTP | Condition                    |
-| ------------------- | ---- | ---------------------------- |
-| `VALIDATION_ERROR`  | 400  | Missing `file`, `path`, `scope` |
-| `FORBIDDEN`         | 403  | Role not allowed             |
-| `UNSUPPORTED_TYPE`  | 415  | MIME rejected                |
-| `FILE_TOO_LARGE`    | 413  | Exceeds configured limit     |
+| Code               | HTTP | Condition                       |
+| ------------------ | ---- | ------------------------------- |
+| `VALIDATION_ERROR` | 400  | Missing `file`, `path`, `scope` |
+| `FORBIDDEN`        | 403  | Role not allowed                |
+| `UNSUPPORTED_TYPE` | 415  | MIME rejected                   |
+| `FILE_TOO_LARGE`   | 413  | Exceeds configured limit        |
 
 ## GET /storage/:key/presigned
 
@@ -67,7 +67,7 @@ Response 200:
 
 Errors:
 
-| Code        | HTTP | Condition                                |
-| ----------- | ---- | ---------------------------------------- |
-| `FORBIDDEN` | 403  | Caller not allowed to access the key     |
-| `NOT_FOUND` | 404  | Key does not exist in the bucket         |
+| Code        | HTTP | Condition                            |
+| ----------- | ---- | ------------------------------------ |
+| `FORBIDDEN` | 403  | Caller not allowed to access the key |
+| `NOT_FOUND` | 404  | Key does not exist in the bucket     |

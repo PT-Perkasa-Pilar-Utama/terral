@@ -69,20 +69,20 @@ Create a new work order in `ongoing` status. Triggered by Fieldman 1's `"Kirim"`
 }
 ```
 
-| Field                     | Type    | Required                                                                        |
-| ------------------------- | ------- | ------------------------------------------------------------------------------- |
-| `order_date`              | date    | Yes. Defaults to today in the UI.                                               |
-| `order_type`              | enum    | Yes. `trucking_only` or `trucking_material`.                                    |
-| `customer_id`             | uuid    | Yes.                                                                            |
-| `material_id`             | uuid    | Mandatory when `order_type = 'trucking_material'` (AC-01.17, AC-01.18).         |
-| `origin_location_id`      | uuid    | Yes.                                                                            |
-| `destination_location_id` | uuid    | Yes.                                                                            |
-| `vehicle_type`            | enum    | Yes. `internal` or `external`.                                                  |
-| `vehicle_id`              | uuid    | Yes.                                                                            |
-| `driver_id`               | uuid    | Yes.                                                                            |
-| `delivery_note_number`    | string  | Yes. Unique across work orders (AC-01.19).                                      |
+| Field                     | Type    | Required                                                                           |
+| ------------------------- | ------- | ---------------------------------------------------------------------------------- |
+| `order_date`              | date    | Yes. Defaults to today in the UI.                                                  |
+| `order_type`              | enum    | Yes. `trucking_only` or `trucking_material`.                                       |
+| `customer_id`             | uuid    | Yes.                                                                               |
+| `material_id`             | uuid    | Mandatory when `order_type = 'trucking_material'` (AC-01.17, AC-01.18).            |
+| `origin_location_id`      | uuid    | Yes.                                                                               |
+| `destination_location_id` | uuid    | Yes.                                                                               |
+| `vehicle_type`            | enum    | Yes. `internal` or `external`.                                                     |
+| `vehicle_id`              | uuid    | Yes.                                                                               |
+| `driver_id`               | uuid    | Yes.                                                                               |
+| `delivery_note_number`    | string  | Yes. Unique across work orders (AC-01.19).                                         |
 | `delivery_order_number`   | string  | Mandatory when `order_type = 'trucking_material'`. Unique when present (AC-01.20). |
-| `has_travel_allowance`    | boolean | Yes. When `true`, server looks up `travel_allowance_amount`.                    |
+| `has_travel_allowance`    | boolean | Yes. When `true`, server looks up `travel_allowance_amount`.                       |
 
 Server behavior:
 
@@ -114,13 +114,13 @@ Response 201:
 
 Errors:
 
-| Code                              | HTTP | Condition                                                                       |
-| --------------------------------- | ---- | ------------------------------------------------------------------------------- |
-| `VALIDATION_ERROR`                | 400  | Missing or invalid fields                                                       |
-| `DUPLICATE_DELIVERY_NOTE_NUMBER`  | 409  | Message `"No. Surat Jalan sudah terpakai"` (AC-01.19)                          |
-| `DUPLICATE_DELIVERY_ORDER_NUMBER` | 409  | Message `"No. DO sudah terpakai"` (AC-01.20)                                   |
-| `DUPLICATE_ENTRY`                 | 409  | Both numbers duplicate. Message `"No. Surat Jalan dan No. DO sudah terpakai"` (AC-01.21) |
-| `TRAVEL_ALLOWANCE_MAPPING_MISSING`| 422  | No `travel_allowance_rates` row for the pair                                    |
+| Code                               | HTTP | Condition                                                                                |
+| ---------------------------------- | ---- | ---------------------------------------------------------------------------------------- |
+| `VALIDATION_ERROR`                 | 400  | Missing or invalid fields                                                                |
+| `DUPLICATE_DELIVERY_NOTE_NUMBER`   | 409  | Message `"No. Surat Jalan sudah terpakai"` (AC-01.19)                                    |
+| `DUPLICATE_DELIVERY_ORDER_NUMBER`  | 409  | Message `"No. DO sudah terpakai"` (AC-01.20)                                             |
+| `DUPLICATE_ENTRY`                  | 409  | Both numbers duplicate. Message `"No. Surat Jalan dan No. DO sudah terpakai"` (AC-01.21) |
+| `TRAVEL_ALLOWANCE_MAPPING_MISSING` | 422  | No `travel_allowance_rates` row for the pair                                             |
 
 ## GET /work-orders/:id
 
@@ -218,12 +218,12 @@ Response 200:
 
 Errors:
 
-| Code                             | HTTP | Condition                                                               |
-| -------------------------------- | ---- | ----------------------------------------------------------------------- |
-| `FORBIDDEN`                      | 403  | Role + status combination disallows one or more submitted fields        |
-| `DUPLICATE_DELIVERY_NOTE_NUMBER` | 409  | Collides with another work order                                        |
-| `DUPLICATE_DELIVERY_ORDER_NUMBER`| 409  | Collides                                                                |
-| `INVALID_TRANSITION`             | 422  | Body attempts to change `status` directly (not supported here)          |
+| Code                              | HTTP | Condition                                                        |
+| --------------------------------- | ---- | ---------------------------------------------------------------- |
+| `FORBIDDEN`                       | 403  | Role + status combination disallows one or more submitted fields |
+| `DUPLICATE_DELIVERY_NOTE_NUMBER`  | 409  | Collides with another work order                                 |
+| `DUPLICATE_DELIVERY_ORDER_NUMBER` | 409  | Collides                                                         |
+| `INVALID_TRANSITION`              | 422  | Body attempts to change `status` directly (not supported here)   |
 
 ## POST /work-orders/:id/submit
 
@@ -239,9 +239,9 @@ Response 200:
 
 Errors:
 
-| Code                 | HTTP | Condition                                |
-| -------------------- | ---- | ---------------------------------------- |
-| `INVALID_TRANSITION` | 422  | Work order not in `ongoing`              |
+| Code                 | HTTP | Condition                   |
+| -------------------- | ---- | --------------------------- |
+| `INVALID_TRANSITION` | 422  | Work order not in `ongoing` |
 
 ## PATCH /work-orders/:id/process
 
@@ -282,11 +282,11 @@ Response 200:
 
 Errors:
 
-| Code                           | HTTP | Condition                                                                   |
-| ------------------------------ | ---- | --------------------------------------------------------------------------- |
-| `INVALID_TRANSITION`           | 422  | Work order not in `ready_to_process`                                        |
-| `ATTACHMENT_CATEGORY_MISSING`  | 422  | A mandatory category is missing                                             |
-| `VALIDATION_ERROR`             | 400  | `volume.*` incomplete or outside the allowed values                         |
+| Code                          | HTTP | Condition                                           |
+| ----------------------------- | ---- | --------------------------------------------------- |
+| `INVALID_TRANSITION`          | 422  | Work order not in `ready_to_process`                |
+| `ATTACHMENT_CATEGORY_MISSING` | 422  | A mandatory category is missing                     |
+| `VALIDATION_ERROR`            | 400  | `volume.*` incomplete or outside the allowed values |
 
 ## POST /work-orders/:id/additional-travel-allowance
 
@@ -322,13 +322,13 @@ Response 201:
 
 Errors:
 
-| Code                            | HTTP | Condition                                                                       |
-| ------------------------------- | ---- | ------------------------------------------------------------------------------- |
-| `VALIDATION_ERROR`              | 400  | `amount` missing, zero, or negative                                             |
-| `FORBIDDEN`                     | 403  | Caller is not `super_admin`                                                     |
-| `NOT_FOUND`                     | 404  | Work order does not exist                                                       |
-| `PRIMARY_VOUCHER_NOT_REDEEMED`  | 409  | Primary voucher status is not `redeemed` (AC-05.01 precondition)                |
-| `ADDITIONAL_VOUCHER_EXISTS`     | 409  | A non-invalidated additional voucher already exists. Use reprint instead.       |
+| Code                           | HTTP | Condition                                                                 |
+| ------------------------------ | ---- | ------------------------------------------------------------------------- |
+| `VALIDATION_ERROR`             | 400  | `amount` missing, zero, or negative                                       |
+| `FORBIDDEN`                    | 403  | Caller is not `super_admin`                                               |
+| `NOT_FOUND`                    | 404  | Work order does not exist                                                 |
+| `PRIMARY_VOUCHER_NOT_REDEEMED` | 409  | Primary voucher status is not `redeemed` (AC-05.01 precondition)          |
+| `ADDITIONAL_VOUCHER_EXISTS`    | 409  | A non-invalidated additional voucher already exists. Use reprint instead. |
 
 ## POST /work-orders/:id/attachments
 
@@ -337,10 +337,10 @@ Upload a `"Lampiran SPK"` file. Multipart.
 - Access: `fieldman_2`, `super_admin`
 - Form fields:
 
-| Field      | Type   | Required | Description                                                                                                                          |
-| ---------- | ------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `category` | string | Yes      | One of: `company_delivery_note`, `origin_delivery_note`, `origin_sales_note`, `destination_receipt_note`, `others`.                  |
-| `file`     | file   | Yes      | PDF or image. Max 10 MB. Replacing an existing `is_current` in the same `(category, original_name)` tuple increments `version`.     |
+| Field      | Type   | Required | Description                                                                                                                     |
+| ---------- | ------ | -------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `category` | string | Yes      | One of: `company_delivery_note`, `origin_delivery_note`, `origin_sales_note`, `destination_receipt_note`, `others`.             |
+| `file`     | file   | Yes      | PDF or image. Max 10 MB. Replacing an existing `is_current` in the same `(category, original_name)` tuple increments `version`. |
 
 Response 201:
 
@@ -389,7 +389,7 @@ Response 204: No content.
 
 Errors:
 
-| Code        | HTTP | Condition                                         |
-| ----------- | ---- | ------------------------------------------------- |
-| `FORBIDDEN` | 403  | Category is mandatory                             |
+| Code        | HTTP | Condition                                                  |
+| ----------- | ---- | ---------------------------------------------------------- |
+| `FORBIDDEN` | 403  | Category is mandatory                                      |
 | `NOT_FOUND` | 404  | Attachment does not exist or belongs to another work order |

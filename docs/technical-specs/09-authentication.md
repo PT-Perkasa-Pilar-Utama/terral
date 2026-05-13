@@ -44,10 +44,10 @@ The diagram avoids embedded header examples because Mermaid's sequenceDiagram pa
 
 ## 9.2 Token Strategy
 
-| Token               | Lifetime    | Storage                                                               | Claims                                           |
-| ------------------- | ----------- | --------------------------------------------------------------------- | ------------------------------------------------ |
-| Access token (JWT)  | 60 minutes  | Client memory. Never `localStorage` or `sessionStorage`.              | `sub` (user id), `role`, `jti`, `iat`, `exp`, `iss = "terral"`, `aud = "terral-web"` |
-| Refresh token (JWT) | 7 days      | `HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth` cookie `terral_refresh` | `sub`, `jti`, `iat`, `exp`, `iss`, `aud = "terral-refresh"` |
+| Token               | Lifetime   | Storage                                                                        | Claims                                                                               |
+| ------------------- | ---------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| Access token (JWT)  | 60 minutes | Client memory. Never `localStorage` or `sessionStorage`.                       | `sub` (user id), `role`, `jti`, `iat`, `exp`, `iss = "terral"`, `aud = "terral-web"` |
+| Refresh token (JWT) | 7 days     | `HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth` cookie `terral_refresh` | `sub`, `jti`, `iat`, `exp`, `iss`, `aud = "terral-refresh"`                          |
 
 Both tokens are RS256-signed. The private key lives only on the app machine (`JWT_PRIVATE_KEY`); the public key ships with the container (`JWT_PUBLIC_KEY`). Pair generation: `bun run scripts/generate-jwt-keys.ts`.
 

@@ -13,12 +13,12 @@ List or autocomplete.
 - Access: All authenticated roles.
 - Query parameters:
 
-| Param       | Type   | Description                                                                                       |
-| ----------- | ------ | ------------------------------------------------------------------------------------------------- |
-| `q`         | string | Partial, case-insensitive match on `code` or `name`. Drives autocomplete.                         |
-| `is_active` | bool   | Default `true`. Super Admin passes `false` when managing inactive rows.                           |
-| `page`      | int    | Default `1`                                                                                       |
-| `limit`     | int    | Default `20`, max `100`                                                                           |
+| Param       | Type   | Description                                                               |
+| ----------- | ------ | ------------------------------------------------------------------------- |
+| `q`         | string | Partial, case-insensitive match on `code` or `name`. Drives autocomplete. |
+| `is_active` | bool   | Default `true`. Super Admin passes `false` when managing inactive rows.   |
+| `page`      | int    | Default `1`                                                               |
+| `limit`     | int    | Default `20`, max `100`                                                   |
 
 Resource-specific query parameters are documented in each subsection below.
 
@@ -94,8 +94,8 @@ Path: `/master-data/locations`.
 
 In addition to the generic params, locations accepts:
 
-| Param  | Type   | Description                                                                                                                 |
-| ------ | ------ | --------------------------------------------------------------------------------------------------------------------------- |
+| Param  | Type   | Description                                                                                                                                                                                                                     |
+| ------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `type` | string | `origin`, `destination`, or `bidirectional`. Use `origin,bidirectional` (comma-separated) to populate the `"Lokasi Asal"` autocomplete; `destination,bidirectional` for `"Lokasi Tujuan"` (AC-02.04). Omit to return all types. |
 
 ## Travel Allowance Rates (UI label: `"Uang Jalan"`)
@@ -127,9 +127,9 @@ Response 200:
 
 Errors:
 
-| Code                               | HTTP | Condition                           |
-| ---------------------------------- | ---- | ----------------------------------- |
-| `TRAVEL_ALLOWANCE_MAPPING_MISSING` | 422  | No active row for the given pair    |
+| Code                               | HTTP | Condition                        |
+| ---------------------------------- | ---- | -------------------------------- |
+| `TRAVEL_ALLOWANCE_MAPPING_MISSING` | 422  | No active row for the given pair |
 
 ## Vehicles (UI label: `"Kendaraan"`)
 
@@ -221,7 +221,7 @@ Response 200:
 
 Errors:
 
-| Code         | HTTP | Condition                            |
-| ------------ | ---- | ------------------------------------ |
-| `FORBIDDEN`  | 403  | Caller is not `super_admin`          |
-| `NOT_FOUND`  | 404  | User does not exist                  |
+| Code        | HTTP | Condition                   |
+| ----------- | ---- | --------------------------- |
+| `FORBIDDEN` | 403  | Caller is not `super_admin` |
+| `NOT_FOUND` | 404  | User does not exist         |

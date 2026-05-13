@@ -9,9 +9,10 @@
 Same layout as other roles' Ongoing list. Key difference is the **action dropdown** — Superadmin has the most options:
 
 **Action dropdown (`···`):**
+
 - View SPK
 - Edit SPK
-- Penambah UJ *(new — not present in other roles)*
+- Penambah UJ _(new — not present in other roles)_
 - Reprint SPK
 - Reprint Voucher UJ
 - Print Voucher UJ Tambahan
@@ -50,6 +51,7 @@ Identical structure and behavior to Fieldman 1's Edit SPK. Field-by-field pencil
 **After any pencil clicked:** Kembali | **Simpan (active/blue)** | Kirim (inactive)
 
 **After Simpan success:**
+
 - Green banner top-right: "SPK berhasil disimpan"
 - Kembali | Simpan (inactive) | **Kirim (active/blue)**
 
@@ -72,6 +74,7 @@ Kirim behavior on Ongoing: sends SPK, transitions status to Ready To Process.
 Same two-column layout as Edit SPK. All fields pre-filled and **fully read-only** (no pencil icons). Fields render as dropdowns but are locked.
 
 **Conditional behavior on "Uang jalan dimuka" field:**
+
 - If UJ **not yet redeemed:** checkbox and input are editable, "Uang jalan dimuka tambahan" field is hidden
 - If UJ **already redeemed:** checkbox and input become **disabled/grayed out**, and **"Uang jalan dimuka tambahan"** field appears with an editable input (e.g. 100.000) — this is the only field the user fills
 
@@ -80,19 +83,23 @@ Same two-column layout as Edit SPK. All fields pre-filled and **fully read-only*
 ### Button Flow
 
 **Initial (UJ redeemed, tambahan field visible but empty):**
+
 - Kembali | Simpan (inactive) | Kirim (inactive)
 
 **After entering Uang jalan dimuka tambahan value:**
+
 - Kembali | **Simpan (active/blue)** | Kirim (inactive)
 
 **On Simpan — success:**
-- Green banner top-right: *"Uang Jalan Tambahan berhasil disimpan"*
+
+- Green banner top-right: _"Uang Jalan Tambahan berhasil disimpan"_
 - Kembali | Simpan (inactive) | **Kirim (active/blue)**
 
 **On Kirim — success:**
-- Green banner: *"Uang Jalan Tambahan berhasil dikirim"*
+
+- Green banner: _"Uang Jalan Tambahan berhasil dikirim"_
 - Redirects to **Ongoing list page**
-- Green toast notification persists on list: *"Uang Jalan Tambahan berhasil dikirim"* with ✕ dismiss button (top-right of main content area)
+- Green toast notification persists on list: _"Uang Jalan Tambahan berhasil dikirim"_ with ✕ dismiss button (top-right of main content area)
 
 ---
 
@@ -103,6 +110,7 @@ Same two-column layout as Edit SPK. All fields pre-filled and **fully read-only*
 Opens browser's native **Print Preview** interface (not a new page in the app).
 
 **Print Preview topbar:**
+
 - Left: hamburger menu + "PRINT PREVIEW" label
 - Center: page indicator (1/1), zoom controls (–, 100%, +), and print utility icons
 - Right: download icon, print icon, more options (`⋮`)
@@ -118,6 +126,7 @@ Opens browser's native **Print Preview** interface (not a new page in the app).
 Same structure as other roles' Ready To Process list. Key difference is the **action dropdown:**
 
 **Action dropdown (`···`):**
+
 - View SPK
 - Reprint SPK
 
@@ -144,6 +153,7 @@ Identical to Fieldman 1's View SPK (Ready To Process):
 Same structure as Fieldman 2's Done list. Action dropdown identical:
 
 **Action dropdown (`···`):**
+
 - View SPK
 - Edit SPK
 
@@ -159,7 +169,7 @@ Identical to Fieldman 2's View SPK (Done) — all three sections expanded, fully
 
 **Pre-condition:** User clicks "Edit SPK" from `···` on Done list.
 
-**Breadcrumb:** ← 260110-0017 / PROSES SPK *(note: breadcrumb shows PROSES SPK, not EDIT SPK)*
+**Breadcrumb:** ← 260110-0017 / PROSES SPK _(note: breadcrumb shows PROSES SPK, not EDIT SPK)_
 
 **Top-right:** "Voucher Redeemed" badge + "Redeem History" button
 
@@ -194,7 +204,8 @@ Identical structure to other Edit SPK forms — two-column, all fields pre-fille
 **After any pencil clicked:** Kembali | **Simpan (active/blue)** | Kirim (inactive)
 
 **On Simpan — success:**
-- Green banner: *"SPK berhasil disimpan"*
+
+- Green banner: _"SPK berhasil disimpan"_
 - Kembali | Simpan (inactive) | **Kirim (active/blue)**
 
 **On Kirim:** Redirects back to **Proses SPK (Edit SPK Done)** page — returning user to the full three-section view where Section II and III edits continue.
@@ -212,6 +223,7 @@ Identical structure to other Edit SPK forms — two-column, all fields pre-fille
 ---
 
 ### Filter Bar
+
 - Dropdown: Module selector — default "SPK"
 - Dropdown: Action type — default "Update"
 - Date range picker — pre-filled example: "01/12/2025 – 31/12/2025"
@@ -224,11 +236,11 @@ Identical structure to other Edit SPK forms — two-column, all fields pre-fille
 
 **Example rows:**
 
-| Module | Action | Record ID | Field | Old Value | New Value | User | Timestamp | IP Address |
-|---|---|---|---|---|---|---|---|---|
-| SPK | Update | TO.INT.25TH0-1234 | Nama Sopir | Yanto | Yusuf | Yanto | Mon, 04 Dec 2025 | 192.168.1.1 |
-| SPK | Update | TO.INT.25TH0-1234 | Nomor Surat | 2500017 | 2500018 | Yanto | Fri, 01 Dec 2025 | 10.0.0.5 |
-| SPK | Update | TO.INT.25TH0-1234 | Lokasi Asal | Cianjur | Bogor | Yanto | Tue, 05 Dec 2025 | 172.16.254.3 |
-| SPK | Update | TO.INT.25TH0-1234 | Jenis Kendaraan | Internal | Eksternal | Yanto | Wed, 06 Dec 2025 | 192.168.0.10 |
+| Module | Action | Record ID         | Field           | Old Value | New Value | User  | Timestamp        | IP Address   |
+| ------ | ------ | ----------------- | --------------- | --------- | --------- | ----- | ---------------- | ------------ |
+| SPK    | Update | TO.INT.25TH0-1234 | Nama Sopir      | Yanto     | Yusuf     | Yanto | Mon, 04 Dec 2025 | 192.168.1.1  |
+| SPK    | Update | TO.INT.25TH0-1234 | Nomor Surat     | 2500017   | 2500018   | Yanto | Fri, 01 Dec 2025 | 10.0.0.5     |
+| SPK    | Update | TO.INT.25TH0-1234 | Lokasi Asal     | Cianjur   | Bogor     | Yanto | Tue, 05 Dec 2025 | 172.16.254.3 |
+| SPK    | Update | TO.INT.25TH0-1234 | Jenis Kendaraan | Internal  | Eksternal | Yanto | Wed, 06 Dec 2025 | 192.168.0.10 |
 
 No action column. Read-only view. No pagination visible in this state.

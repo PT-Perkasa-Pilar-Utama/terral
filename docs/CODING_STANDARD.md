@@ -86,25 +86,47 @@ src/modules/<service>/
   <endpoint>/
     <endpoint>.handler.ts      # Next.js route-handler body
     <endpoint>.service.ts      # business logic for this endpoint
-    <endpoint>.schema.ts       # request + response Zod + OpenAPI operation descriptor
+    <endpoint>.schema.ts       # request + response Zod + MOCK_REQUEST/MOCK_RESPONSE (scaffolds)
     <endpoint>.test.ts
 ```
 
-Each Next.js route file re-exports verbs from `<service>.route.ts`:
+Each Next.js route file wraps the handler with `withRbac` AND carries the JSDoc that `next-openapi-gen` parses to build `public/openapi.json`:
 
 ```typescript
 // src/app/api/v1/work-orders/route.ts
-export { listWorkOrders as GET, createWorkOrder as POST }
-  from "@/modules/work-orders/work-orders.route";
+import { withRbac } from "@/middleware/rbac";
+import { listWorkOrdersHandler } from "@/modules/work-orders/list/list.handler";
+import { createWorkOrderHandler } from "@/modules/work-orders/create/create.handler";
+
+/**
+ * List SPK with status + filters + pagination
+ * @tag work-orders
+ * @response WorkOrderListResponse
+ * @auth bearer
+ * @openapi
+ */
+export const GET = withRbac(["fieldman_1", "fieldman_2", "super_admin"], listWorkOrdersHandler);
+
+/**
+ * Buat SPK baru (Create SPK Kirim — Fieldman 1 only)
+ * @tag work-orders
+ * @body CreateWorkOrderRequest
+ * @response CreateWorkOrderResponse
+ * @auth bearer
+ * @openapi
+ */
+export const POST = withRbac(["fieldman_1"], createWorkOrderHandler);
 ```
+
+`bun run openapi:generate` (or `bun run build`) walks every `route.ts` and emits `public/openapi.json` for the Scalar UI at `/api/v1/docs`. Commit the regenerated spec with the endpoint change.
 
 ### 3.2 Where Each Schema Lives
 
-- Request + response schemas for a single endpoint live in `src/modules/<service>/<endpoint>/<endpoint>.schema.ts`. The OpenAPI operation descriptor for that endpoint lives in the same file.
-- The shared base entity schema (e.g. `workOrderSchema`) lives at `src/modules/<service>/<service>.schema.ts`. Endpoint schemas compose on top of it (`workOrderSchema.pick(...)`, `z.array(workOrderSchema)`, etc.).
+- Request + response schemas for a single endpoint live in `src/modules/<service>/<endpoint>/<endpoint>.schema.ts`. The OpenAPI metadata for that endpoint lives in the JSDoc of `src/app/api/v1/<path>/route.ts`, not in the schema file.
+- The shared base entity schema (e.g. `workOrderDetailSchema`, `customerSchema`) lives at `src/modules/<service>/<service>.schema.ts`. Endpoint schemas compose on top of it (`workOrderDetailSchema.pick(...)`, `z.array(customerSchema)`, etc.).
 - Cross-cutting literal unions and constants live in `packages/shared`. No per-endpoint shapes go there.
 
-See [technical-specs/05-module-definitions.md §5.1 and §5.3](technical-specs/05-module-definitions.md) for the full pattern plus the OpenAPI registration flow.
+See [technical-specs/05-module-definitions.md §5.1 and §5.3](technical-specs/05-module-definitions.md) for the full pattern plus the `next-openapi-gen` JSDoc flow.
 
 ### 3.3 Handler Pattern
 
@@ -134,7 +156,7 @@ export async function createWorkOrderHandler(req: NextRequest, user: AuthUser): 
 }
 ```
 
-Dynamic path params are async in Next.js 15:
+Dynamic path params are async in Next.js 15+ (still required in 16):
 
 ```typescript
 export async function getWorkOrderHandler(
@@ -163,11 +185,18 @@ import { workOrderRepository } from "../work-orders.repository";
 import { voucherRepository } from "@/modules/documents/documents.repository";
 import { auditService } from "@/modules/audit/audit.service";
 import { allocateWorkOrderNumberForToday } from "@/lib/work-order-number";
-import { assertUniqueDeliveryNote, assertUniqueDeliveryOrder, resolveTravelAllowance } from "./create.helpers";
+import {
+  assertUniqueDeliveryNote,
+  assertUniqueDeliveryOrder,
+  resolveTravelAllowance,
+} from "./create.helpers";
 import type { CreateWorkOrderInput } from "./create.schema";
 import type { WorkOrder } from "../work-orders.schema";
 
-export async function createWorkOrderService(input: CreateWorkOrderInput, createdBy: string): Promise<WorkOrder> {
+export async function createWorkOrderService(
+  input: CreateWorkOrderInput,
+  createdBy: string,
+): Promise<WorkOrder> {
   return await db.transaction(async (tx) => {
     await assertUniqueDeliveryNote(tx, input.delivery_note_number);
     await assertUniqueDeliveryOrder(tx, input.delivery_order_number);
@@ -209,10 +238,27 @@ No classes. `export async function` only.
 Define domain errors in `lib/errors.ts`:
 
 ```typescript
-export class NotFoundError extends Error { code = "NOT_FOUND"; status = 404; }
-export class ForbiddenError extends Error { code = "FORBIDDEN"; status = 403; }
-export class ConflictError extends Error { constructor(public code: string, message: string) { super(message); this.status = 409; } }
-export class InvalidTransitionError extends Error { code = "INVALID_TRANSITION"; status = 422; }
+export class NotFoundError extends Error {
+  code = "NOT_FOUND";
+  status = 404;
+}
+export class ForbiddenError extends Error {
+  code = "FORBIDDEN";
+  status = 403;
+}
+export class ConflictError extends Error {
+  constructor(
+    public code: string,
+    message: string,
+  ) {
+    super(message);
+    this.status = 409;
+  }
+}
+export class InvalidTransitionError extends Error {
+  code = "INVALID_TRANSITION";
+  status = 422;
+}
 ```
 
 The `jsonError` helper and Next.js `route.ts` error wrapper map these to the API envelope.
@@ -231,10 +277,10 @@ Import from `@/lib/config`. Never read `Bun.env` or `process.env` directly in ap
 Every API endpoint is scaffolded by the Tech Lead in Sprint 0. For each endpoint, the scaffold ships:
 
 - The endpoint folder `src/modules/<service>/<endpoint>/` with the four files (`<endpoint>.handler.ts`, `<endpoint>.service.ts`, `<endpoint>.schema.ts`, `<endpoint>.test.ts`).
-- `<endpoint>.schema.ts` exports request / response Zod schemas plus the OpenAPI operation descriptor registered in `src/lib/openapi.ts`.
-- `<endpoint>.service.ts` carries a placeholder body with `// TL scaffold: real implementation pending` returning a hardcoded value that matches `<endpoint>.schema.ts`.
-- `<endpoint>.handler.ts` parses the request, calls the service, and wraps the response in `jsonOk` / `jsonError`.
-- The module-root `<service>.route.ts` exports the `withRbac`-wrapped handler; the Next.js `app/api/v1/<path>/route.ts` re-exports it as the appropriate verb.
+- `<endpoint>.schema.ts` exports request / response Zod schemas plus typed `MOCK_REQUEST` (when applicable) and `MOCK_RESPONSE` constants matching `docs/api-specs/`.
+- `<endpoint>.service.ts` returns `MOCK_RESPONSE`. Real implementation lands in the corresponding BE-S? card.
+- `<endpoint>.handler.ts` parses the request, calls the service, and serializes the response with `NextResponse.json(service())` (the service already returns the full `{ success, data }` envelope).
+- `src/app/api/v1/<path>/route.ts` wraps the handler with `withRbac` inline AND carries the JSDoc that `next-openapi-gen` reads to build `public/openapi.json`.
 
 Backend developers later replace the placeholder service body with real logic. Frontend developers integrate against the scaffold from day one. The HTTP contract (path, method, response shape, error codes) stays stable across the scaffold-to-real transition.
 
@@ -362,18 +408,18 @@ Rules:
 
 ## 8. File and Folder Naming
 
-| Item                    | Convention                     | Example                         |
-| ----------------------- | ------------------------------ | ------------------------------- |
-| Folders                 | `kebab-case`                   | `work-orders/`                  |
-| TypeScript files        | `kebab-case`                   | `create.service.ts`             |
-| React component files   | `kebab-case`                   | `work-order-table.view.tsx`     |
-| Test files              | Source name + `.test`          | `work-orders.service.test.ts`   |
-| Constants               | `SCREAMING_SNAKE_CASE`         | `MAX_ATTACHMENT_SIZE_MB`        |
-| Variables / functions   | `camelCase`                    | `createWorkOrder`               |
-| Types / interfaces      | `PascalCase`                   | `CreateWorkOrderInput`          |
-| Zod schemas             | `camelCase` + `Schema`         | `createWorkOrderSchema`         |
-| DB table objects        | `camelCase`, plural            | `workOrders`, `auditLogs`       |
-| Environment variables   | `SCREAMING_SNAKE_CASE`         | `DATABASE_URL`                  |
+| Item                  | Convention             | Example                       |
+| --------------------- | ---------------------- | ----------------------------- |
+| Folders               | `kebab-case`           | `work-orders/`                |
+| TypeScript files      | `kebab-case`           | `create.service.ts`           |
+| React component files | `kebab-case`           | `work-order-table.view.tsx`   |
+| Test files            | Source name + `.test`  | `work-orders.service.test.ts` |
+| Constants             | `SCREAMING_SNAKE_CASE` | `MAX_ATTACHMENT_SIZE_MB`      |
+| Variables / functions | `camelCase`            | `createWorkOrder`             |
+| Types / interfaces    | `PascalCase`           | `CreateWorkOrderInput`        |
+| Zod schemas           | `camelCase` + `Schema` | `createWorkOrderSchema`       |
+| DB table objects      | `camelCase`, plural    | `workOrders`, `auditLogs`     |
+| Environment variables | `SCREAMING_SNAKE_CASE` | `DATABASE_URL`                |
 
 All code identifiers are English. UI labels are Bahasa Indonesia in view files as string literals.
 
@@ -403,7 +449,10 @@ The `"Simpan"` button never calls the API. It serializes the current form state 
 ```typescript
 export function saveDraft<T>(key: string, value: T): void {
   try {
-    localStorage.setItem(key, JSON.stringify({ v: 1, saved_at: new Date().toISOString(), data: value }));
+    localStorage.setItem(
+      key,
+      JSON.stringify({ v: 1, saved_at: new Date().toISOString(), data: value }),
+    );
   } catch {
     // quota exceeded or disabled storage; fail silently, UI shows a toast
   }

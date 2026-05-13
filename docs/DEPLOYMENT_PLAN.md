@@ -24,11 +24,11 @@
 
 ## 1. Environments
 
-| Environment | Purpose                   | Branch | URL                                    | Who deploys |
-| ----------- | ------------------------- | ------ | -------------------------------------- | ----------- |
-| Development | Shared internal dev test  | `dev`  | `https://dev.terral.devoutsys.com`     | Tech Lead (auto or one click) |
-| Test        | QA sprint review          | `test` | `https://test.terral.devoutsys.com`    | Tech Lead (manual dispatch)  |
-| Production  | Live system               | `main` | TBD (to be assigned before cutover)    | Tech Lead (release tag)      |
+| Environment | Purpose                  | Branch | URL                                 | Who deploys                   |
+| ----------- | ------------------------ | ------ | ----------------------------------- | ----------------------------- |
+| Development | Shared internal dev test | `dev`  | `https://dev.terral.devoutsys.com`  | Tech Lead (auto or one click) |
+| Test        | QA sprint review         | `test` | `https://test.terral.devoutsys.com` | Tech Lead (manual dispatch)   |
+| Production  | Live system              | `main` | TBD (to be assigned before cutover) | Tech Lead (release tag)       |
 
 Local development runs on the developer's laptop with `docker compose up db redis -d` + `bun run dev` at `http://localhost:3000`.
 
@@ -60,13 +60,13 @@ Key points:
 
 ## 3. Branch and Deploy Policy
 
-| Event                       | CI run | Image build trigger             | Deploy behavior                                                                         |
-| --------------------------- | ------ | ------------------------------- | --------------------------------------------------------------------------------------- |
-| PR opened against `dev`     | Yes    | No image built                  | No deploy                                                                               |
-| Push or merge to any branch | Yes    | No image built                  | No deploy                                                                               |
-| `workflow_dispatch` for Dev | Yes    | `:dev` built and pushed to GHCR | Tech Lead runs the workflow and rolls the image on `dev-app`                            |
-| `workflow_dispatch` for Test| Yes    | `:test` built and pushed to GHCR| Tech Lead runs the workflow (scheduled for the sprint QA cycle) and rolls on `test-app` |
-| Release published on `main` | Yes    | `:<semver>` and `:latest` built  | Prod rolls after the Tech Lead pulls and restarts on `prod-app`                         |
+| Event                        | CI run | Image build trigger              | Deploy behavior                                                                         |
+| ---------------------------- | ------ | -------------------------------- | --------------------------------------------------------------------------------------- |
+| PR opened against `dev`      | Yes    | No image built                   | No deploy                                                                               |
+| Push or merge to any branch  | Yes    | No image built                   | No deploy                                                                               |
+| `workflow_dispatch` for Dev  | Yes    | `:dev` built and pushed to GHCR  | Tech Lead runs the workflow and rolls the image on `dev-app`                            |
+| `workflow_dispatch` for Test | Yes    | `:test` built and pushed to GHCR | Tech Lead runs the workflow (scheduled for the sprint QA cycle) and rolls on `test-app` |
+| Release published on `main`  | Yes    | `:<semver>` and `:latest` built  | Prod rolls after the Tech Lead pulls and restarts on `prod-app`                         |
 
 All image builds are manual. CI checks (lint, type-check, test, build verification) run on every PR and every push. No push event triggers a Docker image build or an environment roll.
 
@@ -323,12 +323,12 @@ Destructive schema migrations do not have automated down-migrations. Restore the
 docker compose exec db psql -U terral_user -d terral_prod
 ```
 
-| Command        | Description              |
-| -------------- | ------------------------ |
-| `\dt`          | List tables              |
-| `\d+ <table>`  | Describe a table         |
-| `\du`          | List DB roles            |
-| `\q`           | Quit                     |
+| Command       | Description      |
+| ------------- | ---------------- |
+| `\dt`         | List tables      |
+| `\d+ <table>` | Describe a table |
+| `\du`         | List DB roles    |
+| `\q`          | Quit             |
 
 ### 7.2 Migration Inspection
 
@@ -362,13 +362,13 @@ Never run this on Prod.
 
 ## 8. Disaster Recovery
 
-| Failure                           | Recovery                                                                                       |
-| --------------------------------- | ---------------------------------------------------------------------------------------------- |
-| App container refuses to start    | `docker compose logs app --tail 200`. Common cause: missing env var. Fix `.env`, restart.      |
-| Migration fails mid-run           | Read the error. Inspect `__drizzle_migrations`. Restore from backup if data is partial.        |
-| DB machine lost                   | Provision new VM, install Docker, restore `terral_pgdata` from nightly S3 backup, restart.     |
-| App machine lost                  | Provision new VM, install Docker, pull image, copy `.env` from secure storage, restart.        |
-| S3 bucket corruption              | Versioning enabled. Restore affected objects by hand via the AWS Console.                      |
-| Credential leak                   | Rotate `JWT_PRIVATE_KEY`, `QR_HMAC_SECRET`, `POSTGRES_PASSWORD`, `REDIS_PASSWORD`, S3 IAM keys. Restart containers. |
+| Failure                        | Recovery                                                                                                            |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| App container refuses to start | `docker compose logs app --tail 200`. Common cause: missing env var. Fix `.env`, restart.                           |
+| Migration fails mid-run        | Read the error. Inspect `__drizzle_migrations`. Restore from backup if data is partial.                             |
+| DB machine lost                | Provision new VM, install Docker, restore `terral_pgdata` from nightly S3 backup, restart.                          |
+| App machine lost               | Provision new VM, install Docker, pull image, copy `.env` from secure storage, restart.                             |
+| S3 bucket corruption           | Versioning enabled. Restore affected objects by hand via the AWS Console.                                           |
+| Credential leak                | Rotate `JWT_PRIVATE_KEY`, `QR_HMAC_SECRET`, `POSTGRES_PASSWORD`, `REDIS_PASSWORD`, S3 IAM keys. Restart containers. |
 
 Escalation: Tech Lead is the only person authorized to execute production restores.

@@ -93,12 +93,12 @@ Diagnose: `docker compose logs app --tail 200`. Find the stack trace.
 
 Common causes:
 
-| Cause                                 | Resolution                                               |
-| ------------------------------------- | -------------------------------------------------------- |
-| Unhandled promise rejection           | Add `.catch(logError)` to the offending async call       |
-| Null reference after DB query         | Add a `NotFoundError` guard                              |
-| Database connection refused           | See §5.1                                                 |
-| Missing env variable                  | `Invalid environment variables` in the log. Fix `.env`.  |
+| Cause                         | Resolution                                              |
+| ----------------------------- | ------------------------------------------------------- |
+| Unhandled promise rejection   | Add `.catch(logError)` to the offending async call      |
+| Null reference after DB query | Add a `NotFoundError` guard                             |
+| Database connection refused   | See §5.1                                                |
+| Missing env variable          | `Invalid environment variables` in the log. Fix `.env`. |
 
 ### 4.2 Duplicate Delivery Note or DO Error
 
@@ -133,23 +133,23 @@ docker compose exec db pg_isready -U terral_user -d terral_prod
 nc -zv <db-host> 5432
 ```
 
-| Cause                                    | Resolution                                                 |
-| ---------------------------------------- | ---------------------------------------------------------- |
-| DB container not healthy yet             | Wait. Container shows `unhealthy` until pg is ready.       |
-| `DATABASE_URL` wrong host or password    | Check app `.env`.                                          |
-| Nginx on DB machine blocks the app IP    | Check `allow` directive in the stream block.               |
-| Firewall between VMs                     | Ensure 5432 open between app and db.                       |
+| Cause                                 | Resolution                                           |
+| ------------------------------------- | ---------------------------------------------------- |
+| DB container not healthy yet          | Wait. Container shows `unhealthy` until pg is ready. |
+| `DATABASE_URL` wrong host or password | Check app `.env`.                                    |
+| Nginx on DB machine blocks the app IP | Check `allow` directive in the stream block.         |
+| Firewall between VMs                  | Ensure 5432 open between app and db.                 |
 
 ### 5.2 Migration Fails
 
 Diagnose: read the full output. The failing migration file is named.
 
-| Cause                                                           | Resolution                                                            |
-| --------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Adding `NOT NULL` to a populated column                         | Add a `DEFAULT` or run a backfill migration first                     |
-| Malformed SQL                                                   | Fix, regenerate, re-run                                               |
-| Two PRs generated the same sequence number                      | Migration Serialization protocol (CODING_STANDARD.md §5.2.1)          |
-| DB disk full                                                    | `df -h`; clean up or extend the volume                                |
+| Cause                                      | Resolution                                                   |
+| ------------------------------------------ | ------------------------------------------------------------ |
+| Adding `NOT NULL` to a populated column    | Add a `DEFAULT` or run a backfill migration first            |
+| Malformed SQL                              | Fix, regenerate, re-run                                      |
+| Two PRs generated the same sequence number | Migration Serialization protocol (CODING_STANDARD.md §5.2.1) |
+| DB disk full                               | `df -h`; clean up or extend the volume                       |
 
 ### 5.3 Audit Log Missing
 
@@ -159,11 +159,11 @@ FROM audit_logs
 WHERE entity_id = '<work-order-uuid>' ORDER BY created_at DESC LIMIT 20;
 ```
 
-| Cause                                        | Resolution                                                                                         |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Service did not call `auditService.log(tx,...)` | Bug. Open a ticket. Every mutation must emit an audit entry in the same transaction.             |
-| Transaction rolled back                      | Correct behavior. The parent write also rolled back; nothing happened.                            |
-| Filter excluded it                            | Clear filters on the Audit Trail page.                                                            |
+| Cause                                           | Resolution                                                                           |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Service did not call `auditService.log(tx,...)` | Bug. Open a ticket. Every mutation must emit an audit entry in the same transaction. |
+| Transaction rolled back                         | Correct behavior. The parent write also rolled back; nothing happened.               |
+| Filter excluded it                              | Clear filters on the Audit Trail page.                                               |
 
 ## 6. Redis Issues
 
@@ -291,10 +291,10 @@ docker compose logs app --tail 100
 
 Common causes:
 
-| Cause                                      | Resolution                                          |
-| ------------------------------------------ | --------------------------------------------------- |
-| Env validation failed                      | Fix `.env`, restart.                                |
-| DB not reachable                           | See §5.1.                                           |
+| Cause                                      | Resolution                                                 |
+| ------------------------------------------ | ---------------------------------------------------------- |
+| Env validation failed                      | Fix `.env`, restart.                                       |
+| DB not reachable                           | See §5.1.                                                  |
 | Pending migration mismatched against image | Run `docker compose exec app bun run db/migrate.js` first. |
 
 ### 12.3 Nginx 502 Bad Gateway

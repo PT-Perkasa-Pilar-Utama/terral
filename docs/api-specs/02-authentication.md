@@ -42,9 +42,9 @@ Set-Cookie: terral_refresh=<token>; HttpOnly; Secure; SameSite=Strict; Max-Age=6
 
 Errors:
 
-| Code               | HTTP | Condition                                                                                    |
-| ------------------ | ---- | -------------------------------------------------------------------------------------------- |
-| `VALIDATION_ERROR` | 400  | Missing `username` or `password`. Message `"Field ini wajib diisi"` per offending field.    |
+| Code               | HTTP | Condition                                                                                                                                                         |
+| ------------------ | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VALIDATION_ERROR` | 400  | Missing `username` or `password`. Message `"Field ini wajib diisi"` per offending field.                                                                          |
 | `UNAUTHORIZED`     | 401  | Wrong username, wrong password, or inactive user. Same body in all three cases to prevent enumeration. Message: `"Username atau Password Anda Salah"` (AC-15.03). |
 
 ## POST /auth/refresh

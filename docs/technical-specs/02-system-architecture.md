@@ -30,7 +30,7 @@ graph TB
         NGINX_DB["Nginx stream proxy\nbound to app-machine IP"]
         subgraph DbContainer["Docker"]
             PG[(PostgreSQL 16)]
-            RD[(Redis 7)]
+            RD[(Redis 8)]
         end
     end
 
@@ -137,11 +137,11 @@ graph LR
 
 Deploy policy (see [../DEPLOYMENT_PLAN.md](../DEPLOYMENT_PLAN.md)):
 
-| Environment | Trigger                                           |
-| ----------- | ------------------------------------------------- |
+| Environment | Trigger                                                                                                                                        |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | Dev         | Push to `dev` branch triggers CI; image built and tagged `dev`; Tech Lead pulls on `dev-app`, or a `workflow_dispatch` job pulls automatically |
-| Test        | Manual via `workflow_dispatch` with Tech Lead approval. The Test environment does not redeploy on every merge. |
-| Prod        | GitHub Release publication. The semver tag and `latest` are published; Tech Lead pulls on `prod-app`. |
+| Test        | Manual via `workflow_dispatch` with Tech Lead approval. The Test environment does not redeploy on every merge.                                 |
+| Prod        | GitHub Release publication. The semver tag and `latest` are published; Tech Lead pulls on `prod-app`.                                          |
 
 Domain mapping:
 
@@ -153,14 +153,14 @@ Domain mapping:
 
 ## 2.5 Service Boundary Map
 
-| Service            | Folder               | Owns                                                                                    |
-| ------------------ | -------------------- | --------------------------------------------------------------------------------------- |
-| Auth               | `modules/auth/`      | Login, logout, token issue / refresh, cookie handling                                   |
+| Service            | Folder                 | Owns                                                                                           |
+| ------------------ | ---------------------- | ---------------------------------------------------------------------------------------------- |
+| Auth               | `modules/auth/`        | Login, logout, token issue / refresh, cookie handling                                          |
 | Work Order         | `modules/work-orders/` | SPK CRUD, status transitions, number generation, travel allowance lookup, additional allowance |
-| Audit              | `modules/audit/`     | Audit log writes (shared helper) and the audit query + export endpoints                 |
-| Storage            | `modules/storage/`   | S3 object IO, presigned download URLs                                                   |
-| Document Generator | `modules/documents/` | Print HTML (SPK, voucher, additional voucher), QR token lifecycle, redeem callback      |
-| Master Data        | `modules/master-data/` | Customers, materials, locations, vehicles, drivers, travel allowance rates, users     |
-| Health             | `modules/health/`    | `GET /api/v1/health` and the per-dependency sub-endpoints                               |
+| Audit              | `modules/audit/`       | Audit log writes (shared helper) and the audit query + export endpoints                        |
+| Storage            | `modules/storage/`     | S3 object IO, presigned download URLs                                                          |
+| Document Generator | `modules/documents/`   | Print HTML (SPK, voucher, additional voucher), QR token lifecycle, redeem callback             |
+| Master Data        | `modules/master-data/` | Customers, materials, locations, vehicles, drivers, travel allowance rates, users              |
+| Health             | `modules/health/`      | `GET /api/v1/health` and the per-dependency sub-endpoints                                      |
 
 Modules share the `db`, `lib`, and `middleware` packages but do not import each other's internals. When a module needs cross-service logic (for example, the Work Order service needs an audit write), it calls the audit helper in `lib/` rather than reaching into `modules/audit/`.

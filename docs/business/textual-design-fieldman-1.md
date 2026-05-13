@@ -10,6 +10,7 @@ Centered card on a gray page background. No logo or branding.
 **Subheading:** "Please enter your detail to login."
 
 **Fields (top to bottom):**
+
 1. Username — left icon (person), placeholder "Username". **Error state:** red background tint, red placeholder text, inline error message below: "This field is required"
 2. Password — left icon (key), placeholder "Password", right toggle (eye icon). **Error state:** same as above — red background tint, red placeholder text, inline error message below: "This field is required"
 
@@ -28,12 +29,14 @@ No sign-up link. No social login. No logo.
 ---
 
 ### Topbar
+
 - Left: collapse sidebar button + PERKASA logo with tagline "Innovation Towards Intelligence"
 - Right: bell icon (with notification dot) + avatar button ("AB" initials, red circle) with dropdown chevron
 
 ---
 
 ### Sidebar
+
 - **Work Order (SPK)** — active parent item, red briefcase icon
   - **Ongoing** — active, red/bold text
   - Ready To Process
@@ -49,6 +52,7 @@ No sign-up link. No social login. No logo.
 **Description:** "An in-depth description of the work order management system, highlighting current projects, their statuses, deadlines, and the main team members involved."
 
 **Filter bar (left to right):**
+
 - Search input — placeholder "Search here"
 - Dropdown — default "No. SPK" (filter type selector)
 - Text input — placeholder "Type No. SPK"
@@ -63,14 +67,14 @@ No sign-up link. No social login. No logo.
 
 **Example rows:**
 
-| No. SPK | No. Surat Jalan | Nama Pelanggan | Jenis Order | Tanggal Order | Nopol | Created Date | Updated Date |
-|---|---|---|---|---|---|---|---|
-| 260110-0017 | 2600018 | PBI | Trucking & Material | 10-01-2026, Sat | B 9898 AKK | 10-01-2026 | 10-01-2026 |
-| 251231-1101 | 2504681 | KSK | Trucking & Material | 31-12-2025, Wed | F 9888 BA | 31-12-2025 | 31-12-2025 |
-| 251231-1119 | 2504619 | ASS | Trucking Only | 31-12-2025, Wed | F 9123 DB | 31-12-2025 | 31-12-2025 |
-| 260108-0001 | 2600001 | TBQ | Trucking Only | 08-01-2026, Thu | F 9176 CK | 08-01-2026 | 08-01-2026 |
-| 260108-0002 | 2600002 | TBQ | Trucking Only | 08-01-2026, Thu | B 9765 AZ | 08-01-2026 | 08-01-2026 |
-| 260108-0003 | 2600003 | TBQ | Trucking Only | 08-01-2026, Thu | F 9656 AK | 08-01-2026 | 08-01-2026 |
+| No. SPK     | No. Surat Jalan | Nama Pelanggan | Jenis Order         | Tanggal Order   | Nopol      | Created Date | Updated Date |
+| ----------- | --------------- | -------------- | ------------------- | --------------- | ---------- | ------------ | ------------ |
+| 260110-0017 | 2600018         | PBI            | Trucking & Material | 10-01-2026, Sat | B 9898 AKK | 10-01-2026   | 10-01-2026   |
+| 251231-1101 | 2504681         | KSK            | Trucking & Material | 31-12-2025, Wed | F 9888 BA  | 31-12-2025   | 31-12-2025   |
+| 251231-1119 | 2504619         | ASS            | Trucking Only       | 31-12-2025, Wed | F 9123 DB  | 31-12-2025   | 31-12-2025   |
+| 260108-0001 | 2600001         | TBQ            | Trucking Only       | 08-01-2026, Thu | F 9176 CK  | 08-01-2026   | 08-01-2026   |
+| 260108-0002 | 2600002         | TBQ            | Trucking Only       | 08-01-2026, Thu | B 9765 AZ  | 08-01-2026   | 08-01-2026   |
+| 260108-0003 | 2600003         | TBQ            | Trucking Only       | 08-01-2026, Thu | F 9656 AK  | 08-01-2026   | 08-01-2026   |
 
 No Status column — status is implied by the active sidebar filter (Ongoing).
 
@@ -79,10 +83,12 @@ No Status column — status is implied by the active sidebar filter (Ongoing).
 ### Action Column
 
 `···` three-dot menu per row. Dropdown options:
+
 - Edit SPK (pencil icon)
 - Reprint SPK (printer icon)
 - Reprint Voucher UJ (printer icon)
 - Print Voucher UJ Tambahan (printer icon)
+
 ---
 
 ## Voucher Uang Jalan (PDF Print View)
@@ -94,6 +100,7 @@ Single-page print document, centered on white background, bordered card.
 **Title:** "VOUCHER UANG JALAN" — bold, centered, top of card.
 
 **Data fields** (label : value, left-aligned, two-column colon-separated layout):
+
 - Nama Sopir : Yusuf
 - No. Kend. : B 9898 AKK
 - Tujuan : Cianjur
@@ -122,9 +129,11 @@ No buttons, no interactive elements. Pure print layout.
 ---
 
 ### Form Layout
+
 Two-column grid.
 
 **Left column:**
+
 - Tanggal Order — date picker, **default: current date**
 - Jenis Order — dropdown, two options only: "Trucking Only" / "Trucking & Material"
 - Nama Pelanggan — **autocomplete** text input
@@ -133,6 +142,7 @@ Two-column grid.
 - Nama Material — **autocomplete**, **optional by default**; becomes **mandatory** when Jenis Order = "Trucking & Material"
 
 **Right column:**
+
 - Jenis Kendaraan — dropdown, placeholder "Select"
 - Nopol Kendaraan — **autocomplete** text input
 - Nama Sopir — **autocomplete** text input
@@ -145,23 +155,27 @@ Two-column grid.
 ### Button States & Behavior
 
 **Initial state (form incomplete):**
+
 - Kembali, Simpan (inactive/gray), Kirim (inactive), Cetak (inactive)
 - Simpan turns **active (blue)** once all mandatory fields are filled
 
 **On Simpan — success:**
+
 - Stay on page
-- Green notification: *"SPK berhasil di simpan. Lanjut kirim SPK"*
+- Green notification: _"SPK berhasil di simpan. Lanjut kirim SPK"_
 - Kembali button disappears
 - Simpan button disappears
 - Only **Kirim** is active
 
 **On Simpan — failure:**
+
 - Relevant fields highlighted red (error state)
-- Red notification with description, e.g.: *"SPK gagal disimpan. No Surat Jalan dan Nomor DO sudah terpakai"*
+- Red notification with description, e.g.: _"SPK gagal disimpan. No Surat Jalan dan Nomor DO sudah terpakai"_
 - Form stays editable for correction
 
 **On Kirim — success:**
-- Green notification: *"SPK berhasil di kirim."*
+
+- Green notification: _"SPK berhasil di kirim."_
 - **Kembali** button reappears
 - **Cetak** becomes active
 - Kirim button becomes inactive
@@ -180,9 +194,11 @@ Two-column grid.
 ---
 
 ### Form Layout
+
 Same two-column grid as Create SPK, but all fields are **pre-filled** with existing data. Each field has a **pencil icon** on the right — fields are read-only by default.
 
 **Example pre-filled values:**
+
 - Tanggal Order: 31/12/2025
 - Jenis Order: Trucking Only
 - Nama Pelanggan: ASS (shows blue checkmark when in edit mode)
@@ -195,11 +211,12 @@ Same two-column grid as Create SPK, but all fields are **pre-filled** with exist
 - No. Surat Jalan: 2504619
 - Nomor DO: (empty, placeholder "Type here")
 - Uang jalan dimuka: checked ✓, value 500.000
-- Uang jalan dimuka tambahan: 100.000 *(additional field not present in Create SPK)*
+- Uang jalan dimuka tambahan: 100.000 _(additional field not present in Create SPK)_
 
 ---
 
 ### Field Edit Behavior
+
 - Each field is **locked by default** (read-only, gray background)
 - Clicking the **pencil icon** on a field enables that specific field for editing
 - After editing, a **check icon** replaces the pencil — clicking it confirms the change
@@ -210,19 +227,23 @@ Same two-column grid as Create SPK, but all fields are **pre-filled** with exist
 ### Button States & Flow
 
 **Initial state (no edits made):**
+
 - Batal | Simpan (inactive) | Kirim (inactive)
 
 **After any field is unlocked via pencil:**
+
 - Batal | **Simpan (active/blue)** | Kirim (inactive)
 
 **On Simpan — success:**
-- Green notification top-right: *"SPK berhasil disimpan"*
+
+- Green notification top-right: _"SPK berhasil disimpan"_
 - Batal disappears
 - Simpan becomes inactive
 - **Kirim becomes active (blue)**
 
 **On Kirim — success:**
-- Green notification top-right: *"SPK berhasil dikirim"*
+
+- Green notification top-right: _"SPK berhasil dikirim"_
 - Kirim becomes inactive
 - **Kembali** button appears
 - Simpan and Kirim remain inactive
@@ -243,11 +264,11 @@ Same layout as Ongoing list page, with these differences:
 
 **Example rows:**
 
-| No. SPK | No. Surat Jalan | Nama Pelanggan | Jenis Order | Tanggal Order | Nopol | Created Date | Updated Date | Action |
-|---|---|---|---|---|---|---|---|---|
-| 260109-0004 | 2600004 | VCT | Trucking Only | 09-01-2026, Fri | B 9211 BK | 09-01-2026 | 09-01-2026 | View SPK |
-| 260109-0005 | 2600005 | VCT | Trucking & Material | 09-01-2026, Fri | F 9888 AA | 09-01-2026 | 09-01-2026 | View SPK |
-| 260109-0006 | 2600006 | BRK | Trucking & Material | 09-01-2026, Fri | F 9888 AB | 09-01-2026 | 09-01-2026 | View SPK |
+| No. SPK     | No. Surat Jalan | Nama Pelanggan | Jenis Order         | Tanggal Order   | Nopol     | Created Date | Updated Date | Action   |
+| ----------- | --------------- | -------------- | ------------------- | --------------- | --------- | ------------ | ------------ | -------- |
+| 260109-0004 | 2600004         | VCT            | Trucking Only       | 09-01-2026, Fri | B 9211 BK | 09-01-2026   | 09-01-2026   | View SPK |
+| 260109-0005 | 2600005         | VCT            | Trucking & Material | 09-01-2026, Fri | F 9888 AA | 09-01-2026   | 09-01-2026   | View SPK |
+| 260109-0006 | 2600006         | BRK            | Trucking & Material | 09-01-2026, Fri | F 9888 AB | 09-01-2026   | 09-01-2026   | View SPK |
 
 ---
 
@@ -258,6 +279,7 @@ Same layout as Ongoing list page, with these differences:
 **Breadcrumb:** ← 260110-0017 / VIEW SPK
 
 **Top-right actions:**
+
 - Badge: "Voucher Redeemed" (green, pill shape)
 - Button: "Redeem History" (envelope/history icon, blue text)
 
@@ -269,13 +291,13 @@ Same layout as Ongoing list page, with these differences:
 
 Three-column data grid, label (light) + value (bold):
 
-| Column 1 | | Column 2 | | Column 3 | |
-|---|---|---|---|---|---|
-| Nomor SPK | 260110-0017 | Lokasi Asal | Ciamis | Nomor Surat Jalan | 2600018 |
-| Tanggal Order | 10 January 2026 | Lokasi Tujuan | Cianjur | Nomor DO | 260006 |
-| Jenis Order | Trucking & Material | Jenis Kendaraan | Internal | Uang Jalan dimuka | Rp 500.000 |
-| Nama Pelanggan | PBI | Nopol Kendaraan | B 9898 AKK | Penambahan Uang Jalan dimuka | Rp 100.000 |
-| Nama Material | Screening Item B | Nama Sopir | Yusuf | Total Uang Jalan dimuka | Rp 600.000 |
+| Column 1       |                     | Column 2        |            | Column 3                     |            |
+| -------------- | ------------------- | --------------- | ---------- | ---------------------------- | ---------- |
+| Nomor SPK      | 260110-0017         | Lokasi Asal     | Ciamis     | Nomor Surat Jalan            | 2600018    |
+| Tanggal Order  | 10 January 2026     | Lokasi Tujuan   | Cianjur    | Nomor DO                     | 260006     |
+| Jenis Order    | Trucking & Material | Jenis Kendaraan | Internal   | Uang Jalan dimuka            | Rp 500.000 |
+| Nama Pelanggan | PBI                 | Nopol Kendaraan | B 9898 AKK | Penambahan Uang Jalan dimuka | Rp 100.000 |
+| Nama Material  | Screening Item B    | Nama Sopir      | Yusuf      | Total Uang Jalan dimuka      | Rp 600.000 |
 
 **Section II — Detail Volume** (collapsed)
 
@@ -303,12 +325,12 @@ Same base layout as other list views, with these differences:
 
 **Example rows (truncated dates with "..."):**
 
-| No. SPK | No. Surat Jalan | Nama Pelanggan | Jenis Order | Tanggal Order | Tanggal Selesai | Nama Material | Nopol |
-|---|---|---|---|---|---|---|---|
-| TM.INT.251231-1101 | 2504681 | KSK | Trucking &... | 31-12-2025... | 31-12-2025... | Screening | F 9888 BA |
-| TO.EXT.251231-1119 | 2504619 | ASS | Trucking Only | 31-12-2025... | 31-12-2025... | Screening | F 9123 DB |
-| TO.EXT.260108-0001 | 2600001 | TBQ | Trucking Only | 08-01-202... | 08-01-202... | Screening | F 9176 CK |
-| TO.INT.260108-0003 | 2600003 | TBQ | Trucking Only | 08-01-202... | 08-01-202... | Screening | F 9656 AK |
+| No. SPK            | No. Surat Jalan | Nama Pelanggan | Jenis Order   | Tanggal Order | Tanggal Selesai | Nama Material | Nopol     |
+| ------------------ | --------------- | -------------- | ------------- | ------------- | --------------- | ------------- | --------- |
+| TM.INT.251231-1101 | 2504681         | KSK            | Trucking &... | 31-12-2025... | 31-12-2025...   | Screening     | F 9888 BA |
+| TO.EXT.251231-1119 | 2504619         | ASS            | Trucking Only | 31-12-2025... | 31-12-2025...   | Screening     | F 9123 DB |
+| TO.EXT.260108-0001 | 2600001         | TBQ            | Trucking Only | 08-01-202...  | 08-01-202...    | Screening     | F 9176 CK |
+| TO.INT.260108-0003 | 2600003         | TBQ            | Trucking Only | 08-01-202...  | 08-01-202...    | Screening     | F 9656 AK |
 
 ---
 
@@ -326,13 +348,13 @@ Same base layout as other list views, with these differences:
 
 Same three-column data grid as Ready To Process view. "Jenis Order" label is a blue clickable link.
 
-| Column 1 | | Column 2 | | Column 3 | |
-|---|---|---|---|---|---|
-| Nomor SPK | 260110-0017 | Lokasi Asal | Ciamis | Nomor Surat Jalan | 2600018 |
-| Tanggal Order | 10 January 2026 | Lokasi Tujuan | Cianjur | Nomor DO | 260006 |
-| Jenis Order | Trucking & Material | Jenis Kendaraan | Internal | Uang Jalan dimuka | Rp 500.000 |
-| Nama Pelanggan | PBI | Nopol Kendaraan | B 9898 AKK | Penambahan Uang Jalan dimuka | Rp 100.000 |
-| Nama Material | Screening Item B | Nama Sopir | Yusuf | Total Uang Jalan dimuka | Rp 600.000 |
+| Column 1       |                     | Column 2        |            | Column 3                     |            |
+| -------------- | ------------------- | --------------- | ---------- | ---------------------------- | ---------- |
+| Nomor SPK      | 260110-0017         | Lokasi Asal     | Ciamis     | Nomor Surat Jalan            | 2600018    |
+| Tanggal Order  | 10 January 2026     | Lokasi Tujuan   | Cianjur    | Nomor DO                     | 260006     |
+| Jenis Order    | Trucking & Material | Jenis Kendaraan | Internal   | Uang Jalan dimuka            | Rp 500.000 |
+| Nama Pelanggan | PBI                 | Nopol Kendaraan | B 9898 AKK | Penambahan Uang Jalan dimuka | Rp 100.000 |
+| Nama Material  | Screening Item B    | Nama Sopir      | Yusuf      | Total Uang Jalan dimuka      | Rp 600.000 |
 
 ---
 
@@ -340,26 +362,28 @@ Same three-column data grid as Ready To Process view. "Jenis Order" label is a b
 
 Two sub-columns: **Tonase (Ton)** and **Kubikasi (M3)**
 
-| Field | Tonase (Ton) | Kubikasi (M3) |
-|---|---|---|
-| Tanggal Selesai | 11 January 2026 | — |
-| Unit Satuan Angkut | Tonase (Ton) | Kubikasi (M3) |
-| Density | 1.4 | 1 |
-| Volume Loading | 35 | 25 |
-| Volume Unloading | 34 | 24.29 |
-| Selisih Volume | 1 | 0.71 |
+| Field              | Tonase (Ton)    | Kubikasi (M3) |
+| ------------------ | --------------- | ------------- |
+| Tanggal Selesai    | 11 January 2026 | —             |
+| Unit Satuan Angkut | Tonase (Ton)    | Kubikasi (M3) |
+| Density            | 1.4             | 1             |
+| Volume Loading     | 35              | 25            |
+| Volume Unloading   | 34              | 24.29         |
+| Selisih Volume     | 1               | 0.71          |
 
 ---
 
 ### Section III — Detail Lampiran (expanded, ⊖)
 
 Five file cards in a horizontal row, each with:
+
 - Document icon
 - File label (title)
 - Filename (e.g. `surat_jalan_perusahaan.pdf`)
 - "Download file" link (blue, download icon)
 
 Files:
+
 1. Surat Jalan Perusahaan — `surat_jalan_perusahaan.pdf`
 2. Surat Jalan Asal (Quarry) — `surat_jalan_quarry.pdf`
 3. Surat Penjualan Asal (Quarry) — `surat_penjualan_quary.pdf`

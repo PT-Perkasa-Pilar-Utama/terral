@@ -2,29 +2,29 @@
 
 ## 8.1 Performance Targets
 
-| Requirement                                                                 | Target                                                             |
-| --------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| API median latency for `GET` list and detail endpoints                       | <= 200 ms at the expected peak (<100 named users)                  |
-| API median latency for `"Create SPK"` `"Kirim"` and `"Proses SPK"` `"Kirim"`                 | <= 600 ms end-to-end including audit write, counter, voucher, QR   |
-| Master-data autocomplete                                                     | <= 120 ms on Redis cache hit; <= 300 ms on cache miss              |
-| Print HTML generation                                                        | <= 400 ms                                                          |
-| Audit trail list query                                                       | <= 500 ms for typical date ranges (1 month, <= 10 k rows)          |
-| Audit XLSX export                                                            | <= 5 s for 10 k rows                                               |
-| Initial SPA load on a typical office network                                 | <= 2.5 s to interactive                                            |
+| Requirement                                                                  | Target                                                           |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| API median latency for `GET` list and detail endpoints                       | <= 200 ms at the expected peak (<100 named users)                |
+| API median latency for `"Create SPK"` `"Kirim"` and `"Proses SPK"` `"Kirim"` | <= 600 ms end-to-end including audit write, counter, voucher, QR |
+| Master-data autocomplete                                                     | <= 120 ms on Redis cache hit; <= 300 ms on cache miss            |
+| Print HTML generation                                                        | <= 400 ms                                                        |
+| Audit trail list query                                                       | <= 500 ms for typical date ranges (1 month, <= 10 k rows)        |
+| Audit XLSX export                                                            | <= 5 s for 10 k rows                                             |
+| Initial SPA load on a typical office network                                 | <= 2.5 s to interactive                                          |
 
 Targets assume the capacity in [8.2](#82-capacity-and-scale). They are design guardrails, not contractual SLAs.
 
 ## 8.2 Capacity and Scale
 
-| Dimension                   | Phase 1 target                                      |
-| --------------------------- | --------------------------------------------------- |
-| Named users                 | under 100 across all roles                          |
-| Work orders per day         | ~200                                                |
-| Work orders per year        | ~50 k                                               |
-| Attachments per SPK         | 4 mandatory plus up to several `others`             |
-| Attachment size             | up to 10 MB per file                                |
-| Audit rows per day          | ~1 k at peak                                        |
-| S3 object count per year    | ~500 k                                              |
+| Dimension                | Phase 1 target                          |
+| ------------------------ | --------------------------------------- |
+| Named users              | under 100 across all roles              |
+| Work orders per day      | ~200                                    |
+| Work orders per year     | ~50 k                                   |
+| Attachments per SPK      | 4 mandatory plus up to several `others` |
+| Attachment size          | up to 10 MB per file                    |
+| Audit rows per day       | ~1 k at peak                            |
+| S3 object count per year | ~500 k                                  |
 
 A single app machine and a single DB machine handle these targets with headroom. Horizontal scaling is not in scope for Phase 1.
 
@@ -43,12 +43,12 @@ A single app machine and a single DB machine handle these targets with headroom.
 
 ## 8.5 Browser and Device Support
 
-| Surface          | Support                                                                     |
-| ---------------- | --------------------------------------------------------------------------- |
-| UI               | Latest 2 versions of Chrome, Firefox, Edge (Chromium), Safari               |
-| Print output     | Browser print dialog only                                                   |
-| Screen sizes     | Desktop first (>= 1280 px). Mobile is not in scope.                         |
-| Accessibility    | WCAG 2.1 AA for form fields, color contrast, keyboard navigation on core forms |
+| Surface       | Support                                                                        |
+| ------------- | ------------------------------------------------------------------------------ |
+| UI            | Latest 2 versions of Chrome, Firefox, Edge (Chromium), Safari                  |
+| Print output  | Browser print dialog only                                                      |
+| Screen sizes  | Desktop first (>= 1280 px). Mobile is not in scope.                            |
+| Accessibility | WCAG 2.1 AA for form fields, color contrast, keyboard navigation on core forms |
 
 ## 8.6 Localization
 
@@ -71,6 +71,7 @@ A single app machine and a single DB machine handle these targets with headroom.
   - `max-file=10`
 
   That caps each container's log at ~500 MB disk. Configured on the app container's `docker-compose.app.prod.yml`.
+
 - Nginx rotates via the host's `logrotate`:
   - `daily`, `rotate 14` (two weeks of access and error logs retained).
   - `compress`, `delaycompress`, `missingok`, `notifempty`, `create 0640 www-data adm`.
@@ -93,8 +94,8 @@ A single app machine and a single DB machine handle these targets with headroom.
 
 ## 8.10 Domains (Phase 1)
 
-| Environment | URL                                                       |
-| ----------- | --------------------------------------------------------- |
-| Dev         | `https://dev.terral.devoutsys.com`                        |
-| Test        | `https://test.terral.devoutsys.com`                       |
-| Prod        | TBD (assigned before the production cutover)              |
+| Environment | URL                                          |
+| ----------- | -------------------------------------------- |
+| Dev         | `https://dev.terral.devoutsys.com`           |
+| Test        | `https://test.terral.devoutsys.com`          |
+| Prod        | TBD (assigned before the production cutover) |

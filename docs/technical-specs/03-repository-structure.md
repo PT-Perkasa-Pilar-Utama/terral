@@ -187,7 +187,7 @@ terral/                                   # git@github.com:PT-Perkasa-Pilar-Utam
 │   │   ├── seed-dev.ts
 │   │   ├── seed-prod.ts
 │   │   └── seed-qa.ts
-│   └── middleware.ts                     # Next.js edge middleware (auth redirect, CSP, request id)
+│   └── proxy.ts                          # Next 16 global proxy (CSP, security headers, request id). Renamed from `middleware.ts`.
 ├── packages/
 │   └── shared/                           # Cross-cutting enums + constants only. No request or response schemas here.
 │       ├── src/
@@ -238,18 +238,18 @@ terral/                                   # git@github.com:PT-Perkasa-Pilar-Utam
 
 ## 3.3 Naming Conventions
 
-| Item                    | Convention                    | Example                               |
-| ----------------------- | ----------------------------- | ------------------------------------- |
-| Folders                 | `kebab-case`                  | `work-orders/`, `master-data/`        |
-| TypeScript files        | `kebab-case`                  | `create.service.ts`                   |
-| React component files   | `kebab-case`                  | `work-order-table.view.tsx`           |
-| Test files              | Source name + `.test`         | `work-orders.service.test.ts`         |
-| Constants               | `SCREAMING_SNAKE_CASE`        | `MAX_ATTACHMENT_SIZE_MB`              |
-| Variables / functions   | `camelCase`, verb first       | `createWorkOrder`                     |
-| Types / interfaces      | `PascalCase`                  | `CreateWorkOrderInput`                |
-| Zod schemas             | `camelCase` + `Schema` suffix | `createWorkOrderSchema`               |
-| DB table objects        | `camelCase`, plural           | `workOrders`, `auditLogs`             |
-| Environment variables   | `SCREAMING_SNAKE_CASE`        | `DATABASE_URL`, `S3_BUCKET_PREFIX`    |
+| Item                  | Convention                    | Example                            |
+| --------------------- | ----------------------------- | ---------------------------------- |
+| Folders               | `kebab-case`                  | `work-orders/`, `master-data/`     |
+| TypeScript files      | `kebab-case`                  | `create.service.ts`                |
+| React component files | `kebab-case`                  | `work-order-table.view.tsx`        |
+| Test files            | Source name + `.test`         | `work-orders.service.test.ts`      |
+| Constants             | `SCREAMING_SNAKE_CASE`        | `MAX_ATTACHMENT_SIZE_MB`           |
+| Variables / functions | `camelCase`, verb first       | `createWorkOrder`                  |
+| Types / interfaces    | `PascalCase`                  | `CreateWorkOrderInput`             |
+| Zod schemas           | `camelCase` + `Schema` suffix | `createWorkOrderSchema`            |
+| DB table objects      | `camelCase`, plural           | `workOrders`, `auditLogs`          |
+| Environment variables | `SCREAMING_SNAKE_CASE`        | `DATABASE_URL`, `S3_BUCKET_PREFIX` |
 
 All code identifiers are English. Business labels shown to users are Bahasa Indonesia and live in view files as string literals.
 

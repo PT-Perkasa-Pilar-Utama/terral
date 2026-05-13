@@ -56,6 +56,13 @@ Every pull request must satisfy this checklist before the Tech Lead approves. De
 - [ ] No `/send` endpoint or similar. `"Kirim"` maps to the business mutation; `"Simpan"` is client-side only.
 - [ ] Deviations from the API spec are called out in the PR description.
 
+### OpenAPI (`next-openapi-gen`)
+
+- [ ] Every `src/app/api/v1/**/route.ts` export has a JSDoc block ending with `@openapi` plus the relevant `@tag`, `@body`, `@response`, and (for authenticated routes) `@auth bearer` tags.
+- [ ] `public/openapi.json` is staged in this PR and reflects the endpoint changes. The `paths` map should show the new/changed routes. Run `bun run openapi:generate` if it does not (this is automatic on `bun run build`).
+- [ ] The Scalar UI at `/api/v1/docs` lists the new endpoints when the dev server is running.
+- [ ] Removed endpoints are also removed from `public/openapi.json`.
+
 ### Security
 
 - [ ] New endpoints apply `withRbac(...)` with the correct role list.

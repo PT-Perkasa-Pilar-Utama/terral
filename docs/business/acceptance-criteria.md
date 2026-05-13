@@ -6,18 +6,19 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 
 ## Sprints at a Glance
 
-| Sprint | Focus                                  | User Stories                                | AC Count | File |
-| ------ | -------------------------------------- | ------------------------------------------- | -------- | ---- |
-| 1      | Create SPK + Login + List shells       | US-01, US-02, US-03, US-04, US-13, US-15, US-16 | 55       | [acceptance-criteria-sprint-1.md](acceptance-criteria-breakdown/acceptance-criteria-sprint-1.md) |
-| 2      | Selesai + Proses SPK + Audit           | US-06, US-07, US-08, US-09, US-14           | 33       | [acceptance-criteria-sprint-2.md](acceptance-criteria-breakdown/acceptance-criteria-sprint-2.md) |
-| 3      | Edit SPK + Detail SPK + UJ Tambahan    | US-05, US-10, US-11, US-12                  | 34       | [acceptance-criteria-sprint-3.md](acceptance-criteria-breakdown/acceptance-criteria-sprint-3.md) |
-| 4      | Master Data (CRUD)                     | US-17, US-18, US-19, US-20, US-21, US-22, US-23 | (TBD)    | [acceptance-criteria-sprint-4.md](acceptance-criteria-breakdown/acceptance-criteria-sprint-4.md) |
+| Sprint | Focus                               | User Stories                                    | AC Count | File                                                                                             |
+| ------ | ----------------------------------- | ----------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------ |
+| 1      | Create SPK + Login + List shells    | US-01, US-02, US-03, US-04, US-13, US-15, US-16 | 55       | [acceptance-criteria-sprint-1.md](acceptance-criteria-breakdown/acceptance-criteria-sprint-1.md) |
+| 2      | Selesai + Proses SPK + Audit        | US-06, US-07, US-08, US-09, US-14               | 33       | [acceptance-criteria-sprint-2.md](acceptance-criteria-breakdown/acceptance-criteria-sprint-2.md) |
+| 3      | Edit SPK + Detail SPK + UJ Tambahan | US-05, US-10, US-11, US-12                      | 34       | [acceptance-criteria-sprint-3.md](acceptance-criteria-breakdown/acceptance-criteria-sprint-3.md) |
+| 4      | Master Data (CRUD)                  | US-17, US-18, US-19, US-20, US-21, US-22, US-23 | (TBD)    | [acceptance-criteria-sprint-4.md](acceptance-criteria-breakdown/acceptance-criteria-sprint-4.md) |
 
 ## Sprint 1 — Create SPK + Login + List shells
 
 [Full bodies →](acceptance-criteria-breakdown/acceptance-criteria-sprint-1.md)
 
 ### US-01 Membuat SPK Baru (Fieldman 1)
+
 - AC-01.01 — Mengakses halaman Buat SPK (+)
 - AC-01.02 — Melihat tombol yang aktif saat pengisian form SPK
 - AC-01.03 — Melihat tombol Simpan menjadi aktif setelah seluruh field mandatory terisi
@@ -42,6 +43,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 > Note: AC-01.13 is not present in the source; numbering skips from .12 to .14.
 
 ### US-02 Mengisi Data di Field Auto Complete (Fieldman 1)
+
 - AC-02.01 — Filter list pelanggan di field Nama Pelanggan berdasarkan kata kunci
 - AC-02.03 — Memilih pelanggan dari hasil filter
 - AC-02.04 — Filter list lokasi di field Lokasi Asal dan Lokasi Tujuan berdasarkan kata kunci
@@ -55,6 +57,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 > Note: AC-02.02 is not present in the source; numbering jumps from .01 to .03.
 
 ### US-03 Mengisi Uang Jalan Otomatis (Fieldman 1)
+
 - AC-03.01 — Auto-fill di field uang jalan dari database relasi lokasi
 - AC-03.02 — Field uang jalan menjadi read-only setelah auto-fill
 - AC-03.03 — Nilai uang jalan update otomatis jika lokasi diubah
@@ -63,6 +66,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-03.06 — Melihat tombol aktif yang bisa diakses di kolom Action setelah membuat SPK dengan tanpa Uang Jalan Dimuka
 
 ### US-04 Mencetak SPK dan Voucher Uang Jalan (Fieldman 1)
+
 - AC-04.01 — Mencetak 2 lembar dokumen SPK
 - AC-04.02 — Mencetak 1 lembar Voucher Uang Jalan
 - AC-04.03 — Melihat format Voucher Uang Jalan yang akan dicetak
@@ -70,6 +74,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-04.05 — Tombol Cetak disabled sebelum SPK disimpan dan dikirim
 
 ### US-13 Sub-menu SPK per-Status (Fieldman 1, Fieldman 2, Super Admin)
+
 - AC-13.01 — Melihat SPK dengan status Ongoing
 - AC-13.02 — Melihat SPK dengan status Ready to Process
 - AC-13.03 — Melihat SPK dengan status Done
@@ -85,6 +90,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-13.13 — Melihat kolom action di SPK yang berstatus Done untuk Super Admin
 
 ### US-15 Login Akun (Fieldman 1, Fieldman 2, Super Admin)
+
 - AC-15.01 — Login Akun Berhasil
 - AC-15.02 — Melihat notifikasi success login
 - AC-15.03 — Login Akun Gagal karena salah memasukkan username dan/atau password
@@ -92,6 +98,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 > Note: source had three rows all labeled AC-15.01; renumbered to AC-15.01, AC-15.02, AC-15.03 so each scenario has a unique id.
 
 ### US-16 Logout Akun (Fieldman 1, Fieldman 2, Super Admin)
+
 - AC-16.01 — Logout Akun
 
 ---
@@ -101,12 +108,14 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 [Full bodies →](acceptance-criteria-breakdown/acceptance-criteria-sprint-2.md)
 
 ### US-06 Menyelesaikan SPK (Status Ready) (Fieldman 2)
+
 - AC-06.01 — Status SPK berubah dari Ongoing ke Ready To Process
 - AC-06.02 — Supir menjadi Available setelah SPK berubah ke status Ready To Process
 - AC-06.03 — Kendaraan menjadi Available setelah SPK berubah ke status Ready To Process
 - AC-06.04 — Tombol Action berubah setelah status Ready To Process
 
 ### US-07 Mengedit SPK saat Proses SPK (Fieldman 2)
+
 - AC-07.01 — Membuka halaman Proses SPK
 - AC-07.02 — Semua data SPK ditampilkan di Section I
 - AC-07.03 — Mengedit detail SPK
@@ -119,6 +128,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-07.10 — Menyelesaikan pemeriksaan data SPK di Section I
 
 ### US-08 Memproses SPK (Input Detail SPK 2) (Fieldman 2)
+
 - AC-08.01 — Melihat isi form di dalam accordion list dari Section II - Detail SPK 2
 - AC-08.02 — Mengisi Detail SPK di section II dengan data volume
 - AC-08.03 — Melihat hasil kalkulasi otomatis Volume Loading di kolom Kubikasi (M3)
@@ -127,6 +137,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-08.06 — Section 3 terbuka setelah Section 2 selesai
 
 ### US-09 Upload Lampiran SPK (Fieldman 2)
+
 - AC-09.01 — Upload lampiran untuk setiap kategori
 - AC-09.02 — Kategori Lain-Lain dapat menampung multiple files
 - AC-09.03 — Tombol Simpan aktif setelah upload lengkap
@@ -138,6 +149,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-09.09 — Nomor SPK ditambah prefix sesuai jenis order
 
 ### US-14 Melihat Riwayat Perubahan Data SPK (Fieldman 1, Fieldman 2, Super Admin)
+
 - AC-14.01 — Mengakses halaman menu Edit History
 - AC-14.02 — Filter tampilan daftar Edit History berdasarkan Record ID
 - AC-14.03 — Filter tampilan daftar Edit History berdasarkan Date Range
@@ -150,6 +162,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 [Full bodies →](acceptance-criteria-breakdown/acceptance-criteria-sprint-3.md)
 
 ### US-05 Menambah Uang Jalan (Super Admin)
+
 - AC-05.01 — Melihat tombol Penambah UJ muncul di kolom Action ketika Uang Jalan dari SPK sudah dicairkan
 - AC-05.02 — Mengakses halaman edit untuk menambahkan Uang Jalan
 - AC-05.03 — Menambah uang jalan dari SPK dengan uang jalan yang sudah dicairkan
@@ -159,6 +172,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-05.07 — Total uang jalan terakumulasi
 
 ### US-10 Mengedit SPK (Fieldman 1, Fieldman 2, Super Admin)
+
 - AC-10.01 — Membuka form Edit SPK
 - AC-10.02 — Fieldman 1 mengedit field SPK yang diizinkan
 - AC-10.03 — Super Admin dapat mengedit seluruh field SPK yang berstatus Ongoing
@@ -177,6 +191,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-10.16 — Perubahan tercatat di Edit History
 
 ### US-11 Melihat Detail SPK (Fieldman 1, Fieldman 2, Super Admin)
+
 - AC-11.01 — Melihat halaman Detail SPK yang berstatus Ongoing
 - AC-11.02 — Melihat halaman Detail SPK yang berstatus Ready To Process
 - AC-11.03 — Melihat halaman Detail SPK yang berstatus Done
@@ -185,6 +200,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-11.06 — Melihat informasi riwayat pencairan uang jalan
 
 ### US-12 Mencetak Voucher Uang Jalan Tambahan (Fieldman 1, Super Admin)
+
 - AC-12.01 — Melihat tombol Print Voucher UJ Tambahan muncul di kolom Action dari SPK
 - AC-12.02 — Mencetak voucher uang jalan tambahan
 - AC-12.03 — Pencetakan Voucher Uang Jalan Tambahan tercatat di riwayat pencairan
@@ -212,6 +228,6 @@ Detailed ACs for US-17 through US-23 have not yet been authored by the product o
 ## Format Conventions
 
 - **AC-ID** is `AC-<US-number>.<sequence>` and is stable across sprint files. Other docs (TASK_BREAKDOWN.md, api-specs, technical-specs) reference these ids verbatim.
-- **Bodies** use Gherkin (`Given … When … Then …` with `And` continuations) inside a ```` ```gherkin ```` fence.
+- **Bodies** use Gherkin (`Given … When … Then …` with `And` continuations) inside a ` ```gherkin ` fence.
 - **Per-user-story heading**: `## US-XX — <Title> (<Persona>)` appears once per user story in the sprint file. AC entries follow as `### AC-XX.YY — <Scenario>`.
 - **UI labels** (Bahasa Indonesia) are quoted; all field names follow the GLOSSARY mapping to English schema columns.

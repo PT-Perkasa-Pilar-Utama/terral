@@ -109,13 +109,13 @@ There is no `/send` endpoint. In `"Create SPK"`, `"Simpan"` is a client-side loc
 
 ## Files in This Directory
 
-| File                                          | Covers                                                                                      |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| [01-conventions.md](01-conventions.md)        | Base URL, envelope, pagination, status codes, error codes, localization of error messages   |
-| [02-authentication.md](02-authentication.md)  | Login, refresh, logout                                                                      |
-| [03-work-orders.md](03-work-orders.md)        | SPK CRUD, transitions, `"Uang Jalan Tambahan"`                                              |
-| [04-documents.md](04-documents.md)            | Print HTML, QR reprint, QR redeem                                                           |
-| [05-audit.md](05-audit.md)                    | Edit History list and XLSX export                                                           |
-| [06-storage.md](06-storage.md)                | File upload and presigned download                                                          |
-| [07-master-data.md](07-master-data.md)        | CRUD and autocomplete for customers, materials, locations, travel allowance rates, vehicles, drivers, users |
-| [08-system.md](08-system.md)                  | Health endpoints (aggregate and per-dependency and per-module)                              |
+| File                                         | Covers                                                                                                      |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| [01-conventions.md](01-conventions.md)       | Base URL, envelope, pagination, status codes, error codes, localization of error messages                   |
+| [02-authentication.md](02-authentication.md) | Login, refresh, logout                                                                                      |
+| [03-work-orders.md](03-work-orders.md)       | SPK CRUD, transitions, `"Uang Jalan Tambahan"`                                                              |
+| [04-documents.md](04-documents.md)           | Print HTML, QR reprint, QR redeem                                                                           |
+| [05-audit.md](05-audit.md)                   | Edit History list and XLSX export                                                                           |
+| [06-storage.md](06-storage.md)               | File upload and presigned download                                                                          |
+| [07-master-data.md](07-master-data.md)       | CRUD and autocomplete for customers, materials, locations, travel allowance rates, vehicles, drivers, users |
+| [08-system.md](08-system.md)                 | Health endpoints (aggregate and per-dependency and per-module)                                              |
