@@ -53,6 +53,10 @@ export async function probeRedis(): Promise<ComponentHealthResponse> {
     maxRetriesPerRequest: 1,
     connectTimeout: 2000,
   });
+  // ioredis emits `error` whenever a socket fails. We surface that as
+  // `status: "down"` via the try/catch below, so the noop handler here only
+  // exists to keep the event from bubbling to the process as "unhandled".
+  client.on("error", () => {});
   try {
     await client.connect();
     const reply = await client.ping();
