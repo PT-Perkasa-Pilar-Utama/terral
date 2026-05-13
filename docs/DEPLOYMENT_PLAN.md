@@ -60,13 +60,34 @@ Key points:
 
 ## 3. Branch and Deploy Policy
 
-| Event                        | CI run | Image build trigger              | Deploy behavior                                                                         |
-| ---------------------------- | ------ | -------------------------------- | --------------------------------------------------------------------------------------- |
-| PR opened against `dev`      | Yes    | No image built                   | No deploy                                                                               |
-| Push or merge to any branch  | Yes    | No image built                   | No deploy                                                                               |
-| `workflow_dispatch` for Dev  | Yes    | `:dev` built and pushed to GHCR  | Tech Lead runs the workflow and rolls the image on `dev-app`                            |
-| `workflow_dispatch` for Test | Yes    | `:test` built and pushed to GHCR | Tech Lead runs the workflow (scheduled for the sprint QA cycle) and rolls on `test-app` |
-| Release published on `main`  | Yes    | `:<semver>` and `:latest` built  | Prod rolls after the Tech Lead pulls and restarts on `prod-app`                         |
+| Event                        | CI run | Image build trigger                                                   | Deploy behavior                                                                       |
+| ---------------------------- | ------ | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| PR opened against `dev`      | Yes    | No image built                                                        | No deploy                                                                             |
+| Push or merge to any branch  | Yes    | No image built                                                        | No deploy                                                                             |
+| `workflow_dispatch` for Dev  | Yes    | `:dev`, `:dev-<version>`, `:<version>` pushed to GHCR                 | Tech Lead runs the workflow with an explicit `version` input; Jenkins rolls `dev-app` |
+| `workflow_dispatch` for Test | Yes    | `:test`, `:test-<version>`, `:<version>` pushed to GHCR               | Tech Lead runs the workflow before QA; Jenkins rolls `test-app`                       |
+| `workflow_dispatch` for Prod | Yes    | `:prod`, `:prod-<version>`, `:<version>` pushed to GHCR               | Reserved for hotfix re-publishes; preferred path is a Release tag (see below)         |
+| Release published on `main`  | Yes    | `:<semver>`, `:<major>.<minor>`, `:prod`, `:prod-<semver>`, `:latest` | Tech Lead cuts a Release; Jenkins on `prod-app` rolls after the Release is published  |
+
+### Image tag scheme
+
+Every workflow run publishes **both a sliding pointer and an immutable semver tag**. The sliding pointer is what Jenkins follows by default; the semver is the pin for rollbacks and audit.
+
+| Tag                | Mutability | Purpose                                                                                   |
+| ------------------ | ---------- | ----------------------------------------------------------------------------------------- |
+| `:dev`             | sliding    | Latest dev build. `TERRAL_IMAGE_TAG=dev` in `~/terral-app/.env` on `dev-app` follows it.  |
+| `:dev-<version>`   | immutable  | Pinned dev artifact (e.g. `:dev-0.1.0`). Use for reproducible rollbacks on dev.           |
+| `:test`            | sliding    | Latest test build. `TERRAL_IMAGE_TAG=test` on `test-app`.                                 |
+| `:test-<version>`  | immutable  | Pinned test artifact (e.g. `:test-0.1.0`).                                                |
+| `:prod`            | sliding    | Latest production build. `TERRAL_IMAGE_TAG=prod` on `prod-app`.                           |
+| `:prod-<version>`  | immutable  | Pinned production artifact (e.g. `:prod-1.2.3`). Use for rollbacks on prod.               |
+| `:<version>`       | immutable  | Bare semver (e.g. `:0.1.0`, `:1.2.3`). Same digest as the env-scoped pin.                 |
+| `:<major>.<minor>` | sliding    | Patch tracker (e.g. `:1.2`). Released-only.                                               |
+| `:latest`          | sliding    | Most recent production release. Convenience pointer; do **not** rely on it for rollbacks. |
+
+`workflow_dispatch` requires an explicit `version` input — the workflow validates the value against `MAJOR.MINOR.PATCH[-prerelease][+build]` semver before doing anything. `release` events derive `version` from the git tag (e.g. `v1.2.3` → `1.2.3`).
+
+The `App VM` `~/terral-app/.env` decides which tag the runtime follows. Set `TERRAL_IMAGE_TAG=prod` to track sliding prod, or `TERRAL_IMAGE_TAG=prod-1.2.3` to pin to a specific build. Jenkins (`§4.7`) passes the value through to `docker compose -f docker-compose.app.prod.yml pull` without modification.
 
 All image builds are manual. CI checks (lint, type-check, test, build verification) run on every PR and every push. No push event triggers a Docker image build or an environment roll.
 
@@ -444,7 +465,12 @@ relevant Jenkins job after the GHCR image is published.
 
 ### 5.1 Dev
 
-Triggered by the Tech Lead running `Actions -> Deploy -> Run workflow -> environment=dev, tag=dev`. The workflow builds the `:dev` image. Jenkins on `dev-app` then rolls it (manual `Build with Parameters` with `IMAGE_TAG=dev`); the underlying commands are:
+Tech Lead runs **Actions → Deploy → Run workflow** with:
+
+- `environment=dev`
+- `version=<semver>` (e.g. `0.1.0`)
+
+The workflow publishes `:dev`, `:dev-<version>`, and `:<version>`. Jenkins on `dev-app` rolls it (manual `Build with Parameters`, `IMAGE_TAG=dev` for sliding or `IMAGE_TAG=dev-<version>` to pin). The underlying compose commands:
 
 ```bash
 ssh dev-app
@@ -455,7 +481,7 @@ docker compose up -d --no-deps app
 
 ### 5.2 Test
 
-Triggered by `Actions -> Deploy -> Run workflow -> environment=test, tag=test`. Used when QA is ready for a new sprint drop.
+Same flow as Dev with `environment=test`. The workflow publishes `:test`, `:test-<version>`, and `:<version>`.
 
 ```bash
 ssh test-app
@@ -466,7 +492,15 @@ docker compose up -d --no-deps app
 
 ### 5.3 Prod (release tag)
 
-Publishing a GitHub Release builds and tags `:<semver>` and `:latest`. Tech Lead runs:
+Publishing a GitHub Release on `main` triggers the workflow without manual inputs. The image is built and pushed with:
+
+- `:<semver>` (e.g. `:1.2.3`)
+- `:<major>.<minor>` (e.g. `:1.2`)
+- `:prod` (sliding)
+- `:prod-<semver>` (immutable)
+- `:latest` (sliding production pointer)
+
+Tech Lead rolls Prod after the Release is published:
 
 ```bash
 ssh prod-app
@@ -474,8 +508,10 @@ cd ~/terral-app
 docker compose pull app
 docker compose up -d --no-deps app
 # If the release includes schema changes:
-docker compose exec app bun run db/migrate.js
+docker compose exec app bun dist/db/migrate.js
 ```
+
+Hotfix re-publish without a Release: `Actions → Deploy → Run workflow` with `environment=prod`, `version=<semver>`. The workflow publishes the same env-scoped tags (`:prod`, `:prod-<version>`, `:<version>`) but does **not** advance `:latest` or `:<major>.<minor>` — those only move on a Release. Reserved for emergency rollouts when a Release tag isn't appropriate.
 
 ### 5.4 Verifying the Running Image
 

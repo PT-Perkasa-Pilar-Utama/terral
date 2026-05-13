@@ -9,12 +9,14 @@ on:
         description: Target environment
         required: true
         type: choice
-        options: [dev, test]
-      tag:
-        description: Image tag to build and publish (typically 'dev' or 'test')
+        options: [dev, test, prod]
+      version:
+        description: |
+          Semver to stamp on the image (e.g. 0.1.0). Used as the immutable
+          tag alongside the sliding `<env>` tag.
         required: true
-        type: choice
-        options: [dev, test]
+        type: string
+        default: 0.1.0
 
 jobs:
   build-and-push:
@@ -25,8 +27,17 @@ jobs:
       packages: write
 
     steps:
+      - name: Validate semver input (workflow_dispatch only)
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          version='${{ github.event.inputs.version }}'
+          if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$'; then
+            echo "::error::version='$version' is not valid semver (expected MAJOR.MINOR.PATCH[-prerelease][+build])"
+            exit 1
+          fi
+
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v3
@@ -40,10 +51,27 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: ghcr.io/${{ github.repository }}
+          # Tag scheme:
+          #
+          # workflow_dispatch (dev / test / prod):
+          #   <env>                   sliding pointer (e.g. dev, test, prod)
+          #   <env>-<version>         immutable, env-scoped (e.g. dev-0.1.0)
+          #   <version>               immutable, no env prefix (e.g. 0.1.0)
+          #
+          # release published (Prod):
+          #   <semver>                from the git tag (e.g. 1.2.3)
+          #   <major>.<minor>         from the git tag (e.g. 1.2)
+          #   prod                    sliding pointer
+          #   prod-<semver>           immutable, env-scoped
+          #   latest                  current prod
           tags: |
-            type=raw,value=${{ github.event.inputs.tag }},enable=${{ github.event_name == 'workflow_dispatch' }}
+            type=raw,value=${{ github.event.inputs.environment }},enable=${{ github.event_name == 'workflow_dispatch' }}
+            type=raw,value=${{ github.event.inputs.environment }}-${{ github.event.inputs.version }},enable=${{ github.event_name == 'workflow_dispatch' }}
+            type=raw,value=${{ github.event.inputs.version }},enable=${{ github.event_name == 'workflow_dispatch' }}
             type=semver,pattern={{version}},enable=${{ github.event_name == 'release' }}
             type=semver,pattern={{major}}.{{minor}},enable=${{ github.event_name == 'release' }}
+            type=raw,value=prod,enable=${{ github.event_name == 'release' }}
+            type=semver,pattern=prod-{{version}},enable=${{ github.event_name == 'release' }}
             type=raw,value=latest,enable=${{ github.event_name == 'release' }}
 
       - name: Build fat image
@@ -79,18 +107,33 @@ jobs:
           {
             echo "### Deploy Summary"
             echo ""
-            echo "Event: ${{ github.event_name }}"
-            echo "Ref:   ${{ github.ref }}"
+            echo "Event:       ${{ github.event_name }}"
+            if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+              echo "Environment: ${{ github.event.inputs.environment }}"
+              echo "Version:     ${{ github.event.inputs.version }}"
+            else
+              echo "Release ref: ${{ github.ref }}"
+            fi
             echo ""
             echo "Published tags:"
             echo '```'
             echo "${{ steps.meta.outputs.tags }}"
             echo '```'
             echo ""
+            echo "Pull examples:"
+            echo '```'
+            if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+              echo "docker pull ghcr.io/${{ github.repository }}:${{ github.event.inputs.environment }}"
+              echo "docker pull ghcr.io/${{ github.repository }}:${{ github.event.inputs.environment }}-${{ github.event.inputs.version }}"
+            else
+              echo "docker pull ghcr.io/${{ github.repository }}:latest"
+              echo "docker pull ghcr.io/${{ github.repository }}:prod"
+            fi
+            echo '```'
+            echo ""
             echo "Trigger policy:"
-            echo "- workflow_dispatch (dev): Tech Lead runs manually to build the \`dev\` image."
-            echo "- workflow_dispatch (test): Tech Lead runs manually to build the \`test\` image before QA."
-            echo "- release published: builds \`<semver>\` and \`latest\` for the Prod environment."
+            echo "- workflow_dispatch (dev/test/prod): Tech Lead runs manually with an explicit \`version\` input."
+            echo "- release published: builds \`<semver>\`, \`<major>.<minor>\`, \`prod\`, \`prod-<semver>\`, and \`latest\`."
             echo ""
             echo "Push to branches does not trigger a build. CI checks run in ci.yml."
           } >> "$GITHUB_STEP_SUMMARY"
