@@ -54,7 +54,7 @@ jobs:
       S3_SECRET_KEY: ci-secret
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: oven-sh/setup-bun@v2
         with:
