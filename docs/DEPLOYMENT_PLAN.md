@@ -70,6 +70,8 @@ Key points:
 
 All image builds are manual. CI checks (lint, type-check, test, build verification) run on every PR and every push. No push event triggers a Docker image build or an environment roll.
 
+Once an image is in GHCR, the actual **pull-and-roll on the App VM is performed by Jenkins** (§4.7), not by an SSH session. The `docker compose pull` and `docker compose up -d` commands shown in §5 are what the Jenkins job runs internally. Jenkins authenticates to the repo via a per-environment **read-only SSH deploy key**, so it can clone `docker-compose.app.prod.yml` and `deploy/` but cannot push.
+
 Developers raise PRs against `dev`. Tech Lead promotes `dev -> test` by fast-forward merge and then triggers the `test` deploy when QA is ready. Tech Lead opens a release PR from `test -> main` and publishes a GitHub Release for Prod when the product owner signs off.
 
 ## 4. Initial Deployment (per environment)
@@ -93,12 +95,22 @@ mkdir -p ~/terral-db && cd ~/terral-db
 nano docker-compose.yml          # paste contents of docker-compose.db.prod.yml from repo
 ```
 
-Create named volumes once:
+Create the named volumes once, **before** the first `docker compose up`:
 
 ```bash
 docker volume create terral_pgdata
 docker volume create terral_redisdata
 ```
+
+Both volumes are declared as `external: true` with an explicit `name:` in
+`docker-compose.db.prod.yml`. Two consequences:
+
+- `docker compose down` and even **`docker compose down -v` will NOT delete
+  them**. They survive container teardown, image upgrades, and machine
+  reboots. Only `docker volume rm terral_pgdata` removes them.
+- The volumes belong to the Docker engine, not to this compose project, so
+  the same names are reusable across re-cloning the repo or moving the
+  compose file.
 
 `.env`:
 
@@ -124,6 +136,36 @@ logging:
     max-size: "50m"
     max-file: "10"
 ```
+
+### 4.2.1 Postgres dump and restore
+
+`pg_dump` against the running container, no need to install the client locally:
+
+```bash
+# Logical dump (custom format — preferred; supports parallel restore).
+docker compose exec -T db pg_dump \
+  -U terral_user -d terral_prod -Fc \
+  > terral_prod_$(date -u +%Y%m%dT%H%M%SZ).dump
+
+# Plain SQL dump (slower restore but human-readable for triage).
+docker compose exec -T db pg_dump -U terral_user -d terral_prod \
+  > terral_prod_$(date -u +%Y%m%dT%H%M%SZ).sql
+```
+
+Restore into an empty `terral_prod` database on the same machine:
+
+```bash
+docker compose exec -T db psql -U terral_user -d postgres \
+  -c "DROP DATABASE IF EXISTS terral_prod WITH (FORCE);" \
+  -c "CREATE DATABASE terral_prod OWNER terral_user;"
+
+cat terral_prod_2026-01-10T0000Z.dump | \
+  docker compose exec -T db pg_restore -U terral_user -d terral_prod --clean --if-exists -Fc -
+```
+
+Schedule daily dumps from a cron entry on the DB machine. Keep at least 7
+nightly + 4 weekly copies off-host (S3, object storage, or an out-of-band
+host you control).
 
 ### 4.3 App Machine
 
@@ -165,19 +207,80 @@ docker compose up -d
 docker compose logs app -f
 ```
 
-Run migrations:
+Run migrations inside the app container:
 
 ```bash
-docker compose exec app bun run db/migrate.js
+docker compose exec app bun dist/db/migrate.js
 ```
+
+The `dist/db/` JS files are built by the multi-stage `Dockerfile` from
+`src/db/migrate.ts`, `src/db/seed-{dev,prod,qa}.ts` and ship in the runtime
+image. The TypeScript source itself is NOT in the image — the bundles are
+self-contained and resolve `drizzle-orm` from within the bundle.
 
 Seed base data (first deploy only):
 
 ```bash
-docker compose exec app bun run db/seed-prod.js
+docker compose exec app bun dist/db/seed-prod.js
 # Creates Super Admin Admin1 / Admin123!, one Fieldman 1, one Fieldman 2.
 # Change all three passwords immediately.
 ```
+
+### 4.3.1 In-container database ops
+
+The same bundles support every administrative DB task. All run against the
+`DATABASE_URL` the app container already has from its `.env`, so no
+credentials need to be re-supplied.
+
+```bash
+# Apply pending migrations (idempotent — Drizzle tracks state in
+# __drizzle_migrations).
+docker compose exec app bun dist/db/migrate.js
+
+# Re-seed prod accounts (idempotent on ux_users_username).
+docker compose exec app bun dist/db/seed-prod.js
+
+# QA load: prod accounts + dev master data (only for the test environment).
+docker compose exec app bun dist/db/seed-qa.js
+```
+
+### 4.3.2 Resetting prod / test data (dangerous)
+
+`docker compose down -v` is **safe** for the prod compose because the
+volumes are external and external volumes are never auto-removed. To
+intentionally wipe data, use one of these explicit steps on the DB machine:
+
+```bash
+# Truncate every table while preserving the migration history.
+docker compose exec -T db psql -U terral_user -d terral_prod <<'SQL'
+DO $$ DECLARE r RECORD;
+BEGIN
+  FOR r IN
+    SELECT tablename FROM pg_tables
+    WHERE schemaname = 'public' AND tablename != '__drizzle_migrations'
+  LOOP
+    EXECUTE 'TRUNCATE TABLE ' || quote_ident(r.tablename) || ' CASCADE';
+  END LOOP;
+END $$;
+SQL
+
+# Full schema rebuild (drops and re-migrates).
+docker compose exec -T db psql -U terral_user -d terral_prod \
+  -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"
+docker compose -f ~/terral-app/docker-compose.yml exec app bun dist/db/migrate.js
+
+# Nuclear: drop the volume and start over (requires Tech Lead approval and
+# an off-host backup taken first via §4.2.1).
+docker compose down
+docker volume rm terral_pgdata
+docker volume create terral_pgdata
+docker compose up -d
+docker compose -f ~/terral-app/docker-compose.yml exec app bun dist/db/migrate.js
+```
+
+For local development the same operations are wrapped in `scripts/reset-db.sh`
+(`wipe` / `empty` / `empty:seed` / `fresh` / `fresh:seed`); see
+[`../scripts/reset-db.sh`](../scripts/reset-db.sh).
 
 ### 4.4 Nginx on the App Machine
 
@@ -246,11 +349,102 @@ Verify `nginx -V` supports `--with-stream`. Install `nginx-full` if not.
 - Dev and Test: self-signed certs via `openssl req -x509 ...`.
 - Prod: corporate CA cert. Replace `terral.crt` and `terral.key` and `systemctl reload nginx`.
 
+### 4.7 Jenkins on the App Machine
+
+Jenkins runs **on the App VM** alongside the Next.js container. Its only
+responsibility is **pull-and-roll**: it does not build images and it does not
+generate migrations.
+
+```
+GitHub Actions ──build──▶ GHCR (ghcr.io/.../terral:<tag>)
+                              │
+                              ▼
+                          Jenkins (App VM)
+                              │
+                              ├── git fetch  (deploy key, read-only)
+                              │     └── docker-compose.app.prod.yml,
+                              │         deploy/nginx-app.conf,
+                              │         release notes
+                              │
+                              └── docker compose pull && up -d
+                                    └── (optional) docker compose exec app
+                                          bun dist/db/migrate.js
+```
+
+**Deploy-key setup.** Each environment's Jenkins gets its own read-only SSH
+deploy key. Generate on the App VM:
+
+```bash
+ssh-keygen -t ed25519 -C "terral-jenkins-<env>@app-vm" -f ~/.ssh/terral_deploy
+```
+
+In GitHub: **Settings → Deploy keys → Add deploy key** for the Terral repo.
+Paste `~/.ssh/terral_deploy.pub`. **Do NOT tick "Allow write access"** — this
+key is read-only by policy. Use one key per environment (dev / test / prod)
+so a compromised VM only loses the read scope of one environment.
+
+Verify:
+
+```bash
+GIT_SSH_COMMAND='ssh -i ~/.ssh/terral_deploy -o IdentitiesOnly=yes' \
+  git ls-remote git@github.com:<org>/terral.git | head -3
+```
+
+A write attempt must fail — that proves the key is read-only:
+
+```bash
+GIT_SSH_COMMAND='ssh -i ~/.ssh/terral_deploy -o IdentitiesOnly=yes' \
+  git push origin HEAD 2>&1 | grep -i 'read-only access'
+# expected: "ERROR: The key you are authenticating with has been marked as read-only."
+```
+
+**What Jenkins pulls from the repo.** Only the operational files that change
+infrequently. The image itself is pulled from GHCR using the same `docker
+login` credentials documented in §4.3.
+
+| File                                 | Purpose                                          |
+| ------------------------------------ | ------------------------------------------------ |
+| `docker-compose.app.prod.yml`        | Compose spec for the runtime container           |
+| `deploy/nginx-app.conf`              | Nginx site config (when changed; manual reload)  |
+| Release tag / `package.json` version | For posting back the deployed version to Jenkins |
+
+**Jenkinsfile.** A minimal pipeline lives at `deploy/Jenkinsfile`
+(TL deliverable; not in repo yet). The stages are:
+
+1. **Checkout** the repo via the read-only deploy key.
+2. **GHCR login** via a Jenkins credential (`ghcr-pull-token`, read:packages
+   scope only).
+3. **Pull image**: `docker compose -f docker-compose.app.prod.yml pull app`.
+4. **Health probe** against the currently running container so the rollback
+   target is captured.
+5. **Roll**: `docker compose -f docker-compose.app.prod.yml up -d --no-deps app`.
+6. **Migrate** (gated on a `RUN_MIGRATIONS` checkbox parameter):
+   `docker compose exec -T app bun dist/db/migrate.js`.
+7. **Post-roll health probe** against `https://<env-host>/api/v1/health`. If
+   it fails, the pipeline rolls back to the digest captured in step 4.
+
+**Trigger.** Jenkins jobs are **manual** (`Build with Parameters`) and the
+parameter is the GHCR tag to deploy. Webhook auto-rolls are deliberately
+off until the suite is proven stable on Dev.
+
+**Secrets.** Only two credentials live in Jenkins:
+
+- `ghcr-pull-token` — GitHub PAT, scope `read:packages` only.
+- `terral-deploy-key-<env>` — the read-only SSH key above.
+
+The runtime `.env` is **not** in Jenkins; it lives on the App VM at
+`~/terral-app/.env` (§4.3). Jenkins must never log or echo `.env` contents.
+
 ## 5. Updating to a New Release
+
+The commands shown here are what the Jenkins pull-and-roll job (§4.7) runs
+internally. Run them manually only as a fallback when Jenkins itself is
+down; in normal operation Tech Lead clicks **Build with Parameters** on the
+relevant Jenkins job after the GHCR image is published.
 
 ### 5.1 Dev
 
-Triggered by the Tech Lead running `Actions -> Deploy -> Run workflow -> environment=dev, tag=dev`. The workflow builds the `:dev` image. Then:
+Triggered by the Tech Lead running `Actions -> Deploy -> Run workflow -> environment=dev, tag=dev`. The workflow builds the `:dev` image. Jenkins on `dev-app` then rolls it (manual `Build with Parameters` with `IMAGE_TAG=dev`); the underlying commands are:
 
 ```bash
 ssh dev-app
