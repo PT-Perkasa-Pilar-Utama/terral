@@ -1,4 +1,4 @@
-# Terral
+# Terral Dinar Escobar
 
 Internal Logistic Mine Application for **PT Bangun Djaya Sentosa**. Manages the full lifecycle of Surat Perintah Kerja (SPK): creation, role-scoped processing, printable vouchers, QR-based redemption, and an immutable audit trail.
 
