@@ -131,11 +131,11 @@ You are building or extending a page under `src/app/(app)/...` or `src/app/(auth
 
 ## Textual Design Anchors
 
-| Feature                                  | Source                                                                |
-| ---------------------------------------- | --------------------------------------------------------------------- |
-| Create SPK form                          | `docs/business/textual-design-fieldman-1.md` "Create SPK Page"        |
-| Ongoing list (Fieldman 1)                | `docs/business/textual-design-fieldman-1.md` "Ongoing"                |
-| View SPK (any role)                      | `docs/business/textual-design-fieldman-1.md` "View SPK Page"          |
-| Proses SPK (Fieldman 2)                  | `docs/business/textual-design-fieldman-2.md`                          |
-| Penambahan Uang Jalan (Super Admin)      | `docs/business/textual-design-superadmin.md` "Penambahan Uang Jalan"  |
-| Audit Trail                              | `docs/business/textual-design-superadmin.md` "Audit Trail"            |
+| Feature                             | Source                                                               |
+| ----------------------------------- | -------------------------------------------------------------------- |
+| Create SPK form                     | `docs/business/textual-design-fieldman-1.md` "Create SPK Page"       |
+| Ongoing list (Fieldman 1)           | `docs/business/textual-design-fieldman-1.md` "Ongoing"               |
+| View SPK (any role)                 | `docs/business/textual-design-fieldman-1.md` "View SPK Page"         |
+| Proses SPK (Fieldman 2)             | `docs/business/textual-design-fieldman-2.md`                         |
+| Penambahan Uang Jalan (Super Admin) | `docs/business/textual-design-superadmin.md` "Penambahan Uang Jalan" |
+| Audit Trail                         | `docs/business/textual-design-superadmin.md` "Audit Trail"           |

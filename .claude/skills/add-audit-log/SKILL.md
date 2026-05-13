@@ -18,7 +18,7 @@ You are writing a service method that mutates a domain row. Symptoms:
 ## The Contract (Non-Negotiable)
 
 1. **Same transaction.** `auditService.log(tx, …)` runs inside the same `db.transaction()` as the business write. A failed audit insert rolls back the parent.
-2. **Diff fields only.** `before_state` and `after_state` contain *only the fields that changed* plus `id`. Never log the full row.
+2. **Diff fields only.** `before_state` and `after_state` contain _only the fields that changed_ plus `id`. Never log the full row.
 3. **`null` semantics.** `before_state` is `null` on `create`. `after_state` is `null` on `delete`.
 4. **Append-only.** The app DB role has no `UPDATE` or `DELETE` on `audit_logs`. Never patch a prior audit row.
 
@@ -26,38 +26,38 @@ You are writing a service method that mutates a domain row. Symptoms:
 
 Source of truth: [`docs/technical-specs/06-data-model.md` §AUDIT_LOGS](../../../docs/technical-specs/06-data-model.md).
 
-| Field          | Type        | Notes                                                                                                |
-| -------------- | ----------- | ---------------------------------------------------------------------------------------------------- |
-| `id`           | uuid PK     | Default `gen_random_uuid()`.                                                                         |
-| `user_id`      | uuid FK     | Actor. From `AuthUser.id` in the handler. `null` only for the public QR `redeem_voucher` action.     |
-| `module`       | varchar(50) | Service label: `work_orders`, `auth`, `documents`, `master_data`, `audit`, `storage`.                |
-| `entity_type`  | varchar(50) | Table name, singular: `work_order`, `voucher`, `user`, `customer`, etc.                              |
-| `entity_id`    | uuid        | The row's id, even on `create`.                                                                      |
-| `action`       | varchar(50) | See the canonical action vocabulary below.                                                           |
-| `before_state` | jsonb       | Changed fields before write + `{ id }`. `null` for `create`.                                         |
-| `after_state`  | jsonb       | Changed fields after write + `{ id }`. `null` for `delete`.                                          |
-| `ip_address`   | varchar(45) | From `X-Forwarded-For` (first hop) or socket peer. Helper: `ipFromRequest(req)` in `@/lib/http`.     |
-| `created_at`   | timestamptz | Defaulted server-side.                                                                               |
+| Field          | Type        | Notes                                                                                            |
+| -------------- | ----------- | ------------------------------------------------------------------------------------------------ |
+| `id`           | uuid PK     | Default `gen_random_uuid()`.                                                                     |
+| `user_id`      | uuid FK     | Actor. From `AuthUser.id` in the handler. `null` only for the public QR `redeem_voucher` action. |
+| `module`       | varchar(50) | Service label: `work_orders`, `auth`, `documents`, `master_data`, `audit`, `storage`.            |
+| `entity_type`  | varchar(50) | Table name, singular: `work_order`, `voucher`, `user`, `customer`, etc.                          |
+| `entity_id`    | uuid        | The row's id, even on `create`.                                                                  |
+| `action`       | varchar(50) | See the canonical action vocabulary below.                                                       |
+| `before_state` | jsonb       | Changed fields before write + `{ id }`. `null` for `create`.                                     |
+| `after_state`  | jsonb       | Changed fields after write + `{ id }`. `null` for `delete`.                                      |
+| `ip_address`   | varchar(45) | From `X-Forwarded-For` (first hop) or socket peer. Helper: `ipFromRequest(req)` in `@/lib/http`. |
+| `created_at`   | timestamptz | Defaulted server-side.                                                                           |
 
 ## Action Vocabulary
 
 These are the only permitted `action` values. Adding a new one requires updating the data model spec and the audit list endpoint's filter enum.
 
-| Action                      | When                                                                    | `before_state` | `after_state` |
-| --------------------------- | ----------------------------------------------------------------------- | -------------- | ------------- |
-| `create`                    | `POST /work-orders`, any master-data `POST`                              | `null`         | new row diff  |
-| `update`                    | Any `PATCH` that changes one or more fields                              | old diff       | new diff      |
-| `delete`                    | Any `DELETE` (always soft-delete for master data: `is_active = false`)   | old diff       | `null`        |
-| `submit`                    | `POST /work-orders/:id/submit` (ongoing → ready_to_process)              | `{ status }`   | `{ status }`  |
-| `process`                   | `PATCH /work-orders/:id/process` (ready → done)                          | `{ status }`   | `{ status, display_number, completed_at, volume_* }` |
-| `add_additional_allowance`  | `POST /work-orders/:id/additional-travel-allowance`                      | `null`         | new voucher diff |
-| `reprint_voucher`           | `POST /documents/vouchers/:id/reprint` and additional-voucher variant   | `{ status, qr_token }` | `{ status, qr_token, reprint_count }` |
-| `redeem_voucher`            | `POST /documents/vouchers/:id/redeem` (public — `user_id` is `null`)     | `{ status }`   | `{ status, redeemed_at }` |
-| `audit_export`              | `POST /audit/export`                                                     | `null`         | `{ s3_key, filter }` |
-| `import`                    | Master-data Excel import (CLI)                                           | `null` or old  | new row diff  |
-| `login`                     | `POST /auth/login` success                                               | `null`         | `{ jti }`     |
-| `logout`                    | `POST /auth/logout`                                                      | `{ jti }`      | `null`        |
-| `force_logout`              | `POST /master-data/users/:id/force-logout` (Super Admin admin action)    | `{ user_id, invalidated_tokens }` | `null` |
+| Action                     | When                                                                   | `before_state`                    | `after_state`                                        |
+| -------------------------- | ---------------------------------------------------------------------- | --------------------------------- | ---------------------------------------------------- |
+| `create`                   | `POST /work-orders`, any master-data `POST`                            | `null`                            | new row diff                                         |
+| `update`                   | Any `PATCH` that changes one or more fields                            | old diff                          | new diff                                             |
+| `delete`                   | Any `DELETE` (always soft-delete for master data: `is_active = false`) | old diff                          | `null`                                               |
+| `submit`                   | `POST /work-orders/:id/submit` (ongoing → ready_to_process)            | `{ status }`                      | `{ status }`                                         |
+| `process`                  | `PATCH /work-orders/:id/process` (ready → done)                        | `{ status }`                      | `{ status, display_number, completed_at, volume_* }` |
+| `add_additional_allowance` | `POST /work-orders/:id/additional-travel-allowance`                    | `null`                            | new voucher diff                                     |
+| `reprint_voucher`          | `POST /documents/vouchers/:id/reprint` and additional-voucher variant  | `{ status, qr_token }`            | `{ status, qr_token, reprint_count }`                |
+| `redeem_voucher`           | `POST /documents/vouchers/:id/redeem` (public — `user_id` is `null`)   | `{ status }`                      | `{ status, redeemed_at }`                            |
+| `audit_export`             | `POST /audit/export`                                                   | `null`                            | `{ s3_key, filter }`                                 |
+| `import`                   | Master-data Excel import (CLI)                                         | `null` or old                     | new row diff                                         |
+| `login`                    | `POST /auth/login` success                                             | `null`                            | `{ jti }`                                            |
+| `logout`                   | `POST /auth/logout`                                                    | `{ jti }`                         | `null`                                               |
+| `force_logout`             | `POST /master-data/users/:id/force-logout` (Super Admin admin action)  | `{ user_id, invalidated_tokens }` | `null`                                               |
 
 ## Steps
 
@@ -95,7 +95,7 @@ These are the only permitted `action` values. Adding a new one requires updating
      const before = await workOrderRepo.findById(tx, workOrderId);
      if (!before) throw new NotFoundError("SPK tidak ditemukan");
 
-     const diff = computeDiff(before, patch);          // { destination_location_id: "..." }
+     const diff = computeDiff(before, patch); // { destination_location_id: "..." }
      if (Object.keys(diff).length === 0) return before; // No-op; do not write audit.
 
      const after = await workOrderRepo.update(tx, workOrderId, diff);
@@ -107,7 +107,7 @@ These are the only permitted `action` values. Adding a new one requires updating
        entityId: workOrderId,
        action: "update",
        beforeState: { id: workOrderId, ...pick(before, Object.keys(diff)) },
-       afterState:  { id: workOrderId, ...pick(after,  Object.keys(diff)) },
+       afterState: { id: workOrderId, ...pick(after, Object.keys(diff)) },
        ipAddress,
      });
 
@@ -125,10 +125,13 @@ These are the only permitted `action` values. Adding a new one requires updating
 
    ```typescript
    await auditService.log(tx, {
-     userId: actor.id, module: "work_orders", entityType: "work_order",
-     entityId, action: "submit",
+     userId: actor.id,
+     module: "work_orders",
+     entityType: "work_order",
+     entityId,
+     action: "submit",
      beforeState: { id: entityId, status: "ongoing" },
-     afterState:  { id: entityId, status: "ready_to_process" },
+     afterState: { id: entityId, status: "ready_to_process" },
      ipAddress,
    });
    ```
@@ -140,10 +143,12 @@ These are the only permitted `action` values. Adding a new one requires updating
    ```typescript
    await auditService.log(tx, {
      userId: null,
-     module: "documents", entityType: "voucher", entityId: voucherId,
+     module: "documents",
+     entityType: "voucher",
+     entityId: voucherId,
      action: "redeem_voucher",
      beforeState: { id: voucherId, status: "active" },
-     afterState:  { id: voucherId, status: "redeemed", redeemed_at: new Date() },
+     afterState: { id: voucherId, status: "redeemed", redeemed_at: new Date() },
      ipAddress,
    });
    ```

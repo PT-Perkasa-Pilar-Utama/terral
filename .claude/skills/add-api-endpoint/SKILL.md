@@ -32,56 +32,44 @@ src/modules/<service>/
 
 2. **Locate the endpoint folder.** For scaffold-to-real work, the folder already exists under `src/modules/<service>/<endpoint>/`. For a net-new endpoint, create it.
 
-3. **Write `<endpoint>.schema.ts`.** Request schema, response schema, and the OpenAPI operation descriptor. Compose on top of the module-root `<service>.schema.ts` and cross-cutting enums from `@terral/shared`.
+3. **Write `<endpoint>.schema.ts`.** Request schema, response schema, and (for scaffolds) the typed `MOCK_REQUEST` / `MOCK_RESPONSE` constants. Compose on top of the module-root `<service>.schema.ts` and cross-cutting enums from `@terral/shared`.
 
    ```typescript
-   import { z } from "zod";
-   import { workOrderSchema } from "../work-orders.schema";
+   import { z } from "@/lib/zod";
+   import { successEnvelope } from "@/lib/api-envelope";
+   import { workOrderDetailSchema } from "../work-orders.schema";
    import { orderTypeSchema, vehicleTypeSchema } from "@terral/shared";
 
    export const createWorkOrderRequestSchema = z.object({
-     order_date: z.string().date(),
+     order_date: z.string(),
      order_type: orderTypeSchema,
      // ...
-   }).refine(/* ... */);
-
-   export type CreateWorkOrderInput = z.infer<typeof createWorkOrderRequestSchema>;
-
-   export const createWorkOrderResponseSchema = z.object({
-     success: z.literal(true),
-     data: workOrderSchema,
    });
+   export type CreateWorkOrderRequest = z.infer<typeof createWorkOrderRequestSchema>;
 
-   export const createWorkOrderOperation = {
-     method: "post" as const,
-     path: "/work-orders",
-     tags: ["Work Orders"],
-     summary: "Create a work order (Kirim from Fieldman 1)",
-     request: {
-       body: {
-         required: true,
-         content: { "application/json": { schema: createWorkOrderRequestSchema } },
-       },
-     },
-     responses: {
-       201: {
-         description: "Created",
-         content: { "application/json": { schema: createWorkOrderResponseSchema } },
-       },
-       400: { description: "Validation error" },
-       409: { description: "Duplicate delivery note or order number" },
-       422: { description: "Travel allowance mapping missing" },
-     },
+   export const createWorkOrderResponseSchema = successEnvelope(workOrderDetailSchema);
+   export type CreateWorkOrderResponse = z.infer<typeof createWorkOrderResponseSchema>;
+
+   // Scaffolds only. Both constants are type-annotated so they must
+   // structurally satisfy the schema — no `as` casts.
+   export const MOCK_REQUEST: CreateWorkOrderRequest = {
+     /* ... */
+   };
+   export const MOCK_RESPONSE: CreateWorkOrderResponse = {
+     /* ... */
    };
    ```
 
-4. **Register the operation in the OpenAPI generator.** `src/lib/openapi.ts` imports every endpoint's operation and registers it.
+4. **OpenAPI documentation regenerates from JSDoc on the route file** (step 9 below). There is NO runtime registry. `next-openapi-gen` scans every `src/app/api/v1/**/route.ts` JSDoc block at build time and writes `public/openapi.json`. The Scalar UI at `/api/v1/docs` reads it.
 
-   ```typescript
-   // src/lib/openapi.ts
-   import { createWorkOrderOperation } from "@/modules/work-orders/create/create.schema";
-   registry.registerPath(createWorkOrderOperation);
+   The spec is regenerated automatically by `bun run build`. To regenerate without a full build:
+
+   ```bash
+   bun run openapi:generate     # writes public/openapi.json
+   bun run openapi:watch        # regenerates on schema/route changes during dev
    ```
+
+   Commit `public/openapi.json` along with the endpoint changes so reviewers see the contract diff in the PR.
 
 5. **Add any new Drizzle queries to `<service>.repository.ts`** (module root). Reuse existing queries whenever possible. Every method accepts an optional `tx`.
 
@@ -108,7 +96,10 @@ src/modules/<service>/
    import { createWorkOrderService } from "./create.service";
    import { jsonOk, jsonError } from "@/lib/http";
 
-   export async function createWorkOrderHandler(req: NextRequest, user: AuthUser): Promise<Response> {
+   export async function createWorkOrderHandler(
+     req: NextRequest,
+     user: AuthUser,
+   ): Promise<Response> {
      const body = await req.json().catch(() => null);
      const parsed = createWorkOrderRequestSchema.safeParse(body);
      if (!parsed.success) {
@@ -119,7 +110,7 @@ src/modules/<service>/
    }
    ```
 
-   Dynamic path params are async in Next.js 15:
+   Dynamic path params are async in Next.js 15+ (still required in 16):
 
    ```typescript
    export async function getWorkOrderHandler(
@@ -133,21 +124,31 @@ src/modules/<service>/
    }
    ```
 
-8. **Wrap with `withRbac` in the module-root `<service>.route.ts`** and export a named handler.
+8. **Wrap with `withRbac` directly in the Next.js route file** at `src/app/api/v1/<path>/route.ts`. Each verb gets its own JSDoc block so `next-openapi-gen` can pick up the operation descriptor.
 
    ```typescript
    import { withRbac } from "@/middleware/rbac";
-   import { createWorkOrderHandler } from "./create/create.handler";
+   import { createWorkOrderHandler } from "@/modules/work-orders/create/create.handler";
 
-   export const createWorkOrder = withRbac(["fieldman_1", "super_admin"], createWorkOrderHandler);
+   /**
+    * Buat SPK baru (Create work order)
+    * @tag work-orders
+    * @body CreateWorkOrderRequest
+    * @response CreateWorkOrderResponse
+    * @auth bearer
+    * @openapi
+    */
+   export const POST = withRbac(["fieldman_1"], createWorkOrderHandler);
    ```
 
-9. **Wire into the Next.js route file** at `src/app/api/v1/<path>/route.ts`:
+9. **Regenerate the OpenAPI spec** so the new endpoint shows up in `/api/v1/docs`:
 
-   ```typescript
-   export { createWorkOrder as POST }
-     from "@/modules/work-orders/work-orders.route";
+   ```bash
+   bun run openapi:generate
+   git add public/openapi.json
    ```
+
+   `bun run build` does this automatically. Forgetting to commit the regenerated spec is a common review reject.
 
 10. **Write `<endpoint>.test.ts`.** Mock at the deepest dependency only:
 
@@ -169,8 +170,10 @@ src/modules/<service>/
       beforeEach(() => mockFindFirst.mockReset());
       it("rejects duplicate delivery_note_number", async () => {
         mockFindFirst.mockResolvedValueOnce({ id: "existing-uuid" });
-        expect(createWorkOrderService(validInput, "user-uuid"))
-          .rejects.toHaveProperty("code", "DUPLICATE_DELIVERY_NOTE_NUMBER");
+        expect(createWorkOrderService(validInput, "user-uuid")).rejects.toHaveProperty(
+          "code",
+          "DUPLICATE_DELIVERY_NOTE_NUMBER",
+        );
       });
     });
     ```
@@ -178,9 +181,9 @@ src/modules/<service>/
 ## Checklist Before Done
 
 - [ ] Endpoint folder has four files (`<endpoint>.handler.ts`, `<endpoint>.service.ts`, `<endpoint>.schema.ts`, `<endpoint>.test.ts`).
-- [ ] The OpenAPI operation is registered in `src/lib/openapi.ts`.
-- [ ] The module-root `<service>.route.ts` exports the `withRbac`-wrapped handler.
-- [ ] The Next.js route file at `app/api/v1/<path>/route.ts` re-exports the correct verb.
+- [ ] `src/app/api/v1/<path>/route.ts` wraps the handler with `withRbac` AND has a JSDoc block ending in `@openapi` for `next-openapi-gen` to parse.
+- [ ] `bun run openapi:generate` was run and `public/openapi.json` is staged in this PR.
+- [ ] The new endpoint appears at `/api/v1/docs` and in `public/openapi.json`'s `paths` map.
 - [ ] Response envelope: `{ success: true, data }` or `{ success: false, error }`.
 - [ ] All inputs validated with Zod before reaching the service.
 - [ ] `auditService.log` called in the service for every write, inside the same `db.transaction()`.

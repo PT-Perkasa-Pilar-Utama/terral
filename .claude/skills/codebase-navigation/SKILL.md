@@ -79,10 +79,11 @@ grep -rn "withRbac" src/modules/ --include="*.route.ts"
 
 ### OpenAPI and Scalar
 
-- Each endpoint exports its OpenAPI operation descriptor from `src/modules/<service>/<endpoint>/<endpoint>.schema.ts`.
-- The registry in `src/lib/openapi.ts` imports every operation and calls `registry.registerPath(...)`.
-- `src/app/api/v1/docs/openapi.json/route.ts` returns `buildOpenApiDocument()`.
-- `src/app/api/v1/docs/route.ts` serves the Scalar UI via `@scalar/nextjs-api-reference`.
+- The spec is **generated at build time** by `next-openapi-gen` from JSDoc on each `src/app/api/v1/**/route.ts` (look for `@tag`, `@body`, `@response`, `@auth`, `@openapi`).
+- Generator config: `next.openapi.json` at the repo root.
+- Generator output: `public/openapi.json` (served at `/openapi.json`).
+- Scalar UI: `src/app/api/v1/docs/route.ts` returns inline HTML that loads the standalone Scalar bundle and points it at `/openapi.json`.
+- Regenerate the spec with `bun run openapi:generate` (one-shot) or `bun run openapi:watch` (during development). `bun run build` does it automatically.
 
 ### SPK status and voucher state machines
 
@@ -99,36 +100,38 @@ grep -rn "withRbac" src/modules/ --include="*.route.ts"
 
 ## Quick Reference Map
 
-| You want to know                                 | Look here                                                                             |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| Next.js route registration                       | `src/app/api/v1/<path>/route.ts`                                                      |
-| Per-service verb wiring with RBAC                | `src/modules/<service>/<service>.route.ts`                                            |
-| Business logic for an endpoint                   | `src/modules/<service>/<endpoint>/<endpoint>.service.ts`                              |
-| Request + response Zod + OpenAPI for an endpoint | `src/modules/<service>/<endpoint>/<endpoint>.schema.ts`                               |
-| Endpoint tests                                   | `src/modules/<service>/<endpoint>/<endpoint>.test.ts`                                 |
-| Shared base entity schema for a module           | `src/modules/<service>/<service>.schema.ts`                                           |
-| Drizzle queries for a module                     | `src/modules/<service>/<service>.repository.ts`                                       |
-| Cross-cutting enums + constants                  | `packages/shared/src/`                                                                |
-| DB tables (Drizzle)                              | `src/db/schema/`                                                                      |
-| DB migrations                                    | `src/db/migrations/`                                                                  |
-| Frontend presenter                               | `src/features/<feature>/<feature>.presenter.ts`                                       |
-| Frontend API calls                               | `src/features/<feature>/<feature>.api.ts`                                             |
-| Frontend JSX                                     | `src/features/<feature>/<feature>.view.tsx`                                           |
-| Auth + RBAC middleware                           | `src/middleware/auth.ts`, `src/middleware/rbac.ts`                                    |
-| OpenAPI registry + document builder              | `src/lib/openapi.ts`                                                                  |
-| Typed fetch wrapper                              | `src/lib/api-client.ts`                                                               |
-| JSON envelope helpers                            | `src/lib/http.ts`                                                                     |
-| localStorage draft helpers                       | `src/lib/local-draft.ts`                                                              |
-| Env config                                       | `src/lib/config.ts`                                                                   |
-| Domain errors                                    | `src/lib/errors.ts`                                                                   |
-| QR helpers                                       | `src/lib/qr.ts`                                                                       |
-| Work order number helpers                        | `src/lib/work-order-number.ts`                                                        |
-| S3 wrapper                                       | `src/lib/s3.ts`                                                                       |
-| Permission matrix                                | `docs/technical-specs/06-data-model.md` §6.4 and §6.5                                 |
-| SPK status state machine                         | `docs/technical-specs/05-module-definitions.md` §5.6                                  |
-| Voucher state machine                            | `docs/technical-specs/05-module-definitions.md` §5.7                                  |
-| `"Simpan"` / `"Kirim"` contract                  | `docs/technical-specs/05-module-definitions.md` §5.8 + `docs/CODING_STANDARD.md` §11  |
-| API endpoint specs                               | `docs/api-specs/<NN>-<service>.md`                                                    |
-| Sprint task list (pre-assigned)                  | `docs/TASK_BREAKDOWN.md`                                                              |
-| Business acceptance criteria per sprint          | `docs/business/acceptance-criteria-breakdown/acceptance-criteria-sprint-<n>.md`       |
-| UI textual design per role                       | `docs/business/textual-design-<role>.md`                                              |
+| You want to know                                 | Look here                                                                            |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| Next.js route registration                       | `src/app/api/v1/<path>/route.ts`                                                     |
+| Per-service verb wiring with RBAC                | `src/modules/<service>/<service>.route.ts`                                           |
+| Business logic for an endpoint                   | `src/modules/<service>/<endpoint>/<endpoint>.service.ts`                             |
+| Request + response Zod + OpenAPI for an endpoint | `src/modules/<service>/<endpoint>/<endpoint>.schema.ts`                              |
+| Endpoint tests                                   | `src/modules/<service>/<endpoint>/<endpoint>.test.ts`                                |
+| Shared base entity schema for a module           | `src/modules/<service>/<service>.schema.ts`                                          |
+| Drizzle queries for a module                     | `src/modules/<service>/<service>.repository.ts`                                      |
+| Cross-cutting enums + constants                  | `packages/shared/src/`                                                               |
+| DB tables (Drizzle)                              | `src/db/schema/`                                                                     |
+| DB migrations                                    | `src/db/migrations/`                                                                 |
+| Frontend presenter                               | `src/features/<feature>/<feature>.presenter.ts`                                      |
+| Frontend API calls                               | `src/features/<feature>/<feature>.api.ts`                                            |
+| Frontend JSX                                     | `src/features/<feature>/<feature>.view.tsx`                                          |
+| Auth + RBAC middleware                           | `src/middleware/auth.ts`, `src/middleware/rbac.ts`                                   |
+| OpenAPI generator config                         | `next.openapi.json` (root)                                                           |
+| Generated OpenAPI spec                           | `public/openapi.json` (regenerated by `bun run openapi:generate`)                    |
+| Scalar UI route                                  | `src/app/api/v1/docs/route.ts`                                                       |
+| Typed fetch wrapper                              | `src/lib/api-client.ts`                                                              |
+| JSON envelope helpers                            | `src/lib/http.ts`                                                                    |
+| localStorage draft helpers                       | `src/lib/local-draft.ts`                                                             |
+| Env config                                       | `src/lib/config.ts`                                                                  |
+| Domain errors                                    | `src/lib/errors.ts`                                                                  |
+| QR helpers                                       | `src/lib/qr.ts`                                                                      |
+| Work order number helpers                        | `src/lib/work-order-number.ts`                                                       |
+| S3 wrapper                                       | `src/lib/s3.ts`                                                                      |
+| Permission matrix                                | `docs/technical-specs/06-data-model.md` §6.4 and §6.5                                |
+| SPK status state machine                         | `docs/technical-specs/05-module-definitions.md` §5.6                                 |
+| Voucher state machine                            | `docs/technical-specs/05-module-definitions.md` §5.7                                 |
+| `"Simpan"` / `"Kirim"` contract                  | `docs/technical-specs/05-module-definitions.md` §5.8 + `docs/CODING_STANDARD.md` §11 |
+| API endpoint specs                               | `docs/api-specs/<NN>-<service>.md`                                                   |
+| Sprint task list (pre-assigned)                  | `docs/TASK_BREAKDOWN.md`                                                             |
+| Business acceptance criteria per sprint          | `docs/business/acceptance-criteria-breakdown/acceptance-criteria-sprint-<n>.md`      |
+| UI textual design per role                       | `docs/business/textual-design-<role>.md`                                             |

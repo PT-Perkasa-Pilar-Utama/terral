@@ -30,12 +30,12 @@ terral:draft:<feature>:<scope>:<user_id>
 
 The canonical scopes are documented in [`docs/technical-specs/05-module-definitions.md §5.8`](../../../docs/technical-specs/05-module-definitions.md):
 
-| Form                        | Draft key                                                          |
-| --------------------------- | ------------------------------------------------------------------ |
-| Create SPK                  | `terral:draft:work-orders:create:<user_id>`                        |
-| Edit SPK                    | `terral:draft:work-orders:edit:<work_order_id>:<user_id>`          |
-| Proses SPK Section II       | `terral:draft:work-orders:process:<work_order_id>:section2`        |
-| Penambahan UJ Tambahan      | `terral:draft:work-orders:additional-allowance:<work_order_id>:<user_id>` |
+| Form                   | Draft key                                                                 |
+| ---------------------- | ------------------------------------------------------------------------- |
+| Create SPK             | `terral:draft:work-orders:create:<user_id>`                               |
+| Edit SPK               | `terral:draft:work-orders:edit:<work_order_id>:<user_id>`                 |
+| Proses SPK Section II  | `terral:draft:work-orders:process:<work_order_id>:section2`               |
+| Penambahan UJ Tambahan | `terral:draft:work-orders:additional-allowance:<work_order_id>:<user_id>` |
 
 When inventing a new scope, follow the same pattern. Always include `<user_id>` so a shared workstation does not leak drafts between Fieldmans.
 
@@ -60,8 +60,10 @@ When inventing a new scope, follow the same pattern. Always include `<user_id>` 
    import { saveDraft, readDraft, clearDraft } from "@/lib/local-draft";
    import { useAuth } from "@/hooks/use-auth";
    import { useToast } from "@/hooks/use-toast";
-   import { createWorkOrderRequestSchema, type CreateWorkOrderInput }
-     from "@/modules/work-orders/create/create.schema";
+   import {
+     createWorkOrderRequestSchema,
+     type CreateWorkOrderInput,
+   } from "@/modules/work-orders/create/create.schema";
    import { createWorkOrderApi } from "./create-work-order.api";
 
    export function useCreateWorkOrderPresenter() {
@@ -102,9 +104,9 @@ When inventing a new scope, follow the same pattern. Always include `<user_id>` 
        handleSimpan,
        handleKirim,
        canSimpan: isDirtyAndValid,
-       canKirim: savedOnce,    // Kirim activates only after a successful Simpan (AC-01.06)
-       canCetak: sentOnce,     // Cetak activates only after a successful Kirim (AC-01.08)
-       canKembali: sentOnce,   // Kembali appears only after Kirim (AC-01.09); disabled until Cetak fires (AC-01.10)
+       canKirim: savedOnce, // Kirim activates only after a successful Simpan (AC-01.06)
+       canCetak: sentOnce, // Cetak activates only after a successful Kirim (AC-01.08)
+       canKembali: sentOnce, // Kembali appears only after Kirim (AC-01.09); disabled until Cetak fires (AC-01.10)
      };
    }
    ```
@@ -126,10 +128,18 @@ When inventing a new scope, follow the same pattern. Always include `<user_id>` 
        <form>
          {/* fields */}
          <FooterBar>
-           <Button variant="ghost" disabled={!canBatal}>Batal</Button>
-           <Button variant="secondary" disabled={!canSimpan} onClick={handleSimpan}>Simpan</Button>
-           <Button variant="primary"   disabled={!canKirim}  onClick={handleKirim}>Kirim</Button>
-           <Button variant="ghost"     disabled={!canCetak}  onClick={handleCetak}>Cetak</Button>
+           <Button variant="ghost" disabled={!canBatal}>
+             Batal
+           </Button>
+           <Button variant="secondary" disabled={!canSimpan} onClick={handleSimpan}>
+             Simpan
+           </Button>
+           <Button variant="primary" disabled={!canKirim} onClick={handleKirim}>
+             Kirim
+           </Button>
+           <Button variant="ghost" disabled={!canCetak} onClick={handleCetak}>
+             Cetak
+           </Button>
          </FooterBar>
        </form>
      );
@@ -145,8 +155,8 @@ When inventing a new scope, follow the same pattern. Always include `<user_id>` 
    const draft = readDraft<EditWorkOrderInput>(draftKey);
    const form = useForm({
      resolver: zodResolver(editWorkOrderRequestSchema),
-     defaultValues: { ...serverWorkOrder, ...draft },  // draft wins
-     values: { ...serverWorkOrder, ...draft },         // re-applies when server data refreshes
+     defaultValues: { ...serverWorkOrder, ...draft }, // draft wins
+     values: { ...serverWorkOrder, ...draft }, // re-applies when server data refreshes
    });
    ```
 
@@ -156,28 +166,28 @@ When inventing a new scope, follow the same pattern. Always include `<user_id>` 
 
 These strings are authored verbatim by the product owner. Use them exactly.
 
-| Trigger                                    | Toast text                                  | AC reference        |
-| ------------------------------------------ | ------------------------------------------- | ------------------- |
-| Create SPK — Simpan success                | `"SPK berhasil disimpan. Lanjut Kirim SPK"` | AC-01.04            |
-| Create SPK — Kirim success                 | `"SPK berhasil dikirim"`                    | AC-01.07            |
-| Edit SPK — Simpan success                  | `"Perubahan SPK berhasil disimpan"`         | AC-07.08, AC-10.12  |
-| Edit SPK — Kirim success                   | `"Perubahan SPK berhasil dikirim"`          | AC-10.14            |
-| Proses SPK Section III — Simpan (lampiran) | `"Lampiran SPK berhasil disimpan"`          | AC-09.04            |
-| Proses SPK final — Kirim                   | `"SPK berhasil diproses"`                   | AC-09.07            |
-| Penambahan UJ — Simpan                     | `"Uang Jalan Tambahan berhasil disimpan"`   | AC-05.03            |
-| Penambahan UJ — Kirim                      | `"Uang Jalan Tambahan berhasil dikirim"`    | AC-05.05            |
+| Trigger                                    | Toast text                                  | AC reference       |
+| ------------------------------------------ | ------------------------------------------- | ------------------ |
+| Create SPK — Simpan success                | `"SPK berhasil disimpan. Lanjut Kirim SPK"` | AC-01.04           |
+| Create SPK — Kirim success                 | `"SPK berhasil dikirim"`                    | AC-01.07           |
+| Edit SPK — Simpan success                  | `"Perubahan SPK berhasil disimpan"`         | AC-07.08, AC-10.12 |
+| Edit SPK — Kirim success                   | `"Perubahan SPK berhasil dikirim"`          | AC-10.14           |
+| Proses SPK Section III — Simpan (lampiran) | `"Lampiran SPK berhasil disimpan"`          | AC-09.04           |
+| Proses SPK final — Kirim                   | `"SPK berhasil diproses"`                   | AC-09.07           |
+| Penambahan UJ — Simpan                     | `"Uang Jalan Tambahan berhasil disimpan"`   | AC-05.03           |
+| Penambahan UJ — Kirim                      | `"Uang Jalan Tambahan berhasil dikirim"`    | AC-05.05           |
 
 ## Server-Error Mapping
 
 `"Kirim"` failures map to inline form errors, not toasts. Reference table:
 
-| Server error code                  | Field(s) to flag                                 | Inline message                                  | AC      |
-| ---------------------------------- | ------------------------------------------------ | ----------------------------------------------- | ------- |
-| `DUPLICATE_DELIVERY_NOTE_NUMBER`   | `delivery_note_number`                           | `"No. Surat Jalan sudah terpakai"`              | AC-01.19 |
-| `DUPLICATE_DELIVERY_ORDER_NUMBER`  | `delivery_order_number`                          | `"No. DO sudah terpakai"`                       | AC-01.20 |
-| Both above on a single response    | both fields                                      | `"No. Surat Jalan dan No. DO sudah terpakai"`   | AC-01.21 |
-| `TRAVEL_ALLOWANCE_MAPPING_MISSING` | `origin_location_id` + `destination_location_id` | `"Uang Jalan tidak ditemukan untuk rute ini"`   | AC-03.01 |
-| `VALIDATION_ERROR`                 | per `details[].field`                            | `details[].message`                             | n/a     |
+| Server error code                  | Field(s) to flag                                 | Inline message                                | AC       |
+| ---------------------------------- | ------------------------------------------------ | --------------------------------------------- | -------- |
+| `DUPLICATE_DELIVERY_NOTE_NUMBER`   | `delivery_note_number`                           | `"No. Surat Jalan sudah terpakai"`            | AC-01.19 |
+| `DUPLICATE_DELIVERY_ORDER_NUMBER`  | `delivery_order_number`                          | `"No. DO sudah terpakai"`                     | AC-01.20 |
+| Both above on a single response    | both fields                                      | `"No. Surat Jalan dan No. DO sudah terpakai"` | AC-01.21 |
+| `TRAVEL_ALLOWANCE_MAPPING_MISSING` | `origin_location_id` + `destination_location_id` | `"Uang Jalan tidak ditemukan untuk rute ini"` | AC-03.01 |
+| `VALIDATION_ERROR`                 | per `details[].field`                            | `details[].message`                           | n/a      |
 
 `mapApiErrorToFormErrors(error, setError)` lives in `@/lib/api-errors` — reuse it; do not inline the switch.
 

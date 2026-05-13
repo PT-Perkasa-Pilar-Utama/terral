@@ -43,7 +43,6 @@ Why: two branches that both generate produce the same sequence number (`0005_*.s
    ```
 
    Remember:
-
    - Calendar dates use `date`, not `timestamp`.
    - Mutable tables have `created_at` and `updated_at` (both `timestamptz NOT NULL DEFAULT now()`).
    - Foreign keys: `.references(() => <otherTable>.id)`.

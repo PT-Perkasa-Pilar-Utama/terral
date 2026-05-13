@@ -39,7 +39,6 @@ You have completed a pre-assigned task, every verification command passes, and y
    ```
 
    Never stage:
-
    - `.env` files
    - `*.pem` key files
    - `bun.lock` changes for unrelated packages
@@ -49,20 +48,19 @@ You have completed a pre-assigned task, every verification command passes, and y
 
    Format: `<type>(<scope>): <subject>`
 
-   | Type       | Use when                                   |
-   | ---------- | ------------------------------------------ |
-   | `feat`     | New feature or behavior                    |
-   | `fix`      | Bug fix                                    |
-   | `refactor` | Code change with no behavior change        |
-   | `test`     | Adding or fixing tests                     |
-   | `docs`     | Documentation only                         |
-   | `chore`    | Build config, tooling, dependency updates  |
-   | `perf`     | Performance improvement                    |
+   | Type       | Use when                                  |
+   | ---------- | ----------------------------------------- |
+   | `feat`     | New feature or behavior                   |
+   | `fix`      | Bug fix                                   |
+   | `refactor` | Code change with no behavior change       |
+   | `test`     | Adding or fixing tests                    |
+   | `docs`     | Documentation only                        |
+   | `chore`    | Build config, tooling, dependency updates |
+   | `perf`     | Performance improvement                   |
 
    Scope: the module or layer changed (`auth`, `work-orders`, `audit`, `documents`, `db`, `ci`, etc.).
 
    Subject rules:
-
    - Imperative mood: "add", "fix", "refactor" rather than "added" or "fixing".
    - Max 80 characters on the first line including type, scope, and task id.
    - No trailing period.
