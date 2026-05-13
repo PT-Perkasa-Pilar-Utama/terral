@@ -2,9 +2,9 @@
 
 ## Terral: Logistic Mine App
 
-**Version:** 1.2.0
-**Date:** 2026-05-13
-**Author:** Tech Lead
+**Version:** 1.2.0  
+**Date:** 2026-05-13  
+**Author:** Tech Lead  
 **Status:** Active
 
 Concrete walk-throughs for Day 1 setup and for picking up a pre-assigned card under the 5-day-sprint cadence.
