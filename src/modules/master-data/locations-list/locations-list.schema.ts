@@ -1,0 +1,29 @@
+import { z } from "@/lib/zod";
+import { locationSchema } from "../master-data.schema";
+
+export const locationsListResponseSchema = z.object({
+  success: z.literal(true),
+  data: z.array(locationSchema),
+  meta: z.object({ page: z.number().int(), limit: z.number().int(), total: z.number().int() }),
+});
+export type locationsListResponse = z.infer<typeof locationsListResponseSchema>;
+
+export const MOCK_RESPONSE: locationsListResponse = {
+  success: true,
+  data: [
+    {
+      id: "d2a4e10f-2c8b-4a01-9a0d-1d2f00002001",
+      code: "CIAN",
+      name: "Cianjur",
+      type: "bidirectional",
+      is_active: true,
+      created_at: "2026-01-05T08:00:00+07:00",
+      updated_at: "2026-01-05T08:00:00+07:00",
+    },
+  ],
+  meta: {
+    page: 1,
+    limit: 20,
+    total: 1,
+  },
+};

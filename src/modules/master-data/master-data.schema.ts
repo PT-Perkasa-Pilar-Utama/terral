@@ -1,0 +1,130 @@
+// Module-root entity schemas for master-data. One per entity. Aligned with
+// docs/technical-specs/06-data-model.md and docs/api-specs/07-master-data.md.
+import { z } from "@/lib/zod";
+
+const isoTimestamp = z.string();
+const numericString = z.string();
+
+export const customerSchema = z.object({
+  id: z.string().uuid(),
+  code: z.string(),
+  name: z.string(),
+  address: z.string().nullable(),
+  contact: z.string().nullable(),
+  is_active: z.boolean(),
+  created_at: isoTimestamp,
+  updated_at: isoTimestamp,
+});
+export type Customer = z.infer<typeof customerSchema>;
+export const customerCreateSchema = customerSchema
+  .pick({ code: true, name: true, address: true, contact: true })
+  .partial({ address: true, contact: true });
+export type CustomerCreate = z.infer<typeof customerCreateSchema>;
+export const customerPatchSchema = customerCreateSchema.partial();
+export type CustomerPatch = z.infer<typeof customerPatchSchema>;
+
+export const materialSchema = z.object({
+  id: z.string().uuid(),
+  code: z.string(),
+  name: z.string(),
+  default_unit: z.enum(["ton", "m3"]),
+  is_active: z.boolean(),
+  created_at: isoTimestamp,
+  updated_at: isoTimestamp,
+});
+export type Material = z.infer<typeof materialSchema>;
+export const materialCreateSchema = materialSchema.pick({
+  code: true,
+  name: true,
+  default_unit: true,
+});
+export type MaterialCreate = z.infer<typeof materialCreateSchema>;
+export const materialPatchSchema = materialCreateSchema.partial();
+export type MaterialPatch = z.infer<typeof materialPatchSchema>;
+
+export const locationSchema = z.object({
+  id: z.string().uuid(),
+  code: z.string(),
+  name: z.string(),
+  type: z.enum(["origin", "destination", "bidirectional"]),
+  is_active: z.boolean(),
+  created_at: isoTimestamp,
+  updated_at: isoTimestamp,
+});
+export type Location = z.infer<typeof locationSchema>;
+export const locationCreateSchema = locationSchema.pick({ code: true, name: true, type: true });
+export type LocationCreate = z.infer<typeof locationCreateSchema>;
+export const locationPatchSchema = locationCreateSchema.partial();
+export type LocationPatch = z.infer<typeof locationPatchSchema>;
+
+export const vehicleSchema = z.object({
+  id: z.string().uuid(),
+  plate_number: z.string(),
+  vehicle_type: z.enum(["internal", "external"]),
+  capacity: z.string().nullable(),
+  is_active: z.boolean(),
+  created_at: isoTimestamp,
+  updated_at: isoTimestamp,
+});
+export type Vehicle = z.infer<typeof vehicleSchema>;
+export const vehicleCreateSchema = vehicleSchema
+  .pick({ plate_number: true, vehicle_type: true, capacity: true })
+  .partial({ capacity: true });
+export type VehicleCreate = z.infer<typeof vehicleCreateSchema>;
+export const vehiclePatchSchema = vehicleCreateSchema.partial();
+export type VehiclePatch = z.infer<typeof vehiclePatchSchema>;
+
+export const driverSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string(),
+  id_card_number: z.string().nullable(),
+  driver_license_number: z.string().nullable(),
+  phone: z.string().nullable(),
+  is_active: z.boolean(),
+  created_at: isoTimestamp,
+  updated_at: isoTimestamp,
+});
+export type Driver = z.infer<typeof driverSchema>;
+export const driverCreateSchema = driverSchema
+  .pick({ name: true, id_card_number: true, driver_license_number: true, phone: true })
+  .partial({ id_card_number: true, driver_license_number: true, phone: true });
+export type DriverCreate = z.infer<typeof driverCreateSchema>;
+export const driverPatchSchema = driverCreateSchema.partial();
+export type DriverPatch = z.infer<typeof driverPatchSchema>;
+
+export const userSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string(),
+  username: z.string(),
+  role: z.enum(["fieldman_1", "fieldman_2", "super_admin"]),
+  is_active: z.boolean(),
+});
+export type User = z.infer<typeof userSchema>;
+export const userCreateSchema = z.object({
+  name: z.string().min(1),
+  username: z.string().min(1),
+  password: z.string().min(8),
+  role: z.enum(["fieldman_1", "fieldman_2", "super_admin"]),
+});
+export type UserCreate = z.infer<typeof userCreateSchema>;
+export const userPatchSchema = userCreateSchema.partial();
+export type UserPatch = z.infer<typeof userPatchSchema>;
+
+export const travelAllowanceRateSchema = z.object({
+  id: z.string().uuid(),
+  origin_location: z.object({ id: z.string().uuid(), code: z.string(), name: z.string() }),
+  destination_location: z.object({ id: z.string().uuid(), code: z.string(), name: z.string() }),
+  amount: numericString,
+  currency: z.string(),
+  is_active: z.boolean(),
+});
+export type TravelAllowanceRate = z.infer<typeof travelAllowanceRateSchema>;
+export const travelAllowanceRateCreateSchema = z.object({
+  origin_location_id: z.string().uuid(),
+  destination_location_id: z.string().uuid(),
+  amount: z.number().int().nonnegative(),
+  currency: z.string().default("IDR"),
+});
+export type TravelAllowanceRateCreate = z.infer<typeof travelAllowanceRateCreateSchema>;
+export const travelAllowanceRatePatchSchema = travelAllowanceRateCreateSchema.partial();
+export type TravelAllowanceRatePatch = z.infer<typeof travelAllowanceRatePatchSchema>;
