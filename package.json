@@ -66,9 +66,12 @@
     "typescript": "5.7.3"
   },
   "lint-staged": {
-    "*.{ts,tsx,js,jsx,json,md}": [
+    "*.{ts,tsx,js,jsx}": [
       "oxfmt",
       "oxlint --fix"
+    ],
+    "*.{json,md,yaml,yml}": [
+      "oxfmt"
     ]
   }
 }
