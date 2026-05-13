@@ -1,42 +1,41 @@
-
 # Sprint Breakdown
 
-## Sprint 1
+## Sprint 1 — Create SPK + Login + List shells
 
-1. US-01
-2. US-02
-3. US-03
-4. US-04
-5. US-13
-6. US-15
-7. US-16
+1. US-01 — Membuat SPK Baru (Fieldman 1)
+2. US-02 — Mengisi Data di Field Auto Complete (Fieldman 1)
+3. US-03 — Mengisi Uang Jalan Otomatis (Fieldman 1)
+4. US-04 — Mencetak SPK dan Voucher Uang Jalan (Fieldman 1)
+5. US-13 — Sub-menu SPK per-Status (Fieldman 1, Fieldman 2, Super Admin)
+6. US-15 — Login Akun (Fieldman 1, Fieldman 2, Super Admin)
+7. US-16 — Logout Akun (Fieldman 1, Fieldman 2, Super Admin)
 
-## Sprint 2
+## Sprint 2 — Selesai + Proses SPK + Audit
 
-1. US-06
-2. US-07
-3. US-08
-4. US-09
-5. US-14
+1. US-06 — Menyelesaikan SPK (Status Ready) (Fieldman 2)
+2. US-07 — Mengedit SPK saat Proses SPK (Fieldman 2)
+3. US-08 — Memproses SPK (Input Detail SPK 2) (Fieldman 2)
+4. US-09 — Upload Lampiran SPK (Fieldman 2)
+5. US-14 — Melihat Riwayat Perubahan Data SPK (Fieldman 1, Fieldman 2, Super Admin)
 
-## Sprint 3
+## Sprint 3 — Edit SPK + Detail SPK + UJ Tambahan
 
-1. US-05
-2. US-10
-3. US-11
-4. US-12
+1. US-05 — Menambah Uang Jalan (Super Admin)
+2. US-10 — Mengedit SPK (Fieldman 1, Fieldman 2, Super Admin)
+3. US-11 — Melihat Detail SPK (Fieldman 1, Fieldman 2, Super Admin)
+4. US-12 — Mencetak Voucher Uang Jalan Tambahan (Fieldman 1, Super Admin)
 
-## Sprint 4
+## Sprint 4 — Master Data
 
-1. US-17
-2. US-18
-3. US-19
-4. US-20
-5. US-21
-6. US-22
-7. US-23
+1. US-17 — User Management (persona unspecified in source; treated as Super Admin)
+2. US-18 — Master Data Pelanggan (persona unspecified in source; treated as Super Admin)
+3. US-19 — Master Data Material (persona unspecified in source; treated as Super Admin)
+4. US-20 — Master Data Lokasi (persona unspecified in source; treated as Super Admin)
+5. US-21 — Master Data Uang Jalan (persona unspecified in source; treated as Super Admin)
+6. US-22 — Master Data Kendaraan (persona unspecified in source; treated as Super Admin)
+7. US-23 — Master Data Driver (persona unspecified in source; treated as Super Admin)
 
-# Engineer Composition
+## Engineer Composition
 
 - 1 Backend developer
-- 2 Frontend developer
+- 2 Frontend developers

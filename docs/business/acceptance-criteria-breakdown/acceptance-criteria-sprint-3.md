@@ -1,38 +1,446 @@
-# Acceptance Criteria Sprint 3
+# Acceptance Criteria — Sprint 3
 
-| AC-ID    | US-ID | Scenario                                                                                                  | GIVEN                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | WHEN                                                                                                                                                  | THEN                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| -------- | ----- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| AC-05.01 | US-05 | Melihat tombol Penambah UJ muncul di kolom Action ketika Uang Jalan dari SPK yang dibuat sudah dicairkan   | Saya seorang Super Admin<br>AND saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing<br>AND status uang jalan dari SPK sudah "Terbayar"                                                                                                                                                                                                                                                                                                                                                                        | Saya klik titik tiga (...) dari kolom action di salah satu SPK yang sudah dibuat                    | Sistem menampilkan tombol:<br>\- Detail SPK<br>\- Edit SPK<br>\- Penambah UJ<br>\- Reprint SPK<br>\- Reprint Voucher UJ                                                                                    |
-| AC-05.02 | US-05 | Mengkases halaman edit untuk menambahkan Uang Jalan                                                        | Saya seorang Super Admin<br>AND saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing<br>AND tombol "Penambah UJ" (button) aktif pada kolom Action                                                                                                                                                                                                                                                                                                                                                              | Saya mengklik "Penambah UJ"                                                                         | Sistem menampilkan halaman "Uang Jalan Tambahan" yang berisi form dengan setiap field yang sama seperti saat pembuatan form SPK<br>AND terdapat field baru "Uang Jalan Tambahan" yang bisa diisi oleh saya |
-| AC-05.03 | US-05 | Menambah uang jalan dari SPK dengan uang jalan yang sudah dicairkan                                        | Saya seorang Super Admin<br>AND saya berada di halaman "Uang Jalan Tambahan"                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Saya mengisi form "Uang Jalan Tambahan" dengan value "100.000"<br>AND saya mengklik tombol "Simpan" | Notifikasi success muncul dengan teks "Uang Jalan Tambahan berhasil disimpan"                                                                                                                              |
-| AC-05.04 | US-05 | Redirect ke halaman Surat Perintah Kerja (SPK) yang berstatus Ongoing setelah berhasil menambah uang jalan | Saya seorang Super Admin<br>AND saya berada di halaman "Uang Jalan Tambahan"<br>AND saya sudah menyimpan uang jalan tambahan                                                                                                                                                                                                                                                                                                                                                                                                         | Saya klik tombol "Kirim"                                                                            | Sistem kembali ke halaman Surat Perintah Kerja (SPK) yang berstatus Ongoing                                                                                                                                |
-| AC-05.05 | US-05 | Melihat notifikasi success setelah berhasil mengirim data penambahan uang jalan                            | Saya seorang Super Admin<br>AND saya berada di halaman "Uang Jalan Tambahan"<br>AND saya sudah menyimpan uang jalan tambahan                                                                                                                                                                                                                                                                                                                                                                                                         | Saya klik tombol "Kirim"                                                                            | Notifikasi success muncul dengan teks "Uang Jalan Tambahan berhasil dikirim"                                                                                                                               |
-| AC-05.06 | US-05 | Tombol Print Voucher UJ Tambahan muncul di kolom Action                                                    | Saya seorang Super Admin<br>AND Uang Jalan Tambahan sudah berhasil ditambahkan                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Saya melihat kolom Action pada row SPK tersebut                                                     | Tombol "Print Voucher UJ Tambahan" muncul di kolom Action                                                                                                                                                  |
-| AC-05.07 | US-05 | Total uang jalan terakumulasi                                                                              | Saya seorang Super Admin<br>AND SPK memiliki Uang Jalan Dimuka = Rp 500.000<br>AND Uang Jalan Tambahan = Rp 100.000 baru ditambahkan                                                                                                                                                                                                                                                                                                                                                                                                 | Saya klik "Detail SPK" di kolom Action                                                              | Informasi dari field "Total Uang Jalan" terisi dengan value "Rp 600.000" (500.000 + 100.000)<br>AND penambahan tercatat di Edit History dengan timestamp dan nama user                                     |
-| AC-10.01 | US-10 | Membuka form Edit SPK                                                                                                                              | Saya seorang Fieldman1/Super Admin<br>AND saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing                                                                                                                                                                                                                                                                                                                                | Saya mengklik tombol "Edit SPK" dari kolom Action pada row SPK                       | Halaman "Edit SPK" terbuka menampilkan form yang berisi semua data SPK yang sudah tersimpan                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| AC-10.02 | US-10 | Fieldman1 mengedit field SPK yang diizinkan                                                                                                        | Saya seorang Fieldman1<br>AND saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing                                                                                                                                                                                                                                                                                                                                            | Saya mengklik tombol "Edit SPK" dari kolom Action pada row SPK                       | Field yang BISA diedit oleh saya :<br>\| Field \| Type \| Editable \|<br>\| Tanggal Order \| datepicker \| Ya \|<br>\| Nama Pelanggan \| auto complete \| Ya \|<br>\| Nama Material \| auto complete \| Ya \|<br>\| Lokasi Asal \| auto complete \| Ya \|<br>\| Lokasi Tujuan \| auto complete \| Ya \|<br>\| Jenis Kendaraan \| dropdown \| Ya \|<br>\| Nopol Kendaraan \| auto complete \| Ya \|<br>\| Nama Sopir \| auto complete \| Ya \|<br>\| No. Surat Jalan \| text field \| Ya \|<br>\| No. DO \| text field \| Ya \|<br>\| Jenis Order \| dropdown \| TIDAK (Super Admin Only) \|<br>\| Uang Jalan Dimuka \| currency (read-only) \| TIDAK (Super Admin Only) \|                                    |
-| AC-10.03 | US-10 | Super Admin dapat mengedit seluruh field SPK yang berstatus Ongoing                                                                                | Saya seorang Super Admin<br>AND saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing                                                                                                                                                                                                                                                                                                                                          | Saya mengklik tombol "Edit SPK" dari kolom Action pada row SPK                       | Seluruh field yang ada di dalam form "Edit SPK" dapat diedit oleh saya                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| AC-10.04 | US-10 | Membuka halaman Edit SPK yang berstatus Done                                                                                                       | Saya seorang Super Admin<br>AND saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Done                                                                                                                                                                                                                                                                                                                                             | Saya mengklik tombol "Edit SPK" dari kolom Action pada SPK berstatus "Done"          | Halaman "Proses SPK" dengan seluruh accordion list dari setiap section terbuka dengan menampilkan data SPK yang sudah tersimpan<br>AND tombol "Edit SPK" hanya muncul di Section I - Detail SPK 1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| AC-10.05 | US-10 | Super Admin dapat edit semua field pada Section I - Detail SPK 1 untuk SPK berstatus Done                                                          | Saya seorang Super Admin<br>AND saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Done                                                                                                                                                                                                                                                                                                                                             | Saya mengklik tombol "Edit SPK" di Section I - Detail SPK 1                          | Super Admin BISA mengedit field termasuk:<br>\- Tanggal Order<br>\- Nama Pelanggan<br>\- Jenis Order<br>\- Nama Material<br>\- Lokasi Asal/Tujuan<br>\- Jenis Kendaraan<br>\- Nopol Kendaraan<br>\- Nama Sopir<br>\- No. Surat Jalan<br>\- No. DO                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| AC-10.06 | US-10 | Super Admin tidak dapat mengedit field "Uang Jalan Dimuka" jika status sudah Terbayar                                                              | Saya seorang Super Admin<br>AND saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing<br>AND saya sudah mengklik "Action" di salah satu SPK                                                                                                                                                                                                                                                                                    | Saya mengklik "Edit SPK"                                                             | Halaman Edit SPK terbuka dengan field "Uang Jalan Dimuka" menjadi read-only (tidak bisa diedit)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| AC-10.07 | US-10 | Fieldman 2 dapat mengedit SPK di Section II dan Section III                                                                                        | Saya seorang Super Admin<br>AND saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Done<br>AND saya sudah mengklik "Action" di salah satu SPK                                                                                                                                                                                                                                                                                       | Saya mengklik "Edit SPK"                                                             | Halaman "Edit SPK" ditampilkan dengan 3 accordion list<br>AND acoordion list dari Section II dan Section III terbuka menampilkan isi data detail SPK 2 dan Lampiran SPK yang sudah tersimpan<br>AND terdapat tombol icon pensil (edit) di setiap field dari masing-masing section                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| AC-10.08 | US-10 | Keterangan status voucher uang jalan SPK di halaman Edit SPK                                                                                       | Saya seorang Super Admin<br>AND saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing<br>AND saya sudah mengklik "Action" di salah satu SPK                                                                                                                                                                                                                                                                                    | Saya mengklik "Edit SPK"                                                             | Halaman Edit SPK terbuka dengan menampilkan keterangan status:<br>\- Terbayar<br>\- Belum Terbayar                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| AC-10.09 | US-10 | Mengaktifkan field yang akan diedit                                                                                                                | Saya seorang Fieldman 1/Fieldman 2/Super Admin<br>AND saya berada di halaman "Edit SPK"<br>AND seluruh field masih disabled                                                                                                                                                                                                                                                                                                                         | Saya klik tombol dengan icon pensil (edit) di field yang akan diedit                 | Field menjadi aktif<br>AND field dapat diedit oleh saya                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| AC-10.10 | US-10 | Tombol dengan icon pensil (edit) berubah menjadi tombol dengan icon checklist (simpan)                                                             | Saya seorang Fieldman 1/Fieldman 2/Super Admin<br>AND saya berada di halaman "Edit SPK"<br>AND seluruh field masih disabled                                                                                                                                                                                                                                                                                                                         | Saya klik tombol dengan icon pensil (edit) di field yang akan diedit                 | Tombol dengan icon pensil (edit) berubah menjadi tombol dengan icon checklist (simpan)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| AC-10.11 | US-10 | Menyimpan perubahan data dari field yang diedit                                                                                                    | Saya seorang Fieldman 1/ Fieldman 2/Super Admin<br>AND saya sudah mengedit field                                                                                                                                                                                                                                                                                                                                                                    | Saya klik tombol dengan icon checklist (simpan) di field yang sudah saya edit        | Field kembali menjadi disabled dengan menampilkan value terbaru yang saya isikan                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| AC-10.12 | US-10 | Menyimpan perubahan data secara keseluruhan                                                                                                        | Saya seorang Fieldman1/Fieldman 2/Super Admin<br>AND saya berada di form Edit SPK<br>AND perubahan sudah dilakukan pada satu atau beberapa field<br>AND tombol "Simpan" sudah berubah dari disabled menjadi enabled (aktif)                                                                                                                                                                                                                         | Saya mengklik tombol "Simpan"                                                        | Notifikasi success muncul dengan teks "Perubahan SPK berhasil disimpan"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| AC-10.13 | US-10 | Tombol Kirim aktif setelah berhasil menyimpan perubahan SPK                                                                                        | Saya seorang Fieldman1/Super Admin<br>AND saya berada di form Edit SPK<br>AND perubahan sudah dilakukan pada satu atau beberapa field<br>AND tombol "Simpan" sudah berubah dari disabled menjadi enabled (aktif)                                                                                                                                                                                                                                    | Saya mengklik tombol "Simpan"                                                        | Tombol "Kirim" berubah dari disabled menjadi enabled (aktif)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| AC-10.14 | US-10 | Mengirimkan perubahan data setelah berhasil menyimpan data                                                                                         | Saya seorang Fieldman1/Super Admin<br>AND saya berada di form Edit SPK<br>AND saya sudah berhasil menyimpan perubahan SPK                                                                                                                                                                                                                                                                                                                           | Saya mengklik tombol "Kirim"                                                         | Notifikasi success muncul dengan teks "Perubahan SPK berhasil dikirim"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| AC-10.15 | US-10 | Redirect ke halaman Surat Perintah Kerja (SPK) yang berstatus Ongoing ataupun Done setelah berhasil mengirim perubahan SPK di masing-masing status | Saya seorang Fieldman1/Super Admin<br>AND saya berada di form Edit SPK<br>AND saya sudah berhasil menyimpan perubahan SPK                                                                                                                                                                                                                                                                                                                           | Saya mengklik tombol "Kirim"                                                         | Sistem kembali ke halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing ataupun Done                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| AC-10.16 | US-10 | Perubahan tercatat di Edit History                                                                                                                 | Saya seorang Super Admin<br>AND perubahan SPK baru saja berhasil disimpan                                                                                                                                                                                                                                                                                                                                                                           | Saya membuka Edit History                                                            | Setiap perubahan tercatat dengan:<br>\| Field \| Keterangan \|<br>\| Record ID \| Nomor SPK yang diubah \|<br>\| User \| Pengguna yang melakukan perubahan \|<br>\| Field Changed \| Kolom yang diubah \|<br>\| Old Value \| Value awal dari kolom yang diubah \|<br>\| New Value \| Value dari kolom setelah diubah \|                                                                                                                                                                                                                                                                                                                                                                                       |
-| AC-11.01 | US-11 | Melihat halaman Detail SPK yang berstatus Ongoing                                                                                                  | Saya seorang Fieldman 1/Fieldman 2/Super Admin<br>AND saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing                                                                                                                                                                                                                                                                                                                    | Saya klik "Detail SPK" di kolom Action dari salah satu SPK                           | Halaman "Detail SPK" ditampilkan dengan 3 accordion list dari setiap section<br>AND Section I - Detail SPK 1 terbuka dengan menampilkan informasi dari SPK yang sudah tersimpan bersifat read-only:<br>\- Nomor SPK<br>\- Tanggal Order<br>\- Jenis Order<br>\- Nama Pelanggan<br>\- Nama Material<br>\- Lokasi Asal<br>\- Lokasi Tujuan<br>\- Jenis Kendaraan<br>\- Nopol Kendaraan<br>\- Nama Sopir<br>\- Nomor Surat Jalan<br>\- Nomor DO<br>\- Uang Jalan Dimuka (jika ada Uang Jalan Dimuka)<br>\- Penambah Uang Jalan Dimuka (jika ada penambahan uang jalan)<br>\- Total Uang Jalan                                                                                                                    |
-| AC-11.02 | US-11 | Melihat halaman Detail SPK yang berstatus Ready To Process                                                                                         | Saya seorang Fieldman 1/Super Admin<br>AND saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ready To Process                                                                                                                                                                                                                                                                                                                      | Saya klik "Detail SPK" di kolom Action dari salah satu SPK                           | Halaman "Detail SPK" ditampilkan dengan 3 accordion list dari setiap section<br>AND Section I - Detail SPK 1 terbuka dengan menampilkan informasi dari SPK yang sudah tersimpan bersifat read-only:<br>\- Nomor SPK<br>\- Tanggal Order<br>\- Jenis Order<br>\- Nama Pelanggan<br>\- Nama Material<br>\- Lokasi Asal<br>\- Lokasi Tujuan<br>\- Jenis Kendaraan<br>\- Nopol Kendaraan<br>\- Nama Sopir<br>\- Nomor Surat Jalan<br>\- Nomor DO<br>\- Uang Jalan Dimuka (jika ada Uang Jalan Dimuka)<br>\- Penambah Uang Jalan Dimuka (jika ada penambahan uang jalan)<br>\- Total Uang Jalan                                                                                                                    |
-| AC-11.03 | US-11 | Melihat halaman Detail SPK yang berstatus Done                                                                                                     | Saya seorang Fieldman 1/Fieldman 2/Super Admin<br>AND saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ready To Process                                                                                                                                                                                                                                                                                                           | Saya klik "Detail SPK" di kolom Action dari salah satu SPK                           | Halaman "Detail SPK" ditampilkan dengan 3 accordion list dari setiap section<br>AND seluruh accordion list dari setiap section terbuka dengan menampilkan data SPK yang sudah tersimpan                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| AC-11.04 | US-11 | Melihat status voucher uang jalan di halaman detail SPK                                                                                            | Saya seorang Fieldman 1/Fieldman 2/Super Admin<br>AND saya berada di halaman "Surat Perintah Kerja (SPK)"                                                                                                                                                                                                                                                                                                                                           | Saya klik "Detail SPK" di kolom Action                                               | Tampil "Status" dari Voucher Uang Jalan di halaman detail SPK dalam bentuk tag/label dengan detail informasi:<br>\- Terbayar<br>\- Belum Terbayar                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| AC-11.05 | US-11 | Melihat status voucher uang jalan tambahan di halaman detail SPK                                                                                   | Saya seorang Fieldman 1/Fieldman 2/Super Admin<br>AND saya berada di halaman "Surat Perintah Kerja (SPK)"                                                                                                                                                                                                                                                                                                                                           | Saya klik "Detail SPK" di kolom Action                                               | Tampil "Status" dari Voucher Uang Jalan Tambahan di halaman detail SPK dalam bentuk tag/label dengan detail informasi:<br>\- Terbayar<br>\- Belum Terbayar                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| AC-11.06 | US-11 | Melihat informasi riwayat pencairan uang jalan                                                                                                     | Saya seorang Fieldman 1/Fieldman 2/Super Admin<br>AND saya berada di halaman "Detail SPK"                                                                                                                                                                                                                                                                                                                                                           | Saya klik tombol "Riwayat Pencairan"                                                 | Halaman "Riwayat Pencairan" ditampilkan dengan informasi:<br>\- Total Voucher, informasi total voucher uang jalan yang dicetak dari satu SPK<br>\- Total Pencairan, informasi total voucher uang jalan yang dicairkan dari satu SPK<br>\- Total Uang Jalan, informasi total uang jalan yang dicairkan<br>AND riwayat pencairan ditampilkan dalam tabel:<br>\| Field \| Keterangan \|<br>\| Jenis Voucher \| Voucher UJ / Voucher UJ Tambahan \|<br>\| No. Voucher \| Nomor unik voucher \|<br>\| Tanggal Cetak \| Kapan voucher dicetak \|<br>\| Tanggal Pencairan \| Kapan voucher di-scan/dicairkan \|<br>\| Status \| Terbayar / Belum Terbayar \|<br>\| Diterima Oleh \| Nama sopir yang menerima uang \| |
-| AC-12.01 | US-12 | Melihat tombol Print Voucher UJ Tambahan muncul di kolom Action dari SPK                                                                           | Saya seorang Fieldman 1/Super Admin<br>AND saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing                                                                                                                                                                                                                                                                                                                               | Saya klik titik tiga (...) dari kolom action di salah satu SPK yang sudah dibuat     | Kolom action berisi tambahan tombol "Print Voucher UJ Tambahan" yang bisa saya klik                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| AC-12.02 | US-12 | Mencetak voucher uang jalan tambahan                                                                                                               | Saya seorang Fieldman 1/Super Admin<br>AND saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing                                                                                                                                                                                                                                                                                                                               | Saya mengklik tombol "Print Voucher UJ Tambahan" di kolom Action dari salah satu SPK | Muncul tab baru untuk Print Preview yang menampilkan dokumen "Voucher UJ Tambahan" yang akan dicetak<br>AND Voucher Uang Jalan Tambahan dicetak dengan format:<br>\| Field \| Type \| Contoh Value \|<br>\| Nama Sopir \| label \| Dadan Mukthar \|<br>\| No. Kend. \| label \| B 9898 AKK \|<br>\| Tujuan \| label \| Cimanggis \|<br>\| Nilai \| currency label \| Rp. 100,000.- (nilai tambahan saja) \|<br>\| QR Code \| QR code image \| Link berbeda dari voucher uang jalan \|                                                                                                                                                                                                                         |
-| AC-12.03 | US-12 | Pencetakan Voucher Uang Jalan Tambahan tercatat di riwayat pencairan                                                                               | Saya seorang Fieldman 1/Super Admin<br>AND saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing                                                                                                                                                                                                                                                                                                                               | Saya mengklik tombol "Print Voucher UJ Tambahan" di kolom Action dari salah satu SPK | Riwayat voucher UJ tambahan yang dicetak tercatat di halaman "Riwayat Pencairan" dengan status:<br>\- Terbayar, jika sudah dicairkan<br>\- Belum Terbayar, jika belum dicairkan                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| AC-12.04 | US-12 | Voucher Uang Jalan Tambahan memiliki QR Code yang berbeda dan terpisah dari Voucher Uang Jalan                                                     | Saya seorang Fieldman 1/Super Admin<br>AND saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing                                                                                                                                                                                                                                                                                                                               | Saya mengklik tombol "Print Voucher UJ Tambahan" di kolom Action dari salah satu SPK | Voucher Uang Jalan Tambahan ditampilkan dengan memiliki QR Code terpisah dari Voucher Uang Jalan                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| AC-12.05 | US-12 | Voucher Uang Jalan Tambahan dan Voucher Uang Jalan dicairkan secara terpisah                                                                       | Saya seorang Fieldman 1/Fieldman 2/Super Admin<br>AND sopir sudah mencairkan voucher uang jalan dan voucher uang jalan tambahan                                                                                                                                                                                                                                                                                                                     | Saya membuka "Riwayat Pencairan"                                                     | Kedua voucher yang sudah dicairkan tercatat di halaman "Riwayat Pencairan"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+Source of truth for Sprint 3 acceptance criteria. See [../acceptance-criteria.md](../acceptance-criteria.md) for the cross-sprint index.
+
+## User Stories in Scope
+
+- **US-05** Menambah Uang Jalan — Super Admin
+- **US-10** Mengedit SPK — Fieldman 1, Fieldman 2, Super Admin
+- **US-11** Melihat Detail SPK — Fieldman 1, Fieldman 2, Super Admin
+- **US-12** Mencetak Voucher Uang Jalan Tambahan — Fieldman 1, Super Admin
+
+---
+
+## US-05 — Menambah Uang Jalan (Super Admin)
+
+### AC-05.01 — Melihat tombol Penambah UJ muncul di kolom Action ketika Uang Jalan dari SPK yang dibuat sudah dicairkan
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
+  And status uang jalan dari SPK sudah "Terbayar"
+When Saya klik titik tiga (...) dari kolom action di salah satu SPK yang sudah dibuat
+Then Sistem menampilkan tombol:
+  - Detail SPK
+  - Edit SPK
+  - Penambah UJ
+  - Reprint SPK
+  - Reprint Voucher UJ
+```
+
+### AC-05.02 — Mengakses halaman edit untuk menambahkan Uang Jalan
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
+  And tombol "Penambah UJ" (button) aktif pada kolom Action
+When Saya mengklik "Penambah UJ"
+Then Sistem menampilkan halaman "Uang Jalan Tambahan" yang berisi form dengan setiap field yang sama seperti saat pembuatan form SPK
+  And terdapat field baru "Uang Jalan Tambahan" yang bisa diisi oleh saya
+```
+
+### AC-05.03 — Menambah uang jalan dari SPK dengan uang jalan yang sudah dicairkan
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya berada di halaman "Uang Jalan Tambahan"
+When Saya mengisi form "Uang Jalan Tambahan" dengan value "100.000"
+  And saya mengklik tombol "Simpan"
+Then Notifikasi success muncul dengan teks "Uang Jalan Tambahan berhasil disimpan"
+```
+
+### AC-05.04 — Redirect ke halaman Surat Perintah Kerja (SPK) yang berstatus Ongoing setelah berhasil menambah uang jalan
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya berada di halaman "Uang Jalan Tambahan"
+  And saya sudah menyimpan uang jalan tambahan
+When Saya klik tombol "Kirim"
+Then Sistem kembali ke halaman Surat Perintah Kerja (SPK) yang berstatus Ongoing
+```
+
+### AC-05.05 — Melihat notifikasi success setelah berhasil mengirim data penambahan uang jalan
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya berada di halaman "Uang Jalan Tambahan"
+  And saya sudah menyimpan uang jalan tambahan
+When Saya klik tombol "Kirim"
+Then Notifikasi success muncul dengan teks "Uang Jalan Tambahan berhasil dikirim"
+```
+
+### AC-05.06 — Tombol Print Voucher UJ Tambahan muncul di kolom Action
+
+```gherkin
+Given Saya seorang Super Admin
+  And Uang Jalan Tambahan sudah berhasil ditambahkan
+When Saya melihat kolom Action pada row SPK tersebut
+Then Tombol "Print Voucher UJ Tambahan" muncul di kolom Action
+```
+
+### AC-05.07 — Total uang jalan terakumulasi
+
+```gherkin
+Given Saya seorang Super Admin
+  And SPK memiliki Uang Jalan Dimuka = Rp 500.000
+  And Uang Jalan Tambahan = Rp 100.000 baru ditambahkan
+When Saya klik "Detail SPK" di kolom Action
+Then Informasi dari field "Total Uang Jalan" terisi dengan value "Rp 600.000" (500.000 + 100.000)
+  And penambahan tercatat di Edit History dengan timestamp dan nama user
+```
+
+---
+
+## US-10 — Mengedit SPK (Fieldman 1, Fieldman 2, Super Admin)
+
+### AC-10.01 — Membuka form Edit SPK
+
+```gherkin
+Given Saya seorang Fieldman 1/Super Admin
+  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
+When Saya mengklik tombol "Edit SPK" dari kolom Action pada row SPK
+Then Halaman "Edit SPK" terbuka menampilkan form yang berisi semua data SPK yang sudah tersimpan
+```
+
+### AC-10.02 — Fieldman 1 mengedit field SPK yang diizinkan
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
+When Saya mengklik tombol "Edit SPK" dari kolom Action pada row SPK
+Then Field yang BISA diedit oleh saya:
+  - Tanggal Order (datepicker): Ya
+  - Nama Pelanggan (auto complete): Ya
+  - Nama Material (auto complete): Ya
+  - Lokasi Asal (auto complete): Ya
+  - Lokasi Tujuan (auto complete): Ya
+  - Jenis Kendaraan (dropdown): Ya
+  - Nopol Kendaraan (auto complete): Ya
+  - Nama Sopir (auto complete): Ya
+  - No. Surat Jalan (text field): Ya
+  - No. DO (text field): Ya
+  - Jenis Order (dropdown): TIDAK (Super Admin Only)
+  - Uang Jalan Dimuka (currency read-only): TIDAK (Super Admin Only)
+```
+
+### AC-10.03 — Super Admin dapat mengedit seluruh field SPK yang berstatus Ongoing
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
+When Saya mengklik tombol "Edit SPK" dari kolom Action pada row SPK
+Then Seluruh field yang ada di dalam form "Edit SPK" dapat diedit oleh saya
+```
+
+### AC-10.04 — Membuka halaman Edit SPK yang berstatus Done
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Done
+When Saya mengklik tombol "Edit SPK" dari kolom Action pada SPK berstatus "Done"
+Then Halaman "Proses SPK" dengan seluruh accordion list dari setiap section terbuka dengan menampilkan data SPK yang sudah tersimpan
+  And tombol "Edit SPK" hanya muncul di Section I - Detail SPK 1
+```
+
+### AC-10.05 — Super Admin dapat edit semua field pada Section I - Detail SPK 1 untuk SPK berstatus Done
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Done
+When Saya mengklik tombol "Edit SPK" di Section I - Detail SPK 1
+Then Super Admin BISA mengedit field termasuk:
+  - Tanggal Order
+  - Nama Pelanggan
+  - Jenis Order
+  - Nama Material
+  - Lokasi Asal/Tujuan
+  - Jenis Kendaraan
+  - Nopol Kendaraan
+  - Nama Sopir
+  - No. Surat Jalan
+  - No. DO
+```
+
+### AC-10.06 — Super Admin tidak dapat mengedit field "Uang Jalan Dimuka" jika status sudah Terbayar
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
+  And saya sudah mengklik "Action" di salah satu SPK
+When Saya mengklik "Edit SPK"
+Then Halaman Edit SPK terbuka dengan field "Uang Jalan Dimuka" menjadi read-only (tidak bisa diedit)
+```
+
+### AC-10.07 — Fieldman 2 dapat mengedit SPK di Section II dan Section III
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Done
+  And saya sudah mengklik "Action" di salah satu SPK
+When Saya mengklik "Edit SPK"
+Then Halaman "Edit SPK" ditampilkan dengan 3 accordion list
+  And accordion list dari Section II dan Section III terbuka menampilkan isi data detail SPK 2 dan Lampiran SPK yang sudah tersimpan
+  And terdapat tombol icon pensil (edit) di setiap field dari masing-masing section
+```
+
+### AC-10.08 — Keterangan status voucher uang jalan SPK di halaman Edit SPK
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
+  And saya sudah mengklik "Action" di salah satu SPK
+When Saya mengklik "Edit SPK"
+Then Halaman Edit SPK terbuka dengan menampilkan keterangan status:
+  - Terbayar
+  - Belum Terbayar
+```
+
+### AC-10.09 — Mengaktifkan field yang akan diedit
+
+```gherkin
+Given Saya seorang Fieldman 1/Fieldman 2/Super Admin
+  And saya berada di halaman "Edit SPK"
+  And seluruh field masih disabled
+When Saya klik tombol dengan icon pensil (edit) di field yang akan diedit
+Then Field menjadi aktif
+  And field dapat diedit oleh saya
+```
+
+### AC-10.10 — Tombol dengan icon pensil (edit) berubah menjadi tombol dengan icon checklist (simpan)
+
+```gherkin
+Given Saya seorang Fieldman 1/Fieldman 2/Super Admin
+  And saya berada di halaman "Edit SPK"
+  And seluruh field masih disabled
+When Saya klik tombol dengan icon pensil (edit) di field yang akan diedit
+Then Tombol dengan icon pensil (edit) berubah menjadi tombol dengan icon checklist (simpan)
+```
+
+### AC-10.11 — Menyimpan perubahan data dari field yang diedit
+
+```gherkin
+Given Saya seorang Fieldman 1/Fieldman 2/Super Admin
+  And saya sudah mengedit field
+When Saya klik tombol dengan icon checklist (simpan) di field yang sudah saya edit
+Then Field kembali menjadi disabled dengan menampilkan value terbaru yang saya isikan
+```
+
+### AC-10.12 — Menyimpan perubahan data secara keseluruhan
+
+```gherkin
+Given Saya seorang Fieldman 1/Fieldman 2/Super Admin
+  And saya berada di form Edit SPK
+  And perubahan sudah dilakukan pada satu atau beberapa field
+  And tombol "Simpan" sudah berubah dari disabled menjadi enabled (aktif)
+When Saya mengklik tombol "Simpan"
+Then Notifikasi success muncul dengan teks "Perubahan SPK berhasil disimpan"
+```
+
+### AC-10.13 — Tombol Kirim aktif setelah berhasil menyimpan perubahan SPK
+
+```gherkin
+Given Saya seorang Fieldman 1/Super Admin
+  And saya berada di form Edit SPK
+  And perubahan sudah dilakukan pada satu atau beberapa field
+  And tombol "Simpan" sudah berubah dari disabled menjadi enabled (aktif)
+When Saya mengklik tombol "Simpan"
+Then Tombol "Kirim" berubah dari disabled menjadi enabled (aktif)
+```
+
+### AC-10.14 — Mengirimkan perubahan data setelah berhasil menyimpan data
+
+```gherkin
+Given Saya seorang Fieldman 1/Super Admin
+  And saya berada di form Edit SPK
+  And saya sudah berhasil menyimpan perubahan SPK
+When Saya mengklik tombol "Kirim"
+Then Notifikasi success muncul dengan teks "Perubahan SPK berhasil dikirim"
+```
+
+### AC-10.15 — Redirect ke halaman Surat Perintah Kerja (SPK) yang berstatus Ongoing ataupun Done setelah berhasil mengirim perubahan SPK di masing-masing status
+
+```gherkin
+Given Saya seorang Fieldman 1/Super Admin
+  And saya berada di form Edit SPK
+  And saya sudah berhasil menyimpan perubahan SPK
+When Saya mengklik tombol "Kirim"
+Then Sistem kembali ke halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing ataupun Done
+```
+
+### AC-10.16 — Perubahan tercatat di Edit History
+
+```gherkin
+Given Saya seorang Super Admin
+  And perubahan SPK baru saja berhasil disimpan
+When Saya membuka Edit History
+Then Setiap perubahan tercatat dengan:
+  - Record ID: Nomor SPK yang diubah
+  - User: Pengguna yang melakukan perubahan
+  - Field Changed: Kolom yang diubah
+  - Old Value: Value awal dari kolom yang diubah
+  - New Value: Value dari kolom setelah diubah
+```
+
+---
+
+## US-11 — Melihat Detail SPK (Fieldman 1, Fieldman 2, Super Admin)
+
+### AC-11.01 — Melihat halaman Detail SPK yang berstatus Ongoing
+
+```gherkin
+Given Saya seorang Fieldman 2/Super Admin
+  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
+When Saya klik "Detail SPK" di kolom Action dari salah satu SPK
+Then Halaman "Detail SPK" ditampilkan dengan 3 accordion list dari setiap section
+  And Section I - Detail SPK 1 terbuka dengan menampilkan informasi dari SPK yang sudah tersimpan bersifat read-only:
+  - Nomor SPK
+  - Tanggal Order
+  - Jenis Order
+  - Nama Pelanggan
+  - Nama Material
+  - Lokasi Asal
+  - Lokasi Tujuan
+  - Jenis Kendaraan
+  - Nopol Kendaraan
+  - Nama Sopir
+  - Nomor Surat Jalan
+  - Nomor DO
+  - Uang Jalan Dimuka (jika ada Uang Jalan Dimuka)
+  - Penambah Uang Jalan Dimuka (jika ada penambahan uang jalan)
+  - Total Uang Jalan
+```
+
+### AC-11.02 — Melihat halaman Detail SPK yang berstatus Ready To Process
+
+```gherkin
+Given Saya seorang Fieldman 1/Super Admin
+  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ready To Process
+When Saya klik "Detail SPK" di kolom Action dari salah satu SPK
+Then Halaman "Detail SPK" ditampilkan dengan 3 accordion list dari setiap section
+  And Section I - Detail SPK 1 terbuka dengan menampilkan informasi dari SPK yang sudah tersimpan bersifat read-only:
+  - Nomor SPK
+  - Tanggal Order
+  - Jenis Order
+  - Nama Pelanggan
+  - Nama Material
+  - Lokasi Asal
+  - Lokasi Tujuan
+  - Jenis Kendaraan
+  - Nopol Kendaraan
+  - Nama Sopir
+  - Nomor Surat Jalan
+  - Nomor DO
+  - Uang Jalan Dimuka (jika ada Uang Jalan Dimuka)
+  - Penambah Uang Jalan Dimuka (jika ada penambahan uang jalan)
+  - Total Uang Jalan
+```
+
+### AC-11.03 — Melihat halaman Detail SPK yang berstatus Done
+
+```gherkin
+Given Saya seorang Fieldman 1/Fieldman 2/Super Admin
+  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Done
+When Saya klik "Detail SPK" di kolom Action dari salah satu SPK
+Then Halaman "Detail SPK" ditampilkan dengan 3 accordion list dari setiap section
+  And seluruh accordion list dari setiap section terbuka dengan menampilkan data SPK yang sudah tersimpan
+```
+
+> Note: source AC-11.03 GIVEN says "Ready To Process" but the scenario title and THEN ("seluruh accordion list terbuka") match Done-status behavior. Treat as a source typo; scope is Done.
+
+### AC-11.04 — Melihat status voucher uang jalan di halaman detail SPK
+
+```gherkin
+Given Saya seorang Fieldman 1/Fieldman 2/Super Admin
+  And saya berada di halaman "Surat Perintah Kerja (SPK)"
+When Saya klik "Detail SPK" di kolom Action
+Then Tampil "Status" dari Voucher Uang Jalan di halaman detail SPK dalam bentuk tag/label dengan detail informasi:
+  - Terbayar
+  - Belum Terbayar
+```
+
+### AC-11.05 — Melihat status voucher uang jalan tambahan di halaman detail SPK
+
+```gherkin
+Given Saya seorang Fieldman 1/Fieldman 2/Super Admin
+  And saya berada di halaman "Surat Perintah Kerja (SPK)"
+When Saya klik "Detail SPK" di kolom Action
+Then Tampil "Status" dari Voucher Uang Jalan Tambahan di halaman detail SPK dalam bentuk tag/label dengan detail informasi:
+  - Terbayar
+  - Belum Terbayar
+```
+
+### AC-11.06 — Melihat informasi riwayat pencairan uang jalan
+
+```gherkin
+Given Saya seorang Fieldman 1/Fieldman 2/Super Admin
+  And saya berada di halaman "Detail SPK"
+When Saya klik tombol "Riwayat Pencairan"
+Then Halaman "Riwayat Pencairan" ditampilkan dengan informasi:
+  - Total Voucher: total voucher uang jalan yang dicetak dari satu SPK
+  - Total Pencairan: total voucher uang jalan yang dicairkan dari satu SPK
+  - Total Uang Jalan: total uang jalan yang dicairkan
+  And riwayat pencairan ditampilkan dalam tabel:
+  - Jenis Voucher: Voucher UJ / Voucher UJ Tambahan
+  - No. Voucher: Nomor unik voucher
+  - Tanggal Cetak: Kapan voucher dicetak
+  - Tanggal Pencairan: Kapan voucher di-scan/dicairkan
+  - Status: Terbayar / Belum Terbayar
+  - Diterima Oleh: Nama sopir yang menerima uang
+```
+
+---
+
+## US-12 — Mencetak Voucher Uang Jalan Tambahan (Fieldman 1, Super Admin)
+
+### AC-12.01 — Melihat tombol Print Voucher UJ Tambahan muncul di kolom Action dari SPK
+
+```gherkin
+Given Saya seorang Fieldman 1/Super Admin
+  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
+When Saya klik titik tiga (...) dari kolom action di salah satu SPK yang sudah dibuat
+Then Kolom action berisi tambahan tombol "Print Voucher UJ Tambahan" yang bisa saya klik
+```
+
+### AC-12.02 — Mencetak voucher uang jalan tambahan
+
+```gherkin
+Given Saya seorang Fieldman 1/Super Admin
+  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
+When Saya mengklik tombol "Print Voucher UJ Tambahan" di kolom Action dari salah satu SPK
+Then Muncul tab baru untuk Print Preview yang menampilkan dokumen "Voucher UJ Tambahan" yang akan dicetak
+  And Voucher Uang Jalan Tambahan dicetak dengan format:
+  - Nama Sopir (label): contoh "Dadan Mukthar"
+  - No. Kend. (label): contoh "B 9898 AKK"
+  - Tujuan (label): contoh "Cimanggis"
+  - Nilai (currency label): contoh "Rp. 100,000.-" (nilai tambahan saja)
+  - QR Code (QR code image): Link berbeda dari voucher uang jalan
+```
+
+### AC-12.03 — Pencetakan Voucher Uang Jalan Tambahan tercatat di riwayat pencairan
+
+```gherkin
+Given Saya seorang Fieldman 1/Super Admin
+  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
+When Saya mengklik tombol "Print Voucher UJ Tambahan" di kolom Action dari salah satu SPK
+Then Riwayat voucher UJ tambahan yang dicetak tercatat di halaman "Riwayat Pencairan" dengan status:
+  - Terbayar (jika sudah dicairkan)
+  - Belum Terbayar (jika belum dicairkan)
+```
+
+### AC-12.04 — Voucher Uang Jalan Tambahan memiliki QR Code yang berbeda dan terpisah dari Voucher Uang Jalan
+
+```gherkin
+Given Saya seorang Fieldman 1/Super Admin
+  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
+When Saya mengklik tombol "Print Voucher UJ Tambahan" di kolom Action dari salah satu SPK
+Then Voucher Uang Jalan Tambahan ditampilkan dengan memiliki QR Code terpisah dari Voucher Uang Jalan
+```
+
+### AC-12.05 — Voucher Uang Jalan Tambahan dan Voucher Uang Jalan dicairkan secara terpisah
+
+```gherkin
+Given Saya seorang Fieldman 1/Fieldman 2/Super Admin
+  And sopir sudah mencairkan voucher uang jalan dan voucher uang jalan tambahan
+When Saya membuka "Riwayat Pencairan"
+Then Kedua voucher yang sudah dicairkan tercatat di halaman "Riwayat Pencairan"
+```

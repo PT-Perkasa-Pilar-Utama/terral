@@ -1,61 +1,767 @@
-# Acceptance Criteria Sprint 1
+# Acceptance Criteria — Sprint 1
 
-| AC-ID    | US-ID | Scenario                                                                                                  | GIVEN                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | WHEN                                                                                                                                                  | THEN                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| -------- | ----- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| AC-01.01 | US-01 | Mengakses halaman Buat SPK (+)                                                                            | Saya seorang Fieldman 1<br>AND saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Saya klik tombol "Buat SPK (+)"                                                                                                                       | Sistem mengarahkan ke halaman "Buat SPK (+)" yang berisi form dengan kolom:<br>\- Tanggal Order<br>\- Jenis Order, ("Trucking & Material", "Trucking Only")<br>\- Nama Pelanggan<br>\- Lokasi Asal<br>\- Lokasi Tujuan<br>\- Nama Material, menjadi mandatory ketika Jenis Order "Trucking & Material"<br>\- Jenis Kendaraan, ("External", "Internal")<br>\- Nopol Kendaraan<br>\- Nama Sopir<br>\- No. Surat Jalan<br>\- Nomor DO<br>\- Checkbox "Uang Jalan Dimuka", kolom auto-filled dari lokasi asal dan lokasi tujuan |
-| AC-01.02 | US-01 | Melihat tombol yang aktif saat pengisian form SPK                                                         | Saya seorang Fieldman 1<br>AND saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Saya klik tombol "Buat SPK (+)"                                                                                                                       | Sistem menampilkan empat tombol di halaman "Buat SPK":<br>\- Batal, (aktif)<br>\- Simpan, (disable)<br>\- Kirim, (disable)<br>\- Cetak, (disable)                                                                                                                                                                                                                                                                                                                                                                           |
-| AC-01.03 | US-01 | Melihat tombol Simpan menjadi aktif setelah seluruh field mandatory terisi                                | Saya seorang Fieldman1<br>AND saya berada di halaman "Buat SPK"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Saya mengisi seluruh field mandatory di form pembuatan SPK                                                                                            | Tombol "Simpan" berubah dari disable menjadi aktif                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| AC-01.04 | US-01 | Melihat notifikasi success setelah berhasil menyimpan SPK                                                 | Saya seorang Fieldman1<br>AND saya berada di halaman "Buat SPK"<br>AND form SPK sudah saya isi dengan data berikut:<br>\| Field \| Type \| Value \|<br>\| Tanggal Order \| date picker \| 10/01/2026 \|<br>\| Jenis Order \| dropdown \| Trucking & Material \|<br>\| Nama Pelanggan \| auto complete \| PBI \|<br>\| Lokasi Asal \| auto complete \| Cianjur \|<br>\| Lokasi Tujuan \| auto complete \| Ciawi \|<br>\| Jenis Kendaraan \| dropdown \| External \|<br>\| Nopol Kendaraan \| auto complete \| B 9898 AKK \|<br>\| Nama Sopir \| auto complete \| Yusuf \|<br>\| Nama Material \| auto complete \| Screening \|<br>\| No. Surat Jalan \| text field \| 2600017 \|<br>\| No. DO \| text field \| 260005 \|<br>\| Uang Jalan Dimuka \| tickbox \| dicentang \|<br>AND semua field sudah terisi tanpa error            | Saya mengklik tombol "Simpan"                                                                                                                         | Notifikasi success "SPK berhasil disimpan. Lanjut Kirim SPK" muncul<br>AND notifikasi otomatis hilang setelah 3-5 detik                                                                                                                                                                                                                                                                                                                                                                                                     |
-| AC-01.05 | US-01 | Tombol Batal hilang setelah berhasil menyimpan SPK                                                        | Saya seorang Fieldman1<br>AND saya berada di halaman "Buat SPK"<br>AND form SPK sudah saya isi dengan data berikut:<br>\| Field \| Type \| Value \|<br>\| Tanggal Order \| date picker \| 10/01/2026 \|<br>\| Jenis Order \| dropdown \| Trucking & Material \|<br>\| Nama Pelanggan \| auto complete \| PBI \|<br>\| Lokasi Asal \| auto complete \| Cianjur \|<br>\| Lokasi Tujuan \| auto complete \| Ciawi \|<br>\| Jenis Kendaraan \| dropdown \| External \|<br>\| Nopol Kendaraan \| auto complete \| B 9898 AKK \|<br>\| Nama Sopir \| auto complete \| Yusuf \|<br>\| Nama Material \| auto complete \| Screening \|<br>\| No. Surat Jalan \| text field \| 2600017 \|<br>\| No. DO \| text field \| 260005 \|<br>\| Uang Jalan Dimuka \| tickbox \| dicentang \|<br>AND semua field sudah terisi tanpa error            | Saya mengklik tombol "Simpan"                                                                                                                         | Tombol batal menghilang setelah sistem berhasil menyimpan SPK                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| AC-01.06 | US-01 | Melihat tombol Kirim menjadi aktif setelah berhasil menyimpan SPK                                         | Saya seorang Fieldman1<br>AND saya berada di halaman "Buat SPK"<br>AND form SPK sudah saya isi dengan data berikut:<br>\| Field \| Type \| Value \|<br>\| Tanggal Order \| date picker \| 10/01/2026 \|<br>\| Jenis Order \| dropdown \| Trucking & Material \|<br>\| Nama Pelanggan \| auto complete \| PBI \|<br>\| Lokasi Asal \| auto complete \| Cianjur \|<br>\| Lokasi Tujuan \| auto complete \| Ciawi \|<br>\| Jenis Kendaraan \| dropdown \| External \|<br>\| Nopol Kendaraan \| auto complete \| B 9898 AKK \|<br>\| Nama Sopir \| auto complete \| Yusuf \|<br>\| Nama Material \| auto complete \| Screening \|<br>\| No. Surat Jalan \| text field \| 2600017 \|<br>\| No. DO \| text field \| 260005 \|<br>\| Uang Jalan Dimuka \| tickbox \| dicentang \|<br>AND semua field sudah terisi tanpa error            | Saya mengklik tombol "Simpan"                                                                                                                         | Tombol Kirim menjadi enabled (aktif)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| AC-01.07 | US-01 | Mengirim SPK ke server                                                                                    | Saya seorang Fieldman 1<br>AND saya berada di halaman "Buat SPK"<br>AND saya sudah klik tombol "Simpan"<br>AND tombol "Kirim" sudah menjadi aktif                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Saya klik tombol "Kirim"                                                                                                                              | Notifikasi success "SPK berhasil dikirim" muncul<br>AND notifikasi otomatis hilang setelah 3-5 detik                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| AC-01.08 | US-01 | Melihat tombol Cetak menjadi aktif setelah berhasil mengirim SPK                                          | Saya seorang Fieldman 1<br>AND saya berada di halaman "Buat SPK"<br>AND saya sudah klik tombol "Simpan"<br>AND tombol "Kirim" sudah menjadi aktif                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Saya klik tombol "Kirim"                                                                                                                              | Tombol "Cetak" menjadi aktif (bisa untuk diklik)                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| AC-01.09 | US-01 | Melihat tombol Kembali/back muncul setelah berhasil mengirim SPK                                          | Saya seorang Fieldman 1<br>AND saya berada di halaman "Buat SPK"<br>AND saya sudah klik tombol "Simpan"<br>AND tombol "Kirim" sudah menjadi aktif                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Saya klik tombol "Kirim"                                                                                                                              | Tombol "Kembali/Back" muncul setelah saya mengirim SPK                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| AC-01.10 | US-01 | Melihat tombol kembali/back tetap disable sebelum mencetak SPK                                            | Saya seorang Fieldman 1<br>AND saya berada di halaman "Buat SPK"<br>AND saya sudah klik tombol "Simpan"<br>AND tombol "Kirim" sudah menjadi aktif                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Saya klik tombol "Kirim"                                                                                                                              | Tombol "Kembali/Back" tetap disable (tidak bisa diklik) sebelum saya mencetak SPK                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| AC-01.11 | US-01 | SPK muncul di halaman Surat Perintah Kerja (SPK) yang berstatus Ongoing                                   | Saya seorang Fieldman1<br>AND SPK baru saja berhasil disimpan<br>AND saya berhasil mencetak SPK<br>AND tombol "Kembali/Back" sudah menjadi aktif                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Saya klik tombol "Kembali/Back"                                                                                                                       | SPK yang baru dibuat muncul di daftar SPK pada halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| AC-01.12 | US-01 | Melihat hasil generate nomor SPK dengan format YYMMDD-XXXX                                                | Saya seorang Fieldman1<br>AND saya sudah berhasil membuat SPK<br>AND tanggal hari ini adalah 10 Januari 2026                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | Saya melihat nomor SPK yang tergenerate di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing                                                | Nomor SPK mengikuti format "YYMMDD-XXXX"<br>AND contoh: "260110-0017" dimana:<br>\- "26" = tahun 2026<br>\- "01" = bulan Januari<br>\- "10" = tanggal 10<br>\- "0017" = nomor urut SPK (auto-increment)                                                                                                                                                                                                                                                                                                                     |
-| AC-01.14 | US-01 | Melihat field Tanggal Order menunjukkan tanggal saat pengguna membuat SPK                                 | Saya seorang Fieldman1<br>AND saya berada di halaman "Surat Perintah Kerja (SPK)"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | saya mengklik tombol "Buat SPK (+)"                                                                                                                   | Field "Tanggal Order" ditampilkan dengan default tanggal saya membuat SPK<br>AND field "Tanggal Order" tetap bersifat editable                                                                                                                                                                                                                                                                                                                                                                                              |
-| AC-01.15 | US-01 | SPK muncul dengan field Created Date terisi dengan tanggal pembuatan SPK                                  | Saya seorang Fieldman1<br>AND SPK baru saja berhasil disimpan                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Saya membuka halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing                                                                              | SPK yang baru dibuat muncul di daftar SPK dengan field "Created Date" terisi dengan tanggal pembuatan SPK                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| AC-01.16 | US-01 | SPK yang baru dibuat dan belum diedit memiliki field Updated Date yang belum terisi                       | Saya seorang Fieldman1<br>AND SPK baru saja berhasil disimpan                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Saya membuka halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing                                                                              | SPK yang baru dibuat memiliki field "Updated Date" yang masih belum terisi                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| AC-01.17 | US-01 | Field Material dan No. DO bersifat opsional saat pilih Jenis Order Trucking Only                          | Saya seorang Fieldman1<br>AND saya berada di halaman "Buat SPK (+)"<br>AND form SPK masih kosong<br>AND field "Nama Material" dan "No. DO" dalam keadaan aktif                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Saya memilih value "Trucking Only" di dropdown "Jenis Order"                                                                                          | Field "Nama Material" dan "No. DO" otomatis menjadi bersifat opsional<br>AND saya dapat menyimpan SPK tanpa mengisi kedua field tersebut                                                                                                                                                                                                                                                                                                                                                                                    |
-| AC-01.18 | US-01 | Field Material dan No. DO bersifat mandatory saat pilih Jenis Order Trucking & Material                   | Saya seorang Fieldman1<br>AND saya berada di halaman "Buat SPK (+)"<br>AND field "Nama Material" dan "No. DO" masih bersifat opsional                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Saya mengubah value dropdown "Jenis Order" ke "Trucking & Material"                                                                                   | Field "Nama Material" dan "No. DO" menjadi bersifat mandatory<br>AND kedua field wajib diisi sebelum dapat menyimpan SPK                                                                                                                                                                                                                                                                                                                                                                                                    |
-| AC-01.19 | US-01 | Melihat validasi error untuk No. Surat Jalan yang sudah pernah digunakan                                  | Saya seorang Fieldman1<br>AND saya berada di halaman "Buat SPK (+)"<br>AND form SPK sudah diisi dengan data berikut:<br>\| Field \| Type \| Value \|<br>\| Tanggal Order \| date picker \| 10/01/2026 \|<br>\| Jenis Order \| dropdown \| Trucking & Material \|<br>\| Nama Pelanggan \| auto complete \| PBI \|<br>\| Lokasi Asal \| auto complete \| Cianjur \|<br>\| Lokasi Tujuan \| auto complete \| Ciawi \|<br>\| Jenis Kendaraan \| dropdown \| External \|<br>\| Nopol Kendaraan \| auto complete \| B 9898 AKK \|<br>\| Nama Sopir \| auto complete \| Yusuf \|<br>\| Nama Material \| auto complete \| Screening \|<br>\| No. Surat Jalan \| text field \| (akan diisi) \|<br>\| No. DO \| text field \| 260005 \|<br>AND No. Surat Jalan "2600017" sudah pernah dipakai sebelumnya                                    | Saya mengisi field "No. Surat Jalan" (text field) dengan value "2600017"<br>AND saya mengklik tombol "Simpan"                                         | Notifikasi error muncul dengan teks "No. Surat Jalan sudah terpakai"<br>AND field "No. Surat Jalan" border berwarna merah                                                                                                                                                                                                                                                                                                                                                                                                   |
-| AC-01.20 | US-01 | Melihat validasi error No. DO yang sudah pernah digunakan                                                 | Saya seorang Fieldman1<br>AND saya berada di halaman "Buat SPK (+)"<br>AND form SPK sudah diisi dengan data berikut:<br>\| Field \| Type \| Value \|<br>\| Tanggal Order \| date picker \| 10/01/2026 \|<br>\| Jenis Order \| dropdown \| Trucking & Material \|<br>\| Nama Pelanggan \| auto complete \| PBI \|<br>\| Lokasi Asal \| auto complete \| Cianjur \|<br>\| Lokasi Tujuan \| auto complete \| Ciawi \|<br>\| Jenis Kendaraan \| dropdown \| External \|<br>\| Nopol Kendaraan \| auto complete \| B 9898 AKK \|<br>\| Nama Sopir \| auto complete \| Yusuf \|<br>\| Nama Material \| auto complete \| Screening \|<br>\| No. Surat Jalan \| text field \| 2600018 \|<br>\| No. DO \| text field \| (akan diisi) \|<br>AND No. DO "260005" sudah pernah dipakai sebelumnya                                             | Saya mengisi field "No. DO" (text field) dengan value "260005"<br>AND saya mengklik tombol "Simpan"                                                   | Notifikasi error muncul dengan teks "No. DO sudah terpakai"<br>AND field "No. DO" border berwarna merah                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| AC-01.21 | US-01 | Melihat validasi error Surat Jalan dan No. DO yang sudah pernah digunakan                                 | Saya seorang Fieldman1<br>AND saya berada di halaman "Buat SPK (+)"<br>AND form SPK sudah diisi dengan data berikut:<br>\| Field \| Type \| Value \|<br>\| Tanggal Order \| date picker \| 10/01/2026 \|<br>\| Jenis Order \| dropdown \| Trucking & Material \|<br>\| Nama Pelanggan \| auto complete \| PBI \|<br>\| Lokasi Asal \| auto complete \| Cianjur \|<br>\| Lokasi Tujuan \| auto complete \| Ciawi \|<br>\| Jenis Kendaraan \| dropdown \| External \|<br>\| Nopol Kendaraan \| auto complete \| B 9898 AKK \|<br>\| Nama Sopir \| auto complete \| Yusuf \|<br>\| Nama Material \| auto complete \| Screening \|<br>\| No. Surat Jalan \| text field \| 2600018 \|<br>\| No. DO \| text field \| (akan diisi) \|<br>AND No. Surat Jalan "2600017" dan No. DO "260005" sudah pernah dipakai sebelumnya               | Saya mengisi field:<br>\- "Surat Jalan" dengan value "2600017"<br>\- "No. DO" (text field) dengan value "260005"<br>AND saya mengklik tombol "Simpan" | Notifikasi error muncul dengan teks "No. Surat Jalan dan No. DO sudah terpakai"<br>AND field "No. Surat Jalan" dan "No. DO" memiliki border merah                                                                                                                                                                                                                                                                                                                                                                           |
-| AC-02.01 | US-02 | Filter list pelanggan di field Nama Pelanggan berdasarkan kata kunci                                      | Saya seorang Fieldman1<br>AND saya berada di halaman "Buat SPK"<br>AND terdapat 100 data pelanggan di master database                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Saya mengetik kata kunci "PB" di field "Nama Pelanggan"                                                                                               | List pelanggan yang memiliki unsur "PB" ditampilkan, contoh hasil: "PBI", "TPBI", "PB Jaya"<br>AND list ter-filter secara real-time saat mengetik                                                                                                                                                                                                                                                                                                                                                                           |
-| AC-02.03 | US-02 | Memilih pelanggan dari hasil filter                                                                       | Saya seorang Fieldman1<br>AND saya berada di halaman "Buat SPK"<br>AND hasil filter di field "Nama Pelanggan" sudah menampilkan list pelanggan                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Saya mengklik salah satu item "PBI" dari list hasil filter                                                                                            | Field "Nama Pelanggan" terisi dengan value "PBI"<br>AND list dropdown tertutup                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| AC-02.04 | US-02 | Filter list lokasi di field Lokasi Asal dan Lokasi Tujuan berdasarkan kata kunci                          | Saya seorang Fieldman1<br>AND saya berada di halaman "Buat SPK"<br>AND terdapat banyak data lokasi di database                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Saya mengetik kata kunci "Cia" di field "Lokasi Asal"                                                                                                 | List lokasi yang mengandung unsur "Cia" ditampilkan, contoh hasil: "Cianjur", "Ciawi", "Ciangsana"<br>AND list ter-filter secara real-time saat mengetik                                                                                                                                                                                                                                                                                                                                                                    |
-| AC-02.05 | US-02 | Memilih lokasi dari hasil filter                                                                          | Saya seorang Fieldman1<br>AND saya berada di halaman "Buat SPK"<br>AND hasil filter "Lokasi Asal" sudah menampilkan list lokasi                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Saya mengklik item "Cianjur" dari list hasil filter                                                                                                   | Field "Lokasi Asal" terisi dengan value "Cianjur"<br>AND list dropdown tertutup                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| AC-02.06 | US-02 | Filter list nama sopir di field Nama Sopir berdasarkan kata kunci                                         | Saya seorang Fieldman1<br>AND saya berada di halaman "Buat SPK"<br>AND terdapat data sopir di database                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Saya mengetik kata kunci "Yus" di field "Nama Sopir"                                                                                                  | List sopir yang namanya mengandung "Yus" ditampilkan, contoh hasil: "Yusuf", "Yusri", "Yusran"<br>AND list ter-filter secara real-time saat mengetik                                                                                                                                                                                                                                                                                                                                                                        |
-| AC-02.07 | US-02 | Memilih sopir dari hasil filter                                                                           | Saya seorang Fieldman1<br>AND hasil filter "Nama Sopir" sudah menampilkan list sopir                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Saya mengklik item "Yusuf" dari list hasil filter                                                                                                     | Field "Nama Sopir" terisi dengan value "Yusuf"<br>AND list dropdown tertutup                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| AC-02.08 | US-02 | Filter pencarian bersifat case insensitive untuk setiap field auto complete                               | Saya seorang Fieldman1<br>AND saya berada di halaman "Buat SPK"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Saya mengetik kata kunci "pb" (huruf kecil semua) di field "Nama Pelanggan"                                                                           | List pelanggan yang mengandung "pb" tetap ditampilkan<br>AND filter tidak case sensitive (pb = PB = Pb = pB)                                                                                                                                                                                                                                                                                                                                                                                                                |
-| AC-02.09 | US-02 | Hasil pencarian kosong jika data tidak ditemukan                                                          | Saya seorang Fieldman1<br>AND saya berada di halaman "Buat SPK"<br>AND sedang menggunakan salah satu field auto complete, misalnya "Lokasi Asal"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Saya mengetik kata kunci "XYZ123" (data tidak ada di database)                                                                                        | Teks "Data tidak ditemukan" ditampilkan<br>AND list hasil pencarian kosong                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| AC-02.10 | US-02 | Menghapus input untuk melihat semua data kembali                                                          | Saya seorang Fieldman1<br>AND hasil pencarian kosong dengan teks "Data tidak ditemukan"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Saya menghapus semua teks di field pencarian                                                                                                          | List dropdown kembali tertutup                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| AC-03.01 | US-03 | Auto-fill di field uang jalan dari database relasi lokasi                                                 | Saya seorang Fieldman1<br>AND saya berada di halaman "Buat SPK"<br>AND "Lokasi Asal" = "Cianjur"<br>AND "Lokasi Tujuan" = "Ciawi"<br>AND checkbox "Uang Jalan Dimuka" belum dicentang                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Saya mencentang checkbox "Uang Jalan Dimuka"                                                                                                          | Field "Uang Jalan Dimuka" (currency) terisi otomatis dari database relasi lokasi<br>AND nilai sesuai jarak Cianjur-Ciawi (misal: Rp 500.000)                                                                                                                                                                                                                                                                                                                                                                                |
-| AC-03.02 | US-03 | Field uang jalan menjadi read-only setelah auto-fill                                                      | Saya seorang Fieldman1<br>AND saya berada di halaman "Buat SPK"<br>AND tickbox "Uang Jalan Dimuka" sudah dicentang<br>AND field "Uang Jalan Dimuka" sudah terisi otomatis                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Saya mencoba mengklik field "Uang Jalan Dimuka"                                                                                                       | Field "Uang Jalan Dimuka" bersifat read-only bagi saya                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| AC-03.03 | US-03 | Nilai uang jalan update otomatis jika lokasi diubah                                                       | Saya seorang Fieldman1<br>AND saya berada di halaman "Buat SPK"<br>AND tickbox "Uang Jalan Dimuka" sudah dicentang<br>AND field "Uang Jalan Dimuka" = Rp 500.000 (relasi Cianjur-Ciawi)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Saya mengubah "Lokasi Tujuan" dari "Ciawi" ke "Cibinong"                                                                                              | Field "Uang Jalan Dimuka" otomatis ter-update<br>AND nilai berubah sesuai relasi Cianjur-Cibinong di database                                                                                                                                                                                                                                                                                                                                                                                                               |
-| AC-03.04 | US-03 | SPK tersimpan tanpa uang jalan jika checkbox Uang Jalan Dimuka tidak dicentang                            | Saya seorang Fieldman1<br>AND saya berada di halaman "Buat SPK"<br>AND checkbox "Uang Jalan Dimuka" tidak dicentang<br>AND form SPK sudah diisi dengan data berikut:<br>\| Field \| Type \| Value \|<br>\| Tanggal Order \| date picker \| 10/01/2026 \|<br>\| Jenis Order \| dropdown \| Trucking & Material \|<br>\| Nama Pelanggan \| auto complete \| PBI \|<br>\| Lokasi Asal \| auto complete \| Cianjur \|<br>\| Lokasi Tujuan \| auto complete \| Ciawi \|<br>\| Jenis Kendaraan \| dropdown \| External \|<br>\| Nopol Kendaraan \| auto complete \| B 9898 AKK \|<br>\| Nama Sopir \| auto complete \| Yusuf \|<br>\| Nama Material \| auto complete \| Screening \|<br>\| No. Surat Jalan \| text field \| 2600019 \|<br>\| No. DO \| text field \| 260006 \|<br>\| Uang Jalan Dimuka \| checkbox\| TIDAK dicentang \| | Saya mengklik tombol "Simpan" (button)                                                                                                                | SPK berhasil tersimpan<br>AND field "Uang Jalan Dimuka" bernilai 0                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| AC-03.05 | US-03 | Tidak ada voucher uang jalan yang dicetak jika uang jalan tidak diisi                                     | Saya seorang Fieldman1<br>AND SPK baru saja berhasil disimpan tanpa Uang Jalan Dimuka                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Saya mengklik tombol "Cetak"                                                                                                                          | Sistem hanya mencetak 2 lembar SPK                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| AC-03.06 | US-03 | Melihat tombol aktif yang bisa diakses di kolom Action setelah membuat SPK dengan tanpa Uang Jalan Dimuka | Saya seorang Fieldman 1<br>AND saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing<br>AND SPK baru saja berhasil disimpan                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Saya klik titik tiga (...) dari kolom action di salah satu SPK yang sudah dibuat                                                                      | Sistem menampilkan beberapa tombol action yang bisa saya akses:<br>\- Edit SPK<br>\- Reprint SPK                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| AC-04.01 | US-04 | Mencetak 2 lembar dokumen SPK                                                                             | Saya seorang Fieldman1<br>AND SPK baru saja berhasil disimpan<br>AND notifikasi success sudah muncul<br>AND tombol "Cetak" sudah aktif (enabled)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Saya mengklik tombol "Cetak"                                                                                                                          | 2 (dua) lembar dokumen SPK dicetak<br>AND dokumen SPK berisi semua data yang diinput                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| AC-04.02 | US-04 | Mencetak 1 lembar Voucher Uang Jalan                                                                      | Saya seorang Fieldman1<br>AND SPK baru saja berhasil disimpan<br>AND notifikasi success sudah muncul<br>AND tombol "Cetak" sudah aktif (enabled)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Saya mengklik tombol "Cetak"                                                                                                                          | 1 (satu) lembar Voucher Uang Jalan dicetak<br>AND Voucher berisi nominal Uang Jalan Dimuka                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| AC-04.03 | US-04 | Melihat format Voucher Uang Jalan yang akan dicetak                                                       | Saya seorang Fieldman1<br>AND SPK baru saja berhasil disimpan<br>AND notifikasi success sudah muncul<br>AND tombol "Cetak" sudah aktif (enabled)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Saya mengklik tombol "Cetak"                                                                                                                          | Tab baru dengan Print Preview ditampilkan dengan isi dokumen dari voucher Uang Jalan yang akan dicetak, memiliki format:<br>\| Field \| Type \| Contoh Value \|<br>\| Nama Sopir \| label \| Dadan Mukthar \|<br>\| No. Kend. \| label \| B 9898 AKK \|<br>\| Tujuan \| label \| Cimanggis \|<br>\| Nilai \| currency label \| Rp. 550,000.- \|<br>\| QR Code \| QR code image \| Link ke sistem untuk claim/redeem \|                                                                                                      |
-| AC-04.04 | US-04 | Melihat format SPK yang akan dicetak                                                                      | Saya seorang Fieldman1<br>AND SPK baru saja berhasil disimpan<br>AND notifikasi success sudah muncul<br>AND tombol "Cetak" sudah aktif (enabled)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Saya mengklik tombol "Cetak"                                                                                                                          | Tab baru dengan Print Preview ditampilkan dengan isi dokumen dari SPK yang akan dicetak, memiliki format sesuai dengan template                                                                                                                                                                                                                                                                                                                                                                                             |
-| AC-04.05 | US-04 | Tombol Cetak disabled sebelum SPK disimpan dan dikirim                                                    | Saya seorang Fieldman1<br>AND saya berada di halaman "Buat SPK"<br>AND form SPK sedang diisi dengan data berikut:<br>\| Field \| Type \| Status \|<br>\| Tanggal Order \| date picker \| 10/01/2026 \|<br>\| Jenis Order \| dropdown \| sudah diisi \|<br>\| Nama Pelanggan \| auto complete \| sudah diisi \|<br>\| Lokasi Asal \| auto complete \| sudah diisi \|<br>\| No. Surat Jalan \| text field \| belum diisi \|<br>\| No. DO \| text field \| belum diisi \|<br>AND beberapa field wajib masih kosong (form belum lengkap)                                                                                                                                                                                                                                                                                              | Saya melihat tombol "Cetak" (button)                                                                                                                  | Tombol "Cetak" dalam keadaan disabled (tidak dapat diklik)                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| AC-13.01 | US-13 | Melihat SPK dengan status Ongoing                                             | Saya seorang Fieldman1/Fieldman 2/Super Admin<br>AND saya sudah login ke dalam sistem                                           | Saya membuka sub-menu "Ongoing"                                                  | Seluruh SPK dengan status "Ongoing" ditampilkan di halaman sub-menu "Ongoing"                                                                                                                                                                                                                      |
-| AC-13.02 | US-13 | Melihat SPK dengan status Ready to Process                                    | Saya seorang Fieldman1/Fieldman 2/Super Admin<br>AND saya sudah login ke dalam sistem                                           | Saya membuka sub-menu "Ready to Process"                                         | Seluruh SPK dengan status "Ongoing" ditampilkan di halaman sub-menu "Ready to Process"                                                                                                                                                                                                             |
-| AC-13.03 | US-13 | Melihat SPK dengan status Done                                                | Saya seorang Fieldman1/Fieldman 2/Super Admin<br>AND saya sudah login ke dalam sistem                                           | Saya membuka sub-menu "Done"                                                     | Seluruh SPK dengan status "Ongoing" ditampilkan di halaman sub-menu "Done"                                                                                                                                                                                                                         |
-| AC-13.04 | US-13 | Melihat daftar SPK dari setiap status                                         | Saya seorang Fieldman1/Fieldman 2/Super Admin<br>AND saya sudah login ke dalam sistem                                           | Saya melihat daftar SPK di dalam sebuah tabel                                    | Daftar SPK ditampilkan dalam tabel yang memiliki kolom:<br>\- No. SPK<br>\- No. Surat Jalan<br>\- Nama Pelanggan<br>\- Jenis Order<br>\- Tanggal Order<br>\- Nopol<br>\- Created Date<br>\- Updated Date<br>\- Action                                                                              |
-| AC-13.05 | US-13 | Melihat kolom action di SPK yang berstatus Ongoing untuk Fieldman 1           | Saya seorang Fieldman 1<br>AND saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing                       | Saya klik titik tiga (...) dari kolom action di salah satu SPK yang sudah dibuat | Kolom action berisi tombol :<br>\- Detail SPK<br>\- Edit SPK<br>\- Reprint SPK<br>\- Reprint Voucher UJ, muncul ketika SPK dibuat dengan Uang Jalan Dimuka<br>\- Print Voucher UJ Tambahan, muncul ketika super admin sudah menambah UJ                                                            |
-| AC-13.06 | US-13 | Melihat kolom action di SPK yang berstatus Ongoing untuk Fieldman 2           | Saya seorang Fieldman 2<br>AND saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing                       | Saya klik titik tiga (...) dari kolom action di salah satu SPK yang sudah dibuat | Kolom action berisi tombol :<br>\- Detail SPK<br>\- Selesai                                                                                                                                                                                                                                        |
-| AC-13.07 | US-13 | Melihat kolom action di SPK yang berstatus Ongoing untuk Super Admin          | Saya seorang Super Admin<br>AND saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing                      | Saya klik titik tiga (...) dari kolom action di salah satu SPK yang sudah dibuat | Kolom Action berisi tombol:<br>\- Detail SPK<br>\- Edit SPK<br>\- Reprint SPK<br>\- Penambah UJ, muncul ketika status SPK sudah terbayar<br>\- Reprint Voucher UJ, muncul ketika SPK dibuat dengan Uang Jalan Dimuka<br>\- Print voucher UJ Tambahan, muncul ketika saya sudah membuat UJ Tambahan |
-| AC-13.08 | US-13 | Melihat kolom action di SPK yang berstatus Ready To Process untuk Fieldman 1  | Saya seorang Fieldman 1<br>AND saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ready To Process              | Saya melihat kolom action                                                        | Kolom action berisi tombol "Detail SPK"                                                                                                                                                                                                                                                            |
-| AC-13.09 | US-13 | Melihat kolom action di SPK yang berstatus Ready To Process untuk Fieldman 2  | Saya seorang Fieldman 2<br>AND saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ready To Process              | Saya melihat kolom action                                                        | Kolom action berisi tombol "Proses SPK"                                                                                                                                                                                                                                                            |
-| AC-13.10 | US-13 | Melihat kolom action di SPK yang berstatus Ready To Process untuk Super Admin | Saya seorang Super Admin<br>AND saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ready To Process             | Saya klik titik tiga (...) dari kolom action di salah satu SPK yang sudah dibuat | Kolom action berisi tombol:<br>\- Detail SPK<br>\- Reprint SPK                                                                                                                                                                                                                                     |
-| AC-13.11 | US-13 | Melihat kolom action di SPK yang berstatus Done untuk Fieldman 1              | Saya seorang Fieldman 1<br>AND saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Done                          | Saya melihat kolom action                                                        | Kolom action berisi tombol "Detail SPK"                                                                                                                                                                                                                                                            |
-| AC-13.12 | US-13 | Melihat kolom action di SPK yang berstatus Done untuk Fieldman 2              | Saya seorang Fieldman 2<br>AND saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Done                          | Saya klik titik tiga (...) dari kolom action di salah satu SPK yang sudah dibuat | Kolom action berisi tombol:<br>\- Detail SPK<br>\- Edit SPK                                                                                                                                                                                                                                        |
-| AC-13.13 | US-13 | Melihat kolom action di SPK yang berstatus Done untuk Super Admin             | Saya seorang Super Admin<br>AND saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Done                         | Saya klik titik tiga (...) dari kolom action di salah satu SPK yang sudah dibuat | Kolom action berisi tombol:<br>\- Detail SPK<br>\- Edit SPK                                                                                                                                                                                                                                        |
-| AC-15.01 | US-15 | Login Akun Berhasil                                                 | Saya seorang Super Admin<br>AND saya berada di halaman Login<br>AND saya memiliki username: "Admin1", password: "Admin123!" | Saya mengisi:<br>\- field "Username" dengan "Admin1"<br>\- field "Password" dengan "Admin123!"<br>AND saya klik tombol "Login" | Sistem mengarahkan masuk ke halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing                                                |
-| AC-15.01 | US-15 | Melihat notifikasi success login                                    | Saya seorang Super Admin<br>AND saya berada di halaman Login<br>AND saya memiliki username: "Admin1", password: "Admin123!" | Saya mengisi:<br>\- field "Username" dengan "Admin1"<br>\- field "Password" dengan "Admin123!"<br>AND saya klik tombol "Login" | Muncul notifikasi success dengan teks "Login Berhasil" di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing                  |
-| AC-15.01 | US-15 | Login Akun Gagal karena salah memasukkan username dan/atau password | Saya seorang Super Admin<br>AND saya berada di halaman Login<br>AND saya memiliki username: "Admin1", password: "Admin123!" | Saya mengisi:<br>\- field "Username" dengan "Admin1"<br>\- field "Password" dengan "Admin456"<br>AND saya klik tombol "Login"  | Muncul notifikasi error dengan teks "Username atau Password Anda Salah" di halaman "Login"<br>AND saya tetap berada di halaman "Login" |
-| AC-16.01 | US-16 | Logout Akun                                                         | Saya seorang Super Admin<br>AND saya sudah login ke dalam sistem<br>AND saya sudah klik profil saya                         | Saya klik tombol "Logout"                                                                                                      | Saya keluar dari sistem<br>AND sistem kembali ke halaman "Login"                                                                       |
+Source of truth for Sprint 1 acceptance criteria. See [../acceptance-criteria.md](../acceptance-criteria.md) for the cross-sprint index.
+
+## User Stories in Scope
+
+- **US-01** Membuat SPK Baru — Fieldman 1
+- **US-02** Mengisi Data di Field Auto Complete — Fieldman 1
+- **US-03** Mengisi Uang Jalan Otomatis — Fieldman 1
+- **US-04** Mencetak SPK dan Voucher Uang Jalan — Fieldman 1
+- **US-13** Sub-menu SPK per-Status — Fieldman 1, Fieldman 2, Super Admin
+- **US-15** Login Akun — Fieldman 1, Fieldman 2, Super Admin
+- **US-16** Logout Akun — Fieldman 1, Fieldman 2, Super Admin
+
+---
+
+## US-01 — Membuat SPK Baru (Fieldman 1)
+
+### AC-01.01 — Mengakses halaman Buat SPK (+)
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
+When Saya klik tombol "Buat SPK (+)"
+Then Sistem mengarahkan ke halaman "Buat SPK (+)" yang berisi form dengan kolom:
+  - Tanggal Order
+  - Jenis Order ("Trucking & Material", "Trucking Only")
+  - Nama Pelanggan
+  - Lokasi Asal
+  - Lokasi Tujuan
+  - Nama Material (mandatory ketika Jenis Order "Trucking & Material")
+  - Jenis Kendaraan ("External", "Internal")
+  - Nopol Kendaraan
+  - Nama Sopir
+  - No. Surat Jalan
+  - Nomor DO
+  - Checkbox "Uang Jalan Dimuka" (auto-filled dari lokasi asal dan lokasi tujuan)
+```
+
+### AC-01.02 — Melihat tombol yang aktif saat pengisian form SPK
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
+When Saya klik tombol "Buat SPK (+)"
+Then Sistem menampilkan empat tombol di halaman "Buat SPK":
+  - Batal (aktif)
+  - Simpan (disable)
+  - Kirim (disable)
+  - Cetak (disable)
+```
+
+### AC-01.03 — Melihat tombol Simpan menjadi aktif setelah seluruh field mandatory terisi
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And saya berada di halaman "Buat SPK"
+When Saya mengisi seluruh field mandatory di form pembuatan SPK
+Then Tombol "Simpan" berubah dari disable menjadi aktif
+```
+
+### AC-01.04 — Melihat notifikasi success setelah berhasil menyimpan SPK
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And saya berada di halaman "Buat SPK"
+  And form SPK sudah saya isi dengan data berikut:
+    - Tanggal Order (date picker): 10/01/2026
+    - Jenis Order (dropdown): Trucking & Material
+    - Nama Pelanggan (auto complete): PBI
+    - Lokasi Asal (auto complete): Cianjur
+    - Lokasi Tujuan (auto complete): Ciawi
+    - Jenis Kendaraan (dropdown): External
+    - Nopol Kendaraan (auto complete): B 9898 AKK
+    - Nama Sopir (auto complete): Yusuf
+    - Nama Material (auto complete): Screening
+    - No. Surat Jalan (text field): 2600017
+    - No. DO (text field): 260005
+    - Uang Jalan Dimuka (tickbox): dicentang
+  And semua field sudah terisi tanpa error
+When Saya mengklik tombol "Simpan"
+Then Notifikasi success "SPK berhasil disimpan. Lanjut Kirim SPK" muncul
+  And notifikasi otomatis hilang setelah 3-5 detik
+```
+
+### AC-01.05 — Tombol Batal hilang setelah berhasil menyimpan SPK
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And saya berada di halaman "Buat SPK"
+  And form SPK sudah saya isi dengan data lengkap (lihat AC-01.04)
+  And semua field sudah terisi tanpa error
+When Saya mengklik tombol "Simpan"
+Then Tombol Batal menghilang setelah sistem berhasil menyimpan SPK
+```
+
+### AC-01.06 — Melihat tombol Kirim menjadi aktif setelah berhasil menyimpan SPK
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And saya berada di halaman "Buat SPK"
+  And form SPK sudah saya isi dengan data lengkap (lihat AC-01.04)
+  And semua field sudah terisi tanpa error
+When Saya mengklik tombol "Simpan"
+Then Tombol Kirim menjadi enabled (aktif)
+```
+
+### AC-01.07 — Mengirim SPK ke server
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And saya berada di halaman "Buat SPK"
+  And saya sudah klik tombol "Simpan"
+  And tombol "Kirim" sudah menjadi aktif
+When Saya klik tombol "Kirim"
+Then Notifikasi success "SPK berhasil dikirim" muncul
+  And notifikasi otomatis hilang setelah 3-5 detik
+```
+
+### AC-01.08 — Melihat tombol Cetak menjadi aktif setelah berhasil mengirim SPK
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And saya berada di halaman "Buat SPK"
+  And saya sudah klik tombol "Simpan"
+  And tombol "Kirim" sudah menjadi aktif
+When Saya klik tombol "Kirim"
+Then Tombol "Cetak" menjadi aktif (bisa untuk diklik)
+```
+
+### AC-01.09 — Melihat tombol Kembali/back muncul setelah berhasil mengirim SPK
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And saya berada di halaman "Buat SPK"
+  And saya sudah klik tombol "Simpan"
+  And tombol "Kirim" sudah menjadi aktif
+When Saya klik tombol "Kirim"
+Then Tombol "Kembali/Back" muncul setelah saya mengirim SPK
+```
+
+### AC-01.10 — Melihat tombol kembali/back tetap disable sebelum mencetak SPK
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And saya berada di halaman "Buat SPK"
+  And saya sudah klik tombol "Simpan"
+  And tombol "Kirim" sudah menjadi aktif
+When Saya klik tombol "Kirim"
+Then Tombol "Kembali/Back" tetap disable (tidak bisa diklik) sebelum saya mencetak SPK
+```
+
+### AC-01.11 — SPK muncul di halaman Surat Perintah Kerja (SPK) yang berstatus Ongoing
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And SPK baru saja berhasil disimpan
+  And saya berhasil mencetak SPK
+  And tombol "Kembali/Back" sudah menjadi aktif
+When Saya klik tombol "Kembali/Back"
+Then SPK yang baru dibuat muncul di daftar SPK pada halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
+```
+
+### AC-01.12 — Melihat hasil generate nomor SPK dengan format YYMMDD-XXXX
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And saya sudah berhasil membuat SPK
+  And tanggal hari ini adalah 10 Januari 2026
+When Saya melihat nomor SPK yang tergenerate di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
+Then Nomor SPK mengikuti format "YYMMDD-XXXX"
+  And contoh: "260110-0017" dimana:
+    - "26" = tahun 2026
+    - "01" = bulan Januari
+    - "10" = tanggal 10
+    - "0017" = nomor urut SPK (auto-increment)
+```
+
+### AC-01.14 — Melihat field Tanggal Order menunjukkan tanggal saat pengguna membuat SPK
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And saya berada di halaman "Surat Perintah Kerja (SPK)"
+When Saya mengklik tombol "Buat SPK (+)"
+Then Field "Tanggal Order" ditampilkan dengan default tanggal saya membuat SPK
+  And field "Tanggal Order" tetap bersifat editable
+```
+
+### AC-01.15 — SPK muncul dengan field Created Date terisi dengan tanggal pembuatan SPK
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And SPK baru saja berhasil disimpan
+When Saya membuka halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
+Then SPK yang baru dibuat muncul di daftar SPK dengan field "Created Date" terisi dengan tanggal pembuatan SPK
+```
+
+### AC-01.16 — SPK yang baru dibuat dan belum diedit memiliki field Updated Date yang belum terisi
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And SPK baru saja berhasil disimpan
+When Saya membuka halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
+Then SPK yang baru dibuat memiliki field "Updated Date" yang masih belum terisi
+```
+
+### AC-01.17 — Field Material dan No. DO bersifat opsional saat pilih Jenis Order Trucking Only
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And saya berada di halaman "Buat SPK (+)"
+  And form SPK masih kosong
+  And field "Nama Material" dan "No. DO" dalam keadaan aktif
+When Saya memilih value "Trucking Only" di dropdown "Jenis Order"
+Then Field "Nama Material" dan "No. DO" otomatis menjadi bersifat opsional
+  And saya dapat menyimpan SPK tanpa mengisi kedua field tersebut
+```
+
+### AC-01.18 — Field Material dan No. DO bersifat mandatory saat pilih Jenis Order Trucking & Material
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And saya berada di halaman "Buat SPK (+)"
+  And field "Nama Material" dan "No. DO" masih bersifat opsional
+When Saya mengubah value dropdown "Jenis Order" ke "Trucking & Material"
+Then Field "Nama Material" dan "No. DO" menjadi bersifat mandatory
+  And kedua field wajib diisi sebelum dapat menyimpan SPK
+```
+
+### AC-01.19 — Melihat validasi error untuk No. Surat Jalan yang sudah pernah digunakan
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And saya berada di halaman "Buat SPK (+)"
+  And form SPK sudah diisi dengan data berikut:
+    - Tanggal Order (date picker): 10/01/2026
+    - Jenis Order (dropdown): Trucking & Material
+    - Nama Pelanggan (auto complete): PBI
+    - Lokasi Asal (auto complete): Cianjur
+    - Lokasi Tujuan (auto complete): Ciawi
+    - Jenis Kendaraan (dropdown): External
+    - Nopol Kendaraan (auto complete): B 9898 AKK
+    - Nama Sopir (auto complete): Yusuf
+    - Nama Material (auto complete): Screening
+    - No. Surat Jalan (text field): akan diisi
+    - No. DO (text field): 260005
+  And No. Surat Jalan "2600017" sudah pernah dipakai sebelumnya
+When Saya mengisi field "No. Surat Jalan" (text field) dengan value "2600017"
+  And saya mengklik tombol "Simpan"
+Then Notifikasi error muncul dengan teks "No. Surat Jalan sudah terpakai"
+  And field "No. Surat Jalan" border berwarna merah
+```
+
+### AC-01.20 — Melihat validasi error No. DO yang sudah pernah digunakan
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And saya berada di halaman "Buat SPK (+)"
+  And form SPK sudah diisi dengan data berikut:
+    - Tanggal Order (date picker): 10/01/2026
+    - Jenis Order (dropdown): Trucking & Material
+    - Nama Pelanggan (auto complete): PBI
+    - Lokasi Asal (auto complete): Cianjur
+    - Lokasi Tujuan (auto complete): Ciawi
+    - Jenis Kendaraan (dropdown): External
+    - Nopol Kendaraan (auto complete): B 9898 AKK
+    - Nama Sopir (auto complete): Yusuf
+    - Nama Material (auto complete): Screening
+    - No. Surat Jalan (text field): 2600018
+    - No. DO (text field): akan diisi
+  And No. DO "260005" sudah pernah dipakai sebelumnya
+When Saya mengisi field "No. DO" (text field) dengan value "260005"
+  And saya mengklik tombol "Simpan"
+Then Notifikasi error muncul dengan teks "No. DO sudah terpakai"
+  And field "No. DO" border berwarna merah
+```
+
+### AC-01.21 — Melihat validasi error Surat Jalan dan No. DO yang sudah pernah digunakan
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And saya berada di halaman "Buat SPK (+)"
+  And form SPK sudah diisi dengan data berikut:
+    - Tanggal Order (date picker): 10/01/2026
+    - Jenis Order (dropdown): Trucking & Material
+    - Nama Pelanggan (auto complete): PBI
+    - Lokasi Asal (auto complete): Cianjur
+    - Lokasi Tujuan (auto complete): Ciawi
+    - Jenis Kendaraan (dropdown): External
+    - Nopol Kendaraan (auto complete): B 9898 AKK
+    - Nama Sopir (auto complete): Yusuf
+    - Nama Material (auto complete): Screening
+    - No. Surat Jalan (text field): 2600018
+    - No. DO (text field): akan diisi
+  And No. Surat Jalan "2600017" dan No. DO "260005" sudah pernah dipakai sebelumnya
+When Saya mengisi field:
+    - "Surat Jalan" dengan value "2600017"
+    - "No. DO" (text field) dengan value "260005"
+  And saya mengklik tombol "Simpan"
+Then Notifikasi error muncul dengan teks "No. Surat Jalan dan No. DO sudah terpakai"
+  And field "No. Surat Jalan" dan "No. DO" memiliki border merah
+```
+
+---
+
+## US-02 — Mengisi Data di Field Auto Complete (Fieldman 1)
+
+### AC-02.01 — Filter list pelanggan di field Nama Pelanggan berdasarkan kata kunci
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And saya berada di halaman "Buat SPK"
+  And terdapat 100 data pelanggan di master database
+When Saya mengetik kata kunci "PB" di field "Nama Pelanggan"
+Then List pelanggan yang memiliki unsur "PB" ditampilkan, contoh hasil: "PBI", "TPBI", "PB Jaya"
+  And list ter-filter secara real-time saat mengetik
+```
+
+### AC-02.03 — Memilih pelanggan dari hasil filter
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And saya berada di halaman "Buat SPK"
+  And hasil filter di field "Nama Pelanggan" sudah menampilkan list pelanggan
+When Saya mengklik salah satu item "PBI" dari list hasil filter
+Then Field "Nama Pelanggan" terisi dengan value "PBI"
+  And list dropdown tertutup
+```
+
+### AC-02.04 — Filter list lokasi di field Lokasi Asal dan Lokasi Tujuan berdasarkan kata kunci
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And saya berada di halaman "Buat SPK"
+  And terdapat banyak data lokasi di database
+When Saya mengetik kata kunci "Cia" di field "Lokasi Asal"
+Then List lokasi yang mengandung unsur "Cia" ditampilkan, contoh hasil: "Cianjur", "Ciawi", "Ciangsana"
+  And list ter-filter secara real-time saat mengetik
+```
+
+### AC-02.05 — Memilih lokasi dari hasil filter
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And saya berada di halaman "Buat SPK"
+  And hasil filter "Lokasi Asal" sudah menampilkan list lokasi
+When Saya mengklik item "Cianjur" dari list hasil filter
+Then Field "Lokasi Asal" terisi dengan value "Cianjur"
+  And list dropdown tertutup
+```
+
+### AC-02.06 — Filter list nama sopir di field Nama Sopir berdasarkan kata kunci
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And saya berada di halaman "Buat SPK"
+  And terdapat data sopir di database
+When Saya mengetik kata kunci "Yus" di field "Nama Sopir"
+Then List sopir yang namanya mengandung "Yus" ditampilkan, contoh hasil: "Yusuf", "Yusri", "Yusran"
+  And list ter-filter secara real-time saat mengetik
+```
+
+### AC-02.07 — Memilih sopir dari hasil filter
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And hasil filter "Nama Sopir" sudah menampilkan list sopir
+When Saya mengklik item "Yusuf" dari list hasil filter
+Then Field "Nama Sopir" terisi dengan value "Yusuf"
+  And list dropdown tertutup
+```
+
+### AC-02.08 — Filter pencarian bersifat case insensitive untuk setiap field auto complete
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And saya berada di halaman "Buat SPK"
+When Saya mengetik kata kunci "pb" (huruf kecil semua) di field "Nama Pelanggan"
+Then List pelanggan yang mengandung "pb" tetap ditampilkan
+  And filter tidak case sensitive (pb = PB = Pb = pB)
+```
+
+### AC-02.09 — Hasil pencarian kosong jika data tidak ditemukan
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And saya berada di halaman "Buat SPK"
+  And sedang menggunakan salah satu field auto complete, misalnya "Lokasi Asal"
+When Saya mengetik kata kunci "XYZ123" (data tidak ada di database)
+Then Teks "Data tidak ditemukan" ditampilkan
+  And list hasil pencarian kosong
+```
+
+### AC-02.10 — Menghapus input untuk melihat semua data kembali
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And hasil pencarian kosong dengan teks "Data tidak ditemukan"
+When Saya menghapus semua teks di field pencarian
+Then List dropdown kembali tertutup
+```
+
+---
+
+## US-03 — Mengisi Uang Jalan Otomatis (Fieldman 1)
+
+### AC-03.01 — Auto-fill di field uang jalan dari database relasi lokasi
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And saya berada di halaman "Buat SPK"
+  And "Lokasi Asal" = "Cianjur"
+  And "Lokasi Tujuan" = "Ciawi"
+  And checkbox "Uang Jalan Dimuka" belum dicentang
+When Saya mencentang checkbox "Uang Jalan Dimuka"
+Then Field "Uang Jalan Dimuka" (currency) terisi otomatis dari database relasi lokasi
+  And nilai sesuai jarak Cianjur-Ciawi (misal: Rp 500.000)
+```
+
+### AC-03.02 — Field uang jalan menjadi read-only setelah auto-fill
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And saya berada di halaman "Buat SPK"
+  And tickbox "Uang Jalan Dimuka" sudah dicentang
+  And field "Uang Jalan Dimuka" sudah terisi otomatis
+When Saya mencoba mengklik field "Uang Jalan Dimuka"
+Then Field "Uang Jalan Dimuka" bersifat read-only bagi saya
+```
+
+### AC-03.03 — Nilai uang jalan update otomatis jika lokasi diubah
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And saya berada di halaman "Buat SPK"
+  And tickbox "Uang Jalan Dimuka" sudah dicentang
+  And field "Uang Jalan Dimuka" = Rp 500.000 (relasi Cianjur-Ciawi)
+When Saya mengubah "Lokasi Tujuan" dari "Ciawi" ke "Cibinong"
+Then Field "Uang Jalan Dimuka" otomatis ter-update
+  And nilai berubah sesuai relasi Cianjur-Cibinong di database
+```
+
+### AC-03.04 — SPK tersimpan tanpa uang jalan jika checkbox Uang Jalan Dimuka tidak dicentang
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And saya berada di halaman "Buat SPK"
+  And checkbox "Uang Jalan Dimuka" tidak dicentang
+  And form SPK sudah diisi dengan data berikut:
+    - Tanggal Order (date picker): 10/01/2026
+    - Jenis Order (dropdown): Trucking & Material
+    - Nama Pelanggan (auto complete): PBI
+    - Lokasi Asal (auto complete): Cianjur
+    - Lokasi Tujuan (auto complete): Ciawi
+    - Jenis Kendaraan (dropdown): External
+    - Nopol Kendaraan (auto complete): B 9898 AKK
+    - Nama Sopir (auto complete): Yusuf
+    - Nama Material (auto complete): Screening
+    - No. Surat Jalan (text field): 2600019
+    - No. DO (text field): 260006
+    - Uang Jalan Dimuka (checkbox): TIDAK dicentang
+When Saya mengklik tombol "Simpan" (button)
+Then SPK berhasil tersimpan
+  And field "Uang Jalan Dimuka" bernilai 0
+```
+
+### AC-03.05 — Tidak ada voucher uang jalan yang dicetak jika uang jalan tidak diisi
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And SPK baru saja berhasil disimpan tanpa Uang Jalan Dimuka
+When Saya mengklik tombol "Cetak"
+Then Sistem hanya mencetak 2 lembar SPK
+```
+
+### AC-03.06 — Melihat tombol aktif yang bisa diakses di kolom Action setelah membuat SPK dengan tanpa Uang Jalan Dimuka
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
+  And SPK baru saja berhasil disimpan
+When Saya klik titik tiga (...) dari kolom action di salah satu SPK yang sudah dibuat
+Then Sistem menampilkan beberapa tombol action yang bisa saya akses:
+  - Edit SPK
+  - Reprint SPK
+```
+
+---
+
+## US-04 — Mencetak SPK dan Voucher Uang Jalan (Fieldman 1)
+
+### AC-04.01 — Mencetak 2 lembar dokumen SPK
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And SPK baru saja berhasil disimpan
+  And notifikasi success sudah muncul
+  And tombol "Cetak" sudah aktif (enabled)
+When Saya mengklik tombol "Cetak"
+Then 2 (dua) lembar dokumen SPK dicetak
+  And dokumen SPK berisi semua data yang diinput
+```
+
+### AC-04.02 — Mencetak 1 lembar Voucher Uang Jalan
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And SPK baru saja berhasil disimpan
+  And notifikasi success sudah muncul
+  And tombol "Cetak" sudah aktif (enabled)
+When Saya mengklik tombol "Cetak"
+Then 1 (satu) lembar Voucher Uang Jalan dicetak
+  And Voucher berisi nominal Uang Jalan Dimuka
+```
+
+### AC-04.03 — Melihat format Voucher Uang Jalan yang akan dicetak
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And SPK baru saja berhasil disimpan
+  And notifikasi success sudah muncul
+  And tombol "Cetak" sudah aktif (enabled)
+When Saya mengklik tombol "Cetak"
+Then Tab baru dengan Print Preview ditampilkan dengan isi dokumen dari voucher Uang Jalan yang akan dicetak, memiliki format:
+  - Nama Sopir (label): contoh "Dadan Mukthar"
+  - No. Kend. (label): contoh "B 9898 AKK"
+  - Tujuan (label): contoh "Cimanggis"
+  - Nilai (currency label): contoh "Rp. 550,000.-"
+  - QR Code (QR code image): Link ke sistem untuk claim/redeem
+```
+
+### AC-04.04 — Melihat format SPK yang akan dicetak
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And SPK baru saja berhasil disimpan
+  And notifikasi success sudah muncul
+  And tombol "Cetak" sudah aktif (enabled)
+When Saya mengklik tombol "Cetak"
+Then Tab baru dengan Print Preview ditampilkan dengan isi dokumen dari SPK yang akan dicetak, memiliki format sesuai dengan template
+```
+
+### AC-04.05 — Tombol Cetak disabled sebelum SPK disimpan dan dikirim
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And saya berada di halaman "Buat SPK"
+  And form SPK sedang diisi dengan data berikut:
+    - Tanggal Order (date picker): 10/01/2026
+    - Jenis Order (dropdown): sudah diisi
+    - Nama Pelanggan (auto complete): sudah diisi
+    - Lokasi Asal (auto complete): sudah diisi
+    - No. Surat Jalan (text field): belum diisi
+    - No. DO (text field): belum diisi
+  And beberapa field wajib masih kosong (form belum lengkap)
+When Saya melihat tombol "Cetak" (button)
+Then Tombol "Cetak" dalam keadaan disabled (tidak dapat diklik)
+```
+
+---
+
+## US-13 — Sub-menu SPK per-Status (Fieldman 1, Fieldman 2, Super Admin)
+
+### AC-13.01 — Melihat SPK dengan status Ongoing
+
+```gherkin
+Given Saya seorang Fieldman 1/Fieldman 2/Super Admin
+  And saya sudah login ke dalam sistem
+When Saya membuka sub-menu "Ongoing"
+Then Seluruh SPK dengan status "Ongoing" ditampilkan di halaman sub-menu "Ongoing"
+```
+
+### AC-13.02 — Melihat SPK dengan status Ready to Process
+
+```gherkin
+Given Saya seorang Fieldman 1/Fieldman 2/Super Admin
+  And saya sudah login ke dalam sistem
+When Saya membuka sub-menu "Ready to Process"
+Then Seluruh SPK dengan status "Ready to Process" ditampilkan di halaman sub-menu "Ready to Process"
+```
+
+### AC-13.03 — Melihat SPK dengan status Done
+
+```gherkin
+Given Saya seorang Fieldman 1/Fieldman 2/Super Admin
+  And saya sudah login ke dalam sistem
+When Saya membuka sub-menu "Done"
+Then Seluruh SPK dengan status "Done" ditampilkan di halaman sub-menu "Done"
+```
+
+### AC-13.04 — Melihat daftar SPK dari setiap status
+
+```gherkin
+Given Saya seorang Fieldman 1/Fieldman 2/Super Admin
+  And saya sudah login ke dalam sistem
+When Saya melihat daftar SPK di dalam sebuah tabel
+Then Daftar SPK ditampilkan dalam tabel yang memiliki kolom:
+  - No. SPK
+  - No. Surat Jalan
+  - Nama Pelanggan
+  - Jenis Order
+  - Tanggal Order
+  - Nopol
+  - Created Date
+  - Updated Date
+  - Action
+```
+
+### AC-13.05 — Melihat kolom action di SPK yang berstatus Ongoing untuk Fieldman 1
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
+When Saya klik titik tiga (...) dari kolom action di salah satu SPK yang sudah dibuat
+Then Kolom action berisi tombol:
+  - Edit SPK
+  - Reprint SPK
+  - Reprint Voucher UJ (muncul ketika SPK dibuat dengan Uang Jalan Dimuka)
+  - Print Voucher UJ Tambahan (muncul ketika super admin sudah menambah UJ)
+```
+
+### AC-13.06 — Melihat kolom action di SPK yang berstatus Ongoing untuk Fieldman 2
+
+```gherkin
+Given Saya seorang Fieldman 2
+  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
+When Saya klik titik tiga (...) dari kolom action di salah satu SPK yang sudah dibuat
+Then Kolom action berisi tombol:
+  - Detail SPK
+  - Selesai
+```
+
+### AC-13.07 — Melihat kolom action di SPK yang berstatus Ongoing untuk Super Admin
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
+When Saya klik titik tiga (...) dari kolom action di salah satu SPK yang sudah dibuat
+Then Kolom Action berisi tombol:
+  - Detail SPK
+  - Edit SPK
+  - Reprint SPK
+  - Penambah UJ (muncul ketika status SPK sudah terbayar)
+  - Reprint Voucher UJ (muncul ketika SPK dibuat dengan Uang Jalan Dimuka)
+  - Print voucher UJ Tambahan (muncul ketika saya sudah membuat UJ Tambahan)
+```
+
+### AC-13.08 — Melihat kolom action di SPK yang berstatus Ready To Process untuk Fieldman 1
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ready To Process
+When Saya melihat kolom action
+Then Kolom action berisi tombol "Detail SPK"
+```
+
+### AC-13.09 — Melihat kolom action di SPK yang berstatus Ready To Process untuk Fieldman 2
+
+```gherkin
+Given Saya seorang Fieldman 2
+  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ready To Process
+When Saya melihat kolom action
+Then Kolom action berisi tombol "Proses SPK"
+```
+
+### AC-13.10 — Melihat kolom action di SPK yang berstatus Ready To Process untuk Super Admin
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ready To Process
+When Saya klik titik tiga (...) dari kolom action di salah satu SPK yang sudah dibuat
+Then Kolom action berisi tombol:
+  - Detail SPK
+  - Reprint SPK
+```
+
+### AC-13.11 — Melihat kolom action di SPK yang berstatus Done untuk Fieldman 1
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Done
+When Saya melihat kolom action
+Then Kolom action berisi tombol "Detail SPK"
+```
+
+### AC-13.12 — Melihat kolom action di SPK yang berstatus Done untuk Fieldman 2
+
+```gherkin
+Given Saya seorang Fieldman 2
+  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Done
+When Saya klik titik tiga (...) dari kolom action di salah satu SPK yang sudah dibuat
+Then Kolom action berisi tombol:
+  - Detail SPK
+  - Edit SPK
+```
+
+### AC-13.13 — Melihat kolom action di SPK yang berstatus Done untuk Super Admin
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Done
+When Saya klik titik tiga (...) dari kolom action di salah satu SPK yang sudah dibuat
+Then Kolom action berisi tombol:
+  - Detail SPK
+  - Edit SPK
+```
+
+---
+
+## US-15 — Login Akun (Fieldman 1, Fieldman 2, Super Admin)
+
+### AC-15.01 — Login Akun Berhasil
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya berada di halaman Login
+  And saya memiliki username: "Admin1", password: "Admin123!"
+When Saya mengisi:
+    - field "Username" dengan "Admin1"
+    - field "Password" dengan "Admin123!"
+  And saya klik tombol "Login"
+Then Sistem mengarahkan masuk ke halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
+```
+
+### AC-15.02 — Melihat notifikasi success login
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya berada di halaman Login
+  And saya memiliki username: "Admin1", password: "Admin123!"
+When Saya mengisi:
+    - field "Username" dengan "Admin1"
+    - field "Password" dengan "Admin123!"
+  And saya klik tombol "Login"
+Then Muncul notifikasi success dengan teks "Login Berhasil" di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
+```
+
+### AC-15.03 — Login Akun Gagal karena salah memasukkan username dan/atau password
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya berada di halaman Login
+  And saya memiliki username: "Admin1", password: "Admin123!"
+When Saya mengisi:
+    - field "Username" dengan "Admin1"
+    - field "Password" dengan "Admin456"
+  And saya klik tombol "Login"
+Then Muncul notifikasi error dengan teks "Username atau Password Anda Salah" di halaman "Login"
+  And saya tetap berada di halaman "Login"
+```
+
+> Note: The source AC table had three rows all labeled AC-15.01. Renumbered here to AC-15.01, AC-15.02, AC-15.03 so each scenario has a unique id.
+
+---
+
+## US-16 — Logout Akun (Fieldman 1, Fieldman 2, Super Admin)
+
+### AC-16.01 — Logout Akun
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya sudah login ke dalam sistem
+  And saya sudah klik profil saya
+When Saya klik tombol "Logout"
+Then Saya keluar dari sistem
+  And sistem kembali ke halaman "Login"
+```
