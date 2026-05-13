@@ -40,27 +40,27 @@ export default {
       },
     },
     codes: {
-      "400": {
+      400: {
         description: "Bad Request",
         variables: { ERROR_MESSAGE: "Invalid request parameters", ERROR_CODE: "BAD_REQUEST" },
       },
-      "401": {
+      401: {
         description: "Unauthorized",
         variables: { ERROR_MESSAGE: "Authentication required", ERROR_CODE: "UNAUTHORIZED" },
       },
-      "403": {
+      403: {
         description: "Forbidden",
         variables: { ERROR_MESSAGE: "Access denied", ERROR_CODE: "FORBIDDEN" },
       },
-      "404": {
+      404: {
         description: "Not Found",
         variables: { ERROR_MESSAGE: "Resource not found", ERROR_CODE: "NOT_FOUND" },
       },
-      "409": {
+      409: {
         description: "Conflict",
         variables: { ERROR_MESSAGE: "Resource already exists", ERROR_CODE: "CONFLICT" },
       },
-      "500": {
+      500: {
         description: "Internal Server Error",
         variables: { ERROR_MESSAGE: "An unexpected error occurred", ERROR_CODE: "INTERNAL_ERROR" },
       },
