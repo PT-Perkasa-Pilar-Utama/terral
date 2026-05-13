@@ -45,17 +45,21 @@ jobs:
       - name: Verify the env-scoped tag is not already published
         if: github.event_name == 'workflow_dispatch'
         env:
-          IMAGE: ghcr.io/${{ github.repository }}
+          REPO: ${{ github.repository }}
           ENV_NAME: ${{ github.event.inputs.environment }}
           VERSION: ${{ steps.pkg.outputs.version }}
         run: |
+          # GHCR canonicalises to lowercase; `github.repository` keeps the
+          # original casing. Force lowercase or `docker manifest inspect`
+          # silently misses an existing tag.
+          image="ghcr.io/$(printf '%s' "$REPO" | tr '[:upper:]' '[:lower:]')"
           tag="${ENV_NAME}-${VERSION}"
-          if docker manifest inspect "${IMAGE}:${tag}" >/dev/null 2>&1; then
-            echo "::error::${IMAGE}:${tag} is already published."
+          if docker manifest inspect "${image}:${tag}" >/dev/null 2>&1; then
+            echo "::error::${image}:${tag} is already published."
             echo "::error::Bump package.json (e.g. \`bun pm pkg set version=X.Y.Z\`), commit, push, then re-dispatch."
             exit 1
           fi
-          echo "Tag ${IMAGE}:${tag} is free; proceeding."
+          echo "Tag ${image}:${tag} is free; proceeding."
 
       - name: Extract Docker metadata
         id: meta
