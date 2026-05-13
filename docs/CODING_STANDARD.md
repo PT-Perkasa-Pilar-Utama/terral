@@ -265,7 +265,7 @@ The `jsonError` helper and Next.js `route.ts` error wrapper map these to the API
 
 ### 3.7 Environment Variables
 
-Import from `@/lib/config`. Never read `Bun.env` or `process.env` directly in application code. Exceptions: `drizzle.config.ts` and `scripts/*.ts`.
+Import from `@/lib/config`. Never read `Bun.env` or `process.env` directly in application code. Exceptions: `drizzle.config.ts`, `scripts/*.ts`, and `src/proxy.ts` (Next.js edge proxy reads `NODE_ENV` to decide dev-only CSP relaxations; `@/lib/config` is not available at edge runtime).
 
 ### 3.8 Async Discipline
 
