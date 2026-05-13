@@ -133,13 +133,13 @@ Print. Opens `/print/work-orders/[id]` or `/print/vouchers/[id]` or `/print/addi
 
 Section III. Categories (English enum -> UI label):
 
-| Enum                         | UI label                                |
-| ---------------------------- | --------------------------------------- |
-| `company_delivery_note`      | `"Surat Jalan Perusahaan"`              |
-| `origin_delivery_note`       | `"Surat Jalan Asal (Quarry)"`           |
-| `origin_sales_note`          | `"Surat Penjualan Asal (Quarry)"`       |
-| `destination_receipt_note`   | `"Surat Penerimaan Tujuan (Pelanggan)"` |
-| `others`                     | `"Lain-Lain"`                           |
+| Enum                       | UI label                                |
+| -------------------------- | --------------------------------------- |
+| `company_delivery_note`    | `"Surat Jalan Perusahaan"`              |
+| `origin_delivery_note`     | `"Surat Jalan Asal (Quarry)"`           |
+| `origin_sales_note`        | `"Surat Penjualan Asal (Quarry)"`       |
+| `destination_receipt_note` | `"Surat Penerimaan Tujuan (Pelanggan)"` |
+| `others`                   | `"Lain-Lain"`                           |
 
 Four mandatory + one optional multi-file (`others`).
 
@@ -179,11 +179,11 @@ UI labels for voucher status. `"Terbayar"` = `status = 'redeemed'`. `"Belum Terb
 
 ## 4. Roles and Access
 
-| UI Label         | Role code     | JWT claim  |
-| ---------------- | ------------- | ---------- |
-| `"Fieldman 1"`   | `fieldman_1`  | `role`     |
-| `"Fieldman 2"`   | `fieldman_2`  | `role`     |
-| `"Super Admin"`  | `super_admin` | `role`     |
+| UI Label        | Role code     | JWT claim |
+| --------------- | ------------- | --------- |
+| `"Fieldman 1"`  | `fieldman_1`  | `role`    |
+| `"Fieldman 2"`  | `fieldman_2`  | `role`    |
+| `"Super Admin"` | `super_admin` | `role`    |
 
 ### RBAC
 
@@ -205,7 +205,7 @@ Backend modules each live under `src/modules/<service>/` and do not import one a
 
 ### Next.js App Router
 
-Next.js 15 routing where `src/app/` drives both UI pages and API Route Handlers.
+Next.js 16 routing where `src/app/` drives both UI pages and API Route Handlers.
 
 ### Bun
 
@@ -243,56 +243,56 @@ The project methodology. Four sprints. Tasks pre-assigned by the Tech Lead at sp
 
 ### Work Order Status
 
-| Value              | Meaning                                                                    |
-| ------------------ | -------------------------------------------------------------------------- |
-| `ongoing`          | Created by Fieldman 1. Visible on Ongoing list. Editable by role matrix.   |
-| `ready_to_process` | Fieldman 2 clicked `"Selesai"`. Driver and vehicle available again.        |
-| `done`             | Fieldman 2 submitted final `"Kirim"` on Proses SPK. `display_number` set.  |
+| Value              | Meaning                                                                   |
+| ------------------ | ------------------------------------------------------------------------- |
+| `ongoing`          | Created by Fieldman 1. Visible on Ongoing list. Editable by role matrix.  |
+| `ready_to_process` | Fieldman 2 clicked `"Selesai"`. Driver and vehicle available again.       |
+| `done`             | Fieldman 2 submitted final `"Kirim"` on Proses SPK. `display_number` set. |
 
 ### Voucher Status
 
-| Value         | Meaning                                                                 |
-| ------------- | ----------------------------------------------------------------------- |
-| `active`      | QR token valid. Can be reprinted (invalidates the old token).           |
-| `invalidated` | Historical record; superseded by a reprint. Cannot be redeemed.         |
-| `redeemed`    | Client scanned and redeemed. Cannot be reprinted.                       |
+| Value         | Meaning                                                         |
+| ------------- | --------------------------------------------------------------- |
+| `active`      | QR token valid. Can be reprinted (invalidates the old token).   |
+| `invalidated` | Historical record; superseded by a reprint. Cannot be redeemed. |
+| `redeemed`    | Client scanned and redeemed. Cannot be reprinted.               |
 
 ### Location Type
 
-| Value           | Meaning                                  |
-| --------------- | ---------------------------------------- |
-| `origin`        | Can be used only as Lokasi Asal          |
-| `destination`   | Can be used only as Lokasi Tujuan        |
-| `bidirectional` | Can be used as either                    |
+| Value           | Meaning                           |
+| --------------- | --------------------------------- |
+| `origin`        | Can be used only as Lokasi Asal   |
+| `destination`   | Can be used only as Lokasi Tujuan |
+| `bidirectional` | Can be used as either             |
 
 ## 7. Code-to-UI Mapping
 
 Quick reference used by the UI to turn English column names into Bahasa Indonesia labels.
 
-| Column                       | UI Label                           |
-| ---------------------------- | ---------------------------------- |
-| `work_order_number`          | `"No. SPK"`                        |
-| `display_number`             | `"No. SPK"` (with prefix in Done)  |
-| `order_date`                 | `"Tanggal Order"`                  |
-| `completion_date`            | `"Tanggal Selesai"`                |
-| `order_type`                 | `"Jenis Order"`                    |
-| `customer_id`                | `"Nama Pelanggan"`                 |
-| `material_id`                | `"Nama Material"`                  |
-| `origin_location_id`         | `"Lokasi Asal"`                    |
-| `destination_location_id`    | `"Lokasi Tujuan"`                  |
-| `vehicle_type`               | `"Jenis Kendaraan"`                |
-| `vehicle_id` / `plate_number`| `"Nopol Kendaraan"`                |
-| `driver_id` / driver `name`  | `"Nama Sopir"`                     |
-| `delivery_note_number`       | `"No. Surat Jalan"`                |
-| `delivery_order_number`      | `"Nomor DO"`                       |
-| `has_travel_allowance`       | `"Uang Jalan Dimuka"` (checkbox)   |
-| `travel_allowance_amount`    | `"Uang Jalan Dimuka"` (amount)     |
-| additional voucher amount    | `"Uang Jalan Tambahan"`            |
-| `loading_volume_tons`        | `"Volume Loading"` (Tonase column) |
-| `unloading_volume_tons`      | `"Volume Unloading"`               |
-| `loading_volume_m3`          | `"Volume Loading"` (Kubikasi column) |
-| `unloading_volume_m3`        | `"Volume Unloading"`               |
-| `volume_difference_tons`     | `"Selisih Volume"` (Tonase)        |
-| `volume_difference_m3`       | `"Selisih Volume"` (Kubikasi)      |
-| `status = 'redeemed'`        | `"Terbayar"`                       |
-| `status in ('active','invalidated')` | `"Belum Terbayar"`         |
+| Column                               | UI Label                             |
+| ------------------------------------ | ------------------------------------ |
+| `work_order_number`                  | `"No. SPK"`                          |
+| `display_number`                     | `"No. SPK"` (with prefix in Done)    |
+| `order_date`                         | `"Tanggal Order"`                    |
+| `completion_date`                    | `"Tanggal Selesai"`                  |
+| `order_type`                         | `"Jenis Order"`                      |
+| `customer_id`                        | `"Nama Pelanggan"`                   |
+| `material_id`                        | `"Nama Material"`                    |
+| `origin_location_id`                 | `"Lokasi Asal"`                      |
+| `destination_location_id`            | `"Lokasi Tujuan"`                    |
+| `vehicle_type`                       | `"Jenis Kendaraan"`                  |
+| `vehicle_id` / `plate_number`        | `"Nopol Kendaraan"`                  |
+| `driver_id` / driver `name`          | `"Nama Sopir"`                       |
+| `delivery_note_number`               | `"No. Surat Jalan"`                  |
+| `delivery_order_number`              | `"Nomor DO"`                         |
+| `has_travel_allowance`               | `"Uang Jalan Dimuka"` (checkbox)     |
+| `travel_allowance_amount`            | `"Uang Jalan Dimuka"` (amount)       |
+| additional voucher amount            | `"Uang Jalan Tambahan"`              |
+| `loading_volume_tons`                | `"Volume Loading"` (Tonase column)   |
+| `unloading_volume_tons`              | `"Volume Unloading"`                 |
+| `loading_volume_m3`                  | `"Volume Loading"` (Kubikasi column) |
+| `unloading_volume_m3`                | `"Volume Unloading"`                 |
+| `volume_difference_tons`             | `"Selisih Volume"` (Tonase)          |
+| `volume_difference_m3`               | `"Selisih Volume"` (Kubikasi)        |
+| `status = 'redeemed'`                | `"Terbayar"`                         |
+| `status in ('active','invalidated')` | `"Belum Terbayar"`                   |

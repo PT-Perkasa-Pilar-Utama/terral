@@ -15,24 +15,24 @@
 
 Terral is an internal logistics app for PT Bangun Djaya Sentosa. It manages Surat Perintah Kerja (SPK) from creation by Fieldman 1, through Fieldman 2's `"Proses SPK"` flow, to a `done` state with printed vouchers and an audit trail.
 
-Stack: Next.js 15 (App Router) + Bun + TypeScript (strict) + Drizzle + PostgreSQL + Redis + AWS S3.
+Stack: Next.js 16 (App Router) + Bun + TypeScript (strict) + Drizzle + PostgreSQL + Redis + AWS S3.
 
 Read order:
 
 1. [GLOSSARY.md](GLOSSARY.md).
 2. [docs/business/](business/) (user stories, sprint breakdown, acceptance criteria, textual design).
-3. [technical-specs/_index.md](technical-specs/_index.md).
+3. [technical-specs/\_index.md](technical-specs/_index.md).
 4. [CODING_STANDARD.md](CODING_STANDARD.md).
 5. [TASK_BREAKDOWN.md](TASK_BREAKDOWN.md) to find your assigned cards.
 
 ## 2. Prerequisites
 
-| Tool           | Install                                    |
-| -------------- | ------------------------------------------ |
-| Bun            | `curl -fsSL https://bun.sh/install \| bash` |
-| Docker Desktop | https://www.docker.com/get-started         |
+| Tool           | Install                                      |
+| -------------- | -------------------------------------------- |
+| Bun            | `curl -fsSL https://bun.sh/install \| bash`  |
+| Docker Desktop | https://www.docker.com/get-started           |
 | Git            | Already on macOS; `apt install git` on Linux |
-| VS Code        | https://code.visualstudio.com              |
+| VS Code        | https://code.visualstudio.com                |
 
 Windows: use WSL 2. `wsl --install` in PowerShell as Admin. Enable WSL integration in Docker Desktop. Install the VS Code `Remote - WSL` extension. Always clone inside `~/` in WSL, never under `/mnt/c/`.
 
@@ -99,16 +99,16 @@ All tests must pass before any commit.
 
 Opening `src/`:
 
-| Directory         | What lives here                                                                   |
-| ----------------- | --------------------------------------------------------------------------------- |
-| `app/`            | Next.js App Router. UI pages under route groups; API routes under `api/v1/<service>/`. |
-| `modules/`        | Backend modules. Each has three module-root files + one folder per endpoint (handler, service, schema, test). |
-| `features/`       | Frontend features (MVP pattern).                                                  |
-| `components/`     | Shared UI primitives.                                                             |
-| `hooks/`          | Shared React hooks.                                                               |
-| `lib/`            | Config, errors, http, jwt, qr, s3, work-order-number, api-client, local-draft.    |
-| `middleware/`     | Auth, RBAC, rate limit, audit log helpers.                                        |
-| `db/`             | Drizzle schema, migrations, client, seeds.                                        |
+| Directory     | What lives here                                                                                               |
+| ------------- | ------------------------------------------------------------------------------------------------------------- |
+| `app/`        | Next.js App Router. UI pages under route groups; API routes under `api/v1/<service>/`.                        |
+| `modules/`    | Backend modules. Each has three module-root files + one folder per endpoint (handler, service, schema, test). |
+| `features/`   | Frontend features (MVP pattern).                                                                              |
+| `components/` | Shared UI primitives.                                                                                         |
+| `hooks/`      | Shared React hooks.                                                                                           |
+| `lib/`        | Config, errors, http, jwt, qr, s3, work-order-number, api-client, local-draft.                                |
+| `middleware/` | Auth, RBAC, rate limit, audit log helpers.                                                                    |
+| `db/`         | Drizzle schema, migrations, client, seeds.                                                                    |
 
 Trace a backend request:
 
@@ -145,27 +145,27 @@ See [DEVELOPMENT_SCENARIO_GUIDE.md](DEVELOPMENT_SCENARIO_GUIDE.md) for a full wa
 
 ## 6. Key Concepts to Understand
 
-| Concept                                    | Where to read                                                             |
-| ------------------------------------------ | ------------------------------------------------------------------------- |
-| SPK status machine                         | [technical-specs/05-module-definitions.md §5.4](technical-specs/05-module-definitions.md) |
-| Voucher state machine                      | [technical-specs/05-module-definitions.md §5.5](technical-specs/05-module-definitions.md) |
-| `"Simpan"` to localStorage, `"Kirim"` to API       | [technical-specs/05-module-definitions.md §5.6](technical-specs/05-module-definitions.md) + [CODING_STANDARD.md §11](CODING_STANDARD.md) |
-| Work order number daily reset              | [technical-specs/05-module-definitions.md §5.8.1](technical-specs/05-module-definitions.md) |
-| Display number prefix on Done              | [technical-specs/05-module-definitions.md §5.8.2](technical-specs/05-module-definitions.md) |
-| Travel allowance auto-fill and recompute   | [technical-specs/05-module-definitions.md §5.8.3](technical-specs/05-module-definitions.md) |
-| Volume conversion ton <-> m3               | [technical-specs/05-module-definitions.md §5.8.4](technical-specs/05-module-definitions.md) |
-| Audit log discipline                       | [technical-specs/05-module-definitions.md §5.8.7](technical-specs/05-module-definitions.md) |
-| Edit permission matrix                     | [technical-specs/06-data-model.md §6.5](technical-specs/06-data-model.md) |
-| RBAC middleware                            | [technical-specs/09-authentication.md §9.4](technical-specs/09-authentication.md) |
-| API conventions                            | [api-specs/01-conventions.md](api-specs/01-conventions.md) |
+| Concept                                      | Where to read                                                                                                                            |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| SPK status machine                           | [technical-specs/05-module-definitions.md §5.4](technical-specs/05-module-definitions.md)                                                |
+| Voucher state machine                        | [technical-specs/05-module-definitions.md §5.5](technical-specs/05-module-definitions.md)                                                |
+| `"Simpan"` to localStorage, `"Kirim"` to API | [technical-specs/05-module-definitions.md §5.6](technical-specs/05-module-definitions.md) + [CODING_STANDARD.md §11](CODING_STANDARD.md) |
+| Work order number daily reset                | [technical-specs/05-module-definitions.md §5.8.1](technical-specs/05-module-definitions.md)                                              |
+| Display number prefix on Done                | [technical-specs/05-module-definitions.md §5.8.2](technical-specs/05-module-definitions.md)                                              |
+| Travel allowance auto-fill and recompute     | [technical-specs/05-module-definitions.md §5.8.3](technical-specs/05-module-definitions.md)                                              |
+| Volume conversion ton <-> m3                 | [technical-specs/05-module-definitions.md §5.8.4](technical-specs/05-module-definitions.md)                                              |
+| Audit log discipline                         | [technical-specs/05-module-definitions.md §5.8.7](technical-specs/05-module-definitions.md)                                              |
+| Edit permission matrix                       | [technical-specs/06-data-model.md §6.5](technical-specs/06-data-model.md)                                                                |
+| RBAC middleware                              | [technical-specs/09-authentication.md §9.4](technical-specs/09-authentication.md)                                                        |
+| API conventions                              | [api-specs/01-conventions.md](api-specs/01-conventions.md)                                                                               |
 
 ## 7. Domains (Reference)
 
-| Environment | URL                                               |
-| ----------- | ------------------------------------------------- |
-| Dev         | `https://dev.terral.devoutsys.com`                |
-| Test        | `https://test.terral.devoutsys.com`               |
-| Prod        | TBD (assigned before production cutover)          |
+| Environment | URL                                      |
+| ----------- | ---------------------------------------- |
+| Dev         | `https://dev.terral.devoutsys.com`       |
+| Test        | `https://test.terral.devoutsys.com`      |
+| Prod        | TBD (assigned before production cutover) |
 
 You have no direct access to these machines. Your work runs locally; Tech Lead performs deployments.
 

@@ -4,19 +4,19 @@
 
 Terral is an internal-only logistics application deployed on private hosts behind company Nginx. Phase 1 addresses these threats:
 
-| Threat                                | Control                                                                                        |
-| ------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Stolen or leaked credentials          | bcrypt password hashing, rate-limited login, refresh-token rotation on logout                  |
-| JWT tampering                         | RS256 signing via `jose`; public key verified on every request                                 |
-| Session hijacking                     | TLS on every environment (self-signed in dev / test, corporate CA in prod)                     |
-| CSRF on mutations                     | Refresh token is `HttpOnly; SameSite=Strict`; mutations require the `Authorization` bearer     |
-| SQL injection                         | Drizzle parameterized queries only; no raw SQL in handler or service                           |
-| File upload abuse                     | Server-side MIME sniff, size limit, content-addressed key in S3                                |
-| Voucher replay or forgery             | QR token is HMAC-signed with a per-voucher nonce. Invalidated tokens fail redemption.          |
-| Role escalation                       | RBAC middleware on every route; role read from the verified JWT                                |
-| Mass scraping of master data          | Per-user rate limit; minimum page size; max page size                                          |
-| Draft tampering via local storage     | Server is the source of truth. Drafts are hints. See [7.9](#79-localstorage-draft-policy).     |
-| Data exfiltration via audit export    | Super Admin only. The export itself writes an audit log entry.                                 |
+| Threat                             | Control                                                                                    |
+| ---------------------------------- | ------------------------------------------------------------------------------------------ |
+| Stolen or leaked credentials       | bcrypt password hashing, rate-limited login, refresh-token rotation on logout              |
+| JWT tampering                      | RS256 signing via `jose`; public key verified on every request                             |
+| Session hijacking                  | TLS on every environment (self-signed in dev / test, corporate CA in prod)                 |
+| CSRF on mutations                  | Refresh token is `HttpOnly; SameSite=Strict`; mutations require the `Authorization` bearer |
+| SQL injection                      | Drizzle parameterized queries only; no raw SQL in handler or service                       |
+| File upload abuse                  | Server-side MIME sniff, size limit, content-addressed key in S3                            |
+| Voucher replay or forgery          | QR token is HMAC-signed with a per-voucher nonce. Invalidated tokens fail redemption.      |
+| Role escalation                    | RBAC middleware on every route; role read from the verified JWT                            |
+| Mass scraping of master data       | Per-user rate limit; minimum page size; max page size                                      |
+| Draft tampering via local storage  | Server is the source of truth. Drafts are hints. See [7.9](#79-localstorage-draft-policy). |
+| Data exfiltration via audit export | Super Admin only. The export itself writes an audit log entry.                             |
 
 Out of scope for Phase 1: account lockout after N failed attempts, 2FA, SSO, IP allowlisting. These are candidates for Phase 2.
 
@@ -44,11 +44,11 @@ Details in [09-authentication.md](09-authentication.md). Summary:
 
 ## 7.5 Rate Limiting
 
-| Endpoint group              | Limit                                       | Key              |
-| --------------------------- | ------------------------------------------- | ---------------- |
-| `POST /auth/login`          | 10 per 15 minutes                           | Source IP        |
-| Master data autocomplete    | 300 per minute                              | Authenticated user |
-| All other authenticated     | 120 per minute                              | Authenticated user |
+| Endpoint group           | Limit             | Key                |
+| ------------------------ | ----------------- | ------------------ |
+| `POST /auth/login`       | 10 per 15 minutes | Source IP          |
+| Master data autocomplete | 300 per minute    | Authenticated user |
+| All other authenticated  | 120 per minute    | Authenticated user |
 
 Exceeding a limit returns `429 RATE_LIMITED`. Counters live in Redis.
 

@@ -129,16 +129,28 @@ import { uploadAttachmentHandler } from "./attachments-upload/attachments-upload
 import { listAttachmentsHandler } from "./attachments-list/attachments-list.handler";
 import { deleteAttachmentHandler } from "./attachments-delete/attachments-delete.handler";
 
-export const listWorkOrders          = withRbac(["fieldman_1", "fieldman_2", "super_admin"], listWorkOrdersHandler);
-export const createWorkOrder         = withRbac(["fieldman_1"],                              createWorkOrderHandler);
-export const getWorkOrder            = withRbac(["fieldman_1", "fieldman_2", "super_admin"], getWorkOrderHandler);
-export const updateWorkOrder         = withRbac(["fieldman_1", "fieldman_2", "super_admin"], updateWorkOrderHandler);
-export const submitWorkOrder         = withRbac(["fieldman_2"],                              submitWorkOrderHandler);
-export const processWorkOrder        = withRbac(["fieldman_2"],                              processWorkOrderHandler);
-export const addAdditionalAllowance  = withRbac(["super_admin"],                             addAdditionalAllowanceHandler);
-export const uploadAttachment        = withRbac(["fieldman_2", "super_admin"],               uploadAttachmentHandler);
-export const listAttachments         = withRbac(["fieldman_1", "fieldman_2", "super_admin"], listAttachmentsHandler);
-export const deleteAttachment        = withRbac(["fieldman_2", "super_admin"],               deleteAttachmentHandler);
+export const listWorkOrders = withRbac(
+  ["fieldman_1", "fieldman_2", "super_admin"],
+  listWorkOrdersHandler,
+);
+export const createWorkOrder = withRbac(["fieldman_1"], createWorkOrderHandler);
+export const getWorkOrder = withRbac(
+  ["fieldman_1", "fieldman_2", "super_admin"],
+  getWorkOrderHandler,
+);
+export const updateWorkOrder = withRbac(
+  ["fieldman_1", "fieldman_2", "super_admin"],
+  updateWorkOrderHandler,
+);
+export const submitWorkOrder = withRbac(["fieldman_2"], submitWorkOrderHandler);
+export const processWorkOrder = withRbac(["fieldman_2"], processWorkOrderHandler);
+export const addAdditionalAllowance = withRbac(["super_admin"], addAdditionalAllowanceHandler);
+export const uploadAttachment = withRbac(["fieldman_2", "super_admin"], uploadAttachmentHandler);
+export const listAttachments = withRbac(
+  ["fieldman_1", "fieldman_2", "super_admin"],
+  listAttachmentsHandler,
+);
+export const deleteAttachment = withRbac(["fieldman_2", "super_admin"], deleteAttachmentHandler);
 ```
 
 `updateWorkOrder` is intentionally gated to all three roles at the handler level because the same `PATCH /work-orders/:id` route serves both `"Edit SPK"` (Ongoing, Fieldman 1) and `"Edit Section I"` (Ready To Process, Fieldman 2). The service layer narrows this by inspecting the work order's current status and the caller's role, then rejects any submitted field outside the role+status edit scope per [06-data-model.md §6.5](06-data-model.md). See §5.9 for the field-level matrix.
@@ -147,14 +159,18 @@ export const deleteAttachment        = withRbac(["fieldman_2", "super_admin"],  
 
 ```typescript
 // src/app/api/v1/work-orders/route.ts
-export { listWorkOrders as GET, createWorkOrder as POST }
-  from "@/modules/work-orders/work-orders.route";
+export {
+  listWorkOrders as GET,
+  createWorkOrder as POST,
+} from "@/modules/work-orders/work-orders.route";
 ```
 
 ```typescript
 // src/app/api/v1/work-orders/[id]/route.ts
-export { getWorkOrder as GET, updateWorkOrder as PATCH }
-  from "@/modules/work-orders/work-orders.route";
+export {
+  getWorkOrder as GET,
+  updateWorkOrder as PATCH,
+} from "@/modules/work-orders/work-orders.route";
 ```
 
 ```typescript
@@ -162,7 +178,7 @@ export { getWorkOrder as GET, updateWorkOrder as PATCH }
 export { submitWorkOrder as POST } from "@/modules/work-orders/work-orders.route";
 ```
 
-Dynamic path params in Next.js 15 are async:
+Dynamic path params in Next.js 15+ are async (Next 16 keeps this behavior):
 
 ```typescript
 // src/modules/work-orders/detail/detail.handler.ts
@@ -194,23 +210,28 @@ import { z } from "zod";
 import { workOrderSchema } from "../work-orders.schema";
 import { orderTypeSchema, vehicleTypeSchema } from "@terral/shared";
 
-export const createWorkOrderRequestSchema = z.object({
-  order_date: z.string().date(),
-  order_type: orderTypeSchema,
-  customer_id: z.string().uuid(),
-  material_id: z.string().uuid().optional(),
-  origin_location_id: z.string().uuid(),
-  destination_location_id: z.string().uuid(),
-  vehicle_type: vehicleTypeSchema,
-  vehicle_id: z.string().uuid(),
-  driver_id: z.string().uuid(),
-  delivery_note_number: z.string().min(1),
-  delivery_order_number: z.string().optional(),
-  has_travel_allowance: z.boolean(),
-}).refine(
-  (v) => v.order_type !== "trucking_material" || (v.material_id && v.delivery_order_number),
-  { message: "Material dan Nomor DO wajib diisi untuk Trucking & Material", path: ["material_id"] },
-);
+export const createWorkOrderRequestSchema = z
+  .object({
+    order_date: z.string().date(),
+    order_type: orderTypeSchema,
+    customer_id: z.string().uuid(),
+    material_id: z.string().uuid().optional(),
+    origin_location_id: z.string().uuid(),
+    destination_location_id: z.string().uuid(),
+    vehicle_type: vehicleTypeSchema,
+    vehicle_id: z.string().uuid(),
+    driver_id: z.string().uuid(),
+    delivery_note_number: z.string().min(1),
+    delivery_order_number: z.string().optional(),
+    has_travel_allowance: z.boolean(),
+  })
+  .refine(
+    (v) => v.order_type !== "trucking_material" || (v.material_id && v.delivery_order_number),
+    {
+      message: "Material dan Nomor DO wajib diisi untuk Trucking & Material",
+      path: ["material_id"],
+    },
+  );
 
 export type CreateWorkOrderInput = z.infer<typeof createWorkOrderRequestSchema>;
 
@@ -314,15 +335,15 @@ Rules:
 
 ## 5.5 Module Inventory
 
-| Service          | Folder                      | Responsibilities                                                                                       |
-| ---------------- | --------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Auth             | `modules/auth/`             | Login, logout, refresh, cookie handling                                                                |
-| Work Orders      | `modules/work-orders/`      | SPK CRUD, status transitions, work-order-number generation, travel allowance lookup, additional allowance, attachments |
-| Audit            | `modules/audit/`            | Audit log helper (imported by other services), Audit Trail query, XLSX export                          |
-| Storage          | `modules/storage/`          | S3 upload, presigned download                                                                          |
-| Documents        | `modules/documents/`        | QR token lifecycle, SPK + voucher print HTML, redeem callback                                          |
-| Master Data      | `modules/master-data/`      | Sub-modules for customers, materials, locations, vehicles, drivers, travel-allowance-rates, users      |
-| Health           | `modules/health/`           | `/health`, `/health/db`, `/health/redis`, `/health/s3`, `/health/services`                             |
+| Service     | Folder                 | Responsibilities                                                                                                       |
+| ----------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Auth        | `modules/auth/`        | Login, logout, refresh, cookie handling                                                                                |
+| Work Orders | `modules/work-orders/` | SPK CRUD, status transitions, work-order-number generation, travel allowance lookup, additional allowance, attachments |
+| Audit       | `modules/audit/`       | Audit log helper (imported by other services), Audit Trail query, XLSX export                                          |
+| Storage     | `modules/storage/`     | S3 upload, presigned download                                                                                          |
+| Documents   | `modules/documents/`   | QR token lifecycle, SPK + voucher print HTML, redeem callback                                                          |
+| Master Data | `modules/master-data/` | Sub-modules for customers, materials, locations, vehicles, drivers, travel-allowance-rates, users                      |
+| Health      | `modules/health/`      | `/health`, `/health/db`, `/health/redis`, `/health/s3`, `/health/services`                                             |
 
 Master Data sub-modules (e.g. `modules/master-data/customers/`) follow the same root-plus-endpoint-folders layout.
 
@@ -372,25 +393,25 @@ Rules:
 
 ### `"Create SPK"` (Fieldman 1)
 
-| Action                    | Effect                                                                                                                            | API?       |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| User opens `"Create SPK"` | Form loads draft from `localStorage` key `terral:draft:work-orders:create:<user_id>` if present.                                  | No         |
-| Click `"Simpan"`          | Form state serialized to the draft key. Toast: `"SPK berhasil disimpan. Lanjut Kirim SPK"` (AC-01.04). `"Kirim"` button activates. | No         |
-| Click `"Kirim"`           | `POST /api/v1/work-orders`. On success, draft cleared. Toast: `"SPK berhasil dikirim"`. `"Cetak"` activates. (AC-01.07, AC-01.08.) | Yes        |
-| Click `"Cetak"`           | Opens `/print/work-orders/<id>` which triggers `window.print()` for SPK + voucher.                                                | Read-only  |
-| Click `"Kembali"`         | Navigate back to `/work-orders/ongoing`.                                                                                          | No         |
+| Action                    | Effect                                                                                                                             | API?      |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| User opens `"Create SPK"` | Form loads draft from `localStorage` key `terral:draft:work-orders:create:<user_id>` if present.                                   | No        |
+| Click `"Simpan"`          | Form state serialized to the draft key. Toast: `"SPK berhasil disimpan. Lanjut Kirim SPK"` (AC-01.04). `"Kirim"` button activates. | No        |
+| Click `"Kirim"`           | `POST /api/v1/work-orders`. On success, draft cleared. Toast: `"SPK berhasil dikirim"`. `"Cetak"` activates. (AC-01.07, AC-01.08.) | Yes       |
+| Click `"Cetak"`           | Opens `/print/work-orders/<id>` which triggers `window.print()` for SPK + voucher.                                                 | Read-only |
+| Click `"Kembali"`         | Navigate back to `/work-orders/ongoing`.                                                                                           | No        |
 
 Duplicate checks on `delivery_note_number` and `delivery_order_number` run on the `"Kirim"` POST only, not on `"Simpan"` (AC-01.19, AC-01.20, AC-01.21).
 
 ### `"Edit SPK"` (Fieldman 1, Fieldman 2, Super Admin)
 
-| Action                         | Effect                                                                                                          | API?      |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------- | --------- |
-| User opens `"Edit SPK"`        | Form pre-filled from the server's work-order detail. Draft applied on top if `terral:draft:work-orders:edit:<id>:<user_id>` exists. | Yes (GET) |
-| Click a field's pencil icon    | Local-only. Field becomes editable; icon swaps to the checkmark (AC-07.05, AC-07.06, AC-10.09, AC-10.10).        | No        |
-| Click the field's check icon   | Local-only. Field locks with the new value.                                                                     | No        |
-| Click `"Simpan"`               | Form state serialized to the draft key. Toast: `"SPK berhasil disimpan"` (AC-10.12).                             | No        |
-| Click `"Kirim"`                | `PATCH /api/v1/work-orders/:id` with the diff. Draft cleared. Toast: `"Perubahan SPK berhasil dikirim"` (AC-10.14). | Yes       |
+| Action                       | Effect                                                                                                                              | API?      |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| User opens `"Edit SPK"`      | Form pre-filled from the server's work-order detail. Draft applied on top if `terral:draft:work-orders:edit:<id>:<user_id>` exists. | Yes (GET) |
+| Click a field's pencil icon  | Local-only. Field becomes editable; icon swaps to the checkmark (AC-07.05, AC-07.06, AC-10.09, AC-10.10).                           | No        |
+| Click the field's check icon | Local-only. Field locks with the new value.                                                                                         | No        |
+| Click `"Simpan"`             | Form state serialized to the draft key. Toast: `"SPK berhasil disimpan"` (AC-10.12).                                                | No        |
+| Click `"Kirim"`              | `PATCH /api/v1/work-orders/:id` with the diff. Draft cleared. Toast: `"Perubahan SPK berhasil dikirim"` (AC-10.14).                 | Yes       |
 
 ### `"Proses SPK"` (Fieldman 2 on Ready To Process)
 

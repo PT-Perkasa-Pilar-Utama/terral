@@ -11,6 +11,7 @@ Same layout as Fieldman 1 Ongoing list, with these differences:
 **No. SPK column:** values are now **blue clickable links** (Fieldman 1 had plain text).
 
 **Action dropdown (`···`) — reduced options:**
+
 - View SPK
 - Selesai
 
@@ -78,6 +79,7 @@ Same read-only data grid as View SPK. Two action buttons appear **at the bottom 
 ---
 
 ### Page Footer Buttons (bottom-right)
+
 - **Kembali** — outlined
 - **Simpan** — outlined, inactive (save icon)
 - **Kirim** — outlined, inactive (send icon)
@@ -92,14 +94,14 @@ Simpan and Kirim activate progressively as sections are completed.
 
 **Section II — Detail Volume** expands (⊖, bold title). Contains an editable form:
 
-| Field | Col: Tonase (Ton) | Col: Kubikasi (M3) |
-|---|---|---|
-| Tanggal Selesai | date picker, placeholder "DD/MM/YYYY" | — |
-| Unit Satuan Angkut | Tonase (Ton) | Kubikasi (M3) |
-| Density | 1.4 | 1 |
-| Volume Loading | 35 | 25 |
-| Volume Unloading | 34 | 24.29 |
-| Selisih Volume | 1 | 0.71 |
+| Field              | Col: Tonase (Ton)                     | Col: Kubikasi (M3) |
+| ------------------ | ------------------------------------- | ------------------ |
+| Tanggal Selesai    | date picker, placeholder "DD/MM/YYYY" | —                  |
+| Unit Satuan Angkut | Tonase (Ton)                          | Kubikasi (M3)      |
+| Density            | 1.4                                   | 1                  |
+| Volume Loading     | 35                                    | 25                 |
+| Volume Unloading   | 34                                    | 24.29              |
+| Selisih Volume     | 1                                     | 0.71               |
 
 Bottom-right of Section II: **"Save"** button (blue, active, save icon).
 
@@ -118,12 +120,14 @@ Section I and II both collapse to headers only (⊕).
 **Section III — Detail Lampiran** expands (⊖, bold title). Contains a file upload grid:
 
 Five fixed upload cards in a row, each with:
+
 - Document icon (gray)
 - File label (bold)
 - "No file uploaded" — placeholder text
 - "Select file" link (blue, upload icon)
 
 Cards:
+
 1. Surat Jalan Perusahaan
 2. Surat Jalan Asal (Quarry)
 3. Surat Penjualan Asal (Quarry)
@@ -147,6 +151,7 @@ All three sections now expanded simultaneously on this state.
 **Section II** — expanded, volume data filled. "Save" button (blue) still visible at bottom-right of the section.
 
 **Section III** — expanded, all five file cards now show uploaded files. "Select file" replaced with **"Change file"** (upload icon, blue) per card. Filenames shown below each label:
+
 1. Surat Jalan Perusahaan — `surat_jalan_perusahaan.pdf`
 2. Surat Jalan Asal (Quarry) — `surat_jalan_quarry.pdf`
 3. Surat Penjualan Asal (Quarry) — `surat_penjualan_quarry.pdf`
@@ -158,6 +163,7 @@ All three sections now expanded simultaneously on this state.
 **Validation rule:** Simpan in page footer activates once all mandatory uploads are completed.
 
 **Page footer:**
+
 - Kembali
 - **Simpan (active/blue)** — save icon
 - Kirim (inactive)
@@ -181,6 +187,7 @@ All three sections now expanded simultaneously on this state.
 Identical structure to Edit SPK (Fieldman 1) — all fields pre-filled, each with a pencil icon. Field edit behavior is the same: click pencil to unlock, check icon to confirm.
 
 **Pre-filled example values:**
+
 - Tanggal Order: 31/12/2025
 - Jenis Order: Trucking Only
 - Nama Pelanggan: ASS (blue checkmark — field currently in edit/confirmed state)
@@ -198,6 +205,7 @@ Identical structure to Edit SPK (Fieldman 1) — all fields pre-filled, each wit
 ---
 
 ### Footer Buttons (initial state — no pencil clicked yet)
+
 - **Kembali**
 - Simpan (inactive)
 - Kirim (inactive)
@@ -213,6 +221,7 @@ Identical to Fieldman 1's post-Simpan state, with one difference in the footer:
 **Top-right notification:** Green banner — "SPK berhasil disimpan"
 
 **Footer:**
+
 - Kembali
 - Simpan (inactive)
 - **Kirim (active/blue)** — send icon
@@ -228,6 +237,7 @@ Identical to Fieldman 1's post-Simpan state, with one difference in the footer:
 Same structure as Fieldman 1's Done list, with one difference in the action dropdown:
 
 **Action dropdown (`···`):**
+
 - View SPK
 - Edit SPK
 
@@ -248,6 +258,7 @@ Identical to Fieldman 1's View SPK (Done) — all three sections expanded and fu
 **Top-right:** "Voucher Redeemed" badge (green pill) + "Redeem History" button
 
 All sections expanded (⊖) by default:
+
 - **Section I** — full Detail SPK data grid
 - **Section II** — Detail Volume with Tanggal Selesai (11 January 2026) and all volume figures
 - **Section III** — five file cards, each showing filename + "Download file" link
@@ -281,12 +292,15 @@ All three sections are visible and expanded simultaneously. Editing is **partial
 ### Footer Button States
 
 **Initial (no edits):**
+
 - Batal | Simpan (inactive) | Kirim (inactive)
 
 **After any pencil clicked in Section II:**
+
 - Batal | **Simpan (active/blue)** | Kirim (inactive)
 
 **After Simpan success:**
+
 - Batal disappears
 - Simpan inactive
 - **Kirim active**

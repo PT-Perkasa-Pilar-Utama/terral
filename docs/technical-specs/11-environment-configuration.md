@@ -46,12 +46,12 @@ RATE_LIMIT_LOGIN_IP_PER_15M=10
 
 ## 11.2 Env-Specific Values
 
-| Variable             | Dev                                                  | Test                                                  | Prod                                                   |
-| -------------------- | ---------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------ |
-| `APP_ENV`            | `dev`                                                | `test`                                                | `prod`                                                 |
-| `S3_BUCKET_PREFIX`   | `dev/`                                               | `test/`                                               | `prod/`                                                |
-| `DATABASE_URL`       | `postgres://.../terral_dev`                          | `postgres://.../terral_test`                          | `postgres://.../terral_prod`                           |
-| Public URL           | `https://dev.terral.devoutsys.com`                   | `https://test.terral.devoutsys.com`                   | TBD                                                    |
+| Variable           | Dev                                | Test                                | Prod                         |
+| ------------------ | ---------------------------------- | ----------------------------------- | ---------------------------- |
+| `APP_ENV`          | `dev`                              | `test`                              | `prod`                       |
+| `S3_BUCKET_PREFIX` | `dev/`                             | `test/`                             | `prod/`                      |
+| `DATABASE_URL`     | `postgres://.../terral_dev`        | `postgres://.../terral_test`        | `postgres://.../terral_prod` |
+| Public URL         | `https://dev.terral.devoutsys.com` | `https://test.terral.devoutsys.com` | TBD                          |
 
 `.env.example` at the repo root ships with the full variable list and empty values.
 

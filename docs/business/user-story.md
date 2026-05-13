@@ -5,116 +5,139 @@ Format per entry: `### US-XX — <Title>` then `Persona`, `Action`, `Business va
 ---
 
 ### US-01 — Membuat SPK Baru
+
 - **Persona:** Fieldman 1
 - **Action:** membuat SPK baru dengan mengisi form SPK
 - **Business value:** Proses pengiriman dimulai dengan dokumentasi lengkap
 
 ### US-02 — Mengisi Data di Field Auto Complete
+
 - **Persona:** Fieldman 1
 - **Action:** Mencari data master dengan mengetik kata kunci
 - **Business value:** Pencarian data lebih cepat dan akurat
 
 ### US-03 — Mengisi Uang Jalan Otomatis
+
 - **Persona:** Fieldman 1
 - **Action:** Mendapatkan nilai uang jalan otomatis berdasarkan relasi lokasi
 - **Business value:** Uang jalan konsisten sesuai database
 
 ### US-04 — Mencetak SPK dan Voucher Uang Jalan
+
 - **Persona:** Fieldman 1
 - **Action:** Mencetak dokumen SPK dan voucher uang jalan setelah simpan
 - **Business value:** Dokumentasi fisik tersedia untuk supir
 
 ### US-05 — Menambah Uang Jalan
+
 - **Persona:** Super Admin
 - **Action:** Mengubah uang jalan jika ada perubahan rute
 - **Business value:** Perubahan biaya terdokumentasi dengan approval
 
 ### US-06 — Menyelesaikan SPK (Status Ready)
+
 - **Persona:** Fieldman 2
 - **Action:** Mengubah status SPK dari Ongoing ke Ready To Process
 - **Business value:** Supir dan kendaraan kembali available
 
 ### US-07 — Mengedit SPK saat Proses SPK
+
 - **Persona:** Fieldman 2
 - **Action:** Mengubah data SPK yang sudah disimpan saat sedang memproses SPK
 - **Business value:** Data SPK yang tidak sesuai bisa diperbaharui
 
 ### US-08 — Memproses SPK (Input Detail SPK 2)
+
 - **Persona:** Fieldman 2
 - **Action:** Mengisi Detail SPK 2 dengan data volume dan tanggal selesai
 - **Business value:** Data pengiriman lengkap untuk finance
 
 ### US-09 — Upload Lampiran SPK
+
 - **Persona:** Fieldman 2
 - **Action:** Mengupload dokumen pendukung SPK
 - **Business value:** Bukti fisik tersimpan dalam sistem
 
 ### US-10 — Mengedit SPK
+
 - **Persona:** Fieldman 1, Fieldman 2, Super Admin
 - **Action:** Mengedit data SPK sesuai permission role
 - **Business value:** Data dapat dikoreksi dengan audit trail
 
 ### US-11 — Melihat Detail SPK
+
 - **Persona:** Fieldman 1, Fieldman 2, Super Admin
 - **Action:** Melihat detail informasi dari SPK yang sudah dibuat dan disimpan di masing-masing status proses
 - **Business value:** Mengetahui informasi SPK yang sudah dibuat
 
 ### US-12 — Mencetak Voucher Uang Jalan Tambahan
+
 - **Persona:** Fieldman 1, Super Admin
 - **Action:** Mencetak voucher uang jalan tambahan yang sudah dibuat oleh super admin
 - **Business value:** Dokumentasi fisik berupa voucher uang jalan tambahan dapat tersedia untuk supir yang bertugas
 
 ### US-13 — Sub-menu SPK per-Status
+
 - **Persona:** Fieldman 1, Fieldman 2, Super Admin
 - **Action:** Melihat proses SPK berdasarkan masing-masing status SPK
 - **Business value:** Proses SPK dapat dilihat dari masing-masing status, tidak tercampur dengan status yang lain
 
 ### US-14 — Melihat Riwayat Perubahan Data SPK
+
 - **Persona:** Fieldman 1, Fieldman 2, Super Admin
 - **Action:** Melihat perubahan data yang dilakukan dalam proses SPK yang berkaitan dengan masing-masing role
 - **Business value:** Dapat melacak pengguna yang melakukan perubahan data di dalam proses SPK
 
 ### US-15 — Login Akun
+
 - **Persona:** Fieldman 1, Fieldman 2, Super Admin
 - **Action:** Memasukkan akun terdaftar ke sistem untuk bisa mengakses sistem
 - **Business value:** Melindungi data pribadi pengguna dan memastikan akses sistem hanya dilakukan oleh pihak berwenang.
 
 ### US-16 — Logout Akun
+
 - **Persona:** Fieldman 1, Fieldman 2, Super Admin
 - **Action:** Keluar dari sistem yang sedang digunakan
 - **Business value:** Menjamin keamanan sesi pengguna dan mencegah penyalahgunaan akun pada perangkat yang digunakan.
 
 ### US-17 — User Management
+
 - **Persona:** (not specified in source; downstream docs treat as Super Admin)
 - **Action:** (not specified in source)
 - **Business value:** (not specified in source)
 
 ### US-18 — Master Data Pelanggan
+
 - **Persona:** (not specified in source; downstream docs treat as Super Admin)
 - **Action:** (not specified in source)
 - **Business value:** (not specified in source)
 
 ### US-19 — Master Data Material
+
 - **Persona:** (not specified in source; downstream docs treat as Super Admin)
 - **Action:** (not specified in source)
 - **Business value:** (not specified in source)
 
 ### US-20 — Master Data Lokasi
+
 - **Persona:** (not specified in source; downstream docs treat as Super Admin)
 - **Action:** (not specified in source)
 - **Business value:** (not specified in source)
 
 ### US-21 — Master Data Uang Jalan
+
 - **Persona:** (not specified in source; downstream docs treat as Super Admin)
 - **Action:** (not specified in source)
 - **Business value:** (not specified in source)
 
 ### US-22 — Master Data Kendaraan
+
 - **Persona:** (not specified in source; downstream docs treat as Super Admin)
 - **Action:** (not specified in source)
 - **Business value:** (not specified in source)
 
 ### US-23 — Master Data Driver
+
 - **Persona:** (not specified in source; downstream docs treat as Super Admin)
 - **Action:** (not specified in source)
 - **Business value:** (not specified in source)

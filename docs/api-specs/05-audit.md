@@ -8,16 +8,16 @@ List audit log entries. Backs the Audit Trail page (AC-14.01, AC-14.02, AC-14.03
 
 Query parameters:
 
-| Param         | Type   | Description                                                                                       |
-| ------------- | ------ | ------------------------------------------------------------------------------------------------- |
-| `module`      | string | `work_orders`, `master_data`, `auth`, `storage`, `documents`. Defaults to all.                    |
-| `action`      | string | `create`, `update`, `delete`, `submit`, `process`, `reprint_voucher`, `redeem_voucher`, `add_additional_allowance`, `audit_export`, `import`. |
-| `record_id`   | string | Exact match on `entity_id` (UUID) or on related `work_order_number` / `display_number`.           |
-| `date_from`   | date   | Inclusive (`YYYY-MM-DD`)                                                                          |
-| `date_to`     | date   | Inclusive (`YYYY-MM-DD`)                                                                          |
-| `user_id`     | uuid   | Filter by actor                                                                                   |
-| `page`        | int    | Default `1`                                                                                       |
-| `limit`       | int    | Default `20`, max `100`                                                                           |
+| Param       | Type   | Description                                                                                                                                   |
+| ----------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `module`    | string | `work_orders`, `master_data`, `auth`, `storage`, `documents`. Defaults to all.                                                                |
+| `action`    | string | `create`, `update`, `delete`, `submit`, `process`, `reprint_voucher`, `redeem_voucher`, `add_additional_allowance`, `audit_export`, `import`. |
+| `record_id` | string | Exact match on `entity_id` (UUID) or on related `work_order_number` / `display_number`.                                                       |
+| `date_from` | date   | Inclusive (`YYYY-MM-DD`)                                                                                                                      |
+| `date_to`   | date   | Inclusive (`YYYY-MM-DD`)                                                                                                                      |
+| `user_id`   | uuid   | Filter by actor                                                                                                                               |
+| `page`      | int    | Default `1`                                                                                                                                   |
+| `limit`     | int    | Default `20`, max `100`                                                                                                                       |
 
 Response 200:
 
@@ -90,7 +90,7 @@ Server behavior:
 
 Errors:
 
-| Code               | HTTP | Condition                                |
-| ------------------ | ---- | ---------------------------------------- |
-| `VALIDATION_ERROR` | 400  | Malformed date range or unknown filter   |
-| `RATE_LIMITED`     | 429  | More than 5 exports per minute per user  |
+| Code               | HTTP | Condition                               |
+| ------------------ | ---- | --------------------------------------- |
+| `VALIDATION_ERROR` | 400  | Malformed date range or unknown filter  |
+| `RATE_LIMITED`     | 429  | More than 5 exports per minute per user |

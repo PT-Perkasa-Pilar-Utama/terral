@@ -30,7 +30,7 @@ Reading order:
 
 1. [GLOSSARY.md](GLOSSARY.md).
 2. [docs/business/user-story.md](business/user-story.md) and [sprint-breakdown.md](business/sprint-breakdown.md).
-3. [technical-specs/_index.md](technical-specs/_index.md).
+3. [technical-specs/\_index.md](technical-specs/_index.md).
 4. [CODING_STANDARD.md](CODING_STANDARD.md).
 5. [TASK_BREAKDOWN.md](TASK_BREAKDOWN.md).
 
@@ -48,13 +48,13 @@ From Sprint 1 onward, backend and frontend work in parallel on the same contract
 
 ## 3. Sprint Rhythm (5 working days)
 
-| Day      | Activity                                                           |
-| -------- | ------------------------------------------------------------------ |
-| Mon      | Sprint planning. Tech Lead confirms pre-assignments.                |
-| Mon-Thu  | Daily standup (10 minutes). PRs open and merge into `dev`.          |
-| Thu PM   | Tech Lead promotes `dev -> test` and runs the Test deploy workflow. |
-| Fri AM   | QA against Test environment.                                       |
-| Fri PM   | Sprint Review + Retro.                                             |
+| Day     | Activity                                                            |
+| ------- | ------------------------------------------------------------------- |
+| Mon     | Sprint planning. Tech Lead confirms pre-assignments.                |
+| Mon-Thu | Daily standup (10 minutes). PRs open and merge into `dev`.          |
+| Thu PM  | Tech Lead promotes `dev -> test` and runs the Test deploy workflow. |
+| Fri AM  | QA against Test environment.                                        |
+| Fri PM  | Sprint Review + Retro.                                              |
 
 Scope that does not fit rolls to the next sprint without re-sizing.
 
@@ -98,8 +98,10 @@ describe("createWorkOrderService", () => {
 
   it("rejects duplicate delivery_note_number", async () => {
     mockFindFirst.mockResolvedValueOnce({ id: "existing" });
-    expect(createWorkOrderService(validInput, "user-uuid"))
-      .rejects.toHaveProperty("code", "DUPLICATE_DELIVERY_NOTE_NUMBER");
+    expect(createWorkOrderService(validInput, "user-uuid")).rejects.toHaveProperty(
+      "code",
+      "DUPLICATE_DELIVERY_NOTE_NUMBER",
+    );
   });
 });
 ```
@@ -108,10 +110,11 @@ describe("createWorkOrderService", () => {
 
 Open `src/modules/work-orders/create/`. The endpoint folder holds four files:
 
-1. `create.schema.ts`: request + response Zod + OpenAPI operation descriptor. Compose on top of `workOrderSchema` from `../work-orders.schema.ts` and enums from `@terral/shared`.
-2. `create.service.ts`: uniqueness asserts, travel-allowance resolution, counter allocation, voucher issuance, audit write. All inside a single `db.transaction()`. Uses repository methods from `../work-orders.repository.ts`.
-3. `create.handler.ts`: `req.json()` plus `safeParse`, `createWorkOrderService` call, `jsonOk(row, 201)`. Already correct from the scaffold; only tighten the validation.
+1. `create.schema.ts`: request + response Zod schemas (compose on top of entity schemas in `../work-orders.schema.ts` and enums from `@terral/shared`). The OpenAPI metadata is JSDoc on the `route.ts` file — see step 5.
+2. `create.service.ts`: uniqueness asserts, travel-allowance resolution, counter allocation, voucher issuance, audit write. All inside a single `db.transaction()`. Uses repository methods from `../work-orders.repository.ts`. Returns the full `{ success: true, data }` envelope.
+3. `create.handler.ts`: `req.json()` plus `safeParse`, `createWorkOrderService` call, `NextResponse.json(envelope)`. Already correct from the scaffold; only tighten the validation.
 4. `create.test.ts`: Arrange-Act-Assert, mock `../../../db/client`, cover every error condition.
+5. Update the JSDoc above `export const POST = withRbac(...)` in `src/app/api/v1/work-orders/route.ts` if the request/response type names changed. Then run `bun run openapi:generate` (or rely on `bun run build`) and commit `public/openapi.json`.
 
 Leave `work-orders.route.ts` unchanged: it already exports `createWorkOrder` wrapped with `withRbac(["fieldman_1", "super_admin"], createWorkOrderHandler)`. Keep the HTTP shape identical so the frontend does not need changes.
 

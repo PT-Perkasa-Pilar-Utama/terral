@@ -36,9 +36,9 @@ The print endpoint always renders the most recently issued QR for the voucher ro
 
 Errors:
 
-| Code        | HTTP | Condition                |
-| ----------- | ---- | ------------------------ |
-| `NOT_FOUND` | 404  | Voucher does not exist   |
+| Code        | HTTP | Condition              |
+| ----------- | ---- | ---------------------- |
+| `NOT_FOUND` | 404  | Voucher does not exist |
 
 ## GET /documents/additional-vouchers/:id
 
@@ -77,10 +77,10 @@ Server behavior (single transaction):
 
 Errors:
 
-| Code                     | HTTP | Condition                                                       |
-| ------------------------ | ---- | --------------------------------------------------------------- |
+| Code                     | HTTP | Condition                                                         |
+| ------------------------ | ---- | ----------------------------------------------------------------- |
 | `VOUCHER_NOT_REDEEMABLE` | 409  | Voucher row is not `active` (already `redeemed` or `invalidated`) |
-| `NOT_FOUND`              | 404  | Voucher does not exist                                          |
+| `NOT_FOUND`              | 404  | Voucher does not exist                                            |
 
 ## POST /documents/additional-vouchers/:id/reprint
 
@@ -93,10 +93,10 @@ Response and behavior identical to `POST /documents/vouchers/:id/reprint` but ta
 
 Errors:
 
-| Code                     | HTTP | Condition                                                                 |
-| ------------------------ | ---- | ------------------------------------------------------------------------- |
+| Code                     | HTTP | Condition                                                                    |
+| ------------------------ | ---- | ---------------------------------------------------------------------------- |
 | `VOUCHER_NOT_REDEEMABLE` | 409  | Additional voucher row is not `active` (already `redeemed` or `invalidated`) |
-| `NOT_FOUND`              | 404  | Additional voucher does not exist                                         |
+| `NOT_FOUND`              | 404  | Additional voucher does not exist                                            |
 
 ## POST /documents/vouchers/:id/redeem
 
@@ -122,8 +122,8 @@ Server behavior:
 
 Errors (as HTML pages for this public endpoint; JSON for the API variant if ever needed):
 
-| Code               | HTTP | Condition                              |
-| ------------------ | ---- | -------------------------------------- |
+| Code               | HTTP | Condition                                |
+| ------------------ | ---- | ---------------------------------------- |
 | `QR_INVALIDATED`   | 409  | Stale token (reprinted) or signature bad |
-| `ALREADY_REDEEMED` | 409  | Voucher already redeemed               |
-| `NOT_FOUND`        | 404  | Voucher id not found                   |
+| `ALREADY_REDEEMED` | 409  | Voucher already redeemed                 |
+| `NOT_FOUND`        | 404  | Voucher id not found                     |
