@@ -1,9 +1,9 @@
 {
   "openapi": "3.0.0",
   "info": {
-    "title": "API Documentation",
+    "title": "Terral API",
     "version": "1.0.0",
-    "description": "This is the OpenAPI specification for your project."
+    "description": "REST API for Terral (Surat Perintah Kerja management at PT Bangun Djaya Sentosa)."
   },
   "servers": [
     {
