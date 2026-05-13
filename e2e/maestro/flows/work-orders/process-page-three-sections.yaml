@@ -1,0 +1,29 @@
+url: http://localhost:3000
+name: "AC-07.02 / AC-09.* — Proses SPK surfaces all three section endpoints"
+tags:
+  - work-orders
+  - ac-07
+  - ac-09
+---
+# AC-07.02 (Section I detail load), AC-06.01 (Selesai → Ready To Process),
+# AC-09.06..09 (final Kirim), AC-09.01..02 (lampiran upload + list).
+# Sprint-0 surfaces a sample work-order id; the real id flows in via routing.
+- openLink: "http://localhost:3000/work-orders/00000000-0000-0000-0000-000000000001/process"
+- assertVisible:
+    text: "Proses SPK.*"
+- assertVisible: "Section I — Load detail"
+- scrollUntilVisible:
+    element:
+      text: 'Selesai \(Ongoing → Ready To Process\)'
+- assertVisible:
+    text: 'Selesai \(Ongoing → Ready To Process\)'
+- scrollUntilVisible:
+    element:
+      text: 'Final Kirim \(Ready → Done\)'
+- assertVisible:
+    text: 'Final Kirim \(Ready → Done\)'
+- scrollUntilVisible:
+    element:
+      text: "Section III — Upload lampiran"
+- assertVisible: "Section III — List lampiran"
+- assertVisible: "Section III — Upload lampiran"

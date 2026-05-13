@@ -1,0 +1,19 @@
+url: http://localhost:3000
+name: "Smoke — Super Admin health monitor renders db / redis / s3 / services"
+tags:
+  - smoke
+  - health
+---
+# Proves the /health route mounts, the presenter hits /api/v1/health (and
+# children), and the StatusPill resolves OK once the dev stack is up.
+- openLink: "http://localhost:3000/health"
+- assertVisible:
+    text: "Kesehatan Sistem.*"
+- assertVisible: "PostgreSQL"
+- assertVisible: "Redis"
+- assertVisible: "AWS S3"
+- assertVisible: "Modul Aplikasi"
+- extendedWaitUntil:
+    visible:
+      text: "OK"
+    timeout: 15000

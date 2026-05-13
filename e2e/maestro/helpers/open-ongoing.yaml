@@ -1,0 +1,8 @@
+url: http://localhost:3000
+---
+# Helper: lands on the SPK Ongoing list and asserts its placeholder header.
+- openLink: "http://localhost:3000/work-orders/ongoing"
+- assertVisible:
+    text: ".*Surat Perintah Kerja.*Ongoing.*"
+- assertVisible: "List Ongoing"
+- assertVisible: "Logout (topbar)"

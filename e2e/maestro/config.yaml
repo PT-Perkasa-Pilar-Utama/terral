@@ -1,0 +1,14 @@
+# Workspace-level Maestro config. Applied to every flow under ./flows.
+# Reference: https://docs.maestro.dev/reference/workspace-configuration
+
+# Recursive discovery — every YAML under flows/ becomes a flow. Helpers live
+# under helpers/ and are deliberately excluded; they are pulled in via
+# `runFlow:` from inside other flows.
+flows:
+  - "flows/**/*.yaml"
+
+# Tag policy. `manual` is reserved for flows that need a real device or hand
+# setup and should never run as part of the default suite.
+includeTags: []
+excludeTags:
+  - manual

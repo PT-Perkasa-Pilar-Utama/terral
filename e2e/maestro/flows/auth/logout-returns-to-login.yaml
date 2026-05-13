@@ -1,0 +1,12 @@
+url: http://localhost:3000
+name: "AC-16.01 — Logout returns to /login from Ongoing"
+tags:
+  - auth
+  - ac-16
+---
+# AC-16.01: tapping Logout on the Ongoing topbar lands the user back at /login.
+- runFlow: ../../helpers/open-ongoing.yaml
+- tapOn:
+    text: "Logout"
+    index: 0
+- assertVisible: "Welcome back,"

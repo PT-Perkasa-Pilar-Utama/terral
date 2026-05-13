@@ -151,6 +151,17 @@ Backend tests are required. Frontend tests are optional.
 - [ ] One `it` per error condition.
 - [ ] Mocking at `../../db/client` only. No `mock.module()` on service or repository.
 
+## E2E (Maestro)
+
+End-to-end flows live in `e2e/maestro/`. They run against the dev server,
+not a mocked stack. Authoring guide: `docs/E2E_TESTING.md`.
+
+- [ ] If the PR adds or changes UI navigation tied to an `AC-XX.YY`, a flow under `e2e/maestro/flows/<area>/` covers it (existing flow extended, or new file added via the `add-maestro-flow` skill).
+- [ ] New / changed flow runs green locally against `bun run dev` before review is requested.
+- [ ] Flow header names every AC covered and tags include the area plus each `ac-XX` group.
+- [ ] AC-coverage table in `docs/E2E_TESTING.md` lists the new AC.
+- [ ] No mocks, sleeps, or env-injected credentials in flow YAML.
+
 ## Git and PR Hygiene
 
 - [ ] Branch name follows `feature/<task-id>-description` or `fix/<task-id>-description`.

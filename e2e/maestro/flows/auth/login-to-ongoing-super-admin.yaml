@@ -1,0 +1,20 @@
+url: http://localhost:3000
+name: "AC-13.07 — Super Admin continues from login to Ongoing"
+tags:
+  - auth
+  - ac-13
+---
+# AC-13.07: Super Admin row actions include Penambah UJ + Reprint vouchers.
+- runFlow: ../../helpers/open-login.yaml
+- scrollUntilVisible:
+    element:
+      text: "Continue as Super Admin"
+- tapOn: "Continue as Super Admin"
+- assertVisible:
+    text: ".*Surat Perintah Kerja.*Ongoing.*"
+- scrollUntilVisible:
+    element:
+      text: "Print Voucher UJ Tambahan"
+- assertVisible: "Penambah UJ"
+- assertVisible: "Reprint Voucher UJ"
+- assertVisible: "Print Voucher UJ Tambahan"

@@ -1,0 +1,24 @@
+url: http://localhost:3000
+name: "AC-01.07 / AC-02.* / AC-03.01 — Buat SPK exposes every dependency"
+tags:
+  - work-orders
+  - ac-01
+  - ac-02
+  - ac-03
+---
+# AC-01.07 (Kirim), AC-02.01..10 (autocompletes for pelanggan / lokasi /
+# material / kendaraan / sopir), AC-03.01 (uang jalan auto-fill), AC-04.01..03
+# (Cetak SPK + voucher).
+- runFlow: ../../helpers/open-ongoing.yaml
+- tapOn:
+    text: "Buat SPK .*"
+- assertVisible:
+    text: "Buat SPK .*"
+- assertVisible:
+    text: 'Kirim \(Create SPK\)'
+- assertVisible: "Uang Jalan auto-fill"
+- scrollUntilVisible:
+    element:
+      text: "Cetak Voucher UJ"
+- assertVisible: "Cetak SPK"
+- assertVisible: "Cetak Voucher UJ"

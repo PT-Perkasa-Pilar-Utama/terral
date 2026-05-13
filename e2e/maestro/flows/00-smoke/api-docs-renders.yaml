@@ -1,0 +1,13 @@
+url: http://localhost:3000
+name: "Smoke — Scalar API reference loads at /api/v1/docs"
+tags:
+  - smoke
+  - openapi
+---
+# Covers: next-openapi-gen produced public/openapi.json AND the Scalar standalone
+# HTML loads from CDN without CSP blocking it.
+- openLink: "http://localhost:3000/api/v1/docs"
+- extendedWaitUntil:
+    visible:
+      text: "API Documentation"
+    timeout: 15000

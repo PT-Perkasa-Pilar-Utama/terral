@@ -1,0 +1,25 @@
+url: http://localhost:3000
+name: "US-18 — Master Data · Pelanggan exposes CRUD + sibling cross-links"
+tags:
+  - master-data
+---
+- openLink: "http://localhost:3000/master-data/customers"
+- assertVisible: "Master Data · Pelanggan"
+- assertVisible:
+    text: "List / autocomplete"
+- assertVisible: "Create"
+- scrollUntilVisible:
+    element:
+      text: 'Soft delete \(is_active = false\)'
+- assertVisible: "Update"
+- assertVisible:
+    text: 'Soft delete \(is_active = false\)'
+- scrollUntilVisible:
+    element:
+      text: "Sopir"
+- assertVisible: "User"
+- assertVisible: "Material"
+- assertVisible: "Lokasi"
+- assertVisible: "Uang Jalan"
+- assertVisible: "Kendaraan"
+- assertVisible: "Sopir"

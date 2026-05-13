@@ -1,0 +1,23 @@
+url: http://localhost:3000
+name: "AC-15 / AC-16 — Login page surfaces both testers + three role links"
+tags:
+  - auth
+  - ac-15
+---
+# AC-15.01 / 15.02 / 15.03: login submit. AC-16.01: silent refresh on tab return.
+# The placeholder must surface a Send button for both auth endpoints and three
+# distinct links to /work-orders/ongoing (one per role) so the Tech Lead can
+# sanity-check each role-specific action menu against the textual design.
+- runFlow: ../../helpers/open-login.yaml
+- assertVisible:
+    text: "/api/v1/auth/login"
+- assertVisible:
+    text: "/api/v1/auth/refresh"
+# Scroll to the LAST role link first so all three rows render within the
+# headless viewport before we assert each.
+- scrollUntilVisible:
+    element:
+      text: "Continue as Super Admin"
+- assertVisible: "Continue as Fieldman 1"
+- assertVisible: "Continue as Fieldman 2"
+- assertVisible: "Continue as Super Admin"

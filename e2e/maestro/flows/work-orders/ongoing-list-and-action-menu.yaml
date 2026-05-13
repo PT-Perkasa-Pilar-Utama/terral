@@ -1,0 +1,26 @@
+url: http://localhost:3000
+name: "AC-13.01 / 13.04 — Ongoing list surfaces every action-menu link"
+tags:
+  - work-orders
+  - ac-13
+---
+# AC-13.01 (status filter), AC-13.04 (per-status sub-menus), and the union
+# of AC-13.05 / 13.06 / 13.07 row actions. Sprint-0 doesn't filter by role,
+# so every action target ships as a related link; this flow asserts each is
+# present and reachable.
+- runFlow: ../../helpers/open-ongoing.yaml
+- scrollUntilVisible:
+    element:
+      text: 'Done \(sub-menu\)'
+- assertVisible:
+    text: "Buat SPK .*"
+- assertVisible: "Detail SPK"
+- assertVisible: "Edit SPK"
+- assertVisible: "Penambah UJ"
+- assertVisible: "Reprint SPK"
+- assertVisible: "Reprint Voucher UJ"
+- assertVisible: "Print Voucher UJ Tambahan"
+- assertVisible:
+    text: 'Ready To Process \(sub-menu\)'
+- assertVisible:
+    text: 'Done \(sub-menu\)'

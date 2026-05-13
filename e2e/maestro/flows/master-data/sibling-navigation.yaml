@@ -1,0 +1,41 @@
+url: http://localhost:3000
+name: "Master Data — every page links to every sibling"
+tags:
+  - master-data
+  - navigation
+---
+# Sprint-0 sanity: each master-data placeholder cross-links to every sibling
+# tab (textual-design-superadmin.md sidebar). Walking the ring proves the
+# routes resolve.
+- openLink: "http://localhost:3000/master-data/customers"
+- assertVisible: "Master Data · Pelanggan"
+- scrollUntilVisible:
+    element:
+      text: "Material"
+- tapOn: "Material"
+- assertVisible:
+    text: "Master Data.*"
+- scrollUntilVisible:
+    element:
+      text: "Lokasi"
+- tapOn: "Lokasi"
+- assertVisible:
+    text: "Master Data.*"
+- scrollUntilVisible:
+    element:
+      text: "Kendaraan"
+- tapOn: "Kendaraan"
+- assertVisible:
+    text: "Master Data.*"
+- scrollUntilVisible:
+    element:
+      text: "Sopir"
+- tapOn: "Sopir"
+- assertVisible:
+    text: "Master Data.*"
+- scrollUntilVisible:
+    element:
+      text: "User"
+- tapOn: "User"
+- assertVisible:
+    text: "Master Data.*"

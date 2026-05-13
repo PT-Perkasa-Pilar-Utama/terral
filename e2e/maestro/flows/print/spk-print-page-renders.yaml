@@ -1,0 +1,11 @@
+url: http://localhost:3000
+name: "AC-04.01 / AC-04.04 — Cetak SPK page exposes print + reprint endpoints"
+tags:
+  - print
+  - ac-04
+---
+- openLink: "http://localhost:3000/print/work-orders/00000000-0000-0000-0000-000000000001"
+- assertVisible:
+    text: "Cetak SPK.*"
+- assertVisible:
+    text: ".*/api/v1/documents/work-orders/.*"

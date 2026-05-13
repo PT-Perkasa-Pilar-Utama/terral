@@ -20,10 +20,19 @@ bun run type-check
 bun run lint
 bun run fmt
 bun test
-bun run build
+bun run build      # implicitly runs `openapi:generate` first
 ```
 
 Fix any new warnings you introduced (new `oxlint` findings, new `noUncheckedIndexedAccess` complaints).
+
+If you touched any `src/app/api/v1/**/route.ts`, any `<endpoint>.schema.ts`, or any entity schema referenced from JSDoc, the build will have regenerated `public/openapi.json`. Inspect and **stage** the diff:
+
+```bash
+git diff public/openapi.json
+git add public/openapi.json
+```
+
+A drifted `public/openapi.json` is a frequent review reject — reviewers rely on it to see the contract change.
 
 ### 2. Self-review the diff
 
@@ -51,6 +60,14 @@ Open the story's AC file (`docs/business/acceptance-criteria-breakdown/acceptanc
 
 - Backend: every AC listed in the PR has a test in `*.test.ts`.
 - Frontend: every AC listed in the PR has been exercised locally on `http://localhost:3000`.
+- E2E: if the PR adds or changes UI navigation tied to an AC, run the matching Maestro flow:
+
+  ```bash
+  bun run dev                                                    # terminal 1
+  bun run e2e:flow e2e/maestro/flows/<area>/<file>.yaml          # terminal 2
+  ```
+
+  If no flow exists yet, run the `add-maestro-flow` skill before opening the PR. Update the AC-coverage table in `docs/E2E_TESTING.md`.
 
 ### 5. Scaffold-to-real PRs
 

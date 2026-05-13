@@ -1,0 +1,12 @@
+url: http://localhost:3000
+name: "AC-04.02 / AC-12.03 — Cetak Voucher UJ page renders"
+tags:
+  - print
+  - ac-04
+  - ac-12
+---
+- openLink: "http://localhost:3000/print/vouchers/00000000-0000-0000-0000-000000000001"
+- assertVisible:
+    text: "Cetak Voucher UJ.*"
+- assertVisible:
+    text: ".*/api/v1/documents/vouchers/.*"
