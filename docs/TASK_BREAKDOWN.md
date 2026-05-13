@@ -23,7 +23,7 @@ Columns:
 - **Est**: developer-days.
 - **Docs**: the authoritative document sections for this card.
 
-## Team and Sprint Capacity
+## Engineer composition
 
 | Role      | Name placeholder |
 | --------- | ---------------- |
@@ -96,7 +96,6 @@ Goal: Fieldman 1 logs in, creates an SPK, prints the SPK and `"Voucher Uang Jala
 | BE-S1-13 | Implement QR redeem callback                               | `POST /documents/vouchers/:id/redeem`: validate HMAC, transition voucher to `redeemed`, insert `voucher_redemptions`, render Bahasa Indonesia confirmation page. | Cross-cutting voucher state                              | BE1   | 0.4d | api-specs/04-documents.md, technical-specs/05-module-definitions.md §5.5          |
 | BE-S1-14 | Wire all health probes                                     | `/health`, `/health/db`, `/health/redis`, `/health/s3`, `/health/services`.                                                                                      | Phase 1 must-have                                        | BE1   | 0.4d | api-specs/08-system.md                                                            |
 
-Backend Sprint 1 load: ~6.6d against ~4d capacity. Cards BE-S1-11 and BE-S1-13 roll to Sprint 2 if capacity is hit; the scaffolds keep returning valid JSON so the frontend is not blocked.
 
 ### Frontend
 
