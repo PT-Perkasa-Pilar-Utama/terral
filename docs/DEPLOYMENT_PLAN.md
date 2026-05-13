@@ -85,7 +85,23 @@ Every workflow run publishes **both a sliding pointer and an immutable semver ta
 | `:<major>.<minor>` | sliding    | Patch tracker (e.g. `:1.2`). Released-only.                                               |
 | `:latest`          | sliding    | Most recent production release. Convenience pointer; do **not** rely on it for rollbacks. |
 
-`workflow_dispatch` requires an explicit `version` input — the workflow validates the value against `MAJOR.MINOR.PATCH[-prerelease][+build]` semver before doing anything. `release` events derive `version` from the git tag (e.g. `v1.2.3` → `1.2.3`).
+`workflow_dispatch` reads the `version` from **`package.json`** — there is no version input on the form. Before each dispatch the Tech Lead bumps the version, commits, and pushes; the workflow then:
+
+1. Reads `version` via `jq -r '.version' package.json` and validates against `MAJOR.MINOR.PATCH[-prerelease][+build]`.
+2. Checks GHCR for an existing `<env>-<version>` tag and **fails** if the tag was already published — that is the forcing function. A duplicate dispatch with the same `package.json` version aborts before the build runs.
+3. Builds, slims, and pushes the three tags listed above.
+
+Bump procedure (one of):
+
+```bash
+# either edit package.json directly, or:
+bun pm pkg set version=0.2.0
+git add package.json bun.lock
+git commit -m "chore(release): v0.2.0"
+git push
+```
+
+`release` events derive `version` from the git tag (e.g. `v1.2.3` → `1.2.3`) and follow the standard release-only tag scheme (no `package.json` read).
 
 The `App VM` `~/terral-app/.env` decides which tag the runtime follows. Set `TERRAL_IMAGE_TAG=prod` to track sliding prod, or `TERRAL_IMAGE_TAG=prod-1.2.3` to pin to a specific build. Jenkins (`§4.7`) passes the value through to `docker compose -f docker-compose.app.prod.yml pull` without modification.
 
@@ -465,23 +481,29 @@ relevant Jenkins job after the GHCR image is published.
 
 ### 5.1 Dev
 
-Tech Lead runs **Actions → Deploy → Run workflow** with:
+1. Bump `package.json` version, commit, push to `dev`:
 
-- `environment=dev`
-- `version=<semver>` (e.g. `0.1.0`)
+   ```bash
+   bun pm pkg set version=0.2.0
+   git add package.json bun.lock
+   git commit -m "chore(release): v0.2.0"
+   git push origin dev
+   ```
 
-The workflow publishes `:dev`, `:dev-<version>`, and `:<version>`. Jenkins on `dev-app` rolls it (manual `Build with Parameters`, `IMAGE_TAG=dev` for sliding or `IMAGE_TAG=dev-<version>` to pin). The underlying compose commands:
+2. Tech Lead runs **Actions → Deploy → Run workflow** with `environment=dev`. The workflow reads the version from `package.json`, refuses to proceed if `:dev-<version>` already exists in GHCR, and otherwise publishes `:dev`, `:dev-<version>`, and `:<version>`.
 
-```bash
-ssh dev-app
-cd ~/terral-app
-docker compose pull app
-docker compose up -d --no-deps app
-```
+3. Jenkins on `dev-app` rolls it (manual `Build with Parameters`, `IMAGE_TAG=dev` for sliding or `IMAGE_TAG=dev-<version>` to pin). The underlying compose commands:
+
+   ```bash
+   ssh dev-app
+   cd ~/terral-app
+   docker compose pull app
+   docker compose up -d --no-deps app
+   ```
 
 ### 5.2 Test
 
-Same flow as Dev with `environment=test`. The workflow publishes `:test`, `:test-<version>`, and `:<version>`.
+Same flow as Dev with `environment=test`. Bump `package.json`, push, dispatch; the workflow publishes `:test`, `:test-<version>`, and `:<version>`.
 
 ```bash
 ssh test-app
@@ -511,7 +533,7 @@ docker compose up -d --no-deps app
 docker compose exec app bun dist/db/migrate.js
 ```
 
-Hotfix re-publish without a Release: `Actions → Deploy → Run workflow` with `environment=prod`, `version=<semver>`. The workflow publishes the same env-scoped tags (`:prod`, `:prod-<version>`, `:<version>`) but does **not** advance `:latest` or `:<major>.<minor>` — those only move on a Release. Reserved for emergency rollouts when a Release tag isn't appropriate.
+Hotfix re-publish without a Release: bump `package.json`, push, then `Actions → Deploy → Run workflow` with `environment=prod`. The workflow publishes the same env-scoped tags (`:prod`, `:prod-<version>`, `:<version>`) but does **not** advance `:latest` or `:<major>.<minor>` — those only move on a Release. Reserved for emergency rollouts when a Release tag isn't appropriate.
 
 ### 5.4 Verifying the Running Image
 
