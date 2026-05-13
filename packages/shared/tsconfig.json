@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "jsx": "preserve",
+    "noEmit": true,
+    "types": ["bun"],
+    "plugins": []
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules"]
+}
