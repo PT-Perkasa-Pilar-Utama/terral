@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+/*
+  Tailwind 4 CSS-first design tokens. Tokens documented in the textual designs
+  (docs/business/textual-design-*.md). UI strings are Bahasa Indonesia and
+  live in the React view files, not here.
+*/
+@theme {
+  /* Brand — PBDS red. Used for the primary CTA ("Kirim", "Login"). */
+  --color-brand: oklch(0.55 0.21 25);
+  --color-brand-hover: oklch(0.5 0.21 25);
+  --color-brand-fg: #ffffff;
+
+  /* Status pills. "Terbayar" green; "Belum Terbayar" amber. */
+  --color-status-paid: oklch(0.65 0.16 145);
+  --color-status-paid-fg: #ffffff;
+  --color-status-unpaid: oklch(0.78 0.16 70);
+  --color-status-unpaid-fg: #1f2937;
+
+  /* Validation / error inline copy. Matches the red border + tint AC-01.19. */
+  --color-error: oklch(0.55 0.22 27);
+  --color-error-tint: oklch(0.97 0.05 27);
+
+  /* Surface scale. Used for the page background and accordion panels. */
+  --color-surface: #f8fafc;
+  --color-surface-elevated: #ffffff;
+  --color-divider: #e2e8f0;
+
+  /* Typography. The Login textual design is sans-serif; no custom font is
+     required for Phase 1, so we lean on the system stack. */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Component sizing. Buttons are full-width on forms; cards have 12px radius. */
+  --radius-card: 12px;
+  --radius-input: 8px;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  @apply bg-[var(--color-surface)] text-slate-900 antialiased;
+  font-family: var(--font-sans);
+}
+
+@media print {
+  body {
+    @apply bg-white text-black;
+  }
+}
+
+/*
+  Print page: SPK + voucher routes under /print/*. The print CSS hides the app
+  chrome (topbar, sidebar) and renders only the content. Per AC-04.01 (two
+  copies of SPK), the body uses a multi-page layout — actual page breaks are
+  inserted by the print views themselves.
+*/
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
