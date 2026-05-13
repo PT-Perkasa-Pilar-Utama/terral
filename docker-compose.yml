@@ -1,0 +1,43 @@
+name: terral-dev
+
+# Developer-machine Postgres + Redis. Not for prod. Source of truth:
+# docs/DEPLOYMENT_PLAN.md §2 and §4.2 (dev mirrors the prod DB-machine layout).
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: terral-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: terral
+      POSTGRES_USER: terral_user
+      POSTGRES_PASSWORD: terral_pw
+    ports:
+      - "5432:5432"
+    volumes:
+      - terral_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U terral_user -d terral"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:8-alpine
+    container_name: terral-redis
+    restart: unless-stopped
+    command:
+      ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory-policy", "allkeys-lru"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - terral_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  terral_pgdata:
+  terral_redisdata:

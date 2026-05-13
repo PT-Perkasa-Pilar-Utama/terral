@@ -1,0 +1,54 @@
+# Keep the build context small and exclude anything the runtime image must
+# not see. Everything required by the production image is copied explicitly
+# from the builder stage in `Dockerfile`.
+
+# Local-only env + secrets
+.env
+.env.*
+!.env.example
+*.pem
+keys/
+
+# Build outputs that should be regenerated inside the builder
+.next/
+out/
+dist/
+node_modules/
+
+# VCS + IDE noise
+.git/
+.gitignore
+.gitattributes
+.github/
+.idea/
+.vscode/
+*.swp
+
+# Agent / docs / OS artifacts the runtime does not need
+.claude/
+.agents/
+.opencode/
+.husky/
+docs/
+README.md
+AGENTS.md
+GEMINI.md
+CLAUDE.md
+instruction*.md
+
+# Test scaffolding + ad-hoc scripts
+**/__tests__/
+**/*.test.ts
+**/*.test.tsx
+scripts/scaffold-endpoints.ts
+
+# Compose files (the host orchestrator uses them; the image does not bundle them)
+docker-compose*.yml
+deploy/
+Dockerfile
+.dockerignore
+
+# OS
+.DS_Store
+Thumbs.db
+*.log

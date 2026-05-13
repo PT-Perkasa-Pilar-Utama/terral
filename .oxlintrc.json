@@ -1,0 +1,125 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import", "promise", "react", "nextjs"],
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    // CLAUDE.md §Absolute Prohibitions / §Type Safety —
+    // Do not suppress TypeScript errors. `@ts-expect-error` is allowed only
+    // with a description; `@ts-ignore` is banned entirely.
+    "typescript/ban-ts-comment": [
+      "error",
+      {
+        "ts-expect-error": "allow-with-description",
+        "ts-ignore": true,
+        "ts-nocheck": true,
+        "ts-check": false
+      }
+    ],
+
+    // CLAUDE.md §Type Safety — No `any`. Use `unknown` + type guards.
+    "typescript/no-explicit-any": "error",
+
+    // CLAUDE.md §Type Safety — Explicit return types on all exported functions.
+    "typescript/explicit-module-boundary-types": "error",
+
+    // CODING_STANDARD §2 — Prefer `type` over `interface` for data shapes.
+    "typescript/consistent-type-definitions": ["warn", "type"],
+
+    // CODING_STANDARD §2 — `import type` for type-only imports.
+    "typescript/consistent-type-imports": [
+      "error",
+      {
+        "prefer": "type-imports",
+        "fixStyle": "separate-type-imports"
+      }
+    ],
+    "import/consistent-type-specifier-style": ["error", "prefer-top-level"],
+
+    // CLAUDE.md §Type Safety — No `as` casts. No `!` non-null assertions.
+    "typescript/no-unsafe-type-assertion": "error",
+    "typescript/no-non-null-assertion": "error",
+
+    // CODING_STANDARD §2 — Catch variable typed as `unknown`.
+    "typescript/use-unknown-in-catch-callback-variable": "error",
+
+    // CODING_STANDARD §3.6 — async/await, never `.then()` chains.
+    "promise/prefer-await-to-then": "error",
+    "promise/no-nesting": "error",
+
+    // Architecture — Avoid deeply nested ternaries. Extract to early returns.
+    "no-nested-ternary": "error",
+    "prefer-const": "error",
+    "object-shorthand": "error",
+    "prefer-template": "error",
+
+    // CLAUDE.md §Architecture Laws — files over 300 lines must be split.
+    // 250 is the proactive threshold; 300 is the hard cap.
+    "max-lines": ["error", { "max": 300, "skipBlankLines": true, "skipComments": true }],
+
+    // CLAUDE.md §Type Safety — No TypeScript `enum`. Use string literal unions
+    // in @terral/shared. Not enforced by a lint rule (oxlint does not expose
+    // an AST-selector rule yet); caught at code review and by grep on PRs.
+
+    // CLAUDE.md §Absolute Prohibitions — Application code accesses environment
+    // through `@/lib/config`, never `process.env` or `Bun.env`. CLI scripts
+    // (scripts/, src/db/migrate.ts, src/db/seed-*.ts, drizzle.config.ts) are
+    // exempt. Not enforced by a lint rule; reviewer catches.
+
+    // CODING_STANDARD §4 — Frontend rules.
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "warn",
+    "react/jsx-key": "error",
+
+    // unicorn — disable a few opinionated rules that fight Next.js conventions.
+    "unicorn/no-null": "off",
+    "unicorn/filename-case": "off"
+  },
+  "env": {
+    "builtin": true,
+    "browser": true,
+    "node": true
+  },
+  "ignorePatterns": [
+    ".next",
+    ".opencode",
+    ".claude",
+    ".agents",
+    "docs",
+    "dist",
+    "out",
+    "src/db/migrations/**",
+    "*.lock",
+    "node_modules",
+    "public"
+  ],
+  "overrides": [
+    {
+      "files": [
+        "scripts/**",
+        "src/db/migrate.ts",
+        "src/db/seed-dev.ts",
+        "src/db/seed-prod.ts",
+        "src/db/seed-qa.ts",
+        "drizzle.config.ts",
+        "next.config.ts",
+        "postcss.config.mjs"
+      ],
+      "rules": {
+        "typescript/explicit-module-boundary-types": "off",
+        "prefer-template": "off",
+        "max-lines": "off"
+      }
+    },
+    {
+      "files": ["**/__tests__/**", "**/*.test.ts", "**/*.test.tsx"],
+      "rules": {
+        "typescript/no-non-null-assertion": "off",
+        "typescript/no-unsafe-type-assertion": "off",
+        "typescript/explicit-module-boundary-types": "off",
+        "max-lines": "off"
+      }
+    }
+  ]
+}

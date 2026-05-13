@@ -1,0 +1,28 @@
+#!/usr/bin/env sh
+
+# Conventional Commits enforcement (docs/CODING_STANDARD.md / CLAUDE.md §Git).
+# Format: <type>(<scope>): <subject>
+# Types:  feat, fix, chore, refactor, test, docs, perf
+# Max length on the first line: 80 chars.
+
+subject=$(head -1 "$1")
+
+if ! echo "$subject" | grep -qE "^(feat|fix|chore|refactor|test|docs|perf)(\(.+?\))?!?: .+$"; then
+  echo "Error: Invalid commit format." >&2
+  echo "Expected: type(scope): description" >&2
+  echo "Types: feat, fix, chore, refactor, test, docs, perf" >&2
+  echo "Example: feat(work-orders): create work order endpoint [BE-S1-08]" >&2
+  exit 1
+fi
+
+len=${#subject}
+if [ "$len" -gt 80 ]; then
+  echo "Error: Commit subject is $len characters (max 80)." >&2
+  exit 1
+fi
+
+# Reject the Co-Authored-By trailer per CLAUDE.md §Commits.
+if grep -q "^Co-Authored-By:" "$1"; then
+  echo "Error: Co-Authored-By trailer is not allowed (CLAUDE.md §Commits)." >&2
+  exit 1
+fi

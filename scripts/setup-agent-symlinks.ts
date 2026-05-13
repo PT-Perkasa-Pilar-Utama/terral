@@ -46,7 +46,7 @@ function ensureSymlink(linkName: string): "created" | "ok" | "replaced" | "skipp
     if (stat.isDirectory() && !stat.isSymbolicLink()) {
       console.error(
         `  ✗ ${linkName}: a real directory exists here. Refusing to delete. ` +
-        `Move or remove it manually, then re-run.`,
+          `Move or remove it manually, then re-run.`,
       );
       return "skipped";
     }
@@ -79,7 +79,14 @@ console.log(`Ensuring agent-folder symlinks point at ${TARGET}/`);
 let anyFailure = false;
 for (const link of LINKS) {
   const result = ensureSymlink(link);
-  const icon = result === "ok" ? "·" : result === "skipped" ? "✗" : "✓";
+  let icon: string;
+  if (result === "ok") {
+    icon = "·";
+  } else if (result === "skipped") {
+    icon = "✗";
+  } else {
+    icon = "✓";
+  }
   console.log(`  ${icon} ${link} → ${TARGET}  [${result}]`);
   if (result === "skipped") anyFailure = true;
 }
@@ -87,9 +94,9 @@ for (const link of LINKS) {
 if (anyFailure) {
   console.error(
     `\nOne or more links could not be set up. On Windows, either:` +
-    `\n  1. Enable Developer Mode (Settings → Privacy & security → For developers), or` +
-    `\n  2. Run this script from an elevated shell.` +
-    `\nOn macOS/Linux this should always succeed.`,
+      `\n  1. Enable Developer Mode (Settings → Privacy & security → For developers), or` +
+      `\n  2. Run this script from an elevated shell.` +
+      `\nOn macOS/Linux this should always succeed.`,
   );
   process.exit(1);
 }
