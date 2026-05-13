@@ -4,7 +4,7 @@ node_modules/
 .pnp.js
 
 # Bun
-bun.lock
+# bun.lock is committed for reproducible builds (Dockerfile uses --frozen-lockfile).
 bun.lockb
 
 # Next.js
