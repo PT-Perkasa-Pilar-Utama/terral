@@ -1,0 +1,99 @@
+name: Sprint Task
+description: A development task not already in TASK_BREAKDOWN.md (scope change, discovered work, tech debt)
+labels: ["task"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this only for work that is **not already tracked** in `docs/TASK_BREAKDOWN.md`.
+        For planned sprint tasks, reference the existing task ID in your PR description instead.
+
+  - type: input
+    id: task_id
+    attributes:
+      label: Task ID
+      description: Follow the convention `<BE|FE>-S<sprint>-<NN>` (e.g. BE-S1-11, FE-S2-05). The Tech Lead assigns the final ID during sprint planning.
+      placeholder: "BE-S2-11"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: sprint
+    attributes:
+      label: Target sprint
+      options:
+        - Sprint 1 (Create SPK + Login)
+        - Sprint 2 (Proses SPK + Audit)
+        - Sprint 3 (Uang Jalan Tambahan + Edit + Detail)
+        - Sprint 4 (Master Data)
+        - Backlog (out of scope for this phase)
+    validations:
+      required: true
+
+  - type: input
+    id: user_story
+    attributes:
+      label: Related User Story
+      description: Reference the US-ID if applicable
+      placeholder: "US-01"
+    validations:
+      required: false
+
+  - type: input
+    id: acceptance_criteria
+    attributes:
+      label: Related Acceptance Criteria
+      description: AC IDs this task contributes to (comma-separated)
+      placeholder: "AC-01.12, AC-01.19"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: layer
+    attributes:
+      label: Layer
+      options:
+        - Backend (apps/web/src/modules + app/api)
+        - Frontend (apps/web/src/features + app UI)
+        - Database / Schema (drizzle)
+        - Shared (packages/shared)
+        - Infrastructure / DevOps
+        - Documentation
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What needs to be done?
+      description: Clear description of the task. Include scope and the AC that proves done.
+      placeholder: |
+        Add pagination to GET /work-orders.
+        Acceptance: returns `meta.page`, `meta.total`, `meta.limit` in response.
+        Default page size: 20. Max: 100.
+    validations:
+      required: true
+
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is this needed?
+      description: Business reason, discovered dependency, or tech debt rationale
+    validations:
+      required: true
+
+  - type: input
+    id: estimate_days
+    attributes:
+      label: Estimate (developer-days)
+      placeholder: "0.5"
+    validations:
+      required: false
+
+  - type: input
+    id: assignee
+    attributes:
+      label: Proposed assignee
+      placeholder: "@username"
+    validations:
+      required: false

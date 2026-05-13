@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [dev, test, main]
+  push:
+    branches: [dev, test, main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: Quality Checks and Tests
+    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: terral_test
+          POSTGRES_USER: terral_user
+          POSTGRES_PASSWORD: terral_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      APP_ENV: dev
+      DATABASE_URL: postgres://terral_user:terral_password@localhost:5432/terral_test
+      REDIS_URL: redis://localhost:6379/0
+      QR_HMAC_SECRET: ci-qr-hmac-secret-value-at-least-32-bytes-long
+      S3_BUCKET: terral-ci
+      S3_BUCKET_PREFIX: dev/
+      S3_REGION: ap-southeast-1
+      S3_ACCESS_KEY: ci-access
+      S3_SECRET_KEY: ci-secret
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Formatter check
+        run: bun run fmt
+
+      - name: Linting check
+        run: bun run lint --format=github
+
+      - name: TypeScript type check
+        run: bun run type-check
+
+      - name: Generate test JWT keys
+        run: |
+          openssl genrsa -out /tmp/jwt_private.pem 2048
+          openssl rsa -in /tmp/jwt_private.pem -pubout -out /tmp/jwt_public.pem
+          {
+            echo 'JWT_PRIVATE_KEY<<EOF'
+            cat /tmp/jwt_private.pem
+            echo EOF
+          } >> "$GITHUB_ENV"
+          {
+            echo 'JWT_PUBLIC_KEY<<EOF'
+            cat /tmp/jwt_public.pem
+            echo EOF
+          } >> "$GITHUB_ENV"
+
+      - name: Generate migrations (detect sequence conflicts)
+        run: bun run db:generate
+
+      - name: Run migrations
+        run: bun run db:migrate
+
+      - name: Seed base data
+        run: bun run db:seed
+
+      - name: Run tests with coverage
+        run: bun test --coverage
+
+      - name: Build Next.js app
+        run: bun run build

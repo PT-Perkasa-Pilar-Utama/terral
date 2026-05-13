@@ -1,0 +1,10 @@
+# Ensure symlinks are stored as symlinks in the index, not materialized as
+# text files containing the target path. Without this, Windows clients that
+# cannot create symlinks (no Developer Mode, no admin) would otherwise commit
+# back the link target as a plain file.
+.agents      symlink
+.opencode    symlink
+
+# Normalize line endings so CI and macOS/Linux developers don't see spurious
+# CRLF diffs from Windows checkouts.
+* text=auto eol=lf

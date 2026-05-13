@@ -1,0 +1,92 @@
+name: Bug Report
+description: Something is broken in production, staging, or local dev
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Fill in as much as you can. Vague reports slow down fixes.
+        Before filing, skim [`docs/TROUBLESHOOTING_GUIDE.md`](../blob/main/docs/TROUBLESHOOTING_GUIDE.md) for a known cause and resolution.
+
+  - type: input
+    id: task_ref
+    attributes:
+      label: Related Task / Module / User Story
+      description: Task ID, module, or US reference (e.g. BE-S1-03, work-orders, US-01)
+      placeholder: "e.g. work-orders"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Environment
+      options:
+        - Production (main)
+        - Test (test branch)
+        - Development (dev branch)
+        - Local (laptop)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: role
+    attributes:
+      label: Affected role
+      options:
+        - Fieldman 1
+        - Fieldman 2
+        - Super Admin
+        - All roles
+        - N/A (backend or infra)
+    validations:
+      required: true
+
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: What happened?
+      description: Describe the bug. Include the exact error message if there is one.
+      placeholder: "POST /api/v1/work-orders returns 500 with no body when the DB is under load"
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What was expected?
+      placeholder: "Should return 201 with the new SPK body"
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Login as Admin1 / Admin123!
+        2. Open Create SPK
+        3. Fill form, click Simpan
+        4. Observe 500 response
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs or stack trace
+      render: shell
+    validations:
+      required: false
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - Critical (data loss, security, or system down)
+        - High (feature broken, no workaround)
+        - Medium (feature broken, workaround exists)
+        - Low (cosmetic or minor)
+    validations:
+      required: true

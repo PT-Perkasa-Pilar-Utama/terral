@@ -1,0 +1,91 @@
+# 02. Authentication
+
+## POST /auth/login
+
+Log in with username and password. Returns a short-lived access token and sets an `HttpOnly` refresh-token cookie.
+
+- Access: Public
+- Request body:
+
+```json
+{ "username": "Admin1", "password": "Admin123!" }
+```
+
+| Field      | Type   | Required |
+| ---------- | ------ | -------- |
+| `username` | string | Yes      |
+| `password` | string | Yes      |
+
+Response 200:
+
+```json
+{
+  "success": true,
+  "data": {
+    "access_token": "eyJ...",
+    "expires_in": 3600,
+    "user": {
+      "id": "uuid",
+      "name": "Super Admin 1",
+      "username": "Admin1",
+      "role": "super_admin"
+    }
+  }
+}
+```
+
+Response header:
+
+```
+Set-Cookie: terral_refresh=<token>; HttpOnly; Secure; SameSite=Strict; Max-Age=604800; Path=/api/v1/auth
+```
+
+Errors:
+
+| Code               | HTTP | Condition                                                                                    |
+| ------------------ | ---- | -------------------------------------------------------------------------------------------- |
+| `VALIDATION_ERROR` | 400  | Missing `username` or `password`. Message `"Field ini wajib diisi"` per offending field.    |
+| `UNAUTHORIZED`     | 401  | Wrong username, wrong password, or inactive user. Same body in all three cases to prevent enumeration. Message: `"Username atau Password Anda Salah"` (AC-15.03). |
+
+## POST /auth/refresh
+
+Exchange a valid refresh-token cookie for a fresh access token.
+
+- Access: Public (requires the `terral_refresh` cookie)
+- Request body: none
+
+Response 200:
+
+```json
+{
+  "success": true,
+  "data": { "access_token": "eyJ...", "expires_in": 3600 }
+}
+```
+
+Errors:
+
+| Code           | HTTP | Condition                              |
+| -------------- | ---- | -------------------------------------- |
+| `UNAUTHORIZED` | 401  | Cookie absent, expired, or blacklisted |
+
+## POST /auth/logout
+
+Blacklist the current refresh token and clear the cookie.
+
+- Access: Authenticated (any role)
+- Request body: none
+
+Response 200:
+
+```json
+{ "success": true, "data": { "message": "Berhasil keluar dari sistem" } }
+```
+
+Response header:
+
+```
+Set-Cookie: terral_refresh=; HttpOnly; Secure; SameSite=Strict; Max-Age=0; Path=/api/v1/auth
+```
+
+The access token is stateless and short-lived. Clients must discard it from memory on logout. The worst-case stale-permission window is the access-token TTL (60 minutes). The UI must also clear every `terral:draft:*` key from `localStorage` for the logging-out user.

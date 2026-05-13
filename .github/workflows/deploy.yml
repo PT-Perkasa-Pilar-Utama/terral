@@ -1,0 +1,96 @@
+name: Deploy
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        required: true
+        type: choice
+        options: [dev, test]
+      tag:
+        description: Image tag to build and publish (typically 'dev' or 'test')
+        required: true
+        type: choice
+        options: [dev, test]
+
+jobs:
+  build-and-push:
+    name: Build, slim, and push Docker image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=raw,value=${{ github.event.inputs.tag }},enable=${{ github.event_name == 'workflow_dispatch' }}
+            type=semver,pattern={{version}},enable=${{ github.event_name == 'release' }}
+            type=semver,pattern={{major}}.{{minor}},enable=${{ github.event_name == 'release' }}
+            type=raw,value=latest,enable=${{ github.event_name == 'release' }}
+
+      - name: Build fat image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: terral:fat
+          labels: ${{ steps.meta.outputs.labels }}
+
+      - name: Slim the image
+        uses: kitabisa/docker-slim-action@v1.2.0
+        env:
+          DSLIM_HTTP_PROBE: false
+          DSLIM_CONTINUE_AFTER: 5
+          DSLIM_INCLUDE_PATH: /app/.next
+        with:
+          target: terral:fat
+          tag: "slim"
+
+      - name: Tag and push slim image
+        run: |
+          SLIM_IMAGE="terral:slim"
+          TAGS="${{ steps.meta.outputs.tags }}"
+          while IFS= read -r tag; do
+            [ -z "$tag" ] && continue
+            docker tag "$SLIM_IMAGE" "$tag"
+            docker push "$tag"
+          done <<< "$TAGS"
+
+      - name: Summary
+        run: |
+          {
+            echo "### Deploy Summary"
+            echo ""
+            echo "Event: ${{ github.event_name }}"
+            echo "Ref:   ${{ github.ref }}"
+            echo ""
+            echo "Published tags:"
+            echo '```'
+            echo "${{ steps.meta.outputs.tags }}"
+            echo '```'
+            echo ""
+            echo "Trigger policy:"
+            echo "- workflow_dispatch (dev): Tech Lead runs manually to build the \`dev\` image."
+            echo "- workflow_dispatch (test): Tech Lead runs manually to build the \`test\` image before QA."
+            echo "- release published: builds \`<semver>\` and \`latest\` for the Prod environment."
+            echo ""
+            echo "Push to branches does not trigger a build. CI checks run in ci.yml."
+          } >> "$GITHUB_STEP_SUMMARY"

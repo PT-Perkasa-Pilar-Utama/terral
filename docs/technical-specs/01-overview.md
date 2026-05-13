@@ -1,0 +1,122 @@
+# 1. Overview
+
+The Logistic Mine App (codename **Terral**) is the internal digital platform for PT Bangun Djaya Sentosa's mining logistics operation. It replaces the manual Surat Perintah Kerja (SPK) paperwork with a single system where work orders are created, processed, and archived with a full audit trail.
+
+> **Terminology.** Domain terms such as `"SPK"`, `"Surat Jalan"`, `"Uang Jalan"`, `"Voucher"`, `"Nopol"`, `"Lokasi Asal"`, `"Lokasi Tujuan"`, `"Jenis Order"` are defined in [../GLOSSARY.md](../GLOSSARY.md). Quotation marks are used throughout the docs when a Bahasa Indonesia label appears inside English prose.
+
+> **Language policy.** All UI copy is Bahasa Indonesia (button `"Simpan"`, label `"Tanggal Order"`, toast `"SPK berhasil disimpan. Lanjut Kirim SPK"`). All code identifiers, schema column names, and API field names are English. The mapping between the two is maintained in the glossary and in the column tables of [06-data-model.md](06-data-model.md).
+
+## 1.1 Goals
+
+- Enforce the SPK lifecycle across Fieldman 1 to Fieldman 2 to Super Admin.
+- Generate a unique work order number per day in the `YYMMDD-XXXX` format. The daily counter resets at 00:00 Asia/Jakarta.
+- Auto-fill the `"Uang Jalan Dimuka"` amount from the master travel-allowance rates so drivers receive a consistent pre-approved value.
+- Produce printable SPK and voucher documents with a QR code that the client can scan to redeem the voucher.
+- Track every data change in an immutable audit trail, queryable by record, user, date, or field.
+- Scope every edit and every action to the caller's role.
+
+## 1.2 Scope by Module
+
+Phase 1 in-scope items grouped by the module that owns them. Out-of-scope items are kept together at the end.
+
+### Auth
+
+- Username + password login, no email.
+- JWT access token held in memory by the UI; refresh token in an `HttpOnly` cookie.
+- Logout invalidates the refresh token.
+- Three roles: Fieldman 1, Fieldman 2, Super Admin.
+
+### Work Order (SPK)
+
+- `"Create SPK"` form with master-data autocomplete, uniqueness validation on `"No. Surat Jalan"` and `"Nomor DO"`, and conditional mandatory fields driven by `"Jenis Order"`.
+- Draft-save to browser local storage via the `"Simpan"` button. Server submit via the `"Kirim"` button (see [05-module-definitions.md §5.8](05-module-definitions.md)).
+- Status pipeline: `ongoing -> ready_to_process -> done`. Display-number prefix on `done`.
+- `"Edit SPK"` scoped per role + status. Super Admin can edit every field; Fieldman 1 cannot edit `"Jenis Order"` or `"Uang Jalan Dimuka"` (AC-10.02).
+- `"Proses SPK"` three-section flow with per-field pencil edits and per-section `"Save"` plus footer `"Kirim"`.
+- `"Uang Jalan Tambahan"`, issued by Super Admin on SPKs whose primary voucher is redeemed.
+
+### Documents
+
+- Print HTML for SPK (2 copies per AC-04.01) and voucher (1 copy, with QR).
+- Reprint voucher generates a new QR and invalidates the previous QR.
+- QR redeem callback moves the voucher to `redeemed` and hides the reprint action.
+- Print HTML for `"Uang Jalan Tambahan"` voucher is independent of the primary voucher.
+
+### Storage
+
+- Upload and presigned-download for `"Lampiran SPK"` (four mandatory categories + one open category).
+
+### Audit
+
+- Immutable audit log for every write.
+- Audit Trail page for Super Admin with filter by record, date range, module, and action.
+- XLSX export, tracked by its own audit entry.
+
+### Master Data
+
+- CRUD for customers, materials, locations, vehicles, drivers, travel allowance rates, and users. Super Admin only.
+- One-off Excel-to-DB import script, to be written when the Excel sheets are delivered.
+
+### System
+
+- Aggregate health endpoint plus one endpoint per dependency (DB, Redis, S3) and one per module.
+
+### Out of Scope (Phase 1)
+
+- Notification history UI.
+- Forgot-password or password-reset flow.
+- Mobile native app.
+- SMS or WhatsApp notifications.
+- Finance or ERP integration.
+- PDF-templated print output. Phase 1 uses the browser print dialog.
+- Full-text search over the SPK archive.
+
+## 1.3 User Base
+
+- Total users: under 100. Role shares are not fixed and will shift with the organization; no approximate count per role is promised.
+- All three roles land on `/work-orders/ongoing` after login.
+
+## 1.4 Business Workflow Summary
+
+```
+Fieldman 1:
+  INPUT spk = { customer, origin, destination, vehicle, driver, ... }
+  IF has_travel_allowance:
+    travel_allowance_amount = lookup(travel_allowance_rates, origin, destination)
+  status = "ongoing"
+  work_order_number = generate("YYMMDD-XXXX")   # daily reset, Redis INCR fallback to counters table
+  SAVE work_order
+  PRINT work_order (2 copies), primary voucher (1 copy if applicable)
+
+Super Admin:
+  MONITOR ongoing work orders
+  IF needs extra allowance AND primary voucher is redeemed:
+    add_additional_allowance(amount)            # issues a secondary voucher with its own QR
+
+Fieldman 2:
+  RECEIVE ongoing work order
+  click "Selesai"                                # transitions ongoing to ready_to_process
+  OPEN proses work order
+  fill section II volume:
+    loading_volume_tons, unloading_volume_tons, density, completion_date
+    loading_volume_m3 = loading_volume_tons / density
+    unloading_volume_m3 = unloading_volume_tons / density
+    volume_difference_tons = loading_volume_tons - unloading_volume_tons
+  fill section III attachments (4 mandatory + optional "others")
+  click "Kirim"                                   # transitions ready_to_process to done
+  display_number assigned: <order_type>.<vehicle_type>.<work_order_number>
+```
+
+## 1.5 Assumptions and Known Constraints
+
+1. UI copy is Bahasa Indonesia; schema and API identifiers are English.
+2. Notification history and forgot-password flows are deferred to Phase 2.
+3. `"Create SPK"` server-side validation is limited to `delivery_note_number` and `delivery_order_number` uniqueness plus mandatory and FK checks. `"Jenis Order"` drives the mandatory flag on `material_id` and `delivery_order_number` (AC-01.17, AC-01.18).
+4. `work_order_number` uses `YYMMDD-IIII` with daily reset. Weekly or monthly reset is explicitly rejected for Phase 1 to avoid collision risk.
+5. QR codes are scanned on the client's device. The redeem page runs on the server and marks the voucher as `redeemed`. The `"Reprint Voucher UJ"` action disappears after that.
+6. Reprint voucher issues a new QR token and invalidates the previous one. Only one `active` token per `(work_order_id, voucher type)` at a time.
+7. `"Edit SPK"` re-validates `delivery_note_number` and `delivery_order_number` uniqueness when those fields change.
+8. Editing `origin_location_id` or `destination_location_id` recomputes `travel_allowance_amount`. If the primary voucher is already `redeemed`, the stored amount updates but no new primary voucher is issued; Super Admin can issue an `"Uang Jalan Tambahan"` if needed (AC-10.06).
+9. Master data is not yet delivered. A one-off Excel-to-DB script (`scripts/import-master-data.ts`) ships once the Excel sheets arrive.
+10. `"Simpan"` saves the form state to local storage for that user. `"Kirim"` hits the API and clears the draft. See [05-module-definitions.md §5.8](05-module-definitions.md).
+11. The `"Cetak SPK"` output is the browser print dialog. No dedicated PDF template is in scope for Phase 1.

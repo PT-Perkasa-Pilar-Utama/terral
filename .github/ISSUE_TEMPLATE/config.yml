@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Sprint task already in TASK_BREAKDOWN.md?
+    url: https://github.com/PT-Perkasa-Pilar-Utama/terral/blob/main/docs/TASK_BREAKDOWN.md
+    about: Reference the existing task ID in your PR description instead of opening an issue.
+  - name: Troubleshooting a known issue?
+    url: https://github.com/PT-Perkasa-Pilar-Utama/terral/blob/main/docs/TROUBLESHOOTING_GUIDE.md
+    about: Check the guide first. Most issues have a documented cause and fix.
