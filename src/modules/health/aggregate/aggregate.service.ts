@@ -1,18 +1,32 @@
 import type { AggregateHealthResponse } from "./aggregate.schema";
+import { probeDb, probeRedis, probeS3 } from "../probe/probe.service";
 
-// Sprint-0: hardcoded healthy aggregate. Real implementation calls each
-// module's probe() and aggregates the worst status (BE-S1-14, technical-specs
-// §5.10.8).
-export function aggregateHealthService(): AggregateHealthResponse {
+// Aggregates the live per-component probes. The overall `status` is the
+// worst of the components in the order ok < degraded < down.
+
+type ComponentStatus = "ok" | "degraded" | "down";
+
+const RANK: Record<ComponentStatus, number> = { ok: 0, degraded: 1, down: 2 };
+
+function worst(...statuses: ComponentStatus[]): ComponentStatus {
+  return statuses.reduce<ComponentStatus>(
+    (acc, current) => (RANK[current] > RANK[acc] ? current : acc),
+    "ok",
+  );
+}
+
+export async function aggregateHealthService(): Promise<AggregateHealthResponse> {
+  const [db, redis, s3] = await Promise.all([probeDb(), probeRedis(), probeS3()]);
+  const services: ComponentStatus = worst(db.data.status, redis.data.status, s3.data.status);
   return {
     success: true,
     data: {
-      status: "ok",
+      status: worst(db.data.status, redis.data.status, s3.data.status, services),
       components: {
-        db: { status: "ok", latency_ms: 1 },
-        redis: { status: "ok", latency_ms: 1 },
-        s3: { status: "ok", latency_ms: 1 },
-        services: { status: "ok" },
+        db: db.data,
+        redis: redis.data,
+        s3: s3.data,
+        services: { status: services },
       },
     },
   };
