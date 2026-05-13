@@ -2,9 +2,9 @@
 
 ## Terral: Logistic Mine App
 
-**Version:** 1.1.0
-**Date:** 2026-05-13
-**Author:** Tech Lead
+**Version:** 1.1.0  
+**Date:** 2026-05-13  
+**Author:** Tech Lead  
 **Status:** Active
 
 > For new developers joining Terral. Read this before writing any code.

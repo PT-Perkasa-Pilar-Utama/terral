@@ -2,9 +2,9 @@
 
 ## Terral: Logistic Mine App
 
-**Version:** 2.0.0
-**Date:** 2026-05-13
-**Author:** Tech Lead
+**Version:** 2.0.0  
+**Date:** 2026-05-13  
+**Author:** Tech Lead  
 **Status:** Living Document
 
 > The application is in Bahasa Indonesia. The code is in English. This glossary maps between the two. Read before working on any module.
