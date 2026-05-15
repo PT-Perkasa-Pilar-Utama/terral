@@ -18,7 +18,9 @@ export type AuditLogInput = {
     | "import"
     | "login"
     | "logout"
-    | "force_logout";
+    | "force_logout"
+    | "refresh";
+
   beforeState: Record<string, unknown> | null;
   afterState: Record<string, unknown> | null;
   ipAddress: string | null;
