@@ -39,18 +39,13 @@ const ACTIVE_USER = {
   updatedAt: new Date(),
 };
 
-const mockSelect = mock(() => ({
-  from: mock(() => ({
-    where: mock(() => ({
-      limit: mock((): Promise<unknown[]> => Promise.resolve([ACTIVE_USER])),
-    })),
-  })),
-}));
+// ── mock repository ───────────────────────────────────────────────────
+const mockFindActiveUserByUsername = mock(() => Promise.resolve<unknown>(ACTIVE_USER));
 
-mock.module("@/db/client", () => ({
-  sql: mock(() => Promise.resolve([])),
-  db: {
-    select: mockSelect,
+mock.module("../auth.repository", () => ({
+  authRepository: {
+    findActiveUserByUsername: mockFindActiveUserByUsername,
+    findActiveUserById: mock(() => Promise.resolve(undefined)),
   },
 }));
 
@@ -68,29 +63,17 @@ afterAll(() => {
 
 // ── helper ──────────────────────────────────────────────────────────────
 function resetMockToReturn(user: unknown): void {
-  mockSelect.mockReturnValue({
-    from: mock(() => ({
-      where: mock(() => ({
-        limit: mock(() => Promise.resolve(user !== undefined ? [user] : [])),
-      })),
-    })),
-  });
+  mockFindActiveUserByUsername.mockResolvedValue(user);
 }
 
 function resetMockToEmpty(): void {
-  mockSelect.mockReturnValue({
-    from: mock(() => ({
-      where: mock(() => ({
-        limit: mock(() => Promise.resolve([])),
-      })),
-    })),
-  });
+  mockFindActiveUserByUsername.mockResolvedValue(undefined);
 }
 
 // ── tests ───────────────────────────────────────────────────────────────
 describe("loginService", () => {
   beforeEach(() => {
-    mockSelect.mockClear();
+    mockFindActiveUserByUsername.mockClear();
     resetMockToReturn(ACTIVE_USER);
   });
 
