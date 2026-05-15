@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach, mock } from "bun:test";
 import { logoutService } from "./logout.service";
 import { signRefreshToken } from "@/lib/jwt";
 import { generateKeyPair, exportPKCS8, exportSPKI } from "jose";
-import type { AuditLogInput } from "@/modules/audit/audit.service";
 
 // ── env setup (before @/lib/config load) ──────────────────────────────────
 const { privateKey, publicKey } = await generateKeyPair("RS256", { extractable: true });
@@ -16,7 +15,9 @@ Bun.env.REDIS_URL = "redis://localhost:6379/0";
 
 // ── mocks ──────────────────────────────────────────────────────────────────
 const mockRedisSet = mock(() => Promise.resolve("OK"));
-const mockAuditLog = mock(() => Promise.resolve());
+const mockInsert = mock(() => ({
+  values: mock(() => Promise.resolve()),
+}));
 
 mock.module("@/lib/redis", () => ({
   redis: {
@@ -24,15 +25,9 @@ mock.module("@/lib/redis", () => ({
   },
 }));
 
-mock.module("@/modules/audit/audit.service", () => ({
-  auditService: {
-    log: mockAuditLog,
-  },
-}));
-
 mock.module("@/db/client", () => ({
   db: {
-    transaction: mock((cb: (tx: unknown) => Promise<unknown>) => cb({})),
+    transaction: mock((cb: (tx: unknown) => Promise<unknown>) => cb({ insert: mockInsert })),
   },
 }));
 
@@ -42,7 +37,7 @@ describe("logoutService", () => {
 
   beforeEach(() => {
     mockRedisSet.mockClear();
-    mockAuditLog.mockClear();
+    mockInsert.mockClear();
   });
 
   it("blacklists the refresh token jti in redis if present and audits", async () => {
@@ -53,12 +48,21 @@ describe("logoutService", () => {
 
     expect(result.message).toBe("Berhasil keluar dari sistem");
     expect(mockRedisSet).toHaveBeenCalled();
-    expect(mockAuditLog).toHaveBeenCalled();
+    expect(mockInsert).toHaveBeenCalled();
 
-    // Use unknown cast to avoid Bun's strict tuple length checks in tests
-    const calls = mockAuditLog.mock.calls as unknown[][];
-    expect(calls.length).toBeGreaterThan(0);
-    const auditArgs = calls[0]![1] as AuditLogInput;
+    // Verify audit log values
+    const insertMock = mockInsert.mock;
+    const firstResult = insertMock.results[0];
+    if (!firstResult) throw new Error("mockInsert.results[0] is undefined");
+
+    const valuesMock = (
+      firstResult.value as unknown as { values: { mock: { calls: unknown[][] } } }
+    ).values.mock;
+    const firstCall = valuesMock.calls[0];
+    if (!firstCall) throw new Error("valuesMock.calls[0] is undefined");
+
+    const auditArgs = firstCall[0] as { action: string; beforeState: { jti: string } };
+
     expect(auditArgs.action).toBe("logout");
     expect(auditArgs.beforeState).toEqual({ jti });
   });
@@ -68,9 +72,18 @@ describe("logoutService", () => {
 
     expect(result.message).toBe("Berhasil keluar dari sistem");
     expect(mockRedisSet.mock.calls.length).toBe(0);
-    expect(mockAuditLog).toHaveBeenCalled();
-    const calls = mockAuditLog.mock.calls as unknown[][];
-    const auditArgs = calls[calls.length - 1]![1] as AuditLogInput;
+    expect(mockInsert).toHaveBeenCalled();
+
+    const firstResult = mockInsert.mock.results[0];
+    if (!firstResult) throw new Error("mockInsert.results[0] is undefined");
+
+    const valuesMock = (
+      firstResult.value as unknown as { values: { mock: { calls: unknown[][] } } }
+    ).values.mock;
+    const firstCall = valuesMock.calls[0];
+    if (!firstCall) throw new Error("valuesMock.calls[0] is undefined");
+
+    const auditArgs = firstCall[0] as { beforeState: unknown };
     expect(auditArgs.beforeState).toBeNull();
   });
 
@@ -79,6 +92,6 @@ describe("logoutService", () => {
 
     expect(result.message).toBe("Berhasil keluar dari sistem");
     expect(mockRedisSet.mock.calls.length).toBe(0);
-    expect(mockAuditLog).toHaveBeenCalled();
+    expect(mockInsert).toHaveBeenCalled();
   });
 });
