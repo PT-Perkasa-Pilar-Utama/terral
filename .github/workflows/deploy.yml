@@ -104,6 +104,7 @@ jobs:
           DSLIM_HTTP_PROBE: false
           DSLIM_CONTINUE_AFTER: 5
           DSLIM_INCLUDE_PATH: /app/.next,/app/dist/db
+        with:
           target: terral:fat
           tag: "slim"
 
