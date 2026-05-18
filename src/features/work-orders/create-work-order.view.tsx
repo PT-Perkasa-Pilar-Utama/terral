@@ -5,7 +5,7 @@ import { useCreateWorkOrderPresenter } from "./create-work-order.presenter";
 import { Input } from "@/components/input";
 import { Select } from "@/components/dropdown";
 import { PageHeader } from "@/components/page-header";
-import { SpkActionButtons } from "@/components/work-orders/spk-action-buttons";
+import SpkActionButtons from "@/components/work-orders/spk-action-buttons";
 
 export function CreateWorkOrderView(): JSX.Element {
   const {
@@ -160,13 +160,13 @@ export function CreateWorkOrderView(): JSX.Element {
                 <div className="text-sm text-gray-700 sm:w-52 sm:shrink-0 flex items-center gap-2">
                   <input
                     type="checkbox"
-                    aria-label="Uang jalan dimuka"
+                    aria-label="Uang Jalan Dimuka"
                     checked={hasTravelAllowance}
                     className="w-5 h-5 accent-red-600 cursor-pointer rounded border-gray-300 shrink-0"
                     {...form.register("has_travel_allowance")}
                   />
 
-                  <span className="text-gray-700 whitespace-nowrap">Uang jalan dimuka</span>
+                  <span className="text-gray-700 whitespace-nowrap">Uang Jalan Dimuka</span>
                   <span className="text-xs text-gray-400 whitespace-nowrap font-normal">
                     (optional)
                   </span>
