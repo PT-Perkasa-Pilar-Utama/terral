@@ -883,6 +883,25 @@
           "data"
         ]
       },
+      "customersListQuerySchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "default": ""
+          },
+          "is_active": {
+            "type": "string",
+            "default": "true"
+          },
+          "page": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "string"
+          }
+        }
+      },
       "customersListResponse": {
         "type": "object",
         "properties": {
@@ -1216,6 +1235,33 @@
           "data"
         ]
       },
+      "driversListQuerySchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "default": ""
+          },
+          "is_active": {
+            "type": "string",
+            "default": "true"
+          },
+          "page": {
+            "default": 1,
+            "type": "integer",
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "minimum": 0
+          },
+          "limit": {
+            "default": 20,
+            "type": "integer",
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "minimum": 0
+          }
+        }
+      },
       "driversListResponse": {
         "type": "object",
         "properties": {
@@ -1539,6 +1585,37 @@
           "success",
           "data"
         ]
+      },
+      "locationsListQuerySchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "default": ""
+          },
+          "is_active": {
+            "type": "string",
+            "default": "true"
+          },
+          "page": {
+            "default": 1,
+            "type": "integer",
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "minimum": 0
+          },
+          "limit": {
+            "default": 20,
+            "type": "integer",
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "minimum": 0
+          },
+          "type": {
+            "type": "string",
+            "default": ""
+          }
+        }
       },
       "locationsListResponse": {
         "type": "object",
@@ -1900,6 +1977,33 @@
           "success",
           "data"
         ]
+      },
+      "materialsListQuerySchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "default": ""
+          },
+          "is_active": {
+            "type": "string",
+            "default": "true"
+          },
+          "page": {
+            "default": 1,
+            "type": "integer",
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "minimum": 0
+          },
+          "limit": {
+            "default": 20,
+            "type": "integer",
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "minimum": 0
+          }
+        }
       },
       "materialsListResponse": {
         "type": "object",
@@ -3221,6 +3325,33 @@
           "success",
           "data"
         ]
+      },
+      "vehiclesListQuerySchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "default": ""
+          },
+          "is_active": {
+            "type": "string",
+            "default": "true"
+          },
+          "page": {
+            "default": 1,
+            "type": "integer",
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "minimum": 0
+          },
+          "limit": {
+            "default": 20,
+            "type": "integer",
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "minimum": 0
+          }
+        }
       },
       "vehiclesListResponse": {
         "type": "object",

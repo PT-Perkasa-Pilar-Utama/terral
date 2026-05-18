@@ -1,4 +1,4 @@
-import { masterDataRepository } from "../master-data.repository";
+import { findAvailableVehicles } from "../master-data.repository";
 import { getCached, setCached } from "@/lib/cache";
 import type { vehiclesListResponse } from "./vehicles-list.schema";
 
@@ -27,7 +27,7 @@ export async function vehiclesListService(
   const cached = await getCached<vehiclesListResponse>(cacheKey);
   if (cached) return cached;
 
-  const { rows, total } = await masterDataRepository.findAvailableVehicles({
+  const { rows, total } = await findAvailableVehicles({
     q,
     isActive,
     limit,

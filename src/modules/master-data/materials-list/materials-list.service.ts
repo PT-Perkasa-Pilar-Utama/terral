@@ -1,4 +1,4 @@
-import { masterDataRepository } from "../master-data.repository";
+import { findMaterials } from "../master-data.repository";
 import { getCached, setCached } from "@/lib/cache";
 import type { materialsListResponse } from "./materials-list.schema";
 
@@ -27,7 +27,7 @@ export async function materialsListService(
   const cached = await getCached<materialsListResponse>(cacheKey);
   if (cached) return cached;
 
-  const { rows, total } = await masterDataRepository.findMaterials({
+  const { rows, total } = await findMaterials({
     q,
     isActive,
     limit,
