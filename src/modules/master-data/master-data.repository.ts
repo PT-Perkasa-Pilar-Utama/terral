@@ -1,6 +1,14 @@
 import { db } from "@/db/client";
-import { customers, materials, locations, vehicles, drivers, workOrders } from "@/db/schema";
-import type { CustomerRow, MaterialRow, LocationRow } from "@/db/schema";
+import {
+  customers,
+  materials,
+  locations,
+  vehicles,
+  drivers,
+  workOrders,
+  travelAllowanceRates,
+} from "@/db/schema";
+import type { CustomerRow, MaterialRow, LocationRow, TravelAllowanceRateRow } from "@/db/schema";
 import { eq, and, or, ilike, count, inArray, isNull } from "drizzle-orm";
 
 export type VehicleSelectRow = {
@@ -219,5 +227,26 @@ export const masterDataRepository = {
       .offset(params.offset);
 
     return { rows, total: totalRow?.count ?? 0 };
+  },
+
+  async findActiveTravelAllowanceRate(
+    originLocationId: string,
+    destinationLocationId: string,
+    tx?: Pick<typeof db, "select">,
+  ): Promise<TravelAllowanceRateRow | undefined> {
+    const client = tx ?? db;
+    const rows = await client
+      .select()
+      .from(travelAllowanceRates)
+      .where(
+        and(
+          eq(travelAllowanceRates.originLocationId, originLocationId),
+          eq(travelAllowanceRates.destinationLocationId, destinationLocationId),
+          eq(travelAllowanceRates.isActive, true),
+        ),
+      )
+      .limit(1);
+
+    return rows[0];
   },
 };
