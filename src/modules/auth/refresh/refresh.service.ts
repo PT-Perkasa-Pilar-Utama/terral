@@ -21,16 +21,13 @@ export async function refreshService(input: RefreshServiceInput): Promise<Refres
   }
 
   try {
-    // 1. Verify token signature and expiry
     const claims = await verifyRefreshToken(input.refreshToken);
 
-    // 2. Check if blacklisted in Redis
     const isBlacklisted = await redis.get(`auth:blacklist:${claims.jti}`);
     if (isBlacklisted) {
       throw new UnauthorizedError(REFRESH_ERROR_MESSAGE);
     }
 
-    // 3. Verify user is still active in Postgres
     const user = await authRepository.findActiveUserById(claims.sub);
     if (!user) {
       throw new UnauthorizedError(REFRESH_ERROR_MESSAGE);
@@ -41,7 +38,6 @@ export async function refreshService(input: RefreshServiceInput): Promise<Refres
       throw new InternalError();
     }
 
-    // 4. Issue new access token
     const accessJti = crypto.randomUUID();
     const parsedRole = roleSchema.parse(user.role);
 
@@ -51,7 +47,6 @@ export async function refreshService(input: RefreshServiceInput): Promise<Refres
       jti: accessJti,
     });
 
-    // 5. Audit refresh event
     await db.transaction(async (tx) => {
       await auditService.log(tx, {
         userId,
