@@ -1,4 +1,7 @@
 import { auditLogs } from "@/db/schema/audit";
+import type { db } from "@/db/client";
+
+type DrizzleClient = Pick<typeof db, "insert">;
 
 export type AuditLogInput = {
   userId: string | null;
@@ -30,15 +33,8 @@ export const auditService = {
   /**
    * Log an audit entry. Accepts either the main db client or a transaction client.
    */
-  /**
-   * Log an audit entry. Accepts either the main db client or a transaction client.
-   */
-  async log(tx: unknown, input: AuditLogInput): Promise<void> {
-    // We cast to any here because Drizzle's transaction types are structurally
-    // complex to unify. The cast is safe as we only call .insert() which both
-    // the main client and transaction clients support.
-    // oxlint-disable-next-line typescript/no-explicit-any
-    await (tx as any).insert(auditLogs).values({
+  async log(tx: DrizzleClient, input: AuditLogInput): Promise<void> {
+    await tx.insert(auditLogs).values({
       userId: input.userId,
       module: input.module,
       entityType: input.entityType,

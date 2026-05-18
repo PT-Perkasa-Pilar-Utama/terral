@@ -31,7 +31,6 @@ export async function logoutService(input: LogoutServiceInput): Promise<LogoutRe
   }
 
   // Audit logout event if we had a valid jti.
-  // Note: the checklist says "Every mutation writes an audit log entry".
   await db.transaction(async (tx) => {
     await auditService.log(tx, {
       userId: input.actorId,
