@@ -2594,6 +2594,23 @@
           "meta"
         ]
       },
+      "travelAllowanceRatesLookupQuerySchema": {
+        "type": "object",
+        "properties": {
+          "origin_location_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "destination_location_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "origin_location_id",
+          "destination_location_id"
+        ]
+      },
       "TravelAllowanceRatesLookupResponse": {
         "type": "object",
         "properties": {
