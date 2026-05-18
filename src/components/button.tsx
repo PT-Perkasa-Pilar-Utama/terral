@@ -5,7 +5,7 @@ export type ButtonProps = {
   children: ReactNode;
 } & ButtonHTMLAttributes<HTMLButtonElement>;
 
-export function Button({
+export default function Button({
   variant = "primary",
   className = "",
   disabled,
