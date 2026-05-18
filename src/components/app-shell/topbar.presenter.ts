@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { apiFetch, setAccessToken } from "@/lib/api-client";
 
 type TopbarPresenter = {
   dropdownOpen: boolean;
   toggleDropdown: () => void;
   closeDropdown: () => void;
-  handleLogout: () => void;
+  handleLogout: () => Promise<void>;
   userName: string;
   initials: string;
 };
@@ -19,9 +20,18 @@ export function useTopbarPresenter(): TopbarPresenter {
   const toggleDropdown = (): void => setDropdownOpen((prev) => !prev);
   const closeDropdown = (): void => setDropdownOpen(false);
 
-  const handleLogout = (): void => {
+  const handleLogout = async (): Promise<void> => {
     closeDropdown();
-    router.push("/auth/login");
+
+    const result = await apiFetch("/auth/logout", { method: "POST" });
+
+    if (!result.ok) {
+      console.error("Logout API failed:", result.error.message);
+    }
+
+    setAccessToken(null);
+
+    router.push("/login");
   };
 
   const userName = "Admin Budi";
@@ -32,5 +42,12 @@ export function useTopbarPresenter(): TopbarPresenter {
     .toUpperCase()
     .slice(0, 2);
 
-  return { dropdownOpen, toggleDropdown, closeDropdown, handleLogout, userName, initials };
+  return {
+    dropdownOpen,
+    toggleDropdown,
+    closeDropdown,
+    handleLogout,
+    userName,
+    initials,
+  };
 }
