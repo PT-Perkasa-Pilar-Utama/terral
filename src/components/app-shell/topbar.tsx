@@ -1,66 +1,80 @@
 "use client";
 
+import Image from "next/image";
 import { useTopbarPresenter } from "./topbar.presenter";
 import AvatarDropdown from "./avatar-dropdown";
-import { Bell, ChevronDown, Menu } from "lucide-react";
+import { Bell, ChevronDown } from "lucide-react";
 
 type TopBarProps = {
-  onMenuClick: () => void;
+  onMenuClick?: () => void;
 };
 
 export default function TopBar({ onMenuClick }: TopBarProps): React.JSX.Element {
   const { dropdownOpen, toggleDropdown, handleLogout, userName, initials } = useTopbarPresenter();
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[var(--color-divider,#e2e8f0)] bg-white px-6">
-      <div className="flex items-center gap-4">
-        {/* Tombol Hamburger menu untuk mengontrol Sidebar */}
+    <header className="sticky top-0 z-30 flex h-[52px] items-center justify-between border-b border-slate-200 bg-white px-4">
+      {/* Kiri */}
+      <div className="flex items-center gap-3">
         <button
           type="button"
+          aria-label="Buka/tutup sidebar"
           onClick={onMenuClick}
-          aria-label="Toggle Sidebar"
-          className="text-slate-500 hover:text-slate-700 transition-colors"
+          className="flex items-center justify-center w-8 h-8 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded transition-colors"
         >
-          <Menu className="w-6 h-6" />
+          <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <rect x="3" y="3" width="8" height="8" rx="1" strokeWidth={1.75} />
+            <rect x="13" y="3" width="8" height="8" rx="1" strokeWidth={1.75} />
+            <rect x="3" y="13" width="8" height="8" rx="1" strokeWidth={1.75} />
+            <rect x="13" y="13" width="8" height="8" rx="1" strokeWidth={1.75} />
+          </svg>
         </button>
 
-        <div className="flex flex-col ml-1">
-          <div className="text-red-600 font-bold text-xl tracking-tighter leading-none">
-            PERKASA
-          </div>
-          <span className="text-[9px] text-slate-500 font-medium tracking-wide">
-            Innovation Towards Intelligence
-          </span>
+        <div className="relative w-[130px] h-[34px]">
+          <Image
+            src="/logo.png"
+            alt="Perkasa — Innovation Towards Intelligence"
+            fill
+            priority
+            sizes="130px"
+            className="object-contain object-left"
+          />
         </div>
       </div>
 
-      <div className="flex items-center gap-5">
+      {/* Kanan */}
+      <div className="flex items-center gap-4">
         <button
           type="button"
-          className="relative text-slate-500 hover:text-slate-800 transition-colors"
+          aria-label="Notifikasi"
+          className="relative flex items-center justify-center text-slate-500 hover:text-slate-800 transition-colors"
         >
-          <Bell className="w-[1.125rem] h-[1.125rem]" />
-          <span className="absolute -top-1 -right-1 block h-2 w-2 rounded-full bg-red-600 ring-2 ring-white" />
+          <Bell className="w-5 h-5" />
+          <span className="absolute top-0 right-0 block h-2 w-2 rounded-full bg-red-600 ring-2 ring-white" />
         </button>
 
         <div className="relative">
-          {/* Tombol untuk Dropdown Avatar */}
           <button
             type="button"
             aria-expanded={dropdownOpen}
+            aria-label="Menu pengguna"
             onClick={toggleDropdown}
-            className="flex items-center gap-2 focus:outline-none"
+            className="flex items-center gap-1.5 focus:outline-none"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-red-600 text-xs font-bold text-white shadow-sm">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-red-600 text-xs font-bold text-white">
               {initials}
             </div>
             <ChevronDown
-              className={`w-4 h-4 text-slate-400 transition-transform ${dropdownOpen ? "rotate-180" : ""}`}
+              className={`w-3.5 h-3.5 text-slate-400 transition-transform ${dropdownOpen ? "rotate-180" : ""}`}
             />
           </button>
 
-          {/* Render dropdown jika state dropdownOpen bernilai true */}
-          {dropdownOpen && <AvatarDropdown userName={userName} onLogout={handleLogout} />}
+          {dropdownOpen && (
+            <>
+              <div className="fixed inset-0 z-40" onClick={toggleDropdown} />
+              <AvatarDropdown userName={userName} onLogout={handleLogout} />
+            </>
+          )}
         </div>
       </div>
     </header>
