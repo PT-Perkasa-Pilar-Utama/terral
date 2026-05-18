@@ -145,23 +145,17 @@ describe("loginService", () => {
     });
   });
 
-  it("uses the same error message for all auth failures (anti-enumeration)", async () => {
-    const expectedMessage = "Username atau Password Anda Salah";
-
-    // Wrong username
+  it("throws the same error message for wrong username (anti-enumeration)", async () => {
     resetMockToEmpty();
-    try {
-      await loginService({ username: "wrong", password: "wrong" });
-    } catch (err) {
-      expect((err as { message: string }).message).toBe(expectedMessage);
-    }
+    await expect(loginService({ username: "wrong", password: "wrong" })).rejects.toMatchObject({
+      message: "Username atau Password Anda Salah",
+    });
+  });
 
-    // Wrong password
+  it("throws the same error message for wrong password (anti-enumeration)", async () => {
     resetMockToReturn(ACTIVE_USER);
-    try {
-      await loginService({ username: "Admin1", password: "wrong" });
-    } catch (err) {
-      expect((err as { message: string }).message).toBe(expectedMessage);
-    }
+    await expect(loginService({ username: "Admin1", password: "wrong" })).rejects.toMatchObject({
+      message: "Username atau Password Anda Salah",
+    });
   });
 });
