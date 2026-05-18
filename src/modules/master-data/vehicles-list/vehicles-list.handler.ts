@@ -1,8 +1,7 @@
 import type { NextRequest } from "next/server";
-import { NextResponse } from "next/server";
 import { vehiclesListService } from "./vehicles-list.service";
 import { vehiclesListQuerySchema } from "./vehicles-list.schema";
-import { jsonFromUnknown, jsonError } from "@/lib/http";
+import { jsonFromUnknown, jsonError, jsonOk } from "@/lib/http";
 
 export async function vehiclesListHandler(req: NextRequest): Promise<Response> {
   try {
@@ -28,7 +27,7 @@ export async function vehiclesListHandler(req: NextRequest): Promise<Response> {
       page,
       limit,
     });
-    return NextResponse.json(result);
+    return jsonOk(result.data, 200, result.meta);
   } catch (err) {
     return jsonFromUnknown(err);
   }

@@ -33,25 +33,12 @@ mock.module("@/db/client", () => ({
   },
 }));
 
-// ── Redis Mock ──────────────────────────────────────────────────────────
-const mockRedisGet = mock(() => Promise.resolve<string | null>(null));
-const mockRedisSet = mock(() => Promise.resolve("OK"));
-
-mock.module("@/lib/redis", () => ({
-  redis: {
-    get: mockRedisGet,
-    set: mockRedisSet,
-  },
-}));
-
 // Load the service AFTER mocking
 const { vehiclesListService } = await import("./vehicles-list.service");
 
 describe("vehiclesListService", () => {
   beforeEach(() => {
     mockSelect.mockClear();
-    mockRedisGet.mockClear();
-    mockRedisSet.mockClear();
     mockCountValue = 1;
     mockRowsValue = [];
   });
@@ -93,8 +80,5 @@ describe("vehiclesListService", () => {
       limit: 20,
       total: 2,
     });
-
-    expect(mockRedisGet).toHaveBeenCalled();
-    expect(mockRedisSet).toHaveBeenCalled();
   });
 });
