@@ -31,193 +31,191 @@ function assertVehicleType(type: string): "internal" | "external" {
   return "internal";
 }
 
-export const masterDataRepository = {
-  async findCustomers(params: {
-    q: string;
-    isActive: boolean;
-    limit: number;
-    offset: number;
-  }): Promise<{ rows: CustomerRow[]; total: number }> {
-    const conditions = [eq(customers.isActive, params.isActive)];
-    if (params.q) {
-      const orCond = or(
-        ilike(customers.code, `%${params.q}%`),
-        ilike(customers.name, `%${params.q}%`),
-      );
-      if (orCond) conditions.push(orCond);
-    }
+export async function findCustomers(params: {
+  q: string;
+  isActive: boolean;
+  limit: number;
+  offset: number;
+}): Promise<{ rows: CustomerRow[]; total: number }> {
+  const conditions = [eq(customers.isActive, params.isActive)];
+  if (params.q) {
+    const orCond = or(
+      ilike(customers.code, `%${params.q}%`),
+      ilike(customers.name, `%${params.q}%`),
+    );
+    if (orCond) conditions.push(orCond);
+  }
 
-    const [totalRow] = await db
-      .select({ count: count() })
-      .from(customers)
-      .where(and(...conditions));
+  const [totalRow] = await db
+    .select({ count: count() })
+    .from(customers)
+    .where(and(...conditions));
 
-    const rows = await db
-      .select()
-      .from(customers)
-      .where(and(...conditions))
-      .orderBy(customers.code)
-      .limit(params.limit)
-      .offset(params.offset);
+  const rows = await db
+    .select()
+    .from(customers)
+    .where(and(...conditions))
+    .orderBy(customers.code)
+    .limit(params.limit)
+    .offset(params.offset);
 
-    return { rows, total: totalRow?.count ?? 0 };
-  },
+  return { rows, total: totalRow?.count ?? 0 };
+}
 
-  async findMaterials(params: {
-    q: string;
-    isActive: boolean;
-    limit: number;
-    offset: number;
-  }): Promise<{ rows: MaterialRow[]; total: number }> {
-    const conditions = [eq(materials.isActive, params.isActive)];
-    if (params.q) {
-      const orCond = or(
-        ilike(materials.code, `%${params.q}%`),
-        ilike(materials.name, `%${params.q}%`),
-      );
-      if (orCond) conditions.push(orCond);
-    }
+export async function findMaterials(params: {
+  q: string;
+  isActive: boolean;
+  limit: number;
+  offset: number;
+}): Promise<{ rows: MaterialRow[]; total: number }> {
+  const conditions = [eq(materials.isActive, params.isActive)];
+  if (params.q) {
+    const orCond = or(
+      ilike(materials.code, `%${params.q}%`),
+      ilike(materials.name, `%${params.q}%`),
+    );
+    if (orCond) conditions.push(orCond);
+  }
 
-    const [totalRow] = await db
-      .select({ count: count() })
-      .from(materials)
-      .where(and(...conditions));
+  const [totalRow] = await db
+    .select({ count: count() })
+    .from(materials)
+    .where(and(...conditions));
 
-    const rows = await db
-      .select()
-      .from(materials)
-      .where(and(...conditions))
-      .orderBy(materials.code)
-      .limit(params.limit)
-      .offset(params.offset);
+  const rows = await db
+    .select()
+    .from(materials)
+    .where(and(...conditions))
+    .orderBy(materials.code)
+    .limit(params.limit)
+    .offset(params.offset);
 
-    return { rows, total: totalRow?.count ?? 0 };
-  },
+  return { rows, total: totalRow?.count ?? 0 };
+}
 
-  async findLocations(params: {
-    q: string;
-    isActive: boolean;
-    types: ("origin" | "destination" | "bidirectional")[];
-    limit: number;
-    offset: number;
-  }): Promise<{ rows: LocationRow[]; total: number }> {
-    const conditions = [eq(locations.isActive, params.isActive)];
-    if (params.q) {
-      const orCond = or(
-        ilike(locations.code, `%${params.q}%`),
-        ilike(locations.name, `%${params.q}%`),
-      );
-      if (orCond) conditions.push(orCond);
-    }
-    if (params.types.length > 0) {
-      conditions.push(inArray(locations.type, params.types));
-    }
+export async function findLocations(params: {
+  q: string;
+  isActive: boolean;
+  types: ("origin" | "destination" | "bidirectional")[];
+  limit: number;
+  offset: number;
+}): Promise<{ rows: LocationRow[]; total: number }> {
+  const conditions = [eq(locations.isActive, params.isActive)];
+  if (params.q) {
+    const orCond = or(
+      ilike(locations.code, `%${params.q}%`),
+      ilike(locations.name, `%${params.q}%`),
+    );
+    if (orCond) conditions.push(orCond);
+  }
+  if (params.types.length > 0) {
+    conditions.push(inArray(locations.type, params.types));
+  }
 
-    const [totalRow] = await db
-      .select({ count: count() })
-      .from(locations)
-      .where(and(...conditions));
+  const [totalRow] = await db
+    .select({ count: count() })
+    .from(locations)
+    .where(and(...conditions));
 
-    const rows = await db
-      .select()
-      .from(locations)
-      .where(and(...conditions))
-      .orderBy(locations.code)
-      .limit(params.limit)
-      .offset(params.offset);
+  const rows = await db
+    .select()
+    .from(locations)
+    .where(and(...conditions))
+    .orderBy(locations.code)
+    .limit(params.limit)
+    .offset(params.offset);
 
-    return { rows, total: totalRow?.count ?? 0 };
-  },
+  return { rows, total: totalRow?.count ?? 0 };
+}
 
-  async findAvailableVehicles(params: {
-    q: string;
-    isActive: boolean;
-    limit: number;
-    offset: number;
-  }): Promise<{ rows: VehicleSelectRow[]; total: number }> {
-    const conditions = [eq(vehicles.isActive, params.isActive)];
-    if (params.q) {
-      conditions.push(ilike(vehicles.plateNumber, `%${params.q}%`));
-    }
+export async function findAvailableVehicles(params: {
+  q: string;
+  isActive: boolean;
+  limit: number;
+  offset: number;
+}): Promise<{ rows: VehicleSelectRow[]; total: number }> {
+  const conditions = [eq(vehicles.isActive, params.isActive)];
+  if (params.q) {
+    conditions.push(ilike(vehicles.plateNumber, `%${params.q}%`));
+  }
 
-    const [totalRow] = await db
-      .select({ count: count() })
-      .from(vehicles)
-      .leftJoin(
-        workOrders,
-        and(eq(workOrders.vehicleId, vehicles.id), eq(workOrders.status, "ongoing")),
-      )
-      .where(and(...conditions, isNull(workOrders.id)));
+  const [totalRow] = await db
+    .select({ count: count() })
+    .from(vehicles)
+    .leftJoin(
+      workOrders,
+      and(eq(workOrders.vehicleId, vehicles.id), eq(workOrders.status, "ongoing")),
+    )
+    .where(and(...conditions, isNull(workOrders.id)));
 
-    const rows = await db
-      .select({
-        id: vehicles.id,
-        plateNumber: vehicles.plateNumber,
-        vehicleType: vehicles.vehicleType,
-        capacity: vehicles.capacity,
-        isActive: vehicles.isActive,
-        createdAt: vehicles.createdAt,
-        updatedAt: vehicles.updatedAt,
-      })
-      .from(vehicles)
-      .leftJoin(
-        workOrders,
-        and(eq(workOrders.vehicleId, vehicles.id), eq(workOrders.status, "ongoing")),
-      )
-      .where(and(...conditions, isNull(workOrders.id)))
-      .orderBy(vehicles.plateNumber)
-      .limit(params.limit)
-      .offset(params.offset);
+  const rows = await db
+    .select({
+      id: vehicles.id,
+      plateNumber: vehicles.plateNumber,
+      vehicleType: vehicles.vehicleType,
+      capacity: vehicles.capacity,
+      isActive: vehicles.isActive,
+      createdAt: vehicles.createdAt,
+      updatedAt: vehicles.updatedAt,
+    })
+    .from(vehicles)
+    .leftJoin(
+      workOrders,
+      and(eq(workOrders.vehicleId, vehicles.id), eq(workOrders.status, "ongoing")),
+    )
+    .where(and(...conditions, isNull(workOrders.id)))
+    .orderBy(vehicles.plateNumber)
+    .limit(params.limit)
+    .offset(params.offset);
 
-    const mappedRows = rows.map((row) => ({
-      ...row,
-      vehicleType: assertVehicleType(row.vehicleType),
-    }));
+  const mappedRows = rows.map((row) => ({
+    ...row,
+    vehicleType: assertVehicleType(row.vehicleType),
+  }));
 
-    return { rows: mappedRows, total: totalRow?.count ?? 0 };
-  },
+  return { rows: mappedRows, total: totalRow?.count ?? 0 };
+}
 
-  async findAvailableDrivers(params: {
-    q: string;
-    isActive: boolean;
-    limit: number;
-    offset: number;
-  }): Promise<{ rows: DriverSelectRow[]; total: number }> {
-    const conditions = [eq(drivers.isActive, params.isActive)];
-    if (params.q) {
-      conditions.push(ilike(drivers.name, `%${params.q}%`));
-    }
+export async function findAvailableDrivers(params: {
+  q: string;
+  isActive: boolean;
+  limit: number;
+  offset: number;
+}): Promise<{ rows: DriverSelectRow[]; total: number }> {
+  const conditions = [eq(drivers.isActive, params.isActive)];
+  if (params.q) {
+    conditions.push(ilike(drivers.name, `%${params.q}%`));
+  }
 
-    const [totalRow] = await db
-      .select({ count: count() })
-      .from(drivers)
-      .leftJoin(
-        workOrders,
-        and(eq(workOrders.driverId, drivers.id), eq(workOrders.status, "ongoing")),
-      )
-      .where(and(...conditions, isNull(workOrders.id)));
+  const [totalRow] = await db
+    .select({ count: count() })
+    .from(drivers)
+    .leftJoin(
+      workOrders,
+      and(eq(workOrders.driverId, drivers.id), eq(workOrders.status, "ongoing")),
+    )
+    .where(and(...conditions, isNull(workOrders.id)));
 
-    const rows = await db
-      .select({
-        id: drivers.id,
-        name: drivers.name,
-        idCardNumber: drivers.idCardNumber,
-        driverLicenseNumber: drivers.driverLicenseNumber,
-        phone: drivers.phone,
-        isActive: drivers.isActive,
-        createdAt: drivers.createdAt,
-        updatedAt: drivers.updatedAt,
-      })
-      .from(drivers)
-      .leftJoin(
-        workOrders,
-        and(eq(workOrders.driverId, drivers.id), eq(workOrders.status, "ongoing")),
-      )
-      .where(and(...conditions, isNull(workOrders.id)))
-      .orderBy(drivers.name)
-      .limit(params.limit)
-      .offset(params.offset);
+  const rows = await db
+    .select({
+      id: drivers.id,
+      name: drivers.name,
+      idCardNumber: drivers.idCardNumber,
+      driverLicenseNumber: drivers.driverLicenseNumber,
+      phone: drivers.phone,
+      isActive: drivers.isActive,
+      createdAt: drivers.createdAt,
+      updatedAt: drivers.updatedAt,
+    })
+    .from(drivers)
+    .leftJoin(
+      workOrders,
+      and(eq(workOrders.driverId, drivers.id), eq(workOrders.status, "ongoing")),
+    )
+    .where(and(...conditions, isNull(workOrders.id)))
+    .orderBy(drivers.name)
+    .limit(params.limit)
+    .offset(params.offset);
 
-    return { rows, total: totalRow?.count ?? 0 };
-  },
-};
+  return { rows, total: totalRow?.count ?? 0 };
+}

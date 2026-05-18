@@ -1,4 +1,4 @@
-import { masterDataRepository } from "../master-data.repository";
+import { findLocations } from "../master-data.repository";
 import { getCached, setCached } from "@/lib/cache";
 import type { locationsListResponse } from "./locations-list.schema";
 
@@ -36,7 +36,7 @@ export async function locationsListService(
     .map((t) => t.trim())
     .filter((t): t is "origin" | "destination" | "bidirectional" => allowedTypes.includes(t));
 
-  const { rows, total } = await masterDataRepository.findLocations({
+  const { rows, total } = await findLocations({
     q,
     isActive,
     types,

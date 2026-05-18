@@ -1,4 +1,4 @@
-import { masterDataRepository } from "../master-data.repository";
+import { findCustomers } from "../master-data.repository";
 import { getCached, setCached } from "@/lib/cache";
 import type { customersListResponse } from "./customers-list.schema";
 
@@ -22,7 +22,7 @@ export async function customersListService(
   const cached = await getCached<customersListResponse>(cacheKey);
   if (cached) return cached;
 
-  const { rows, total } = await masterDataRepository.findCustomers({
+  const { rows, total } = await findCustomers({
     q,
     isActive,
     limit,
