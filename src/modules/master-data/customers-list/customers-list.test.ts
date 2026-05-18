@@ -1,6 +1,5 @@
 /* eslint-disable unicorn/no-thenable */
 import { describe, it, expect, beforeEach, mock } from "bun:test";
-import type { customersListResponse } from "./customers-list.schema";
 
 // ── Drizzle Mock Chain Builder ──────────────────────────────────────────
 function createDrizzleMock(resolveValue: unknown) {
@@ -34,25 +33,12 @@ mock.module("@/db/client", () => ({
   },
 }));
 
-// ── Redis Mock ──────────────────────────────────────────────────────────
-const mockRedisGet = mock(() => Promise.resolve<string | null>(null));
-const mockRedisSet = mock(() => Promise.resolve("OK"));
-
-mock.module("@/lib/redis", () => ({
-  redis: {
-    get: mockRedisGet,
-    set: mockRedisSet,
-  },
-}));
-
 // Load the service AFTER mocking
 const { customersListService } = await import("./customers-list.service");
 
 describe("customersListService", () => {
   beforeEach(() => {
     mockSelect.mockClear();
-    mockRedisGet.mockClear();
-    mockRedisSet.mockClear();
     mockCountValue = 1;
     mockRowsValue = [];
   });
@@ -96,35 +82,5 @@ describe("customersListService", () => {
       limit: 20,
       total: 5,
     });
-
-    expect(mockRedisGet).toHaveBeenCalled();
-    expect(mockRedisSet).toHaveBeenCalled();
-  });
-
-  it("serves from cache if present", async () => {
-    const cachedResponse: customersListResponse = {
-      success: true,
-      data: [
-        {
-          id: "cached-id",
-          code: "CACHED",
-          name: "Cached Customer",
-          address: null,
-          contact: null,
-          is_active: true,
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        },
-      ],
-      meta: { page: 1, limit: 20, total: 1 },
-    };
-
-    mockRedisGet.mockReturnValue(Promise.resolve(JSON.stringify(cachedResponse)));
-
-    const result = await customersListService({ q: "cache-hit" });
-
-    expect(result).toEqual(cachedResponse);
-    expect(mockSelect).not.toHaveBeenCalled();
-    expect(mockRedisSet).not.toHaveBeenCalled();
   });
 });

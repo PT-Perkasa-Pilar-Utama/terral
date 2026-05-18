@@ -1,8 +1,7 @@
 import type { NextRequest } from "next/server";
-import { NextResponse } from "next/server";
 import { driversListService } from "./drivers-list.service";
 import { driversListQuerySchema } from "./drivers-list.schema";
-import { jsonFromUnknown, jsonError } from "@/lib/http";
+import { jsonFromUnknown, jsonError, jsonOk } from "@/lib/http";
 
 export async function driversListHandler(req: NextRequest): Promise<Response> {
   try {
@@ -28,7 +27,7 @@ export async function driversListHandler(req: NextRequest): Promise<Response> {
       page,
       limit,
     });
-    return NextResponse.json(result);
+    return jsonOk(result.data, 200, result.meta);
   } catch (err) {
     return jsonFromUnknown(err);
   }

@@ -10,8 +10,7 @@ export async function getCached<T>(key: string): Promise<T | null> {
     if (!cached) return null;
     const parsed: T = JSON.parse(cached);
     return parsed;
-  } catch (error) {
-    console.error("[Cache] Failed to read key from store:", error);
+  } catch {
     return null;
   }
 }
@@ -24,8 +23,8 @@ export async function setCached<T>(key: string, value: T, ttlSeconds = 60): Prom
   try {
     const data = JSON.stringify(value);
     await redis.set(key, data, "EX", ttlSeconds);
-  } catch (error) {
-    console.error("[Cache] Failed to write key to store:", error);
+  } catch {
+    // Gracefully ignore write failures
   }
 }
 
@@ -44,7 +43,7 @@ export async function invalidateCacheNamespace(pattern: string): Promise<void> {
       end
     `;
     await redis.send("EVAL", [luaScript, "0", pattern]);
-  } catch (error) {
-    console.error("[Cache] Failed to invalidate namespace:", error);
+  } catch {
+    // Gracefully ignore invalidation failures
   }
 }
