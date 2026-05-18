@@ -1,9 +1,97 @@
-import { describe, it, expect } from "bun:test";
+import { describe, it, expect, beforeEach, mock } from "bun:test";
 import { logoutService } from "./logout.service";
-import { MOCK_RESPONSE } from "./logout.schema";
+import { signRefreshToken } from "@/lib/jwt";
+import { generateKeyPair, exportPKCS8, exportSPKI } from "jose";
 
-describe("logoutService (Sprint-0 scaffold)", () => {
-  it("returns MOCK_RESPONSE verbatim", () => {
-    expect(logoutService()).toEqual(MOCK_RESPONSE);
+// ── env setup (before @/lib/config load) ──────────────────────────────────
+const { privateKey, publicKey } = await generateKeyPair("RS256", { extractable: true });
+const pkcs8Pem = await exportPKCS8(privateKey);
+const spkiPem = await exportSPKI(publicKey);
+
+Bun.env.JWT_PRIVATE_KEY = Buffer.from(pkcs8Pem, "utf8").toString("base64");
+Bun.env.JWT_PUBLIC_KEY = Buffer.from(spkiPem, "utf8").toString("base64");
+Bun.env.JWT_REFRESH_EXPIRY = "7d";
+Bun.env.REDIS_URL = "redis://localhost:6379/0";
+
+// ── mocks ──────────────────────────────────────────────────────────────────
+const mockRedisSet = mock(() => Promise.resolve("OK"));
+const mockInsert = mock(() => ({
+  values: mock(() => Promise.resolve()),
+}));
+
+mock.module("@/lib/redis", () => ({
+  redis: {
+    set: mockRedisSet,
+  },
+}));
+
+mock.module("@/db/client", () => ({
+  db: {
+    transaction: mock((cb: (tx: unknown) => Promise<unknown>) => cb({ insert: mockInsert })),
+  },
+}));
+
+describe("logoutService", () => {
+  const actorId = "user-1";
+  const ipAddress = "127.0.0.1";
+
+  beforeEach(() => {
+    mockRedisSet.mockClear();
+    mockInsert.mockClear();
+  });
+
+  it("blacklists the refresh token jti in redis if present and audits", async () => {
+    const jti = "test-refresh-jti";
+    const refreshToken = await signRefreshToken({ userId: actorId, jti });
+
+    const result = await logoutService({ refreshToken, actorId, ipAddress });
+
+    expect(result.message).toBe("Berhasil keluar dari sistem");
+    expect(mockRedisSet).toHaveBeenCalled();
+    expect(mockInsert).toHaveBeenCalled();
+
+    // Verify audit log values
+    const insertMock = mockInsert.mock;
+    const firstResult = insertMock.results[0];
+    if (!firstResult) throw new Error("mockInsert.results[0] is undefined");
+
+    const valuesMock = (
+      firstResult.value as unknown as { values: { mock: { calls: unknown[][] } } }
+    ).values.mock;
+    const firstCall = valuesMock.calls[0];
+    if (!firstCall) throw new Error("valuesMock.calls[0] is undefined");
+
+    const auditArgs = firstCall[0] as { action: string; beforeState: { jti: string } };
+
+    expect(auditArgs.action).toBe("logout");
+    expect(auditArgs.beforeState).toEqual({ jti });
+  });
+
+  it("succeeds even if refresh token is missing", async () => {
+    const result = await logoutService({ refreshToken: null, actorId, ipAddress });
+
+    expect(result.message).toBe("Berhasil keluar dari sistem");
+    expect(mockRedisSet.mock.calls.length).toBe(0);
+    expect(mockInsert).toHaveBeenCalled();
+
+    const firstResult = mockInsert.mock.results[0];
+    if (!firstResult) throw new Error("mockInsert.results[0] is undefined");
+
+    const valuesMock = (
+      firstResult.value as unknown as { values: { mock: { calls: unknown[][] } } }
+    ).values.mock;
+    const firstCall = valuesMock.calls[0];
+    if (!firstCall) throw new Error("valuesMock.calls[0] is undefined");
+
+    const auditArgs = firstCall[0] as { beforeState: unknown };
+    expect(auditArgs.beforeState).toBeNull();
+  });
+
+  it("succeeds even if refresh token is invalid/expired", async () => {
+    const result = await logoutService({ refreshToken: "invalid-token", actorId, ipAddress });
+
+    expect(result.message).toBe("Berhasil keluar dari sistem");
+    expect(mockRedisSet.mock.calls.length).toBe(0);
+    expect(mockInsert).toHaveBeenCalled();
   });
 });
