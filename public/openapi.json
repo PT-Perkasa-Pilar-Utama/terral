@@ -891,8 +891,7 @@
             "default": ""
           },
           "is_active": {
-            "type": "string",
-            "default": "true"
+            "type": "string"
           },
           "page": {
             "type": "string"
@@ -1243,22 +1242,13 @@
             "default": ""
           },
           "is_active": {
-            "type": "string",
-            "default": "true"
+            "type": "string"
           },
           "page": {
-            "default": 1,
-            "type": "integer",
-            "exclusiveMinimum": true,
-            "maximum": 9007199254740991,
-            "minimum": 0
+            "type": "string"
           },
           "limit": {
-            "default": 20,
-            "type": "integer",
-            "exclusiveMinimum": true,
-            "maximum": 9007199254740991,
-            "minimum": 0
+            "type": "string"
           }
         }
       },
@@ -1594,22 +1584,13 @@
             "default": ""
           },
           "is_active": {
-            "type": "string",
-            "default": "true"
+            "type": "string"
           },
           "page": {
-            "default": 1,
-            "type": "integer",
-            "exclusiveMinimum": true,
-            "maximum": 9007199254740991,
-            "minimum": 0
+            "type": "string"
           },
           "limit": {
-            "default": 20,
-            "type": "integer",
-            "exclusiveMinimum": true,
-            "maximum": 9007199254740991,
-            "minimum": 0
+            "type": "string"
           },
           "type": {
             "type": "string",
@@ -1986,22 +1967,13 @@
             "default": ""
           },
           "is_active": {
-            "type": "string",
-            "default": "true"
+            "type": "string"
           },
           "page": {
-            "default": 1,
-            "type": "integer",
-            "exclusiveMinimum": true,
-            "maximum": 9007199254740991,
-            "minimum": 0
+            "type": "string"
           },
           "limit": {
-            "default": 20,
-            "type": "integer",
-            "exclusiveMinimum": true,
-            "maximum": 9007199254740991,
-            "minimum": 0
+            "type": "string"
           }
         }
       },
@@ -3334,22 +3306,13 @@
             "default": ""
           },
           "is_active": {
-            "type": "string",
-            "default": "true"
+            "type": "string"
           },
           "page": {
-            "default": 1,
-            "type": "integer",
-            "exclusiveMinimum": true,
-            "maximum": 9007199254740991,
-            "minimum": 0
+            "type": "string"
           },
           "limit": {
-            "default": 20,
-            "type": "integer",
-            "exclusiveMinimum": true,
-            "maximum": 9007199254740991,
-            "minimum": 0
+            "type": "string"
           }
         }
       },
