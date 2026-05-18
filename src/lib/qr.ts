@@ -2,6 +2,8 @@
 //   /api/v1/documents/vouchers/<id>/redeem?t=<qr_token>
 // where `<qr_token>` is `v1.<base64url(HMAC-SHA256(QR_HMAC_SECRET, payload))>`.
 //
+// Complies with BE-S1-07 and AC-04.02 security specifications.
+//
 // The version prefix is reserved so we can rotate the HMAC scheme without
 // invalidating already-printed vouchers. v1 is the only valid prefix today.
 //
