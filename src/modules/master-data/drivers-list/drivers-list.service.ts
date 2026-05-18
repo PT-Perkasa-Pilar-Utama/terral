@@ -1,4 +1,4 @@
-import { masterDataRepository } from "../master-data.repository";
+import { findAvailableDrivers } from "../master-data.repository";
 import { getCached, setCached } from "@/lib/cache";
 import type { driversListResponse } from "./drivers-list.schema";
 
@@ -22,7 +22,7 @@ export async function driversListService(
   const cached = await getCached<driversListResponse>(cacheKey);
   if (cached) return cached;
 
-  const { rows, total } = await masterDataRepository.findAvailableDrivers({
+  const { rows, total } = await findAvailableDrivers({
     q,
     isActive,
     limit,
