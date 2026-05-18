@@ -5,6 +5,7 @@ type Toast = {
   };
 };
 
+// TODO(FE-S1-03): replace with real toast implementation blocked on FE-S1-03
 export function useToast(): Toast {
   return {
     toast: {
