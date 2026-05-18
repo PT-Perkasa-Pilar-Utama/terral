@@ -1,7 +1,30 @@
-import { MOCK_RESPONSE } from "./travel-allowance-rates-lookup.schema";
-import type { TravelAllowanceRatesLookupResponse } from "./travel-allowance-rates-lookup.schema";
+import { findActiveTravelAllowanceRate } from "../master-data.repository";
+import { UnprocessableEntityError } from "@/lib/errors";
+import type {
+  TravelAllowanceRatesLookupQuery,
+  TravelAllowanceRatesLookupResponse,
+} from "./travel-allowance-rates-lookup.schema";
 
-// Sprint-0 scaffold. Real implementation lands per docs/TASK_BREAKDOWN.md.
-export function travelAllowanceRatesLookupService(): TravelAllowanceRatesLookupResponse {
-  return MOCK_RESPONSE;
+export async function travelAllowanceRatesLookupService(
+  params: TravelAllowanceRatesLookupQuery,
+): Promise<TravelAllowanceRatesLookupResponse> {
+  const row = await findActiveTravelAllowanceRate(
+    params.origin_location_id,
+    params.destination_location_id,
+  );
+
+  if (!row) {
+    throw new UnprocessableEntityError(
+      "TRAVEL_ALLOWANCE_MAPPING_MISSING",
+      "Tarif uang jalan tidak ditemukan untuk rute ini",
+    );
+  }
+
+  return {
+    success: true,
+    data: {
+      amount: Math.round(parseFloat(row.amount)),
+      currency: row.currency,
+    },
+  };
 }
