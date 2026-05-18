@@ -11,7 +11,7 @@
     "dev": "bun --bun next dev",
     "build": "bun run openapi:generate && bun --bun next build",
     "start": "bun --bun next start",
-    "type-check": "bunx tsgo --noEmit && bun run --cwd packages/shared type-check",
+    "type-check": "bunx --bun @typescript/native-preview --noEmit && bun run --cwd packages/shared type-check",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "fmt": "oxfmt --check",
