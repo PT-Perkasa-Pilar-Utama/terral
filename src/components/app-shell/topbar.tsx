@@ -160,7 +160,7 @@ function AvatarDropdown({
               strokeWidth={1.75}
             />
           </svg>
-          Akun
+          Account
         </button>
 
         <button
@@ -179,25 +179,17 @@ function AvatarDropdown({
               strokeLinecap="round"
               strokeLinejoin="round"
               strokeWidth={1.75}
+              d="M16 17l5-5-5-5"
+            />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M21 12H9" />
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={1.75}
               d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"
             />
-            <polyline
-              points="16 17 21 12 16 7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={1.75}
-            />
-            <line
-              x1="21"
-              y1="12"
-              x2="9"
-              y2="12"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={1.75}
-            />
           </svg>
-          Keluar
+          Logout
         </button>
       </div>
     </>
