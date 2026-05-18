@@ -55,7 +55,7 @@ export function CreateWorkOrderView(): JSX.Element {
                 ]}
               />
 
-              {/* TODO(FE-S1-09): Ganti jadi <AutocompleteField resource="customers" /> */}
+              {/* TODO(FE-S1-09): replace with <AutocompleteField resource="customers" /> blocked on FE-S1-09 */}
               <Input
                 layout="horizontal"
                 label="Nama Pelanggan"
@@ -64,7 +64,7 @@ export function CreateWorkOrderView(): JSX.Element {
                 error={form.formState.errors.customer_id?.message}
               />
 
-              {/* TODO(FE-S1-09): Ganti jadi <AutocompleteField resource="locations" /> */}
+              {/* TODO(FE-S1-09): replace with <AutocompleteField resource="locations" /> blocked on FE-S1-09 */}
               <Input
                 layout="horizontal"
                 label="Lokasi Asal"
@@ -73,7 +73,7 @@ export function CreateWorkOrderView(): JSX.Element {
                 error={form.formState.errors.origin_location_id?.message}
               />
 
-              {/* TODO(FE-S1-09): Ganti jadi <AutocompleteField resource="locations" /> */}
+              {/* TODO(FE-S1-09): replace with <AutocompleteField resource="locations" /> blocked on FE-S1-09 */}
               <Input
                 layout="horizontal"
                 label="Lokasi Tujuan"
@@ -82,7 +82,7 @@ export function CreateWorkOrderView(): JSX.Element {
                 error={form.formState.errors.destination_location_id?.message}
               />
 
-              {/* TODO(FE-S1-09): Ganti jadi <AutocompleteField resource="materials" /> */}
+              {/* TODO(FE-S1-09): replace with <AutocompleteField resource="materials" /> blocked on FE-S1-09 */}
               <Input
                 layout="horizontal"
                 label={
@@ -113,7 +113,7 @@ export function CreateWorkOrderView(): JSX.Element {
                 ]}
               />
 
-              {/* TODO(FE-S1-09): Ganti jadi <AutocompleteField resource="vehicles" /> */}
+              {/* TODO(FE-S1-09): replace with <AutocompleteField resource="vehicles" /> blocked on FE-S1-09 */}
               <Input
                 layout="horizontal"
                 label="Nopol Kendaraan"
@@ -122,7 +122,7 @@ export function CreateWorkOrderView(): JSX.Element {
                 error={form.formState.errors.vehicle_id?.message}
               />
 
-              {/* TODO(FE-S1-09): Ganti jadi <AutocompleteField resource="drivers" /> */}
+              {/* TODO(FE-S1-09): replace with <AutocompleteField resource="drivers" /> blocked on FE-S1-09 */}
               <Input
                 layout="horizontal"
                 label="Nama Sopir"
@@ -193,7 +193,7 @@ export function CreateWorkOrderView(): JSX.Element {
                     type="text"
                     placeholder="Nominal uang jalan"
                     disabled={!hasTravelAllowance}
-                    value={hasTravelAllowance ? "500.000" : ""}
+                    value=""
                     readOnly
                     className={`w-full border rounded px-3 py-2 text-sm placeholder-gray-400 focus:outline-none transition-colors ${
                       !hasTravelAllowance

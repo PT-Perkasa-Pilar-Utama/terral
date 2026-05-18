@@ -4,6 +4,7 @@ type Auth = {
   };
 };
 
+// TODO(FE-S1-03): replace with real auth context blocked on FE-S1-03
 export function useAuth(): Auth {
   return {
     user: {
