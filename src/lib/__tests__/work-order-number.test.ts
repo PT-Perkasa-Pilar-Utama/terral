@@ -1,4 +1,7 @@
 import { describe, it, expect, mock, beforeEach, afterAll } from "bun:test";
+import type { WorkOrderNumberDb, WorkOrderNumberRedis } from "@/lib/work-order-number";
+import type { workOrderDailyCounters } from "@/db/schema";
+import type { sql } from "drizzle-orm";
 
 const originalEnv = { ...Bun.env };
 
@@ -28,37 +31,44 @@ afterAll(() => {
 type RedisDouble = {
   incr: ReturnType<typeof mock>;
   expire: ReturnType<typeof mock>;
-};
+} & WorkOrderNumberRedis;
 
 function fakeRedis(): RedisDouble {
   return {
-    incr: mock(async (_key: string) => 1),
-    expire: mock(async (_key: string, _ttl: number) => 1),
+    incr: mock(async () => 1),
+    expire: mock(async () => 1),
   };
 }
 
 type DbDouble = {
-  insertCalls: Array<{ values: unknown; onConflict: unknown }>;
+  insertCalls: Array<{
+    values: { counterDate: string; nextNumber: number };
+    onConflict: unknown;
+  }>;
   returningSeq: number;
-  insert: (table: unknown) => unknown;
-};
+} & WorkOrderNumberDb;
 
 function fakeDb(returningSeq = 1): DbDouble {
   const state: DbDouble = {
     insertCalls: [],
     returningSeq,
-    insert: () => undefined,
+    insert: (_table: typeof workOrderDailyCounters) => {
+      return {
+        values: (values: { counterDate: string; nextNumber: number }) => ({
+          onConflictDoUpdate: (onConflict: {
+            target: typeof workOrderDailyCounters.counterDate;
+            set: { nextNumber: ReturnType<typeof sql> };
+          }) => {
+            state.insertCalls.push({ values, onConflict });
+            const mockPromise = Promise.resolve();
+            return Object.assign(mockPromise, {
+              returning: async () => [{ nextNumber: state.returningSeq + 1 }],
+            });
+          },
+        }),
+      };
+    },
   };
-  state.insert = (_table: unknown) => ({
-    values: (values: unknown) => ({
-      onConflictDoUpdate: (onConflict: unknown) => {
-        state.insertCalls.push({ values, onConflict });
-        return {
-          returning: async () => [{ nextNumber: state.returningSeq + 1 }],
-        };
-      },
-    }),
-  });
   return state;
 }
 
@@ -96,11 +106,7 @@ describe("allocateWorkOrderNumber (Redis happy path)", () => {
   it("uses Redis INCR and pads the sequence", async () => {
     redis.incr.mockImplementation(async () => 17);
     const at = new Date("2026-01-10T08:00:00Z");
-    const number = await allocateWorkOrderNumber(
-      db as unknown as Parameters<typeof allocateWorkOrderNumber>[0],
-      redis as unknown as Parameters<typeof allocateWorkOrderNumber>[1],
-      at,
-    );
+    const number = await allocateWorkOrderNumber(db, redis, at);
     expect(number).toBe("260110-0017");
     expect(redis.incr).toHaveBeenCalledWith("work-order:counter:260110");
     expect(redis.expire).toHaveBeenCalled();
@@ -115,11 +121,7 @@ describe("allocateWorkOrderNumber (Postgres fallback)", () => {
     });
     const db = fakeDb(42); // postgres returning nextNumber = 43, so allocated = 42
     const at = new Date("2026-01-10T08:00:00Z");
-    const number = await allocateWorkOrderNumber(
-      db as unknown as Parameters<typeof allocateWorkOrderNumber>[0],
-      redis as unknown as Parameters<typeof allocateWorkOrderNumber>[1],
-      at,
-    );
+    const number = await allocateWorkOrderNumber(db, redis, at);
     expect(number).toBe("260110-0042");
     expect(db.insertCalls.length).toBeGreaterThan(0);
   });

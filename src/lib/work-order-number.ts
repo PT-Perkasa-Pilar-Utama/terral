@@ -9,14 +9,32 @@
 // the wall-clock date in that timezone so the format is stable irrespective
 // of server locale.
 
-import type { RedisClient } from "bun";
 import { sql } from "drizzle-orm";
-import type { Database } from "@/db/client";
 import { workOrderDailyCounters } from "@/db/schema";
 
 const TIMEZONE = "Asia/Jakarta";
 const REDIS_PREFIX = "work-order:counter:";
 const REDIS_TTL_SECONDS = 60 * 60 * 48; // 48h, gives a safe overlap across midnight rolls.
+
+export type WorkOrderNumberDb = {
+  insert: (table: typeof workOrderDailyCounters) => {
+    values: (values: { counterDate: string; nextNumber: number }) => {
+      onConflictDoUpdate: (config: {
+        target: typeof workOrderDailyCounters.counterDate;
+        set: { nextNumber: ReturnType<typeof sql> };
+      }) => {
+        returning: (config: {
+          nextNumber: typeof workOrderDailyCounters.nextNumber;
+        }) => Promise<Array<{ nextNumber: number }>>;
+      } & Promise<unknown>;
+    };
+  };
+};
+
+export type WorkOrderNumberRedis = {
+  incr: (key: string) => Promise<number>;
+  expire: (key: string, seconds: number) => Promise<number | boolean>;
+};
 
 // YYMMDD in Asia/Jakarta. Example: 2026-01-10 -> "260110".
 export function yyMMddJakarta(now: Date = new Date()): string {
@@ -52,8 +70,8 @@ export function formatWorkOrderNumber(yyMMdd: string, sequence: number): string 
 // success so it stays roughly in sync — useful when Redis is wiped and the
 // fallback path takes over later in the day.
 export async function allocateWorkOrderNumber(
-  db: Database,
-  redis: RedisClient,
+  db: WorkOrderNumberDb,
+  redis: WorkOrderNumberRedis,
   now: Date = new Date(),
 ): Promise<string> {
   const yyMMdd = yyMMddJakarta(now);
@@ -72,7 +90,7 @@ export async function allocateWorkOrderNumber(
   return formatWorkOrderNumber(yyMMdd, fallbackSeq);
 }
 
-async function tryRedis(redis: RedisClient, yyMMdd: string): Promise<number | null> {
+async function tryRedis(redis: WorkOrderNumberRedis, yyMMdd: string): Promise<number | null> {
   try {
     const key = `${REDIS_PREFIX}${yyMMdd}`;
     const value = await redis.incr(key);
@@ -83,7 +101,11 @@ async function tryRedis(redis: RedisClient, yyMMdd: string): Promise<number | nu
   }
 }
 
-async function syncPostgresCounter(db: Database, yyMMdd: string, sequence: number): Promise<void> {
+async function syncPostgresCounter(
+  db: WorkOrderNumberDb,
+  yyMMdd: string,
+  sequence: number,
+): Promise<void> {
   const counterDate = `20${yyMMdd.slice(0, 2)}-${yyMMdd.slice(2, 4)}-${yyMMdd.slice(4, 6)}`;
   await db
     .insert(workOrderDailyCounters)
@@ -94,7 +116,7 @@ async function syncPostgresCounter(db: Database, yyMMdd: string, sequence: numbe
     });
 }
 
-async function allocateFromPostgres(db: Database, yyMMdd: string): Promise<number> {
+async function allocateFromPostgres(db: WorkOrderNumberDb, yyMMdd: string): Promise<number> {
   const counterDate = `20${yyMMdd.slice(0, 2)}-${yyMMdd.slice(2, 4)}-${yyMMdd.slice(4, 6)}`;
   // Upsert returning the current value, then ++.
   const rows = await db
