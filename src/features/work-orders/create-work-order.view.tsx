@@ -31,7 +31,7 @@ export function CreateWorkOrderView(): JSX.Element {
 
       <div className="p-4 sm:p-6 max-w-7xl mx-auto w-full">
         <p className="text-gray-500 text-xs sm:text-sm mb-6">
-          Please fill out the form below to start creating a work order.
+          Lengkapi formulir di bawah ini untuk membuat SPK baru.
         </p>
         <form>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-12 gap-y-5">
@@ -158,30 +158,14 @@ export function CreateWorkOrderView(): JSX.Element {
 
               <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 w-full">
                 <div className="text-sm text-gray-700 sm:w-52 sm:shrink-0 flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      form.setValue("has_travel_allowance", !hasTravelAllowance, {
-                        shouldDirty: true,
-                        shouldValidate: true,
-                      })
-                    }
-                    className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all shrink-0 ${
-                      hasTravelAllowance ? "border-red-500 bg-white" : "border-gray-300 bg-white"
-                    }`}
-                  >
-                    {hasTravelAllowance && (
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                        <path
-                          d="M5 12.5L10 17L19 7"
-                          stroke="#EF4444"
-                          strokeWidth="3"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    )}
-                  </button>
+                  <input
+                    type="checkbox"
+                    aria-label="Uang jalan dimuka"
+                    checked={hasTravelAllowance}
+                    className="w-5 h-5 accent-red-600 cursor-pointer rounded border-gray-300 shrink-0"
+                    {...form.register("has_travel_allowance")}
+                  />
+
                   <span className="text-gray-700 whitespace-nowrap">Uang jalan dimuka</span>
                   <span className="text-xs text-gray-400 whitespace-nowrap font-normal">
                     (optional)

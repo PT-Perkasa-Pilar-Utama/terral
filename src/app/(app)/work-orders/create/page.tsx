@@ -6,6 +6,7 @@ import {
 } from "@/components/app-shell/sample-ids";
 import { MOCK_REQUEST as CREATE_MOCK } from "@/modules/work-orders/create/create.schema";
 import { CreateWorkOrderView } from "@/features/work-orders/create-work-order.view";
+import { ErrorBoundary } from "@/components/app-shell/error-boundary";
 
 // Buat SPK (+). Fieldman 1 only per AC-01.01. The form drives:
 //   - five master-data autocompletes (customers, materials, locations,
@@ -17,7 +18,9 @@ import { CreateWorkOrderView } from "@/features/work-orders/create-work-order.vi
 export default function Page(): React.JSX.Element {
   return (
     <>
-      <CreateWorkOrderView />
+      <ErrorBoundary>
+        <CreateWorkOrderView />
+      </ErrorBoundary>
       <PlaceholderPage
         title="Buat SPK (+)"
         card="FE-S1-08 / FE-S1-09 / FE-S1-10 / FE-S1-11 / FE-S1-12"

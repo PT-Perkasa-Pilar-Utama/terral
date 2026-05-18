@@ -54,34 +54,41 @@ export function useCreateWorkOrderPresenter(): {
 
   const handleSend = form.handleSubmit(async (values: CreateWorkOrderRequest) => {
     setIsSubmitting(true);
-    const result = await createWorkOrderApi.create(values);
-    setIsSubmitting(false);
 
-    if (!result.ok) {
-      if (result.error.code === "DUPLICATE_DELIVERY_NOTE_NUMBER") {
-        form.setError("delivery_note_number", {
-          message: "No. Surat Jalan sudah terpakai",
-        });
-      } else if (result.error.code === "DUPLICATE_DELIVERY_ORDER_NUMBER") {
-        form.setError("delivery_order_number", {
-          message: "No. DO sudah terpakai",
-        });
-      } else if (result.error.code === "DUPLICATE_ENTRY") {
-        form.setError("delivery_note_number", {
-          message: "No. Surat Jalan dan No. DO sudah terpakai",
-        });
-        form.setError("delivery_order_number", {
-          message: "No. Surat Jalan dan No. DO sudah terpakai",
-        });
-      } else {
-        toast.error(result.error.message || "Gagal mengirim SPK");
+    try {
+      const result = await createWorkOrderApi.create(values);
+
+      if (!result.ok) {
+        if (result.error.code === "DUPLICATE_DELIVERY_NOTE_NUMBER") {
+          form.setError("delivery_note_number", {
+            message: "No. Surat Jalan sudah terpakai",
+          });
+        } else if (result.error.code === "DUPLICATE_DELIVERY_ORDER_NUMBER") {
+          form.setError("delivery_order_number", {
+            message: "No. DO sudah terpakai",
+          });
+        } else if (result.error.code === "DUPLICATE_ENTRY") {
+          form.setError("delivery_note_number", {
+            message: "No. Surat Jalan dan No. DO sudah terpakai",
+          });
+          form.setError("delivery_order_number", {
+            message: "No. Surat Jalan dan No. DO sudah terpakai",
+          });
+        } else {
+          toast.error(result.error.message || "Gagal mengirim SPK");
+        }
+
+        return;
       }
-      return;
-    }
 
-    clearDraft(draftKey);
-    setSentOnce(true);
-    toast.success("SPK berhasil dikirim");
+      clearDraft(draftKey);
+      setSentOnce(true);
+      toast.success("SPK berhasil dikirim");
+    } catch {
+      toast.error("Terjadi kesalahan saat mengirim SPK");
+    } finally {
+      setIsSubmitting(false);
+    }
   });
 
   const handlePrint = () => {

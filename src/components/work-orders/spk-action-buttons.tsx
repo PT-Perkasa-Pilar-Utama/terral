@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import { ArrowLeft, Save, Send, Printer } from "lucide-react";
-import { Button } from "@/components/button";
+import Button from "@/components/button";
 
 export type SpkActionButtonsProps = {
   savedOnce: boolean;
@@ -47,18 +47,36 @@ export function SpkActionButtons({
       )}
 
       {!canPrint && (
-        <Button type="button" variant="primary" onClick={onSave} disabled={!canSave}>
+        <Button
+          type="button"
+          variant="primary"
+          onClick={onSave}
+          disabled={!canSave}
+          title={!canSave ? "Isi semua field wajib untuk menyimpan" : undefined}
+        >
           <Save size={14} />
           Simpan
         </Button>
       )}
 
-      <Button type="button" variant="primary" onClick={onSend} disabled={!canSend}>
+      <Button
+        type="button"
+        variant="primary"
+        onClick={onSend}
+        disabled={!canSend}
+        title={!canSend ? "Simpan SPK terlebih dahulu untuk mengirim" : undefined}
+      >
         <Send size={14} />
         {isSubmitting ? "Mengirim..." : "Kirim"}
       </Button>
 
-      <Button type="button" variant="primary" onClick={onPrint} disabled={!canPrint}>
+      <Button
+        type="button"
+        variant="primary"
+        onClick={onPrint}
+        disabled={!canPrint}
+        title={!canPrint ? "Kirim SPK terlebih dahulu untuk mencetak" : undefined}
+      >
         <Printer size={14} />
         Cetak
       </Button>
