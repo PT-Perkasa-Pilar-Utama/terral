@@ -15,7 +15,7 @@ export type SpkActionButtonsProps = {
   onBack?: () => void;
 };
 
-export function SpkActionButtons({
+export default function SpkActionButtons({
   savedOnce,
   sentOnce,
   canSave,
