@@ -1,8 +1,7 @@
 import type { NextRequest } from "next/server";
-import { NextResponse } from "next/server";
 import { locationsListService } from "./locations-list.service";
 import { locationsListQuerySchema } from "./locations-list.schema";
-import { jsonFromUnknown, jsonError } from "@/lib/http";
+import { jsonFromUnknown, jsonError, jsonOk } from "@/lib/http";
 
 export async function locationsListHandler(req: NextRequest): Promise<Response> {
   try {
@@ -29,7 +28,7 @@ export async function locationsListHandler(req: NextRequest): Promise<Response> 
       limit,
       type,
     });
-    return NextResponse.json(result);
+    return jsonOk(result.data, 200, result.meta);
   } catch (err) {
     return jsonFromUnknown(err);
   }
