@@ -19,13 +19,12 @@ export async function loginService(input: LoginRequest): Promise<LoginServiceRes
   }
 
   // Narrow id: PK column always has a value, but Drizzle infers string | null
-  // due to defaultRandom(). Guard instead of assertion.
+  // due to defaultRandom().
   const userId = user.id;
   if (userId === null) {
     throw new InternalError();
   }
 
-  // Narrow role via Zod parse instead of `as` cast.
   const parsedRole = roleSchema.parse(user.role);
 
   const accessJti = crypto.randomUUID();
