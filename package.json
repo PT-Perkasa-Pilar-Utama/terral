@@ -38,7 +38,6 @@
     "@hookform/resolvers": "5.2.2",
     "@terral/shared": "workspace:*",
     "drizzle-orm": "0.45.2",
-    "ioredis": "5.4.1",
     "jose": "5.9.6",
     "next": "16.2.6",
     "qrcode": "1.5.4",

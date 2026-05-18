@@ -1,6 +1,27 @@
 import { z } from "@/lib/zod";
 import { vehicleSchema } from "../master-data.schema";
 
+export const vehiclesListQuerySchema = z.object({
+  q: z.string().optional().default(""),
+  is_active: z
+    .string()
+    .optional()
+    .transform((val) => val !== "false")
+    .default("true"),
+  page: z
+    .string()
+    .optional()
+    .transform((val) => parseInt(val ?? "1", 10))
+    .pipe(z.number().int().positive().default(1)),
+  limit: z
+    .string()
+    .optional()
+    .transform((val) => parseInt(val ?? "20", 10))
+    .pipe(z.number().int().positive().default(20)),
+});
+
+export type VehiclesListQuery = z.infer<typeof vehiclesListQuerySchema>;
+
 export const vehiclesListResponseSchema = z.object({
   success: z.literal(true),
   data: z.array(vehicleSchema),
