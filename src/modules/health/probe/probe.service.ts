@@ -4,8 +4,7 @@
 // Probes never throw — they always resolve a 200 envelope whose `status`
 // enum carries the verdict.
 
-import { Redis } from "ioredis";
-import { S3Client } from "bun";
+import { RedisClient, S3Client } from "bun";
 import { sql as drizzleSql } from "drizzle-orm";
 import { config } from "@/lib/config";
 import type { ComponentHealthResponse, ServicesProbeResponse } from "./probe.schema";
@@ -48,17 +47,8 @@ export async function probeDb(): Promise<ComponentHealthResponse> {
 
 export async function probeRedis(): Promise<ComponentHealthResponse> {
   const startedAt = performance.now();
-  const client = new Redis(config.REDIS_URL, {
-    lazyConnect: true,
-    maxRetriesPerRequest: 1,
-    connectTimeout: 2000,
-  });
-  // ioredis emits `error` whenever a socket fails. We surface that as
-  // `status: "down"` via the try/catch below, so the noop handler here only
-  // exists to keep the event from bubbling to the process as "unhandled".
-  client.on("error", () => {});
+  const client = new RedisClient(config.REDIS_URL, { connectionTimeout: 500 });
   try {
-    await client.connect();
     const reply = await client.ping();
     if (reply !== "PONG") {
       return buildResponse("degraded", elapsedMs(startedAt), `unexpected ping reply: ${reply}`);
@@ -67,7 +57,7 @@ export async function probeRedis(): Promise<ComponentHealthResponse> {
   } catch (err) {
     return buildResponse("down", elapsedMs(startedAt), describe(err));
   } finally {
-    client.disconnect();
+    client.close();
   }
 }
 
