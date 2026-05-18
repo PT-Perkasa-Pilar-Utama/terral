@@ -1,5 +1,6 @@
 import { z } from "@/lib/zod";
 import { successEnvelope } from "@/lib/api-envelope";
+import { WORK_ORDER_NUMBER_PATTERN } from "@terral/shared";
 
 export const createWorkOrderRequestSchema = z.object({
   order_date: z.string(),
@@ -18,7 +19,10 @@ export const createWorkOrderRequestSchema = z.object({
 export type CreateWorkOrderRequest = z.infer<typeof createWorkOrderRequestSchema>;
 
 export const createWorkOrderResponseSchema = successEnvelope(
-  z.object({ id: z.string().uuid(), work_order_number: z.string() }),
+  z.object({
+    id: z.string().uuid(),
+    work_order_number: z.string().regex(WORK_ORDER_NUMBER_PATTERN),
+  }),
 );
 export type CreateWorkOrderResponse = z.infer<typeof createWorkOrderResponseSchema>;
 
