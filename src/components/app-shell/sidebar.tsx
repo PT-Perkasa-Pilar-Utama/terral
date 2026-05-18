@@ -19,19 +19,10 @@ export default function Sidebar({ collapsed = false }: SidebarProps): React.JSX.
   const catalogFont: React.CSSProperties = { fontFamily: "'Catalog', sans-serif" };
 
   return (
-    <aside
-      className={`
-        flex-shrink-0 border-r border-slate-200 bg-white
-        flex flex-col h-full py-3 transition-all duration-200 overflow-hidden
-        ${collapsed ? "w-[52px]" : "w-[240px]"}
-      `}
-    >
+    <aside className="w-64 flex-shrink-0 border-r border-[var(--color-divider,#e2e8f0)] bg-white flex flex-col h-full py-4 shadow-sm">
       <nav className="flex flex-col gap-1">
-        {/* Work Order (SPK) */}
         <div
-          className={`flex items-center gap-2.5 px-3 py-2 ${
-            isWorkOrderActive ? "bg-red-50 text-red-600 font-semibold" : "text-slate-700"
-          }`}
+          className={`flex items-center gap-3 px-6 py-2.5 ${isWorkOrderActive ? "bg-red-50 text-red-600 font-semibold" : "text-slate-700"}`}
         >
           <BriefcaseBusiness
             className={`w-5 h-5 flex-shrink-0 ${isWorkOrderActive ? "text-red-600" : "text-slate-400"}`}
@@ -81,9 +72,8 @@ export default function Sidebar({ collapsed = false }: SidebarProps): React.JSX.
           </ul>
         )}
 
-        <div className="my-3 mx-3 border-t border-slate-200" />
+        <div className="my-4 mx-6 border-t border-[var(--color-divider,#e2e8f0)]" />
 
-        {/* Audit Trail */}
         <Link
           href="/audit-trail"
           className={`flex items-center gap-2.5 px-3 py-2 ${
