@@ -1,15 +1,25 @@
-import { TopBar } from "@/components/app-shell/topbar";
+"use client";
 
-// Authenticated app route group layout. Topbar across the top, content fills
-// the rest. The full role-aware sidebar lands in FE-S1-01 once the auth
-// context exposes the current role; Sprint 0 ships only the inline endpoint
-// tester + the single "→ Work Orders Ongoing" jump-off from the login page,
-// so the sidebar would be empty noise right now.
-export default function AppLayout({ children }: { children: React.ReactNode }): React.JSX.Element {
+import { useState } from "react";
+import TopBar from "@/components/app-shell/topbar";
+import Sidebar from "@/components/app-shell/sidebar";
+
+type AppLayoutProps = {
+  children: React.ReactNode;
+};
+
+export default function AppLayout({ children }: AppLayoutProps): React.JSX.Element {
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  const toggleSidebar = (): void => setSidebarCollapsed((prev) => !prev);
+
   return (
-    <div className="flex min-h-screen flex-col">
-      <TopBar />
-      <main className="flex-1 p-6">{children}</main>
+    <div className="flex flex-col h-screen overflow-hidden bg-slate-50">
+      <TopBar onMenuClick={toggleSidebar} />
+      <div className="flex flex-1 overflow-hidden">
+        <Sidebar collapsed={sidebarCollapsed} />
+        <main className="flex-1 overflow-y-auto p-6">{children}</main>
+      </div>
     </div>
   );
 }
