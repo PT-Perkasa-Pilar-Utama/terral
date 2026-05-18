@@ -9,7 +9,7 @@
 // the wall-clock date in that timezone so the format is stable irrespective
 // of server locale.
 
-import type { Redis } from "ioredis";
+import type { RedisClient } from "bun";
 import { sql } from "drizzle-orm";
 import type { Database } from "@/db/client";
 import { workOrderDailyCounters } from "@/db/schema";
@@ -53,7 +53,7 @@ export function formatWorkOrderNumber(yyMMdd: string, sequence: number): string 
 // fallback path takes over later in the day.
 export async function allocateWorkOrderNumber(
   db: Database,
-  redis: Redis,
+  redis: RedisClient,
   now: Date = new Date(),
 ): Promise<string> {
   const yyMMdd = yyMMddJakarta(now);
@@ -72,7 +72,7 @@ export async function allocateWorkOrderNumber(
   return formatWorkOrderNumber(yyMMdd, fallbackSeq);
 }
 
-async function tryRedis(redis: Redis, yyMMdd: string): Promise<number | null> {
+async function tryRedis(redis: RedisClient, yyMMdd: string): Promise<number | null> {
   try {
     const key = `${REDIS_PREFIX}${yyMMdd}`;
     const value = await redis.incr(key);
