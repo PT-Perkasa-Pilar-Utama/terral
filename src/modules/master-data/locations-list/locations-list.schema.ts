@@ -1,6 +1,28 @@
 import { z } from "@/lib/zod";
 import { locationSchema } from "../master-data.schema";
 
+export const locationsListQuerySchema = z.object({
+  q: z.string().optional().default(""),
+  is_active: z
+    .string()
+    .optional()
+    .transform((val) => val !== "false")
+    .default("true"),
+  page: z
+    .string()
+    .optional()
+    .transform((val) => parseInt(val ?? "1", 10))
+    .pipe(z.number().int().positive().default(1)),
+  limit: z
+    .string()
+    .optional()
+    .transform((val) => parseInt(val ?? "20", 10))
+    .pipe(z.number().int().positive().default(20)),
+  type: z.string().optional().default(""),
+});
+
+export type LocationsListQuery = z.infer<typeof locationsListQuerySchema>;
+
 export const locationsListResponseSchema = z.object({
   success: z.literal(true),
   data: z.array(locationSchema),

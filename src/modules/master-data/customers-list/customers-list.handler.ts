@@ -1,7 +1,35 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { customersListService } from "./customers-list.service";
+import { customersListQuerySchema } from "./customers-list.schema";
+import { jsonFromUnknown, jsonError } from "@/lib/http";
 
-export function customersListHandler(_req: NextRequest): Response {
-  return NextResponse.json(customersListService());
+export async function customersListHandler(req: NextRequest): Promise<Response> {
+  try {
+    const { searchParams } = new URL(req.url);
+    const parsed = customersListQuerySchema.safeParse(Object.fromEntries(searchParams));
+
+    if (!parsed.success) {
+      const fieldErrors = parsed.error.flatten().fieldErrors;
+      const details: Array<{ field: string; message: string }> = [];
+      for (const [field, messages] of Object.entries(fieldErrors)) {
+        if (messages && messages.length > 0) {
+          details.push({ field, message: messages[0] ?? "" });
+        }
+      }
+      return jsonError("VALIDATION_ERROR", "Data tidak valid", 400, details);
+    }
+
+    const { q, is_active, page, limit } = parsed.data;
+
+    const result = await customersListService({
+      q,
+      isActive: is_active,
+      page,
+      limit,
+    });
+    return NextResponse.json(result);
+  } catch (err) {
+    return jsonFromUnknown(err);
+  }
 }
