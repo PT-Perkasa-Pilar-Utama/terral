@@ -76,11 +76,7 @@ export default function Sidebar({ collapsed = false }: SidebarProps): React.JSX.
 
         <Link
           href="/audit-trail"
-          className={`flex items-center gap-2.5 px-3 py-2 ${
-            isAuditActive
-              ? "bg-red-50 text-red-600 font-semibold"
-              : "text-slate-700 hover:bg-slate-50"
-          }`}
+          className={`flex items-center gap-3 px-6 py-2.5 ${isAuditActive ? "bg-red-50 text-red-600 font-semibold" : "text-slate-700 hover:bg-slate-50"}`}
         >
           <ShieldCheck
             className={`w-5 h-5 flex-shrink-0 ${isAuditActive ? "text-red-600" : "text-slate-400"}`}
