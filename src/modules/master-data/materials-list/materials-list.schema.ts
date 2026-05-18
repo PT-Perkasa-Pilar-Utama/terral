@@ -6,18 +6,26 @@ export const materialsListQuerySchema = z.object({
   is_active: z
     .string()
     .optional()
-    .transform((val) => val !== "false")
-    .default("true"),
+    .transform((val) => {
+      if (val === undefined) return true;
+      return val !== "false";
+    }),
   page: z
     .string()
     .optional()
-    .transform((val) => parseInt(val ?? "1", 10))
-    .pipe(z.number().int().positive().default(1)),
+    .transform((val) => {
+      if (val === undefined) return 1;
+      const parsed = parseInt(val, 10);
+      return isNaN(parsed) || parsed < 1 ? 1 : parsed;
+    }),
   limit: z
     .string()
     .optional()
-    .transform((val) => parseInt(val ?? "20", 10))
-    .pipe(z.number().int().positive().default(20)),
+    .transform((val) => {
+      if (val === undefined) return 20;
+      const parsed = parseInt(val, 10);
+      return isNaN(parsed) || parsed < 1 ? 20 : parsed;
+    }),
 });
 
 export type MaterialsListQuery = z.infer<typeof materialsListQuerySchema>;
