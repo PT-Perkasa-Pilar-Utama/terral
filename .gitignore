@@ -61,3 +61,6 @@ src/db/migrations/.snapshots/
 .claude/settings.local.json
 
 sandbox
+
+# Postman
+terral.postman_collection.json
