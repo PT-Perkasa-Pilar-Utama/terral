@@ -1,0 +1,176 @@
+import type { JSX, ReactNode } from "react";
+import { useState, useRef, useEffect } from "react";
+import { Loader2 } from "lucide-react";
+import { useAutocomplete } from "./use-autocomplete";
+import type { AutocompleteParams } from "./use-autocomplete";
+
+export type AutocompleteFieldProps<TRow> = {
+  label?: ReactNode | undefined;
+  placeholder?: string | undefined;
+  resource: "customers" | "materials" | "locations" | "vehicles" | "drivers";
+  filter?: Record<string, string> | undefined;
+  value: string | null;
+  onChange: (id: string | null, row: TRow | null) => void;
+  displayKey?: string | undefined;
+  error?: string | undefined;
+  mandatory?: boolean | undefined;
+  layout?: "vertical" | "horizontal" | undefined;
+  disabled?: boolean | undefined;
+};
+
+export function AutocompleteField<
+  TRow extends { id: string; code?: string; [key: string]: unknown },
+>({
+  label,
+  placeholder = "Ketik di sini...",
+  resource,
+  filter,
+  value,
+  onChange,
+  displayKey = "name",
+  error,
+  mandatory,
+  layout = "vertical",
+  disabled,
+}: AutocompleteFieldProps<TRow>): JSX.Element {
+  const [inputValue, setInputValue] = useState("");
+  const [isOpen, setIsOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  const params: AutocompleteParams = {
+    resource,
+    query: inputValue,
+  };
+  if (filter) {
+    params.filter = filter;
+  }
+
+  const { items, loading } = useAutocomplete<TRow>(params);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const handleSelect = (item: TRow) => {
+    const displayValue = item[displayKey] ? String(item[displayKey]) : "";
+    setInputValue(displayValue);
+    onChange(item.id, item);
+    setIsOpen(false);
+    setActiveIndex(-1);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!isOpen) return;
+
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev < items.length - 1 ? prev + 1 : prev));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev > 0 ? prev - 1 : -1));
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (activeIndex >= 0 && items[activeIndex]) {
+        handleSelect(items[activeIndex]);
+      }
+    } else if (e.key === "Escape") {
+      setIsOpen(false);
+    }
+  };
+
+  const isHorizontal = layout === "horizontal";
+
+  const renderDropdownContent = () => {
+    if (loading) {
+      return (
+        <div className="flex items-center justify-center p-4 text-sm text-gray-500">
+          <Loader2 size={16} className="animate-spin mr-2" /> Memuat data...
+        </div>
+      );
+    }
+
+    if (items.length === 0) {
+      return <div className="p-4 text-sm text-gray-500 text-center">Data tidak ditemukan</div>;
+    }
+
+    return (
+      <ul className="py-1">
+        {items.map((item, index) => {
+          const displayValue = item[displayKey] ? String(item[displayKey]) : "";
+          return (
+            <li
+              key={item.id}
+              onClick={() => handleSelect(item)}
+              onMouseEnter={() => setActiveIndex(index)}
+              className={`px-4 py-2 text-sm cursor-pointer transition-colors ${
+                activeIndex === index
+                  ? "bg-blue-50 text-blue-700"
+                  : "text-gray-700 hover:bg-gray-50"
+              }`}
+            >
+              {item.code ? (
+                <span>
+                  <span className="font-medium">{item.code}</span> - {displayValue}
+                </span>
+              ) : (
+                displayValue
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    );
+  };
+
+  return (
+    <div
+      ref={wrapperRef}
+      className={
+        isHorizontal ? "flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 w-full" : "w-full"
+      }
+    >
+      {label && (
+        <label
+          className={`text-sm text-gray-700 ${isHorizontal ? "sm:w-52 sm:shrink-0" : "block mb-1"}`}
+        >
+          {label} {mandatory && <span className="text-red-600">*</span>}
+        </label>
+      )}
+
+      <div className="flex-1 min-w-0 relative">
+        <input
+          type="text"
+          value={inputValue}
+          disabled={disabled}
+          placeholder={placeholder}
+          onFocus={() => setIsOpen(true)}
+          onChange={(e) => {
+            setInputValue(e.target.value);
+            setIsOpen(true);
+            if (value) onChange(null, null);
+          }}
+          onKeyDown={handleKeyDown}
+          className={`w-full border rounded px-3 py-2 text-sm transition-colors focus:outline-none focus:border-blue-400 focus:ring-blue-400 focus:ring-1 ${
+            error
+              ? "border-red-500 focus:ring-red-500 focus:border-red-500 bg-red-50 text-red-600"
+              : "border-gray-300 text-gray-700 placeholder-gray-400"
+          } ${disabled ? "bg-gray-100 cursor-not-allowed text-gray-500" : "bg-white"}`}
+        />
+
+        {isOpen && !disabled && (
+          <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-y-auto">
+            {renderDropdownContent()}
+          </div>
+        )}
+        {error && <p className="text-red-600 text-xs mt-1">{error}</p>}
+      </div>
+    </div>
+  );
+}

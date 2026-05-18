@@ -1,11 +1,13 @@
 "use client";
 
 import type { JSX } from "react";
+import { Controller } from "react-hook-form";
 import { useCreateWorkOrderPresenter } from "./create-work-order.presenter";
 import { Input } from "@/components/input";
 import { Select } from "@/components/dropdown";
 import { PageHeader } from "@/components/page-header";
 import SpkActionButtons from "@/components/work-orders/spk-action-buttons";
+import { AutocompleteField } from "@/components/forms/autocomplete-field";
 
 export function CreateWorkOrderView(): JSX.Element {
   const {
@@ -55,49 +57,87 @@ export function CreateWorkOrderView(): JSX.Element {
                 ]}
               />
 
-              {/* TODO(FE-S1-09): replace with <AutocompleteField resource="customers" /> blocked on FE-S1-09 */}
-              <Input
-                layout="horizontal"
-                label="Nama Pelanggan"
-                placeholder="Ketik di sini..."
-                {...form.register("customer_id")}
-                error={form.formState.errors.customer_id?.message}
+              <Controller
+                name="customer_id"
+                control={form.control}
+                render={({ field }) => (
+                  <AutocompleteField
+                    layout="horizontal"
+                    label="Nama Pelanggan"
+                    resource="customers"
+                    value={field.value ?? ""}
+                    onChange={(id) => field.onChange(id || undefined)}
+                    error={
+                      form.formState.errors.customer_id ? "Wajib dipilih dari daftar" : undefined
+                    }
+                  />
+                )}
               />
 
-              {/* TODO(FE-S1-09): replace with <AutocompleteField resource="locations" /> blocked on FE-S1-09 */}
-              <Input
-                layout="horizontal"
-                label="Lokasi Asal"
-                placeholder="Ketik di sini..."
-                {...form.register("origin_location_id")}
-                error={form.formState.errors.origin_location_id?.message}
+              <Controller
+                name="origin_location_id"
+                control={form.control}
+                render={({ field }) => (
+                  <AutocompleteField
+                    layout="horizontal"
+                    label="Lokasi Asal"
+                    resource="locations"
+                    filter={{ type: "origin,bidirectional" }}
+                    value={field.value ?? ""}
+                    onChange={(id) => field.onChange(id || undefined)}
+                    error={
+                      form.formState.errors.origin_location_id
+                        ? "Wajib dipilih dari daftar"
+                        : undefined
+                    }
+                  />
+                )}
               />
 
-              {/* TODO(FE-S1-09): replace with <AutocompleteField resource="locations" /> blocked on FE-S1-09 */}
-              <Input
-                layout="horizontal"
-                label="Lokasi Tujuan"
-                placeholder="Ketik di sini..."
-                {...form.register("destination_location_id")}
-                error={form.formState.errors.destination_location_id?.message}
+              <Controller
+                name="destination_location_id"
+                control={form.control}
+                render={({ field }) => (
+                  <AutocompleteField
+                    layout="horizontal"
+                    label="Lokasi Tujuan"
+                    resource="locations"
+                    filter={{ type: "destination,bidirectional" }}
+                    value={field.value ?? ""}
+                    onChange={(id) => field.onChange(id || undefined)}
+                    error={
+                      form.formState.errors.destination_location_id
+                        ? "Wajib dipilih dari daftar"
+                        : undefined
+                    }
+                  />
+                )}
               />
 
-              {/* TODO(FE-S1-09): replace with <AutocompleteField resource="materials" /> blocked on FE-S1-09 */}
-              <Input
-                layout="horizontal"
-                label={
-                  <span className="flex items-center gap-1.5">
-                    Nama Material
-                    {isTruckingOnly && (
-                      <span className="text-xs text-gray-400 font-normal whitespace-nowrap">
-                        (optional)
+              <Controller
+                name="material_id"
+                control={form.control}
+                render={({ field }) => (
+                  <AutocompleteField
+                    layout="horizontal"
+                    label={
+                      <span className="flex items-center gap-1.5">
+                        Nama Material
+                        {isTruckingOnly && (
+                          <span className="text-xs text-gray-400 font-normal whitespace-nowrap">
+                            (optional)
+                          </span>
+                        )}
                       </span>
-                    )}
-                  </span>
-                }
-                placeholder="Ketik di sini..."
-                {...form.register("material_id")}
-                error={form.formState.errors.material_id?.message}
+                    }
+                    resource="materials"
+                    value={field.value ?? ""}
+                    onChange={(id) => field.onChange(id || undefined)}
+                    error={
+                      form.formState.errors.material_id ? "Wajib dipilih dari daftar" : undefined
+                    }
+                  />
+                )}
               />
             </div>
 
@@ -113,22 +153,39 @@ export function CreateWorkOrderView(): JSX.Element {
                 ]}
               />
 
-              {/* TODO(FE-S1-09): replace with <AutocompleteField resource="vehicles" /> blocked on FE-S1-09 */}
-              <Input
-                layout="horizontal"
-                label="Nopol Kendaraan"
-                placeholder="Ketik di sini..."
-                {...form.register("vehicle_id")}
-                error={form.formState.errors.vehicle_id?.message}
+              <Controller
+                name="vehicle_id"
+                control={form.control}
+                render={({ field }) => (
+                  <AutocompleteField
+                    layout="horizontal"
+                    label="Nopol Kendaraan"
+                    resource="vehicles"
+                    displayKey="plate_number"
+                    value={field.value ?? ""}
+                    onChange={(id) => field.onChange(id || undefined)}
+                    error={
+                      form.formState.errors.vehicle_id ? "Wajib dipilih dari daftar" : undefined
+                    }
+                  />
+                )}
               />
 
-              {/* TODO(FE-S1-09): replace with <AutocompleteField resource="drivers" /> blocked on FE-S1-09 */}
-              <Input
-                layout="horizontal"
-                label="Nama Sopir"
-                placeholder="Ketik di sini..."
-                {...form.register("driver_id")}
-                error={form.formState.errors.driver_id?.message}
+              <Controller
+                name="driver_id"
+                control={form.control}
+                render={({ field }) => (
+                  <AutocompleteField
+                    layout="horizontal"
+                    label="Nama Sopir"
+                    resource="drivers"
+                    value={field.value ?? ""}
+                    onChange={(id) => field.onChange(id || undefined)}
+                    error={
+                      form.formState.errors.driver_id ? "Wajib dipilih dari daftar" : undefined
+                    }
+                  />
+                )}
               />
 
               <Input
