@@ -8,6 +8,25 @@ export const workOrderListResponseSchema = z.object({
 });
 export type WorkOrderListResponse = z.infer<typeof workOrderListResponseSchema>;
 
+export const workOrderListQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  sort: z.string().default("created_at"),
+  order: z.enum(["asc", "desc"]).default("desc"),
+  status: z.enum(["ongoing", "ready_to_process", "done"]).optional(),
+  q: z.string().optional(),
+  customer_id: z.string().uuid().optional(),
+  order_date_from: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal tidak valid (YYYY-MM-DD)")
+    .optional(),
+  order_date_to: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal tidak valid (YYYY-MM-DD)")
+    .optional(),
+});
+export type WorkOrderListQuery = z.infer<typeof workOrderListQuerySchema>;
+
 export const MOCK_RESPONSE: WorkOrderListResponse = {
   success: true,
   data: [
@@ -15,24 +34,27 @@ export const MOCK_RESPONSE: WorkOrderListResponse = {
       id: "11112222-3333-4444-5555-666677770017",
       work_order_number: "260110-0017",
       display_number: null,
-      status: "ongoing",
-      order_date: "2026-01-10",
-      order_type: "trucking_material",
+      delivery_note_number: "2600018",
+      delivery_order_number: "260006",
       customer: {
         id: "cd1a4e10-2c8b-4a01-9a0d-1d2f00000001",
         code: "PBI",
         name: "PT Pembangunan Berkah Indonesia",
       },
-      delivery_note_number: "2600018",
-      delivery_order_number: "260006",
-      vehicle: {
-        id: "e3a4e10f-2c8b-4a01-9a0d-1d2f00003001",
-        plate_number: "B 9898 AKK",
+      order_type: "trucking_material",
+      vehicle_type: "internal",
+      order_date: "2026-01-10",
+      completion_date: null,
+      material: {
+        id: "11112222-3333-4444-5555-666677770018",
+        name: "Screening Item B",
       },
-      driver: {
-        id: "f4a4e10f-2c8b-4a01-9a0d-1d2f00004001",
-        name: "Yusuf",
-      },
+      plate_number: "B 9898 AKK",
+      status: "ongoing",
+      travel_allowance_amount: 500000,
+      additional_travel_allowance_amount: 0,
+      primary_voucher_status: "active",
+      additional_voucher_status: null,
       created_at: "2026-01-10T09:15:00+07:00",
       updated_at: null,
     },
