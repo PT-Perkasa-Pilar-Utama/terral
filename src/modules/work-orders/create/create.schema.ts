@@ -4,10 +4,16 @@ import { WORK_ORDER_NUMBER_PATTERN } from "@terral/shared";
 
 export const createWorkOrderRequestSchema = z
   .object({
-    order_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal order harus YYYY-MM-DD"),
+    order_date: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal order harus YYYY-MM-DD"),
     order_type: z.enum(["trucking_material", "trucking_only"]),
     customer_id: z.string().uuid("ID Pelanggan tidak valid"),
-    material_id: z.string().uuid("ID Material tidak valid").nullable().optional(),
+    material_id: z
+      .string()
+      .uuid("ID Material tidak valid")
+      .nullable()
+      .optional(),
     origin_location_id: z.string().uuid("ID Lokasi Asal tidak valid"),
     destination_location_id: z.string().uuid("ID Lokasi Tujuan tidak valid"),
     vehicle_type: z.enum(["internal", "external"]),
@@ -26,7 +32,10 @@ export const createWorkOrderRequestSchema = z
           message: "Material wajib diisi untuk jenis order Trucking + Material",
         });
       }
-      if (!data.delivery_order_number || data.delivery_order_number.trim() === "") {
+      if (
+        !data.delivery_order_number ||
+        data.delivery_order_number.trim() === ""
+      ) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ["delivery_order_number"],
@@ -36,7 +45,9 @@ export const createWorkOrderRequestSchema = z
     }
   });
 
-export type CreateWorkOrderRequest = z.infer<typeof createWorkOrderRequestSchema>;
+export type CreateWorkOrderRequest = z.infer<
+  typeof createWorkOrderRequestSchema
+>;
 
 export const createWorkOrderResponseSchema = successEnvelope(
   z.object({
@@ -52,7 +63,9 @@ export const createWorkOrderResponseSchema = successEnvelope(
   }),
 );
 
-export type CreateWorkOrderResponse = z.infer<typeof createWorkOrderResponseSchema>;
+export type CreateWorkOrderResponse = z.infer<
+  typeof createWorkOrderResponseSchema
+>;
 
 export const MOCK_REQUEST: CreateWorkOrderRequest = {
   order_date: "2026-01-10",
