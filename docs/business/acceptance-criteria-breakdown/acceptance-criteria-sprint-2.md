@@ -158,7 +158,7 @@ When Saya mengklik tombol "Simpan"
 Then Notifikasi success muncul dengan teks "Perubahan SPK berhasil disimpan"
 ```
 
-### AC-07.09 — Kembali ke halaman Proses SPK setelah menyimpan dan mengirim hasil pengeditan detail SPK I
+### AC-07.09 — Kembali ke halaman "Proses SPK" setelah menyimpan dan mengirim hasil pengeditan detail SPK I
 
 ```gherkin
 Given Saya seorang Fieldman 2

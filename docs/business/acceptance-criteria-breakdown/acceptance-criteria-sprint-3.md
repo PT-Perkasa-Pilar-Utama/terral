@@ -28,7 +28,7 @@ Then Sistem menampilkan tombol:
   - Reprint Voucher UJ
 ```
 
-### AC-05.02 — Mengakses halaman edit untuk menambahkan Uang Jalan
+### AC-05.02 — Mengkases halaman edit untuk menambahkan Uang Jalan
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -102,7 +102,7 @@ When Saya mengklik tombol "Edit SPK" dari kolom Action pada row SPK
 Then Halaman "Edit SPK" terbuka menampilkan form yang berisi semua data SPK yang sudah tersimpan
 ```
 
-### AC-10.02 — Fieldman 1 mengedit field SPK yang diizinkan
+### AC-10.02 — Fieldman1 mengedit field SPK yang diizinkan
 
 ```gherkin
 Given Saya seorang Fieldman 1

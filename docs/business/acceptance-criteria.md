@@ -31,30 +31,26 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-01.10 — Melihat tombol kembali/back tetap disable sebelum mencetak SPK
 - AC-01.11 — SPK muncul di halaman Surat Perintah Kerja (SPK) yang berstatus Ongoing
 - AC-01.12 — Melihat hasil generate nomor SPK dengan format YYMMDD-XXXX
-- AC-01.14 — Melihat field Tanggal Order menunjukkan tanggal saat pengguna membuat SPK
-- AC-01.15 — SPK muncul dengan field Created Date terisi dengan tanggal pembuatan SPK
-- AC-01.16 — SPK yang baru dibuat dan belum diedit memiliki field Updated Date yang belum terisi
-- AC-01.17 — Field Material dan No. DO bersifat opsional saat pilih Jenis Order Trucking Only
-- AC-01.18 — Field Material dan No. DO bersifat mandatory saat pilih Jenis Order Trucking & Material
-- AC-01.19 — Melihat validasi error untuk No. Surat Jalan yang sudah pernah digunakan
-- AC-01.20 — Melihat validasi error No. DO yang sudah pernah digunakan
-- AC-01.21 — Melihat validasi error Surat Jalan dan No. DO yang sudah pernah digunakan
-
-> Note: AC-01.13 is not present in the source; numbering skips from .12 to .14.
+- AC-01.13 — Melihat field Tanggal Order menunjukkan tanggal saat pengguna membuat SPK
+- AC-01.14 — SPK muncul dengan field Created Date terisi dengan tanggal pembuatan SPK
+- AC-01.15 — SPK yang baru dibuat dan belum diedit memiliki field Updated Date yang belum terisi
+- AC-01.16 — Field Material dan No. DO bersifat opsional saat pilih Jenis Order Trucking Only
+- AC-01.17 — Field Material dan No. DO bersifat mandatory saat pilih Jenis Order Trucking & Material
+- AC-01.18 — Melihat validasi error untuk No. Surat Jalan yang sudah pernah digunakan
+- AC-01.19 — Melihat validasi error No. DO yang sudah pernah digunakan
+- AC-01.20 — Melihat validasi error Surat Jalan dan No. DO yang sudah pernah digunakan
 
 ### US-02 Mengisi Data di Field Auto Complete (Fieldman 1)
 
 - AC-02.01 — Filter list pelanggan di field Nama Pelanggan berdasarkan kata kunci
-- AC-02.03 — Memilih pelanggan dari hasil filter
-- AC-02.04 — Filter list lokasi di field Lokasi Asal dan Lokasi Tujuan berdasarkan kata kunci
-- AC-02.05 — Memilih lokasi dari hasil filter
-- AC-02.06 — Filter list nama sopir di field Nama Sopir berdasarkan kata kunci
-- AC-02.07 — Memilih sopir dari hasil filter
-- AC-02.08 — Filter pencarian bersifat case insensitive untuk setiap field auto complete
-- AC-02.09 — Hasil pencarian kosong jika data tidak ditemukan
-- AC-02.10 — Menghapus input untuk melihat semua data kembali
-
-> Note: AC-02.02 is not present in the source; numbering jumps from .01 to .03.
+- AC-02.02 — Memilih pelanggan dari hasil filter
+- AC-02.03 — Filter list lokasi di field Lokasi Asal dan Lokasi Tujuan berdasarkan kata kunci
+- AC-02.04 — Memilih lokasi dari hasil filter
+- AC-02.05 — Filter list nama sopir di field Nama Sopir berdasarkan kata kunci
+- AC-02.06 — Memilih sopir dari hasil filter
+- AC-02.07 — Filter pencarian bersifat case insensitive untuk setiap field auto complete
+- AC-02.08 — Hasil pencarian kosong jika data tidak ditemukan
+- AC-02.09 — Menghapus input untuk melihat semua data kembali
 
 ### US-03 Mengisi Uang Jalan Otomatis (Fieldman 1)
 
@@ -95,8 +91,6 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-15.02 — Melihat notifikasi success login
 - AC-15.03 — Login Akun Gagal karena salah memasukkan username dan/atau password
 
-> Note: source had three rows all labeled AC-15.01; renumbered to AC-15.01, AC-15.02, AC-15.03 so each scenario has a unique id.
-
 ### US-16 Logout Akun (Fieldman 1, Fieldman 2, Super Admin)
 
 - AC-16.01 — Logout Akun
@@ -121,10 +115,10 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-07.03 — Mengedit detail SPK
 - AC-07.04 — Melihat field dari form SPK yang dapat diedit
 - AC-07.05 — Mengaktifikan field yang akan diedit
-- AC-07.06 — Tombol pensil berubah menjadi tombol checklist
+- AC-07.06 — Tombol dengan icon pensil (edit) berubah menjadi tombol dengan icon checklist (simpan)
 - AC-07.07 — Menyimpan hasil pengeditan dari field yang saya edit
 - AC-07.08 — Menyimpan hasil pengeditan detail SPK secara keseluruhan
-- AC-07.09 — Kembali ke halaman Proses SPK setelah menyimpan dan mengirim hasil pengeditan detail SPK I
+- AC-07.09 — Kembali ke halaman "Proses SPK" setelah menyimpan dan mengirim hasil pengeditan detail SPK I
 - AC-07.10 — Menyelesaikan pemeriksaan data SPK di Section I
 
 ### US-08 Memproses SPK (Input Detail SPK 2) (Fieldman 2)
@@ -143,9 +137,9 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-09.03 — Tombol Simpan aktif setelah upload lengkap
 - AC-09.04 — Melihat notifikasi success setelah berhasil menyimpan lampiran SPK
 - AC-09.05 — Tombol Kirim aktif setelah berhasil menyimpan lampiran SPK
-- AC-09.06 — Redirect ke halaman SPK Done setelah berhasil memproses SPK
+- AC-09.06 — Redirect ke halaman Surat Perintah Kerja (SPK) yang berstatus Done setelah berhasil memproses SPK
 - AC-09.07 — Melihat notifikasi success setelah submit SPK
-- AC-09.08 — SPK berpindah ke halaman SPK berstatus Done
+- AC-09.08 — SPK berpindah ke halaman Surat Perintah Kerja (SPK) yang berstatus Done
 - AC-09.09 — Nomor SPK ditambah prefix sesuai jenis order
 
 ### US-14 Melihat Riwayat Perubahan Data SPK (Fieldman 1, Fieldman 2, Super Admin)
@@ -163,10 +157,10 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 
 ### US-05 Menambah Uang Jalan (Super Admin)
 
-- AC-05.01 — Melihat tombol Penambah UJ muncul di kolom Action ketika Uang Jalan dari SPK sudah dicairkan
-- AC-05.02 — Mengakses halaman edit untuk menambahkan Uang Jalan
+- AC-05.01 — Melihat tombol Penambah UJ muncul di kolom Action ketika Uang Jalan dari SPK yang dibuat sudah dicairkan
+- AC-05.02 — Mengkases halaman edit untuk menambahkan Uang Jalan
 - AC-05.03 — Menambah uang jalan dari SPK dengan uang jalan yang sudah dicairkan
-- AC-05.04 — Redirect ke halaman SPK Ongoing setelah berhasil menambah uang jalan
+- AC-05.04 — Redirect ke halaman Surat Perintah Kerja (SPK) yang berstatus Ongoing setelah berhasil menambah uang jalan
 - AC-05.05 — Melihat notifikasi success setelah berhasil mengirim data penambahan uang jalan
 - AC-05.06 — Tombol Print Voucher UJ Tambahan muncul di kolom Action
 - AC-05.07 — Total uang jalan terakumulasi
@@ -174,20 +168,20 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 ### US-10 Mengedit SPK (Fieldman 1, Fieldman 2, Super Admin)
 
 - AC-10.01 — Membuka form Edit SPK
-- AC-10.02 — Fieldman 1 mengedit field SPK yang diizinkan
+- AC-10.02 — Fieldman1 mengedit field SPK yang diizinkan
 - AC-10.03 — Super Admin dapat mengedit seluruh field SPK yang berstatus Ongoing
 - AC-10.04 — Membuka halaman Edit SPK yang berstatus Done
-- AC-10.05 — Super Admin dapat edit semua field pada Section I untuk SPK berstatus Done
+- AC-10.05 — Super Admin dapat edit semua field pada Section I - Detail SPK 1 untuk SPK berstatus Done
 - AC-10.06 — Super Admin tidak dapat mengedit field "Uang Jalan Dimuka" jika status sudah Terbayar
 - AC-10.07 — Fieldman 2 dapat mengedit SPK di Section II dan Section III
 - AC-10.08 — Keterangan status voucher uang jalan SPK di halaman Edit SPK
 - AC-10.09 — Mengaktifkan field yang akan diedit
-- AC-10.10 — Tombol pensil berubah menjadi tombol checklist
+- AC-10.10 — Tombol dengan icon pensil (edit) berubah menjadi tombol dengan icon checklist (simpan)
 - AC-10.11 — Menyimpan perubahan data dari field yang diedit
 - AC-10.12 — Menyimpan perubahan data secara keseluruhan
 - AC-10.13 — Tombol Kirim aktif setelah berhasil menyimpan perubahan SPK
 - AC-10.14 — Mengirimkan perubahan data setelah berhasil menyimpan data
-- AC-10.15 — Redirect ke halaman SPK Ongoing/Done setelah berhasil mengirim perubahan SPK
+- AC-10.15 — Redirect ke halaman Surat Perintah Kerja (SPK) yang berstatus Ongoing ataupun Done setelah berhasil mengirim perubahan SPK di masing-masing status
 - AC-10.16 — Perubahan tercatat di Edit History
 
 ### US-11 Melihat Detail SPK (Fieldman 1, Fieldman 2, Super Admin)
