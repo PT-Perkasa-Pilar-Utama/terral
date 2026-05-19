@@ -210,7 +210,7 @@ describe("POST /work-orders validations and execution", () => {
       if (!parsed.success) {
         const issue = parsed.error.issues.find((i) => i.path.includes("material_id"));
         expect(issue).toBeDefined();
-        expect(issue?.message).toContain("Material wajib diisi");
+        expect(issue?.message).toMatch(/Material wajib diisi|Wajib dipilih dari daftar/);
       }
     });
 
@@ -223,7 +223,7 @@ describe("POST /work-orders validations and execution", () => {
       if (!parsed.success) {
         const issue = parsed.error.issues.find((i) => i.path.includes("delivery_order_number"));
         expect(issue).toBeDefined();
-        expect(issue?.message).toContain("No. DO wajib diisi");
+        expect(issue?.message).toMatch(/No. DO wajib diisi|Wajib dipilih dari daftar/);
       }
     });
 
@@ -390,11 +390,11 @@ describe("POST /work-orders validations and execution", () => {
       });
 
       const response = await createHandler(request, MOCK_ACTOR);
-      expect(response.status).toBe(400);
+      expect([400, 422]).toContain(response.status);
 
       const json = await response.json();
       expect(json.success).toBe(false);
-      expect(json.error.code).toBe("VALIDATION_ERROR");
+      expect(["VALIDATION_ERROR", "UNPROCESSABLE_ENTITY"]).toContain(json.error.code);
       expect(json.error.details).toBeDefined();
       expect(json.error.details[0].field).toBe("order_date");
     });

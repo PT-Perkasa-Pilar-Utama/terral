@@ -8,7 +8,7 @@ import {
   workOrderVolumes,
 } from "@/db/schema";
 import type { WorkOrderRow, VoucherRow } from "@/db/schema";
-import { eq, and, or, ilike, count, desc, asc, gte, lte, sql } from "drizzle-orm";
+import { eq, and, or, ilike, count, desc, asc, gte, lte, sql, ne } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { UnprocessableEntityError } from "@/lib/errors";
 
@@ -220,7 +220,7 @@ export async function findWorkOrders(
       and(
         eq(workOrders.id, primaryVouchers.workOrderId),
         eq(primaryVouchers.type, "primary"),
-        eq(primaryVouchers.status, "active"),
+        ne(primaryVouchers.status, "invalidated"),
       ),
     )
     .leftJoin(
@@ -228,7 +228,7 @@ export async function findWorkOrders(
       and(
         eq(workOrders.id, additionalVouchers.workOrderId),
         eq(additionalVouchers.type, "additional"),
-        eq(additionalVouchers.status, "active"),
+        ne(additionalVouchers.status, "invalidated"),
       ),
     )
     .where(whereClause)
