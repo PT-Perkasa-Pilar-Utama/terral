@@ -10,6 +10,7 @@
 // of server locale.
 
 import { sql, eq } from "drizzle-orm";
+import type { SQL } from "drizzle-orm";
 import { workOrderDailyCounters } from "@/db/schema";
 
 const TIMEZONE = "Asia/Jakarta";
@@ -19,7 +20,7 @@ const REDIS_TTL_SECONDS = 60 * 60 * 48; // 48h, gives a safe overlap across midn
 export type WorkOrderNumberDb = {
   select: (fields: { nextNumber: typeof workOrderDailyCounters.nextNumber }) => {
     from: (table: typeof workOrderDailyCounters) => {
-      where: (whereClause: unknown) => {
+      where: (whereClause: SQL | undefined) => {
         for: (lockMode: "update") => Promise<Array<{ nextNumber: number }>>;
       };
     };
@@ -69,7 +70,7 @@ export function formatWorkOrderNumber(yyMMdd: string, sequence: number): string 
   return `${yyMMdd}-${padded}`;
 }
 
-// Reporter helper for Redis-success opportunistic sync failures (F2 blocker)
+// Report failures during opportunistic Redis-to-Postgres counter synchronization.
 export function reportWorkOrderCounterSyncFailure(error: unknown): void {
   console.error("[work-order-number] Redis-success opportunistic Postgres sync failed:", error);
 }
@@ -130,7 +131,7 @@ async function syncPostgresCounter(
 async function allocateFromPostgres(db: WorkOrderNumberDb, yyMMdd: string): Promise<number> {
   const counterDate = `20${yyMMdd.slice(0, 2)}-${yyMMdd.slice(2, 4)}-${yyMMdd.slice(4, 6)}`;
 
-  // F1 Blocker: Create daily counter row atomically if it does not exist yet to guarantee FOR UPDATE locks a row
+  // Ensure FOR UPDATE locks a real row, including the first allocation of the day.
   await db
     .insert(workOrderDailyCounters)
     .values({ counterDate, nextNumber: 1 })
