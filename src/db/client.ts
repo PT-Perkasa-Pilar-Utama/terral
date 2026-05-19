@@ -10,9 +10,36 @@ import * as schema from "./schema";
 // We use `Bun.SQL` underneath via `drizzle-orm/bun-sql`. Connection pooling
 // and prepared-statement caching are handled by the Bun driver.
 
-export const sql = new SQL(config.DATABASE_URL);
+const createSql = (): SQL => new SQL(config.DATABASE_URL);
+const createDb = () => drizzle({ client: sql, schema, casing: "snake_case" });
 
-export const db = drizzle({ client: sql, schema, casing: "snake_case" });
+type SqlClient = ReturnType<typeof createSql>;
+type DbClient = ReturnType<typeof createDb>;
 
-export type Database = typeof db;
+let sqlClient: SqlClient | null = null;
+let dbClient: DbClient | null = null;
+
+const getSql = (): SqlClient => {
+  sqlClient ??= createSql();
+  return sqlClient;
+};
+
+const getDb = (): DbClient => {
+  dbClient ??= createDb();
+  return dbClient;
+};
+
+export const sql = new Proxy({} as SqlClient, {
+  get(_target, prop, receiver) {
+    return Reflect.get(getSql(), prop, receiver);
+  },
+}) as SqlClient;
+
+export const db = new Proxy({} as DbClient, {
+  get(_target, prop, receiver) {
+    return Reflect.get(getDb(), prop, receiver);
+  },
+}) as DbClient;
+
+export type Database = DbClient;
 export { schema };
