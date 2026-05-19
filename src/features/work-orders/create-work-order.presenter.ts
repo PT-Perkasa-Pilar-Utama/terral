@@ -92,7 +92,7 @@ export function useCreateWorkOrderPresenter(): {
         } finally {
           setIsLoadingAllowance(false);
         }
-      } else if (!hasTravelAllowance) {
+      } else if (!hasTravelAllowance || !originId || !destinationId) {
         setAllowanceAmount(null);
       }
     }
