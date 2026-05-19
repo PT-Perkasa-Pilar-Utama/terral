@@ -3876,16 +3876,15 @@
             "type": "string",
             "nullable": true
           },
-          "status": {
-            "type": "string",
-            "enum": [
-              "ongoing",
-              "ready_to_process",
-              "done"
-            ]
+          "delivery_note_number": {
+            "type": "string"
           },
-          "order_date": {
-            "$ref": "#/components/schemas/isoDate"
+          "delivery_order_number": {
+            "type": "string",
+            "nullable": true
+          },
+          "customer": {
+            "$ref": "#/components/schemas/customerRefSchema"
           },
           "order_type": {
             "type": "string",
@@ -3894,21 +3893,74 @@
               "trucking_only"
             ]
           },
-          "customer": {
-            "$ref": "#/components/schemas/customerRefSchema"
-          },
-          "delivery_note_number": {
-            "type": "string"
-          },
-          "delivery_order_number": {
+          "vehicle_type": {
             "type": "string",
+            "enum": [
+              "internal",
+              "external"
+            ]
+          },
+          "order_date": {
+            "$ref": "#/components/schemas/isoDate"
+          },
+          "completion_date": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/isoDate"
+              }
+            ]
+          },
+          "material": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
             "nullable": true
           },
-          "vehicle": {
-            "$ref": "#/components/schemas/vehicleRefSchema"
+          "plate_number": {
+            "type": "string"
           },
-          "driver": {
-            "$ref": "#/components/schemas/driverRefSchema"
+          "status": {
+            "type": "string",
+            "enum": [
+              "ongoing",
+              "ready_to_process",
+              "done"
+            ]
+          },
+          "travel_allowance_amount": {
+            "type": "integer"
+          },
+          "additional_travel_allowance_amount": {
+            "type": "integer"
+          },
+          "primary_voucher_status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "invalidated",
+              "redeemed"
+            ],
+            "nullable": true
+          },
+          "additional_voucher_status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "invalidated",
+              "redeemed"
+            ],
+            "nullable": true
           },
           "created_at": {
             "$ref": "#/components/schemas/isoTimestamp"
@@ -3925,16 +3977,80 @@
           "id",
           "work_order_number",
           "display_number",
-          "status",
-          "order_date",
-          "order_type",
-          "customer",
           "delivery_note_number",
           "delivery_order_number",
-          "vehicle",
-          "driver",
+          "customer",
+          "order_type",
+          "vehicle_type",
+          "order_date",
+          "completion_date",
+          "material",
+          "plate_number",
+          "status",
+          "travel_allowance_amount",
+          "additional_travel_allowance_amount",
+          "primary_voucher_status",
+          "additional_voucher_status",
           "created_at",
           "updated_at"
+        ]
+      },
+      "workOrderListQuerySchema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "default": 1,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "default": 20,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "sort": {
+            "type": "string",
+            "default": "created_at"
+          },
+          "order": {
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ],
+            "default": "desc"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ongoing",
+              "ready_to_process",
+              "done"
+            ]
+          },
+          "q": {
+            "type": "string"
+          },
+          "customer_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "order_date_from": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "order_date_to": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "page",
+          "limit",
+          "sort",
+          "order"
         ]
       },
       "WorkOrderListResponse": {
