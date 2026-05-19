@@ -30,6 +30,9 @@ export type WorkOrderNumberDb = {
         target: typeof workOrderDailyCounters.counterDate;
         set: { nextNumber: ReturnType<typeof sql> | number };
       }) => Promise<unknown>;
+      onConflictDoNothing: (config?: {
+        target: typeof workOrderDailyCounters.counterDate;
+      }) => Promise<unknown>;
     };
   };
   transaction: <T>(fn: (tx: WorkOrderNumberDb) => Promise<T>) => Promise<T>;
@@ -66,6 +69,11 @@ export function formatWorkOrderNumber(yyMMdd: string, sequence: number): string 
   return `${yyMMdd}-${padded}`;
 }
 
+// Reporter helper for Redis-success opportunistic sync failures (F2 blocker)
+export function reportWorkOrderCounterSyncFailure(error: unknown): void {
+  console.error("[work-order-number] Redis-success opportunistic Postgres sync failed:", error);
+}
+
 // Allocate the next number for today. Tries Redis first; on any failure,
 // falls back to the Postgres counter (which is upserted-and-incremented in a
 // single atomic statement).
@@ -81,12 +89,11 @@ export async function allocateWorkOrderNumber(
   const yyMMdd = yyMMddJakarta(now);
   const seq = await tryRedis(redis, yyMMdd);
   if (seq !== null) {
-    // Best-effort fallback sync. Failures are ignored — Redis is authoritative
-    // when reachable.
+    // Best-effort fallback sync. Reported through project logging path on failure.
     try {
       await syncPostgresCounter(db, yyMMdd, seq);
-    } catch {
-      // intentional
+    } catch (error) {
+      reportWorkOrderCounterSyncFailure(error);
     }
     return formatWorkOrderNumber(yyMMdd, seq);
   }
@@ -122,7 +129,14 @@ async function syncPostgresCounter(
 
 async function allocateFromPostgres(db: WorkOrderNumberDb, yyMMdd: string): Promise<number> {
   const counterDate = `20${yyMMdd.slice(0, 2)}-${yyMMdd.slice(2, 4)}-${yyMMdd.slice(4, 6)}`;
-  // Fallback: SELECT ... FOR UPDATE followed by insert/update.
+
+  // F1 Blocker: Create daily counter row atomically if it does not exist yet to guarantee FOR UPDATE locks a row
+  await db
+    .insert(workOrderDailyCounters)
+    .values({ counterDate, nextNumber: 1 })
+    .onConflictDoNothing({ target: workOrderDailyCounters.counterDate });
+
+  // Lock row using FOR UPDATE
   const rows = await db
     .select({ nextNumber: workOrderDailyCounters.nextNumber })
     .from(workOrderDailyCounters)
