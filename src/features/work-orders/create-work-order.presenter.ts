@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import type { UseFormReturn, DefaultValues } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -14,6 +14,7 @@ import { createWorkOrderApi } from "./create-work-order.api";
 export function useCreateWorkOrderPresenter(): {
   form: UseFormReturn<CreateWorkOrderRequest>;
   isSubmitting: boolean;
+  isMounted: boolean;
   handleSave: (e?: React.BaseSyntheticEvent) => Promise<void>;
   handleSend: (e?: React.BaseSyntheticEvent) => Promise<void>;
   handlePrint: () => void;
@@ -41,10 +42,23 @@ export function useCreateWorkOrderPresenter(): {
     mode: "onChange",
   });
 
+  const [isMounted, setIsMounted] = useState(false);
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
   const isDirtyAndValid = form.formState.isValid && form.formState.isDirty;
   const [savedOnce, setSavedOnce] = useState(false);
   const [sentOnce, setSentOnce] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const orderType = form.watch("order_type");
+
+  useEffect(() => {
+    if (form.formState.isDirty || form.formState.submitCount > 0) {
+      form.trigger(["material_id", "delivery_order_number"]);
+    }
+  }, [orderType, form]);
 
   const handleSave = form.handleSubmit((values: CreateWorkOrderRequest) => {
     saveDraft(draftKey, values);
@@ -98,6 +112,7 @@ export function useCreateWorkOrderPresenter(): {
   return {
     form,
     isSubmitting,
+    isMounted,
     handleSave,
     handleSend,
     handlePrint,
