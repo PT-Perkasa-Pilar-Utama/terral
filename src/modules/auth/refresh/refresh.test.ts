@@ -1,8 +1,11 @@
 import { describe, it, expect, beforeEach, mock } from "bun:test";
+import { NextRequest } from "next/server";
+import { refreshHandler } from "./refresh.handler";
 import { refreshService } from "./refresh.service";
 import { signRefreshToken } from "@/lib/jwt";
 import { generateKeyPair, exportPKCS8, exportSPKI } from "jose";
 import { UnauthorizedError } from "@/lib/errors";
+import { ACCESS_COOKIE_NAME, REFRESH_COOKIE_NAME } from "@terral/shared";
 
 // ── env setup (before @/lib/config load) ──────────────────────────────────
 const { privateKey, publicKey } = await generateKeyPair("RS256", { extractable: true });
@@ -78,6 +81,33 @@ describe("refreshService", () => {
     expect(result.access_token).toBeDefined();
     expect(result.expires_in).toBe(3600);
     expect(mockRedisGet).toHaveBeenCalledWith(`auth:blacklist:${jti}`);
+  });
+
+  it("sets an access cookie for a valid refresh cookie", async () => {
+    const refreshToken = await signRefreshToken({ userId, jti: "handler-refresh-jti" });
+    mockRedisGet.mockResolvedValueOnce(null);
+    resetMockToReturn({
+      id: userId,
+      username: "admin",
+      name: "Admin",
+      role: "super_admin",
+      isActive: true,
+    });
+
+    const req = new NextRequest("https://example.test/api/v1/auth/refresh", {
+      method: "POST",
+      headers: { cookie: `${REFRESH_COOKIE_NAME}=${refreshToken}` },
+    });
+
+    const response = await refreshHandler(req);
+    const setCookie = response.headers.get("set-cookie") ?? "";
+
+    expect(setCookie).toContain(`${ACCESS_COOKIE_NAME}=`);
+    expect(setCookie).toContain("HttpOnly");
+    expect(setCookie).toContain("Secure");
+    expect(setCookie).toContain("SameSite=Strict");
+    expect(setCookie).toContain("Max-Age=3600");
+    expect(setCookie).toContain("Path=/api/v1");
   });
 
   it("throws UnauthorizedError if refresh token is missing", async () => {

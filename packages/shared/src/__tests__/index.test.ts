@@ -15,6 +15,7 @@ import {
   WORK_ORDER_NUMBER_PATTERN,
   DISPLAY_NUMBER_PATTERN,
   ALLOWED_ATTACHMENT_MIME_TYPES,
+  ACCESS_COOKIE_NAME,
   REFRESH_COOKIE_NAME,
 } from "../index";
 
@@ -112,6 +113,10 @@ describe("constants", () => {
     expect(new Set(ALLOWED_ATTACHMENT_MIME_TYPES)).toEqual(
       new Set(["application/pdf", "image/jpeg", "image/png", "image/webp"]),
     );
+  });
+
+  it("ACCESS_COOKIE_NAME is terral_access", () => {
+    expect(ACCESS_COOKIE_NAME).toBe("terral_access");
   });
 
   it("REFRESH_COOKIE_NAME is terral_refresh", () => {
