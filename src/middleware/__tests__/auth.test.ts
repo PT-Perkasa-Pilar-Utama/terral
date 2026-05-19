@@ -21,9 +21,11 @@ Bun.env.S3_REGION = "ap-southeast-1";
 Bun.env.S3_ACCESS_KEY = "AKIAxxxxx";
 Bun.env.S3_SECRET_KEY = "secret";
 
-const { bearerTokenFromRequest, authenticate } = await import("@/middleware/auth");
+const { bearerTokenFromRequest, accessTokenFromCookie, authenticate } =
+  await import("@/middleware/auth");
 const { signAccessToken, resetJwtKeyCache } = await import("@/lib/jwt");
 const { UnauthorizedError } = await import("@/lib/errors");
+const { ACCESS_COOKIE_NAME } = await import("@terral/shared");
 
 resetJwtKeyCache();
 
@@ -61,8 +63,24 @@ describe("bearerTokenFromRequest", () => {
   });
 });
 
+describe("accessTokenFromCookie", () => {
+  it("returns the access token from the cookie header", () => {
+    const req = new Request("https://example.test", {
+      headers: { cookie: `other=value; ${ACCESS_COOKIE_NAME}=abc.def.ghi` },
+    });
+    expect(accessTokenFromCookie(req)).toBe("abc.def.ghi");
+  });
+
+  it("returns null when the access cookie is missing", () => {
+    const req = new Request("https://example.test", {
+      headers: { cookie: "other=value" },
+    });
+    expect(accessTokenFromCookie(req)).toBeNull();
+  });
+});
+
 describe("authenticate", () => {
-  it("returns the AuthUser when the token is valid", async () => {
+  it("returns the AuthUser when the bearer token is valid", async () => {
     const token = await signAccessToken({
       userId: "user-7",
       role: "super_admin",
@@ -77,14 +95,36 @@ describe("authenticate", () => {
     expect(user.jti).toBe("jti-auth-7");
   });
 
-  it("throws UnauthorizedError when no bearer token is present", async () => {
+  it("returns the AuthUser when the access cookie token is valid", async () => {
+    const token = await signAccessToken({
+      userId: "user-cookie-7",
+      role: "fieldman_1",
+      jti: "jti-cookie-7",
+    });
+    const req = new Request("https://example.test", {
+      headers: { cookie: `${ACCESS_COOKIE_NAME}=${token}` },
+    });
+    const user = await authenticate(req);
+    expect(user.id).toBe("user-cookie-7");
+    expect(user.role).toBe("fieldman_1");
+    expect(user.jti).toBe("jti-cookie-7");
+  });
+
+  it("throws UnauthorizedError when no access token is present", async () => {
     const req = new Request("https://example.test");
     await expect(authenticate(req)).rejects.toBeInstanceOf(UnauthorizedError);
   });
 
-  it("throws UnauthorizedError when the token is malformed", async () => {
+  it("throws UnauthorizedError when the bearer token is malformed", async () => {
     const req = new Request("https://example.test", {
       headers: { authorization: "Bearer not.a.real.token" },
+    });
+    await expect(authenticate(req)).rejects.toBeInstanceOf(UnauthorizedError);
+  });
+
+  it("throws UnauthorizedError when the cookie token is malformed", async () => {
+    const req = new Request("https://example.test", {
+      headers: { cookie: `${ACCESS_COOKIE_NAME}=not.a.real.token` },
     });
     await expect(authenticate(req)).rejects.toBeInstanceOf(UnauthorizedError);
   });

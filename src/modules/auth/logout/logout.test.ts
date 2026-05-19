@@ -1,7 +1,10 @@
 import { describe, it, expect, beforeEach, mock } from "bun:test";
+import { NextRequest } from "next/server";
+import { logoutHandler } from "./logout.handler";
 import { logoutService } from "./logout.service";
 import { signRefreshToken } from "@/lib/jwt";
 import { generateKeyPair, exportPKCS8, exportSPKI } from "jose";
+import { ACCESS_COOKIE_NAME, REFRESH_COOKIE_NAME } from "@terral/shared";
 
 // ── env setup (before @/lib/config load) ──────────────────────────────────
 const { privateKey, publicKey } = await generateKeyPair("RS256", { extractable: true });
@@ -93,5 +96,25 @@ describe("logoutService", () => {
     expect(result.message).toBe("Berhasil keluar dari sistem");
     expect(mockRedisSet.mock.calls.length).toBe(0);
     expect(mockInsert).toHaveBeenCalled();
+  });
+
+  it("clears access and refresh cookies", async () => {
+    const req = new NextRequest("https://example.test/api/v1/auth/logout", {
+      method: "POST",
+      headers: { cookie: `${REFRESH_COOKIE_NAME}=invalid-token` },
+    });
+
+    const response = await logoutHandler(req, {
+      id: actorId,
+      role: "super_admin",
+      jti: "access-jti",
+    });
+    const setCookie = response.headers.get("set-cookie") ?? "";
+
+    expect(setCookie).toContain(`${ACCESS_COOKIE_NAME}=;`);
+    expect(setCookie).toContain("Max-Age=0");
+    expect(setCookie).toContain("Path=/api/v1");
+    expect(setCookie).toContain(`${REFRESH_COOKIE_NAME}=;`);
+    expect(setCookie).toContain("Path=/api/v1/auth");
   });
 });

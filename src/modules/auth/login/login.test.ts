@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, mock, afterAll } from "bun:test";
+import { NextRequest } from "next/server";
 import { generateKeyPair, exportPKCS8, exportSPKI } from "jose";
 
 // ── env setup (before any @/lib/config or @/lib/jwt load) ──────────────
@@ -58,6 +59,8 @@ const { resetJwtKeyCache } = await import("@/lib/jwt");
 resetJwtKeyCache();
 
 const { loginService } = await import("./login.service");
+const { loginHandler } = await import("./login.handler");
+const { ACCESS_COOKIE_NAME, REFRESH_COOKIE_NAME } = await import("@terral/shared");
 
 afterAll(() => {
   for (const key of Object.keys(Bun.env)) {
@@ -84,6 +87,10 @@ function resetMockToEmpty(): void {
       })),
     })),
   });
+}
+
+function setCookieHeader(response: Response): string {
+  return response.headers.get("set-cookie") ?? "";
 }
 
 // ── tests ───────────────────────────────────────────────────────────────
@@ -157,5 +164,26 @@ describe("loginService", () => {
     await expect(loginService({ username: "Admin1", password: "wrong" })).rejects.toMatchObject({
       message: "Username atau Password Anda Salah",
     });
+  });
+
+  it("sets access and refresh cookies on valid credentials", async () => {
+    const req = new NextRequest("https://example.test/api/v1/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ username: "Admin1", password: "Admin123!" }),
+      headers: { "content-type": "application/json" },
+    });
+
+    const response = await loginHandler(req);
+    const setCookie = setCookieHeader(response);
+
+    expect(setCookie).toContain(`${ACCESS_COOKIE_NAME}=`);
+    expect(setCookie).toContain("HttpOnly");
+    expect(setCookie).toContain("Secure");
+    expect(setCookie).toContain("SameSite=Strict");
+    expect(setCookie).toContain("Max-Age=3600");
+    expect(setCookie).toContain("Path=/api/v1");
+    expect(setCookie).toContain(`${REFRESH_COOKIE_NAME}=`);
+    expect(setCookie).toContain("Max-Age=604800");
+    expect(setCookie).toContain("Path=/api/v1/auth");
   });
 });
