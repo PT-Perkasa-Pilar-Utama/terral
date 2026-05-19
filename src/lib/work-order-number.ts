@@ -32,6 +32,7 @@ export type WorkOrderNumberDb = {
       }) => Promise<unknown>;
     };
   };
+  transaction: <T>(fn: (tx: WorkOrderNumberDb) => Promise<T>) => Promise<T>;
 };
 
 export type WorkOrderNumberRedis = {
@@ -89,7 +90,7 @@ export async function allocateWorkOrderNumber(
     }
     return formatWorkOrderNumber(yyMMdd, seq);
   }
-  const fallbackSeq = await allocateFromPostgres(db, yyMMdd);
+  const fallbackSeq = await db.transaction(async (tx) => allocateFromPostgres(tx, yyMMdd));
   return formatWorkOrderNumber(yyMMdd, fallbackSeq);
 }
 

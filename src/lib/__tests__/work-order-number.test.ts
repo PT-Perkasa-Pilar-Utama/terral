@@ -80,6 +80,9 @@ function fakeDb(nextNumberVal: number | null = null): DbDouble {
         }),
       };
     },
+    transaction: async <T>(fn: (tx: WorkOrderNumberDb) => Promise<T>): Promise<T> => {
+      return await fn(state);
+    },
   };
   return state;
 }
