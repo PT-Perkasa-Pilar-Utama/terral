@@ -41,29 +41,41 @@ function fakeRedis(): RedisDouble {
 }
 
 type DbDouble = {
+  selectCalls: Array<{
+    fields: unknown;
+    forLock: string;
+  }>;
   insertCalls: Array<{
     values: { counterDate: string; nextNumber: number };
     onConflict: unknown;
   }>;
-  returningSeq: number;
+  nextNumberVal: number | null;
 } & WorkOrderNumberDb;
 
-function fakeDb(returningSeq = 1): DbDouble {
+function fakeDb(nextNumberVal: number | null = null): DbDouble {
   const state: DbDouble = {
+    selectCalls: [],
     insertCalls: [],
-    returningSeq,
-    insert: (_table: typeof workOrderDailyCounters) => {
+    nextNumberVal,
+    select: (fields) => ({
+      from: (_table) => ({
+        where: (_clause) => ({
+          for: async (lockMode: "update") => {
+            state.selectCalls.push({ fields, forLock: lockMode });
+            return state.nextNumberVal !== null ? [{ nextNumber: state.nextNumberVal }] : [];
+          },
+        }),
+      }),
+    }),
+    insert: (_table) => {
       return {
         values: (values: { counterDate: string; nextNumber: number }) => ({
-          onConflictDoUpdate: (onConflict: {
+          onConflictDoUpdate: async (onConflict: {
             target: typeof workOrderDailyCounters.counterDate;
-            set: { nextNumber: ReturnType<typeof sql> };
+            set: { nextNumber: ReturnType<typeof sql> | number };
           }) => {
             state.insertCalls.push({ values, onConflict });
-            const mockPromise = Promise.resolve();
-            return Object.assign(mockPromise, {
-              returning: async () => [{ nextNumber: state.returningSeq + 1 }],
-            });
+            return {};
           },
         }),
       };
@@ -114,15 +126,46 @@ describe("allocateWorkOrderNumber (Redis happy path)", () => {
 });
 
 describe("allocateWorkOrderNumber (Postgres fallback)", () => {
-  it("falls back to Postgres when Redis INCR throws", async () => {
+  it("falls back to Postgres when Redis INCR throws, performing SELECT FOR UPDATE and then upserting", async () => {
     const redis = fakeRedis();
     redis.incr.mockImplementation(async () => {
       throw new Error("redis down");
     });
-    const db = fakeDb(42); // postgres returning nextNumber = 43, so allocated = 42
+    const db = fakeDb(42); // SELECT FOR UPDATE returns 42, so sequence allocated = 42
     const at = new Date("2026-01-10T08:00:00Z");
     const number = await allocateWorkOrderNumber(db, redis, at);
     expect(number).toBe("260110-0042");
-    expect(db.insertCalls.length).toBeGreaterThan(0);
+
+    // Assert the locking path was followed
+    expect(db.selectCalls.length).toBe(1);
+    const firstSelect = db.selectCalls[0];
+    const firstInsert = db.insertCalls[0];
+    if (!firstSelect || !firstInsert) {
+      throw new Error("selectCalls or insertCalls is empty");
+    }
+    expect(firstSelect.forLock).toBe("update");
+    expect(db.insertCalls.length).toBe(1);
+    expect(firstInsert.values.nextNumber).toBe(43); // 42 + 1
+  });
+
+  it("handles the case where no daily counter row exists yet, defaulting sequence to 1", async () => {
+    const redis = fakeRedis();
+    redis.incr.mockImplementation(async () => {
+      throw new Error("redis down");
+    });
+    const db = fakeDb(null); // SELECT FOR UPDATE returns no row, so sequence allocated = 1
+    const at = new Date("2026-01-10T08:00:00Z");
+    const number = await allocateWorkOrderNumber(db, redis, at);
+    expect(number).toBe("260110-0001");
+
+    expect(db.selectCalls.length).toBe(1);
+    const firstSelect = db.selectCalls[0];
+    const firstInsert = db.insertCalls[0];
+    if (!firstSelect || !firstInsert) {
+      throw new Error("selectCalls or insertCalls is empty");
+    }
+    expect(firstSelect.forLock).toBe("update");
+    expect(db.insertCalls.length).toBe(1);
+    expect(firstInsert.values.nextNumber).toBe(2); // 1 + 1
   });
 });
