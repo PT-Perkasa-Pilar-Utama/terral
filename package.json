@@ -1,6 +1,6 @@
 {
   "name": "terral",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "private": true,
   "description": "Logistic Mine Application for PT Bangun Djaya Sentosa",
   "workspaces": [
@@ -45,7 +45,7 @@
     "react": "19.2.6",
     "react-dom": "19.2.6",
     "react-hook-form": "7.75.0",
-    "zod": "^4.4.3"
+    "zod": "4.4.3"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.0",
@@ -62,7 +62,7 @@
     "oxfmt": "0.48.0",
     "oxlint": "1.63.0",
     "postcss": "8.5.1",
-    "postgres": "^3.4.9",
+    "postgres": "3.4.9",
     "tailwindcss": "4.3.0",
     "typescript": "5.7.3"
   },
