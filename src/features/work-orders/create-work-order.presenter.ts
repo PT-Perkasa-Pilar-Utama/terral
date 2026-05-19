@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import type { UseFormReturn, DefaultValues } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -23,6 +23,10 @@ export function useCreateWorkOrderPresenter(): {
   canPrint: boolean;
   savedOnce: boolean;
   sentOnce: boolean;
+  isTruckingOnly: boolean;
+  hasTravelAllowance: boolean;
+  allowanceAmount: number | null;
+  isLoadingAllowance: boolean;
 } {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -52,13 +56,48 @@ export function useCreateWorkOrderPresenter(): {
   const [sentOnce, setSentOnce] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const originId = form.watch("origin_location_id");
+  const destinationId = form.watch("destination_location_id");
+  const hasTravelAllowance = form.watch("has_travel_allowance");
   const orderType = form.watch("order_type");
+  const isTruckingOnly = orderType === "trucking_only";
+
+  const [allowanceAmount, setAllowanceAmount] = useState<number | null>(null);
+  const [isLoadingAllowance, setIsLoadingAllowance] = useState(false);
 
   useEffect(() => {
-    if (form.formState.isDirty || form.formState.submitCount > 0) {
-      form.trigger(["material_id", "delivery_order_number"]);
+    async function fetchAllowance() {
+      if (hasTravelAllowance && originId && destinationId) {
+        setIsLoadingAllowance(true);
+        setAllowanceAmount(null);
+
+        try {
+          const res = await createWorkOrderApi.lookupTravelAllowance(originId, destinationId);
+
+          if (res.ok) {
+            setAllowanceAmount(res.data.amount);
+          } else {
+            form.setValue("has_travel_allowance", false, {
+              shouldDirty: true,
+              shouldValidate: true,
+            });
+            toast.error("Uang Jalan tidak ditemukan untuk rute ini");
+          }
+        } catch {
+          form.setValue("has_travel_allowance", false, {
+            shouldDirty: true,
+            shouldValidate: true,
+          });
+          toast.error("Terjadi kesalahan saat mengecek Uang Jalan");
+        } finally {
+          setIsLoadingAllowance(false);
+        }
+      } else if (!hasTravelAllowance) {
+        setAllowanceAmount(null);
+      }
     }
-  }, [orderType, form]);
+    fetchAllowance();
+  }, [hasTravelAllowance, originId, destinationId, form, toast]);
 
   const handleSave = form.handleSubmit((values: CreateWorkOrderRequest) => {
     saveDraft(draftKey, values);
@@ -121,5 +160,9 @@ export function useCreateWorkOrderPresenter(): {
     canPrint: sentOnce,
     savedOnce,
     sentOnce,
+    isTruckingOnly,
+    hasTravelAllowance,
+    allowanceAmount,
+    isLoadingAllowance,
   };
 }
