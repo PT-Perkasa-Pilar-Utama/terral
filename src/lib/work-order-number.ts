@@ -9,7 +9,7 @@
 // the wall-clock date in that timezone so the format is stable irrespective
 // of server locale.
 
-import { sql } from "drizzle-orm";
+import { sql, eq } from "drizzle-orm";
 import { workOrderDailyCounters } from "@/db/schema";
 
 const TIMEZONE = "Asia/Jakarta";
@@ -17,16 +17,19 @@ const REDIS_PREFIX = "work-order:counter:";
 const REDIS_TTL_SECONDS = 60 * 60 * 48; // 48h, gives a safe overlap across midnight rolls.
 
 export type WorkOrderNumberDb = {
+  select: (fields: { nextNumber: typeof workOrderDailyCounters.nextNumber }) => {
+    from: (table: typeof workOrderDailyCounters) => {
+      where: (whereClause: unknown) => {
+        for: (lockMode: "update") => Promise<Array<{ nextNumber: number }>>;
+      };
+    };
+  };
   insert: (table: typeof workOrderDailyCounters) => {
     values: (values: { counterDate: string; nextNumber: number }) => {
       onConflictDoUpdate: (config: {
         target: typeof workOrderDailyCounters.counterDate;
-        set: { nextNumber: ReturnType<typeof sql> };
-      }) => {
-        returning: (config: {
-          nextNumber: typeof workOrderDailyCounters.nextNumber;
-        }) => Promise<Array<{ nextNumber: number }>>;
-      } & Promise<unknown>;
+        set: { nextNumber: ReturnType<typeof sql> | number };
+      }) => Promise<unknown>;
     };
   };
 };
@@ -118,20 +121,24 @@ async function syncPostgresCounter(
 
 async function allocateFromPostgres(db: WorkOrderNumberDb, yyMMdd: string): Promise<number> {
   const counterDate = `20${yyMMdd.slice(0, 2)}-${yyMMdd.slice(2, 4)}-${yyMMdd.slice(4, 6)}`;
-  // Upsert returning the current value, then ++.
+  // Fallback: SELECT ... FOR UPDATE followed by insert/update.
   const rows = await db
+    .select({ nextNumber: workOrderDailyCounters.nextNumber })
+    .from(workOrderDailyCounters)
+    .where(eq(workOrderDailyCounters.counterDate, counterDate))
+    .for("update");
+
+  const existingRow = rows[0];
+  const sequence = existingRow?.nextNumber ?? 1;
+  const nextValue = sequence + 1;
+
+  await db
     .insert(workOrderDailyCounters)
-    .values({ counterDate, nextNumber: 2 })
+    .values({ counterDate, nextNumber: nextValue })
     .onConflictDoUpdate({
       target: workOrderDailyCounters.counterDate,
-      set: { nextNumber: sql`${workOrderDailyCounters.nextNumber} + 1` },
-    })
-    .returning({ nextNumber: workOrderDailyCounters.nextNumber });
-  const next = rows[0]?.nextNumber;
-  if (next === undefined) {
-    throw new Error("Postgres counter upsert returned no row");
-  }
-  // After the upsert, `nextNumber` is the value AFTER the increment, so the
-  // sequence we just allocated is one less than that.
-  return next - 1;
+      set: { nextNumber: nextValue },
+    });
+
+  return sequence;
 }
