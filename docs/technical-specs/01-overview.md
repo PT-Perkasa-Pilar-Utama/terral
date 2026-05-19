@@ -22,7 +22,7 @@ Phase 1 in-scope items grouped by the module that owns them. Out-of-scope items 
 ### Auth
 
 - Username + password login, no email.
-- JWT access token held in memory by the UI; refresh token in an `HttpOnly` cookie.
+- JWT access token in an `HttpOnly` cookie for browser API calls; bearer tokens remain supported for non-browser clients. Refresh token in a separate `HttpOnly` cookie.
 - Logout invalidates the refresh token.
 - Three roles: Fieldman 1, Fieldman 2, Super Admin.
 

@@ -36,15 +36,15 @@
 
 ## 4.4 Security
 
-| Concern                 | Implementation                                                                                                      |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Authentication          | JWT via `jose` (RS256). Access token in memory; refresh token in an `HttpOnly; Secure; SameSite=Strict` cookie.     |
-| Password hashing        | `Bun.password` with bcrypt, cost 12                                                                                 |
-| Rate limiting           | Token bucket in Redis, keyed by user id (authenticated) or IP (login)                                               |
-| CORS                    | Not required in Phase 1 because UI and API share the origin. If split later, explicit whitelist in `lib/config.ts`. |
-| Content Security Policy | `src/proxy.ts` sets the policy header. Allowed sources: self + the S3 bucket host.                                  |
-| Request hardening       | Body size limit, request timeout, response compression via Next.js built-ins                                        |
-| S3 access               | Presigned URLs only. Objects are private. Uploads flow through the backend.                                         |
+| Concern                 | Implementation                                                                                                                                                                                 |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Authentication          | JWT via `jose` (RS256). Access token in an `HttpOnly; Secure; SameSite=Strict` cookie; bearer tokens remain supported for non-browser clients. Refresh token in a separate auth-scoped cookie. |
+| Password hashing        | `Bun.password` with bcrypt, cost 12                                                                                                                                                            |
+| Rate limiting           | Token bucket in Redis, keyed by user id (authenticated) or IP (login)                                                                                                                          |
+| CORS                    | Not required in Phase 1 because UI and API share the origin. If split later, explicit whitelist in `lib/config.ts`.                                                                            |
+| Content Security Policy | `src/proxy.ts` sets the policy header. Allowed sources: self + the S3 bucket host.                                                                                                             |
+| Request hardening       | Body size limit, request timeout, response compression via Next.js built-ins                                                                                                                   |
+| S3 access               | Presigned URLs only. Objects are private. Uploads flow through the backend.                                                                                                                    |
 
 ## 4.5 Testing and CI
 
