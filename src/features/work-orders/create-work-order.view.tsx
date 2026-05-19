@@ -23,15 +23,18 @@ export function CreateWorkOrderView(): JSX.Element {
     canPrint,
     savedOnce,
     sentOnce,
+    isTruckingOnly,
+    hasTravelAllowance,
+    allowanceAmount,
+    isLoadingAllowance,
   } = useCreateWorkOrderPresenter();
-
-  const jenisOrder = form.watch("order_type");
-  const isTruckingOnly = jenisOrder === "trucking_only";
-  const hasTravelAllowance = form.watch("has_travel_allowance");
 
   return (
     <div className="flex-1 flex flex-col relative bg-gray-50/30 min-h-screen">
-      <PageHeader parentTitle="WORK ORDER MANAGEMENT (SPK)" title="CREATE SPK" />
+      <PageHeader
+        parentTitle="WORK ORDER MANAGEMENT (SPK)"
+        title="CREATE SPK"
+      />
 
       <div className="p-4 sm:p-6 max-w-7xl mx-auto w-full">
         <p className="text-gray-500 text-xs sm:text-sm mb-6">
@@ -81,7 +84,9 @@ export function CreateWorkOrderView(): JSX.Element {
                       value={field.value ?? ""}
                       onChange={(id) => field.onChange(id || undefined)}
                       error={
-                        form.formState.errors.customer_id ? "Wajib dipilih dari daftar" : undefined
+                        form.formState.errors.customer_id
+                          ? "Wajib dipilih dari daftar"
+                          : undefined
                       }
                       mandatory={true}
                     />
@@ -150,7 +155,9 @@ export function CreateWorkOrderView(): JSX.Element {
                       value={field.value ?? ""}
                       onChange={(id) => field.onChange(id || undefined)}
                       error={
-                        form.formState.errors.material_id ? "Wajib dipilih dari daftar" : undefined
+                        form.formState.errors.material_id
+                          ? "Wajib dipilih dari daftar"
+                          : undefined
                       }
                       mandatory={!isTruckingOnly}
                     />
@@ -183,7 +190,9 @@ export function CreateWorkOrderView(): JSX.Element {
                       value={field.value ?? ""}
                       onChange={(id) => field.onChange(id || undefined)}
                       error={
-                        form.formState.errors.vehicle_id ? "Wajib dipilih dari daftar" : undefined
+                        form.formState.errors.vehicle_id
+                          ? "Wajib dipilih dari daftar"
+                          : undefined
                       }
                       mandatory={true}
                     />
@@ -201,7 +210,9 @@ export function CreateWorkOrderView(): JSX.Element {
                       value={field.value ?? ""}
                       onChange={(id) => field.onChange(id || undefined)}
                       error={
-                        form.formState.errors.driver_id ? "Wajib dipilih dari daftar" : undefined
+                        form.formState.errors.driver_id
+                          ? "Wajib dipilih dari daftar"
+                          : undefined
                       }
                       mandatory={true}
                     />
@@ -245,18 +256,28 @@ export function CreateWorkOrderView(): JSX.Element {
                       {...form.register("has_travel_allowance")}
                     />
 
-                    <span className="text-gray-700 whitespace-nowrap">Uang Jalan Dimuka</span>
+                    <span className="text-gray-700 whitespace-nowrap">
+                      Uang Jalan Dimuka
+                    </span>
                     <span className="text-xs text-gray-400 whitespace-nowrap font-normal">
                       (optional)
                     </span>
                   </div>
-
                   <div className="flex-1 min-w-0">
                     <input
                       type="text"
-                      placeholder="Nominal uang jalan"
+                      placeholder={
+                        isLoadingAllowance
+                          ? "Menghitung..."
+                          : "Nominal uang jalan"
+                      }
                       disabled={!hasTravelAllowance}
-                      value=""
+                      value={
+                        hasTravelAllowance && allowanceAmount !== null
+                          ? `Rp ${allowanceAmount.toLocaleString("id-ID")}`
+                          : ""
+                      }
+                      aria-label="Nominal uang jalan"
                       readOnly
                       className={`w-full border rounded px-3 py-2 text-sm placeholder-gray-400 focus:outline-none transition-colors ${
                         !hasTravelAllowance

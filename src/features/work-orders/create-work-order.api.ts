@@ -12,4 +12,17 @@ export const createWorkOrderApi = {
       body: input,
     });
   },
+
+  async lookupTravelAllowance(
+    originId: string,
+    destinationId: string,
+  ): Promise<ApiResult<{ amount: number; currency: string }>> {
+    const params = new URLSearchParams({
+      origin_location_id: originId,
+      destination_location_id: destinationId,
+    });
+    return apiFetch<{ amount: number; currency: string }>(
+      `/master-data/travel-allowance-rates/lookup?${params.toString()}`,
+    );
+  },
 };
