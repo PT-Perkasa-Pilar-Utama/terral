@@ -50,7 +50,11 @@ export function AutocompleteField<
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
+      if (
+        event.target instanceof Node &&
+        wrapperRef.current &&
+        !wrapperRef.current.contains(event.target)
+      ) {
         setIsOpen(false);
       }
     }
@@ -153,7 +157,7 @@ export function AutocompleteField<
           onFocus={() => setIsOpen(true)}
           onChange={(e) => {
             setInputValue(e.target.value);
-            setIsOpen(true);
+            setIsOpen(e.target.value.length > 0);
             if (value) onChange(null, null);
           }}
           onKeyDown={handleKeyDown}
