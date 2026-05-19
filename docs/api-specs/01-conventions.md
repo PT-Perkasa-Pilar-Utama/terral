@@ -10,13 +10,21 @@
 
 Requests and responses use `application/json` unless noted. File uploads use `multipart/form-data`. File downloads are binary streams.
 
-## Authentication Header
+## Authentication
+
+Browser clients authenticate protected API calls with an `HttpOnly` access-token cookie:
+
+```
+Cookie: terral_access=<access_token>
+```
+
+Non-browser clients may also send the access token explicitly:
 
 ```
 Authorization: Bearer <access_token>
 ```
 
-Access tokens expire after 60 minutes. Obtain a new one via `POST /auth/refresh`. The refresh token travels in an `HttpOnly` cookie named `terral_refresh`.
+Access tokens expire after 60 minutes. Obtain a new one via `POST /auth/refresh`. The access token travels in an `HttpOnly` cookie named `terral_access` with `Path=/api/v1`. The refresh token travels in an `HttpOnly` cookie named `terral_refresh` with `Path=/api/v1/auth`.
 
 ## Response Envelope
 

@@ -4,19 +4,19 @@
 
 Terral is an internal-only logistics application deployed on private hosts behind company Nginx. Phase 1 addresses these threats:
 
-| Threat                             | Control                                                                                    |
-| ---------------------------------- | ------------------------------------------------------------------------------------------ |
-| Stolen or leaked credentials       | bcrypt password hashing, rate-limited login, refresh-token rotation on logout              |
-| JWT tampering                      | RS256 signing via `jose`; public key verified on every request                             |
-| Session hijacking                  | TLS on every environment (self-signed in dev / test, corporate CA in prod)                 |
-| CSRF on mutations                  | Refresh token is `HttpOnly; SameSite=Strict`; mutations require the `Authorization` bearer |
-| SQL injection                      | Drizzle parameterized queries only; no raw SQL in handler or service                       |
-| File upload abuse                  | Server-side MIME sniff, size limit, content-addressed key in S3                            |
-| Voucher replay or forgery          | QR token is HMAC-signed with a per-voucher nonce. Invalidated tokens fail redemption.      |
-| Role escalation                    | RBAC middleware on every route; role read from the verified JWT                            |
-| Mass scraping of master data       | Per-user rate limit; minimum page size; max page size                                      |
-| Draft tampering via local storage  | Server is the source of truth. Drafts are hints. See [7.9](#79-localstorage-draft-policy). |
-| Data exfiltration via audit export | Super Admin only. The export itself writes an audit log entry.                             |
+| Threat                             | Control                                                                                                                                      |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stolen or leaked credentials       | bcrypt password hashing, rate-limited login, refresh-token rotation on logout                                                                |
+| JWT tampering                      | RS256 signing via `jose`; public key verified on every request                                                                               |
+| Session hijacking                  | TLS on every environment (self-signed in dev / test, corporate CA in prod)                                                                   |
+| CSRF on mutations                  | Access and refresh cookies are `HttpOnly; SameSite=Strict`; UI and API share one origin. Non-browser clients may use `Authorization` bearer. |
+| SQL injection                      | Drizzle parameterized queries only; no raw SQL in handler or service                                                                         |
+| File upload abuse                  | Server-side MIME sniff, size limit, content-addressed key in S3                                                                              |
+| Voucher replay or forgery          | QR token is HMAC-signed with a per-voucher nonce. Invalidated tokens fail redemption.                                                        |
+| Role escalation                    | RBAC middleware on every route; role read from the verified JWT                                                                              |
+| Mass scraping of master data       | Per-user rate limit; minimum page size; max page size                                                                                        |
+| Draft tampering via local storage  | Server is the source of truth. Drafts are hints. See [7.9](#79-localstorage-draft-policy).                                                   |
+| Data exfiltration via audit export | Super Admin only. The export itself writes an audit log entry.                                                                               |
 
 Out of scope for Phase 1: account lockout after N failed attempts, 2FA, SSO, IP allowlisting. These are candidates for Phase 2.
 
@@ -26,8 +26,9 @@ Details in [09-authentication.md](09-authentication.md). Summary:
 
 - `POST /api/v1/auth/login` accepts `{ username, password }`. The UI labels are `"Username"` and `"Password"`.
 - Access token lifetime: 60 minutes. Refresh token lifetime: 7 days.
+- Access token cookie: `terral_access; HttpOnly; Secure; SameSite=Strict; Path=/api/v1`.
 - Refresh token cookie: `terral_refresh; HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth`.
-- Logout blacklists the refresh token's `jti` in Redis (TTL equal to remaining token life) and clears the cookie.
+- Logout blacklists the refresh token's `jti` in Redis (TTL equal to remaining token life) and clears both auth cookies.
 - Wrong username, wrong password, and inactive user all return the same body: `{ code: "UNAUTHORIZED", message: "Username atau Password Anda Salah" }` (AC-15.03). Never disclose which of the three failed.
 
 ## 7.3 Authorization (RBAC)
