@@ -31,10 +31,7 @@ export function CreateWorkOrderView(): JSX.Element {
 
   return (
     <div className="flex-1 flex flex-col relative bg-gray-50/30 min-h-screen">
-      <PageHeader
-        parentTitle="WORK ORDER MANAGEMENT (SPK)"
-        title="CREATE SPK"
-      />
+      <PageHeader parentTitle="WORK ORDER MANAGEMENT (SPK)" title="CREATE SPK" />
 
       <div className="p-4 sm:p-6 max-w-7xl mx-auto w-full">
         <p className="text-gray-500 text-xs sm:text-sm mb-6">
@@ -84,9 +81,7 @@ export function CreateWorkOrderView(): JSX.Element {
                       value={field.value ?? ""}
                       onChange={(id) => field.onChange(id || undefined)}
                       error={
-                        form.formState.errors.customer_id
-                          ? "Wajib dipilih dari daftar"
-                          : undefined
+                        form.formState.errors.customer_id ? "Wajib dipilih dari daftar" : undefined
                       }
                       mandatory={true}
                     />
@@ -155,9 +150,7 @@ export function CreateWorkOrderView(): JSX.Element {
                       value={field.value ?? ""}
                       onChange={(id) => field.onChange(id || undefined)}
                       error={
-                        form.formState.errors.material_id
-                          ? "Wajib dipilih dari daftar"
-                          : undefined
+                        form.formState.errors.material_id ? "Wajib dipilih dari daftar" : undefined
                       }
                       mandatory={!isTruckingOnly}
                     />
@@ -190,9 +183,7 @@ export function CreateWorkOrderView(): JSX.Element {
                       value={field.value ?? ""}
                       onChange={(id) => field.onChange(id || undefined)}
                       error={
-                        form.formState.errors.vehicle_id
-                          ? "Wajib dipilih dari daftar"
-                          : undefined
+                        form.formState.errors.vehicle_id ? "Wajib dipilih dari daftar" : undefined
                       }
                       mandatory={true}
                     />
@@ -210,9 +201,7 @@ export function CreateWorkOrderView(): JSX.Element {
                       value={field.value ?? ""}
                       onChange={(id) => field.onChange(id || undefined)}
                       error={
-                        form.formState.errors.driver_id
-                          ? "Wajib dipilih dari daftar"
-                          : undefined
+                        form.formState.errors.driver_id ? "Wajib dipilih dari daftar" : undefined
                       }
                       mandatory={true}
                     />
@@ -256,9 +245,7 @@ export function CreateWorkOrderView(): JSX.Element {
                       {...form.register("has_travel_allowance")}
                     />
 
-                    <span className="text-gray-700 whitespace-nowrap">
-                      Uang Jalan Dimuka
-                    </span>
+                    <span className="text-gray-700 whitespace-nowrap">Uang Jalan Dimuka</span>
                     <span className="text-xs text-gray-400 whitespace-nowrap font-normal">
                       (optional)
                     </span>
@@ -266,11 +253,7 @@ export function CreateWorkOrderView(): JSX.Element {
                   <div className="flex-1 min-w-0">
                     <input
                       type="text"
-                      placeholder={
-                        isLoadingAllowance
-                          ? "Menghitung..."
-                          : "Nominal uang jalan"
-                      }
+                      placeholder={isLoadingAllowance ? "Menghitung..." : "Nominal uang jalan"}
                       disabled={!hasTravelAllowance}
                       value={
                         hasTravelAllowance && allowanceAmount !== null
