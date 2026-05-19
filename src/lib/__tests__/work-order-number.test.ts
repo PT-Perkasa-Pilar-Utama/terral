@@ -48,6 +48,7 @@ type DbDouble = {
   insertCalls: Array<{
     values: { counterDate: string; nextNumber: number };
     onConflict: unknown;
+    type: "onConflictDoUpdate" | "onConflictDoNothing";
   }>;
   nextNumberVal: number | null;
 } & WorkOrderNumberDb;
@@ -74,7 +75,16 @@ function fakeDb(nextNumberVal: number | null = null): DbDouble {
             target: typeof workOrderDailyCounters.counterDate;
             set: { nextNumber: ReturnType<typeof sql> | number };
           }) => {
-            state.insertCalls.push({ values, onConflict });
+            state.insertCalls.push({ values, onConflict, type: "onConflictDoUpdate" });
+            return {};
+          },
+          onConflictDoNothing: async (onConflict?: {
+            target: typeof workOrderDailyCounters.counterDate;
+          }) => {
+            state.insertCalls.push({ values, onConflict, type: "onConflictDoNothing" });
+            if (state.nextNumberVal === null) {
+              state.nextNumberVal = 1;
+            }
             return {};
           },
         }),
@@ -126,10 +136,34 @@ describe("allocateWorkOrderNumber (Redis happy path)", () => {
     expect(redis.incr).toHaveBeenCalledWith("work-order:counter:260110");
     expect(redis.expire).toHaveBeenCalled();
   });
+
+  it("reports sync failures via console.error on Redis happy path rather than swallowing silently", async () => {
+    redis.incr.mockImplementation(async () => 17);
+    const mockError = new Error("db sync failure");
+    db.insert = () => {
+      throw mockError;
+    };
+
+    const originalError = console.error;
+    let loggedError: unknown = null;
+    console.error = (...args: unknown[]) => {
+      loggedError = args.join(" ");
+    };
+
+    try {
+      const at = new Date("2026-01-10T08:00:00Z");
+      const number = await allocateWorkOrderNumber(db, redis, at);
+      expect(number).toBe("260110-0017");
+      expect(loggedError).toContain("Redis-success opportunistic Postgres sync failed:");
+      expect(loggedError).toContain("db sync failure");
+    } finally {
+      console.error = originalError;
+    }
+  });
 });
 
 describe("allocateWorkOrderNumber (Postgres fallback)", () => {
-  it("falls back to Postgres when Redis INCR throws, performing SELECT FOR UPDATE and then upserting", async () => {
+  it("falls back to Postgres when Redis INCR throws, performing atomic insert on conflict nothing, select for update and update", async () => {
     const redis = fakeRedis();
     redis.incr.mockImplementation(async () => {
       throw new Error("redis down");
@@ -139,24 +173,33 @@ describe("allocateWorkOrderNumber (Postgres fallback)", () => {
     const number = await allocateWorkOrderNumber(db, redis, at);
     expect(number).toBe("260110-0042");
 
-    // Assert the locking path was followed
+    // Assert the atomic locking path was followed
     expect(db.selectCalls.length).toBe(1);
     const firstSelect = db.selectCalls[0];
     const firstInsert = db.insertCalls[0];
-    if (!firstSelect || !firstInsert) {
-      throw new Error("selectCalls or insertCalls is empty");
+    const secondInsert = db.insertCalls[1];
+    if (!firstSelect || !firstInsert || !secondInsert) {
+      throw new Error("Missing database calls");
     }
     expect(firstSelect.forLock).toBe("update");
-    expect(db.insertCalls.length).toBe(1);
-    expect(firstInsert.values.nextNumber).toBe(43); // 42 + 1
+
+    expect(db.insertCalls.length).toBe(2);
+
+    // First insert is atomic setup: nextNumber 1, onConflictDoNothing
+    expect(firstInsert.type).toBe("onConflictDoNothing");
+    expect(firstInsert.values.nextNumber).toBe(1);
+
+    // Second insert is increment update: nextNumber 43 (42 + 1)
+    expect(secondInsert.type).toBe("onConflictDoUpdate");
+    expect(secondInsert.values.nextNumber).toBe(43);
   });
 
-  it("handles the case where no daily counter row exists yet, defaulting sequence to 1", async () => {
+  it("handles the case where no daily counter row exists yet, defaulting sequence to 1 after atomic setup", async () => {
     const redis = fakeRedis();
     redis.incr.mockImplementation(async () => {
       throw new Error("redis down");
     });
-    const db = fakeDb(null); // SELECT FOR UPDATE returns no row, so sequence allocated = 1
+    const db = fakeDb(null); // SELECT FOR UPDATE initially returns no row, setup defaults nextNumber to 1
     const at = new Date("2026-01-10T08:00:00Z");
     const number = await allocateWorkOrderNumber(db, redis, at);
     expect(number).toBe("260110-0001");
@@ -164,11 +207,20 @@ describe("allocateWorkOrderNumber (Postgres fallback)", () => {
     expect(db.selectCalls.length).toBe(1);
     const firstSelect = db.selectCalls[0];
     const firstInsert = db.insertCalls[0];
-    if (!firstSelect || !firstInsert) {
-      throw new Error("selectCalls or insertCalls is empty");
+    const secondInsert = db.insertCalls[1];
+    if (!firstSelect || !firstInsert || !secondInsert) {
+      throw new Error("Missing database calls");
     }
     expect(firstSelect.forLock).toBe("update");
-    expect(db.insertCalls.length).toBe(1);
-    expect(firstInsert.values.nextNumber).toBe(2); // 1 + 1
+
+    expect(db.insertCalls.length).toBe(2);
+
+    // First insert atomic setup
+    expect(firstInsert.type).toBe("onConflictDoNothing");
+    expect(firstInsert.values.nextNumber).toBe(1);
+
+    // Second insert updates increment to 2 (1 + 1)
+    expect(secondInsert.type).toBe("onConflictDoUpdate");
+    expect(secondInsert.values.nextNumber).toBe(2);
   });
 });
