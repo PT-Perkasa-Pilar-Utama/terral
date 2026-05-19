@@ -15,11 +15,13 @@ const toastContext = {
   },
 };
 
+const STATIC_TOAST = {
+  toast: {
+    success: (msg: string) => toastContext.success(msg),
+    error: (msg: string) => toastContext.error(msg),
+  },
+};
+
 export function useToast(): Toast {
-  return {
-    toast: {
-      success: (msg: string) => toastContext.success(msg),
-      error: (msg: string) => toastContext.error(msg),
-    },
-  };
+  return STATIC_TOAST;
 }
