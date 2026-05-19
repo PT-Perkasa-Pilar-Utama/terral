@@ -176,7 +176,7 @@ Then Nomor SPK mengikuti format "YYMMDD-XXXX"
     - "0017" = nomor urut SPK (auto-increment)
 ```
 
-### AC-01.14 — Melihat field Tanggal Order menunjukkan tanggal saat pengguna membuat SPK
+### AC-01.13 — Melihat field Tanggal Order menunjukkan tanggal saat pengguna membuat SPK
 
 ```gherkin
 Given Saya seorang Fieldman 1
@@ -186,7 +186,7 @@ Then Field "Tanggal Order" ditampilkan dengan default tanggal saya membuat SPK
   And field "Tanggal Order" tetap bersifat editable
 ```
 
-### AC-01.15 — SPK muncul dengan field Created Date terisi dengan tanggal pembuatan SPK
+### AC-01.14 — SPK muncul dengan field Created Date terisi dengan tanggal pembuatan SPK
 
 ```gherkin
 Given Saya seorang Fieldman 1
@@ -195,7 +195,7 @@ When Saya membuka halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
 Then SPK yang baru dibuat muncul di daftar SPK dengan field "Created Date" terisi dengan tanggal pembuatan SPK
 ```
 
-### AC-01.16 — SPK yang baru dibuat dan belum diedit memiliki field Updated Date yang belum terisi
+### AC-01.15 — SPK yang baru dibuat dan belum diedit memiliki field Updated Date yang belum terisi
 
 ```gherkin
 Given Saya seorang Fieldman 1
@@ -204,7 +204,7 @@ When Saya membuka halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
 Then SPK yang baru dibuat memiliki field "Updated Date" yang masih belum terisi
 ```
 
-### AC-01.17 — Field Material dan No. DO bersifat opsional saat pilih Jenis Order Trucking Only
+### AC-01.16 — Field Material dan No. DO bersifat opsional saat pilih Jenis Order Trucking Only
 
 ```gherkin
 Given Saya seorang Fieldman 1
@@ -216,7 +216,7 @@ Then Field "Nama Material" dan "No. DO" otomatis menjadi bersifat opsional
   And saya dapat menyimpan SPK tanpa mengisi kedua field tersebut
 ```
 
-### AC-01.18 — Field Material dan No. DO bersifat mandatory saat pilih Jenis Order Trucking & Material
+### AC-01.17 — Field Material dan No. DO bersifat mandatory saat pilih Jenis Order Trucking & Material
 
 ```gherkin
 Given Saya seorang Fieldman 1
@@ -227,7 +227,7 @@ Then Field "Nama Material" dan "No. DO" menjadi bersifat mandatory
   And kedua field wajib diisi sebelum dapat menyimpan SPK
 ```
 
-### AC-01.19 — Melihat validasi error untuk No. Surat Jalan yang sudah pernah digunakan
+### AC-01.18 — Melihat validasi error untuk No. Surat Jalan yang sudah pernah digunakan
 
 ```gherkin
 Given Saya seorang Fieldman 1
@@ -251,7 +251,7 @@ Then Notifikasi error muncul dengan teks "No. Surat Jalan sudah terpakai"
   And field "No. Surat Jalan" border berwarna merah
 ```
 
-### AC-01.20 — Melihat validasi error No. DO yang sudah pernah digunakan
+### AC-01.19 — Melihat validasi error No. DO yang sudah pernah digunakan
 
 ```gherkin
 Given Saya seorang Fieldman 1
@@ -275,7 +275,7 @@ Then Notifikasi error muncul dengan teks "No. DO sudah terpakai"
   And field "No. DO" border berwarna merah
 ```
 
-### AC-01.21 — Melihat validasi error Surat Jalan dan No. DO yang sudah pernah digunakan
+### AC-01.20 — Melihat validasi error Surat Jalan dan No. DO yang sudah pernah digunakan
 
 ```gherkin
 Given Saya seorang Fieldman 1
@@ -316,7 +316,7 @@ Then List pelanggan yang memiliki unsur "PB" ditampilkan, contoh hasil: "PBI", "
   And list ter-filter secara real-time saat mengetik
 ```
 
-### AC-02.03 — Memilih pelanggan dari hasil filter
+### AC-02.02 — Memilih pelanggan dari hasil filter
 
 ```gherkin
 Given Saya seorang Fieldman 1
@@ -327,7 +327,7 @@ Then Field "Nama Pelanggan" terisi dengan value "PBI"
   And list dropdown tertutup
 ```
 
-### AC-02.04 — Filter list lokasi di field Lokasi Asal dan Lokasi Tujuan berdasarkan kata kunci
+### AC-02.03 — Filter list lokasi di field Lokasi Asal dan Lokasi Tujuan berdasarkan kata kunci
 
 ```gherkin
 Given Saya seorang Fieldman 1
@@ -338,7 +338,7 @@ Then List lokasi yang mengandung unsur "Cia" ditampilkan, contoh hasil: "Cianjur
   And list ter-filter secara real-time saat mengetik
 ```
 
-### AC-02.05 — Memilih lokasi dari hasil filter
+### AC-02.04 — Memilih lokasi dari hasil filter
 
 ```gherkin
 Given Saya seorang Fieldman 1
@@ -349,7 +349,7 @@ Then Field "Lokasi Asal" terisi dengan value "Cianjur"
   And list dropdown tertutup
 ```
 
-### AC-02.06 — Filter list nama sopir di field Nama Sopir berdasarkan kata kunci
+### AC-02.05 — Filter list nama sopir di field Nama Sopir berdasarkan kata kunci
 
 ```gherkin
 Given Saya seorang Fieldman 1
@@ -360,7 +360,7 @@ Then List sopir yang namanya mengandung "Yus" ditampilkan, contoh hasil: "Yusuf"
   And list ter-filter secara real-time saat mengetik
 ```
 
-### AC-02.07 — Memilih sopir dari hasil filter
+### AC-02.06 — Memilih sopir dari hasil filter
 
 ```gherkin
 Given Saya seorang Fieldman 1
@@ -370,7 +370,7 @@ Then Field "Nama Sopir" terisi dengan value "Yusuf"
   And list dropdown tertutup
 ```
 
-### AC-02.08 — Filter pencarian bersifat case insensitive untuk setiap field auto complete
+### AC-02.07 — Filter pencarian bersifat case insensitive untuk setiap field auto complete
 
 ```gherkin
 Given Saya seorang Fieldman 1
@@ -380,7 +380,7 @@ Then List pelanggan yang mengandung "pb" tetap ditampilkan
   And filter tidak case sensitive (pb = PB = Pb = pB)
 ```
 
-### AC-02.09 — Hasil pencarian kosong jika data tidak ditemukan
+### AC-02.08 — Hasil pencarian kosong jika data tidak ditemukan
 
 ```gherkin
 Given Saya seorang Fieldman 1
@@ -391,7 +391,7 @@ Then Teks "Data tidak ditemukan" ditampilkan
   And list hasil pencarian kosong
 ```
 
-### AC-02.10 — Menghapus input untuk melihat semua data kembali
+### AC-02.09 — Menghapus input untuk melihat semua data kembali
 
 ```gherkin
 Given Saya seorang Fieldman 1
