@@ -2,6 +2,7 @@
 // top of these (CODING_STANDARD §5.1). Aligned with
 // docs/technical-specs/06-data-model.md §WORK_ORDERS and §VOUCHERS.
 import { z } from "@/lib/zod";
+import { WORK_ORDER_NUMBER_PATTERN } from "@terral/shared";
 
 const isoTimestamp = z.string();
 const isoDate = z.string();
@@ -24,7 +25,7 @@ export const driverRefSchema = z.object({
 
 export const workOrderListItemSchema = z.object({
   id: z.string().uuid(),
-  work_order_number: z.string(),
+  work_order_number: z.string().regex(WORK_ORDER_NUMBER_PATTERN),
   display_number: z.string().nullable(),
   status: z.enum(["ongoing", "ready_to_process", "done"]),
   order_date: isoDate,
@@ -49,7 +50,7 @@ export type VoucherEmbed = z.infer<typeof voucherEmbedSchema>;
 
 export const workOrderDetailSchema = z.object({
   id: z.string().uuid(),
-  work_order_number: z.string(),
+  work_order_number: z.string().regex(WORK_ORDER_NUMBER_PATTERN),
   display_number: z.string().nullable(),
   status: z.enum(["ongoing", "ready_to_process", "done"]),
   order_date: isoDate,
