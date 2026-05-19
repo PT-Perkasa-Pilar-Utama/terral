@@ -1,0 +1,73 @@
+"use client";
+
+import { useState } from "react";
+import { useForm } from 'react-hook-form';
+import type { UseFormReturn } from 'react-hook-form';
+import { zodResolver } from "@hookform/resolvers/zod";
+import { loginSchema } from './login.schema';
+import type { LoginInput } from './login.schema';
+import { apiFetch } from "@/lib/api-client";
+import { useAuth } from '@/hooks/use-auth';
+import type { AuthUser } from '@/hooks/use-auth';
+import { useToast } from "@/hooks/use-toast";
+
+export type LoginPresenter = {
+  form: UseFormReturn<LoginInput>;
+  showPassword: boolean;
+  isSubmitting: boolean;
+  globalError: string | null;
+  togglePasswordVisibility: () => void;
+  onSubmit: () => void;
+}
+
+export function useLoginPresenter(): LoginPresenter {
+  const { login } = useAuth();
+  const { toast } = useToast();
+  const [showPassword, setShowPassword] = useState<boolean>(false);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [globalError, setGlobalError] = useState<string | null>(null);
+
+  const form = useForm<LoginInput>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { username: "", password: "" },
+  });
+
+  const togglePasswordVisibility = (): void => setShowPassword((prev) => !prev);
+
+  const onSubmit = async (data: LoginInput): Promise<void> => {
+    setIsSubmitting(true);
+    setGlobalError(null);
+
+    try {
+      const res = await apiFetch<{
+        access_token: string;
+        expires_in: number;
+        user: AuthUser;
+      }>("/auth/login", {
+        method: "POST",
+        // Menggunakan unknown untuk menghindari 'any' dan menjaga keamanan tipe
+        body: data as unknown as LoginInput,
+      });
+
+      if (res.ok && res.data) {
+        toast.success("Login Berhasil");
+        login(res.data.access_token, res.data.user);
+      } else {
+        setGlobalError("Username atau Password Anda Salah");
+      }
+    } catch {
+      setGlobalError("Username atau Password Anda Salah");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return {
+    form,
+    showPassword,
+    isSubmitting,
+    globalError,
+    togglePasswordVisibility,
+    onSubmit: form.handleSubmit(onSubmit),
+  };
+}
