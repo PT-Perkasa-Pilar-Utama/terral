@@ -3,10 +3,11 @@
 // magic Response object.
 //
 // Auth flow:
-//   - The access token is held in memory by the auth context (TL-13 scope).
-//     `setAccessToken` lets the auth context update it; `apiFetch` reads it.
+//   - The access token is in the `terral_access` HttpOnly cookie; the browser
+//     sends it automatically on requests to /api/v1/*.
 //   - The refresh token is in the `terral_refresh` HttpOnly cookie; the
 //     browser sends it automatically on requests to /api/v1/auth/*.
+//   - `setAccessToken` keeps bearer-token support for non-cookie clients.
 //
 // Error mapping:
 //   - Any non-2xx response is translated into `{ ok: false, error }` where
