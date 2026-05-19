@@ -1,11 +1,8 @@
 import type { NextRequest } from "next/server";
+import { accessCookieHeader, refreshCookieHeader } from "../auth.cookies";
 import { loginRequestSchema } from "./login.schema";
 import { loginService } from "./login.service";
 import { jsonOk, jsonError, jsonFromUnknown } from "@/lib/http";
-import { REFRESH_COOKIE_NAME } from "@terral/shared";
-
-const REFRESH_COOKIE_MAX_AGE = 604800; // 7 days in seconds
-const REFRESH_COOKIE_PATH = "/api/v1/auth";
 
 export async function loginHandler(req: NextRequest): Promise<Response> {
   try {
@@ -31,10 +28,8 @@ export async function loginHandler(req: NextRequest): Promise<Response> {
       user: result.user,
     });
 
-    response.headers.set(
-      "Set-Cookie",
-      `${REFRESH_COOKIE_NAME}=${result.refresh_token}; HttpOnly; Secure; SameSite=Strict; Max-Age=${REFRESH_COOKIE_MAX_AGE}; Path=${REFRESH_COOKIE_PATH}`,
-    );
+    response.headers.append("Set-Cookie", accessCookieHeader(result.access_token));
+    response.headers.append("Set-Cookie", refreshCookieHeader(result.refresh_token));
 
     return response;
   } catch (err) {
