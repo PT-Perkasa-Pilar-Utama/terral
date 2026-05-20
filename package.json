@@ -19,6 +19,7 @@
     "test": "bun test",
     "complete-check": "bun run type-check && bun run lint && bun run fmt && bun test && bun run build",
     "generate-jwt-keys": "bun run scripts/generate-jwt-keys.ts",
+    "deploy:local": "bun run scripts/deploy-local.ts",
     "setup:agents": "bun run scripts/setup-agent-symlinks.ts",
     "openapi:generate": "bunx openapi-gen generate",
     "openapi:watch": "bunx openapi-gen generate --watch",
