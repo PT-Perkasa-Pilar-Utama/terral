@@ -1,21 +1,15 @@
-import { getAccessToken } from "@/lib/api-client";
+import { apiFetchText } from "@/lib/api-client";
 
 export const printApi = {
   async getWorkOrderHtml(id: string): Promise<string> {
-    const token = getAccessToken();
-    const res = await fetch(`/api/v1/documents/work-orders/${id}`, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-    });
-    if (!res.ok) throw new Error("Gagal memuat dokumen SPK");
-    return res.text();
+    const result = await apiFetchText(`/documents/work-orders/${id}`);
+    if (!result.ok) throw new Error(result.error.message);
+    return result.data;
   },
 
   async getVoucherHtml(id: string): Promise<string> {
-    const token = getAccessToken();
-    const res = await fetch(`/api/v1/documents/vouchers/${id}`, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-    });
-    if (!res.ok) throw new Error("Gagal memuat dokumen Voucher");
-    return res.text();
+    const result = await apiFetchText(`/documents/vouchers/${id}`);
+    if (!result.ok) throw new Error(result.error.message);
+    return result.data;
   },
 };
