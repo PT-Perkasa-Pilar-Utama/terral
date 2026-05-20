@@ -19,7 +19,7 @@ export async function voucherPrintService(voucherId: string, baseUrl: string): P
 
   // 2. Fetch the latest issued voucher row (reprint history resolution)
   const latestVoucher = await findLatestVoucherForPrint(voucherRow.workOrderId, voucherRow.type);
-  const activeVoucher = latestVoucher || voucherRow;
+  const activeVoucher = latestVoucher ?? voucherRow;
 
   // 3. Fetch joined work order relations
   const wo = await findWorkOrderPrintDetails(voucherRow.workOrderId);
