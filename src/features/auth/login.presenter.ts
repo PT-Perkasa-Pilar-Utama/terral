@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { BaseSyntheticEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import type { UseFormReturn } from "react-hook-form";
@@ -23,7 +24,7 @@ export type LoginPresenter = {
   isSubmitting: boolean;
   globalError: string | null;
   togglePasswordVisibility: () => void;
-  onSubmit: () => void;
+  onSubmit: (e?: BaseSyntheticEvent) => Promise<void>;
 };
 
 export function useLoginPresenter(): LoginPresenter {
@@ -48,7 +49,7 @@ export function useLoginPresenter(): LoginPresenter {
       const res = await apiFetch<{
         access_token: string;
         expires_in: number;
-        user: LoginUser; // Gunakan tipe lokal di sini
+        user: LoginUser;
       }>("/auth/login", {
         method: "POST",
         body: data,
