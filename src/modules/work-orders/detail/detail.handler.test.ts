@@ -6,14 +6,52 @@ import type {
   WorkOrderAttachmentRepositoryRow,
 } from "../work-orders.repository";
 
-// ── mock repository layer ──────────────────────────────────────────────
-let mockDbResult: WorkOrderDetailRepositoryRow | null = null;
-let mockAttachmentsResult: WorkOrderAttachmentRepositoryRow[] = [];
+function getTableName(table: unknown): string {
+  if (table && (typeof table === "object" || typeof table === "function")) {
+    const symbols = Object.getOwnPropertySymbols(table);
+    const nameSymbol = symbols.find((s) => s.toString() === "Symbol(drizzle:Name)");
+    if (nameSymbol && nameSymbol in table) {
+      const val = Reflect.get(table, nameSymbol);
+      if (typeof val === "string") return val;
+    }
+  }
+  return "";
+}
 
-mock.module("../work-orders.repository", () => ({
-  findWorkOrderDetailById: mock(() => Promise.resolve(mockDbResult)),
-  findWorkOrderAttachments: mock(() => Promise.resolve(mockAttachmentsResult)),
-}));
+// ── mock repository layer ──────────────────────────────────────────────
+let mockDbResult: Record<string, unknown>[] = [];
+let mockAttachmentsResult: Record<string, unknown>[] = [];
+
+mock.module("@/db/client", () => {
+  const selectMock = (_fields: unknown) => {
+    return {
+      from: (table: unknown) => {
+        const tableName = getTableName(table);
+        const chainMock: Record<string, unknown> = {
+          innerJoin: () => chainMock,
+          leftJoin: () => chainMock,
+          where: () => chainMock,
+          limit: () => chainMock,
+          // eslint-disable-next-line unicorn/no-thenable
+          then: (resolve: (val: unknown) => void) => {
+            if (tableName === "work_orders") {
+              return resolve(mockDbResult);
+            }
+            if (tableName === "work_order_attachments") {
+              return resolve(mockAttachmentsResult);
+            }
+            return resolve([]);
+          },
+        };
+        return chainMock;
+      },
+    };
+  };
+
+  return {
+    db: { select: selectMock },
+  };
+});
 
 // ── mock s3 presigned URL helper ───────────────────────────────────────
 mock.module("@/lib/s3", () => ({
@@ -22,7 +60,7 @@ mock.module("@/lib/s3", () => ({
 
 // ── Sample Test Data ───────────────────────────────────────────────────
 const MOCK_DB_ROW: WorkOrderDetailRepositoryRow = {
-  id: "work-order-uuid-1",
+  id: "f47ac10b-58cc-4372-a567-0e02b2c3d479",
   workOrderNumber: "260110-0017",
   displayNumber: "TM.INT.260110-0017",
   status: "done",
@@ -100,17 +138,19 @@ const MOCK_ATTACHMENT_ROW: WorkOrderAttachmentRepositoryRow = {
 // ── Tests ──────────────────────────────────────────────────────────────
 describe("detailHandler HTTP integration", () => {
   beforeEach(() => {
-    mockDbResult = null;
+    mockDbResult = [];
     mockAttachmentsResult = [];
   });
 
   it("returns 200 OK and correct envelope structure on happy path", async () => {
-    mockDbResult = MOCK_DB_ROW;
+    mockDbResult = [MOCK_DB_ROW];
     mockAttachmentsResult = [MOCK_ATTACHMENT_ROW];
 
-    const req = new NextRequest("http://localhost/api/v1/work-orders/work-order-uuid-1");
+    const req = new NextRequest(
+      "http://localhost/api/v1/work-orders/f47ac10b-58cc-4372-a567-0e02b2c3d479",
+    );
     const ctx = {
-      params: Promise.resolve({ id: "work-order-uuid-1" }),
+      params: Promise.resolve({ id: "f47ac10b-58cc-4372-a567-0e02b2c3d479" }),
     };
 
     const response = await detailHandler(req, {}, ctx);
@@ -118,7 +158,7 @@ describe("detailHandler HTTP integration", () => {
 
     const body = await response.json();
     expect(body.success).toBe(true);
-    expect(body.data.id).toBe("work-order-uuid-1");
+    expect(body.data.id).toBe("f47ac10b-58cc-4372-a567-0e02b2c3d479");
     expect(body.data.work_order_number).toBe("260110-0017");
   });
 
@@ -129,11 +169,11 @@ describe("detailHandler HTTP integration", () => {
     };
 
     const response = await detailHandler(req, {}, ctx);
-    expect(response.status).toBe(422);
+    expect(response.status).toBe(400);
 
     const body = await response.json();
     expect(body.success).toBe(false);
-    expect(body.error.code).toBe("MISSING_ID");
-    expect(body.error.message).toBe("ID Surat Perintah Kerja wajib diisi");
+    expect(body.error.code).toBe("VALIDATION_ERROR");
+    expect(body.error.message).toBe("Data tidak valid");
   });
 });
