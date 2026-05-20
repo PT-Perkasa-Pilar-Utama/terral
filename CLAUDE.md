@@ -26,8 +26,8 @@ terral/
     components/ hooks/ lib/ middleware/ db/
     proxy.ts                 # global proxy (Next 16), formerly middleware.ts
   packages/shared/           # Zod schemas + z.infer<> types (@terral/shared)
-  deploy/ scripts/ docs/ public/
-  docker-compose.yml docker-compose.app.prod.yml docker-compose.db.prod.yml
+  deploy/ scripts/ docs/ public/  # deploy includes per-env hosted compose + env examples
+  docker-compose.yml               # local developer Postgres + Redis
   .claude/skills/ .github/
   next.config.ts tailwind.config.ts drizzle.config.ts
 ```
