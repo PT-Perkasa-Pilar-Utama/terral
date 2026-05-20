@@ -66,6 +66,12 @@ export function useCreateWorkOrderPresenter(): {
   const [isLoadingAllowance, setIsLoadingAllowance] = useState(false);
 
   useEffect(() => {
+    if (form.formState.isDirty || form.formState.submitCount > 0) {
+      form.trigger(["material_id", "delivery_order_number"]);
+    }
+  }, [orderType, form]);
+
+  useEffect(() => {
     async function fetchAllowance() {
       if (hasTravelAllowance && originId && destinationId) {
         setIsLoadingAllowance(true);
