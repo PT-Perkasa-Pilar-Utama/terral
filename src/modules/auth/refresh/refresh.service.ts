@@ -63,6 +63,12 @@ export async function refreshService(input: RefreshServiceInput): Promise<Refres
     return {
       access_token: accessToken,
       expires_in: ACCESS_TOKEN_EXPIRY_SECONDS,
+      user: {
+        id: userId,
+        name: user.name,
+        username: user.username,
+        role: parsedRole,
+      },
     };
   } catch (err) {
     if (err instanceof UnauthorizedError || err instanceof InternalError) throw err;
