@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { useForm } from 'react-hook-form';
-import type { UseFormReturn } from 'react-hook-form';
+import { useForm } from "react-hook-form";
+import type { UseFormReturn } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { loginSchema } from './login.schema';
-import type { LoginInput } from './login.schema';
+import { loginSchema } from "./login.schema";
+import type { LoginInput } from "./login.schema";
 import { apiFetch } from "@/lib/api-client";
-import { useAuth } from '@/hooks/use-auth';
-import type { AuthUser } from '@/hooks/use-auth';
+import { useAuth } from "@/hooks/use-auth";
+import type { AuthUser } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 
 export type LoginPresenter = {
@@ -18,7 +18,7 @@ export type LoginPresenter = {
   globalError: string | null;
   togglePasswordVisibility: () => void;
   onSubmit: () => void;
-}
+};
 
 export function useLoginPresenter(): LoginPresenter {
   const { login } = useAuth();
@@ -45,17 +45,18 @@ export function useLoginPresenter(): LoginPresenter {
         user: AuthUser;
       }>("/auth/login", {
         method: "POST",
-        // Menggunakan unknown untuk menghindari 'any' dan menjaga keamanan tipe
-        body: data as unknown as LoginInput,
+        body: data,
       });
 
       if (res.ok && res.data) {
         toast.success("Login Berhasil");
         login(res.data.access_token, res.data.user);
       } else {
+        toast.error("Username atau Password Anda Salah");
         setGlobalError("Username atau Password Anda Salah");
       }
     } catch {
+      toast.error("Username atau Password Anda Salah");
       setGlobalError("Username atau Password Anda Salah");
     } finally {
       setIsSubmitting(false);
