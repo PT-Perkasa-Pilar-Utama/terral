@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import type { UseFormReturn, DefaultValues } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { saveDraft, readDraft, clearDraft } from "@/lib/local-draft";
+import { mapApiErrorToFormErrors } from "@/lib/api-errors";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { createWorkOrderRequestSchema } from "@/modules/work-orders/create/create.schema";
@@ -145,24 +146,9 @@ export function useCreateWorkOrderPresenter(): {
       const result = await createWorkOrderApi.create(values);
 
       if (!result.ok) {
-        if (result.error.code === "DUPLICATE_DELIVERY_NOTE_NUMBER") {
-          form.setError("delivery_note_number", {
-            message: "No. Surat Jalan sudah terpakai",
-          });
-        } else if (result.error.code === "DUPLICATE_DELIVERY_ORDER_NUMBER") {
-          form.setError("delivery_order_number", {
-            message: "No. DO sudah terpakai",
-          });
-        } else if (result.error.code === "DUPLICATE_ENTRY") {
-          form.setError("delivery_note_number", {
-            message: "No. Surat Jalan dan No. DO sudah terpakai",
-          });
-          form.setError("delivery_order_number", {
-            message: "No. Surat Jalan dan No. DO sudah terpakai",
-          });
-        } else {
+        mapApiErrorToFormErrors(result.error, form.setError, () => {
           toast.error(result.error.message || "Gagal mengirim SPK");
-        }
+        });
         return;
       }
       setCreatedWorkOrderId(result.data.id);
