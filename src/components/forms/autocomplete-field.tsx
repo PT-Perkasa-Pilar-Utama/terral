@@ -75,7 +75,13 @@ export function AutocompleteField<
 
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setActiveIndex((prev) => (prev < items.length - 1 ? prev + 1 : prev));
+      if (!isOpen) {
+        setIsOpen(true);
+      } else {
+        setActiveIndex((prev) => (prev < items.length - 1 ? prev + 1 : prev));
+      }
+    } else if (!isOpen) {
+      return;
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setActiveIndex((prev) => (prev > 0 ? prev - 1 : -1));
@@ -90,6 +96,7 @@ export function AutocompleteField<
   };
 
   const isHorizontal = layout === "horizontal";
+  const activeError = isOpen ? undefined : error;
 
   const renderDropdownContent = () => {
     if (loading) {
@@ -155,6 +162,7 @@ export function AutocompleteField<
           disabled={disabled}
           placeholder={placeholder}
           onFocus={() => setIsOpen(true)}
+          onClick={() => setIsOpen(true)}
           onChange={(e) => {
             setInputValue(e.target.value);
             setIsOpen(e.target.value.length > 0);
@@ -162,7 +170,7 @@ export function AutocompleteField<
           }}
           onKeyDown={handleKeyDown}
           className={`w-full border rounded px-3 py-2 text-sm transition-colors focus:outline-none focus:border-blue-400 focus:ring-blue-400 focus:ring-1 ${
-            error
+            activeError
               ? "border-red-500 focus:ring-red-500 focus:border-red-500 bg-red-50 text-red-600"
               : "border-gray-300 text-gray-700 placeholder-gray-400"
           } ${disabled ? "bg-gray-100 cursor-not-allowed text-gray-500" : "bg-white"}`}
@@ -173,7 +181,7 @@ export function AutocompleteField<
             {renderDropdownContent()}
           </div>
         )}
-        {error && <p className="text-red-600 text-xs mt-1">{error}</p>}
+        {activeError && <p className="text-red-600 text-xs mt-1">{activeError}</p>}
       </div>
     </div>
   );
