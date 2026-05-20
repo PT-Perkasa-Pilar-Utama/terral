@@ -9,7 +9,7 @@
         "@terral/shared": "workspace:*",
         "drizzle-orm": "0.45.2",
         "jose": "5.9.6",
-        "lucide-react": "^1.3.0",
+        "lucide-react": "1.3.0",
         "next": "16.2.6",
         "qrcode": "1.5.4",
         "react": "19.2.6",
