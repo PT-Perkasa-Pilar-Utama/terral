@@ -8,8 +8,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema } from "./login.schema";
 import type { LoginInput } from "./login.schema";
 import { apiFetch, setAccessToken } from "@/lib/api-client";
-import type { AuthUser } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
+
+type LoginUser = {
+  id: string;
+  name: string;
+  username: string;
+  role: "fieldman_1" | "fieldman_2" | "super_admin";
+};
 
 export type LoginPresenter = {
   form: UseFormReturn<LoginInput>;
@@ -42,7 +48,7 @@ export function useLoginPresenter(): LoginPresenter {
       const res = await apiFetch<{
         access_token: string;
         expires_in: number;
-        user: AuthUser;
+        user: LoginUser; // Gunakan tipe lokal di sini
       }>("/auth/login", {
         method: "POST",
         body: data,
@@ -50,9 +56,7 @@ export function useLoginPresenter(): LoginPresenter {
 
       if (res.ok && res.data) {
         setAccessToken(res.data.access_token);
-
         toast.success("Login Berhasil");
-
         router.push("/work-orders/ongoing");
       } else {
         toast.error("Username atau Password Anda Salah");
