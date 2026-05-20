@@ -21,6 +21,7 @@ export function useCreateWorkOrderPresenter(): {
   canSave: boolean;
   canSend: boolean;
   canPrint: boolean;
+  hasPrinted: boolean;
   savedOnce: boolean;
   sentOnce: boolean;
   isTruckingOnly: boolean;
@@ -34,7 +35,7 @@ export function useCreateWorkOrderPresenter(): {
   const { toast } = useToast();
 
   const draftKey = `terral:draft:work-orders:create:${user?.id}`;
-  const labelsDraftKey = `terral:draft:work-orders:create:${user?.id}:labels`;
+  const labelsDraftKey = `terral:draft:work-orders:create-labels:${user?.id}`;
 
   const defaultFallback: DefaultValues<CreateWorkOrderRequest> = {
     order_date: new Date().toISOString().slice(0, 10),
@@ -72,6 +73,7 @@ export function useCreateWorkOrderPresenter(): {
   const [createdWorkOrderId, setCreatedWorkOrderId] = useState<string | null>(null);
   const [createdVoucherId, setCreatedVoucherId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [hasPrinted, setHasPrinted] = useState(false);
 
   useEffect(() => {
     const subscription = form.watch(() => {
@@ -178,6 +180,8 @@ export function useCreateWorkOrderPresenter(): {
   });
 
   const handlePrint = () => {
+    setHasPrinted(true);
+
     if (createdWorkOrderId) {
       window.open(`/print/work-orders/${createdWorkOrderId}`, "_blank");
     }
@@ -205,6 +209,7 @@ export function useCreateWorkOrderPresenter(): {
     canSave,
     canSend,
     canPrint,
+    hasPrinted,
     savedOnce,
     sentOnce,
     isTruckingOnly,
