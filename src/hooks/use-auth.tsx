@@ -33,15 +33,28 @@ export function AuthProvider({ children }: { children: ReactNode }): React.JSX.E
 
     const initAuth = async () => {
       try {
-        const response = await apiFetch<{ access_token: string; user: AuthUser }>("/auth/refresh", {
-          method: "POST",
-        });
+        const response = await apiFetch<{ access_token: string; expires_in: number }>(
+          "/auth/refresh",
+          {
+            method: "POST",
+          },
+        );
 
         if (!isMounted) return;
 
         if (response.ok && response.data) {
           setAccessToken(response.data.access_token);
-          setUser(response.data.user);
+
+          const meResponse = await apiFetch<{ user: AuthUser }>("/auth/me");
+
+          if (!isMounted) return;
+
+          if (meResponse.ok && meResponse.data) {
+            setUser(meResponse.data.user);
+          } else {
+            setAccessToken(null);
+            setUser(null);
+          }
         } else {
           setAccessToken(null);
           setUser(null);
