@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import type { UseFormReturn } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema } from "./login.schema";
 import type { LoginInput } from "./login.schema";
-import { apiFetch } from "@/lib/api-client";
-import { useAuth } from "@/hooks/use-auth";
+import { apiFetch, setAccessToken } from "@/lib/api-client";
 import type { AuthUser } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 
@@ -21,7 +21,7 @@ export type LoginPresenter = {
 };
 
 export function useLoginPresenter(): LoginPresenter {
-  const { login } = useAuth();
+  const router = useRouter();
   const { toast } = useToast();
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -49,8 +49,11 @@ export function useLoginPresenter(): LoginPresenter {
       });
 
       if (res.ok && res.data) {
+        setAccessToken(res.data.access_token);
+
         toast.success("Login Berhasil");
-        login(res.data.access_token, res.data.user);
+
+        router.push("/work-orders/ongoing");
       } else {
         toast.error("Username atau Password Anda Salah");
         setGlobalError("Username atau Password Anda Salah");
