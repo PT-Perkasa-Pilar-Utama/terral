@@ -266,3 +266,50 @@ export async function insertVoucherRedemption(
     sourceIp: values.sourceIp,
   });
 }
+
+/**
+ * Fetches a voucher by ID with a pessimistic FOR UPDATE lock inside a transaction.
+ * Used by the redeem service to prevent double-spend races.
+ */
+export async function findVoucherByIdLocked(
+  tx: Tx,
+  voucherId: string,
+): Promise<VoucherPrintRow | undefined> {
+  const [row] = await tx
+    .select({
+      id: vouchers.id,
+      workOrderId: vouchers.workOrderId,
+      type: vouchers.type,
+      amount: vouchers.amount,
+      qrToken: vouchers.qrToken,
+      status: vouchers.status,
+    })
+    .from(vouchers)
+    .where(eq(vouchers.id, voucherId))
+    .for("update");
+
+  if (
+    !row ||
+    !row.id ||
+    !row.workOrderId ||
+    !row.type ||
+    !row.amount ||
+    !row.qrToken ||
+    !row.status
+  ) {
+    return undefined;
+  }
+
+  if (!isVoucherType(row.type) || !isVoucherStatus(row.status)) {
+    return undefined;
+  }
+
+  return {
+    id: row.id,
+    workOrderId: row.workOrderId,
+    type: row.type,
+    amount: row.amount,
+    qrToken: row.qrToken,
+    status: row.status,
+  };
+}

@@ -2,8 +2,13 @@ import type { NextRequest } from "next/server";
 import { voucherRedeemService } from "./voucher-redeem.service";
 import { renderVoucherRedemptionHtml } from "./voucher-redeem-html";
 import type { RouteContext } from "@/middleware/rbac";
-import { UnprocessableEntityError, isDomainError } from "@/lib/errors";
+import { ValidationError, isDomainError } from "@/lib/errors";
 import { ipFromRequest } from "@/lib/http";
+import { z } from "@/lib/zod";
+
+const voucherRedeemParamsSchema = z.object({
+  id: z.string().uuid(),
+});
 
 /**
  * Public callback triggered when scanning a physical voucher's QR.
@@ -11,12 +16,13 @@ import { ipFromRequest } from "@/lib/http";
  */
 export async function voucherRedeemHandler(req: NextRequest, ctx: RouteContext): Promise<Response> {
   try {
-    const params = await ctx.params;
-    const id = params?.id;
-    const voucherId = typeof id === "string" ? id : id?.[0];
-
-    if (!voucherId) {
-      throw new UnprocessableEntityError("MISSING_ID", "ID Voucher wajib diisi");
+    const parsed = voucherRedeemParamsSchema.safeParse(await ctx.params);
+    if (!parsed.success) {
+      const details = parsed.error.issues.map((issue) => ({
+        field: issue.path.join("."),
+        message: issue.message,
+      }));
+      throw new ValidationError("Data tidak valid", details);
     }
 
     const { searchParams } = new URL(req.url);
@@ -24,7 +30,7 @@ export async function voucherRedeemHandler(req: NextRequest, ctx: RouteContext):
     const ipAddress = ipFromRequest(req);
 
     const { html } = await voucherRedeemService({
-      voucherId,
+      voucherId: parsed.data.id,
       token,
       ipAddress,
     });

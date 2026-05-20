@@ -1,8 +1,7 @@
 import { db } from "@/db/client";
-import { vouchers } from "@/db/schema";
-import { eq } from "drizzle-orm";
 import {
   findVoucherById,
+  findVoucherByIdLocked,
   updateVoucherStatusToRedeemed,
   insertVoucherRedemption,
   findWorkOrderPrintDetails,
@@ -51,12 +50,8 @@ export async function voucherRedeemService(params: {
 
   // 4. Perform database updates in a single transaction with FOR UPDATE locks
   await db.transaction(async (tx) => {
-    // Re-fetch inside transaction with pessimistic locking
-    const [lockedVoucher] = await tx
-      .select()
-      .from(vouchers)
-      .where(eq(vouchers.id, voucherId))
-      .for("update");
+    // Re-fetch inside transaction with pessimistic locking (via repository layer)
+    const lockedVoucher = await findVoucherByIdLocked(tx, voucherId);
 
     if (!lockedVoucher) {
       throw new NotFoundError("Voucher tidak ditemukan");
