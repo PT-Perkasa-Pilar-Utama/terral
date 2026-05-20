@@ -2,13 +2,42 @@ import { db } from "@/db/client";
 import { vouchers, workOrders, drivers, vehicles, locations } from "@/db/schema";
 import { eq, and, desc } from "drizzle-orm";
 
+const VOUCHER_TYPE_PRIMARY = "primary" as const;
+const VOUCHER_TYPE_ADDITIONAL = "additional" as const;
+
+type VoucherType = typeof VOUCHER_TYPE_PRIMARY | typeof VOUCHER_TYPE_ADDITIONAL;
+
+const VOUCHER_STATUS_ACTIVE = "active" as const;
+const VOUCHER_STATUS_INVALIDATED = "invalidated" as const;
+const VOUCHER_STATUS_REDEEMED = "redeemed" as const;
+
+type VoucherStatus =
+  | typeof VOUCHER_STATUS_ACTIVE
+  | typeof VOUCHER_STATUS_INVALIDATED
+  | typeof VOUCHER_STATUS_REDEEMED;
+
+const VALID_VOUCHER_TYPES = new Set<string>([VOUCHER_TYPE_PRIMARY, VOUCHER_TYPE_ADDITIONAL]);
+const VALID_VOUCHER_STATUSES = new Set<string>([
+  VOUCHER_STATUS_ACTIVE,
+  VOUCHER_STATUS_INVALIDATED,
+  VOUCHER_STATUS_REDEEMED,
+]);
+
+function isVoucherType(value: string): value is VoucherType {
+  return VALID_VOUCHER_TYPES.has(value);
+}
+
+function isVoucherStatus(value: string): value is VoucherStatus {
+  return VALID_VOUCHER_STATUSES.has(value);
+}
+
 export type VoucherPrintRow = {
   id: string;
   workOrderId: string;
-  type: "primary" | "additional";
+  type: VoucherType;
   amount: string;
   qrToken: string;
-  status: "active" | "invalidated" | "redeemed";
+  status: VoucherStatus;
 };
 
 export type WorkOrderPrintJoinRow = {
@@ -18,9 +47,10 @@ export type WorkOrderPrintJoinRow = {
 };
 
 /**
- * Fetches the requested voucher by ID.
+ * Fetches the requested primary voucher by ID.
+ * Restricted to type = "primary" per 04-documents.md spec.
  */
-export async function findVoucherForPrint(voucherId: string): Promise<VoucherPrintRow | null> {
+export async function findVoucherForPrint(voucherId: string): Promise<VoucherPrintRow | undefined> {
   const [row] = await db
     .select({
       id: vouchers.id,
@@ -31,7 +61,7 @@ export async function findVoucherForPrint(voucherId: string): Promise<VoucherPri
       status: vouchers.status,
     })
     .from(vouchers)
-    .where(eq(vouchers.id, voucherId))
+    .where(and(eq(vouchers.id, voucherId), eq(vouchers.type, VOUCHER_TYPE_PRIMARY)))
     .limit(1);
 
   if (
@@ -43,16 +73,20 @@ export async function findVoucherForPrint(voucherId: string): Promise<VoucherPri
     !row.qrToken ||
     !row.status
   ) {
-    return null;
+    return undefined;
+  }
+
+  if (!isVoucherType(row.type) || !isVoucherStatus(row.status)) {
+    return undefined;
   }
 
   return {
     id: row.id,
     workOrderId: row.workOrderId,
-    type: row.type as "primary" | "additional",
+    type: row.type,
     amount: row.amount,
     qrToken: row.qrToken,
-    status: row.status as "active" | "invalidated" | "redeemed",
+    status: row.status,
   };
 }
 
@@ -61,8 +95,8 @@ export async function findVoucherForPrint(voucherId: string): Promise<VoucherPri
  */
 export async function findLatestVoucherForPrint(
   workOrderId: string,
-  type: "primary" | "additional",
-): Promise<VoucherPrintRow | null> {
+  type: VoucherType,
+): Promise<VoucherPrintRow | undefined> {
   const [row] = await db
     .select({
       id: vouchers.id,
@@ -86,16 +120,20 @@ export async function findLatestVoucherForPrint(
     !row.qrToken ||
     !row.status
   ) {
-    return null;
+    return undefined;
+  }
+
+  if (!isVoucherType(row.type) || !isVoucherStatus(row.status)) {
+    return undefined;
   }
 
   return {
     id: row.id,
     workOrderId: row.workOrderId,
-    type: row.type as "primary" | "additional",
+    type: row.type,
     amount: row.amount,
     qrToken: row.qrToken,
-    status: row.status as "active" | "invalidated" | "redeemed",
+    status: row.status,
   };
 }
 
@@ -104,7 +142,7 @@ export async function findLatestVoucherForPrint(
  */
 export async function findWorkOrderPrintDetails(
   workOrderId: string,
-): Promise<WorkOrderPrintJoinRow | null> {
+): Promise<WorkOrderPrintJoinRow | undefined> {
   const [row] = await db
     .select({
       driverName: drivers.name,
@@ -119,7 +157,7 @@ export async function findWorkOrderPrintDetails(
     .limit(1);
 
   if (!row || !row.driverName || !row.vehiclePlate || !row.destinationName) {
-    return null;
+    return undefined;
   }
 
   return {
