@@ -1,6 +1,16 @@
 import { db } from "@/db/client";
-import { vouchers, workOrders, drivers, vehicles, locations } from "@/db/schema";
+import {
+  vouchers,
+  workOrders,
+  drivers,
+  vehicles,
+  locations,
+  voucherRedemptions,
+} from "@/db/schema";
 import { eq, and, desc } from "drizzle-orm";
+
+export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+type QueryClient = typeof db | Tx;
 
 const VOUCHER_TYPE_PRIMARY = "primary" as const;
 const VOUCHER_TYPE_ADDITIONAL = "additional" as const;
@@ -165,4 +175,94 @@ export async function findWorkOrderPrintDetails(
     vehiclePlate: row.vehiclePlate,
     destinationName: row.destinationName,
   };
+}
+
+/**
+ * Fetches a voucher by ID (accepts both primary and additional vouchers).
+ */
+export async function findVoucherById(
+  tx: Tx | undefined,
+  voucherId: string,
+): Promise<VoucherPrintRow | undefined> {
+  const executor: QueryClient = tx ?? db;
+  const [row] = await executor
+    .select({
+      id: vouchers.id,
+      workOrderId: vouchers.workOrderId,
+      type: vouchers.type,
+      amount: vouchers.amount,
+      qrToken: vouchers.qrToken,
+      status: vouchers.status,
+    })
+    .from(vouchers)
+    .where(eq(vouchers.id, voucherId))
+    .limit(1);
+
+  if (
+    !row ||
+    !row.id ||
+    !row.workOrderId ||
+    !row.type ||
+    !row.amount ||
+    !row.qrToken ||
+    !row.status
+  ) {
+    return undefined;
+  }
+
+  if (!isVoucherType(row.type) || !isVoucherStatus(row.status)) {
+    return undefined;
+  }
+
+  return {
+    id: row.id,
+    workOrderId: row.workOrderId,
+    type: row.type,
+    amount: row.amount,
+    qrToken: row.qrToken,
+    status: row.status,
+  };
+}
+
+/**
+ * Updates a voucher's status to redeemed and records the timestamp.
+ */
+export async function updateVoucherStatusToRedeemed(
+  tx: Tx | undefined,
+  voucherId: string,
+  redeemedAt: Date,
+): Promise<void> {
+  const executor: QueryClient = tx ?? db;
+  await executor
+    .update(vouchers)
+    .set({
+      status: VOUCHER_STATUS_REDEEMED,
+      redeemedAt,
+    })
+    .where(eq(vouchers.id, voucherId));
+}
+
+/**
+ * Inserts a new voucher redemption log.
+ */
+export async function insertVoucherRedemption(
+  tx: Tx | undefined,
+  values: {
+    voucherId: string;
+    workOrderId: string;
+    qrTokenUsed: string;
+    redeemedBy: string | null;
+    redeemedAt: Date;
+    sourceIp: string | null;
+  },
+): Promise<void> {
+  const executor: QueryClient = tx ?? db;
+  await executor.insert(voucherRedemptions).values({
+    voucherId: values.voucherId,
+    workOrderId: values.workOrderId,
+    qrTokenUsed: values.qrTokenUsed,
+    redeemedBy: values.redeemedBy,
+    redeemedAt: values.redeemedAt,
+    sourceIp: values.sourceIp,
+  });
 }
