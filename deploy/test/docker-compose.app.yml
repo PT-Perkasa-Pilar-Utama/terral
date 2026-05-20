@@ -1,18 +1,18 @@
-name: terral-app-prod
+name: terral-app-test
 
-# Production app machine. Pulls the prebuilt image from GHCR (built by the
+# Hosted Test app machine. Pulls the prebuilt image from GHCR (built by the
 # Deploy workflow). Reads env from a sibling `.env` (chmod 600). See
 # docs/DEPLOYMENT_PLAN.md §4.3.
 
 services:
   app:
-    image: ghcr.io/pt-perkasa-pilar-utama/terral:${TERRAL_IMAGE_TAG:-prod}
+    image: ghcr.io/pt-perkasa-pilar-utama/terral:${TERRAL_IMAGE_TAG:-test}
     container_name: terral-app
     restart: unless-stopped
     env_file:
       - .env
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     healthcheck:
       test: ["CMD", "wget", "-qO-", "--spider", "http://127.0.0.1:3000/api/v1/health"]
       interval: 30s
