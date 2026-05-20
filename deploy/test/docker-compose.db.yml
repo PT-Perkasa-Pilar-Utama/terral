@@ -1,10 +1,10 @@
-name: terral-db-prod
+name: terral-db-test
 
-# Production DB machine. Postgres + Redis, accessed from the app machine via
-# the Nginx stream proxy in `deploy/nginx-db.conf`. Volumes are created once
-# outside this file:
-#   docker volume create terral_pgdata
-#   docker volume create terral_redisdata
+# Hosted Test DB machine. Postgres + Redis, accessed from the app machine via
+# the Nginx stream proxy in `../nginx-db.conf`. Volumes are created once outside
+# this file:
+#   docker volume create terral_test_pgdata
+#   docker volume create terral_test_redisdata
 # See docs/DEPLOYMENT_PLAN.md §4.2.
 
 services:
@@ -19,7 +19,7 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - terral_pgdata:/var/lib/postgresql/data
+      - terral_test_pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 10s
@@ -50,7 +50,7 @@ services:
     ports:
       - "6379:6379"
     volumes:
-      - terral_redisdata:/data
+      - terral_test_redisdata:/data
     healthcheck:
       test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
       interval: 10s
@@ -63,13 +63,9 @@ services:
         max-file: "10"
 
 volumes:
-  # `external: true` + explicit `name:` makes both volumes survive
-  # `docker compose down` AND `docker compose down -v`. They were created once
-  # by hand (`docker volume create terral_pgdata`, `docker volume create
-  # terral_redisdata`) and only `docker volume rm <name>` can delete them.
-  terral_pgdata:
+  terral_test_pgdata:
     external: true
-    name: terral_pgdata
-  terral_redisdata:
+    name: terral_test_pgdata
+  terral_test_redisdata:
     external: true
-    name: terral_redisdata
+    name: terral_test_redisdata
