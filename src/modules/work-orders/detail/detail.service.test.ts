@@ -11,14 +11,52 @@ mock.module("@/lib/s3", () => ({
   presignedGetUrl: (key: string) => `https://s3.example.test/dev/${key}?sig=mock`,
 }));
 
-// ── mock repository layer ──────────────────────────────────────────────
-let mockDbResult: WorkOrderDetailRepositoryRow | null = null;
-let mockAttachmentsResult: WorkOrderAttachmentRepositoryRow[] = [];
+function getTableName(table: unknown): string {
+  if (table && (typeof table === "object" || typeof table === "function")) {
+    const symbols = Object.getOwnPropertySymbols(table);
+    const nameSymbol = symbols.find((s) => s.toString() === "Symbol(drizzle:Name)");
+    if (nameSymbol && nameSymbol in table) {
+      const val = Reflect.get(table, nameSymbol);
+      if (typeof val === "string") return val;
+    }
+  }
+  return "";
+}
 
-mock.module("../work-orders.repository", () => ({
-  findWorkOrderDetailById: mock(() => Promise.resolve(mockDbResult)),
-  findWorkOrderAttachments: mock(() => Promise.resolve(mockAttachmentsResult)),
-}));
+// ── mock repository layer ──────────────────────────────────────────────
+let mockDbResult: Record<string, unknown>[] = [];
+let mockAttachmentsResult: Record<string, unknown>[] = [];
+
+mock.module("@/db/client", () => {
+  const selectMock = (_fields: unknown) => {
+    return {
+      from: (table: unknown) => {
+        const tableName = getTableName(table);
+        const chainMock: Record<string, unknown> = {
+          innerJoin: () => chainMock,
+          leftJoin: () => chainMock,
+          where: () => chainMock,
+          limit: () => chainMock,
+          // eslint-disable-next-line unicorn/no-thenable
+          then: (resolve: (val: unknown) => void) => {
+            if (tableName === "work_orders") {
+              return resolve(mockDbResult);
+            }
+            if (tableName === "work_order_attachments") {
+              return resolve(mockAttachmentsResult);
+            }
+            return resolve([]);
+          },
+        };
+        return chainMock;
+      },
+    };
+  };
+
+  return {
+    db: { select: selectMock },
+  };
+});
 
 // ── Sample Test Data ───────────────────────────────────────────────────
 const MOCK_DB_ROW: WorkOrderDetailRepositoryRow = {
@@ -100,12 +138,12 @@ const MOCK_ATTACHMENT_ROW: WorkOrderAttachmentRepositoryRow = {
 // ── Tests ──────────────────────────────────────────────────────────────
 describe("detailService", () => {
   beforeEach(() => {
-    mockDbResult = null;
+    mockDbResult = [];
     mockAttachmentsResult = [];
   });
 
   it("returns full dynamic details on a happy path query with vouchers, volume, and attachments", async () => {
-    mockDbResult = MOCK_DB_ROW;
+    mockDbResult = [MOCK_DB_ROW];
     mockAttachmentsResult = [MOCK_ATTACHMENT_ROW];
 
     const result = await detailService("work-order-uuid-1");
@@ -192,11 +230,13 @@ describe("detailService", () => {
   });
 
   it("handles trucking_only where material is null", async () => {
-    mockDbResult = {
-      ...MOCK_DB_ROW,
-      orderType: "trucking_only",
-      material: null,
-    };
+    mockDbResult = [
+      {
+        ...MOCK_DB_ROW,
+        orderType: "trucking_only",
+        material: null,
+      },
+    ];
 
     const result = await detailService("work-order-uuid-1");
     expect(result.material).toBeNull();
@@ -204,14 +244,16 @@ describe("detailService", () => {
   });
 
   it("handles no vouchers and no volume seamlessly", async () => {
-    mockDbResult = {
-      ...MOCK_DB_ROW,
-      hasTravelAllowance: false,
-      travelAllowanceAmount: "0.00",
-      primaryVoucher: null,
-      additionalVoucher: null,
-      volume: null,
-    };
+    mockDbResult = [
+      {
+        ...MOCK_DB_ROW,
+        hasTravelAllowance: false,
+        travelAllowanceAmount: "0.00",
+        primaryVoucher: null,
+        additionalVoucher: null,
+        volume: null,
+      },
+    ];
 
     const result = await detailService("work-order-uuid-1");
     expect(result.primary_voucher).toBeNull();
@@ -223,7 +265,7 @@ describe("detailService", () => {
   });
 
   it("throws NotFoundError when work order does not exist", async () => {
-    mockDbResult = null;
+    mockDbResult = [];
 
     await expect(detailService("invalid-id")).rejects.toThrow(
       new NotFoundError("Surat Perintah Kerja tidak ditemukan"),

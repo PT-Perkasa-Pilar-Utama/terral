@@ -6,3 +6,7 @@ export const workOrderDetailResponseSchema = z.object({
   data: workOrderDetailSchema,
 });
 export type WorkOrderDetailResponse = z.infer<typeof workOrderDetailResponseSchema>;
+
+export const workOrderDetailParamsSchema = z.object({
+  id: z.string().uuid(),
+});
