@@ -203,6 +203,21 @@ terral/                                   # git@github.com:PT-Perkasa-Pilar-Utam
 │       └── package.json
 ├── public/
 ├── deploy/
+│   ├── dev/
+│   │   ├── docker-compose.app.yml        # hosted Dev app machine
+│   │   ├── docker-compose.db.yml         # hosted Dev DB machine
+│   │   ├── .env.app.example              # Dev app machine env template
+│   │   └── .env.db.example               # Dev DB machine env template
+│   ├── test/
+│   │   ├── docker-compose.app.yml        # hosted Test app machine
+│   │   ├── docker-compose.db.yml         # hosted Test DB machine
+│   │   ├── .env.app.example              # Test app machine env template
+│   │   └── .env.db.example               # Test DB machine env template
+│   ├── prod/
+│   │   ├── docker-compose.app.yml        # hosted Prod app machine
+│   │   ├── docker-compose.db.yml         # hosted Prod DB machine
+│   │   ├── .env.app.example              # Prod app machine env template
+│   │   └── .env.db.example               # Prod DB machine env template
 │   ├── nginx-app.conf
 │   └── nginx-db.conf
 ├── scripts/
@@ -210,9 +225,7 @@ terral/                                   # git@github.com:PT-Perkasa-Pilar-Utam
 │   ├── generate-jwt-keys.ts
 │   ├── reset-db.sh
 │   └── import-master-data.ts
-├── docker-compose.yml                    # dev: postgres + redis
-├── docker-compose.app.prod.yml           # app machine container
-├── docker-compose.db.prod.yml            # db machine container
+├── docker-compose.yml                    # local developer postgres + redis
 ├── Dockerfile
 ├── docs/
 ├── .claude/skills/
