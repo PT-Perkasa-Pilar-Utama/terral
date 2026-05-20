@@ -52,7 +52,7 @@ export default function LoginView(): React.JSX.Element {
             </div>
           )}
 
-          <form onSubmit={onSubmit} className="space-y-5">
+          <form action="#" method="POST" onSubmit={onSubmit} className="space-y-5">
             {/* Username */}
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-slate-700">Username</label>
