@@ -40,7 +40,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }): React.JS
     const allowedRoles = ROLE_WHITELIST[basePath];
     const currentRole = getUserRole(user);
 
-    if (allowedRoles && currentRole && !allowedRoles.includes(currentRole)) {
+    if (allowedRoles && (!currentRole || !allowedRoles.includes(currentRole))) {
       router.replace("/work-orders/ongoing");
     }
   }, [user, isMounted, pathname, router]);
