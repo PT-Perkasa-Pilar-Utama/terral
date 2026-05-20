@@ -12,8 +12,8 @@ export default {
   },
   servers: [
     {
-      url: "http://localhost:3000/api",
-      description: "Local development server",
+      url: "/api",
+      description: "Same-origin API server",
     },
   ],
   components: {
