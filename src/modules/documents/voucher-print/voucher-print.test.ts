@@ -15,42 +15,15 @@ mock.module("qrcode", () => ({
   },
 }));
 
-// ── mock db/client ─────────────────────────────────────────────────────
-function createDrizzleMock(resolveValue: unknown) {
-  const chain = {
-    from: () => chain,
-    innerJoin: () => chain,
-    leftJoin: () => chain,
-    where: () => chain,
-    orderBy: () => chain,
-    limit: () => chain,
-    then: (resolve: (val: unknown) => void, reject?: (err: unknown) => void) => {
-      return Promise.resolve(resolveValue).then(resolve, reject);
-    },
-  };
-  return chain;
-}
+// ── mock documents.repository ─────────────────────────────────────────
+let mockVoucherResult: any = null;
+let mockLatestVoucherResult: any = null;
+let mockWoResult: any = null;
 
-let mockVoucherResult: any[] = [];
-let mockLatestVoucherResult: any[] = [];
-let mockWoResult: any[] = [];
-let limitCallCount = 0;
-
-const mockSelect = mock(() => {
-  limitCallCount++;
-  if (limitCallCount === 1) {
-    return createDrizzleMock(mockVoucherResult);
-  }
-  if (limitCallCount === 2) {
-    return createDrizzleMock(mockLatestVoucherResult);
-  }
-  return createDrizzleMock(mockWoResult);
-});
-
-mock.module("@/db/client", () => ({
-  db: {
-    select: mockSelect,
-  },
+mock.module("../documents.repository", () => ({
+  findVoucherForPrint: mock(() => Promise.resolve(mockVoucherResult)),
+  findLatestVoucherForPrint: mock(() => Promise.resolve(mockLatestVoucherResult)),
+  findWorkOrderPrintDetails: mock(() => Promise.resolve(mockWoResult)),
 }));
 
 // Now safely import the service and handler dynamically AFTER mocks are registered
@@ -83,17 +56,15 @@ const MOCK_WO_ROW = {
 // ── Tests ──────────────────────────────────────────────────────────────
 describe("voucherPrintService", () => {
   beforeEach(() => {
-    mockSelect.mockClear();
-    mockVoucherResult = [];
-    mockLatestVoucherResult = [];
-    mockWoResult = [];
-    limitCallCount = 0;
+    mockVoucherResult = null;
+    mockLatestVoucherResult = null;
+    mockWoResult = null;
   });
 
   it("returns full dynamic premium HTML with SVG QR on happy path", async () => {
-    mockVoucherResult = [MOCK_VOUCHER_ROW];
-    mockLatestVoucherResult = [MOCK_VOUCHER_ROW]; // no reprint
-    mockWoResult = [MOCK_WO_ROW];
+    mockVoucherResult = MOCK_VOUCHER_ROW;
+    mockLatestVoucherResult = MOCK_VOUCHER_ROW; // no reprint
+    mockWoResult = MOCK_WO_ROW;
 
     const html = await voucherPrintService("voucher-uuid-1", "http://localhost:3000");
 
@@ -116,9 +87,9 @@ describe("voucherPrintService", () => {
   });
 
   it("correctly resolves latest reprinted voucher row", async () => {
-    mockVoucherResult = [MOCK_VOUCHER_ROW];
-    mockLatestVoucherResult = [MOCK_LATEST_VOUCHER_ROW]; // has reprint
-    mockWoResult = [MOCK_WO_ROW];
+    mockVoucherResult = MOCK_VOUCHER_ROW;
+    mockLatestVoucherResult = MOCK_LATEST_VOUCHER_ROW; // has reprint
+    mockWoResult = MOCK_WO_ROW;
 
     const html = await voucherPrintService("voucher-uuid-1", "http://localhost:3000");
 
@@ -128,7 +99,7 @@ describe("voucherPrintService", () => {
   });
 
   it("throws NotFoundError when the voucher does not exist", async () => {
-    mockVoucherResult = []; // Not found
+    mockVoucherResult = null; // Not found
 
     await expect(voucherPrintService("non-existent-uuid", "http://localhost:3000")).rejects.toThrow(
       new NotFoundError("Voucher tidak ditemukan"),
@@ -136,9 +107,9 @@ describe("voucherPrintService", () => {
   });
 
   it("throws NotFoundError when the work order does not exist", async () => {
-    mockVoucherResult = [MOCK_VOUCHER_ROW];
-    mockLatestVoucherResult = [MOCK_VOUCHER_ROW];
-    mockWoResult = []; // Work order missing
+    mockVoucherResult = MOCK_VOUCHER_ROW;
+    mockLatestVoucherResult = MOCK_VOUCHER_ROW;
+    mockWoResult = null; // Work order missing
 
     await expect(voucherPrintService("voucher-uuid-1", "http://localhost:3000")).rejects.toThrow(
       new NotFoundError("Surat Perintah Kerja tidak ditemukan"),
@@ -148,17 +119,15 @@ describe("voucherPrintService", () => {
 
 describe("voucherPrintHandler HTTP integration", () => {
   beforeEach(() => {
-    mockSelect.mockClear();
-    mockVoucherResult = [];
-    mockLatestVoucherResult = [];
-    mockWoResult = [];
-    limitCallCount = 0;
+    mockVoucherResult = null;
+    mockLatestVoucherResult = null;
+    mockWoResult = null;
   });
 
   it("returns 200 OK and raw text/html on happy path", async () => {
-    mockVoucherResult = [MOCK_VOUCHER_ROW];
-    mockLatestVoucherResult = [MOCK_VOUCHER_ROW];
-    mockWoResult = [MOCK_WO_ROW];
+    mockVoucherResult = MOCK_VOUCHER_ROW;
+    mockLatestVoucherResult = MOCK_VOUCHER_ROW;
+    mockWoResult = MOCK_WO_ROW;
 
     const req = new NextRequest("http://localhost/api/v1/documents/vouchers/voucher-uuid-1");
     const ctx = {
@@ -175,7 +144,7 @@ describe("voucherPrintHandler HTTP integration", () => {
   });
 
   it("returns JSON error envelope on failure", async () => {
-    mockVoucherResult = []; // Not found
+    mockVoucherResult = null; // Not found
 
     const req = new NextRequest("http://localhost/api/v1/documents/vouchers/invalid-uuid");
     const ctx = {
