@@ -9,6 +9,7 @@ export type SpkActionButtonsProps = {
   canSend: boolean;
   canPrint: boolean;
   isSubmitting: boolean;
+  hasPrinted: boolean;
   onSave: () => void;
   onSend: () => void;
   onPrint: () => void;
@@ -22,6 +23,7 @@ export default function SpkActionButtons({
   canSend,
   canPrint,
   isSubmitting,
+  hasPrinted,
   onSave,
   onSend,
   onPrint,
@@ -40,7 +42,7 @@ export default function SpkActionButtons({
         </Button>
       )}
       {sentOnce && (
-        <Button type="button" variant="outline" onClick={handleBack}>
+        <Button type="button" variant="outline" onClick={handleBack} disabled={!hasPrinted}>
           <ArrowLeft size={14} />
           Kembali
         </Button>

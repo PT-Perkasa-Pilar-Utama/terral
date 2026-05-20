@@ -27,6 +27,7 @@ export function CreateWorkOrderView(): JSX.Element {
     isLoadingAllowance,
     draftLabels,
     updateLabel,
+    hasPrinted,
   } = useCreateWorkOrderPresenter();
 
   return (
@@ -69,6 +70,7 @@ export function CreateWorkOrderView(): JSX.Element {
               canSend={canSend}
               canPrint={canPrint}
               isSubmitting={isSubmitting}
+              hasPrinted={hasPrinted}
               onSave={handleSave}
               onSend={handleSend}
               onPrint={handlePrint}
