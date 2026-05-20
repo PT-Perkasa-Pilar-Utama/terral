@@ -1,0 +1,15 @@
+import { apiFetchText } from "@/lib/api-client";
+
+export const printApi = {
+  async getWorkOrderHtml(id: string): Promise<string> {
+    const result = await apiFetchText(`/documents/work-orders/${id}`);
+    if (!result.ok) throw new Error(result.error.message);
+    return result.data;
+  },
+
+  async getVoucherHtml(id: string): Promise<string> {
+    const result = await apiFetchText(`/documents/vouchers/${id}`);
+    if (!result.ok) throw new Error(result.error.message);
+    return result.data;
+  },
+};

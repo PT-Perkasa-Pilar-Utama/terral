@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { apiFetch, setAccessToken } from "@/lib/api-client";
+import { useAuth } from "@/hooks/use-auth";
 
 type TopbarPresenter = {
   dropdownOpen: boolean;
@@ -15,7 +14,8 @@ type TopbarPresenter = {
 
 export function useTopbarPresenter(): TopbarPresenter {
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const router = useRouter();
+
+  const { user, logout } = useAuth();
 
   const toggleDropdown = (): void => setDropdownOpen((prev) => !prev);
   const closeDropdown = (): void => setDropdownOpen(false);
@@ -23,18 +23,10 @@ export function useTopbarPresenter(): TopbarPresenter {
   const handleLogout = async (): Promise<void> => {
     closeDropdown();
 
-    const result = await apiFetch("/auth/logout", { method: "POST" });
-
-    if (!result.ok) {
-      console.error("Logout API failed:", result.error.message);
-    }
-
-    setAccessToken(null);
-
-    router.push("/login");
+    await logout();
   };
 
-  const userName = "Admin Budi";
+  const userName = user?.name || "User";
   const initials = userName
     .split(" ")
     .map((n) => n[0])

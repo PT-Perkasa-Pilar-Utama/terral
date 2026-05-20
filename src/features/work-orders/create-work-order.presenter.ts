@@ -22,17 +22,21 @@ export function useCreateWorkOrderPresenter(): {
   canSave: boolean;
   canSend: boolean;
   canPrint: boolean;
+  hasPrinted: boolean;
   savedOnce: boolean;
   sentOnce: boolean;
   isTruckingOnly: boolean;
   hasTravelAllowance: boolean;
   allowanceAmount: number | null;
   isLoadingAllowance: boolean;
+  draftLabels: Record<string, string>;
+  updateLabel: (field: string, label: string | null) => void;
 } {
   const { user } = useAuth();
   const { toast } = useToast();
 
   const draftKey = `terral:draft:work-orders:create:${user?.id}`;
+  const labelsDraftKey = `terral:draft:work-orders:create-labels:${user?.id}`;
 
   const defaultFallback: DefaultValues<CreateWorkOrderRequest> = {
     order_date: new Date().toISOString().slice(0, 10),
@@ -52,10 +56,32 @@ export function useCreateWorkOrderPresenter(): {
     setIsMounted(true);
   }, []);
 
-  const isDirtyAndValid = form.formState.isValid && form.formState.isDirty;
+  const [draftLabels, setDraftLabels] = useState<Record<string, string>>(() => {
+    return readDraft(labelsDraftKey) || {};
+  });
+
+  const updateLabel = (field: string, label: string | null) => {
+    setDraftLabels((prev) => {
+      const next = { ...prev };
+      if (label) next[field] = label;
+      else delete next[field];
+      return next;
+    });
+  };
+
   const [savedOnce, setSavedOnce] = useState(false);
   const [sentOnce, setSentOnce] = useState(false);
+  const [createdWorkOrderId, setCreatedWorkOrderId] = useState<string | null>(null);
+  const [createdVoucherId, setCreatedVoucherId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [hasPrinted, setHasPrinted] = useState(false);
+
+  useEffect(() => {
+    const subscription = form.watch(() => {
+      if (savedOnce) setSavedOnce(false);
+    });
+    return () => subscription.unsubscribe();
+  }, [form, savedOnce]);
 
   const originId = form.watch("origin_location_id");
   const destinationId = form.watch("destination_location_id");
@@ -108,6 +134,7 @@ export function useCreateWorkOrderPresenter(): {
 
   const handleSave = form.handleSubmit((values: CreateWorkOrderRequest) => {
     saveDraft(draftKey, values);
+    saveDraft(labelsDraftKey, draftLabels);
     setSavedOnce(true);
     toast.success("SPK berhasil disimpan. Lanjut Kirim SPK");
   });
@@ -124,8 +151,11 @@ export function useCreateWorkOrderPresenter(): {
         });
         return;
       }
+      setCreatedWorkOrderId(result.data.id);
+      setCreatedVoucherId(result.data.primary_voucher_id || null);
 
       clearDraft(draftKey);
+      clearDraft(labelsDraftKey);
       setSentOnce(true);
       toast.success("SPK berhasil dikirim");
     } catch {
@@ -136,8 +166,24 @@ export function useCreateWorkOrderPresenter(): {
   });
 
   const handlePrint = () => {
-    window.print();
+    setHasPrinted(true);
+
+    if (createdWorkOrderId) {
+      window.open(`/print/work-orders/${createdWorkOrderId}`, "_blank");
+    }
+
+    if (createdVoucherId) {
+      setTimeout(() => {
+        window.open(`/print/vouchers/${createdVoucherId}`, "_blank");
+      }, 100);
+    }
   };
+
+  const isValid = form.formState.isValid;
+
+  const canSave = isValid && !savedOnce && !sentOnce;
+  const canSend = savedOnce && !sentOnce && !isSubmitting;
+  const canPrint = sentOnce;
 
   return {
     form,
@@ -146,14 +192,17 @@ export function useCreateWorkOrderPresenter(): {
     handleSave,
     handleSend,
     handlePrint,
-    canSave: isDirtyAndValid,
-    canSend: savedOnce && !isSubmitting,
-    canPrint: sentOnce,
+    canSave,
+    canSend,
+    canPrint,
+    hasPrinted,
     savedOnce,
     sentOnce,
     isTruckingOnly,
     hasTravelAllowance,
     allowanceAmount,
     isLoadingAllowance,
+    draftLabels,
+    updateLabel,
   };
 }
