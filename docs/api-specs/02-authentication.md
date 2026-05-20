@@ -60,7 +60,16 @@ Response 200:
 ```json
 {
   "success": true,
-  "data": { "access_token": "eyJ...", "expires_in": 3600 }
+  "data": {
+    "access_token": "eyJ...",
+    "expires_in": 3600,
+    "user": {
+      "id": "uuid",
+      "name": "Super Admin 1",
+      "username": "Admin1",
+      "role": "super_admin"
+    }
+  }
 }
 ```
 
