@@ -14,11 +14,12 @@
 1. [Environments](#1-environments)
 2. [Infrastructure Overview](#2-infrastructure-overview)
 3. [Branch and Deploy Policy](#3-branch-and-deploy-policy)
-4. [Initial Deployment (per environment)](#4-initial-deployment-per-environment)
-5. [Updating to a New Release](#5-updating-to-a-new-release)
-6. [Rollback](#6-rollback)
-7. [Database Operations](#7-database-operations)
-8. [Disaster Recovery](#8-disaster-recovery)
+4. [Local GHCR Publishing](#4-local-ghcr-publishing)
+5. [Initial Deployment (per environment)](#5-initial-deployment-per-environment)
+6. [Updating to a New Release](#6-updating-to-a-new-release)
+7. [Rollback](#7-rollback)
+8. [Database Operations](#8-database-operations)
+9. [Disaster Recovery](#9-disaster-recovery)
 
 ---
 
@@ -111,7 +112,81 @@ Once an image is in GHCR, the actual **pull-and-roll on the App VM is performed 
 
 Developers raise PRs against `dev`. Tech Lead promotes `dev -> test` by fast-forward merge and then triggers the `test` deploy when QA is ready. Tech Lead opens a release PR from `test -> main` and publishes a GitHub Release for Prod when the product owner signs off.
 
-## 4. Initial Deployment (per environment)
+## 4. Local GHCR Publishing
+
+Use `scripts/deploy-local.ts` when you need to build and push the same GHCR tags from a local machine instead of GitHub Actions. The script builds the Docker image, runs docker-slim unless you opt out, tags the result, and pushes to `ghcr.io/pt-perkasa-pilar-utama/terral`.
+
+### 4.1 Prerequisites
+
+```bash
+docker login ghcr.io
+```
+
+You need a GHCR token with package write access. The script does not accept tokens or print secrets. It reads the repository from `remote.origin.url`; set `GHCR_REPO=owner/repo` if you are publishing from a fork or a checkout without the GitHub remote.
+
+Install either `docker-slim` or `slim` if you want parity with the GitHub workflow. Use `--skip-slim` only when you accept publishing the full `terral:fat` image.
+
+### 4.2 Dry run
+
+Run this before a publish:
+
+```bash
+bun run deploy:local --env dev --dry-run
+```
+
+A dirty working tree stops the command. During development of the script itself, add `--allow-dirty`:
+
+```bash
+bun run deploy:local --env dev --dry-run --allow-dirty
+```
+
+### 4.3 Environment publish
+
+```bash
+bun run deploy:local --env dev
+bun run deploy:local --env test
+bun run deploy:local --env prod
+```
+
+The script reads `version` from `package.json` and publishes the same tags as `workflow_dispatch`:
+
+```text
+ghcr.io/pt-perkasa-pilar-utama/terral:<env>
+ghcr.io/pt-perkasa-pilar-utama/terral:<env>-<version>
+ghcr.io/pt-perkasa-pilar-utama/terral:<version>
+```
+
+Before it builds, the script checks GHCR for `<env>-<version>` and exits if that immutable tag already exists. Bump `package.json` before publishing again. Use `--allow-duplicate` only to repair a known bad local publish.
+
+### 4.4 Release publish
+
+```bash
+bun run deploy:local --release 1.2.3
+```
+
+Release mode publishes the same tags as a GitHub Release event:
+
+```text
+ghcr.io/pt-perkasa-pilar-utama/terral:1.2.3
+ghcr.io/pt-perkasa-pilar-utama/terral:1.2
+ghcr.io/pt-perkasa-pilar-utama/terral:prod
+ghcr.io/pt-perkasa-pilar-utama/terral:prod-1.2.3
+ghcr.io/pt-perkasa-pilar-utama/terral:latest
+```
+
+### 4.5 Options
+
+| Option                 | Use                                                         |
+| ---------------------- | ----------------------------------------------------------- |
+| `--dry-run`            | Print Docker commands and tags without building or pushing. |
+| `--skip-slim`          | Push `terral:fat` instead of `terral:slim`.                 |
+| `--allow-dirty`        | Permit a publish with uncommitted local changes.            |
+| `--allow-duplicate`    | Skip the existing `<env>-<version>` GHCR check.             |
+| `GHCR_REPO=owner/repo` | Override repository detection from `git remote.origin.url`. |
+
+Local publishing only registers images in GHCR. Jenkins still performs the pull-and-roll on the App VM.
+
+## 5. Initial Deployment (per environment)
 
 Run for each environment, with env-specific `.env` values and the matching `S3_BUCKET_PREFIX`.
 
