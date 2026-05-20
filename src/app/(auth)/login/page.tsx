@@ -1,3 +1,4 @@
+import { ErrorBoundary } from "@/components/app-shell/error-boundary";
 import LoginView from "@/features/auth/login.view";
 
 export const metadata = {
@@ -5,5 +6,9 @@ export const metadata = {
 };
 
 export default function LoginPage(): React.JSX.Element {
-  return <LoginView />;
+  return (
+    <ErrorBoundary>
+      <LoginView />
+    </ErrorBoundary>
+  );
 }
