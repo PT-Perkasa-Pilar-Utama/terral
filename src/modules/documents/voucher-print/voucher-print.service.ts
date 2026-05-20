@@ -1,6 +1,8 @@
-import { db } from "@/db/client";
-import { vouchers, workOrders, drivers, vehicles, locations } from "@/db/schema";
-import { eq, and, desc } from "drizzle-orm";
+import {
+  findVoucherForPrint,
+  findLatestVoucherForPrint,
+  findWorkOrderPrintDetails,
+} from "../documents.repository";
 import { NotFoundError } from "@/lib/errors";
 import QRCode from "qrcode";
 
@@ -9,57 +11,18 @@ import QRCode from "qrcode";
  * Meets AC-04.02 and AC-04.03.
  */
 export async function voucherPrintService(voucherId: string, baseUrl: string): Promise<string> {
-  // 1. Fetch the requested voucher row to get workOrderId and type
-  const [voucherRow] = await db
-    .select({
-      id: vouchers.id,
-      workOrderId: vouchers.workOrderId,
-      type: vouchers.type,
-      amount: vouchers.amount,
-      qrToken: vouchers.qrToken,
-      status: vouchers.status,
-    })
-    .from(vouchers)
-    .where(eq(vouchers.id, voucherId))
-    .limit(1);
-
+  // 1. Fetch the requested voucher row using the repository layer
+  const voucherRow = await findVoucherForPrint(voucherId);
   if (!voucherRow) {
     throw new NotFoundError("Voucher tidak ditemukan");
   }
 
-  // 2. Fetch the latest issued voucher row for the same (workOrderId, type)
-  // regardless of status, ordered by reprintCount DESC and issuedAt DESC.
-  // This satisfies the reprint history requirements.
-  const [latestVoucher] = await db
-    .select({
-      id: vouchers.id,
-      amount: vouchers.amount,
-      qrToken: vouchers.qrToken,
-      status: vouchers.status,
-    })
-    .from(vouchers)
-    .where(
-      and(eq(vouchers.workOrderId, voucherRow.workOrderId), eq(vouchers.type, voucherRow.type)),
-    )
-    .orderBy(desc(vouchers.reprintCount), desc(vouchers.issuedAt))
-    .limit(1);
-
+  // 2. Fetch the latest issued voucher row (reprint history resolution)
+  const latestVoucher = await findLatestVoucherForPrint(voucherRow.workOrderId, voucherRow.type);
   const activeVoucher = latestVoucher || voucherRow;
 
-  // 3. Fetch work order details along with joined relations (driver, vehicle, locations)
-  const [wo] = await db
-    .select({
-      driverName: drivers.name,
-      vehiclePlate: vehicles.plateNumber,
-      destinationName: locations.name,
-    })
-    .from(workOrders)
-    .innerJoin(drivers, eq(workOrders.driverId, drivers.id))
-    .innerJoin(vehicles, eq(workOrders.vehicleId, vehicles.id))
-    .innerJoin(locations, eq(workOrders.destinationLocationId, locations.id))
-    .where(eq(workOrders.id, voucherRow.workOrderId))
-    .limit(1);
-
+  // 3. Fetch joined work order relations
+  const wo = await findWorkOrderPrintDetails(voucherRow.workOrderId);
   if (!wo) {
     throw new NotFoundError("Surat Perintah Kerja tidak ditemukan");
   }
