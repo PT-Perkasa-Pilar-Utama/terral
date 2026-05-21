@@ -1,25 +1,28 @@
 import { z } from "@/lib/zod";
 
-const componentSchema = z.object({
-  status: z.enum(["ok", "degraded", "down"]),
-  latency_ms: z.number().int().nonnegative().optional(),
-  message: z.string().optional(),
-});
-
+// Aggregate health schema matching the 08-system spec
 export const aggregateHealthResponseSchema = z.object({
   success: z.literal(true),
   data: z.object({
-    status: z.enum(["ok", "degraded", "down"]),
-    components: z.object({
-      db: componentSchema,
-      redis: componentSchema,
-      s3: componentSchema,
-      services: componentSchema,
+    status: z.enum(["ok", "degraded"]),
+    app_env: z.enum(["dev", "test", "prod"]),
+    version: z.string(),
+    time: z.string().datetime(),
+    dependencies: z.object({
+      db: z.enum(["connected", "unreachable"]),
+      redis: z.enum(["connected", "unreachable"]),
+      s3: z.enum(["reachable", "unreachable"]),
+    }),
+    services: z.object({
+      auth: z.enum(["ok", "degraded"]),
+      work_orders: z.enum(["ok", "degraded"]),
+      audit: z.enum(["ok", "degraded"]),
+      storage: z.enum(["ok", "degraded"]),
+      documents: z.enum(["ok", "degraded"]),
+      master_data: z.enum(["ok", "degraded"]),
+      health: z.enum(["ok", "degraded"]),
     }),
   }),
 });
-export type AggregateHealthResponse = z.infer<typeof aggregateHealthResponseSchema>;
 
-// Health has no MOCK constants — it's the one module that returns real probe
-// data. The Sprint-0 scaffold result is a hardcoded ok, but the test asserts
-// the live aggregate function so future real probes don't break the contract.
+export type AggregateHealthResponse = z.infer<typeof aggregateHealthResponseSchema>;

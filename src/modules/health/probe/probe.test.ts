@@ -2,7 +2,7 @@ import { describe, it, expect } from "bun:test";
 
 // Tests run without live infrastructure. Set fake env up-front so the
 // upstream `@/lib/config` and `@/db/client` modules initialise without
-// throwing. Probes will resolve `status: "down"` against these fakes, which
+// throwing. Probes will resolve `success: false` against these fakes, which
 // is what we want — the contract under test is the envelope shape, not the
 // happy-path latency. A live integration check lives in the e2e smoke flow
 // `00-smoke/health-page-renders.yaml`.
@@ -21,37 +21,44 @@ Bun.env.S3_ACCESS_KEY = Bun.env.S3_ACCESS_KEY ?? "test-access";
 Bun.env.S3_SECRET_KEY = Bun.env.S3_SECRET_KEY ?? "test-secret";
 
 const { probeDb, probeRedis, probeS3, probeServices } = await import("./probe.service");
-const { componentHealthResponseSchema, servicesProbeResponseSchema } =
-  await import("./probe.schema");
+const {
+  dbProbeResponseSchema,
+  redisProbeResponseSchema,
+  s3ProbeResponseSchema,
+  servicesProbeResponseSchema,
+} = await import("./probe.schema");
 
 describe("probe services", () => {
   it("db returns a schema-valid envelope", async () => {
-    const parsed = componentHealthResponseSchema.safeParse(await probeDb());
+    const parsed = dbProbeResponseSchema.safeParse(await probeDb());
     expect(parsed.success).toBe(true);
   });
 
   it("redis returns a schema-valid envelope", async () => {
-    const parsed = componentHealthResponseSchema.safeParse(await probeRedis());
+    const parsed = redisProbeResponseSchema.safeParse(await probeRedis());
     expect(parsed.success).toBe(true);
   });
 
   it("s3 returns a schema-valid envelope", async () => {
-    const parsed = componentHealthResponseSchema.safeParse(await probeS3());
+    const parsed = s3ProbeResponseSchema.safeParse(await probeS3());
     expect(parsed.success).toBe(true);
   });
 
-  it("services probe returns every module", async () => {
+  it("services probe returns a schema-valid object map", async () => {
     const result = await probeServices();
     const parsed = servicesProbeResponseSchema.safeParse(result);
     expect(parsed.success).toBe(true);
-    expect(result.data.map((row) => row.module)).toEqual([
-      "auth",
-      "work-orders",
-      "audit",
-      "storage",
-      "documents",
-      "master-data",
-      "health",
-    ]);
+  });
+
+  it("services probe covers all expected modules", async () => {
+    const result = await probeServices();
+    const keys = Object.keys(result.data);
+    expect(keys).toContain("auth");
+    expect(keys).toContain("work_orders");
+    expect(keys).toContain("audit");
+    expect(keys).toContain("storage");
+    expect(keys).toContain("documents");
+    expect(keys).toContain("master_data");
+    expect(keys).toContain("health");
   });
 });

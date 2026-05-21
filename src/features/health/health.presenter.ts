@@ -5,11 +5,11 @@
 // can fire each one individually for latency debugging.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchAggregateHealth, fetchComponentHealth, fetchServicesProbe } from "./health.api";
-import type { AggregateHealthData, ComponentHealthData, ServicesProbeData } from "./health.api";
+import type { AggregateHealthData, ComponentProbeData, ServicesProbeData } from "./health.api";
 
 export type ComponentProbeState = {
   loading: boolean;
-  data: ComponentHealthData | null;
+  data: ComponentProbeData | null;
   errorMessage: string | null;
   lastCheckedAt: Date | null;
 };
@@ -89,14 +89,14 @@ export function useHealthPresenter(): HealthPresenter {
       [component]: result.ok
         ? {
             loading: false,
-            data: result.data,
+            data: result,
             errorMessage: null,
             lastCheckedAt: new Date(),
           }
         : {
             loading: false,
             data: null,
-            errorMessage: result.error.message,
+            errorMessage: result.message,
             lastCheckedAt: new Date(),
           },
     }));
