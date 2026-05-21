@@ -15,15 +15,7 @@ export async function probeStorageModule(): Promise<ModuleProbeResult> {
       region: config.S3_REGION,
       bucket: config.S3_BUCKET,
     });
-    const probeKey = `${config.S3_BUCKET_PREFIX}.health-probe`;
-    try {
-      await client.file(probeKey).stat();
-    } catch (err) {
-      if (err instanceof Error && /NoSuchKey|NotFound|404/i.test(err.message)) {
-        return { status: "ok" };
-      }
-      throw err;
-    }
+    await client.list({ prefix: config.S3_BUCKET_PREFIX, maxKeys: 1 });
     return { status: "ok" };
   } catch (err) {
     const reason = err instanceof Error ? err.message : "S3 unreachable";

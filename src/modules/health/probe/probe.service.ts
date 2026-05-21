@@ -32,6 +32,30 @@ function describe(err: unknown): string {
   return "unknown error";
 }
 
+const PROBE_TIMEOUT_MS = 200;
+
+async function withTimeout<T>(
+  promise: Promise<T>,
+  timeoutMs: number,
+  errorMessage: string,
+): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      reject(new Error(errorMessage));
+    }, timeoutMs);
+  });
+
+  try {
+    const res = await Promise.race([promise, timeoutPromise]);
+    return res;
+  } finally {
+    if (timer !== undefined) {
+      clearTimeout(timer);
+    }
+  }
+}
+
 // ── Internal check functions (used by aggregate and public probes) ────────
 
 /**
@@ -43,7 +67,11 @@ export async function checkDb(): Promise<CheckResult> {
   const startedAt = performance.now();
   try {
     const { db } = await import("@/db/client");
-    await db.execute(drizzleSql`SELECT 1`);
+    await withTimeout(
+      db.execute(drizzleSql`SELECT 1`),
+      PROBE_TIMEOUT_MS,
+      "Postgres query timed out",
+    );
     return { up: true, latencyMs: elapsedMs(startedAt) };
   } catch (err) {
     return { up: false, latencyMs: elapsedMs(startedAt), message: describe(err) };
@@ -55,7 +83,7 @@ export async function checkRedis(): Promise<CheckResult> {
   const startedAt = performance.now();
   const client = new RedisClient(config.REDIS_URL, { connectionTimeout: 500 });
   try {
-    const reply = await client.ping();
+    const reply = await withTimeout(client.ping(), PROBE_TIMEOUT_MS, "Redis ping timed out");
     if (reply !== "PONG") {
       return {
         up: false,
@@ -84,15 +112,7 @@ export async function checkS3(): Promise<CheckResult> {
       region: config.S3_REGION,
       bucket: config.S3_BUCKET,
     });
-    const probeKey = `${config.S3_BUCKET_PREFIX}.health-probe`;
-    try {
-      await client.file(probeKey).stat();
-    } catch (err) {
-      if (err instanceof Error && /NoSuchKey|NotFound|404/i.test(err.message)) {
-        return { up: true, latencyMs: elapsedMs(startedAt) };
-      }
-      throw err;
-    }
+    await client.list({ prefix: config.S3_BUCKET_PREFIX, maxKeys: 1 });
     return { up: true, latencyMs: elapsedMs(startedAt) };
   } catch (err) {
     return { up: false, latencyMs: elapsedMs(startedAt), message: describe(err) };

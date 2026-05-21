@@ -1,5 +1,5 @@
 import type { AggregateHealthResponse } from "./aggregate.schema";
-import { probeDb, probeRedis, probeS3 } from "../probe/probe.service";
+import { probeDb, probeRedis, probeS3, probeServices } from "../probe/probe.service";
 import { config } from "@/lib/config";
 
 // Aggregates the live per-component probes. The overall `status` is the
@@ -27,7 +27,12 @@ async function getVersion(): Promise<string> {
 }
 
 export async function aggregateHealthService(): Promise<AggregateHealthResponse> {
-  const [db, redis, s3] = await Promise.all([probeDb(), probeRedis(), probeS3()]);
+  const [db, redis, s3, services] = await Promise.all([
+    probeDb(),
+    probeRedis(),
+    probeS3(),
+    probeServices(),
+  ]);
 
   // Map probe results to dependency status strings
   const depStatus = {
@@ -36,15 +41,15 @@ export async function aggregateHealthService(): Promise<AggregateHealthResponse>
     s3: s3.success ? "reachable" : "unreachable",
   } as const;
 
-  // Service statuses derived from dependency health
+  // Service statuses derived from real module probes
   const serviceStatus = {
-    auth: db.success && redis.success ? "ok" : "degraded",
-    work_orders: db.success && redis.success ? "ok" : "degraded",
-    audit: db.success ? "ok" : "degraded",
-    storage: s3.success ? "ok" : "degraded",
-    documents: db.success ? "ok" : "degraded",
-    master_data: db.success && redis.success ? "ok" : "degraded",
-    health: "ok",
+    auth: services.data.auth.status,
+    work_orders: services.data.work_orders.status,
+    audit: services.data.audit.status,
+    storage: services.data.storage.status,
+    documents: services.data.documents.status,
+    master_data: services.data.master_data.status,
+    health: services.data.health.status,
   } as const;
 
   const overall: ComponentStatus = worst(
