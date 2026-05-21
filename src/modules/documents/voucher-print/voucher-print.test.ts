@@ -57,7 +57,7 @@ describe("voucherPrintService", () => {
   });
 
   it("escapes HTML special characters in DB-sourced fields", async () => {
-    mockVouchers = [
+    mockState.vouchers = [
       {
         id: "voucher-xss-1",
         workOrderId: "work-order-xss-1",
@@ -69,7 +69,7 @@ describe("voucherPrintService", () => {
         issuedAt: new Date("2026-05-20T08:00:00Z"),
       },
     ];
-    mockWorkOrders = [
+    mockState.workOrders = [
       {
         id: "work-order-xss-1",
         driverId: "driver-xss",
@@ -78,9 +78,9 @@ describe("voucherPrintService", () => {
       },
     ];
     // Simulate malicious master-data values with HTML injection payloads
-    mockDrivers = [{ id: "driver-xss", name: "Ali <script>alert(1)</script>" }];
-    mockVehicles = [{ id: "vehicle-xss", plateNumber: 'B 1 "</td><b>x' }];
-    mockLocations = [{ id: "location-xss", name: "Cianjur & 'Selatan'" }];
+    mockState.drivers = [{ id: "driver-xss", name: "Ali <script>alert(1)</script>" }];
+    mockState.vehicles = [{ id: "vehicle-xss", plateNumber: 'B 1 "</td><b>x' }];
+    mockState.locations = [{ id: "location-xss", name: "Cianjur & 'Selatan'" }];
 
     const html = await voucherPrintService("voucher-xss-1", "http://localhost:3000");
 
