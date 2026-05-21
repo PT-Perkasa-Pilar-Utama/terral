@@ -4,7 +4,11 @@ import { workOrderListItemSchema } from "../work-orders.schema";
 export const workOrderListResponseSchema = z.object({
   success: z.literal(true),
   data: z.array(workOrderListItemSchema),
-  meta: z.object({ page: z.number().int(), limit: z.number().int(), total: z.number().int() }),
+  meta: z.object({
+    page: z.number().int(),
+    limit: z.number().int(),
+    total: z.number().int(),
+  }),
 });
 export type WorkOrderListResponse = z.infer<typeof workOrderListResponseSchema>;
 
@@ -55,6 +59,8 @@ export const MOCK_RESPONSE: WorkOrderListResponse = {
       additional_travel_allowance_amount: 0,
       primary_voucher_status: "active",
       additional_voucher_status: null,
+      primary_voucher_id: "44445555-6666-7777-8888-999900000017",
+      additional_voucher_id: null,
       created_at: "2026-01-10T09:15:00+07:00",
       updated_at: null,
     },

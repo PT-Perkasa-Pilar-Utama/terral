@@ -133,6 +133,8 @@ export async function findWorkOrders(
       additional_travel_allowance_amount: additionalVouchers.amount,
       primary_voucher_status: primaryVouchers.status,
       additional_voucher_status: additionalVouchers.status,
+      primary_voucher_id: primaryVouchers.id,
+      additional_voucher_id: additionalVouchers.id,
       created_at: workOrders.createdAt,
       updated_at: sql<Date | null>`case when ${workOrders.updatedAt} = ${workOrders.createdAt} then null else ${workOrders.updatedAt} end`,
     })

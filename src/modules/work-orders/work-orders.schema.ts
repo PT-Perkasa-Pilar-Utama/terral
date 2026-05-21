@@ -46,6 +46,8 @@ export const workOrderListItemSchema = z.object({
   additional_travel_allowance_amount: z.number().int(),
   primary_voucher_status: z.enum(["active", "invalidated", "redeemed"]).nullable(),
   additional_voucher_status: z.enum(["active", "invalidated", "redeemed"]).nullable(),
+  primary_voucher_id: z.string().uuid().nullable().optional(),
+  additional_voucher_id: z.string().uuid().nullable().optional(),
   created_at: isoTimestamp,
   updated_at: isoTimestamp.nullable(),
 });
