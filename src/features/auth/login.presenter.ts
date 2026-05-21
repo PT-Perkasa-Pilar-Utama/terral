@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { BaseSyntheticEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -8,8 +8,9 @@ import type { UseFormReturn } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema } from "./login.schema";
 import type { LoginInput } from "./login.schema";
-import { apiFetch, setAccessToken } from "@/lib/api-client";
+import { apiFetch } from "@/lib/api-client";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/use-auth";
 
 type LoginUser = {
   id: string;
@@ -30,6 +31,9 @@ export type LoginPresenter = {
 export function useLoginPresenter(): LoginPresenter {
   const router = useRouter();
   const { toast } = useToast();
+
+  const { user, isLoading, login } = useAuth();
+
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [globalError, setGlobalError] = useState<string | null>(null);
@@ -38,6 +42,11 @@ export function useLoginPresenter(): LoginPresenter {
     resolver: zodResolver(loginSchema),
     defaultValues: { username: "", password: "" },
   });
+
+  useEffect(() => {
+    if (isLoading || user === null) return;
+    router.replace("/work-orders/ongoing");
+  }, [isLoading, user, router]);
 
   const togglePasswordVisibility = (): void => setShowPassword((prev) => !prev);
 
@@ -56,9 +65,8 @@ export function useLoginPresenter(): LoginPresenter {
       });
 
       if (res.ok && res.data) {
-        setAccessToken(res.data.access_token);
         toast.success("Login Berhasil");
-        router.push("/work-orders/ongoing");
+        login(res.data.access_token, res.data.user);
       } else {
         toast.error("Username atau Password Anda Salah");
         setGlobalError("Username atau Password Anda Salah");
