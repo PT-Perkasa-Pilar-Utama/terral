@@ -227,6 +227,44 @@ describe("voucherPrintService", () => {
     expect(html).toContain("JANGAN SAMPAI HILANG");
   });
 
+  it("escapes HTML special characters in DB-sourced fields", async () => {
+    mockVouchers = [
+      {
+        id: "voucher-xss-1",
+        workOrderId: "work-order-xss-1",
+        type: "primary",
+        amount: "200000.00",
+        qrToken: "v1.xss.token",
+        status: "active",
+        reprintCount: 0,
+        issuedAt: new Date("2026-05-20T08:00:00Z"),
+      },
+    ];
+    mockWorkOrders = [
+      {
+        id: "work-order-xss-1",
+        driverId: "driver-xss",
+        vehicleId: "vehicle-xss",
+        destinationLocationId: "location-xss",
+      },
+    ];
+    // Simulate malicious master-data values with HTML injection payloads
+    mockDrivers = [{ id: "driver-xss", name: "Ali <script>alert(1)</script>" }];
+    mockVehicles = [{ id: "vehicle-xss", plateNumber: 'B 1 "</td><b>x' }];
+    mockLocations = [{ id: "location-xss", name: "Cianjur & 'Selatan'" }];
+
+    const html = await voucherPrintService("voucher-xss-1", "http://localhost:3000");
+
+    // Raw injection payloads must NOT appear in the output
+    expect(html).not.toContain("<script>");
+    expect(html).not.toContain("</script>");
+
+    // Escaped form must appear instead
+    expect(html).toContain("Ali &lt;script&gt;alert(1)&lt;/script&gt;");
+    expect(html).toContain("B 1 &quot;&lt;/td&gt;&lt;b&gt;x");
+    expect(html).toContain("Cianjur &amp; &#x27;Selatan&#x27;");
+  });
+
   it("correctly resolves latest reprinted voucher row", async () => {
     mockVouchers = [
       {

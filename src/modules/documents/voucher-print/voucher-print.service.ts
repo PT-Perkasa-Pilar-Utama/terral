@@ -4,6 +4,7 @@ import {
   findWorkOrderPrintDetails,
 } from "../documents.repository";
 import { NotFoundError } from "@/lib/errors";
+import { escapeHtml } from "@/lib/html";
 import QRCode from "qrcode";
 
 /**
@@ -27,7 +28,12 @@ export async function voucherPrintService(voucherId: string, baseUrl: string): P
     throw new NotFoundError("Surat Perintah Kerja tidak ditemukan");
   }
 
-  // 4. Format currency (Rp. X.XXX.-) and redirect URL
+  // 4. Escape DB-sourced strings before interpolating into raw HTML
+  const safeDriverName = escapeHtml(wo.driverName);
+  const safeVehiclePlate = escapeHtml(wo.vehiclePlate);
+  const safeDestinationName = escapeHtml(wo.destinationName);
+
+  // 5. Format currency (Rp. X.XXX.-) and redirect URL
   const formattedAmount = `Rp. ${Number(activeVoucher.amount).toLocaleString("id-ID")}.-`;
   const redirectUrl = `${baseUrl}/api/v1/documents/vouchers/${activeVoucher.id}/redeem?t=${activeVoucher.qrToken}`;
 
@@ -44,7 +50,7 @@ export async function voucherPrintService(voucherId: string, baseUrl: string): P
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Cetak Voucher Uang Jalan - ${wo.driverName}</title>
+    <title>Cetak Voucher Uang Jalan - ${safeDriverName}</title>
     <style>
       body {
         font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
@@ -158,17 +164,17 @@ export async function voucherPrintService(voucherId: string, baseUrl: string): P
         <tr>
           <td class="label">Nama Sopir</td>
           <td class="separator">:</td>
-          <td class="value">${wo.driverName}</td>
+          <td class="value">${safeDriverName}</td>
         </tr>
         <tr>
           <td class="label">No. Kend.</td>
           <td class="separator">:</td>
-          <td class="value">${wo.vehiclePlate}</td>
+          <td class="value">${safeVehiclePlate}</td>
         </tr>
         <tr>
           <td class="label">Tujuan</td>
           <td class="separator">:</td>
-          <td class="value">${wo.destinationName}</td>
+          <td class="value">${safeDestinationName}</td>
         </tr>
         <tr>
           <td class="label">Nilai</td>
