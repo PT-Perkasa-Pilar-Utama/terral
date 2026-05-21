@@ -3,6 +3,7 @@
 import { useState } from "react";
 import TopBar from "@/components/app-shell/topbar";
 import Sidebar from "@/components/app-shell/sidebar";
+import { AuthGuard } from "@/components/auth/auth-guard";
 
 type AppLayoutProps = {
   children: React.ReactNode;
@@ -14,12 +15,14 @@ export default function AppLayout({ children }: AppLayoutProps): React.JSX.Eleme
   const toggleSidebar = (): void => setSidebarCollapsed((prev) => !prev);
 
   return (
-    <div className="flex flex-col h-screen overflow-hidden bg-slate-50">
-      <TopBar onMenuClick={toggleSidebar} />
-      <div className="flex flex-1 overflow-hidden">
-        <Sidebar collapsed={sidebarCollapsed} />
-        <main className="flex-1 overflow-y-auto">{children}</main>
+    <AuthGuard>
+      <div className="flex flex-col h-screen overflow-hidden bg-slate-50">
+        <TopBar onMenuClick={toggleSidebar} />
+        <div className="flex flex-1 overflow-hidden">
+          <Sidebar collapsed={sidebarCollapsed} />
+          <main className="flex-1 overflow-y-auto">{children}</main>
+        </div>
       </div>
-    </div>
+    </AuthGuard>
   );
 }
