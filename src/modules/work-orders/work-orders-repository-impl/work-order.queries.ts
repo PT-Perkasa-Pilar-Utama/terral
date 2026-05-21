@@ -180,9 +180,9 @@ export async function findWorkOrderDetailById(
     id: row.id ?? "",
     workOrderNumber: row.workOrderNumber ?? "",
     displayNumber: row.displayNumber,
-    status: (row.status ?? "ongoing") as "ongoing" | "ready_to_process" | "done",
+    status: row.status,
     orderDate: row.orderDate ?? "",
-    orderType: (row.orderType ?? "trucking_only") as "trucking_material" | "trucking_only",
+    orderType: row.orderType,
     deliveryNoteNumber: row.deliveryNoteNumber ?? "",
     deliveryOrderNumber: row.deliveryOrderNumber,
     hasTravelAllowance: row.hasTravelAllowance ?? false,
@@ -190,7 +190,7 @@ export async function findWorkOrderDetailById(
     createdAt: row.createdAt ?? new Date(),
     updatedAt: row.updatedAt,
     completedAt: row.completedAt,
-    vehicleType: (row.vehicleType ?? "internal") as "internal" | "external",
+    vehicleType: row.vehicleType,
     customer: {
       id: row.customer.id ?? "",
       code: row.customer.code ?? "",
@@ -224,10 +224,7 @@ export async function findWorkOrderDetailById(
       row.primaryVoucher && row.primaryVoucher.id
         ? {
             id: row.primaryVoucher.id,
-            status: (row.primaryVoucher.status ?? "active") as
-              | "active"
-              | "invalidated"
-              | "redeemed",
+            status: row.primaryVoucher.status ?? "active",
             reprintCount: row.primaryVoucher.reprintCount ?? 0,
             issuedAt: row.primaryVoucher.issuedAt,
             redeemedAt: row.primaryVoucher.redeemedAt,
@@ -237,10 +234,7 @@ export async function findWorkOrderDetailById(
       row.additionalVoucher && row.additionalVoucher.id
         ? {
             id: row.additionalVoucher.id,
-            status: (row.additionalVoucher.status ?? "active") as
-              | "active"
-              | "invalidated"
-              | "redeemed",
+            status: row.additionalVoucher.status ?? "active",
             amount: row.additionalVoucher.amount,
             issuedAt: row.additionalVoucher.issuedAt,
           }
