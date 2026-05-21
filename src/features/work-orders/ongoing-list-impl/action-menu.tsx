@@ -3,8 +3,10 @@
 import type { JSX } from "react";
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { MoreVertical, Edit2, Printer } from "lucide-react";
+import { MoreVertical, Edit2, Printer, Loader2 } from "lucide-react";
+import { ongoingListApi } from "../ongoing-list.api";
 import type { WorkOrderListItem } from "../ongoing-list.api";
+import { useToast } from "@/hooks/use-toast";
 
 export type ActionMenuProps = {
   item: WorkOrderListItem;
@@ -13,9 +15,11 @@ export type ActionMenuProps = {
 export default function ActionMenu({ item }: ActionMenuProps): JSX.Element {
   const [isOpen, setIsOpen] = useState(false);
   const [position, setPosition] = useState({ top: 0, left: 0 });
+  const [isReprinting, setIsReprinting] = useState(false);
 
   const buttonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const { toast } = useToast();
 
   const hasTravelAllowance = item.travel_allowance_amount > 0;
   const hasAdditionalAllowance = item.additional_travel_allowance_amount > 0;
@@ -33,7 +37,6 @@ export default function ActionMenu({ item }: ActionMenuProps): JSX.Element {
     }
 
     document.addEventListener("mousedown", handleClickOutside);
-
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
@@ -41,23 +44,50 @@ export default function ActionMenu({ item }: ActionMenuProps): JSX.Element {
 
   const handleToggle = () => {
     if (!buttonRef.current) return;
-
     const rect = buttonRef.current.getBoundingClientRect();
 
-    // Prevent the menu from being cut off on mobile screens (menu width 224px or w-56)
     let calcLeft = rect.left - 200;
-    if (calcLeft < 10) {
-      calcLeft = 10; // Safe distance from the left edge of the mobile screen
-    } else if (calcLeft + 224 > window.innerWidth) {
-      calcLeft = window.innerWidth - 234; // Safe distance from the right edge
+    if (calcLeft < 10) calcLeft = 10;
+    else if (calcLeft + 224 > window.innerWidth) calcLeft = window.innerWidth - 234;
+
+    setPosition({ top: rect.bottom + 8, left: calcLeft });
+    setIsOpen((prev) => !prev);
+  };
+
+  const handleReprintPrimary = async () => {
+    if (!item.primary_voucher_id) {
+      toast.error("ID Voucher tidak ditemukan");
+      return;
     }
 
-    setPosition({
-      top: rect.bottom + 8,
-      left: calcLeft,
-    });
+    setIsReprinting(true);
+    const res = await ongoingListApi.reprintPrimaryVoucher(item.primary_voucher_id);
+    setIsReprinting(false);
 
-    setIsOpen((prev) => !prev);
+    if (res.ok) {
+      setIsOpen(false);
+      window.open(res.data.print_url, "_blank");
+    } else {
+      toast.error(res.error.message || "Gagal mencetak ulang voucher");
+    }
+  };
+
+  const handleReprintAdditional = async () => {
+    if (!item.additional_voucher_id) {
+      toast.error("ID Voucher Tambahan tidak ditemukan");
+      return;
+    }
+
+    setIsReprinting(true);
+    const res = await ongoingListApi.reprintAdditionalVoucher(item.additional_voucher_id);
+    setIsReprinting(false);
+
+    if (res.ok) {
+      setIsOpen(false);
+      window.open(res.data.print_url, "_blank");
+    } else {
+      toast.error(res.error.message || "Gagal mencetak ulang voucher tambahan");
+    }
   };
 
   return (
@@ -74,7 +104,7 @@ export default function ActionMenu({ item }: ActionMenuProps): JSX.Element {
       {isOpen && (
         <div
           ref={menuRef}
-          className="fixed w-56 rounded-md shadow-lg bg-white ring-1 ring-gray-300 z-99999"
+          className="fixed w-56 rounded-md shadow-lg bg-white ring-1 ring-gray-300 z-99999 animate-fade-in"
           style={{
             top: position.top,
             left: position.left,
@@ -92,6 +122,7 @@ export default function ActionMenu({ item }: ActionMenuProps): JSX.Element {
             <Link
               href={`/print/work-orders/${item.id}`}
               target="_blank"
+              onClick={() => setIsOpen(false)}
               className="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
             >
               <Printer size={14} className="mr-3 text-gray-400" />
@@ -99,25 +130,33 @@ export default function ActionMenu({ item }: ActionMenuProps): JSX.Element {
             </Link>
 
             {hasTravelAllowance && (
-              <Link
-                href={`/print/vouchers/${item.primary_voucher_id}`}
-                target="_blank"
-                className="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+              <button
+                onClick={handleReprintPrimary}
+                disabled={isReprinting}
+                className="w-full flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed text-left"
               >
-                <Printer size={14} className="mr-3 text-gray-400" />
+                {isReprinting ? (
+                  <Loader2 size={14} className="mr-3 text-gray-400 animate-spin" />
+                ) : (
+                  <Printer size={14} className="mr-3 text-gray-400" />
+                )}
                 Reprint Voucher UJ
-              </Link>
+              </button>
             )}
 
             {hasAdditionalAllowance && (
-              <Link
-                href={`/print/additional-vouchers/${item.additional_voucher_id}`}
-                target="_blank"
-                className="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+              <button
+                onClick={handleReprintAdditional}
+                disabled={isReprinting}
+                className="w-full flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed text-left"
               >
-                <Printer size={14} className="mr-3 text-gray-400" />
+                {isReprinting ? (
+                  <Loader2 size={14} className="mr-3 text-gray-400 animate-spin" />
+                ) : (
+                  <Printer size={14} className="mr-3 text-gray-400" />
+                )}
                 Print Voucher UJ Tambahan
-              </Link>
+              </button>
             )}
           </div>
         </div>

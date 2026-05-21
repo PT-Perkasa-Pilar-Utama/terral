@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { AuthProvider } from "@/hooks/use-auth";
+import { ToastProvider } from "@/components/toast";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -14,13 +15,15 @@ export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
-}): Promise<React.ReactElement> {
+}): Promise<React.JSX.Element> {
   await headers();
 
   return (
     <html lang="id" suppressHydrationWarning>
       <body>
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+          <ToastProvider>{children}</ToastProvider>
+        </AuthProvider>
       </body>
     </html>
   );

@@ -16,7 +16,7 @@ const getButtonStyles = (variant: "primary" | "outline", disabled?: boolean) => 
   }
 
   if (variant === "primary") {
-    return `${baseStyles} bg-red-600 text-white hover:bg-red-700 border border-transparent cursor-pointer`;
+    return `${baseStyles} bg-blue-600 text-white hover:bg-blue-700 border border-transparent cursor-pointer`;
   }
 
   return `${baseStyles} text-gray-700 bg-white border border-gray-300 hover:bg-gray-100 cursor-pointer`;
