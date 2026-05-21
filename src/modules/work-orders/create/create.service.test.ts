@@ -3,12 +3,14 @@ import { ConflictError, UnprocessableEntityError } from "@/lib/errors";
 import type { CreateWorkOrderRequest } from "./create.schema";
 import { mockState, resetMockState, mockAuditLog, mockSignQrToken } from "./create-test.mocks";
 
+import type { AuthUser } from "@/middleware/auth";
+
 // Import service after mock definitions
 const { createWorkOrderService } = await import("./create.service");
 
-const MOCK_ACTOR = {
+const MOCK_ACTOR: AuthUser = {
   id: "user-uuid-1",
-  role: "fieldman_1" as const,
+  role: "fieldman_1",
   jti: "mock-jti",
 };
 

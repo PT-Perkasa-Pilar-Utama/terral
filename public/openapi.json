@@ -20,6 +20,9 @@
       }
     },
     "schemas": {
+      "_numericString": {
+        "type": "string"
+      },
       "AdditionalAllowanceRequest": {
         "type": "object",
         "properties": {
@@ -49,6 +52,36 @@
       },
       "additionalAllowanceResponseSchema": {
         "type": "object"
+      },
+      "additionalVoucherEmbedSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "invalidated",
+              "redeemed"
+            ]
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "issued_at": {
+            "$ref": "#/components/schemas/isoTimestamp"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "amount",
+          "issued_at"
+        ]
       },
       "AdditionalVoucherPrintResponse": {
         "type": "object",
@@ -216,6 +249,47 @@
         "required": [
           "success",
           "data"
+        ]
+      },
+      "attachmentEmbedSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "surat_jalan_perusahaan",
+              "surat_jalan_asal",
+              "surat_penjualan_asal",
+              "surat_penerimaan_tujuan",
+              "others"
+            ]
+          },
+          "original_name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true
+          },
+          "uploaded_at": {
+            "$ref": "#/components/schemas/isoTimestamp"
+          },
+          "download_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "category",
+          "original_name",
+          "version",
+          "uploaded_at",
+          "download_url"
         ]
       },
       "AttachmentsDeleteResponse": {
@@ -1433,6 +1507,22 @@
           }
         }
       },
+      "locationRefSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
       "locationSchema": {
         "type": "object",
         "properties": {
@@ -2111,6 +2201,44 @@
       },
       "numericString": {
         "type": "string"
+      },
+      "primaryVoucherEmbedSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "invalidated",
+              "redeemed"
+            ]
+          },
+          "reprint_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "issued_at": {
+            "$ref": "#/components/schemas/isoTimestamp"
+          },
+          "redeemed_at": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/isoTimestamp"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "reprint_count",
+          "issued_at",
+          "redeemed_at"
+        ]
       },
       "ProcessWorkOrderRequest": {
         "type": "object",
@@ -3465,37 +3593,47 @@
           "data"
         ]
       },
-      "voucherEmbedSchema": {
+      "volumeEmbedSchema": {
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
+          "completion_date": {
+            "$ref": "#/components/schemas/isoDate"
           },
-          "type": {
-            "type": "string",
-            "enum": [
-              "primary",
-              "additional"
-            ]
+          "volume_unit": {
+            "type": "string"
           },
-          "status": {
-            "type": "string",
-            "enum": [
-              "active",
-              "invalidated",
-              "redeemed"
-            ]
+          "density": {
+            "type": "number"
           },
-          "amount": {
-            "$ref": "#/components/schemas/numericString"
+          "loading_volume_tons": {
+            "type": "number"
+          },
+          "unloading_volume_tons": {
+            "type": "number"
+          },
+          "loading_volume_m3": {
+            "type": "number"
+          },
+          "unloading_volume_m3": {
+            "type": "number"
+          },
+          "volume_difference_tons": {
+            "type": "number"
+          },
+          "volume_difference_m3": {
+            "type": "number"
           }
         },
         "required": [
-          "id",
-          "type",
-          "status",
-          "amount"
+          "completion_date",
+          "volume_unit",
+          "density",
+          "loading_volume_tons",
+          "unloading_volume_tons",
+          "loading_volume_m3",
+          "unloading_volume_m3",
+          "volume_difference_tons",
+          "volume_difference_m3"
         ]
       },
       "VoucherPrintResponse": {
@@ -3696,6 +3834,18 @@
           "version"
         ]
       },
+      "workOrderDetailParamsSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
       "WorkOrderDetailResponse": {
         "type": "object",
         "properties": {
@@ -3764,22 +3914,21 @@
               "trucking_only"
             ]
           },
-          "customer_id": {
-            "type": "string",
-            "format": "uuid"
+          "customer": {
+            "$ref": "#/components/schemas/customerRefSchema"
           },
-          "material_id": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
+          "material": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/customerRefSchema"
+              }
+            ]
           },
-          "origin_location_id": {
-            "type": "string",
-            "format": "uuid"
+          "origin_location": {
+            "$ref": "#/components/schemas/locationRefSchema"
           },
-          "destination_location_id": {
-            "type": "string",
-            "format": "uuid"
+          "destination_location": {
+            "$ref": "#/components/schemas/locationRefSchema"
           },
           "vehicle_type": {
             "type": "string",
@@ -3788,13 +3937,11 @@
               "external"
             ]
           },
-          "vehicle_id": {
-            "type": "string",
-            "format": "uuid"
+          "vehicle": {
+            "$ref": "#/components/schemas/vehicleRefSchema"
           },
-          "driver_id": {
-            "type": "string",
-            "format": "uuid"
+          "driver": {
+            "$ref": "#/components/schemas/driverRefSchema"
           },
           "delivery_note_number": {
             "type": "string"
@@ -3807,19 +3954,48 @@
             "type": "boolean"
           },
           "travel_allowance_amount": {
-            "$ref": "#/components/schemas/numericString"
+            "type": "integer",
+            "minimum": 0
+          },
+          "additional_travel_allowance_amount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "total_travel_allowance_amount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "primary_voucher": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/primaryVoucherEmbedSchema"
+              }
+            ]
+          },
+          "additional_voucher": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/additionalVoucherEmbedSchema"
+              }
+            ]
+          },
+          "volume": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/volumeEmbedSchema"
+              }
+            ]
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/attachmentEmbedSchema"
+            }
           },
           "created_at": {
             "$ref": "#/components/schemas/isoTimestamp"
           },
           "updated_at": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/isoTimestamp"
-              }
-            ]
-          },
-          "submitted_at": {
             "allOf": [
               {
                 "$ref": "#/components/schemas/isoTimestamp"
@@ -3832,9 +4008,6 @@
                 "$ref": "#/components/schemas/isoTimestamp"
               }
             ]
-          },
-          "voucher": {
-            "$ref": "#/components/schemas/voucherEmbedSchema"
           }
         },
         "required": [
@@ -3844,22 +4017,26 @@
           "status",
           "order_date",
           "order_type",
-          "customer_id",
-          "material_id",
-          "origin_location_id",
-          "destination_location_id",
+          "customer",
+          "material",
+          "origin_location",
+          "destination_location",
           "vehicle_type",
-          "vehicle_id",
-          "driver_id",
+          "vehicle",
+          "driver",
           "delivery_note_number",
           "delivery_order_number",
           "has_travel_allowance",
           "travel_allowance_amount",
+          "additional_travel_allowance_amount",
+          "total_travel_allowance_amount",
+          "primary_voucher",
+          "additional_voucher",
+          "volume",
+          "attachments",
           "created_at",
           "updated_at",
-          "submitted_at",
-          "completed_at",
-          "voucher"
+          "completed_at"
         ]
       },
       "workOrderListItemSchema": {
