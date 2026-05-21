@@ -11,6 +11,14 @@ import type {
   S3ProbeResponse,
   ServicesProbeResponse,
 } from "./probe.schema";
+import type { ModuleProbeResult } from "@/modules/auth/auth.probe";
+import { probeAuthModule } from "@/modules/auth/auth.probe";
+import { probeWorkOrdersModule } from "@/modules/work-orders/work-orders.probe";
+import { probeAuditModule } from "@/modules/audit/audit.probe";
+import { probeStorageModule } from "@/modules/storage/storage.probe";
+import { probeDocumentsModule } from "@/modules/documents/documents.probe";
+import { probeMasterDataModule } from "@/modules/master-data/master-data.probe";
+import { probeHealthModule } from "@/modules/health/health.probe";
 
 // ── Internal check types ─────────────────────────────────────────────────
 
@@ -135,18 +143,32 @@ export async function probeS3(): Promise<S3ProbeResponse> {
 }
 
 export async function probeServices(): Promise<ServicesProbeResponse> {
-  const [db, redis, s3] = await Promise.all([checkDb(), checkRedis(), checkS3()]);
-  const ok = (up: boolean): "ok" | "degraded" => (up ? "ok" : "degraded");
+  const [auth, workOrders, audit, storage, documents, masterData, health] = await Promise.all([
+    probeAuthModule(),
+    probeWorkOrdersModule(),
+    probeAuditModule(),
+    probeStorageModule(),
+    probeDocumentsModule(),
+    probeMasterDataModule(),
+    probeHealthModule(),
+  ]);
+
+  function toEntry(
+    result: ModuleProbeResult,
+  ): { status: "ok" } | { status: "degraded"; reason: string } {
+    return result;
+  }
+
   return {
     success: true,
     data: {
-      auth: { status: ok(db.up && redis.up) },
-      work_orders: { status: ok(db.up && redis.up) },
-      audit: { status: ok(db.up) },
-      storage: { status: ok(s3.up) },
-      documents: { status: ok(db.up) },
-      master_data: { status: ok(db.up && redis.up) },
-      health: { status: "ok" },
+      auth: toEntry(auth),
+      work_orders: toEntry(workOrders),
+      audit: toEntry(audit),
+      storage: toEntry(storage),
+      documents: toEntry(documents),
+      master_data: toEntry(masterData),
+      health: toEntry(health),
     },
   };
 }
