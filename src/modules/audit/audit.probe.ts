@@ -6,8 +6,7 @@
 import { db } from "@/db/client";
 import { auditLogs } from "@/db/schema/audit";
 import { count } from "drizzle-orm";
-
-export type ModuleProbeResult = { status: "ok" } | { status: "degraded"; reason: string };
+import type { ModuleProbeResult } from "@/modules/health/probe/probe.schema";
 
 export async function probeAuditModule(): Promise<ModuleProbeResult> {
   try {

@@ -3,7 +3,7 @@
 // It is present so the services aggregator can include it in the map without
 // special-casing the health entry.
 
-export type ModuleProbeResult = { status: "ok" } | { status: "degraded"; reason: string };
+import type { ModuleProbeResult } from "@/modules/health/probe/probe.schema";
 
 export async function probeHealthModule(): Promise<ModuleProbeResult> {
   return { status: "ok" };
