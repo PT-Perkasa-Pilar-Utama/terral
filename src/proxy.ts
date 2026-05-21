@@ -69,12 +69,14 @@ function newNonce(): string {
 export function proxy(req: NextRequest): NextResponse {
   const requestId = req.headers.get("x-request-id") ?? newRequestId();
   const nonce = newNonce();
+  const csp = buildCsp(nonce);
 
   // Forward both the request id and the CSP nonce to Next.js so it can echo
   // them onto its own inline scripts.
   const requestHeaders = new Headers(req.headers);
   requestHeaders.set("x-request-id", requestId);
   requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("Content-Security-Policy", csp);
 
   const res = NextResponse.next({ request: { headers: requestHeaders } });
 
@@ -85,7 +87,7 @@ export function proxy(req: NextRequest): NextResponse {
   // the route handler set its own (more permissive) header.
   const path = req.nextUrl.pathname;
   if (!path.startsWith("/api/v1/docs")) {
-    res.headers.set("Content-Security-Policy", buildCsp(nonce));
+    res.headers.set("Content-Security-Policy", csp);
   }
   for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
     res.headers.set(key, value);

@@ -1,6 +1,6 @@
 {
   "name": "terral",
-  "version": "0.3.1",
+  "version": "0.4.3",
   "private": true,
   "description": "Logistic Mine Application for PT Bangun Djaya Sentosa",
   "workspaces": [
@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "bun --bun next dev",
     "build": "bun run openapi:generate && bun --bun next build",
-    "start": "bun --bun next start",
+    "start": "bun .next/standalone/server.js",
     "type-check": "bunx --bun @typescript/native-preview --noEmit && bun run --cwd packages/shared type-check",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
@@ -19,6 +19,7 @@
     "test": "bun test",
     "complete-check": "bun run type-check && bun run lint && bun run fmt && bun test && bun run build",
     "generate-jwt-keys": "bun run scripts/generate-jwt-keys.ts",
+    "deploy:local": "bun run scripts/deploy-local.ts",
     "setup:agents": "bun run scripts/setup-agent-symlinks.ts",
     "openapi:generate": "bunx openapi-gen generate",
     "openapi:watch": "bunx openapi-gen generate --watch",

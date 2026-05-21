@@ -16,6 +16,7 @@ export type AutocompleteFieldProps<TRow> = {
   mandatory?: boolean | undefined;
   layout?: "vertical" | "horizontal" | undefined;
   disabled?: boolean | undefined;
+  initialLabel?: string | undefined;
 };
 
 export function AutocompleteField<
@@ -32,8 +33,9 @@ export function AutocompleteField<
   mandatory,
   layout = "vertical",
   disabled,
+  initialLabel = "",
 }: AutocompleteFieldProps<TRow>): JSX.Element {
-  const [inputValue, setInputValue] = useState("");
+  const [inputValue, setInputValue] = useState(initialLabel);
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const wrapperRef = useRef<HTMLDivElement>(null);

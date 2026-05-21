@@ -101,12 +101,10 @@ terral/
 ├── packages/
 │   └── shared/               Cross-cutting Zod literal unions + constants (@terral/shared)
 ├── docs/                     Business, technical-specs, api-specs, standards, guides
-├── deploy/                   Nginx site configs (app + DB-machine stream proxy)
+├── deploy/                   Per-environment hosted compose/env examples and Nginx configs
 ├── scripts/                  setup-dev.sh, generate-jwt-keys.ts, reset-db.sh, import-master-data.ts, setup-agent-symlinks.ts
 ├── e2e/maestro/              Maestro.dev web flows (one .yaml per AC scenario)
-├── docker-compose.yml                  Dev: Postgres + Redis
-├── docker-compose.app.prod.yml         Prod app machine
-├── docker-compose.db.prod.yml          Prod DB machine
+├── docker-compose.yml                  Local developer Postgres + Redis
 ├── .claude/skills/                     12 task-specific AI agent skills
 ├── .agents/                            symlink → .claude/
 └── .opencode/                          symlink → .claude/

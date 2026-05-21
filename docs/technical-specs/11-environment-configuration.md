@@ -57,10 +57,18 @@ RATE_LIMIT_LOGIN_IP_PER_15M=10
 
 ## 11.3 Variables (DB Machine)
 
-The DB machine runs Docker Compose with Postgres and Redis. Its `.env`:
+The DB machine runs the matching environment-specific Compose file with Postgres and Redis.
+
+| Environment | DB compose file                     | `POSTGRES_DB` | Volumes                                       |
+| ----------- | ----------------------------------- | ------------- | --------------------------------------------- |
+| Dev         | `deploy/dev/docker-compose.db.yml`  | `terral_dev`  | `terral_dev_pgdata`, `terral_dev_redisdata`   |
+| Test        | `deploy/test/docker-compose.db.yml` | `terral_test` | `terral_test_pgdata`, `terral_test_redisdata` |
+| Prod        | `deploy/prod/docker-compose.db.yml` | `terral_prod` | `terral_pgdata`, `terral_redisdata`           |
+
+Its `.env`:
 
 ```
-POSTGRES_DB=terral_prod
+POSTGRES_DB=terral_dev      # terral_test or terral_prod in other environments
 POSTGRES_USER=terral_user
 POSTGRES_PASSWORD=<strong-random>
 REDIS_PASSWORD=<strong-random>
