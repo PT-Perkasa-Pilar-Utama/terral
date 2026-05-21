@@ -19,7 +19,7 @@ function getUserRole(userObj: unknown): string | null {
 }
 
 export function AuthGuard({ children }: { children: React.ReactNode }): React.JSX.Element | null {
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
   const [isMounted, setIsMounted] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
@@ -29,7 +29,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }): React.JS
   }, []);
 
   useEffect(() => {
-    if (!isMounted) return;
+    if (!isMounted || isLoading) return;
 
     if (!user) {
       router.replace("/login");
@@ -43,9 +43,9 @@ export function AuthGuard({ children }: { children: React.ReactNode }): React.JS
     if (allowedRoles && (!currentRole || !allowedRoles.includes(currentRole))) {
       router.replace("/work-orders/ongoing");
     }
-  }, [user, isMounted, pathname, router]);
+  }, [user, isLoading, isMounted, pathname, router]);
 
-  if (!isMounted) {
+  if (!isMounted || isLoading) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-slate-50">
         <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-red-600" />
