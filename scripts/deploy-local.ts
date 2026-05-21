@@ -5,7 +5,8 @@ import { resolve } from "node:path";
 const REPO_ROOT = resolve(import.meta.dirname, "..");
 const SEMVER_PATTERN = /^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$/;
 const ENVIRONMENTS = ["dev", "test", "prod"];
-const SLIM_INCLUDE_PATH = "/app/.next,/app/dist/db,/app/src/db/migrations,/app/public";
+const SLIM_INCLUDE_PATH =
+  "/app/.next,/app/dist/db,/app/src/db/migrations,/app/public,/app/node_modules";
 
 type DeployMode =
   | { type: "environment"; environment: string; version: string }
