@@ -9,12 +9,12 @@ type TopbarPresenter = {
   closeDropdown: () => void;
   handleLogout: () => Promise<void>;
   userName: string;
+  userRole: string;
   initials: string;
 };
 
 export function useTopbarPresenter(): TopbarPresenter {
   const [dropdownOpen, setDropdownOpen] = useState(false);
-
   const { user, logout } = useAuth();
 
   const toggleDropdown = (): void => setDropdownOpen((prev) => !prev);
@@ -22,11 +22,12 @@ export function useTopbarPresenter(): TopbarPresenter {
 
   const handleLogout = async (): Promise<void> => {
     closeDropdown();
-
     await logout();
   };
 
-  const userName = user?.name || "User";
+  const userName = user?.name ?? "Unknown";
+  const userRole = user?.role ?? "Unknown";
+
   const initials = userName
     .split(" ")
     .map((n) => n[0])
@@ -40,6 +41,7 @@ export function useTopbarPresenter(): TopbarPresenter {
     closeDropdown,
     handleLogout,
     userName,
+    userRole,
     initials,
   };
 }
