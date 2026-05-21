@@ -11,7 +11,6 @@ import type {
   S3ProbeResponse,
   ServicesProbeResponse,
 } from "./probe.schema";
-import type { ModuleProbeResult } from "@/modules/auth/auth.probe";
 import { probeAuthModule } from "@/modules/auth/auth.probe";
 import { probeWorkOrdersModule } from "@/modules/work-orders/work-orders.probe";
 import { probeAuditModule } from "@/modules/audit/audit.probe";
@@ -153,22 +152,16 @@ export async function probeServices(): Promise<ServicesProbeResponse> {
     probeHealthModule(),
   ]);
 
-  function toEntry(
-    result: ModuleProbeResult,
-  ): { status: "ok" } | { status: "degraded"; reason: string } {
-    return result;
-  }
-
   return {
     success: true,
     data: {
-      auth: toEntry(auth),
-      work_orders: toEntry(workOrders),
-      audit: toEntry(audit),
-      storage: toEntry(storage),
-      documents: toEntry(documents),
-      master_data: toEntry(masterData),
-      health: toEntry(health),
+      auth,
+      work_orders: workOrders,
+      audit,
+      storage,
+      documents,
+      master_data: masterData,
+      health,
     },
   };
 }
