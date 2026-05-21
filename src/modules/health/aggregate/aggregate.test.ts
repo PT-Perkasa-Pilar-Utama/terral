@@ -24,6 +24,29 @@ describe("aggregateHealthService", () => {
     const result = await aggregateHealthService();
     const parsed = aggregateHealthResponseSchema.safeParse(result);
     expect(parsed.success).toBe(true);
-    expect(["ok", "degraded", "down"]).toContain(result.data.status);
+    expect(["ok", "degraded"]).toContain(result.data.status);
+  });
+
+  it("includes required top-level fields", async () => {
+    const result = await aggregateHealthService();
+    expect(result.data.app_env).toBe("dev");
+    expect(typeof result.data.version).toBe("string");
+    expect(typeof result.data.time).toBe("string");
+  });
+
+  it("includes all dependency keys", async () => {
+    const result = await aggregateHealthService();
+    const deps = Object.keys(result.data.dependencies);
+    expect(deps).toContain("db");
+    expect(deps).toContain("redis");
+    expect(deps).toContain("s3");
+  });
+
+  it("includes all service keys", async () => {
+    const result = await aggregateHealthService();
+    const svc = Object.keys(result.data.services);
+    expect(svc).toContain("auth");
+    expect(svc).toContain("work_orders");
+    expect(svc).toContain("health");
   });
 });
