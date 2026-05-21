@@ -1,10 +1,17 @@
 import { mock } from "bun:test";
 
-// Mock variables that can be modified by the tests
-export const mockState = {
-  mockRates: [] as Array<Record<string, unknown>>,
-  mockWorkOrders: [] as Array<Record<string, unknown>>,
-  mockVouchers: [] as Array<Record<string, unknown>>,
+type CreateMockState = {
+  mockRates: Array<Record<string, unknown>>;
+  mockWorkOrders: Array<Record<string, unknown>>;
+  mockVouchers: Array<Record<string, unknown>>;
+  forceDeliveryNoteExists: boolean;
+  forceDeliveryOrderExists: boolean;
+};
+
+export const mockState: CreateMockState = {
+  mockRates: [],
+  mockWorkOrders: [],
+  mockVouchers: [],
   forceDeliveryNoteExists: false,
   forceDeliveryOrderExists: false,
 };
