@@ -23,6 +23,13 @@ export type WorkOrderListItem = {
   updated_at: string | null;
 };
 
+export type ReprintVoucherResponse = {
+  voucher_id: string;
+  status: string;
+  reprint_count: number;
+  print_url: string;
+};
+
 export const ongoingListApi = {
   async getOngoing(
     page: number = 1,
@@ -42,5 +49,17 @@ export const ongoingListApi = {
     if (dateTo) params.set("order_date_to", dateTo);
 
     return apiFetch<WorkOrderListItem[]>(`/work-orders?${params.toString()}`);
+  },
+
+  async reprintPrimaryVoucher(voucherId: string): Promise<ApiResult<ReprintVoucherResponse>> {
+    return apiFetch<ReprintVoucherResponse>(`/documents/vouchers/${voucherId}/reprint`, {
+      method: "POST",
+    });
+  },
+
+  async reprintAdditionalVoucher(voucherId: string): Promise<ApiResult<ReprintVoucherResponse>> {
+    return apiFetch<ReprintVoucherResponse>(`/documents/additional-vouchers/${voucherId}/reprint`, {
+      method: "POST",
+    });
   },
 };
