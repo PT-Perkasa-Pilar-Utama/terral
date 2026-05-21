@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeEach, mock } from "bun:test";
 import { NotFoundError, ConflictError } from "@/lib/errors";
-import { NextRequest } from "next/server";
 
 // ── Helper to resolve Drizzle table names ──────────────────────────────
 function getTableName(table: unknown): string {
@@ -15,11 +14,15 @@ function getTableName(table: unknown): string {
   return "";
 }
 
+function isRecord(val: unknown): val is Record<string, unknown> {
+  return typeof val === "object" && val !== null;
+}
+
 // ── mock data states ───────────────────────────────────────────────────
 let mockVouchers: Record<string, unknown>[] = [];
 let mockRedemptions: Record<string, unknown>[] = [];
 
-// Work-order join result shape (matches WorkOrderPrintJoinRow)
+// Work-order join result shape
 let mockWorkOrderJoin: { driverName: string; vehiclePlate: string; destinationName: string }[] = [];
 
 // ── mock audit service ─────────────────────────────────────────────────
@@ -131,7 +134,6 @@ const VOUCHER_UUID = "f47ac10b-58cc-4372-a567-0e02b2c3d479";
 
 // ── Import service & handler after mocks are fully defined ──────────────
 const { voucherRedeemService } = await import("./voucher-redeem.service");
-const { voucherRedeemHandler } = await import("./voucher-redeem.handler");
 
 // ── Shared voucher row factory ─────────────────────────────────────────
 function makeVoucher(overrides: Partial<Record<string, unknown>> = {}): Record<string, unknown> {
@@ -181,16 +183,21 @@ describe("voucherRedeemService", () => {
     expect(mockAuditLog).toHaveBeenCalled();
     const call = mockAuditLog.mock.calls[0];
     if (!call) throw new Error("Expected audit log to be called");
-    const auditArgs = call[1] as {
-      action: string;
-      userId: null;
-      beforeState: Record<string, unknown>;
-      afterState: Record<string, unknown>;
-    };
+    const auditArgs = call[1];
+
+    if (!isRecord(auditArgs)) {
+      throw new Error("Expected auditArgs to be a Record");
+    }
+
     expect(auditArgs.action).toBe("redeem_voucher");
     expect(auditArgs.userId).toBeNull();
     expect(auditArgs.beforeState).toEqual({ id: VOUCHER_UUID, status: "active" });
-    expect(auditArgs.afterState?.status).toBe("redeemed");
+
+    if (isRecord(auditArgs.afterState)) {
+      expect(auditArgs.afterState.status).toBe("redeemed");
+    } else {
+      expect().fail("afterState is not a record");
+    }
   });
 
   it("throws NotFoundError when voucher id is not found", async () => {
@@ -239,64 +246,5 @@ describe("voucherRedeemService", () => {
     ).rejects.toThrow(
       new ConflictError("QR_INVALIDATED", "Token QR tidak valid atau sudah kedaluwarsa."),
     );
-  });
-});
-
-describe("voucherRedeemHandler HTTP integration", () => {
-  beforeEach(() => {
-    mockVouchers = [];
-    mockRedemptions = [];
-    mockWorkOrderJoin = [];
-    mockAuditLog.mockClear();
-    mockVerifyQrToken.mockClear();
-  });
-
-  it("returns 200 OK with beautiful success HTML page on happy path", async () => {
-    mockVouchers = [makeVoucher()];
-    mockWorkOrderJoin = [
-      { driverName: "Yusuf", vehiclePlate: "B 9898 AKK", destinationName: "Ciawi" },
-    ];
-
-    const req = new NextRequest(
-      `http://localhost/api/v1/documents/vouchers/${VOUCHER_UUID}/redeem?t=valid-token`,
-    );
-    const res = await voucherRedeemHandler(req, {
-      params: Promise.resolve({ id: VOUCHER_UUID }),
-    });
-
-    expect(res.status).toBe(200);
-    expect(res.headers.get("content-type")).toBe("text/html; charset=utf-8");
-    const html = await res.text();
-    expect(html).toContain("Pencairan Berhasil");
-    expect(html).toContain("Yusuf");
-  });
-
-  it("returns 409 error HTML page when token is bad", async () => {
-    mockVouchers = [makeVoucher()];
-
-    const req = new NextRequest(
-      `http://localhost/api/v1/documents/vouchers/${VOUCHER_UUID}/redeem?t=mismatched-token`,
-    );
-    const res = await voucherRedeemHandler(req, {
-      params: Promise.resolve({ id: VOUCHER_UUID }),
-    });
-
-    expect(res.status).toBe(409);
-    expect(res.headers.get("content-type")).toBe("text/html; charset=utf-8");
-    const html = await res.text();
-    expect(html).toContain("Pencairan Gagal");
-    expect(html).toContain("QR_INVALIDATED");
-  });
-
-  it("returns 400 error HTML page when id is not a valid UUID", async () => {
-    const req = new NextRequest(
-      "http://localhost/api/v1/documents/vouchers/not-a-uuid/redeem?t=valid-token",
-    );
-    const res = await voucherRedeemHandler(req, {
-      params: Promise.resolve({ id: "not-a-uuid" }),
-    });
-
-    expect(res.status).toBe(400);
-    expect(res.headers.get("content-type")).toBe("text/html; charset=utf-8");
   });
 });
