@@ -17,6 +17,8 @@ export type WorkOrderListItem = {
   additional_travel_allowance_amount: number;
   primary_voucher_status: string | null;
   additional_voucher_status: string | null;
+  primary_voucher_id?: string | null;
+  additional_voucher_id?: string | null;
   created_at: string;
   updated_at: string | null;
 };

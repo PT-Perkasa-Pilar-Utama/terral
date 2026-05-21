@@ -2,14 +2,14 @@
 
 import type { JSX } from "react";
 import { useOngoingListPresenter } from "./ongoing-list.presenter";
-import { FilterBar } from "./ongoing-list-impl/filter-bar";
-import { ListTable } from "./ongoing-list-impl/list-table";
-import { Pagination } from "./ongoing-list-impl/pagination";
+import FilterBar from "./ongoing-list-impl/filter-bar";
+import ListTable from "./ongoing-list-impl/list-table";
+import Pagination from "./ongoing-list-impl/pagination";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 import { PageContent } from "@/components/page-content";
 
-export function OngoingListView(): JSX.Element {
+export default function OngoingListView(): JSX.Element {
   const {
     data,
     isLoading,

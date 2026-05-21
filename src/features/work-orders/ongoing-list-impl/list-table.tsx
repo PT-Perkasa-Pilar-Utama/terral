@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import type { WorkOrderListItem } from "../ongoing-list.api";
-import { ActionMenu } from "./action-menu";
+import ActionMenu from "./action-menu";
 import { formatDate } from "@/lib/utils";
 import {
   Table,
@@ -18,7 +18,7 @@ export type ListTableProps = {
   isLoading: boolean;
 };
 
-export function ListTable({ data, isLoading }: ListTableProps): JSX.Element {
+export default function ListTable({ data, isLoading }: ListTableProps): JSX.Element {
   const renderTableBody = () => {
     if (isLoading) {
       return <TableLoading colSpan={9} />;
