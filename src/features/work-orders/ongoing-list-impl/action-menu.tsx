@@ -100,7 +100,7 @@ export default function ActionMenu({ item }: ActionMenuProps): JSX.Element {
 
             {hasTravelAllowance && (
               <Link
-                href={`/print/vouchers/${item.primary_voucher_id || "placeholder"}`}
+                href={`/print/vouchers/${item.primary_voucher_id}`}
                 target="_blank"
                 className="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
               >
@@ -111,7 +111,7 @@ export default function ActionMenu({ item }: ActionMenuProps): JSX.Element {
 
             {hasAdditionalAllowance && (
               <Link
-                href={`/print/additional-vouchers/${item.additional_voucher_id || "placeholder"}`}
+                href={`/print/additional-vouchers/${item.additional_voucher_id}`}
                 target="_blank"
                 className="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
               >
