@@ -10,7 +10,7 @@ export type PaginationProps = {
   hasMore: boolean;
 };
 
-export function Pagination({
+export default function Pagination({
   page,
   limit,
   onPageChange,

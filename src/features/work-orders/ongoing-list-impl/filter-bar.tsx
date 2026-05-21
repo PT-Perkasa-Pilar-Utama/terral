@@ -13,7 +13,7 @@ export type FilterBarProps = {
   setDateTo: (val: string) => void;
 };
 
-export function FilterBar({
+export default function FilterBar({
   searchQuery,
   setSearchQuery,
   dateFrom,

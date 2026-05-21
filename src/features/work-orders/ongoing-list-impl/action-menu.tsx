@@ -10,7 +10,7 @@ export type ActionMenuProps = {
   item: WorkOrderListItem;
 };
 
-export function ActionMenu({ item }: ActionMenuProps): JSX.Element {
+export default function ActionMenu({ item }: ActionMenuProps): JSX.Element {
   const [isOpen, setIsOpen] = useState(false);
   const [position, setPosition] = useState({ top: 0, left: 0 });
 
@@ -100,7 +100,7 @@ export function ActionMenu({ item }: ActionMenuProps): JSX.Element {
 
             {hasTravelAllowance && (
               <Link
-                href={`/print/vouchers/${item.id}`}
+                href={`/print/vouchers/${item.primary_voucher_id || "placeholder"}`}
                 target="_blank"
                 className="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
               >
@@ -111,7 +111,7 @@ export function ActionMenu({ item }: ActionMenuProps): JSX.Element {
 
             {hasAdditionalAllowance && (
               <Link
-                href={`/print/additional-vouchers/${item.id}`}
+                href={`/print/additional-vouchers/${item.additional_voucher_id || "placeholder"}`}
                 target="_blank"
                 className="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
               >
