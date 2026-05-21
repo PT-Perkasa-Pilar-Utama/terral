@@ -54,7 +54,10 @@ export type S3ProbeResponse = z.infer<typeof s3ProbeResponseSchema>;
 
 // ── Services probe ───────────────────────────────────────────────────────
 
-const serviceStatusSchema = z.object({ status: z.enum(["ok", "degraded"]) });
+const serviceStatusSchema = z.object({
+  status: z.enum(["ok", "degraded"]),
+  reason: z.string().optional(),
+});
 
 export const servicesProbeResponseSchema = z.object({
   success: z.literal(true),

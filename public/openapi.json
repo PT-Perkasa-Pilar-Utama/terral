@@ -157,37 +157,126 @@
                 "type": "string",
                 "enum": [
                   "ok",
-                  "degraded",
-                  "down"
+                  "degraded"
                 ]
               },
-              "components": {
+              "app_env": {
+                "type": "string",
+                "enum": [
+                  "dev",
+                  "test",
+                  "prod"
+                ]
+              },
+              "version": {
+                "type": "string"
+              },
+              "time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "dependencies": {
                 "type": "object",
                 "properties": {
                   "db": {
-                    "$ref": "#/components/schemas/componentSchema"
+                    "type": "string",
+                    "enum": [
+                      "connected",
+                      "unreachable"
+                    ]
                   },
                   "redis": {
-                    "$ref": "#/components/schemas/componentSchema"
+                    "type": "string",
+                    "enum": [
+                      "connected",
+                      "unreachable"
+                    ]
                   },
                   "s3": {
-                    "$ref": "#/components/schemas/componentSchema"
-                  },
-                  "services": {
-                    "$ref": "#/components/schemas/componentSchema"
+                    "type": "string",
+                    "enum": [
+                      "reachable",
+                      "unreachable"
+                    ]
                   }
                 },
                 "required": [
                   "db",
                   "redis",
-                  "s3",
-                  "services"
+                  "s3"
+                ]
+              },
+              "services": {
+                "type": "object",
+                "properties": {
+                  "auth": {
+                    "type": "string",
+                    "enum": [
+                      "ok",
+                      "degraded"
+                    ]
+                  },
+                  "work_orders": {
+                    "type": "string",
+                    "enum": [
+                      "ok",
+                      "degraded"
+                    ]
+                  },
+                  "audit": {
+                    "type": "string",
+                    "enum": [
+                      "ok",
+                      "degraded"
+                    ]
+                  },
+                  "storage": {
+                    "type": "string",
+                    "enum": [
+                      "ok",
+                      "degraded"
+                    ]
+                  },
+                  "documents": {
+                    "type": "string",
+                    "enum": [
+                      "ok",
+                      "degraded"
+                    ]
+                  },
+                  "master_data": {
+                    "type": "string",
+                    "enum": [
+                      "ok",
+                      "degraded"
+                    ]
+                  },
+                  "health": {
+                    "type": "string",
+                    "enum": [
+                      "ok",
+                      "degraded"
+                    ]
+                  }
+                },
+                "required": [
+                  "auth",
+                  "work_orders",
+                  "audit",
+                  "storage",
+                  "documents",
+                  "master_data",
+                  "health"
                 ]
               }
             },
             "required": [
               "status",
-              "components"
+              "app_env",
+              "version",
+              "time",
+              "dependencies",
+              "services"
             ]
           }
         },
@@ -212,37 +301,126 @@
                 "type": "string",
                 "enum": [
                   "ok",
-                  "degraded",
-                  "down"
+                  "degraded"
                 ]
               },
-              "components": {
+              "app_env": {
+                "type": "string",
+                "enum": [
+                  "dev",
+                  "test",
+                  "prod"
+                ]
+              },
+              "version": {
+                "type": "string"
+              },
+              "time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "dependencies": {
                 "type": "object",
                 "properties": {
                   "db": {
-                    "$ref": "#/components/schemas/componentSchema"
+                    "type": "string",
+                    "enum": [
+                      "connected",
+                      "unreachable"
+                    ]
                   },
                   "redis": {
-                    "$ref": "#/components/schemas/componentSchema"
+                    "type": "string",
+                    "enum": [
+                      "connected",
+                      "unreachable"
+                    ]
                   },
                   "s3": {
-                    "$ref": "#/components/schemas/componentSchema"
-                  },
-                  "services": {
-                    "$ref": "#/components/schemas/componentSchema"
+                    "type": "string",
+                    "enum": [
+                      "reachable",
+                      "unreachable"
+                    ]
                   }
                 },
                 "required": [
                   "db",
                   "redis",
-                  "s3",
-                  "services"
+                  "s3"
+                ]
+              },
+              "services": {
+                "type": "object",
+                "properties": {
+                  "auth": {
+                    "type": "string",
+                    "enum": [
+                      "ok",
+                      "degraded"
+                    ]
+                  },
+                  "work_orders": {
+                    "type": "string",
+                    "enum": [
+                      "ok",
+                      "degraded"
+                    ]
+                  },
+                  "audit": {
+                    "type": "string",
+                    "enum": [
+                      "ok",
+                      "degraded"
+                    ]
+                  },
+                  "storage": {
+                    "type": "string",
+                    "enum": [
+                      "ok",
+                      "degraded"
+                    ]
+                  },
+                  "documents": {
+                    "type": "string",
+                    "enum": [
+                      "ok",
+                      "degraded"
+                    ]
+                  },
+                  "master_data": {
+                    "type": "string",
+                    "enum": [
+                      "ok",
+                      "degraded"
+                    ]
+                  },
+                  "health": {
+                    "type": "string",
+                    "enum": [
+                      "ok",
+                      "degraded"
+                    ]
+                  }
+                },
+                "required": [
+                  "auth",
+                  "work_orders",
+                  "audit",
+                  "storage",
+                  "documents",
+                  "master_data",
+                  "health"
                 ]
               }
             },
             "required": [
               "status",
-              "components"
+              "app_env",
+              "version",
+              "time",
+              "dependencies",
+              "services"
             ]
           }
         },
@@ -506,105 +684,6 @@
           "success",
           "data",
           "meta"
-        ]
-      },
-      "ComponentHealthResponse": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean",
-            "enum": [
-              true
-            ]
-          },
-          "data": {
-            "type": "object",
-            "properties": {
-              "status": {
-                "type": "string",
-                "enum": [
-                  "ok",
-                  "degraded",
-                  "down"
-                ]
-              },
-              "latency_ms": {
-                "type": "integer",
-                "minimum": 0
-              },
-              "message": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "status"
-            ]
-          }
-        },
-        "required": [
-          "success",
-          "data"
-        ]
-      },
-      "componentHealthResponseSchema": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean",
-            "enum": [
-              true
-            ]
-          },
-          "data": {
-            "type": "object",
-            "properties": {
-              "status": {
-                "type": "string",
-                "enum": [
-                  "ok",
-                  "degraded",
-                  "down"
-                ]
-              },
-              "latency_ms": {
-                "type": "integer",
-                "minimum": 0
-              },
-              "message": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "status"
-            ]
-          }
-        },
-        "required": [
-          "success",
-          "data"
-        ]
-      },
-      "componentSchema": {
-        "type": "object",
-        "properties": {
-          "status": {
-            "type": "string",
-            "enum": [
-              "ok",
-              "degraded",
-              "down"
-            ]
-          },
-          "latency_ms": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "message": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "status"
         ]
       },
       "CreateWorkOrderRequest": {
@@ -1105,6 +1184,148 @@
         "required": [
           "success",
           "data"
+        ]
+      },
+      "DbProbeResponse": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "connected"
+                    ]
+                  },
+                  "latency_ms": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "status",
+                  "latency_ms"
+                ]
+              }
+            },
+            "required": [
+              "success",
+              "data"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "enum": [
+                  false
+                ]
+              },
+              "error": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "DB_UNREACHABLE"
+                    ]
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ]
+              }
+            },
+            "required": [
+              "success",
+              "error"
+            ]
+          }
+        ]
+      },
+      "dbProbeResponseSchema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "connected"
+                    ]
+                  },
+                  "latency_ms": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "status",
+                  "latency_ms"
+                ]
+              }
+            },
+            "required": [
+              "success",
+              "data"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "enum": [
+                  false
+                ]
+              },
+              "error": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "DB_UNREACHABLE"
+                    ]
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ]
+              }
+            },
+            "required": [
+              "success",
+              "error"
+            ]
+          }
         ]
       },
       "driverCreateSchema": {
@@ -2324,11 +2545,301 @@
       "processWorkOrderResponseSchema": {
         "type": "object"
       },
+      "RedisProbeResponse": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "connected"
+                    ]
+                  },
+                  "latency_ms": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "status",
+                  "latency_ms"
+                ]
+              }
+            },
+            "required": [
+              "success",
+              "data"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "enum": [
+                  false
+                ]
+              },
+              "error": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "REDIS_UNREACHABLE"
+                    ]
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ]
+              }
+            },
+            "required": [
+              "success",
+              "error"
+            ]
+          }
+        ]
+      },
+      "redisProbeResponseSchema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "connected"
+                    ]
+                  },
+                  "latency_ms": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "status",
+                  "latency_ms"
+                ]
+              }
+            },
+            "required": [
+              "success",
+              "data"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "enum": [
+                  false
+                ]
+              },
+              "error": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "REDIS_UNREACHABLE"
+                    ]
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ]
+              }
+            },
+            "required": [
+              "success",
+              "error"
+            ]
+          }
+        ]
+      },
       "RefreshResponse": {
         "type": "object"
       },
       "refreshResponseSchema": {
         "type": "object"
+      },
+      "S3ProbeResponse": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "reachable"
+                    ]
+                  },
+                  "bucket": {
+                    "type": "string"
+                  },
+                  "prefix": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "status",
+                  "bucket",
+                  "prefix"
+                ]
+              }
+            },
+            "required": [
+              "success",
+              "data"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "enum": [
+                  false
+                ]
+              },
+              "error": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "S3_UNREACHABLE"
+                    ]
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ]
+              }
+            },
+            "required": [
+              "success",
+              "error"
+            ]
+          }
+        ]
+      },
+      "s3ProbeResponseSchema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "reachable"
+                    ]
+                  },
+                  "bucket": {
+                    "type": "string"
+                  },
+                  "prefix": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "status",
+                  "bucket",
+                  "prefix"
+                ]
+              }
+            },
+            "required": [
+              "success",
+              "data"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "enum": [
+                  false
+                ]
+              },
+              "error": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "S3_UNREACHABLE"
+                    ]
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ]
+              }
+            },
+            "required": [
+              "success",
+              "error"
+            ]
+          }
+        ]
       },
       "ServicesProbeResponse": {
         "type": "object",
@@ -2340,27 +2851,39 @@
             ]
           },
           "data": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "module": {
-                  "type": "string"
-                },
-                "status": {
-                  "type": "string",
-                  "enum": [
-                    "ok",
-                    "degraded",
-                    "down"
-                  ]
-                }
+            "type": "object",
+            "properties": {
+              "auth": {
+                "$ref": "#/components/schemas/serviceStatusSchema"
               },
-              "required": [
-                "module",
-                "status"
-              ]
-            }
+              "work_orders": {
+                "$ref": "#/components/schemas/serviceStatusSchema"
+              },
+              "audit": {
+                "$ref": "#/components/schemas/serviceStatusSchema"
+              },
+              "storage": {
+                "$ref": "#/components/schemas/serviceStatusSchema"
+              },
+              "documents": {
+                "$ref": "#/components/schemas/serviceStatusSchema"
+              },
+              "master_data": {
+                "$ref": "#/components/schemas/serviceStatusSchema"
+              },
+              "health": {
+                "$ref": "#/components/schemas/serviceStatusSchema"
+              }
+            },
+            "required": [
+              "auth",
+              "work_orders",
+              "audit",
+              "storage",
+              "documents",
+              "master_data",
+              "health"
+            ]
           }
         },
         "required": [
@@ -2378,32 +2901,62 @@
             ]
           },
           "data": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "module": {
-                  "type": "string"
-                },
-                "status": {
-                  "type": "string",
-                  "enum": [
-                    "ok",
-                    "degraded",
-                    "down"
-                  ]
-                }
+            "type": "object",
+            "properties": {
+              "auth": {
+                "$ref": "#/components/schemas/serviceStatusSchema"
               },
-              "required": [
-                "module",
-                "status"
-              ]
-            }
+              "work_orders": {
+                "$ref": "#/components/schemas/serviceStatusSchema"
+              },
+              "audit": {
+                "$ref": "#/components/schemas/serviceStatusSchema"
+              },
+              "storage": {
+                "$ref": "#/components/schemas/serviceStatusSchema"
+              },
+              "documents": {
+                "$ref": "#/components/schemas/serviceStatusSchema"
+              },
+              "master_data": {
+                "$ref": "#/components/schemas/serviceStatusSchema"
+              },
+              "health": {
+                "$ref": "#/components/schemas/serviceStatusSchema"
+              }
+            },
+            "required": [
+              "auth",
+              "work_orders",
+              "audit",
+              "storage",
+              "documents",
+              "master_data",
+              "health"
+            ]
           }
         },
         "required": [
           "success",
           "data"
+        ]
+      },
+      "serviceStatusSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "degraded"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
         ]
       },
       "StoragePresignedResponse": {
@@ -5033,7 +5586,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ComponentHealthResponse"
+                  "$ref": "#/components/schemas/DbProbeResponse"
                 }
               }
             }
@@ -5062,7 +5615,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ComponentHealthResponse"
+                  "$ref": "#/components/schemas/redisProbeResponseSchema"
                 }
               }
             }
@@ -5091,7 +5644,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ComponentHealthResponse"
+                  "$ref": "#/components/schemas/s3ProbeResponseSchema"
                 }
               }
             }
