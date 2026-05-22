@@ -7,6 +7,7 @@
 import { SQL } from "bun";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { eq, inArray, sql as drizzleSql } from "drizzle-orm";
+import { DEV_SEED_REQUIRED_TABLES, assertTablesExist } from "./db-preflight";
 import * as schema from "./schema";
 import {
   seedCustomers,
@@ -25,6 +26,7 @@ if (!databaseUrl) {
 }
 
 const client = new SQL(databaseUrl);
+await assertTablesExist(client, DEV_SEED_REQUIRED_TABLES, "Development seed");
 const db = drizzle({ client, schema, casing: "snake_case" });
 
 const adminPasswordHash = await Bun.password.hash("Admin123!", {

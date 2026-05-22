@@ -68,7 +68,7 @@ COPY --from=builder --chown=terral:terral /build/public ./public
 # bundle imports the migrations folder via the Drizzle migrator, so the SQL
 # files have to ride along. None of the original TypeScript source ships.
 COPY --from=builder --chown=terral:terral /build/dist/db ./dist/db
-COPY --from=builder --chown=terral:terral /build/src/db/migrations ./src/db/migrations
+COPY --from=builder --chown=terral:terral /build/src/db/migrations ./dist/db/migrations
 
 USER terral
 EXPOSE 3000
