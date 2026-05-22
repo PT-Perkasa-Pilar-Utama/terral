@@ -6,11 +6,12 @@
 import { db } from "@/db/client";
 import { auditLogs } from "@/db/schema/audit";
 import { count } from "drizzle-orm";
+import { withProbeTimeout } from "@/lib/timeout";
 import type { ModuleProbeResult } from "@/modules/health/probe/probe.schema";
 
 export async function probeAuditModule(): Promise<ModuleProbeResult> {
   try {
-    await db.select({ n: count() }).from(auditLogs);
+    await withProbeTimeout(db.select({ n: count() }).from(auditLogs), "audit probe timed out");
     return { status: "ok" };
   } catch (err) {
     const reason = err instanceof Error ? err.message : "unknown error";

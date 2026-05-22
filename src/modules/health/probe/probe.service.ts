@@ -5,6 +5,7 @@
 import { RedisClient, S3Client } from "bun";
 import { sql as drizzleSql } from "drizzle-orm";
 import { config } from "@/lib/config";
+import { withTimeout } from "@/lib/timeout";
 import type {
   DbProbeResponse,
   RedisProbeResponse,
@@ -33,28 +34,6 @@ function describe(err: unknown): string {
 }
 
 const PROBE_TIMEOUT_MS = 200;
-
-async function withTimeout<T>(
-  promise: Promise<T>,
-  timeoutMs: number,
-  errorMessage: string,
-): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeoutPromise = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => {
-      reject(new Error(errorMessage));
-    }, timeoutMs);
-  });
-
-  try {
-    const res = await Promise.race([promise, timeoutPromise]);
-    return res;
-  } finally {
-    if (timer !== undefined) {
-      clearTimeout(timer);
-    }
-  }
-}
 
 // ── Internal check functions (used by aggregate and public probes) ────────
 
