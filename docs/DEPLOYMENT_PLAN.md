@@ -411,7 +411,7 @@ credentials need to be re-supplied.
 
 ```bash
 # Apply pending migrations (idempotent — Drizzle tracks state in
-# __drizzle_migrations).
+# drizzle.__drizzle_migrations).
 docker compose exec app bun dist/db/migrate.js
 
 # Re-seed prod accounts (idempotent on ux_users_username).
@@ -423,36 +423,78 @@ docker compose exec app bun dist/db/seed-qa.js
 
 ### 4.3.2 Resetting prod / test data (dangerous)
 
-`docker compose down -v` is **safe** for the prod compose because the
-volumes are external and external volumes are never auto-removed. To
-intentionally wipe data, use one of these explicit steps on the DB machine:
+`docker compose down -v` is **safe** for the hosted compose files because the
+Postgres volumes are external and external volumes are never auto-removed. To
+intentionally wipe data, use one of these explicit steps on the DB machine.
+
+Before any reset, confirm the target database name and take an off-host backup.
+Use the environment database name (`terral`, `terral_dev`, `terral_test`, or
+`terral_prod`) in the commands below.
 
 ```bash
-# Truncate every table while preserving the migration history.
-docker compose exec -T db psql -U terral_user -d terral_prod <<'SQL'
+DB_NAME=terral
+APP_COMPOSE=~/terral/docker-compose.yml
+```
+
+#### Empty data only, keep schema and migration history
+
+Use this when the schema is healthy and you only want to clear rows. This keeps
+Drizzle migration history intact, so it must **not** be used to repair a missing
+`users` table or other missing schema objects.
+
+```bash
+docker compose exec -T db psql -U terral_user -d "$DB_NAME" <<'SQL'
 DO $$ DECLARE r RECORD;
 BEGIN
   FOR r IN
-    SELECT tablename FROM pg_tables
-    WHERE schemaname = 'public' AND tablename != '__drizzle_migrations'
+    SELECT schemaname, tablename FROM pg_tables
+    WHERE schemaname = 'public'
   LOOP
-    EXECUTE 'TRUNCATE TABLE ' || quote_ident(r.tablename) || ' CASCADE';
+    EXECUTE 'TRUNCATE TABLE '
+      || quote_ident(r.schemaname) || '.' || quote_ident(r.tablename)
+      || ' RESTART IDENTITY CASCADE';
   END LOOP;
 END $$;
 SQL
+```
 
-# Full schema rebuild (drops and re-migrates).
-docker compose exec -T db psql -U terral_user -d terral_prod \
-  -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"
-docker compose -f ~/terral-app/docker-compose.yml exec app bun dist/db/migrate.js
+#### Full schema rebuild, reset migration history
 
-# Nuclear: drop the volume and start over (requires Tech Lead approval and
-# an off-host backup taken first via §4.2.1).
+Use this when migration verification reports missing required tables after
+`bun dist/db/migrate.js`, for example missing `users`, `customers`, or
+`travel_allowance_rates`. Dropping `public` alone is not enough if the
+`drizzle` schema still records `0000_initial` as applied; Drizzle will skip the
+initial migration and the tables will stay missing.
+
+```bash
+docker compose exec -T db psql -U terral_user -d "$DB_NAME" <<'SQL'
+DROP SCHEMA IF EXISTS public CASCADE;
+DROP SCHEMA IF EXISTS drizzle CASCADE;
+CREATE SCHEMA public;
+SQL
+
+docker compose -f "$APP_COMPOSE" exec app bun dist/db/migrate.js
+
+# Non-production only: load dev/QA master data after rebuilding the schema.
+docker compose -f "$APP_COMPOSE" exec app bun dist/db/seed-dev.js
+
+# Production only: seed baseline accounts, then rotate passwords immediately.
+# docker compose -f "$APP_COMPOSE" exec app bun dist/db/seed-prod.js
+```
+
+#### Nuclear volume reset
+
+Use this only for disposable dev/test data, or with explicit Tech Lead approval
+and an off-host backup for production.
+
+```bash
 docker compose down
-docker volume rm terral_pgdata
-docker volume create terral_pgdata
+docker volume rm terral_dev_pgdata
+docker volume create terral_dev_pgdata
 docker compose up -d
-docker compose -f ~/terral-app/docker-compose.yml exec app bun dist/db/migrate.js
+
+docker compose -f "$APP_COMPOSE" exec app bun dist/db/migrate.js
+docker compose -f "$APP_COMPOSE" exec app bun dist/db/seed-dev.js
 ```
 
 For local development the same operations are wrapped in `scripts/reset-db.sh`
@@ -687,14 +729,18 @@ curl -sf https://<env-host>/api/v1/health | jq .
 
 ### 5.5 Update With Schema Changes
 
-When the release includes Drizzle migrations, run them before starting the app:
+When the release includes Drizzle migrations, run the bundled migration script
+from the app container after rolling the new image:
 
 ```bash
 docker compose pull app
-docker compose up -d --no-deps --no-start app    # create container, do not start
-docker compose exec app bun run db/migrate.js
-docker compose start app
+docker compose up -d --no-deps app
+docker compose exec app bun dist/db/migrate.js
 ```
+
+The migration script resolves SQL files from `/app/dist/db/migrations` in the
+runtime image. If migration verification reports missing required tables, use
+the full schema rebuild procedure in §4.3.2; do not retry seed first.
 
 ## 6. Rollback
 
@@ -727,7 +773,7 @@ docker compose exec db psql -U terral_user -d terral_prod
 
 ```bash
 docker compose exec db psql -U terral_user -d terral_prod \
-  -c "SELECT * FROM __drizzle_migrations ORDER BY created_at;"
+  -c "SELECT * FROM drizzle.__drizzle_migrations ORDER BY created_at;"
 ```
 
 ### 7.3 Backup and Restore
@@ -744,21 +790,32 @@ Nightly backups: a cron on the DB machine pushes the dump to `s3://terral-shared
 
 ### 7.4 Reset (non-production only)
 
+Use this when Dev/Test can be fully rebuilt. It drops both application tables
+and Drizzle migration history, then re-applies migrations from the bundled
+runtime image.
+
 ```bash
-docker compose exec db psql -U terral_user -d terral_dev \
-  -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public; GRANT ALL ON SCHEMA public TO terral_user;"
-docker compose exec app bun run db/migrate.js
-docker compose exec app bun run db/seed-dev.js
+DB_NAME=terral_dev
+
+docker compose exec -T db psql -U terral_user -d "$DB_NAME" <<'SQL'
+DROP SCHEMA IF EXISTS public CASCADE;
+DROP SCHEMA IF EXISTS drizzle CASCADE;
+CREATE SCHEMA public;
+SQL
+
+docker compose exec app bun dist/db/migrate.js
+docker compose exec app bun dist/db/seed-dev.js
 ```
 
-Never run this on Prod.
+Never run this on Prod. For production recovery, restore from backup or follow
+the Tech Lead-approved full schema rebuild procedure in §4.3.2.
 
 ## 8. Disaster Recovery
 
 | Failure                        | Recovery                                                                                                            |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
 | App container refuses to start | `docker compose logs app --tail 200`. Common cause: missing env var. Fix `.env`, restart.                           |
-| Migration fails mid-run        | Read the error. Inspect `__drizzle_migrations`. Restore from backup if data is partial.                             |
+| Migration fails mid-run        | Read the error. Inspect `drizzle.__drizzle_migrations`. Restore from backup if data is partial.                     |
 | DB machine lost                | Provision new VM, install Docker, restore `terral_pgdata` from nightly S3 backup, restart.                          |
 | App machine lost               | Provision new VM, install Docker, pull image, copy `.env` from secure storage, restart.                             |
 | S3 bucket corruption           | Versioning enabled. Restore affected objects by hand via the AWS Console.                                           |
