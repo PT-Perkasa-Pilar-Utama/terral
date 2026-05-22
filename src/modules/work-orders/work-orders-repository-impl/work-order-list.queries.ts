@@ -48,6 +48,8 @@ export type WorkOrderSearchResultRow = {
   additional_travel_allowance_amount: string | null;
   primary_voucher_status: string | null;
   additional_voucher_status: string | null;
+  primary_voucher_id: string | null;
+  additional_voucher_id: string | null;
   created_at: Date | null;
   updated_at: Date | null;
 };
