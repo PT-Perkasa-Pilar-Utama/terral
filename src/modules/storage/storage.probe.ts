@@ -5,6 +5,7 @@
 
 import { S3Client } from "bun";
 import { config } from "@/lib/config";
+import { withProbeTimeout } from "@/lib/timeout";
 import type { ModuleProbeResult } from "@/modules/health/probe/probe.schema";
 
 export async function probeStorageModule(): Promise<ModuleProbeResult> {
@@ -15,7 +16,10 @@ export async function probeStorageModule(): Promise<ModuleProbeResult> {
       region: config.S3_REGION,
       bucket: config.S3_BUCKET,
     });
-    await client.list({ prefix: config.S3_BUCKET_PREFIX, maxKeys: 1 });
+    await withProbeTimeout(
+      client.list({ prefix: config.S3_BUCKET_PREFIX, maxKeys: 1 }),
+      "storage probe timed out",
+    );
     return { status: "ok" };
   } catch (err) {
     const reason = err instanceof Error ? err.message : "S3 unreachable";
