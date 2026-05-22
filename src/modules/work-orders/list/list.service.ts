@@ -41,6 +41,8 @@ export async function listService(query: WorkOrderListQuery): Promise<WorkOrderL
         : 0,
       primary_voucher_status: row.primary_voucher_status,
       additional_voucher_status: row.additional_voucher_status,
+      primary_voucher_id: row.primary_voucher_id,
+      additional_voucher_id: row.additional_voucher_id,
       created_at: (row.created_at ?? new Date()).toISOString(),
       updated_at: row.updated_at ? row.updated_at.toISOString() : null,
     };
