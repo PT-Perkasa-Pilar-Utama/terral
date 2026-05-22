@@ -4728,6 +4728,16 @@
             ],
             "nullable": true
           },
+          "primary_voucher_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "additional_voucher_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
           "created_at": {
             "$ref": "#/components/schemas/isoTimestamp"
           },
