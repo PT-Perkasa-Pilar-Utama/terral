@@ -1,6 +1,5 @@
 import type { JSX } from "react";
 import { Search, FilePlus } from "lucide-react";
-import { Select } from "@/components/dropdown";
 import { Input } from "@/components/input";
 import { LinkButton } from "@/components/button";
 
@@ -38,27 +37,6 @@ export default function FilterBar({
           />
         </div>
 
-        {/* TBD: Need to confirm this feature */}
-        <div className="w-full sm:w-32">
-          <Select
-            options={[{ label: "No. SPK", value: "no_spk" }]}
-            defaultValue="no_spk"
-            aria-label="Coming soon..."
-            disabled
-          />
-        </div>
-
-        {/* TBD: Need to confirm this feature */}
-        <div className="w-full sm:w-40">
-          <Input
-            placeholder="Ketik No. SPK..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            aria-label="Coming soon..."
-            disabled
-          />
-        </div>
-
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 bg-gray-50 w-full lg:w-auto">
           <span className="font-medium text-sm text-gray-600 mr-1">Tanggal Order:</span>
           <div className="flex items-center gap-2 w-full sm:w-auto">
@@ -83,7 +61,7 @@ export default function FilterBar({
         </div>
       </div>
       <LinkButton href="/work-orders/create" variant="outline" className="w-full xl:w-auto py-2">
-        <FilePlus size={16} /> Create SPK
+        <FilePlus size={16} /> Buat SPK
       </LinkButton>
     </div>
   );

@@ -20,7 +20,7 @@ export default function Pagination({
   return (
     <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-4 text-sm text-gray-600">
       <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-start">
-        <span>Show</span>
+        <span>Tampilkan</span>
         <div className="w-20">
           <Select
             value={String(limit)}
@@ -35,7 +35,7 @@ export default function Pagination({
             ]}
           />
         </div>
-        <span>entries</span>
+        <span>baris</span>
       </div>
 
       <div className="flex items-center gap-2">
@@ -44,17 +44,17 @@ export default function Pagination({
           onClick={() => onPageChange(page - 1)}
           disabled={page <= 1}
           className="p-1 rounded border border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
-          aria-label="Previous page"
+          aria-label="Halaman sebelumnya"
         >
           <ChevronLeft size={16} />
         </button>
-        <span className="px-2">Page {page}</span>
+        <span className="px-2">Halaman {page}</span>
         <button
           type="button"
           onClick={() => onPageChange(page + 1)}
           disabled={!hasMore}
           className="p-1 rounded border border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
-          aria-label="Next page"
+          aria-label="Halaman selanjutnya"
         >
           <ChevronRight size={16} />
         </button>
