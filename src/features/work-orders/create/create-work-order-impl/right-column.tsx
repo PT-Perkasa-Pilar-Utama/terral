@@ -1,4 +1,3 @@
-// --- START OF FILE src/features/work-orders/create-work-order-impl/right-column.tsx ---
 import type { JSX } from "react";
 import { Controller } from "react-hook-form";
 import type { UseFormReturn } from "react-hook-form";
