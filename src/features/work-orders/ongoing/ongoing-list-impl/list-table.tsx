@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import type { WorkOrderListItem } from "../ongoing-list.api";
+import type { WorkOrderListItem } from "@/modules/work-orders/work-orders.schema";
 import ActionMenu from "./action-menu";
 import { formatDate } from "@/lib/utils";
 import {

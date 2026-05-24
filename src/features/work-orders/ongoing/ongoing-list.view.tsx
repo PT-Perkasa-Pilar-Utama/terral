@@ -2,9 +2,9 @@
 
 import type { JSX } from "react";
 import { useOngoingListPresenter } from "./ongoing-list.presenter";
-import FilterBar from "./ongoing-list-impl/filter-bar";
+import FilterBar from "../../../components/work-order-list/filter-bar";
 import ListTable from "./ongoing-list-impl/list-table";
-import Pagination from "./ongoing-list-impl/pagination";
+import Pagination from "../../../components/work-order-list/pagination";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 import { PageContent } from "@/components/page-content";

@@ -1,34 +1,7 @@
 import { apiFetch } from "@/lib/api-client";
 import type { ApiResult } from "@/lib/api-client";
-
-export type WorkOrderListItem = {
-  id: string;
-  work_order_number: string;
-  display_number: string | null;
-  delivery_note_number: string;
-  delivery_order_number: string | null;
-  customer: { id: string; code: string; name: string };
-  order_type: "trucking_material" | "trucking_only";
-  order_date: string;
-  completion_date: string | null;
-  plate_number: string;
-  status: "ongoing" | "ready_to_process" | "done";
-  travel_allowance_amount: number;
-  additional_travel_allowance_amount: number;
-  primary_voucher_status: string | null;
-  additional_voucher_status: string | null;
-  primary_voucher_id?: string | null;
-  additional_voucher_id?: string | null;
-  created_at: string;
-  updated_at: string | null;
-};
-
-export type ReprintVoucherResponse = {
-  voucher_id: string;
-  status: string;
-  reprint_count: number;
-  print_url: string;
-};
+import type { WorkOrderListItem } from "@/modules/work-orders/work-orders.schema";
+import type { VoucherReprintResponse } from "@/modules/documents/voucher-reprint/voucher-reprint.schema";
 
 export const ongoingListApi = {
   async getOngoing(
@@ -51,15 +24,22 @@ export const ongoingListApi = {
     return apiFetch<WorkOrderListItem[]>(`/work-orders?${params.toString()}`);
   },
 
-  async reprintPrimaryVoucher(voucherId: string): Promise<ApiResult<ReprintVoucherResponse>> {
-    return apiFetch<ReprintVoucherResponse>(`/documents/vouchers/${voucherId}/reprint`, {
+  async reprintPrimaryVoucher(
+    voucherId: string,
+  ): Promise<ApiResult<VoucherReprintResponse["data"]>> {
+    return apiFetch<VoucherReprintResponse["data"]>(`/documents/vouchers/${voucherId}/reprint`, {
       method: "POST",
     });
   },
 
-  async reprintAdditionalVoucher(voucherId: string): Promise<ApiResult<ReprintVoucherResponse>> {
-    return apiFetch<ReprintVoucherResponse>(`/documents/additional-vouchers/${voucherId}/reprint`, {
-      method: "POST",
-    });
+  async reprintAdditionalVoucher(
+    voucherId: string,
+  ): Promise<ApiResult<VoucherReprintResponse["data"]>> {
+    return apiFetch<VoucherReprintResponse["data"]>(
+      `/documents/additional-vouchers/${voucherId}/reprint`,
+      {
+        method: "POST",
+      },
+    );
   },
 };

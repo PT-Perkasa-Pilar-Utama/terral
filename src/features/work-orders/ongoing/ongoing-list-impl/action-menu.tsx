@@ -5,7 +5,7 @@ import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { MoreVertical, Edit2, Printer, Loader2 } from "lucide-react";
 import { ongoingListApi } from "../ongoing-list.api";
-import type { WorkOrderListItem } from "../ongoing-list.api";
+import type { WorkOrderListItem } from "@/modules/work-orders/work-orders.schema";
 import { useToast } from "@/hooks/use-toast";
 
 export type ActionMenuProps = {
