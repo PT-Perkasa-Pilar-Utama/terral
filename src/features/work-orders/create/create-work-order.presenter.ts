@@ -40,8 +40,6 @@ export function useCreateWorkOrderPresenter(): {
 
   const defaultFallback: DefaultValues<CreateWorkOrderRequest> = {
     order_date: new Date().toISOString().slice(0, 10),
-    order_type: "trucking_only",
-    vehicle_type: "internal",
     has_travel_allowance: false,
   };
 

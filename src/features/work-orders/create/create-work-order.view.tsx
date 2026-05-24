@@ -6,7 +6,7 @@ import { useCreateWorkOrderPresenter } from "./create-work-order.presenter";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 import { PageContent } from "@/components/page-content";
-import SpkActionButtons from "@/features/work-orders/create-work-order-impl/spk-action-buttons";
+import SpkActionButtons from "./create-work-order-impl/spk-action-buttons";
 import { LeftColumn } from "./create-work-order-impl/left-column";
 import { RightColumn } from "./create-work-order-impl/right-column";
 
@@ -34,7 +34,7 @@ export function CreateWorkOrderView(): JSX.Element {
 
   return (
     <PageContainer>
-      <PageHeader parentTitle="WORK ORDER MANAGEMENT (SPK)" title="CREATE SPK" />
+      <PageHeader parentTitle="WORK ORDER MANAGEMENT (SPK)" title="BUAT SPK" />
 
       <PageContent description="Lengkapi formulir di bawah ini untuk membuat SPK baru.">
         {!isMounted ? (

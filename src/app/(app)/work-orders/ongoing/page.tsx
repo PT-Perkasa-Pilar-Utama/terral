@@ -4,7 +4,7 @@ import {
   SAMPLE_VOUCHER_ID,
   SAMPLE_ADDITIONAL_VOUCHER_ID,
 } from "@/components/app-shell/sample-ids";
-import OngoingListView from "@/features/work-orders/ongoing-list.view";
+import OngoingListView from "@/features/work-orders/ongoing/ongoing-list.view";
 import { ErrorBoundary } from "@/components/app-shell/error-boundary";
 
 // SPK Ongoing list. Per textual designs (fieldman-1 + fieldman-2 +

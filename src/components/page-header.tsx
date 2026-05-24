@@ -33,11 +33,11 @@ export function PageHeader({
           </button>
         )}
 
-        <span className="text-red-600 font-bold text-xs sm:text-sm wrap-break-word">
+        <span className="text-red-600 font-bold text-sm sm:text-base wrap-break-word">
           {parentTitle}
         </span>
-        <span className="text-gray-400 text-xs sm:text-sm shrink-0">/</span>
-        <span className="text-gray-600 text-xs sm:text-sm whitespace-nowrap">{title}</span>
+        <span className="text-gray-400 text-sm sm:text-base shrink-0">/</span>
+        <span className="text-gray-600 text-sm sm:text-base whitespace-nowrap">{title}</span>
       </div>
     </div>
   );

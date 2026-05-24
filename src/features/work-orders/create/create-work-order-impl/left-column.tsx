@@ -33,7 +33,9 @@ export function LeftColumn({
       <Select
         layout="horizontal"
         label="Jenis Order"
+        placeholder="Pilih jenis order..."
         mandatory={true}
+        defaultValue=""
         {...form.register("order_type")}
         error={form.formState.errors.order_type?.message}
         options={[
@@ -49,6 +51,7 @@ export function LeftColumn({
           <AutocompleteField
             layout="horizontal"
             label="Nama Pelanggan"
+            placeholder="Ketik nama pelanggan..."
             resource="customers"
             value={field.value ?? ""}
             initialLabel={draftLabels.customer_id}
@@ -70,6 +73,7 @@ export function LeftColumn({
           <AutocompleteField
             layout="horizontal"
             label="Lokasi Asal"
+            placeholder="Ketik lokasi asal..."
             resource="locations"
             filter={{ type: "origin,bidirectional" }}
             value={field.value ?? ""}
@@ -94,6 +98,7 @@ export function LeftColumn({
           <AutocompleteField
             layout="horizontal"
             label="Lokasi Tujuan"
+            placeholder="Ketik lokasi tujuan..."
             resource="locations"
             filter={{ type: "destination,bidirectional" }}
             value={field.value ?? ""}
@@ -124,11 +129,12 @@ export function LeftColumn({
                 Nama Material
                 {isTruckingOnly && (
                   <span className="text-xs text-gray-400 font-normal whitespace-nowrap ml-1.5">
-                    (optional)
+                    (opsional)
                   </span>
                 )}
               </>
             }
+            placeholder="Ketik nama material..."
             resource="materials"
             value={field.value ?? ""}
             initialLabel={draftLabels.material_id}

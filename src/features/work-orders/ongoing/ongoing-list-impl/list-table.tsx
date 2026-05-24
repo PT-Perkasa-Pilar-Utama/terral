@@ -30,7 +30,7 @@ export default function ListTable({ data, isLoading }: ListTableProps): JSX.Elem
 
     return data.map((item) => (
       <TableRow key={item.id}>
-        <TableCell className="font-medium text-gray-900">{item.work_order_number}</TableCell>
+        <TableCell>{item.work_order_number}</TableCell>
         <TableCell>{item.delivery_note_number}</TableCell>
         <TableCell>{item.customer?.name || "-"}</TableCell>
         <TableCell>
