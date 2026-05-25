@@ -1,7 +1,5 @@
 import { describe, it, expect, beforeEach, mock } from "bun:test";
 import { NextRequest } from "next/server";
-import { logoutHandler } from "./logout.handler";
-import { logoutService } from "./logout.service";
 import { signRefreshToken } from "@/lib/jwt";
 import { generateKeyPair, exportPKCS8, exportSPKI } from "jose";
 import { ACCESS_COOKIE_NAME, REFRESH_COOKIE_NAME } from "@terral/shared";
@@ -28,11 +26,21 @@ mock.module("@/lib/redis", () => ({
   },
 }));
 
-mock.module("@/db/client", () => ({
-  db: {
-    transaction: mock((cb: (tx: unknown) => Promise<unknown>) => cb({ insert: mockInsert })),
-  },
-}));
+mock.module("@/db/client", () => {
+  return {
+    db: {
+      transaction: mock((cb: (tx: unknown) => Promise<unknown>) => {
+        return cb({ insert: mockInsert });
+      }),
+    },
+  };
+});
+
+// Dynamic imports to ensure mocks are registered first
+const { logoutService } = await import("./logout.service");
+const { logoutHandler } = await import("./logout.handler");
+const { db } = await import("@/db/client");
+const { auditService } = await import("@/modules/audit/audit.service");
 
 describe("logoutService", () => {
   const actorId = "user-1";
@@ -41,6 +49,17 @@ describe("logoutService", () => {
   beforeEach(() => {
     mockRedisSet.mockClear();
     mockInsert.mockClear();
+    db.transaction = mock((cb: (tx: unknown) => Promise<unknown>) => {
+      return cb({ insert: mockInsert });
+    }) as unknown as typeof db.transaction;
+    auditService.log = mock(
+      async (
+        tx: { insert: (arg: unknown) => { values: (arg: unknown) => Promise<unknown> } },
+        input: unknown,
+      ) => {
+        await tx.insert(null).values(input);
+      },
+    ) as unknown as typeof auditService.log;
   });
 
   it("blacklists the refresh token jti in redis if present and audits", async () => {
