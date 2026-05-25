@@ -22,6 +22,7 @@ type LoginUser = {
 export type LoginPresenter = {
   form: UseFormReturn<LoginInput>;
   showPassword: boolean;
+  isLoading: boolean;
   isSubmitting: boolean;
   globalError: string | null;
   togglePasswordVisibility: () => void;
@@ -82,6 +83,7 @@ export function useLoginPresenter(): LoginPresenter {
   return {
     form,
     showPassword,
+    isLoading,
     isSubmitting,
     globalError,
     togglePasswordVisibility,

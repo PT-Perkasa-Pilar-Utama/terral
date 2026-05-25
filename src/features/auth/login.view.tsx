@@ -4,13 +4,28 @@ import { User, Key, Eye, EyeOff, ArrowRight } from "lucide-react";
 import { useLoginPresenter } from "./login.presenter";
 
 export default function LoginView(): React.JSX.Element {
-  const { form, showPassword, isSubmitting, globalError, togglePasswordVisibility, onSubmit } =
-    useLoginPresenter();
+  const {
+    form,
+    showPassword,
+    isLoading,
+    isSubmitting,
+    globalError,
+    togglePasswordVisibility,
+    onSubmit,
+  } = useLoginPresenter();
 
   const {
     register,
     formState: { errors },
   } = form;
+
+  if (isLoading) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center bg-slate-50">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-red-600" />
+      </div>
+    );
+  }
 
   return (
     <div className="fixed inset-0 z-50">
