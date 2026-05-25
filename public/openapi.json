@@ -686,6 +686,54 @@
           "meta"
         ]
       },
+      "CheckDuplicateRequest": {
+        "type": "object",
+        "properties": {
+          "delivery_note_number": {
+            "type": "string",
+            "minLength": 1
+          },
+          "delivery_order_number": {
+            "type": "string",
+            "nullable": true
+          },
+          "exclude_work_order_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "required": [
+          "delivery_note_number"
+        ]
+      },
+      "checkDuplicateRequestSchema": {
+        "type": "object",
+        "properties": {
+          "delivery_note_number": {
+            "type": "string",
+            "minLength": 1
+          },
+          "delivery_order_number": {
+            "type": "string",
+            "nullable": true
+          },
+          "exclude_work_order_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "required": [
+          "delivery_note_number"
+        ]
+      },
+      "CheckDuplicateResponse": {
+        "type": "object"
+      },
+      "checkDuplicateResponseSchema": {
+        "type": "object"
+      },
       "CreateWorkOrderRequest": {
         "type": "object",
         "properties": {
@@ -7273,6 +7321,49 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/UpdateWorkOrderResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/work-orders/check-duplicate": {
+      "post": {
+        "operationId": "post-v1-work-orders-check-duplicate",
+        "summary": "Check delivery note number and delivery order number duplicates",
+        "description": "",
+        "tags": [
+          "work-orders"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckDuplicateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckDuplicateResponse"
                 }
               }
             }

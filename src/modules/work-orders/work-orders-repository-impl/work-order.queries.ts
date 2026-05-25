@@ -26,10 +26,7 @@ export async function checkDeliveryNoteNumberExists(
       .select({ id: workOrders.id })
       .from(workOrders)
       .where(
-        and(
-          eq(workOrders.deliveryNoteNumber, deliveryNoteNumber),
-          ne(workOrders.id, excludeId),
-        ),
+        and(eq(workOrders.deliveryNoteNumber, deliveryNoteNumber), ne(workOrders.id, excludeId)),
       )
       .limit(1);
     return rows.length > 0;
@@ -58,10 +55,7 @@ export async function checkDeliveryOrderNumberExists(
       .select({ id: workOrders.id })
       .from(workOrders)
       .where(
-        and(
-          eq(workOrders.deliveryOrderNumber, deliveryOrderNumber),
-          ne(workOrders.id, excludeId),
-        ),
+        and(eq(workOrders.deliveryOrderNumber, deliveryOrderNumber), ne(workOrders.id, excludeId)),
       )
       .limit(1);
     return rows.length > 0;
