@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { ongoingListApi } from "./ongoing-list.api";
 import type { WorkOrderListItem } from "@/modules/work-orders/work-orders.schema";
+import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 
 export function useOngoingListPresenter(): {
@@ -18,6 +19,7 @@ export function useOngoingListPresenter(): {
   setDateFrom: (val: string) => void;
   dateTo: string;
   setDateTo: (val: string) => void;
+  userRole?: string | undefined;
 } {
   const [data, setData] = useState<WorkOrderListItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -30,6 +32,7 @@ export function useOngoingListPresenter(): {
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
 
+  const { user } = useAuth();
   const { toast } = useToast();
 
   useEffect(() => {
@@ -66,5 +69,6 @@ export function useOngoingListPresenter(): {
     setDateFrom,
     dateTo,
     setDateTo,
+    userRole: user?.role,
   };
 }

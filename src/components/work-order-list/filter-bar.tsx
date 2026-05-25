@@ -10,6 +10,7 @@ export type FilterBarProps = {
   setDateFrom: (val: string) => void;
   dateTo: string;
   setDateTo: (val: string) => void;
+  hideCreateButton?: boolean | undefined;
 };
 
 export default function FilterBar({
@@ -19,6 +20,7 @@ export default function FilterBar({
   setDateFrom,
   dateTo,
   setDateTo,
+  hideCreateButton,
 }: FilterBarProps): JSX.Element {
   return (
     <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-4">
@@ -60,9 +62,11 @@ export default function FilterBar({
           </div>
         </div>
       </div>
-      <LinkButton href="/work-orders/create" variant="outline" className="w-full xl:w-auto py-2">
-        <FilePlus size={16} /> Buat SPK
-      </LinkButton>
+      {!hideCreateButton && (
+        <LinkButton href="/work-orders/create" variant="outline" className="w-full xl:w-auto py-2">
+          <FilePlus size={16} /> Buat SPK
+        </LinkButton>
+      )}
     </div>
   );
 }
