@@ -10,7 +10,7 @@ import { jsonFromUnknown } from "@/lib/http";
  * Returns standard JSON error envelope on failure.
  */
 export async function workOrderPrintHandler(
-  _req: NextRequest,
+  req: NextRequest,
   _user: unknown,
   ctx: RouteContext,
 ): Promise<Response> {
@@ -23,7 +23,11 @@ export async function workOrderPrintHandler(
       throw new UnprocessableEntityError("MISSING_ID", "ID Surat Perintah Kerja wajib diisi");
     }
 
-    const html = await workOrderPrintService(workOrderId);
+    const host = req.headers.get("host") || "localhost:3000";
+    const proto = req.headers.get("x-forwarded-proto") || "http";
+    const baseUrl = `${proto}://${host}`;
+
+    const html = await workOrderPrintService(workOrderId, baseUrl);
 
     return new Response(html, {
       status: 200,

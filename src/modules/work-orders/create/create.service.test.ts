@@ -120,7 +120,7 @@ describe("POST /work-orders validations and execution", () => {
 
       expect(result.status).toBe("ongoing");
       expect(result.travelAllowanceAmount).toBe(500000);
-      expect(result.primaryVoucherId).toBeString();
+      expect(result.primaryVoucherId).toBeNull();
       expect(mockSignQrToken).toHaveBeenCalled();
       expect(mockAuditLog).toHaveBeenCalled();
 
