@@ -1,0 +1,45 @@
+url: "http://localhost:3000"
+name: "AC-01.03 to 01.11 — Full SPK creation lifecycle"
+tags:
+  - work-orders
+  - ac-01
+---
+- runFlow: ../../helpers/login-fieldman-1.yaml
+- tapOn: " Buat SPK"
+
+- tapOn: "Pilih jenis order..."
+- tapOn: "Trucking Only"
+
+- tapOn: "Ketik nama pelanggan..."
+- tapOn: "PBI"
+
+- tapOn: "Ketik lokasi asal..."
+- tapOn: "CIAN"
+
+- tapOn: "Ketik lokasi tujuan..."
+- tapOn: "CIAW"
+
+- tapOn: "Pilih jenis kendaraan..."
+- tapOn: "Internal"
+
+- tapOn: "Ketik no. polisi kendaraan..."
+- tapOn: "D 7456 KBN"
+
+- tapOn: "Ketik nama sopir..."
+- tapOn: "Yusuf"
+
+- tapOn: "Ketik no. surat jalan..."
+- waitForAnimationToEnd:
+    timeout: 500
+- inputText: "12345678"
+
+- tapOn: "Simpan"
+- assertVisible: "SPK berhasil disimpan. Lanjut Kirim SPK"
+
+- tapOn: "Kirim"
+- assertVisible: "SPK berhasil dikirim"
+
+- tapOn:
+    id: "Kembali"
+- assertVisible: "WORK ORDER MANAGEMENT (SPK)"
+- assertVisible: "10001"
