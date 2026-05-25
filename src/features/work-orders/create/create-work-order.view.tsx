@@ -13,6 +13,7 @@ import { RightColumn } from "./create-work-order-impl/right-column";
 export function CreateWorkOrderView(): JSX.Element {
   const {
     form,
+    isSaving,
     isSubmitting,
     isMounted,
     handleSave,
@@ -67,6 +68,7 @@ export function CreateWorkOrderView(): JSX.Element {
               canSave={canSave}
               canSend={canSend}
               canPrint={canPrint}
+              isSaving={isSaving}
               isSubmitting={isSubmitting}
               hasPrinted={hasPrinted}
               onSave={handleSave}

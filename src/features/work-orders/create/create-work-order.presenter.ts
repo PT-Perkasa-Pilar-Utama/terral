@@ -14,6 +14,7 @@ import { createWorkOrderApi } from "./create-work-order.api";
 
 export function useCreateWorkOrderPresenter(): {
   form: UseFormReturn<CreateWorkOrderRequest>;
+  isSaving: boolean;
   isSubmitting: boolean;
   isMounted: boolean;
   handleSave: (e?: React.BaseSyntheticEvent) => Promise<void>;
@@ -71,6 +72,7 @@ export function useCreateWorkOrderPresenter(): {
   const [sentOnce, setSentOnce] = useState(false);
   const [createdWorkOrderId, setCreatedWorkOrderId] = useState<string | null>(null);
   const [createdVoucherId, setCreatedVoucherId] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hasPrinted, setHasPrinted] = useState(false);
 
@@ -130,11 +132,31 @@ export function useCreateWorkOrderPresenter(): {
     fetchAllowance();
   }, [hasTravelAllowance, originId, destinationId, form, toast]);
 
-  const handleSave = form.handleSubmit((values: CreateWorkOrderRequest) => {
-    saveDraft(draftKey, values);
-    saveDraft(labelsDraftKey, draftLabels);
-    setSavedOnce(true);
-    toast.success("SPK berhasil disimpan. Lanjut Kirim SPK");
+  const handleSave = form.handleSubmit(async (values: CreateWorkOrderRequest) => {
+    setIsSaving(true);
+
+    try {
+      const checkResult = await createWorkOrderApi.checkDuplicate(
+        values.delivery_note_number,
+        values.delivery_order_number,
+      );
+
+      if (!checkResult.ok) {
+        mapApiErrorToFormErrors(checkResult.error, form.setError, () => {
+          toast.error(checkResult.error.message || "Terjadi kesalahan saat memvalidasi data");
+        });
+        return;
+      }
+
+      saveDraft(draftKey, values);
+      saveDraft(labelsDraftKey, draftLabels);
+      setSavedOnce(true);
+      toast.success("SPK berhasil disimpan. Lanjut Kirim SPK");
+    } catch {
+      toast.error("Terjadi kesalahan jaringan saat memvalidasi data");
+    } finally {
+      setIsSaving(false);
+    }
   });
 
   const handleSend = form.handleSubmit(async (values: CreateWorkOrderRequest) => {
@@ -185,6 +207,7 @@ export function useCreateWorkOrderPresenter(): {
 
   return {
     form,
+    isSaving,
     isSubmitting,
     isMounted,
     handleSave,
