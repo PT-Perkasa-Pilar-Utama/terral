@@ -79,7 +79,7 @@ export const MOCK_RESPONSE: CreateWorkOrderResponse = {
     order_date: "2026-01-10",
     order_type: "trucking_material",
     travel_allowance_amount: 500000,
-    primary_voucher_id: "44445555-6666-7777-8888-999900000017",
+    primary_voucher_id: null,
     created_at: "2026-01-10T09:15:00+07:00",
   },
 };

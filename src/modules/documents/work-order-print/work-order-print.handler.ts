@@ -3,6 +3,7 @@ import { workOrderPrintService } from "./work-order-print.service";
 import type { RouteContext } from "@/middleware/rbac";
 import { UnprocessableEntityError } from "@/lib/errors";
 import { jsonFromUnknown } from "@/lib/http";
+import { config } from "@/lib/config";
 
 /**
  * Handles the print-ready SPK document generation request.
@@ -10,7 +11,7 @@ import { jsonFromUnknown } from "@/lib/http";
  * Returns standard JSON error envelope on failure.
  */
 export async function workOrderPrintHandler(
-  req: NextRequest,
+  _req: NextRequest,
   _user: unknown,
   ctx: RouteContext,
 ): Promise<Response> {
@@ -23,11 +24,7 @@ export async function workOrderPrintHandler(
       throw new UnprocessableEntityError("MISSING_ID", "ID Surat Perintah Kerja wajib diisi");
     }
 
-    const host = req.headers.get("host") || "localhost:3000";
-    const proto = req.headers.get("x-forwarded-proto") || "http";
-    const baseUrl = `${proto}://${host}`;
-
-    const html = await workOrderPrintService(workOrderId, baseUrl);
+    const html = await workOrderPrintService(workOrderId, config.APP_URL);
 
     return new Response(html, {
       status: 200,

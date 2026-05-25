@@ -19,6 +19,7 @@ import { z } from "zod";
 const EnvSchema = z.object({
   PORT: z.coerce.number().int().positive().default(3000),
   APP_ENV: z.enum(["dev", "test", "prod"]),
+  APP_URL: z.string().url().default("http://localhost:3000"),
   DATABASE_URL: z.string().min(1),
   REDIS_URL: z.string().min(1),
   JWT_PRIVATE_KEY: z.string().min(1),
