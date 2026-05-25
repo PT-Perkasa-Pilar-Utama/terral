@@ -74,7 +74,7 @@ export async function workOrderPrintService(workOrderId: string, baseUrl: string
       const safeDriverName = escapeHtml(driverName);
       const safeVehiclePlate = escapeHtml(vehiclePlate);
       const safeDestinationName = escapeHtml(detail.destinationLocation.name);
-      const formattedAmount = `Rp. ${Number(latestVoucher.amount).toLocaleString("id-ID")}.-`;
+      const formattedAmount = formatRupiah(Number(latestVoucher.amount));
       const redirectUrl = `${baseUrl}/api/v1/documents/vouchers/${latestVoucher.id}/redeem?t=${latestVoucher.qrToken}`;
 
       const qrSvg = await QRCode.toString(redirectUrl, {

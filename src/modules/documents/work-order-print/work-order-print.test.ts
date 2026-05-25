@@ -148,7 +148,7 @@ describe("workOrderPrintService", () => {
     expect(html).toContain("Yusuf");
     expect(html).toContain("B 9898 AKK");
     expect(html).toContain("Cianjur");
-    expect(html).toContain("Rp. 500.000.-");
+    expect(html).toContain("Rp 500.000");
     expect(html).toContain("v1.voucher-uuid-1.sig1");
     expect(html).toContain("JANGAN SAMPAI HILANG");
   });
