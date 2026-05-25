@@ -1,0 +1,14 @@
+url: "http://localhost:3000"
+name: "AC-15.01, AC-15.02 — Login success across all roles"
+tags:
+  - auth
+  - ac-15
+---
+# Tes Fieldman 1
+- runFlow: ../../helpers/login-fieldman-1.yaml
+
+# Tes Fieldman 2
+- runFlow: ../../helpers/login-fieldman-2.yaml
+
+# Tes Super Admin
+- runFlow: ../../helpers/login-super-admin.yaml

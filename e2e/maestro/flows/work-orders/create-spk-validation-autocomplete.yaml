@@ -1,0 +1,24 @@
+url: "http://localhost:3000"
+name: "AC-01.17, 01.18, 02.09 — Dynamic mandatory fields and Autocomplete empty state"
+tags:
+  - work-orders
+  - ac-01
+  - ac-02
+---
+- runFlow: ../../helpers/login-fieldman-1.yaml
+- tapOn: " Buat SPK"
+
+# Test AC-02.09: Empty state autocomplete
+- tapOn: "Ketik nama pelanggan..."
+- inputText: "DataNgawur"
+- assertVisible: "Data tidak ditemukan"
+
+# Test AC-01.18: Trucking & Material -> DO & Material mandatory
+- tapOn: "Pilih jenis order..."
+- tapOn: "Trucking & Material"
+- assertVisible: "*"
+
+# Test AC-01.17: Trucking Only -> DO & Material optional
+- tapOn: "Trucking & Material"
+- tapOn: "Trucking Only"
+- assertVisible: "(opsional)"

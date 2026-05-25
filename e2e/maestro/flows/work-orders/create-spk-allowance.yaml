@@ -1,0 +1,17 @@
+url: "http://localhost:3000"
+name: "AC-03.01 to 03.04 — Auto-fill travel allowance"
+tags:
+  - work-orders
+  - ac-03
+---
+- runFlow: ../../helpers/login-fieldman-1.yaml
+- tapOn: " Buat SPK"
+
+- tapOn: "Ketik lokasi asal..."
+- tapOn: "CIAN"
+
+- tapOn: "Ketik lokasi tujuan..."
+- tapOn: "CIAW"
+
+- tapOn: "on"
+- assertVisible: "Rp 500.000"
