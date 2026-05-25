@@ -1,5 +1,7 @@
-import { getWorkOrderPrintDetail } from "../documents.repository";
+import { getWorkOrderPrintDetail, findLatestVoucherForPrint } from "../documents.repository";
 import { NotFoundError } from "@/lib/errors";
+import { escapeHtml } from "@/lib/html";
+import QRCode from "qrcode";
 
 /**
  * Format Date to Indonesian style (e.g. 10 Januari 2026)
@@ -33,10 +35,10 @@ function formatRupiah(amount: number): string {
 }
 
 /**
- * Generates the premium, print-ready two-copy HTML for an SPK.
- * Meets AC-04.01 and AC-04.04.
+ * Generates the premium, print-ready two-copy HTML for an SPK, and appends primary voucher as Page 3 if applicable.
+ * Meets AC-04.01, AC-04.02, and AC-04.04.
  */
-export async function workOrderPrintService(workOrderId: string): Promise<string> {
+export async function workOrderPrintService(workOrderId: string, baseUrl: string): Promise<string> {
   // F1: Load the requested SPK through the documents repository layer.
   const detail = await getWorkOrderPrintDetail(workOrderId);
   if (!detail) {
@@ -63,6 +65,68 @@ export async function workOrderPrintService(workOrderId: string): Promise<string
       : 0;
 
   const totalTravelAllowance = travelAllowance + additionalTravelAllowance;
+
+  // Render Page 3 (Voucher Uang Jalan) dynamically if travel allowance is enabled and exists
+  let voucherHtml = "";
+  if (detail.hasTravelAllowance) {
+    const latestVoucher = await findLatestVoucherForPrint(workOrderId, "primary");
+    if (latestVoucher) {
+      const safeDriverName = escapeHtml(driverName);
+      const safeVehiclePlate = escapeHtml(vehiclePlate);
+      const safeDestinationName = escapeHtml(detail.destinationLocation.name);
+      const formattedAmount = `Rp. ${Number(latestVoucher.amount).toLocaleString("id-ID")}.-`;
+      const redirectUrl = `${baseUrl}/api/v1/documents/vouchers/${latestVoucher.id}/redeem?t=${latestVoucher.qrToken}`;
+
+      const qrSvg = await QRCode.toString(redirectUrl, {
+        type: "svg",
+        margin: 1,
+        width: 200,
+      });
+
+      voucherHtml = `
+        <hr class="page-break" />
+        <div class="voucher-container">
+          <div class="voucher-card">
+            <div class="voucher-title">VOUCHER UANG JALAN</div>
+            
+            <table class="details-table">
+              <tr>
+                <td class="label">Nama Sopir</td>
+                <td class="separator">:</td>
+                <td class="value">${safeDriverName}</td>
+              </tr>
+              <tr>
+                <td class="label">No. Kend.</td>
+                <td class="separator">:</td>
+                <td class="value">${safeVehiclePlate}</td>
+              </tr>
+              <tr>
+                <td class="label">Tujuan</td>
+                <td class="separator">:</td>
+                <td class="value">${safeDestinationName}</td>
+              </tr>
+              <tr>
+                <td class="label">Nilai</td>
+                <td class="separator">:</td>
+                <td class="value" style="color: #c21a1a; font-size: 16px;">${formattedAmount}</td>
+              </tr>
+            </table>
+
+            <div class="qr-container">
+              ${qrSvg}
+            </div>
+
+            <div style="margin-top: 8px;">
+              <div class="instruction-text">SCAN DAN KLIK "OK" UNTUK MENGGUNAKAN</div>
+              <div class="instruction-text" style="color: #64748b; font-weight: 600;">UANG DIBERIKAN SAAT KETERANGAN BERHASIL MUNCUL</div>
+            </div>
+
+            <div class="warning-text">JANGAN SAMPAI HILANG</div>
+          </div>
+        </div>
+      `;
+    }
+  }
 
   const renderCopy = (copyTitle: string) => {
     return `
@@ -185,11 +249,28 @@ export async function workOrderPrintService(workOrderId: string): Promise<string
       .signature-title { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; }
       .signature-line { border-bottom: 1px solid #94a3b8; width: 80%; margin: 0 auto; }
       .signature-name { font-size: 12px; font-weight: 600; color: #0f172a; }
+      
+      /* Voucher Card Styles */
+      .voucher-container { display: flex; justify-content: center; align-items: center; margin: 20px 0; }
+      .voucher-card { box-sizing: border-box; width: 100%; max-width: 480px; background-color: #ffffff; border: 2px solid #cbd5e1; border-radius: 12px; padding: 32px; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -4px rgba(0, 0, 0, 0.05); text-align: center; }
+      .voucher-title { font-size: 20px; font-weight: 800; color: #c21a1a; margin: 0 0 24px 0; letter-spacing: 0.05em; border-bottom: 2px dashed #e2e8f0; padding-bottom: 12px; }
+      .details-table { width: 100%; margin-bottom: 24px; border-collapse: collapse; }
+      .details-table td { padding: 6px 0; font-size: 14px; vertical-align: top; }
+      .details-table td.label { color: #64748b; text-align: left; width: 35%; font-weight: 500; }
+      .details-table td.separator { color: #64748b; text-align: center; width: 5%; }
+      .details-table td.value { color: #0f172a; text-align: left; font-weight: 700; width: 60%; }
+      .qr-container { display: inline-block; padding: 12px; border: 1px dashed #cbd5e1; border-radius: 8px; background-color: #f8fafc; margin: 24px 0; }
+      .qr-container svg { display: block; }
+      .instruction-text { font-size: 10px; font-weight: 700; color: #475569; text-transform: uppercase; margin: 4px 0; letter-spacing: 0.025em; line-height: 1.4; }
+      .warning-text { font-size: 16px; font-weight: 800; color: #c21a1a; text-transform: uppercase; margin-top: 24px; letter-spacing: 0.05em; }
+
       .page-break { display: block; height: 1px; margin: 20px 0; border: 0; }
       @media print {
-        body { background-color: #ffffff; color: #000000; }
+        body { background-color: #ffffff; color: #000000; padding: 0; margin: 0; }
         .spk-copy { margin: 0; padding: 20px; border-radius: 0; box-shadow: none; max-width: 100%; }
-        .page-break { page-break-after: always; break-after: page; margin: 0; height: 0; }
+        .voucher-container { margin: 0; padding: 20px; display: block; }
+        .voucher-card { border: 2px solid #000000; box-shadow: none; margin: 0 auto; max-width: 100%; page-break-inside: avoid; }
+        .page-break { page-break-after: always; break-after: page; margin: 0; height: 0; display: block; }
       }
     </style>
   </head>
@@ -197,6 +278,7 @@ export async function workOrderPrintService(workOrderId: string): Promise<string
     ${renderCopy("SALINAN 1 - ARSIP OPERASIONAL KANTOR")}
     <hr class="page-break" />
     ${renderCopy("SALINAN 2 - ARSIP DRIVER / SOPIR")}
+    ${voucherHtml}
   </body>
 </html>`;
 }
