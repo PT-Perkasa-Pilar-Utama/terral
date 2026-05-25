@@ -15,14 +15,26 @@ import { alias } from "drizzle-orm/pg-core";
 import { UnprocessableEntityError } from "@/lib/errors";
 import type { Tx, QueryClient, NewWorkOrder, WorkOrderDetailRepositoryRow } from "./types";
 
-/**
- * Check if a delivery note number already exists in the database.
- */
 export async function checkDeliveryNoteNumberExists(
   deliveryNoteNumber: string,
+  excludeId?: string,
   tx?: Tx,
 ): Promise<boolean> {
   const client: QueryClient = tx ?? db;
+  if (excludeId) {
+    const rows = await client
+      .select({ id: workOrders.id })
+      .from(workOrders)
+      .where(
+        and(
+          eq(workOrders.deliveryNoteNumber, deliveryNoteNumber),
+          ne(workOrders.id, excludeId),
+        ),
+      )
+      .limit(1);
+    return rows.length > 0;
+  }
+
   const rows = await client
     .select({ id: workOrders.id })
     .from(workOrders)
@@ -37,9 +49,24 @@ export async function checkDeliveryNoteNumberExists(
  */
 export async function checkDeliveryOrderNumberExists(
   deliveryOrderNumber: string,
+  excludeId?: string,
   tx?: Tx,
 ): Promise<boolean> {
   const client: QueryClient = tx ?? db;
+  if (excludeId) {
+    const rows = await client
+      .select({ id: workOrders.id })
+      .from(workOrders)
+      .where(
+        and(
+          eq(workOrders.deliveryOrderNumber, deliveryOrderNumber),
+          ne(workOrders.id, excludeId),
+        ),
+      )
+      .limit(1);
+    return rows.length > 0;
+  }
+
   const rows = await client
     .select({ id: workOrders.id })
     .from(workOrders)
