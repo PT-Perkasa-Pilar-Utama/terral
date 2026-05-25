@@ -1,4 +1,5 @@
 import type { JSX } from "react";
+import Link from "next/link";
 import type { WorkOrderListItem } from "@/modules/work-orders/work-orders.schema";
 import ActionMenu from "./action-menu";
 import { formatDate } from "@/lib/utils";
@@ -16,21 +17,28 @@ import {
 export type ListTableProps = {
   data: WorkOrderListItem[];
   isLoading: boolean;
+  userRole?: string | undefined;
 };
 
-export default function ListTable({ data, isLoading }: ListTableProps): JSX.Element {
+export default function ListTable({ data, isLoading, userRole }: ListTableProps): JSX.Element {
   const renderTableBody = () => {
-    if (isLoading) {
-      return <TableLoading colSpan={9} />;
-    }
-
-    if (data.length === 0) {
-      return <TableEmpty colSpan={9} />;
-    }
+    if (isLoading) return <TableLoading colSpan={9} />;
+    if (data.length === 0) return <TableEmpty colSpan={9} />;
 
     return data.map((item) => (
       <TableRow key={item.id}>
-        <TableCell>{item.work_order_number}</TableCell>
+        <TableCell>
+          {userRole === "fieldman_2" ? (
+            <Link
+              href={`/work-orders/${item.id}/detail`}
+              className="text-blue-600 hover:underline hover:text-blue-800 transition-colors"
+            >
+              {item.work_order_number}
+            </Link>
+          ) : (
+            item.work_order_number
+          )}
+        </TableCell>
         <TableCell>{item.delivery_note_number}</TableCell>
         <TableCell>{item.customer?.name || "-"}</TableCell>
         <TableCell>
@@ -43,7 +51,7 @@ export default function ListTable({ data, isLoading }: ListTableProps): JSX.Elem
           {item.updated_at ? formatDate(item.updated_at, false) : "-"}
         </TableCell>
         <TableCell className="text-center relative overflow-visible">
-          <ActionMenu item={item} />
+          <ActionMenu item={item} userRole={userRole} />
         </TableCell>
       </TableRow>
     ));

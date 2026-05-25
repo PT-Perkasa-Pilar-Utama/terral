@@ -23,6 +23,7 @@ export default function OngoingListView(): JSX.Element {
     setDateFrom,
     dateTo,
     setDateTo,
+    userRole,
   } = useOngoingListPresenter();
 
   return (
@@ -37,8 +38,9 @@ export default function OngoingListView(): JSX.Element {
           setDateFrom={setDateFrom}
           dateTo={dateTo}
           setDateTo={setDateTo}
+          hideCreateButton={userRole !== "fieldman_1"}
         />
-        <ListTable data={data} isLoading={isLoading} />
+        <ListTable data={data} isLoading={isLoading} userRole={userRole} />
         <Pagination
           page={page}
           limit={limit}

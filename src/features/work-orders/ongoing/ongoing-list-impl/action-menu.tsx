@@ -3,16 +3,19 @@
 import type { JSX } from "react";
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { MoreVertical, Edit2, Printer, Loader2 } from "lucide-react";
+import { MoreVertical, Edit2, Printer, Loader2, FileText, CheckSquare } from "lucide-react";
 import { ongoingListApi } from "../ongoing-list.api";
 import type { WorkOrderListItem } from "@/modules/work-orders/work-orders.schema";
 import { useToast } from "@/hooks/use-toast";
 
 export type ActionMenuProps = {
   item: WorkOrderListItem;
+  userRole?: string | undefined;
 };
 
-export default function ActionMenu({ item }: ActionMenuProps): JSX.Element {
+export default function ActionMenu({ item, userRole }: ActionMenuProps): JSX.Element {
+  const isFieldman2 = userRole === "fieldman_2";
+
   const [isOpen, setIsOpen] = useState(false);
   const [position, setPosition] = useState({ top: 0, left: 0 });
   const [isReprinting, setIsReprinting] = useState(false);
@@ -111,54 +114,76 @@ export default function ActionMenu({ item }: ActionMenuProps): JSX.Element {
           }}
         >
           <div className="py-1 text-left">
-            <Link
-              href={`/work-orders/${item.id}/edit`}
-              className="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-            >
-              <Edit2 size={14} className="mr-3 text-gray-400" />
-              Edit SPK
-            </Link>
+            {isFieldman2 ? (
+              <>
+                <Link
+                  href={`/work-orders/${item.id}/detail`}
+                  className="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                >
+                  <FileText size={14} className="mr-3 text-gray-400" />
+                  Lihat SPK
+                </Link>
 
-            <Link
-              href={`/print/work-orders/${item.id}`}
-              target="_blank"
-              onClick={() => setIsOpen(false)}
-              className="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-            >
-              <Printer size={14} className="mr-3 text-gray-400" />
-              Reprint SPK
-            </Link>
+                <Link
+                  href={`/work-orders/${item.id}/process`}
+                  className="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left"
+                >
+                  <CheckSquare size={14} className="mr-3 text-gray-400" />
+                  Selesai
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link
+                  href={`/work-orders/${item.id}/edit`}
+                  className="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                >
+                  <Edit2 size={14} className="mr-3 text-gray-400" />
+                  Edit SPK
+                </Link>
 
-            {hasTravelAllowance && (
-              <button
-                onClick={handleReprintPrimary}
-                disabled={isReprinting}
-                title={isReprinting ? "Sedang mencetak ulang voucher" : undefined}
-                className="w-full flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed text-left"
-              >
-                {isReprinting ? (
-                  <Loader2 size={14} className="mr-3 text-gray-400 animate-spin" />
-                ) : (
+                <Link
+                  href={`/print/work-orders/${item.id}`}
+                  target="_blank"
+                  onClick={() => setIsOpen(false)}
+                  className="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                >
                   <Printer size={14} className="mr-3 text-gray-400" />
-                )}
-                Reprint Voucher UJ
-              </button>
-            )}
+                  Reprint SPK
+                </Link>
 
-            {hasAdditionalAllowance && (
-              <button
-                onClick={handleReprintAdditional}
-                disabled={isReprinting}
-                title={isReprinting ? "Sedang mencetak ulang voucher tambahan" : undefined}
-                className="w-full flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed text-left"
-              >
-                {isReprinting ? (
-                  <Loader2 size={14} className="mr-3 text-gray-400 animate-spin" />
-                ) : (
-                  <Printer size={14} className="mr-3 text-gray-400" />
+                {hasTravelAllowance && (
+                  <button
+                    onClick={handleReprintPrimary}
+                    disabled={isReprinting}
+                    title={isReprinting ? "Sedang mencetak ulang voucher" : undefined}
+                    className="w-full flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed text-left"
+                  >
+                    {isReprinting ? (
+                      <Loader2 size={14} className="mr-3 text-gray-400 animate-spin" />
+                    ) : (
+                      <Printer size={14} className="mr-3 text-gray-400" />
+                    )}
+                    Reprint Voucher UJ
+                  </button>
                 )}
-                Print Voucher UJ Tambahan
-              </button>
+
+                {hasAdditionalAllowance && (
+                  <button
+                    onClick={handleReprintAdditional}
+                    disabled={isReprinting}
+                    title={isReprinting ? "Sedang mencetak ulang voucher tambahan" : undefined}
+                    className="w-full flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed text-left"
+                  >
+                    {isReprinting ? (
+                      <Loader2 size={14} className="mr-3 text-gray-400 animate-spin" />
+                    ) : (
+                      <Printer size={14} className="mr-3 text-gray-400" />
+                    )}
+                    Print Voucher UJ Tambahan
+                  </button>
+                )}
+              </>
             )}
           </div>
         </div>
