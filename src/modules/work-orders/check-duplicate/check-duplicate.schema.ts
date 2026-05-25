@@ -19,19 +19,3 @@ export const checkDuplicateResponseSchema = successEnvelope(
 );
 
 export type CheckDuplicateResponse = z.infer<typeof checkDuplicateResponseSchema>;
-
-export const MOCK_REQUEST: CheckDuplicateRequest = {
-  delivery_note_number: "2600018",
-  delivery_order_number: "260006",
-  exclude_work_order_id: null,
-};
-
-export const MOCK_RESPONSE: CheckDuplicateResponse = {
-  success: true,
-  data: {
-    delivery_note_number: "2600018",
-    delivery_order_number: "260006",
-    is_duplicate_delivery_note: false,
-    is_duplicate_delivery_order: false,
-  },
-};
