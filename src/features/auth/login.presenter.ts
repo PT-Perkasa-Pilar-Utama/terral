@@ -45,7 +45,8 @@ export function useLoginPresenter(): LoginPresenter {
   });
 
   useEffect(() => {
-    if (isLoading || user === null) return;
+    if (isLoading) return;
+    if (user === null) return;
     router.replace("/work-orders/ongoing");
   }, [isLoading, user, router]);
 
