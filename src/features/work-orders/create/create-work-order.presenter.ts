@@ -100,7 +100,17 @@ export function useCreateWorkOrderPresenter(): {
 
   useEffect(() => {
     async function fetchAllowance() {
-      if (hasTravelAllowance && originId && destinationId) {
+      if (hasTravelAllowance) {
+        if (!originId || !destinationId) {
+          form.setValue("has_travel_allowance", false, {
+            shouldDirty: true,
+            shouldValidate: true,
+          });
+          toast.error("Pilih Lokasi Asal dan Tujuan dari daftar terlebih dahulu");
+          setAllowanceAmount(null);
+          return;
+        }
+
         setIsLoadingAllowance(true);
         setAllowanceAmount(null);
 
@@ -125,10 +135,11 @@ export function useCreateWorkOrderPresenter(): {
         } finally {
           setIsLoadingAllowance(false);
         }
-      } else if (!hasTravelAllowance || !originId || !destinationId) {
+      } else {
         setAllowanceAmount(null);
       }
     }
+
     fetchAllowance();
   }, [hasTravelAllowance, originId, destinationId, form, toast]);
 

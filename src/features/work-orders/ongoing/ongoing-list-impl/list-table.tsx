@@ -39,7 +39,9 @@ export default function ListTable({ data, isLoading }: ListTableProps): JSX.Elem
         <TableCell className="text-right">{formatDate(item.order_date)}</TableCell>
         <TableCell>{item.plate_number}</TableCell>
         <TableCell className="text-right">{formatDate(item.created_at, false)}</TableCell>
-        <TableCell className="text-right">{formatDate(item.updated_at, false)}</TableCell>
+        <TableCell className="text-right">
+          {item.updated_at ? formatDate(item.updated_at, false) : "-"}
+        </TableCell>
         <TableCell className="text-center relative overflow-visible">
           <ActionMenu item={item} />
         </TableCell>

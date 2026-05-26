@@ -26,7 +26,6 @@ export function AutocompleteField<
   placeholder = "Ketik di sini...",
   resource,
   filter,
-  value,
   onChange,
   displayKey = "name",
   error,
@@ -164,11 +163,16 @@ export function AutocompleteField<
           disabled={disabled}
           placeholder={placeholder}
           onFocus={() => setIsOpen(true)}
+          onBlur={(e) => {
+            if (!wrapperRef.current?.contains(e.relatedTarget as Node)) {
+              setIsOpen(false);
+            }
+          }}
           onClick={() => setIsOpen(true)}
           onChange={(e) => {
             setInputValue(e.target.value);
             setIsOpen(e.target.value.length > 0);
-            if (value) onChange(null, null);
+            onChange(null, null);
           }}
           onKeyDown={handleKeyDown}
           className={`w-full border rounded px-3 py-2 text-sm transition-colors focus:outline-none focus:border-blue-400 focus:ring-blue-400 focus:ring-1 ${

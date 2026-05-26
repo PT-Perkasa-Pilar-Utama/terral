@@ -142,6 +142,18 @@ export function LeftColumn({
               field.onChange(id || undefined);
               const label = row && typeof row.name === "string" ? row.name : null;
               updateLabel("material_id", label);
+
+              // setTimeout so that our manual errors are not overwritten/deleted by RHF
+              setTimeout(() => {
+                if (!isTruckingOnly && !id) {
+                  form.setError("material_id", {
+                    type: "manual",
+                    message: "Wajib dipilih dari daftar",
+                  });
+                } else if (id) {
+                  form.clearErrors("material_id");
+                }
+              }, 0);
             }}
             error={form.formState.errors.material_id ? "Wajib dipilih dari daftar" : undefined}
             mandatory={!isTruckingOnly}
