@@ -26,9 +26,14 @@ export async function checkDuplicateService(
     input.delivery_note_number,
     input.exclude_work_order_id ?? undefined,
   );
-  const orderExists = input.delivery_order_number
+  const normalizedDoNumber =
+    input.delivery_order_number && input.delivery_order_number.trim() !== ""
+      ? input.delivery_order_number
+      : null;
+
+  const orderExists = normalizedDoNumber
     ? await checkDeliveryOrderNumberExists(
-        input.delivery_order_number,
+        normalizedDoNumber,
         input.exclude_work_order_id ?? undefined,
       )
     : false;
