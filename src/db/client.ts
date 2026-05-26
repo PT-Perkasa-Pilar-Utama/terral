@@ -29,7 +29,14 @@ const getDb = (): DbClient => {
   return dbClient;
 };
 
-export const sql = new Proxy({} as SqlClient, {
+export const sql = new Proxy(function () {} as unknown as SqlClient, {
+  apply(_target, _thisArg, argArray) {
+    return Reflect.apply(
+      getSql() as unknown as (...args: unknown[]) => unknown,
+      getSql(),
+      argArray,
+    );
+  },
   get(_target, prop, receiver) {
     return Reflect.get(getSql(), prop, receiver);
   },

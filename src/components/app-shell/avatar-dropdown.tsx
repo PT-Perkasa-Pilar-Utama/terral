@@ -1,24 +1,62 @@
 "use client";
 
-import { LogOut } from "lucide-react";
+import { LogOut, User } from "lucide-react";
 
 type AvatarDropdownProps = {
+  initials: string;
   userName: string;
+  userRole: string;
   onLogout: () => void;
 };
 
+/**
+ * Dropdown menu attached to the topbar avatar button.
+ * Structure (per Figma "UserInfo Option"):
+ *   1. Header — avatar + name + role
+ *   2. Account menu item
+ *   3. Logout menu item (red)
+ *
+ * Positioning: absolute, anchored to the avatar button (right-0 top-12).
+ * The click-outside overlay is rendered by topbar.tsx.
+ */
 export default function AvatarDropdown({
+  initials,
   userName,
+  userRole,
   onLogout,
 }: AvatarDropdownProps): React.JSX.Element {
   return (
     <div
       role="menu"
-      className="absolute right-0 top-12 mt-1 w-44 rounded-md border border-[var(--color-divider,#e2e8f0)] bg-white shadow-lg py-1 z-50"
+      aria-label="User menu"
+      className="absolute right-0 top-12 mt-1 w-56 rounded-md border border-[var(--color-divider,#e2e8f0)] bg-white shadow-lg z-50 overflow-hidden"
     >
-      <div className="border-b border-[var(--color-divider,#e2e8f0)] px-4 py-2 text-xs text-slate-500 bg-slate-50">
-        {userName}
+      {/* ── Header: avatar + name + role ── */}
+      <div className="flex items-center gap-3 px-4 py-4">
+        <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-red-600 text-sm font-bold text-white select-none">
+          {initials}
+        </span>
+        <div className="flex flex-col min-w-0">
+          <span className="text-sm font-semibold text-slate-800 truncate">{userName}</span>
+          <span className="text-xs text-slate-500 truncate">{userRole}</span>
+        </div>
       </div>
+
+      <div className="border-t border-[var(--color-divider,#e2e8f0)]" />
+
+      {/* ── Account ── */}
+      <button
+        type="button"
+        role="menuitem"
+        className="flex items-center gap-3 w-full px-4 py-3 text-sm text-slate-700 hover:bg-slate-50 transition-colors"
+      >
+        <User className="w-[1.1rem] h-[1.1rem] text-slate-500" />
+        Account
+      </button>
+
+      <div className="border-t border-[var(--color-divider,#e2e8f0)]" />
+
+      {/* ── Logout ── */}
       <button
         type="button"
         role="menuitem"

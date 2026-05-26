@@ -3,14 +3,17 @@
 import type { JSX } from "react";
 import { Loader2 } from "lucide-react";
 import { useCreateWorkOrderPresenter } from "./create-work-order.presenter";
+import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
-import SpkActionButtons from "@/components/work-orders/spk-action-buttons";
+import { PageContent } from "@/components/page-content";
+import SpkActionButtons from "./create-work-order-impl/spk-action-buttons";
 import { LeftColumn } from "./create-work-order-impl/left-column";
 import { RightColumn } from "./create-work-order-impl/right-column";
 
 export function CreateWorkOrderView(): JSX.Element {
   const {
     form,
+    isSaving,
     isSubmitting,
     isMounted,
     handleSave,
@@ -31,14 +34,10 @@ export function CreateWorkOrderView(): JSX.Element {
   } = useCreateWorkOrderPresenter();
 
   return (
-    <div className="flex-1 flex flex-col relative bg-gray-50/30 min-h-screen">
-      <PageHeader parentTitle="WORK ORDER MANAGEMENT (SPK)" title="CREATE SPK" />
+    <PageContainer>
+      <PageHeader parentTitle="WORK ORDER MANAGEMENT (SPK)" title="BUAT SPK" />
 
-      <div className="p-4 sm:p-6 max-w-7xl mx-auto w-full">
-        <p className="text-gray-500 text-xs sm:text-sm mb-6">
-          Lengkapi formulir di bawah ini untuk membuat SPK baru.
-        </p>
-
+      <PageContent description="Lengkapi formulir di bawah ini untuk membuat SPK baru.">
         {!isMounted ? (
           <div className="flex items-center justify-center p-12">
             <Loader2 className="animate-spin text-gray-400" size={32} />
@@ -69,6 +68,7 @@ export function CreateWorkOrderView(): JSX.Element {
               canSave={canSave}
               canSend={canSend}
               canPrint={canPrint}
+              isSaving={isSaving}
               isSubmitting={isSubmitting}
               hasPrinted={hasPrinted}
               onSave={handleSave}
@@ -77,7 +77,7 @@ export function CreateWorkOrderView(): JSX.Element {
             />
           </form>
         )}
-      </div>
-    </div>
+      </PageContent>
+    </PageContainer>
   );
 }

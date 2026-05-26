@@ -14,7 +14,7 @@ on:
 jobs:
   build-and-push:
     name: Build, slim, and push Docker image
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     permissions:
       contents: read
       packages: write
@@ -101,6 +101,7 @@ jobs:
       - name: Slim the image
         uses: kitabisa/docker-slim-action@v1.2.0
         env:
+          DOCKER_API_VERSION: "1.41"
           DSLIM_HTTP_PROBE: false
           DSLIM_CONTINUE_AFTER: 5
           DSLIM_INCLUDE_PATH: /app/.next,/app/dist/db,/app/src/db/migrations,/app/public,/app/node_modules

@@ -19,19 +19,17 @@ const COMPONENT_LABELS: Record<"db" | "redis" | "s3", string> = {
 };
 
 type StatusPillProps = {
-  status: "ok" | "degraded" | "down";
+  status: "ok" | "degraded";
 };
 
 function StatusPill({ status }: StatusPillProps): React.JSX.Element {
-  const classes: Record<"ok" | "degraded" | "down", string> = {
+  const classes: Record<"ok" | "degraded", string> = {
     ok: "bg-emerald-100 text-emerald-800 border-emerald-200",
     degraded: "bg-amber-100 text-amber-800 border-amber-200",
-    down: "bg-rose-100 text-rose-800 border-rose-200",
   };
-  const labels: Record<"ok" | "degraded" | "down", string> = {
+  const labels: Record<"ok" | "degraded", string> = {
     ok: "OK",
     degraded: "Degraded",
-    down: "Down",
   };
   return (
     <span
@@ -50,23 +48,20 @@ function formatTimestamp(date: Date | null): string {
 type ComponentRowProps = {
   componentId: "db" | "redis" | "s3";
   probe: ComponentProbeState;
-  aggregateLatencyMs: number | undefined;
-  aggregateStatus: "ok" | "degraded" | "down";
-  aggregateMessage: string | undefined;
+  aggregateDepStatus: "connected" | "reachable" | "unreachable" | undefined;
   onProbe: () => void;
 };
 
 function ComponentRow({
   componentId,
   probe,
-  aggregateLatencyMs,
-  aggregateStatus,
-  aggregateMessage,
+  aggregateDepStatus,
   onProbe,
 }: ComponentRowProps): React.JSX.Element {
-  const displayStatus = probe.data?.status ?? aggregateStatus;
-  const displayLatency = probe.data?.latency_ms ?? aggregateLatencyMs;
-  const displayMessage = probe.data?.message ?? aggregateMessage;
+  const displayLatency = probe.data?.ok ? probe.data.latency_ms : undefined;
+  const displayMessage = probe.data?.ok === false ? probe.data.message : undefined;
+  const isOk = aggregateDepStatus === "connected" || aggregateDepStatus === "reachable";
+  const displayStatus: "ok" | "degraded" = isOk ? "ok" : "degraded";
   return (
     <tr className="border-b border-slate-100 last:border-b-0">
       <td className="px-4 py-3 text-sm font-medium text-slate-800">
@@ -168,25 +163,19 @@ export function HealthView(): React.JSX.Element {
               <ComponentRow
                 componentId="db"
                 probe={componentProbes.db}
-                aggregateLatencyMs={aggregate?.components.db.latency_ms}
-                aggregateStatus={aggregate?.components.db.status ?? "degraded"}
-                aggregateMessage={aggregate?.components.db.message}
+                aggregateDepStatus={aggregate?.dependencies.db}
                 onProbe={() => probeComponent("db")}
               />
               <ComponentRow
                 componentId="redis"
                 probe={componentProbes.redis}
-                aggregateLatencyMs={aggregate?.components.redis.latency_ms}
-                aggregateStatus={aggregate?.components.redis.status ?? "degraded"}
-                aggregateMessage={aggregate?.components.redis.message}
+                aggregateDepStatus={aggregate?.dependencies.redis}
                 onProbe={() => probeComponent("redis")}
               />
               <ComponentRow
                 componentId="s3"
                 probe={componentProbes.s3}
-                aggregateLatencyMs={aggregate?.components.s3.latency_ms}
-                aggregateStatus={aggregate?.components.s3.status ?? "degraded"}
-                aggregateMessage={aggregate?.components.s3.message}
+                aggregateDepStatus={aggregate?.dependencies.s3}
                 onProbe={() => probeComponent("s3")}
               />
             </tbody>
@@ -205,15 +194,17 @@ export function HealthView(): React.JSX.Element {
           </p>
         ) : null}
         <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {(services ?? []).map((entry) => (
-            <li
-              key={entry.module}
-              className="flex items-center justify-between rounded-md border border-slate-100 px-3 py-2 text-sm"
-            >
-              <span className="font-medium text-slate-700">{entry.module}</span>
-              <StatusPill status={entry.status} />
-            </li>
-          ))}
+          {services !== null
+            ? Object.entries(services).map(([mod, svc]) => (
+                <li
+                  key={mod}
+                  className="flex items-center justify-between rounded-md border border-slate-100 px-3 py-2 text-sm"
+                >
+                  <span className="font-medium text-slate-700">{mod}</span>
+                  <StatusPill status={svc.status} />
+                </li>
+              ))
+            : null}
         </ul>
       </section>
     </section>

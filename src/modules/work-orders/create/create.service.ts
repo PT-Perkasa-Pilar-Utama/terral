@@ -42,8 +42,13 @@ export async function createWorkOrderService(
 
   // 1. Validate uniqueness of delivery_note_number and delivery_order_number
   const noteExists = await checkDeliveryNoteNumberExists(payload.delivery_note_number);
-  const orderExists = payload.delivery_order_number
-    ? await checkDeliveryOrderNumberExists(payload.delivery_order_number)
+  const normalizedDoNumber =
+    payload.delivery_order_number && payload.delivery_order_number.trim() !== ""
+      ? payload.delivery_order_number
+      : null;
+
+  const orderExists = normalizedDoNumber
+    ? await checkDeliveryOrderNumberExists(normalizedDoNumber)
     : false;
 
   if (noteExists && orderExists) {
@@ -87,20 +92,25 @@ export async function createWorkOrderService(
         orderDate: payload.order_date,
         orderType: payload.order_type,
         customerId: payload.customer_id,
-        materialId: payload.material_id ?? null,
+        materialId:
+          payload.material_id && payload.material_id.trim() !== "" ? payload.material_id : null,
         originLocationId: payload.origin_location_id,
         destinationLocationId: payload.destination_location_id,
         vehicleType: payload.vehicle_type,
         vehicleId: payload.vehicle_id,
         driverId: payload.driver_id,
         deliveryNoteNumber: payload.delivery_note_number,
-        deliveryOrderNumber: payload.delivery_order_number ?? null,
+        deliveryOrderNumber:
+          payload.delivery_order_number && payload.delivery_order_number.trim() !== ""
+            ? payload.delivery_order_number
+            : null,
         hasTravelAllowance: payload.has_travel_allowance,
         travelAllowanceAmount: allowanceAmount.toFixed(2),
         status: "ongoing",
         createdBy: input.actorId,
         updatedBy: input.actorId,
         createdAt: now,
+        updatedAt: now,
       },
       tx,
     );
@@ -180,7 +190,7 @@ export async function createWorkOrderService(
       orderDate: workOrderRow.orderDate,
       orderType,
       travelAllowanceAmount: allowanceAmount,
-      primaryVoucherId,
+      primaryVoucherId: null,
       createdAt: workOrderRow.createdAt ?? now,
     };
   });

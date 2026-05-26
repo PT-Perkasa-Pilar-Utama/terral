@@ -66,3 +66,6 @@ sandbox
 terral.postman_collection.json
 
 PR_DESCRIPTION.md
+
+# Deployment report
+*.report.json

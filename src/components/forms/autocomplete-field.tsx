@@ -26,7 +26,6 @@ export function AutocompleteField<
   placeholder = "Ketik di sini...",
   resource,
   filter,
-  value,
   onChange,
   displayKey = "name",
   error,
@@ -120,7 +119,10 @@ export function AutocompleteField<
           return (
             <li
               key={item.id}
-              onClick={() => handleSelect(item)}
+              onMouseDown={(e) => {
+                e.preventDefault();
+                handleSelect(item);
+              }}
               onMouseEnter={() => setActiveIndex(index)}
               className={`px-4 py-2 text-sm cursor-pointer transition-colors ${
                 activeIndex === index
@@ -164,11 +166,17 @@ export function AutocompleteField<
           disabled={disabled}
           placeholder={placeholder}
           onFocus={() => setIsOpen(true)}
+          onBlur={(e) => {
+            const nextTarget = e.relatedTarget;
+            if (!(nextTarget instanceof Node) || !wrapperRef.current?.contains(nextTarget)) {
+              setIsOpen(false);
+            }
+          }}
           onClick={() => setIsOpen(true)}
           onChange={(e) => {
             setInputValue(e.target.value);
             setIsOpen(e.target.value.length > 0);
-            if (value) onChange(null, null);
+            onChange(null, null);
           }}
           onKeyDown={handleKeyDown}
           className={`w-full border rounded px-3 py-2 text-sm transition-colors focus:outline-none focus:border-blue-400 focus:ring-blue-400 focus:ring-1 ${
@@ -179,7 +187,7 @@ export function AutocompleteField<
         />
 
         {isOpen && !disabled && (
-          <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-y-auto">
+          <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-y-auto animate-slide-down">
             {renderDropdownContent()}
           </div>
         )}

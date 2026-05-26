@@ -38,10 +38,12 @@ const mockInsert = mock(() => ({
   values: mock(() => Promise.resolve()),
 }));
 
+const mockTransaction = mock((cb: (tx: unknown) => Promise<unknown>) => cb({ insert: mockInsert }));
+
 mock.module("@/db/client", () => ({
   db: {
     select: mockSelect,
-    transaction: mock((cb: (tx: unknown) => Promise<unknown>) => cb({ insert: mockInsert })),
+    transaction: mockTransaction,
   },
 }));
 
@@ -53,6 +55,12 @@ describe("refreshService", () => {
   beforeEach(() => {
     mockRedisGet.mockClear();
     mockSelect.mockClear();
+    mockTransaction.mockClear();
+    mockInsert.mockClear();
+
+    mockTransaction.mockImplementation((cb: (tx: unknown) => Promise<unknown>) =>
+      cb({ insert: mockInsert }),
+    );
   });
 
   function resetMockToReturn(user: unknown): void {
@@ -81,6 +89,26 @@ describe("refreshService", () => {
     expect(result.access_token).toBeDefined();
     expect(result.expires_in).toBe(3600);
     expect(mockRedisGet).toHaveBeenCalledWith(`auth:blacklist:${jti}`);
+  });
+
+  it("still returns a token when the audit log write fails", async () => {
+    const refreshToken = await signRefreshToken({ userId, jti });
+    mockRedisGet.mockResolvedValueOnce(null);
+    resetMockToReturn({
+      id: userId,
+      username: "admin",
+      name: "Admin",
+      role: "super_admin",
+      isActive: true,
+    });
+
+    mockTransaction.mockImplementationOnce(async () => {
+      throw new Error("audit down");
+    });
+
+    const result = await refreshService({ refreshToken, ipAddress });
+
+    expect(result.access_token).toBeDefined();
   });
 
   it("sets an access cookie for a valid refresh cookie", async () => {

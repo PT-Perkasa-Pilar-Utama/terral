@@ -20,6 +20,12 @@ export async function refreshService(input: RefreshServiceInput): Promise<Refres
     throw new UnauthorizedError(REFRESH_ERROR_MESSAGE);
   }
 
+  let userId: string;
+  let parsedRole: ReturnType<typeof roleSchema.parse>;
+  let accessJti: string;
+  let accessToken: string;
+  let userName: string;
+  let userUsername: string;
   try {
     const claims = await verifyRefreshToken(input.refreshToken);
 
@@ -33,20 +39,23 @@ export async function refreshService(input: RefreshServiceInput): Promise<Refres
       throw new UnauthorizedError(REFRESH_ERROR_MESSAGE);
     }
 
-    const userId = user.id;
-    if (userId === null) {
+    if (user.id === null) {
       throw new InternalError();
     }
 
-    const accessJti = crypto.randomUUID();
-    const parsedRole = roleSchema.parse(user.role);
+    userId = user.id;
+    parsedRole = roleSchema.parse(user.role);
+    accessJti = crypto.randomUUID();
+    userName = user.name;
+    userUsername = user.username;
 
-    const accessToken = await signAccessToken({
-      userId,
-      role: parsedRole,
-      jti: accessJti,
-    });
+    accessToken = await signAccessToken({ userId, role: parsedRole, jti: accessJti });
+  } catch (err) {
+    if (err instanceof UnauthorizedError || err instanceof InternalError) throw err;
+    throw new UnauthorizedError(REFRESH_ERROR_MESSAGE);
+  }
 
+  try {
     await db.transaction(async (tx) => {
       await auditService.log(tx, {
         userId,
@@ -59,20 +68,18 @@ export async function refreshService(input: RefreshServiceInput): Promise<Refres
         ipAddress: input.ipAddress,
       });
     });
-
-    return {
-      access_token: accessToken,
-      expires_in: ACCESS_TOKEN_EXPIRY_SECONDS,
-      user: {
-        id: userId,
-        name: user.name,
-        username: user.username,
-        role: parsedRole,
-      },
-    };
-  } catch (err) {
-    if (err instanceof UnauthorizedError || err instanceof InternalError) throw err;
-    // Any other error (JWT parse failure, etc.) counts as unauthorized
-    throw new UnauthorizedError(REFRESH_ERROR_MESSAGE);
+  } catch (auditErr) {
+    console.error("[refreshService] audit log failed (non-fatal):", auditErr);
   }
+
+  return {
+    access_token: accessToken,
+    expires_in: ACCESS_TOKEN_EXPIRY_SECONDS,
+    user: {
+      id: userId,
+      name: userName,
+      username: userUsername,
+      role: parsedRole,
+    },
+  };
 }

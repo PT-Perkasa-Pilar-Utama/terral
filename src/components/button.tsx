@@ -1,9 +1,26 @@
-import type { ButtonHTMLAttributes, ReactNode, JSX } from "react";
+import type { ButtonHTMLAttributes, AnchorHTMLAttributes, ReactNode, JSX } from "react";
+import Link from "next/link";
+import type { LinkProps } from "next/link";
 
 export type ButtonProps = {
   variant?: "primary" | "outline";
   children: ReactNode;
 } & ButtonHTMLAttributes<HTMLButtonElement>;
+
+const getButtonStyles = (variant: "primary" | "outline", disabled?: boolean) => {
+  const baseStyles =
+    "justify-center flex-1 sm:flex-none flex items-center gap-1.5 px-4 py-1.5 rounded text-sm font-medium transition-colors shadow-sm shrink-0";
+
+  if (disabled) {
+    return `${baseStyles} bg-gray-50 text-gray-400 border border-gray-200 cursor-not-allowed`;
+  }
+
+  if (variant === "primary") {
+    return `${baseStyles} bg-blue-600 text-white hover:bg-blue-700 border border-transparent cursor-pointer`;
+  }
+
+  return `${baseStyles} text-gray-700 bg-white border border-gray-300 hover:bg-gray-100 cursor-pointer`;
+};
 
 export default function Button({
   variant = "primary",
@@ -12,34 +29,33 @@ export default function Button({
   children,
   ...props
 }: ButtonProps): JSX.Element {
-  const baseStyles =
-    "flex-1 sm:flex-none justify-center flex items-center gap-1.5 px-4 py-1.5 rounded text-sm font-medium transition-colors";
-
-  let variantStyles = "";
-
-  if (disabled) {
-    variantStyles = "bg-gray-50 text-gray-400 border border-gray-200 cursor-not-allowed";
-  } else {
-    switch (variant) {
-      case "primary":
-        variantStyles =
-          "bg-blue-600 text-white hover:bg-blue-700 border border-transparent cursor-pointer";
-        break;
-      case "outline":
-      default:
-        variantStyles =
-          "text-gray-700 bg-white border border-gray-300 hover:bg-gray-100 cursor-pointer";
-        break;
-    }
-  }
-
   return (
     <button
       disabled={disabled}
-      className={`${baseStyles} ${variantStyles} ${className}`}
+      className={`${getButtonStyles(variant, disabled)} ${className}`}
       {...props}
     >
       {children}
     </button>
+  );
+}
+
+export type LinkButtonProps = {
+  variant?: "primary" | "outline";
+  children: ReactNode;
+  className?: string;
+} & LinkProps &
+  AnchorHTMLAttributes<HTMLAnchorElement>;
+
+export function LinkButton({
+  variant = "primary",
+  className = "",
+  children,
+  ...props
+}: LinkButtonProps): JSX.Element {
+  return (
+    <Link className={`${getButtonStyles(variant, false)} ${className}`} {...props}>
+      {children}
+    </Link>
   );
 }

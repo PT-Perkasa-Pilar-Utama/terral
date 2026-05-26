@@ -8,11 +8,22 @@ export type SelectProps = {
   mandatory?: boolean | undefined;
   layout?: "vertical" | "horizontal";
   options: { label: string; value: string }[];
+  placeholder?: string;
 } & SelectHTMLAttributes<HTMLSelectElement>;
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(
   (
-    { label, error, mandatory, layout = "vertical", options, className = "", disabled, ...props },
+    {
+      label,
+      error,
+      mandatory,
+      layout = "vertical",
+      options,
+      className = "",
+      disabled,
+      placeholder = "Pilih salah satu...",
+      ...props
+    },
     ref,
   ): JSX.Element => {
     const isHorizontal = layout === "horizontal";
@@ -47,7 +58,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             {...props}
           >
             <option value="" disabled hidden>
-              Select
+              {placeholder}
             </option>
             {options.map((opt) => (
               <option key={opt.value} value={opt.value}>

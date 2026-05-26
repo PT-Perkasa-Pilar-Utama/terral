@@ -1,4 +1,3 @@
-// --- START OF FILE src/features/work-orders/create-work-order-impl/right-column.tsx ---
 import type { JSX } from "react";
 import { Controller } from "react-hook-form";
 import type { UseFormReturn } from "react-hook-form";
@@ -31,7 +30,9 @@ export function RightColumn({
       <Select
         layout="horizontal"
         label="Jenis Kendaraan"
+        placeholder="Pilih jenis kendaraan..."
         mandatory={true}
+        defaultValue=""
         {...form.register("vehicle_type")}
         error={form.formState.errors.vehicle_type?.message}
         options={[
@@ -47,6 +48,7 @@ export function RightColumn({
           <AutocompleteField
             layout="horizontal"
             label="Nopol Kendaraan"
+            placeholder="Ketik no. polisi kendaraan..."
             resource="vehicles"
             displayKey="plate_number"
             value={field.value ?? ""}
@@ -69,6 +71,7 @@ export function RightColumn({
           <AutocompleteField
             layout="horizontal"
             label="Nama Sopir"
+            placeholder="Ketik nama sopir..."
             resource="drivers"
             value={field.value ?? ""}
             initialLabel={draftLabels.driver_id}
@@ -86,7 +89,7 @@ export function RightColumn({
       <Input
         layout="horizontal"
         label="No. Surat Jalan"
-        placeholder="Ketik di sini..."
+        placeholder="Ketik no. surat jalan..."
         mandatory={true}
         {...form.register("delivery_note_number")}
         error={form.formState.errors.delivery_note_number?.message}
@@ -99,12 +102,12 @@ export function RightColumn({
             Nomor DO
             {isTruckingOnly && (
               <span className="text-xs text-gray-400 font-normal whitespace-nowrap ml-1.5">
-                (optional)
+                (opsional)
               </span>
             )}
           </>
         }
-        placeholder="Ketik di sini..."
+        placeholder="Ketik nomor DO..."
         mandatory={!isTruckingOnly}
         {...form.register("delivery_order_number")}
         error={form.formState.errors.delivery_order_number?.message}
@@ -121,7 +124,7 @@ export function RightColumn({
           />
 
           <span className="text-gray-700 whitespace-nowrap">Uang Jalan Dimuka</span>
-          <span className="text-xs text-gray-400 whitespace-nowrap font-normal">(optional)</span>
+          <span className="text-xs text-gray-400 whitespace-nowrap font-normal">(opsional)</span>
         </div>
         <div className="flex-1 min-w-0">
           <input

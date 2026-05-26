@@ -14,6 +14,7 @@ import { createWorkOrderApi } from "./create-work-order.api";
 
 export function useCreateWorkOrderPresenter(): {
   form: UseFormReturn<CreateWorkOrderRequest>;
+  isSaving: boolean;
   isSubmitting: boolean;
   isMounted: boolean;
   handleSave: (e?: React.BaseSyntheticEvent) => Promise<void>;
@@ -40,8 +41,6 @@ export function useCreateWorkOrderPresenter(): {
 
   const defaultFallback: DefaultValues<CreateWorkOrderRequest> = {
     order_date: new Date().toISOString().slice(0, 10),
-    order_type: "trucking_only",
-    vehicle_type: "internal",
     has_travel_allowance: false,
   };
 
@@ -73,6 +72,7 @@ export function useCreateWorkOrderPresenter(): {
   const [sentOnce, setSentOnce] = useState(false);
   const [createdWorkOrderId, setCreatedWorkOrderId] = useState<string | null>(null);
   const [createdVoucherId, setCreatedVoucherId] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hasPrinted, setHasPrinted] = useState(false);
 
@@ -100,7 +100,17 @@ export function useCreateWorkOrderPresenter(): {
 
   useEffect(() => {
     async function fetchAllowance() {
-      if (hasTravelAllowance && originId && destinationId) {
+      if (hasTravelAllowance) {
+        if (!originId || !destinationId) {
+          form.setValue("has_travel_allowance", false, {
+            shouldDirty: true,
+            shouldValidate: true,
+          });
+          toast.error("Pilih Lokasi Asal dan Tujuan dari daftar terlebih dahulu");
+          setAllowanceAmount(null);
+          return;
+        }
+
         setIsLoadingAllowance(true);
         setAllowanceAmount(null);
 
@@ -125,18 +135,41 @@ export function useCreateWorkOrderPresenter(): {
         } finally {
           setIsLoadingAllowance(false);
         }
-      } else if (!hasTravelAllowance || !originId || !destinationId) {
+      } else {
         setAllowanceAmount(null);
       }
     }
+
     fetchAllowance();
   }, [hasTravelAllowance, originId, destinationId, form, toast]);
 
-  const handleSave = form.handleSubmit((values: CreateWorkOrderRequest) => {
-    saveDraft(draftKey, values);
-    saveDraft(labelsDraftKey, draftLabels);
-    setSavedOnce(true);
-    toast.success("SPK berhasil disimpan. Lanjut Kirim SPK");
+  const handleSave = form.handleSubmit(async (values: CreateWorkOrderRequest) => {
+    setIsSaving(true);
+
+    try {
+      const checkResult = await createWorkOrderApi.checkDuplicate(
+        values.delivery_note_number,
+        values.delivery_order_number && values.delivery_order_number.trim() !== ""
+          ? values.delivery_order_number
+          : null,
+      );
+
+      if (!checkResult.ok) {
+        mapApiErrorToFormErrors(checkResult.error, form.setError, () => {
+          toast.error(checkResult.error.message || "Terjadi kesalahan saat memvalidasi data");
+        });
+        return;
+      }
+
+      saveDraft(draftKey, values);
+      saveDraft(labelsDraftKey, draftLabels);
+      setSavedOnce(true);
+      toast.success("SPK berhasil disimpan. Lanjut Kirim SPK");
+    } catch {
+      toast.error("Terjadi kesalahan jaringan saat memvalidasi data");
+    } finally {
+      setIsSaving(false);
+    }
   });
 
   const handleSend = form.handleSubmit(async (values: CreateWorkOrderRequest) => {
@@ -187,6 +220,7 @@ export function useCreateWorkOrderPresenter(): {
 
   return {
     form,
+    isSaving,
     isSubmitting,
     isMounted,
     handleSave,
