@@ -149,7 +149,9 @@ export function useCreateWorkOrderPresenter(): {
     try {
       const checkResult = await createWorkOrderApi.checkDuplicate(
         values.delivery_note_number,
-        values.delivery_order_number,
+        values.delivery_order_number && values.delivery_order_number.trim() !== ""
+          ? values.delivery_order_number
+          : null,
       );
 
       if (!checkResult.ok) {
