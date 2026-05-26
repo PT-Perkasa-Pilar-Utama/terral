@@ -1,0 +1,208 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { useForm } from "react-hook-form";
+import type { UseFormReturn, DefaultValues } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { saveDraft, readDraft, clearDraft } from "@/lib/local-draft";
+import { mapApiErrorToFormErrors } from "@/lib/api-errors";
+import { useAuth } from "@/hooks/use-auth";
+import { useToast } from "@/hooks/use-toast";
+import { createWorkOrderRequestSchema } from "@/modules/work-orders/create/create.schema";
+import type { CreateWorkOrderRequest } from "@/modules/work-orders/create/create.schema";
+import { createWorkOrderApi } from "./create-work-order.api";
+
+export function useCreateWorkOrderPresenter(): {
+  form: UseFormReturn<CreateWorkOrderRequest>;
+  isSubmitting: boolean;
+  isMounted: boolean;
+  handleSave: (e?: React.BaseSyntheticEvent) => Promise<void>;
+  handleSend: (e?: React.BaseSyntheticEvent) => Promise<void>;
+  handlePrint: () => void;
+  canSave: boolean;
+  canSend: boolean;
+  canPrint: boolean;
+  hasPrinted: boolean;
+  savedOnce: boolean;
+  sentOnce: boolean;
+  isTruckingOnly: boolean;
+  hasTravelAllowance: boolean;
+  allowanceAmount: number | null;
+  isLoadingAllowance: boolean;
+  draftLabels: Record<string, string>;
+  updateLabel: (field: string, label: string | null) => void;
+} {
+  const { user } = useAuth();
+  const { toast } = useToast();
+
+  const draftKey = `terral:draft:work-orders:create:${user?.id}`;
+  const labelsDraftKey = `terral:draft:work-orders:create-labels:${user?.id}`;
+
+  const defaultFallback: DefaultValues<CreateWorkOrderRequest> = {
+    order_date: new Date().toISOString().slice(0, 10),
+    order_type: "trucking_only",
+    vehicle_type: "internal",
+    has_travel_allowance: false,
+  };
+
+  const form = useForm<CreateWorkOrderRequest>({
+    resolver: zodResolver(createWorkOrderRequestSchema),
+    defaultValues: readDraft<CreateWorkOrderRequest>(draftKey) || defaultFallback,
+    mode: "onChange",
+  });
+
+  const [isMounted, setIsMounted] = useState(false);
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  const [draftLabels, setDraftLabels] = useState<Record<string, string>>(() => {
+    return readDraft(labelsDraftKey) || {};
+  });
+
+  const updateLabel = (field: string, label: string | null) => {
+    setDraftLabels((prev) => {
+      const next = { ...prev };
+      if (label) next[field] = label;
+      else delete next[field];
+      return next;
+    });
+  };
+
+  const [savedOnce, setSavedOnce] = useState(false);
+  const [sentOnce, setSentOnce] = useState(false);
+  const [createdWorkOrderId, setCreatedWorkOrderId] = useState<string | null>(null);
+  const [createdVoucherId, setCreatedVoucherId] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [hasPrinted, setHasPrinted] = useState(false);
+
+  useEffect(() => {
+    const subscription = form.watch(() => {
+      if (savedOnce) setSavedOnce(false);
+    });
+    return () => subscription.unsubscribe();
+  }, [form, savedOnce]);
+
+  const originId = form.watch("origin_location_id");
+  const destinationId = form.watch("destination_location_id");
+  const hasTravelAllowance = form.watch("has_travel_allowance");
+  const orderType = form.watch("order_type");
+  const isTruckingOnly = orderType === "trucking_only";
+
+  const [allowanceAmount, setAllowanceAmount] = useState<number | null>(null);
+  const [isLoadingAllowance, setIsLoadingAllowance] = useState(false);
+
+  useEffect(() => {
+    if (form.formState.isDirty || form.formState.submitCount > 0) {
+      form.trigger(["material_id", "delivery_order_number"]);
+    }
+  }, [orderType, form]);
+
+  useEffect(() => {
+    async function fetchAllowance() {
+      if (hasTravelAllowance && originId && destinationId) {
+        setIsLoadingAllowance(true);
+        setAllowanceAmount(null);
+
+        try {
+          const res = await createWorkOrderApi.lookupTravelAllowance(originId, destinationId);
+
+          if (res.ok) {
+            setAllowanceAmount(res.data.amount);
+          } else {
+            form.setValue("has_travel_allowance", false, {
+              shouldDirty: true,
+              shouldValidate: true,
+            });
+            toast.error("Uang Jalan tidak ditemukan untuk rute ini");
+          }
+        } catch {
+          form.setValue("has_travel_allowance", false, {
+            shouldDirty: true,
+            shouldValidate: true,
+          });
+          toast.error("Terjadi kesalahan saat mengecek Uang Jalan");
+        } finally {
+          setIsLoadingAllowance(false);
+        }
+      } else if (!hasTravelAllowance || !originId || !destinationId) {
+        setAllowanceAmount(null);
+      }
+    }
+    fetchAllowance();
+  }, [hasTravelAllowance, originId, destinationId, form, toast]);
+
+  const handleSave = form.handleSubmit((values: CreateWorkOrderRequest) => {
+    saveDraft(draftKey, values);
+    saveDraft(labelsDraftKey, draftLabels);
+    setSavedOnce(true);
+    toast.success("SPK berhasil disimpan. Lanjut Kirim SPK");
+  });
+
+  const handleSend = form.handleSubmit(async (values: CreateWorkOrderRequest) => {
+    setIsSubmitting(true);
+
+    try {
+      const result = await createWorkOrderApi.create(values);
+
+      if (!result.ok) {
+        mapApiErrorToFormErrors(result.error, form.setError, () => {
+          toast.error(result.error.message || "Gagal mengirim SPK");
+        });
+        return;
+      }
+      setCreatedWorkOrderId(result.data.id);
+      setCreatedVoucherId(result.data.primary_voucher_id || null);
+
+      clearDraft(draftKey);
+      clearDraft(labelsDraftKey);
+      setSentOnce(true);
+      toast.success("SPK berhasil dikirim");
+    } catch {
+      toast.error("Terjadi kesalahan saat mengirim SPK");
+    } finally {
+      setIsSubmitting(false);
+    }
+  });
+
+  const handlePrint = () => {
+    setHasPrinted(true);
+
+    if (createdWorkOrderId) {
+      window.open(`/print/work-orders/${createdWorkOrderId}`, "_blank");
+    }
+
+    if (createdVoucherId) {
+      setTimeout(() => {
+        window.open(`/print/vouchers/${createdVoucherId}`, "_blank");
+      }, 100);
+    }
+  };
+
+  const isValid = form.formState.isValid;
+
+  const canSave = isValid && !savedOnce && !sentOnce;
+  const canSend = savedOnce && !sentOnce && !isSubmitting;
+  const canPrint = sentOnce;
+
+  return {
+    form,
+    isSubmitting,
+    isMounted,
+    handleSave,
+    handleSend,
+    handlePrint,
+    canSave,
+    canSend,
+    canPrint,
+    hasPrinted,
+    savedOnce,
+    sentOnce,
+    isTruckingOnly,
+    hasTravelAllowance,
+    allowanceAmount,
+    isLoadingAllowance,
+    draftLabels,
+    updateLabel,
+  };
+}
