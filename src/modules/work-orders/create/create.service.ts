@@ -42,8 +42,13 @@ export async function createWorkOrderService(
 
   // 1. Validate uniqueness of delivery_note_number and delivery_order_number
   const noteExists = await checkDeliveryNoteNumberExists(payload.delivery_note_number);
-  const orderExists = payload.delivery_order_number
-    ? await checkDeliveryOrderNumberExists(payload.delivery_order_number)
+  const normalizedDoNumber =
+    payload.delivery_order_number && payload.delivery_order_number.trim() !== ""
+      ? payload.delivery_order_number
+      : null;
+
+  const orderExists = normalizedDoNumber
+    ? await checkDeliveryOrderNumberExists(normalizedDoNumber)
     : false;
 
   if (noteExists && orderExists) {
