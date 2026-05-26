@@ -261,6 +261,7 @@ function buildAndPush(tags: string[], options: Options): void {
     const executable = slimCommand ?? "docker-slim";
     runCommand([executable, "build", "--target", "terral:fat", "--tag", "terral:slim"], options, {
       env: {
+        DOCKER_API_VERSION: "1.41",
         DSLIM_HTTP_PROBE: "false",
         DSLIM_CONTINUE_AFTER: "5",
         DSLIM_INCLUDE_PATH: SLIM_INCLUDE_PATH,
