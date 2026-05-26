@@ -164,7 +164,8 @@ export function AutocompleteField<
           placeholder={placeholder}
           onFocus={() => setIsOpen(true)}
           onBlur={(e) => {
-            if (!wrapperRef.current?.contains(e.relatedTarget as Node)) {
+            const nextTarget = e.relatedTarget;
+            if (!(nextTarget instanceof Node) || !wrapperRef.current?.contains(nextTarget)) {
               setIsOpen(false);
             }
           }}
