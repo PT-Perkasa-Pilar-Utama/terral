@@ -119,7 +119,10 @@ export function AutocompleteField<
           return (
             <li
               key={item.id}
-              onClick={() => handleSelect(item)}
+              onMouseDown={(e) => {
+                e.preventDefault();
+                handleSelect(item);
+              }}
               onMouseEnter={() => setActiveIndex(index)}
               className={`px-4 py-2 text-sm cursor-pointer transition-colors ${
                 activeIndex === index
