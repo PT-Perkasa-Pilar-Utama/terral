@@ -16,12 +16,7 @@ const getRedis = (): Redis => {
 };
 
 export const redis = new Proxy({} as Redis, {
-  get(_target, prop) {
-    const instance = getRedis();
-    const value = Reflect.get(instance, prop, instance);
-    if (typeof value === "function") {
-      return value.bind(instance);
-    }
-    return value;
+  get(_target, prop, receiver) {
+    return Reflect.get(getRedis(), prop, receiver);
   },
 }) as Redis;
