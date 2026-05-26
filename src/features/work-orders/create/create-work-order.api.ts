@@ -8,9 +8,17 @@ import type { CheckDuplicateResponse } from "@/modules/work-orders/check-duplica
 
 export const createWorkOrderApi = {
   async create(input: CreateWorkOrderRequest): Promise<ApiResult<CreateWorkOrderResponse["data"]>> {
+    const sanitizedInput = {
+      ...input,
+      material_id: input.material_id && input.material_id.trim() !== "" ? input.material_id : null,
+      delivery_order_number:
+        input.delivery_order_number && input.delivery_order_number.trim() !== ""
+          ? input.delivery_order_number
+          : null,
+    };
     return apiFetch<CreateWorkOrderResponse["data"]>("/work-orders", {
       method: "POST",
-      body: input,
+      body: sanitizedInput,
     });
   },
 
