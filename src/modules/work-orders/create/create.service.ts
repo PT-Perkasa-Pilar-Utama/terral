@@ -87,14 +87,18 @@ export async function createWorkOrderService(
         orderDate: payload.order_date,
         orderType: payload.order_type,
         customerId: payload.customer_id,
-        materialId: payload.material_id ?? null,
+        materialId:
+          payload.material_id && payload.material_id.trim() !== "" ? payload.material_id : null,
         originLocationId: payload.origin_location_id,
         destinationLocationId: payload.destination_location_id,
         vehicleType: payload.vehicle_type,
         vehicleId: payload.vehicle_id,
         driverId: payload.driver_id,
         deliveryNoteNumber: payload.delivery_note_number,
-        deliveryOrderNumber: payload.delivery_order_number ?? null,
+        deliveryOrderNumber:
+          payload.delivery_order_number && payload.delivery_order_number.trim() !== ""
+            ? payload.delivery_order_number
+            : null,
         hasTravelAllowance: payload.has_travel_allowance,
         travelAllowanceAmount: allowanceAmount.toFixed(2),
         status: "ongoing",
