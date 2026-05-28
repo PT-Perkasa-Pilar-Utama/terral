@@ -25,6 +25,14 @@ export function RightColumn({
   allowanceAmount,
   isLoadingAllowance,
 }: RightColumnProps): JSX.Element {
+  const getAllowanceDisplayValue = () => {
+    if (isLoadingAllowance) return "";
+    if (hasTravelAllowance && allowanceAmount !== null) {
+      return `Rp ${allowanceAmount.toLocaleString("id-ID")}`;
+    }
+    return "Rp 0";
+  };
+
   return (
     <div className="space-y-5">
       <Select
@@ -129,13 +137,9 @@ export function RightColumn({
         <div className="flex-1 min-w-0">
           <input
             type="text"
-            placeholder={isLoadingAllowance ? "Menghitung..." : "Nominal uang jalan"}
+            placeholder={isLoadingAllowance ? "Menghitung..." : undefined}
             disabled={!hasTravelAllowance}
-            value={
-              hasTravelAllowance && allowanceAmount !== null
-                ? `Rp ${allowanceAmount.toLocaleString("id-ID")}`
-                : ""
-            }
+            value={getAllowanceDisplayValue()}
             aria-label="Nominal uang jalan"
             readOnly
             className={`w-full border rounded px-3 py-2 text-sm placeholder-gray-400 focus:outline-none transition-colors ${
