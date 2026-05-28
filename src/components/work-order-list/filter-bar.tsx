@@ -30,7 +30,7 @@ export default function FilterBar({
             className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 z-10"
           />
           <Input
-            placeholder="Cari No. SPK, DO, Surat Jalan..."
+            placeholder="Cari No. SPK, DO, atau Surat Jalan"
             className="pl-9 w-full"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
