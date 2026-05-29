@@ -48,13 +48,13 @@ export default function ListTable({ data, isLoading, userRole }: ListTableProps)
 
         <TableCell>{item.material?.name || "-"}</TableCell>
 
-        <TableCell>{item.plate_number}</TableCell>
         <TableCell className="text-right">
           {item.created_at ? formatDate(item.created_at, false) : "-"}
         </TableCell>
         <TableCell className="text-right">
           {item.updated_at ? formatDate(item.updated_at, false) : "-"}
         </TableCell>
+        <TableCell>{item.plate_number}</TableCell>
         <TableCell className="text-center">
           <ActionMenu item={item} userRole={userRole} />
         </TableCell>
