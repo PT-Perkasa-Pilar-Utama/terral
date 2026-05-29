@@ -3055,6 +3055,18 @@
       "storageUploadResponseSchema": {
         "type": "object"
       },
+      "submitWorkOrderParamsSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
       "SubmitWorkOrderResponse": {
         "type": "object"
       },
