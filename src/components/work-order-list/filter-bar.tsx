@@ -25,7 +25,7 @@ export default function FilterBar({
   return (
     <div className="px-4 sm:px-6 flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-4">
       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 flex-wrap flex-1">
-        <div className="relative w-full sm:w-64">
+        <div className="relative w-full sm:w-72">
           <Search
             size={16}
             className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 z-10"
