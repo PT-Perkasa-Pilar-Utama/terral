@@ -1,5 +1,6 @@
-import type { JSX, ReactNode, ThHTMLAttributes, TdHTMLAttributes } from "react";
+import type { JSX, ReactNode, ThHTMLAttributes, TdHTMLAttributes, ComponentProps } from "react";
 import { Loader2 } from "lucide-react";
+import Link from "next/link";
 
 export function Table({
   children,
@@ -88,5 +89,14 @@ export function TableEmpty({
         {message}
       </td>
     </tr>
+  );
+}
+
+export function TableLink({ className = "", ...props }: ComponentProps<typeof Link>): JSX.Element {
+  return (
+    <Link
+      className={`text-blue-600 hover:underline hover:text-blue-800 transition-colors font-medium ${className}`}
+      {...props}
+    />
   );
 }

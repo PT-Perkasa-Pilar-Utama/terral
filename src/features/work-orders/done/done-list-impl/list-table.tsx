@@ -1,5 +1,4 @@
 import type { JSX } from "react";
-import Link from "next/link";
 import { formatDate } from "@/lib/utils";
 import type { WorkOrderListItem } from "@/modules/work-orders/work-orders.schema";
 import ActionMenu from "./action-menu";
@@ -12,6 +11,7 @@ import {
   TableCell,
   TableLoading,
   TableEmpty,
+  TableLink,
 } from "@/components/table";
 
 export type ListTableProps = {
@@ -28,32 +28,23 @@ export default function ListTable({ data, isLoading, userRole }: ListTableProps)
     return data.map((item) => (
       <TableRow key={item.id}>
         <TableCell className="font-medium">
-          <Link
-            href={`/work-orders/${item.id}/detail`}
-            className="text-blue-600 hover:underline hover:text-blue-800 transition-colors"
-          >
+          <TableLink href={`/work-orders/${item.id}/detail`}>
             {item.display_number || item.work_order_number}
-          </Link>
+          </TableLink>
         </TableCell>
         <TableCell>{item.delivery_note_number}</TableCell>
         <TableCell>{item.customer?.name || "-"}</TableCell>
         <TableCell>
           {item.order_type === "trucking_material" ? "Trucking & Material" : "Trucking Only"}
         </TableCell>
-        <TableCell className="text-right">{formatDate(item.order_date)}</TableCell>
+        <TableCell>{formatDate(item.order_date)}</TableCell>
 
-        <TableCell className="text-right">
-          {item.completion_date ? formatDate(item.completion_date) : "-"}
-        </TableCell>
+        <TableCell>{item.completion_date ? formatDate(item.completion_date) : "-"}</TableCell>
 
         <TableCell>{item.material?.name || "-"}</TableCell>
 
-        <TableCell className="text-right">
-          {item.created_at ? formatDate(item.created_at, false) : "-"}
-        </TableCell>
-        <TableCell className="text-right">
-          {item.updated_at ? formatDate(item.updated_at, false) : "-"}
-        </TableCell>
+        <TableCell>{formatDate(item.created_at, false)}</TableCell>
+        <TableCell>{item.updated_at ? formatDate(item.updated_at, false) : "-"}</TableCell>
         <TableCell>{item.plate_number}</TableCell>
         <TableCell className="text-center">
           <ActionMenu item={item} userRole={userRole} />
@@ -71,9 +62,9 @@ export default function ListTable({ data, isLoading, userRole }: ListTableProps)
             <TableHead>No. Surat Jalan</TableHead>
             <TableHead>Nama Pelanggan</TableHead>
             <TableHead>Jenis Order</TableHead>
-            <TableHead className="text-right">Tanggal Order</TableHead>
+            <TableHead>Tanggal Order</TableHead>
 
-            <TableHead className="text-right">Tanggal Selesai</TableHead>
+            <TableHead>Tanggal Selesai</TableHead>
             <TableHead>Nama Material</TableHead>
 
             <TableHead className="text-right">Tanggal Dibuat</TableHead>
