@@ -1,6 +1,11 @@
 import { z } from "@/lib/zod";
 import { successEnvelope } from "@/lib/api-envelope";
 
+export const submitWorkOrderParamsSchema = z.object({
+  id: z.string().uuid("ID Work Order tidak valid"),
+});
+export type SubmitWorkOrderParams = z.infer<typeof submitWorkOrderParamsSchema>;
+
 export const submitWorkOrderResponseSchema = successEnvelope(
   z.object({
     id: z.string().uuid(),
