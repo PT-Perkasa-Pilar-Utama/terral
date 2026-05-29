@@ -44,10 +44,10 @@ export default function ListTable({ data, isLoading, userRole }: ListTableProps)
         <TableCell>
           {item.order_type === "trucking_material" ? "Trucking & Material" : "Trucking Only"}
         </TableCell>
-        <TableCell className="text-right">{formatDate(item.order_date)}</TableCell>
+        <TableCell>{formatDate(item.order_date)}</TableCell>
         <TableCell>{item.plate_number}</TableCell>
-        <TableCell className="text-right">{formatDate(item.created_at, false)}</TableCell>
-        <TableCell className="text-right">
+        <TableCell>{formatDate(item.created_at, false)}</TableCell>
+        <TableCell>
           {item.updated_at ? formatDate(item.updated_at, false) : "-"}
         </TableCell>
         <TableCell className="text-center relative overflow-visible">
@@ -65,10 +65,10 @@ export default function ListTable({ data, isLoading, userRole }: ListTableProps)
           <TableHead>No. Surat Jalan</TableHead>
           <TableHead>Nama Pelanggan</TableHead>
           <TableHead>Jenis Order</TableHead>
-          <TableHead className="text-right">Tanggal Order</TableHead>
+          <TableHead>Tanggal Order</TableHead>
           <TableHead>Nopol</TableHead>
-          <TableHead className="text-right">Tanggal Dibuat</TableHead>
-          <TableHead className="text-right">Tanggal Diperbarui</TableHead>
+          <TableHead>Tanggal Dibuat</TableHead>
+          <TableHead>Tanggal Diperbarui</TableHead>
           <TableHead className="text-center">Action</TableHead>
         </TableRow>
       </TableHeader>
