@@ -47,9 +47,7 @@ export default function ListTable({ data, isLoading, userRole }: ListTableProps)
         <TableCell>{formatDate(item.order_date)}</TableCell>
         <TableCell>{item.plate_number}</TableCell>
         <TableCell>{formatDate(item.created_at, false)}</TableCell>
-        <TableCell>
-          {item.updated_at ? formatDate(item.updated_at, false) : "-"}
-        </TableCell>
+        <TableCell>{item.updated_at ? formatDate(item.updated_at, false) : "-"}</TableCell>
         <TableCell className="text-center relative overflow-visible">
           <ActionMenu item={item} userRole={userRole} />
         </TableCell>
