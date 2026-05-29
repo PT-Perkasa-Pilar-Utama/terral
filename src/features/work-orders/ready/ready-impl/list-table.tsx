@@ -1,5 +1,4 @@
 import type { JSX } from "react";
-import Link from "next/link";
 import { formatDate } from "@/lib/utils";
 import type { WorkOrderListItem } from "@/modules/work-orders/work-orders.schema";
 import {
@@ -11,7 +10,9 @@ import {
   TableCell,
   TableLoading,
   TableEmpty,
+  TableLink,
 } from "@/components/table";
+import ActionMenu from "./action-menu";
 
 export type ListTableProps = {
   data: WorkOrderListItem[];
@@ -26,7 +27,6 @@ export default function ListTable({ data, isLoading, userRole }: ListTableProps)
 
     return data.map((item) => {
       const isFieldman2 = userRole === "fieldman_2";
-      const actionLabel = isFieldman2 ? "Proses SPK" : "Lihat SPK";
       const actionHref = isFieldman2
         ? `/work-orders/${item.id}/process`
         : `/work-orders/${item.id}/detail`;
@@ -34,12 +34,7 @@ export default function ListTable({ data, isLoading, userRole }: ListTableProps)
       return (
         <TableRow key={item.id}>
           <TableCell>
-            <Link
-              href={actionHref}
-              className="text-blue-600 hover:underline hover:text-blue-800 transition-colors"
-            >
-              {item.work_order_number}{" "}
-            </Link>
+            <TableLink href={actionHref}>{item.work_order_number}</TableLink>
           </TableCell>
           <TableCell>{item.delivery_note_number}</TableCell>
           <TableCell>{item.customer?.name || "-"}</TableCell>
@@ -49,14 +44,9 @@ export default function ListTable({ data, isLoading, userRole }: ListTableProps)
           <TableCell>{formatDate(item.order_date)}</TableCell>
           <TableCell>{item.plate_number}</TableCell>
           <TableCell>{formatDate(item.created_at, false)}</TableCell>
-          <TableCell>{formatDate(item.updated_at, false)}</TableCell>
+          <TableCell>{item.updated_at ? formatDate(item.updated_at, false) : "-"}</TableCell>
           <TableCell className="text-center font-medium">
-            <Link
-              href={actionHref}
-              className="text-blue-600 hover:underline hover:text-blue-800 transition-colors"
-            >
-              {actionLabel}
-            </Link>
+            <ActionMenu item={item} userRole={userRole} />
           </TableCell>
         </TableRow>
       );
