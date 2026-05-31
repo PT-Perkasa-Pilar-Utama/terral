@@ -15,6 +15,7 @@ export default function OngoingListView(): JSX.Element {
     isLoading,
     page,
     limit,
+    totalCount,
     setPage,
     setLimit,
     searchQuery,
@@ -24,6 +25,7 @@ export default function OngoingListView(): JSX.Element {
     dateTo,
     setDateTo,
     userRole,
+    refetch,
   } = useOngoingListPresenter();
 
   return (
@@ -40,10 +42,16 @@ export default function OngoingListView(): JSX.Element {
           setDateTo={setDateTo}
           hideCreateButton={userRole !== "fieldman_1"}
         />
-        <ListTable data={data} isLoading={isLoading} userRole={userRole} />
+        <ListTable
+          data={data}
+          isLoading={isLoading}
+          userRole={userRole}
+          onRefetchAction={refetch}
+        />
         <Pagination
           page={page}
           limit={limit}
+          totalCount={totalCount}
           onPageChange={setPage}
           onLimitChange={setLimit}
           hasMore={data.length === limit}

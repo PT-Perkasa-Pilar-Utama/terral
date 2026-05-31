@@ -18,10 +18,16 @@ export type ListTableProps = {
   data: WorkOrderListItem[];
   isLoading: boolean;
   userRole?: string | undefined;
+  onRefetchAction: () => void;
 };
 
-export default function ListTable({ data, isLoading, userRole }: ListTableProps): JSX.Element {
-  const renderTableBody = () => {
+export default function ListTable({
+  data,
+  isLoading,
+  userRole,
+  onRefetchAction,
+}: ListTableProps): JSX.Element {
+  const renderTableBody = (): JSX.Element | JSX.Element[] => {
     if (isLoading) return <TableLoading colSpan={9} />;
     if (data.length === 0) return <TableEmpty colSpan={9} />;
 
@@ -49,7 +55,7 @@ export default function ListTable({ data, isLoading, userRole }: ListTableProps)
         <TableCell>{formatDate(item.created_at, false)}</TableCell>
         <TableCell>{item.updated_at ? formatDate(item.updated_at, false) : "-"}</TableCell>
         <TableCell className="text-center relative overflow-visible">
-          <ActionMenu item={item} userRole={userRole} />
+          <ActionMenu item={item} userRole={userRole} onRefetchAction={onRefetchAction} />
         </TableCell>
       </TableRow>
     ));
