@@ -20,22 +20,22 @@ export default function ActionMenu({ item, userRole }: ActionMenuProps): JSX.Ele
   const actionMenuRef = useRef<TableActionMenuRef>(null);
 
   if (isFieldman1) {
-    return <TableLink href={`/work-orders/${item.id}/detail`}>Lihat SPK</TableLink>;
+    return <TableLink href={`/work-orders/${item.id}/detail`}>Detail SPK</TableLink>;
   }
 
   return (
     <TableActionMenu ref={actionMenuRef}>
       <DropdownLink
         href={`/work-orders/${item.id}/detail`}
-        onClick={() => actionMenuRef.current?.closeMenu()}
+        onClickAction={() => actionMenuRef.current?.closeMenu()}
         icon={<FileText size={14} />}
       >
-        Lihat SPK
+        Detail SPK
       </DropdownLink>
 
       <DropdownLink
         href={`/work-orders/${item.id}/edit`}
-        onClick={() => actionMenuRef.current?.closeMenu()}
+        onClickAction={() => actionMenuRef.current?.closeMenu()}
         icon={<Edit2 size={14} />}
       >
         Edit SPK

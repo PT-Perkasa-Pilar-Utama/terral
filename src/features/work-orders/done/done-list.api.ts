@@ -2,6 +2,17 @@ import { apiFetch } from "@/lib/api-client";
 import type { ApiResult } from "@/lib/api-client";
 import type { WorkOrderListItem } from "@/modules/work-orders/work-orders.schema";
 
+export type DoneListMeta = {
+  page: number;
+  limit: number;
+  total: number;
+};
+
+export type DoneListResult = {
+  items: WorkOrderListItem[];
+  meta: DoneListMeta;
+};
+
 export const doneListApi = {
   async getDone(
     page: number = 1,
@@ -9,7 +20,7 @@ export const doneListApi = {
     query?: string,
     dateFrom?: string,
     dateTo?: string,
-  ): Promise<ApiResult<WorkOrderListItem[]>> {
+  ): Promise<ApiResult<DoneListResult>> {
     const params = new URLSearchParams({
       status: "done",
       page: String(page),
@@ -20,6 +31,14 @@ export const doneListApi = {
     if (dateFrom) params.set("order_date_from", dateFrom);
     if (dateTo) params.set("order_date_to", dateTo);
 
-    return apiFetch<WorkOrderListItem[]>(`/work-orders?${params.toString()}`);
+    const res = await apiFetch<WorkOrderListItem[]>(`/work-orders?${params.toString()}`);
+    if (!res.ok) return res;
+
+    const fallbackMeta: DoneListMeta = { page, limit, total: res.data.length };
+
+    return {
+      ok: true,
+      data: { items: res.data, meta: fallbackMeta },
+    };
   },
 };
