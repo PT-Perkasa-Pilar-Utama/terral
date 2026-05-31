@@ -34,7 +34,7 @@ export default function ListTable({
     return data.map((item) => (
       <TableRow key={item.id}>
         <TableCell>
-          {userRole === "fieldman_2" ? (
+          {userRole === "fieldman_2" || userRole === "super_admin" ? (
             <Link
               href={`/work-orders/${item.id}/detail`}
               className="text-blue-600 hover:underline hover:text-blue-800 transition-colors"
