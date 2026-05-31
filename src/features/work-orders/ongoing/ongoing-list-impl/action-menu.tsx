@@ -15,18 +15,38 @@ import type { TableActionMenuRef } from "@/components/work-order-list/table-acti
 export type ActionMenuProps = {
   item: WorkOrderListItem;
   userRole?: string | undefined;
+  onRefetchAction: () => void;
 };
 
-export default function ActionMenu({ item, userRole }: ActionMenuProps): JSX.Element {
+export default function ActionMenu({
+  item,
+  userRole,
+  onRefetchAction,
+}: ActionMenuProps): JSX.Element {
   const isFieldman2 = userRole === "fieldman_2";
   const [isReprinting, setIsReprinting] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const actionMenuRef = useRef<TableActionMenuRef>(null);
   const { toast } = useToast();
 
   const hasTravelAllowance = item.travel_allowance_amount > 0;
   const hasAdditionalAllowance = item.additional_travel_allowance_amount > 0;
 
-  const handleReprintPrimary = async () => {
+  const handleSubmit = async (): Promise<void> => {
+    setIsSubmitting(true);
+    const res = await ongoingListApi.submitWorkOrder(item.id);
+    setIsSubmitting(false);
+
+    if (res.ok) {
+      actionMenuRef.current?.closeMenu();
+      toast.success("SPK berhasil diselesaikan");
+      onRefetchAction();
+    } else {
+      toast.error(res.error.message || "Gagal menyelesaikan SPK");
+    }
+  };
+
+  const handleReprintPrimary = async (): Promise<void> => {
     if (!item.primary_voucher_id) {
       toast.error("ID Voucher tidak ditemukan");
       return;
@@ -44,7 +64,7 @@ export default function ActionMenu({ item, userRole }: ActionMenuProps): JSX.Ele
     }
   };
 
-  const handleReprintAdditional = async () => {
+  const handleReprintAdditional = async (): Promise<void> => {
     if (!item.additional_voucher_id) {
       toast.error("ID Voucher Tambahan tidak ditemukan");
       return;
@@ -66,29 +86,29 @@ export default function ActionMenu({ item, userRole }: ActionMenuProps): JSX.Ele
     <TableActionMenu ref={actionMenuRef}>
       {isFieldman2 ? (
         <>
-          {/* Menu for Fieldman 2 */}
           <TableActionLink
             href={`/work-orders/${item.id}/detail`}
-            onClick={() => actionMenuRef.current?.closeMenu()}
+            onClickAction={() => actionMenuRef.current?.closeMenu()}
             icon={<FileText size={14} />}
           >
-            Lihat SPK
+            Detail SPK
           </TableActionLink>
 
-          <TableActionLink
-            href={`/work-orders/${item.id}/process`}
-            onClick={() => actionMenuRef.current?.closeMenu()}
+          <TableActionButton
+            onClickAction={handleSubmit}
+            disabled={isSubmitting}
+            isLoading={isSubmitting}
             icon={<CheckSquare size={14} />}
+            title={isSubmitting ? "Sedang memproses" : undefined}
           >
             Selesai
-          </TableActionLink>
+          </TableActionButton>
         </>
       ) : (
         <>
-          {/* Menu for Fieldman 1 / Super Admin */}
           <TableActionLink
             href={`/work-orders/${item.id}/edit`}
-            onClick={() => actionMenuRef.current?.closeMenu()}
+            onClickAction={() => actionMenuRef.current?.closeMenu()}
             icon={<Edit2 size={14} />}
           >
             Edit SPK
@@ -97,7 +117,7 @@ export default function ActionMenu({ item, userRole }: ActionMenuProps): JSX.Ele
           <TableActionLink
             href={`/print/work-orders/${item.id}`}
             target="_blank"
-            onClick={() => actionMenuRef.current?.closeMenu()}
+            onClickAction={() => actionMenuRef.current?.closeMenu()}
             icon={<Printer size={14} />}
           >
             Reprint SPK
@@ -105,7 +125,7 @@ export default function ActionMenu({ item, userRole }: ActionMenuProps): JSX.Ele
 
           {hasTravelAllowance && (
             <TableActionButton
-              onClick={handleReprintPrimary}
+              onClickAction={handleReprintPrimary}
               disabled={isReprinting}
               isLoading={isReprinting}
               icon={<Printer size={14} />}
@@ -117,7 +137,7 @@ export default function ActionMenu({ item, userRole }: ActionMenuProps): JSX.Ele
 
           {hasAdditionalAllowance && (
             <TableActionButton
-              onClick={handleReprintAdditional}
+              onClickAction={handleReprintAdditional}
               disabled={isReprinting}
               isLoading={isReprinting}
               icon={<Printer size={14} />}

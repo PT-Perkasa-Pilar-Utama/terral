@@ -1,6 +1,6 @@
 "use client";
 
-import type { JSX, ReactNode, ComponentProps } from "react";
+import type { JSX, ReactNode } from "react";
 import { useState, useRef, useEffect, forwardRef, useImperativeHandle } from "react";
 import Link from "next/link";
 import { MoreVertical, Loader2 } from "lucide-react";
@@ -86,20 +86,29 @@ const TableActionMenu = forwardRef<TableActionMenuRef, TableActionMenuProps>(
 TableActionMenu.displayName = "TableActionMenu";
 export default TableActionMenu;
 
-export type TableActionLinkProps = ComponentProps<typeof Link> & {
+export type TableActionLinkProps = {
+  href: string;
   icon?: ReactNode;
+  target?: string;
+  onClickAction?: () => void;
+  children: ReactNode;
+  className?: string;
 };
 
 export function TableActionLink({
+  href,
   icon,
+  target,
+  onClickAction,
   children,
   className = "",
-  ...props
 }: TableActionLinkProps): JSX.Element {
   return (
     <Link
+      href={href}
+      {...(target !== undefined && { target })}
+      {...(onClickAction !== undefined && { onClick: onClickAction })}
       className={`flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors ${className}`}
-      {...props}
     >
       {icon && <span className="mr-3 text-gray-400 shrink-0">{icon}</span>}
       {children}
@@ -107,22 +116,32 @@ export function TableActionLink({
   );
 }
 
-export type TableActionButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
+export type TableActionButtonProps = {
   icon?: ReactNode;
   isLoading?: boolean;
+  onClickAction?: () => void;
+  disabled?: boolean;
+  title?: string | undefined;
+  children: ReactNode;
+  className?: string;
 };
 
 export function TableActionButton({
   icon,
   isLoading,
+  onClickAction,
+  disabled,
+  title,
   children,
   className = "",
-  ...props
 }: TableActionButtonProps): JSX.Element {
   return (
     <button
+      type="button"
+      {...(onClickAction !== undefined && { onClick: onClickAction })}
+      disabled={disabled}
+      {...(title !== undefined && { title })}
       className={`w-full flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-left ${className}`}
-      {...props}
     >
       {isLoading ? (
         <Loader2 size={14} className="mr-3 text-gray-400 animate-spin shrink-0" />
