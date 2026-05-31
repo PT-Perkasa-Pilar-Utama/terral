@@ -54,27 +54,25 @@ export default function ListTable({ data, isLoading, userRole }: ListTableProps)
   };
 
   return (
-    <div className="pb-24">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>No. SPK</TableHead>
-            <TableHead>No. Surat Jalan</TableHead>
-            <TableHead>Nama Pelanggan</TableHead>
-            <TableHead>Jenis Order</TableHead>
-            <TableHead>Tanggal Order</TableHead>
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>No. SPK</TableHead>
+          <TableHead>No. Surat Jalan</TableHead>
+          <TableHead>Nama Pelanggan</TableHead>
+          <TableHead>Jenis Order</TableHead>
+          <TableHead>Tanggal Order</TableHead>
 
-            <TableHead>Tanggal Selesai</TableHead>
-            <TableHead>Nama Material</TableHead>
+          <TableHead>Tanggal Selesai</TableHead>
+          <TableHead>Nama Material</TableHead>
 
-            <TableHead className="text-right">Tanggal Dibuat</TableHead>
-            <TableHead className="text-right">Tanggal Diperbarui</TableHead>
-            <TableHead>Nopol</TableHead>
-            <TableHead className="text-center">Action</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>{renderTableBody()}</TableBody>
-      </Table>
-    </div>
+          <TableHead>Tanggal Dibuat</TableHead>
+          <TableHead>Tanggal Diperbarui</TableHead>
+          <TableHead>Nopol</TableHead>
+          <TableHead className="text-center">Action</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>{renderTableBody()}</TableBody>
+    </Table>
   );
 }
