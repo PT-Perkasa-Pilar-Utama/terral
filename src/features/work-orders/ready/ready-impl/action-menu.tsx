@@ -21,7 +21,7 @@ export default function ActionMenu({ item, userRole }: ActionMenuProps): JSX.Ele
   const actionMenuRef = useRef<TableActionMenuRef>(null);
 
   if (isFieldman1) {
-    return <TableLink href={`/work-orders/${item.id}/detail`}>Lihat SPK</TableLink>;
+    return <TableLink href={`/work-orders/${item.id}/detail`}>Detail SPK</TableLink>;
   }
 
   if (isFieldman2) {
@@ -32,16 +32,16 @@ export default function ActionMenu({ item, userRole }: ActionMenuProps): JSX.Ele
     <TableActionMenu ref={actionMenuRef}>
       <DropdownLink
         href={`/work-orders/${item.id}/detail`}
-        onClick={() => actionMenuRef.current?.closeMenu()}
+        onClickAction={() => actionMenuRef.current?.closeMenu()}
         icon={<FileText size={14} />}
       >
-        Lihat SPK
+        Detail SPK
       </DropdownLink>
 
       <DropdownLink
         href={`/print/work-orders/${item.id}`}
         target="_blank"
-        onClick={() => actionMenuRef.current?.closeMenu()}
+        onClickAction={() => actionMenuRef.current?.closeMenu()}
         icon={<Printer size={14} />}
       >
         Reprint SPK

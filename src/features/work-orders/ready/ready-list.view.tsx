@@ -15,6 +15,7 @@ export default function ReadyListView(): JSX.Element {
     isLoading,
     page,
     limit,
+    totalCount,
     setPage,
     setLimit,
     searchQuery,
@@ -48,6 +49,7 @@ export default function ReadyListView(): JSX.Element {
         <Pagination
           page={page}
           limit={limit}
+          totalCount={totalCount}
           onPageChange={setPage}
           onLimitChange={setLimit}
           hasMore={data.length === limit}

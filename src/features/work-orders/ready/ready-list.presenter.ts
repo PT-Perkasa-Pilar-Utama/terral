@@ -1,16 +1,17 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { readyListApi } from "./ready-list.api";
 import type { WorkOrderListItem } from "@/modules/work-orders/work-orders.schema";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 
-export function useReadyListPresenter(): {
+export type ReadyListPresenterReturn = {
   data: WorkOrderListItem[];
   isLoading: boolean;
   page: number;
   limit: number;
+  totalCount: number;
   setPage: (page: number) => void;
   setLimit: (limit: number) => void;
   searchQuery: string;
@@ -20,9 +21,13 @@ export function useReadyListPresenter(): {
   dateTo: string;
   setDateTo: (val: string) => void;
   userRole?: string | undefined;
-} {
+  refetch: () => void;
+};
+
+export function useReadyListPresenter(): ReadyListPresenterReturn {
   const [data, setData] = useState<WorkOrderListItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [totalCount, setTotalCount] = useState(0);
 
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
@@ -34,33 +39,37 @@ export function useReadyListPresenter(): {
 
   const { user } = useAuth();
   const { toast } = useToast();
+  const toastRef = useRef(toast);
+  toastRef.current = toast;
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedQuery(searchQuery), 500);
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  useEffect(() => {
-    async function fetchList() {
-      setIsLoading(true);
-      const result = await readyListApi.getReady(page, limit, debouncedQuery, dateFrom, dateTo);
+  const fetchList = useCallback(async () => {
+    setIsLoading(true);
+    const result = await readyListApi.getReady(page, limit, debouncedQuery, dateFrom, dateTo);
 
-      if (result.ok) {
-        setData(result.data || []);
-      } else {
-        toast.error("Gagal memuat daftar SPK");
-      }
-      setIsLoading(false);
+    if (result.ok) {
+      setData(result.data.items);
+      setTotalCount(result.data.meta.total);
+    } else {
+      toastRef.current.error("Gagal memuat daftar SPK");
     }
+    setIsLoading(false);
+  }, [page, limit, debouncedQuery, dateFrom, dateTo]);
 
+  useEffect(() => {
     fetchList();
-  }, [page, limit, debouncedQuery, dateFrom, dateTo, toast]);
+  }, [fetchList]);
 
   return {
     data,
     isLoading,
     page,
     limit,
+    totalCount,
     setPage,
     setLimit,
     searchQuery,
@@ -70,5 +79,6 @@ export function useReadyListPresenter(): {
     dateTo,
     setDateTo,
     userRole: user?.role,
+    refetch: fetchList,
   };
 }
