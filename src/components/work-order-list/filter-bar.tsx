@@ -21,8 +21,7 @@ export default function FilterBar({
   setDateTo,
 }: FilterBarProps): JSX.Element {
   return (
-    <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-4">
-      {" "}
+    <div className="px-4 sm:px-6 flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-4">
       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 flex-wrap flex-1">
         <div className="relative w-full sm:w-64">
           <Search

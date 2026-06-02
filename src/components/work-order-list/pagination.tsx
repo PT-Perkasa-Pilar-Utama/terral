@@ -18,7 +18,7 @@ export default function Pagination({
   hasMore,
 }: PaginationProps): JSX.Element {
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-4 text-sm text-gray-600">
+    <div className="px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 mt-4 text-sm text-gray-600">
       <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-start">
         <span>Tampilkan</span>
         <div className="w-20">
