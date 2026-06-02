@@ -1,0 +1,146 @@
+"use client";
+
+import type { JSX } from "react";
+import { Loader2, ArrowLeft, Save, Send } from "lucide-react";
+import { PageContainer } from "@/components/page-container";
+import { PageHeader } from "@/components/page-header";
+import { PageContent } from "@/components/page-content";
+import { AccordionSection } from "@/components/accordion-section";
+import { Badge } from "@/components/badge";
+import Button from "@/components/button";
+import { useProcessSpkPresenter } from "./process-spk.presenter";
+import { SectionOneDataGrid } from "./process-spk-impl/section-one-data-grid";
+import { SectionTwoVolumeForm } from "./process-spk-impl/section-two-volume-form";
+
+export type ProcessSpkViewProps = {
+  workOrderId: string;
+};
+
+export function ProcessSpkView({ workOrderId }: ProcessSpkViewProps): JSX.Element {
+  const {
+    workOrder,
+    isLoading,
+    loadError,
+    processStep,
+    isSectionOneExpanded,
+    isSectionTwoExpanded,
+    isSectionThreeExpanded,
+    isSectionOneLocked,
+    isSectionTwoLocked,
+    isSectionThreeLocked,
+    onToggleSectionOne,
+    onToggleSectionTwo,
+    onToggleSectionThree,
+    onSectionOneChecked,
+    volumeForm,
+    handleSectionTwoSave,
+  } = useProcessSpkPresenter(workOrderId);
+
+  const parentTitle = workOrder?.work_order_number ?? workOrderId;
+
+  if (isLoading) {
+    return (
+      <PageContainer>
+        <PageHeader parentTitle={parentTitle} title="PROSES SPK" />
+        <div className="flex items-center justify-center p-12">
+          <Loader2 className="animate-spin text-gray-400" size={32} />
+        </div>
+      </PageContainer>
+    );
+  }
+
+  if (loadError || !workOrder) {
+    return (
+      <PageContainer>
+        <PageHeader parentTitle={parentTitle} title="PROSES SPK" />
+        <PageContent>
+          <div className="text-center py-12">
+            <p className="text-red-600 text-sm">{loadError ?? "Data SPK tidak ditemukan"}</p>
+          </div>
+        </PageContent>
+      </PageContainer>
+    );
+  }
+
+  return (
+    <PageContainer>
+      <PageHeader parentTitle={parentTitle} title="PROSES SPK" />
+
+      <PageContent>
+        <div className="space-y-4">
+          <AccordionSection
+            title="Section I — Detail SPK"
+            expanded={isSectionOneExpanded}
+            locked={isSectionOneLocked}
+            onToggleAction={onToggleSectionOne}
+            badge={
+              processStep !== "section_one" ? (
+                <Badge variant="success" className="ml-2">
+                  Checked
+                </Badge>
+              ) : undefined
+            }
+          >
+            <SectionOneDataGrid
+              workOrder={workOrder}
+              isSectionOneChecked={processStep !== "section_one"}
+              onSectionOneCheckedAction={onSectionOneChecked}
+            />
+          </AccordionSection>
+
+          <AccordionSection
+            title="Section II — Detail Volume"
+            expanded={isSectionTwoExpanded}
+            locked={isSectionTwoLocked}
+            onToggleAction={onToggleSectionTwo}
+            badge={
+              processStep === "section_three" || processStep === "all_complete" ? (
+                <Badge variant="success" className="ml-2">
+                  Saved
+                </Badge>
+              ) : undefined
+            }
+          >
+            <SectionTwoVolumeForm
+              form={volumeForm.form}
+              computed={volumeForm.computed}
+              isSaving={volumeForm.isSaving}
+              onSaveAction={handleSectionTwoSave}
+            />
+          </AccordionSection>
+
+          <AccordionSection
+            title="Section III — Detail Lampiran"
+            expanded={isSectionThreeExpanded}
+            locked={isSectionThreeLocked}
+            onToggleAction={onToggleSectionThree}
+          >
+            <div className="pt-5 text-center py-8">
+              <p className="text-sm text-gray-400">
+                Upload lampiran akan tersedia setelah Section II disimpan.
+              </p>
+            </div>
+          </AccordionSection>
+        </div>
+
+        {/* FE-S2-08 scope — footer buttons remain disabled until that task is implemented */}
+        <div className="flex flex-wrap items-center justify-end gap-2.5 mt-10">
+          <Button type="button" variant="outline" onClick={() => window.history.back()}>
+            <ArrowLeft size={14} />
+            Kembali
+          </Button>
+
+          <Button type="button" variant="primary" disabled>
+            <Save size={14} />
+            Simpan
+          </Button>
+
+          <Button type="button" variant="primary" disabled>
+            <Send size={14} />
+            Kirim
+          </Button>
+        </div>
+      </PageContent>
+    </PageContainer>
+  );
+}
