@@ -38,7 +38,7 @@ export function AccordionSection({
 
   return (
     <div
-      className={`border border-gray-200 rounded-lg bg-white shadow-sm transition-opacity ${
+      className={`mt-2 bg-white shadow-sm transition-opacity ${
         locked ? "opacity-50 cursor-not-allowed" : ""
       }`}
     >
@@ -46,7 +46,7 @@ export function AccordionSection({
         type="button"
         onClick={handleToggle}
         disabled={locked}
-        className={`w-full flex items-center justify-between px-5 py-4 text-left transition-colors ${
+        className={`w-full flex items-center justify-between px-5 py-4 text-left transition-colors border-y border-gray-200 ${
           locked || expanded ? "bg-neutral-100" : "bg-white hover:bg-neutral-50"
         } ${locked ? "cursor-not-allowed" : "cursor-pointer"}`}
         aria-expanded={expanded}
@@ -61,7 +61,7 @@ export function AccordionSection({
       </button>
 
       {expanded && !locked && (
-        <div className="px-5 pb-5 border-t border-gray-100">
+        <div className="pb-5">
           {children}
           {actionButtons && <div className="flex justify-end mt-4">{actionButtons}</div>}
         </div>

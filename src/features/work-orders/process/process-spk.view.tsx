@@ -115,7 +115,7 @@ export function ProcessSpkView({ workOrderId }: ProcessSpkViewProps): JSX.Elemen
             locked={isSectionThreeLocked}
             onToggleAction={onToggleSectionThree}
           >
-            <div className="pt-5 text-center py-8">
+            <div className="pt-5 text-center">
               <p className="text-sm text-gray-400">
                 Upload lampiran akan tersedia setelah Section II disimpan.
               </p>

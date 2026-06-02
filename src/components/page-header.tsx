@@ -20,8 +20,8 @@ export function PageHeader({
   };
 
   return (
-    <div className="border-b border-gray-200 bg-white flex items-center px-4 sm:px-6 h-16 sticky top-0 z-20">
-      <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap w-full max-w-7xl mx-auto">
+    <div className="border-b border-gray-200 bg-white flex items-center h-16 sticky top-0 z-20">
+      <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap w-full px-4 sm:px-6">
         {!hideBackButton && (
           <button
             type="button"
