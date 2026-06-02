@@ -5,20 +5,14 @@ import type { UseFormReturn } from "react-hook-form";
 import { Save, Loader2 } from "lucide-react";
 import Button from "@/components/button";
 import { Input } from "@/components/input";
-import type { VolumeFormValues } from "./use-volume-form";
-
-type ComputedVolumes = {
-  loading_volume_m3: number;
-  unloading_volume_m3: number;
-  volume_difference_tons: number;
-  volume_difference_m3: number;
-};
+import type { VolumeFormValues, ComputedVolumes } from "./use-volume-form";
 
 export type SectionTwoVolumeFormProps = {
   form: UseFormReturn<VolumeFormValues>;
   computed: ComputedVolumes;
   isSaving: boolean;
   onSaveAction: () => void;
+  onFieldChangeAction: (name: keyof VolumeFormValues, value: number) => void;
 };
 
 function ReadOnlyCell({
@@ -35,23 +29,32 @@ function InputCell({
   form,
   name,
   placeholder,
-  step,
+  onAutoFill,
 }: {
   form: UseFormReturn<VolumeFormValues>;
   name: keyof VolumeFormValues;
   placeholder?: string;
-  step?: string;
+  onAutoFill?: (name: keyof VolumeFormValues, value: number) => void;
 }): JSX.Element {
   const error = form.formState.errors[name];
+  const registration = form.register(name, { valueAsNumber: true });
 
   return (
     <Input
       type="number"
-      step={step}
       placeholder={placeholder}
       error={error?.message}
-      className="border-0! p-0! ring-0! shadow-none1 focus:ring-0! w-full text-gray-900 tabular-nums bg-transparent"
-      {...form.register(name, { valueAsNumber: true })}
+      className="border-0! p-0! ring-0! shadow-none! focus:ring-0! w-full text-gray-900 tabular-nums bg-transparent"
+      {...registration}
+      onChange={(e) => {
+        registration.onChange(e);
+        if (onAutoFill) {
+          const val = e.target.valueAsNumber;
+          if (!isNaN(val)) {
+            onAutoFill(name, val);
+          }
+        }
+      }}
     />
   );
 }
@@ -61,6 +64,7 @@ export function SectionTwoVolumeForm({
   computed,
   isSaving,
   onSaveAction,
+  onFieldChangeAction,
 }: SectionTwoVolumeFormProps): JSX.Element {
   return (
     <div className="pt-4 space-y-6">
@@ -73,7 +77,7 @@ export function SectionTwoVolumeForm({
                 <td className="px-6 py-3 w-1/3">
                   <Input
                     type="date"
-                    className="border-0! p-0! ring-0! shadow-none1 focus:ring-0! w-full text-gray-900 bg-transparent"
+                    className="border-0! p-0! ring-0! shadow-none! focus:ring-0! w-full text-gray-900 bg-transparent"
                     error={form.formState.errors.completion_date?.message}
                     {...form.register("completion_date")}
                   />
@@ -90,20 +94,40 @@ export function SectionTwoVolumeForm({
               <tr className="divide-x divide-gray-200">
                 <td className="px-6 py-3 text-gray-600">Density</td>
                 <td className="px-6 py-3">
-                  <InputCell form={form} name="density" step="0.01" placeholder="1.4" />
+                  <InputCell
+                    form={form}
+                    name="density_tons"
+                    placeholder="Masukkan density"
+                    onAutoFill={onFieldChangeAction}
+                  />
                 </td>
                 <td className="px-6 py-3">
-                  <ReadOnlyCell value={1} />
+                  <InputCell
+                    form={form}
+                    name="density_m3"
+                    placeholder="Masukkan density"
+                    onAutoFill={onFieldChangeAction}
+                  />
                 </td>
               </tr>
 
               <tr className="divide-x divide-gray-200">
                 <td className="px-6 py-3 text-gray-600">Volume Loading</td>
                 <td className="px-6 py-3">
-                  <InputCell form={form} name="loading_volume_tons" step="0.01" placeholder="35" />
+                  <InputCell
+                    form={form}
+                    name="loading_volume_tons"
+                    placeholder="Masukkan volume"
+                    onAutoFill={onFieldChangeAction}
+                  />
                 </td>
                 <td className="px-6 py-3">
-                  <ReadOnlyCell value={computed.loading_volume_m3} />
+                  <InputCell
+                    form={form}
+                    name="loading_volume_m3"
+                    placeholder="Masukkan volume"
+                    onAutoFill={onFieldChangeAction}
+                  />
                 </td>
               </tr>
 
@@ -113,12 +137,17 @@ export function SectionTwoVolumeForm({
                   <InputCell
                     form={form}
                     name="unloading_volume_tons"
-                    step="0.01"
-                    placeholder="34"
+                    placeholder="Masukkan volume"
+                    onAutoFill={onFieldChangeAction}
                   />
                 </td>
                 <td className="px-6 py-3">
-                  <ReadOnlyCell value={computed.unloading_volume_m3} />
+                  <InputCell
+                    form={form}
+                    name="unloading_volume_m3"
+                    placeholder="Masukkan volume"
+                    onAutoFill={onFieldChangeAction}
+                  />
                 </td>
               </tr>
 

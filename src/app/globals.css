@@ -48,7 +48,7 @@ body {
 }
 
 body {
-  @apply bg-[var(--color-surface)] text-slate-900 antialiased;
+  @apply bg-surface text-slate-900 antialiased;
   font-family: var(--font-sans);
 }
 
@@ -97,4 +97,14 @@ body {
   to {
     opacity: 1;
   }
+}
+
+/* Hide standard spinner arrows on number inputs globally */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
 }
