@@ -29,6 +29,7 @@ const VALID_RATE: TravelAllowanceRateRow = {
   id: "rate-id-1",
   originLocationId: "00000000-0000-0000-0000-000000000001",
   destinationLocationId: "00000000-0000-0000-0000-000000000002",
+  vehicleCategoryId: "00000000-0000-0000-0000-000000000003",
   amount: "750000.50",
   currency: "IDR",
   isActive: true,
