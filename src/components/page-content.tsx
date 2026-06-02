@@ -12,9 +12,9 @@ export function PageContent({
   className = "",
 }: PageContentProps): JSX.Element {
   return (
-    <div className={`p-4 sm:p-6 w-full ${className}`}>
+    <div className={`w-full ${className}`}>
       {description && (
-        <div className="mb-6">
+        <div className="pt-4 px-4 sm:px-6 mb-6">
           <p className="text-sm text-gray-500">{description}</p>
         </div>
       )}
