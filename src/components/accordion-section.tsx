@@ -38,7 +38,7 @@ export function AccordionSection({
 
   return (
     <div
-      className={`mt-2 bg-white shadow-sm transition-opacity ${
+      className={`mt-4 bg-white shadow-sm transition-opacity ${
         locked ? "opacity-50 cursor-not-allowed" : ""
       }`}
     >

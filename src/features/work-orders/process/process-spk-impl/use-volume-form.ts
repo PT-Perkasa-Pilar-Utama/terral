@@ -1,29 +1,52 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import type { UseFormReturn } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { processWorkOrderRequestSchema } from "@/modules/work-orders/process/process.schema";
 import { saveDraft, readDraft } from "@/lib/local-draft";
 import { useToast } from "@/hooks/use-toast";
 
 const DECIMAL_PRECISION = 2;
 
-// FE needs stricter validation than the BE schema (min constraints + error messages)
-export const volumeFormSchema = processWorkOrderRequestSchema.shape.volume.extend({
+export const volumeFormSchema = z.object({
   completion_date: z.string().min(1, "Tanggal Selesai wajib diisi"),
-  density: z.number().positive("Density harus lebih dari 0"),
-  loading_volume_tons: z.number().nonnegative("Volume Loading harus >= 0"),
-  unloading_volume_tons: z.number().nonnegative("Volume Unloading harus >= 0"),
+  density_tons: z
+    .number({
+      error: "Density Tonase wajib diisi",
+    })
+    .positive("Density Tonase harus lebih dari 0"),
+  density_m3: z
+    .number({
+      error: "Density Kubikasi wajib diisi",
+    })
+    .positive("Density Kubikasi harus lebih dari 0"),
+  loading_volume_tons: z
+    .number({
+      error: "Volume Loading (Ton) wajib diisi",
+    })
+    .positive("Volume Loading (Ton) harus lebih dari 0"),
+  loading_volume_m3: z
+    .number({
+      error: "Volume Loading (M3) wajib diisi",
+    })
+    .positive("Volume Loading (M3) harus lebih dari 0"),
+  unloading_volume_tons: z
+    .number({
+      error: "Volume Unloading (Ton) wajib diisi",
+    })
+    .positive("Volume Unloading (Ton) harus lebih dari 0"),
+  unloading_volume_m3: z
+    .number({
+      error: "Volume Unloading (M3) wajib diisi",
+    })
+    .positive("Volume Unloading (M3) harus lebih dari 0"),
 });
 
 export type VolumeFormValues = z.infer<typeof volumeFormSchema>;
 
-type ComputedVolumes = {
-  loading_volume_m3: number;
-  unloading_volume_m3: number;
+export type ComputedVolumes = {
   volume_difference_tons: number;
   volume_difference_m3: number;
 };
@@ -34,6 +57,7 @@ export type VolumeFormReturn = {
   isSaving: boolean;
   handleSave: () => void;
   isSaved: boolean;
+  handleFieldChange: (name: keyof VolumeFormValues, value: number) => void;
 };
 
 function roundTo(value: number, decimals: number): number {
@@ -41,36 +65,28 @@ function roundTo(value: number, decimals: number): number {
   return Math.round(value * factor) / factor;
 }
 
-function computeDerivedVolumes(
-  density: number,
-  loadingTons: number,
-  unloadingTons: number,
-): ComputedVolumes {
-  // Prevent divide-by-zero when density is invalid
-  const safeDensity = density > 0 ? density : 1;
-  const loadingM3 = roundTo(loadingTons / safeDensity, DECIMAL_PRECISION);
-  const unloadingM3 = roundTo(unloadingTons / safeDensity, DECIMAL_PRECISION);
-  const diffTons = roundTo(loadingTons - unloadingTons, DECIMAL_PRECISION);
-  const diffM3 = roundTo((loadingTons - unloadingTons) / safeDensity, DECIMAL_PRECISION);
-
-  return {
-    loading_volume_m3: loadingM3,
-    unloading_volume_m3: unloadingM3,
-    volume_difference_tons: diffTons,
-    volume_difference_m3: diffM3,
-  };
-}
-
 export function useVolumeForm(workOrderId: string, userId: string): VolumeFormReturn {
   const { toast } = useToast();
   const draftKey = `terral:draft:work-orders:process:${workOrderId}:section2:${userId}`;
 
-  const defaultValues: VolumeFormValues = {
+  // Prevents recursive setValue calls during auto-conversion
+  const isAutoFilling = useRef(false);
+
+  // Tracks which unit the user last edited per volume pair,
+  // so density changes recalculate the correct side
+  const lastEditSource = useRef({
+    loading: "tons" as "tons" | "m3",
+    unloading: "tons" as "tons" | "m3",
+  });
+
+  const defaultValues = {
     completion_date: "",
-    volume_unit: "ton",
-    density: 1.4,
-    loading_volume_tons: 0,
-    unloading_volume_tons: 0,
+    density_tons: undefined as unknown as number,
+    density_m3: undefined as unknown as number,
+    loading_volume_tons: undefined as unknown as number,
+    loading_volume_m3: undefined as unknown as number,
+    unloading_volume_tons: undefined as unknown as number,
+    unloading_volume_m3: undefined as unknown as number,
   };
 
   const form = useForm<VolumeFormValues>({
@@ -82,19 +98,98 @@ export function useVolumeForm(workOrderId: string, userId: string): VolumeFormRe
   const [isSaving, setIsSaving] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
 
-  const density = form.watch("density") || 1;
   const loadingTons = form.watch("loading_volume_tons") || 0;
+  const loadingM3 = form.watch("loading_volume_m3") || 0;
   const unloadingTons = form.watch("unloading_volume_tons") || 0;
+  const unloadingM3 = form.watch("unloading_volume_m3") || 0;
 
-  const computed = computeDerivedVolumes(density, loadingTons, unloadingTons);
+  const computed: ComputedVolumes = {
+    volume_difference_tons: roundTo(loadingTons - unloadingTons, DECIMAL_PRECISION),
+    volume_difference_m3: roundTo(loadingM3 - unloadingM3, DECIMAL_PRECISION),
+  };
 
-  // Invalidate saved badge when user edits form after saving
   useEffect(() => {
     const subscription = form.watch(() => {
       if (isSaved) setIsSaved(false);
     });
     return () => subscription.unsubscribe();
   }, [form, isSaved]);
+
+  const handleFieldChange = useCallback(
+    (name: keyof VolumeFormValues, value: number) => {
+      if (isAutoFilling.current || isNaN(value)) return;
+      isAutoFilling.current = true;
+
+      const densityTons = name === "density_tons" ? value : form.getValues("density_tons") || 1;
+      const densityM3 = name === "density_m3" ? value : form.getValues("density_m3") || 1;
+      const safeRatio = densityTons > 0 ? densityM3 / densityTons : 1;
+
+      switch (name) {
+        case "loading_volume_tons": {
+          lastEditSource.current.loading = "tons";
+          form.setValue("loading_volume_m3", roundTo(value * safeRatio, DECIMAL_PRECISION), {
+            shouldValidate: true,
+          });
+          break;
+        }
+        case "loading_volume_m3": {
+          lastEditSource.current.loading = "m3";
+          const tons = safeRatio > 0 ? value / safeRatio : 0;
+          form.setValue("loading_volume_tons", roundTo(tons, DECIMAL_PRECISION), {
+            shouldValidate: true,
+          });
+          break;
+        }
+        case "unloading_volume_tons": {
+          lastEditSource.current.unloading = "tons";
+          form.setValue("unloading_volume_m3", roundTo(value * safeRatio, DECIMAL_PRECISION), {
+            shouldValidate: true,
+          });
+          break;
+        }
+        case "unloading_volume_m3": {
+          lastEditSource.current.unloading = "m3";
+          const tons = safeRatio > 0 ? value / safeRatio : 0;
+          form.setValue("unloading_volume_tons", roundTo(tons, DECIMAL_PRECISION), {
+            shouldValidate: true,
+          });
+          break;
+        }
+        case "density_tons":
+        case "density_m3": {
+          // Recalculate paired values using the last-edited source as truth
+          const lt = form.getValues("loading_volume_tons") || 0;
+          const lm = form.getValues("loading_volume_m3") || 0;
+          const ut = form.getValues("unloading_volume_tons") || 0;
+          const um = form.getValues("unloading_volume_m3") || 0;
+
+          if (lastEditSource.current.loading === "tons" && lt > 0) {
+            form.setValue("loading_volume_m3", roundTo(lt * safeRatio, DECIMAL_PRECISION), {
+              shouldValidate: true,
+            });
+          } else if (lm > 0) {
+            form.setValue("loading_volume_tons", roundTo(lm / safeRatio, DECIMAL_PRECISION), {
+              shouldValidate: true,
+            });
+          }
+
+          if (lastEditSource.current.unloading === "tons" && ut > 0) {
+            form.setValue("unloading_volume_m3", roundTo(ut * safeRatio, DECIMAL_PRECISION), {
+              shouldValidate: true,
+            });
+          } else if (um > 0) {
+            form.setValue("unloading_volume_tons", roundTo(um / safeRatio, DECIMAL_PRECISION), {
+              shouldValidate: true,
+            });
+          }
+          break;
+        }
+      }
+
+      isAutoFilling.current = false;
+    },
+    [form],
+  );
 
   const handleSave = useCallback(() => {
     const isValid = form.formState.isValid;
@@ -120,5 +215,6 @@ export function useVolumeForm(workOrderId: string, userId: string): VolumeFormRe
     isSaving,
     handleSave,
     isSaved,
+    handleFieldChange,
   };
 }

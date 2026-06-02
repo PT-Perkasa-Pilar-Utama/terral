@@ -106,6 +106,7 @@ export function ProcessSpkView({ workOrderId }: ProcessSpkViewProps): JSX.Elemen
               computed={volumeForm.computed}
               isSaving={volumeForm.isSaving}
               onSaveAction={handleSectionTwoSave}
+              onFieldChangeAction={volumeForm.handleFieldChange}
             />
           </AccordionSection>
 
