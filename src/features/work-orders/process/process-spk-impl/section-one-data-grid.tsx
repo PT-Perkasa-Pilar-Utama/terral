@@ -61,7 +61,7 @@ export function SectionOneDataGrid({
   const rows = buildGridRows(workOrder);
 
   return (
-    <div className="pt-5 space-y-6">
+    <div className="pt-4 px-6 space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
         {rows.map((row) => (
           <div key={row.label} className="flex gap-2">

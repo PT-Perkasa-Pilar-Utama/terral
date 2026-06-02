@@ -63,14 +63,14 @@ export function SectionTwoVolumeForm({
   onSaveAction,
 }: SectionTwoVolumeFormProps): JSX.Element {
   return (
-    <div className="pt-5 space-y-6">
+    <div className="pt-4 space-y-6">
       <div className="overflow-x-auto">
-        <div className="border border-gray-200 rounded-lg overflow-hidden">
+        <div className="border border-gray-200 overflow-hidden">
           <table className="w-full text-sm text-left table-fixed">
             <tbody className="divide-y divide-gray-200">
               <tr className="divide-x divide-gray-200">
-                <td className="px-4 py-3 text-gray-600 w-1/3">Tanggal Selesai</td>
-                <td className="px-4 py-3 w-1/3">
+                <td className="px-6 py-3 text-gray-600 w-1/3">Tanggal Selesai</td>
+                <td className="px-6 py-3 w-1/3">
                   <Input
                     type="date"
                     className="border-0! p-0! ring-0! shadow-none1 focus:ring-0! w-full text-gray-900 bg-transparent"
@@ -78,38 +78,38 @@ export function SectionTwoVolumeForm({
                     {...form.register("completion_date")}
                   />
                 </td>
-                <td className="px-4 py-3 w-1/3 bg-white"></td>
+                <td className="px-6 py-3 w-1/3 bg-white"></td>
               </tr>
 
               <tr className="divide-x divide-gray-200">
-                <td className="px-4 py-3 text-gray-600">Unit Satuan Angkut</td>
-                <td className="px-4 py-3 text-gray-600">Tonase (Ton)</td>
-                <td className="px-4 py-3 text-gray-600">Kubikasi (M3)</td>
+                <td className="px-6 py-3 text-gray-600">Unit Satuan Angkut</td>
+                <td className="px-6 py-3 text-gray-600">Tonase (Ton)</td>
+                <td className="px-6 py-3 text-gray-600">Kubikasi (M3)</td>
               </tr>
 
               <tr className="divide-x divide-gray-200">
-                <td className="px-4 py-3 text-gray-600">Density</td>
-                <td className="px-4 py-3">
+                <td className="px-6 py-3 text-gray-600">Density</td>
+                <td className="px-6 py-3">
                   <InputCell form={form} name="density" step="0.01" placeholder="1.4" />
                 </td>
-                <td className="px-4 py-3">
+                <td className="px-6 py-3">
                   <ReadOnlyCell value={1} />
                 </td>
               </tr>
 
               <tr className="divide-x divide-gray-200">
-                <td className="px-4 py-3 text-gray-600">Volume Loading</td>
-                <td className="px-4 py-3">
+                <td className="px-6 py-3 text-gray-600">Volume Loading</td>
+                <td className="px-6 py-3">
                   <InputCell form={form} name="loading_volume_tons" step="0.01" placeholder="35" />
                 </td>
-                <td className="px-4 py-3">
+                <td className="px-6 py-3">
                   <ReadOnlyCell value={computed.loading_volume_m3} />
                 </td>
               </tr>
 
               <tr className="divide-x divide-gray-200">
-                <td className="px-4 py-3 text-gray-600">Volume Unloading</td>
-                <td className="px-4 py-3">
+                <td className="px-6 py-3 text-gray-600">Volume Unloading</td>
+                <td className="px-6 py-3">
                   <InputCell
                     form={form}
                     name="unloading_volume_tons"
@@ -117,17 +117,17 @@ export function SectionTwoVolumeForm({
                     placeholder="34"
                   />
                 </td>
-                <td className="px-4 py-3">
+                <td className="px-6 py-3">
                   <ReadOnlyCell value={computed.unloading_volume_m3} />
                 </td>
               </tr>
 
               <tr className="divide-x divide-gray-200">
-                <td className="px-4 py-3 text-gray-600">Selisih Volume</td>
-                <td className="px-4 py-3">
+                <td className="px-6 py-3 text-gray-600">Selisih Volume</td>
+                <td className="px-6 py-3">
                   <ReadOnlyCell value={computed.volume_difference_tons} className="font-semibold" />
                 </td>
-                <td className="px-4 py-3">
+                <td className="px-6 py-3">
                   <ReadOnlyCell value={computed.volume_difference_m3} className="font-semibold" />
                 </td>
               </tr>
@@ -136,7 +136,7 @@ export function SectionTwoVolumeForm({
         </div>
       </div>
 
-      <div className="flex justify-end">
+      <div className="flex justify-end pr-4">
         <Button
           type="button"
           variant="primary"
