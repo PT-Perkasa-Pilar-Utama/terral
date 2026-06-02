@@ -63,6 +63,16 @@ await db
   ])
   .onConflictDoNothing({ target: schema.users.username });
 
+console.log("Seeding vehicle categories...");
+const VEHICLE_CATEGORIES = ["DTT GENJO", "DTT GEARBOX", "DTT BU", "DT CDD", "DT ENGKEL"];
+await db
+  .insert(schema.vehicleCategories)
+  .values(VEHICLE_CATEGORIES.map((name) => ({ name })))
+  .onConflictDoNothing({ target: schema.vehicleCategories.name });
+
+const seededCategories = await db.select().from(schema.vehicleCategories);
+const categoryMap = new Map(seededCategories.map((c) => [c.name, c.id]));
+
 console.log("Seeding master data...");
 await db
   .insert(schema.customers)
@@ -79,9 +89,22 @@ await db
   .values(seedLocations)
   .onConflictDoNothing({ target: schema.locations.code });
 
+const vehicleInserts = seedVehicles.map((v) => {
+  const vehicleCategoryId = categoryMap.get(v.vehicleCategory);
+  if (!vehicleCategoryId) {
+    throw new Error(`Category ${v.vehicleCategory} not seeded.`);
+  }
+  return {
+    plateNumber: v.plateNumber,
+    vehicleType: v.vehicleType,
+    vehicleCategoryId,
+    capacity: v.capacity,
+  };
+});
+
 await db
   .insert(schema.vehicles)
-  .values(seedVehicles)
+  .values(vehicleInserts)
   .onConflictDoNothing({ target: schema.vehicles.plateNumber });
 
 for (const driver of seedDrivers) {
@@ -111,17 +134,23 @@ function locationId(code: string): string {
 for (const rate of seedTravelAllowanceRates) {
   const originLocationId = locationId(rate.originCode);
   const destinationLocationId = locationId(rate.destinationCode);
+  const vehicleCategoryId = categoryMap.get(rate.vehicleCategory);
+  if (!vehicleCategoryId) {
+    throw new Error(`Category ${rate.vehicleCategory} not seeded.`);
+  }
+
   const existingRate = await db
     .select({ id: schema.travelAllowanceRates.id })
     .from(schema.travelAllowanceRates)
     .where(
-      drizzleSql`${schema.travelAllowanceRates.originLocationId} = ${originLocationId} AND ${schema.travelAllowanceRates.destinationLocationId} = ${destinationLocationId} AND ${schema.travelAllowanceRates.isActive} = true`,
+      drizzleSql`${schema.travelAllowanceRates.originLocationId} = ${originLocationId} AND ${schema.travelAllowanceRates.destinationLocationId} = ${destinationLocationId} AND ${schema.travelAllowanceRates.vehicleCategoryId} = ${vehicleCategoryId} AND ${schema.travelAllowanceRates.isActive} = true`,
     )
     .limit(1);
   if (existingRate.length === 0) {
     await db.insert(schema.travelAllowanceRates).values({
       originLocationId,
       destinationLocationId,
+      vehicleCategoryId,
       amount: rate.amount,
       currency: "IDR",
     });

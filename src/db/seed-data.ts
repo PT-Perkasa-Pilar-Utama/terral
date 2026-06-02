@@ -147,18 +147,24 @@ const masterDataIndexes = range(MASTER_DATA_SEED_COUNT);
 
 export const seedLocationCodes = masterDataIndexes.map((index) => `LOC${pad3(index)}`);
 
+const VEHICLE_CATEGORIES = ["DTT GENJO", "DTT GEARBOX", "DTT BU", "DT CDD", "DT ENGKEL"];
+
 export const seedCustomers = masterDataIndexes.map((index) => ({
   code: `CUST${pad3(index)}`,
   name: customerName(index),
+  category: index % 2 === 0 ? "PERUSAHAAN" : "PERORANGAN",
   address: `Jl. Raya ${itemAt(ADDRESS_AREAS, index)} KM ${4 + index}, ${itemAt(ADDRESS_AREAS, index)}`,
   contact: `PIC ${pad3(index)} 0812-91${pad2(index)}-${String(1000 + index).padStart(4, "0")}`,
 }));
+
+const MATERIAL_CATEGORIES = ["MATERIAL BATU", "MATERIAL PASIR", "MATERIAL CAMPURAN", "JASA ANGKUT"];
 
 export const seedMaterials = masterDataIndexes.map((index) => {
   const material = itemAt(MATERIALS, index);
   return {
     code: `MAT${pad3(index)}`,
     name: `${material.name} ${pad2(Math.ceil(index / MATERIALS.length))}`,
+    category: itemAt(MATERIAL_CATEGORIES, index),
     defaultUnit: material.unit,
   };
 });
@@ -171,11 +177,13 @@ export const seedLocations = masterDataIndexes.map((index) => ({
 
 export const seedVehicles = masterDataIndexes.map((index) => ({
   plateNumber: `${platePrefix(index)} ${String(8000 + index).padStart(4, "0")} ${index % 2 === 0 ? "BDS" : "TRL"}`,
-  vehicleType: index % 2 === 0 ? "external" : "internal",
+  vehicleType: index % 2 === 0 ? ("external" as const) : ("internal" as const),
+  vehicleCategory: itemAt(VEHICLE_CATEGORIES, index),
   capacity: `${8 + (index % 8)} ton`,
 }));
 
 export const seedDrivers = masterDataIndexes.map((index) => ({
+  code: String(9000 + index),
   name: driverName(index),
   idCardNumber: `320101${String(10_000_000_000 + index).padStart(10, "0")}`,
   driverLicenseNumber: `B-${String(1_000_000_000 + index).padStart(10, "0")}`,
@@ -185,5 +193,6 @@ export const seedDrivers = masterDataIndexes.map((index) => ({
 export const seedTravelAllowanceRates = masterDataIndexes.map((index) => ({
   originCode: `LOC${pad3(index)}`,
   destinationCode: `LOC${pad3((index % MASTER_DATA_SEED_COUNT) + 1)}`,
+  vehicleCategory: itemAt(VEHICLE_CATEGORIES, index),
   amount: `${300_000 + index * 5_000}.00`,
 }));
