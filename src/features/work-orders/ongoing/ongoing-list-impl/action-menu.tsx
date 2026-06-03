@@ -106,6 +106,16 @@ export default function ActionMenu({
         </>
       ) : (
         <>
+          {userRole === "super_admin" && (
+            <TableActionLink
+              href={`/work-orders/${item.id}/detail`}
+              onClickAction={() => actionMenuRef.current?.closeMenu()}
+              icon={<FileText size={14} />}
+            >
+              Detail SPK
+            </TableActionLink>
+          )}
+
           <TableActionLink
             href={`/work-orders/${item.id}/edit`}
             onClickAction={() => actionMenuRef.current?.closeMenu()}
