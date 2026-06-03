@@ -1,3 +1,4 @@
+@import "tailwindcss";
 @font-face {
   font-family: "Exo 2";
   src: url("/Exo2.ttf") format("truetype");
@@ -5,8 +6,6 @@
   font-style: normal;
   font-display: swap;
 }
-
-@import "tailwindcss";
 
 /*
   Tailwind 4 CSS-first design tokens. Tokens documented in the textual designs
@@ -34,8 +33,8 @@
   --color-surface-elevated: #ffffff;
   --color-divider: #e2e8f0;
 
-  /* Typography. The Login textual design is sans-serif; no custom font is
-     required for Phase 1, so we lean on the system stack. */
++  /* Typography. Exo 2 is the primary typeface (loaded from public/Exo2.ttf).
++     System fonts serve as fallbacks. */
   --font-sans: "Exo 2", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   /* Component sizing. Buttons are full-width on forms; cards have 12px radius. */
