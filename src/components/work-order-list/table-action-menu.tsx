@@ -69,7 +69,7 @@ const TableActionMenu = forwardRef<TableActionMenuRef, TableActionMenuProps>(
         {isOpen && (
           <div
             ref={menuRef}
-            className="fixed w-56 rounded-md shadow-lg bg-white ring-1 ring-gray-300 z-99999 animate-fade-in"
+            className="fixed w-56 rounded-md shadow-lg bg-white ring-1 ring-gray-300 z-50 animate-fade-in"
             style={{
               top: position.top,
               left: position.left,
