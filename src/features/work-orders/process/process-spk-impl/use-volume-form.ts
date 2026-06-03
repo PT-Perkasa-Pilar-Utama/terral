@@ -55,7 +55,7 @@ export type VolumeFormReturn = {
   form: UseFormReturn<VolumeFormValues>;
   computed: ComputedVolumes;
   isSaving: boolean;
-  handleSave: () => void;
+  handleSave: () => boolean;
   isSaved: boolean;
   handleFieldChange: (name: keyof VolumeFormValues, value: number) => void;
 };
@@ -191,12 +191,12 @@ export function useVolumeForm(workOrderId: string, userId: string): VolumeFormRe
     [form],
   );
 
-  const handleSave = useCallback(() => {
+  const handleSave = useCallback((): boolean => {
     const isValid = form.formState.isValid;
     if (!isValid) {
       form.trigger();
       toast.error("Lengkapi semua field sebelum menyimpan");
-      return;
+      return false;
     }
 
     setIsSaving(true);
@@ -204,6 +204,10 @@ export function useVolumeForm(workOrderId: string, userId: string): VolumeFormRe
       saveDraft(draftKey, form.getValues());
       setIsSaved(true);
       toast.success("Data volume berhasil disimpan");
+      return true;
+    } catch (e) {
+      console.error(e);
+      return false;
     } finally {
       setIsSaving(false);
     }
