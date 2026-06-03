@@ -11,6 +11,7 @@ export type SectionTwoVolumeFormProps = {
   form: UseFormReturn<VolumeFormValues>;
   computed: ComputedVolumes;
   isSaving: boolean;
+  isSaved?: boolean;
   onSaveAction: () => void;
   onFieldChangeAction: (name: keyof VolumeFormValues, value: number) => void;
 };
@@ -63,6 +64,7 @@ export function SectionTwoVolumeForm({
   form,
   computed,
   isSaving,
+  isSaved,
   onSaveAction,
   onFieldChangeAction,
 }: SectionTwoVolumeFormProps): JSX.Element {
@@ -165,18 +167,20 @@ export function SectionTwoVolumeForm({
         </div>
       </div>
 
-      <div className="flex justify-end pr-4">
-        <Button
-          type="button"
-          variant="primary"
-          onClick={onSaveAction}
-          disabled={!form.formState.isValid || isSaving}
-          title={!form.formState.isValid ? "Lengkapi semua field untuk menyimpan" : undefined}
-        >
-          {isSaving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
-          {isSaving ? "Menyimpan..." : "Save"}
-        </Button>
-      </div>
+      {!(isSaved && !form.formState.isDirty) && (
+        <div className="flex justify-end pr-4">
+          <Button
+            type="button"
+            variant="primary"
+            onClick={onSaveAction}
+            disabled={!form.formState.isValid || isSaving}
+            title={!form.formState.isValid ? "Lengkapi semua field untuk menyimpan" : undefined}
+          >
+            {isSaving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
+            {isSaving ? "Menyimpan..." : "Simpan"}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

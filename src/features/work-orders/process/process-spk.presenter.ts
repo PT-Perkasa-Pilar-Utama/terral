@@ -1,12 +1,16 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import type { WorkOrderDetail } from "@/modules/work-orders/work-orders.schema";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
+import { saveDraft, clearDraft, readDraft } from "@/lib/local-draft";
 import { processSpkApi } from "./process-spk.api";
 import { useVolumeForm } from "./process-spk-impl/use-volume-form";
 import type { VolumeFormReturn } from "./process-spk-impl/use-volume-form";
+import { useAttachmentUpload } from "./process-spk-impl/use-attachment-upload";
+import type { AttachmentUploadReturn } from "./process-spk-impl/use-attachment-upload";
 
 type ProcessStep = "section_one" | "section_two" | "section_three" | "all_complete";
 
@@ -26,12 +30,20 @@ export type ProcessSpkPresenterReturn = {
   onToggleSectionThree: () => void;
   onSectionOneChecked: () => void;
   volumeForm: VolumeFormReturn;
-  handleSectionTwoSave: () => void;
+  handleSectionTwoSave: () => Promise<void>;
+  attachmentUpload: AttachmentUploadReturn;
+  isSimpanEnabled: boolean;
+  isKirimEnabled: boolean;
+  isSimpanLoading: boolean;
+  isKirimLoading: boolean;
+  handleFooterSimpan: () => Promise<void>;
+  handleFooterKirim: () => Promise<void>;
 };
 
 export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenterReturn {
   const { user } = useAuth();
   const { toast } = useToast();
+  const router = useRouter();
   const userId = user?.id ?? "anonymous";
 
   const [workOrder, setWorkOrder] = useState<WorkOrderDetail | null>(null);
@@ -43,10 +55,17 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
   const [sectionTwoExpanded, setSectionTwoExpanded] = useState(false);
   const [sectionThreeExpanded, setSectionThreeExpanded] = useState(false);
 
+  const [isSimpanDone, setIsSimpanDone] = useState(false);
+  const [isSimpanLoading, setIsSimpanLoading] = useState(false);
+  const [isKirimLoading, setIsKirimLoading] = useState(false);
+
   const volumeForm = useVolumeForm(workOrderId, userId);
+  const attachmentUpload = useAttachmentUpload(workOrderId);
+
+  const draftKey = `terral:draft:work-orders:process:${workOrderId}:section2:${userId}`;
 
   useEffect(() => {
-    async function fetchDetail() {
+    async function fetchDetail(): Promise<void> {
       setIsLoading(true);
       setLoadError(null);
       const result = await processSpkApi.getDetail(workOrderId);
@@ -59,9 +78,17 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
       setIsLoading(false);
     }
     fetchDetail();
-  }, [workOrderId, toast]);
 
-  // Derived from processStep — avoids prop-drilling lock booleans from parent
+    const draft = readDraft(draftKey);
+    if (draft) {
+      setProcessStep("section_three");
+      setSectionOneExpanded(false);
+      setSectionTwoExpanded(false);
+      setSectionThreeExpanded(true);
+    }
+  }, [workOrderId, toast, draftKey]);
+
+  // Derived from processStep
   const isSectionOneLocked = false;
   const isSectionTwoLocked = processStep === "section_one";
   const isSectionThreeLocked = processStep === "section_one" || processStep === "section_two";
@@ -89,14 +116,66 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
     toast.success("Section I telah diverifikasi");
   }, [toast]);
 
-  const handleSectionTwoSave = useCallback(() => {
-    const isSaved = volumeForm.handleSave();
+  const handleSectionTwoSave = useCallback(async () => {
+    const isSaved = await volumeForm.handleSave();
     if (isSaved) {
       setProcessStep("section_three");
       setSectionTwoExpanded(false);
       setSectionThreeExpanded(true);
     }
   }, [volumeForm]);
+
+  const isSimpanEnabled =
+    (processStep === "section_three" || processStep === "all_complete") &&
+    attachmentUpload.allMandatoryUploaded &&
+    !isSimpanDone &&
+    !isSimpanLoading;
+
+  const isKirimEnabled = isSimpanDone && !isKirimLoading;
+
+  const handleFooterSimpan = useCallback(async () => {
+    const isValid = await volumeForm.form.trigger();
+    if (!isValid) {
+      toast.error("Lengkapi data volume sebelum menyimpan");
+      return;
+    }
+
+    setIsSimpanLoading(true);
+    try {
+      saveDraft(draftKey, volumeForm.form.getValues());
+      setIsSimpanDone(true);
+      setProcessStep("all_complete");
+      toast.success("Data SPK berhasil disimpan");
+    } finally {
+      setIsSimpanLoading(false);
+    }
+  }, [volumeForm.form, draftKey, toast]);
+
+  const handleFooterKirim = useCallback(async () => {
+    if (!workOrder) return;
+
+    setIsKirimLoading(true);
+
+    const formValues = volumeForm.form.getValues();
+    const result = await processSpkApi.processSubmit(workOrderId, {
+      volume: {
+        completion_date: formValues.completion_date,
+        volume_unit: "ton",
+        density: formValues.density_tons,
+        loading_volume_tons: formValues.loading_volume_tons,
+        unloading_volume_tons: formValues.unloading_volume_tons,
+      },
+    });
+
+    if (result.ok) {
+      clearDraft(draftKey);
+      toast.success("SPK berhasil diproses");
+      router.push("/work-orders/done");
+    } else {
+      toast.error(result.error.message);
+      setIsKirimLoading(false);
+    }
+  }, [workOrder, workOrderId, volumeForm.form, draftKey, toast, router]);
 
   return {
     workOrder,
@@ -115,5 +194,12 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
     onSectionOneChecked,
     volumeForm,
     handleSectionTwoSave,
+    attachmentUpload,
+    isSimpanEnabled,
+    isKirimEnabled,
+    isSimpanLoading,
+    isKirimLoading,
+    handleFooterSimpan,
+    handleFooterKirim,
   };
 }

@@ -14,6 +14,7 @@ import { useProcessSpkPresenter } from "./process-spk.presenter";
 import { SectionOneDataGrid } from "./process-spk-impl/section-one-data-grid";
 import { SectionTwoVolumeForm } from "./process-spk-impl/section-two-volume-form";
 import type { VoucherStatus } from "@terral/shared";
+import { SectionThreeAttachments } from "./process-spk-impl/section-three-attachments";
 
 export type ProcessSpkViewProps = {
   workOrderId: string;
@@ -74,6 +75,13 @@ export function ProcessSpkView({ workOrderId }: ProcessSpkViewProps): JSX.Elemen
     onSectionOneChecked,
     volumeForm,
     handleSectionTwoSave,
+    attachmentUpload,
+    isSimpanEnabled,
+    isKirimEnabled,
+    isSimpanLoading,
+    isKirimLoading,
+    handleFooterSimpan,
+    handleFooterKirim,
   } = useProcessSpkPresenter(workOrderId);
 
   const parentTitle = workOrder?.work_order_number ?? workOrderId;
@@ -149,6 +157,11 @@ export function ProcessSpkView({ workOrderId }: ProcessSpkViewProps): JSX.Elemen
               form={volumeForm.form}
               computed={volumeForm.computed}
               isSaving={volumeForm.isSaving}
+              isSaved={
+                volumeForm.isSaved ||
+                processStep === "section_three" ||
+                processStep === "all_complete"
+              }
               onSaveAction={handleSectionTwoSave}
               onFieldChangeAction={volumeForm.handleFieldChange}
             />
@@ -160,28 +173,42 @@ export function ProcessSpkView({ workOrderId }: ProcessSpkViewProps): JSX.Elemen
             locked={isSectionThreeLocked}
             onToggleAction={onToggleSectionThree}
           >
-            <div className="pt-5 text-center">
-              <p className="text-sm text-gray-400">
-                Upload lampiran akan tersedia setelah Section II disimpan.
-              </p>
-            </div>
+            <SectionThreeAttachments
+              uploadedFiles={attachmentUpload.uploadedFiles}
+              isUploading={attachmentUpload.isUploading}
+              othersSlots={attachmentUpload.othersSlots}
+              onFileSelectAction={attachmentUpload.handleFileSelect}
+              onDeleteOthersFileAction={attachmentUpload.handleDeleteOthersFile}
+              onAddOthersCardAction={attachmentUpload.handleAddOthersCard}
+            />
           </AccordionSection>
         </div>
 
-        {/* FE-S2-08 scope — footer buttons remain disabled until that task is implemented */}
         <div className="flex flex-wrap items-center justify-end gap-2.5 my-6 mx-4">
           <Button type="button" variant="outline" onClick={() => window.history.back()}>
             <ArrowLeft size={14} />
             Kembali
           </Button>
 
-          <Button type="button" variant="primary" disabled>
-            <Save size={14} />
+          <Button
+            type="button"
+            variant="primary"
+            disabled={!isSimpanEnabled}
+            onClick={handleFooterSimpan}
+            title={!isSimpanEnabled ? "Pastikan semua lampiran wajib sudah diupload" : undefined}
+          >
+            {isSimpanLoading ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
             Simpan
           </Button>
 
-          <Button type="button" variant="primary" disabled>
-            <Send size={14} />
+          <Button
+            type="button"
+            variant="primary"
+            disabled={!isKirimEnabled}
+            onClick={handleFooterKirim}
+            title={!isKirimEnabled ? "Pastikan data sudah disimpan sebelum mengirim" : undefined}
+          >
+            {isKirimLoading ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
             Kirim
           </Button>
         </div>
