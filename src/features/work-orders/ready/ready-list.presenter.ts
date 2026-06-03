@@ -43,9 +43,22 @@ export function useReadyListPresenter(): ReadyListPresenterReturn {
   toastRef.current = toast;
 
   useEffect(() => {
-    const timer = setTimeout(() => setDebouncedQuery(searchQuery), 500);
+    const timer = setTimeout(() => {
+      setDebouncedQuery(searchQuery);
+      setPage(1);
+    }, 500);
     return () => clearTimeout(timer);
   }, [searchQuery]);
+
+  const handleSetDateFrom = useCallback((val: string) => {
+    setDateFrom(val);
+    setPage(1);
+  }, []);
+
+  const handleSetDateTo = useCallback((val: string) => {
+    setDateTo(val);
+    setPage(1);
+  }, []);
 
   const fetchList = useCallback(async () => {
     setIsLoading(true);
@@ -75,9 +88,9 @@ export function useReadyListPresenter(): ReadyListPresenterReturn {
     searchQuery,
     setSearchQuery,
     dateFrom,
-    setDateFrom,
+    setDateFrom: handleSetDateFrom,
     dateTo,
-    setDateTo,
+    setDateTo: handleSetDateTo,
     userRole: user?.role,
     refetch: fetchList,
   };
