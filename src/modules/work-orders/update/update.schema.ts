@@ -10,6 +10,11 @@ export const updateWorkOrderResponseSchema = successEnvelope(
 );
 export type UpdateWorkOrderResponse = z.infer<typeof updateWorkOrderResponseSchema>;
 
+export const updateWorkOrderParamsSchema = z.object({
+  id: z.string().uuid("ID must be UUID"),
+});
+export type UpdateWorkOrderParams = z.infer<typeof updateWorkOrderParamsSchema>;
+
 export const MOCK_REQUEST: UpdateWorkOrderRequest = {
   destination_location_id: "d2a4e10f-2c8b-4a01-9a0d-1d2f00002099",
 };

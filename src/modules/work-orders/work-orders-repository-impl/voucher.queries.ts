@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { vouchers } from "@/db/schema";
 import type { VoucherRow } from "@/db/schema";
@@ -17,4 +18,27 @@ export async function insertVoucher(voucherInput: NewVoucher, tx?: Tx): Promise<
     );
   }
   return row;
+}
+
+/**
+ * Update the amount of a voucher.
+ */
+export async function updateVoucherAmount(
+  voucherId: string,
+  amount: string,
+  tx?: Tx,
+): Promise<void> {
+  const client: QueryClient = tx ?? db;
+  await client.update(vouchers).set({ amount }).where(eq(vouchers.id, voucherId));
+}
+
+/**
+ * Invalidate an active voucher.
+ */
+export async function invalidateVoucher(voucherId: string, tx?: Tx): Promise<void> {
+  const client: QueryClient = tx ?? db;
+  await client
+    .update(vouchers)
+    .set({ status: "invalidated", invalidatedAt: new Date() })
+    .where(eq(vouchers.id, voucherId));
 }

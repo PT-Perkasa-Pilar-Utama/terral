@@ -3509,6 +3509,18 @@
           "data"
         ]
       },
+      "updateWorkOrderParamsSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
       "UpdateWorkOrderRequest": {
         "$ref": "#/components/schemas/workOrderPatchSchema"
       },
