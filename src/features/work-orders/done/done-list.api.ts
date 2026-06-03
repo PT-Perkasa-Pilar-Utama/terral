@@ -1,4 +1,4 @@
-import { apiFetch } from "@/lib/api-client";
+import { apiFetchText } from "@/lib/api-client";
 import type { ApiResult } from "@/lib/api-client";
 import type { WorkOrderListItem } from "@/modules/work-orders/work-orders.schema";
 
@@ -31,14 +31,31 @@ export const doneListApi = {
     if (dateFrom) params.set("order_date_from", dateFrom);
     if (dateTo) params.set("order_date_to", dateTo);
 
-    const res = await apiFetch<WorkOrderListItem[]>(`/work-orders?${params.toString()}`);
+    const res = await apiFetchText(`/work-orders?${params.toString()}`);
     if (!res.ok) return res;
 
-    const fallbackMeta: DoneListMeta = { page, limit, total: res.data.length };
+    try {
+      const payload = JSON.parse(res.data);
+      if (payload.success) {
+        return {
+          ok: true,
+          data: {
+            items: payload.data as WorkOrderListItem[],
+            meta: payload.meta as DoneListMeta,
+          },
+        };
+      }
+    } catch {
+      // Fallback
+    }
 
     return {
-      ok: true,
-      data: { items: res.data, meta: fallbackMeta },
+      ok: false,
+      error: {
+        code: "MALFORMED_RESPONSE",
+        message: "Respons server tidak valid",
+      },
+      status: 200,
     };
   },
 };
