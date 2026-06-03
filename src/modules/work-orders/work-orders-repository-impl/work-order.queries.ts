@@ -276,3 +276,15 @@ export async function findWorkOrderDetailById(
         : null,
   };
 }
+
+/**
+ * Update work order fields.
+ */
+export async function updateWorkOrderFields(
+  workOrderId: string,
+  fields: Partial<typeof workOrders.$inferInsert>,
+  tx?: Tx,
+): Promise<void> {
+  const client: QueryClient = tx ?? db;
+  await client.update(workOrders).set(fields).where(eq(workOrders.id, workOrderId));
+}
