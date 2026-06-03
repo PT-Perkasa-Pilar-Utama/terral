@@ -26,15 +26,10 @@ export default function ListTable({ data, isLoading, userRole }: ListTableProps)
     if (data.length === 0) return <TableEmpty colSpan={9} />;
 
     return data.map((item) => {
-      const isFieldman2 = userRole === "fieldman_2";
-      const actionHref = isFieldman2
-        ? `/work-orders/${item.id}/process`
-        : `/work-orders/${item.id}/detail`;
-
       return (
         <TableRow key={item.id}>
           <TableCell>
-            <TableLink href={actionHref}>{item.work_order_number}</TableLink>
+            <TableLink href={`/work-orders/${item.id}/detail`}>{item.work_order_number}</TableLink>
           </TableCell>
           <TableCell>{item.delivery_note_number}</TableCell>
           <TableCell>{item.customer?.name || "-"}</TableCell>
