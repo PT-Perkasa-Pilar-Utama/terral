@@ -21,6 +21,7 @@ export default function Pagination({
 }: PaginationProps): JSX.Element {
   const totalPages =
     totalCount !== undefined ? Math.max(1, Math.ceil(totalCount / limit)) : undefined;
+  const displayPage = totalPages !== undefined ? Math.min(page, totalPages) : page;
   return (
     <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-4 text-sm text-gray-600">
       <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-start">
@@ -53,12 +54,14 @@ export default function Pagination({
           <ChevronLeft size={16} />
         </button>
         <span className="px-2">
-          {totalPages !== undefined ? `Halaman ${page} dari ${totalPages}` : `Halaman ${page}`}
+          {totalPages !== undefined
+            ? `Halaman ${displayPage} dari ${totalPages}`
+            : `Halaman ${displayPage}`}
         </span>
         <button
           type="button"
           onClick={() => onPageChange(page + 1)}
-          disabled={!hasMore}
+          disabled={totalPages !== undefined ? page >= totalPages : !hasMore}
           className="p-1 rounded border border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
           aria-label="Halaman selanjutnya"
         >
