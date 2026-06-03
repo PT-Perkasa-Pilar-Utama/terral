@@ -3,8 +3,12 @@ import { accessCookieHeader, refreshCookieHeader } from "../auth.cookies";
 import { loginRequestSchema } from "./login.schema";
 import { loginService } from "./login.service";
 import { jsonOk, jsonError, jsonFromUnknown } from "@/lib/http";
+import { requestLogger } from "@/lib/logger";
 
 export async function loginHandler(req: NextRequest): Promise<Response> {
+  const requestId = req.headers.get("x-request-id") ?? "";
+  const reqLog = requestLogger(requestId);
+
   try {
     const body = await req.json().catch(() => null);
     const parsed = loginRequestSchema.safeParse(body);
@@ -17,10 +21,13 @@ export async function loginHandler(req: NextRequest): Promise<Response> {
           details.push({ field, message: "Field ini wajib diisi" });
         }
       }
+      reqLog.warn({ reason: "validation_error" }, "login failed");
       return jsonError("VALIDATION_ERROR", "Data tidak valid", 400, details);
     }
 
     const result = await loginService(parsed.data);
+
+    reqLog.info({ username: parsed.data.username, success: true }, "login succeeded");
 
     const response = jsonOk({
       access_token: result.access_token,
@@ -33,6 +40,7 @@ export async function loginHandler(req: NextRequest): Promise<Response> {
 
     return response;
   } catch (err) {
+    reqLog.warn({ username: "unknown", success: false, err }, "login failed");
     return jsonFromUnknown(err);
   }
 }

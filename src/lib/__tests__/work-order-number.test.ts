@@ -137,28 +137,29 @@ describe("allocateWorkOrderNumber (Redis happy path)", () => {
     expect(redis.expire).toHaveBeenCalled();
   });
 
-  it("reports sync failures via console.error on Redis happy path rather than swallowing silently", async () => {
+  it("reports sync failures via logger.warn on Redis happy path rather than swallowing silently", async () => {
     redis.incr.mockImplementation(async () => 17);
     const mockError = new Error("db sync failure");
     db.insert = () => {
       throw mockError;
     };
 
-    const originalError = console.error;
-    let loggedError: unknown = null;
-    console.error = (...args: unknown[]) => {
-      loggedError = args.join(" ");
-    };
+    const warnMock = mock(() => {});
+    mock.module("@/lib/logger", () => ({
+      logger: { warn: warnMock, info: mock(() => {}), error: mock(() => {}) },
+      requestLogger: mock(() => ({
+        warn: mock(() => {}),
+        info: mock(() => {}),
+        error: mock(() => {}),
+      })),
+    }));
 
-    try {
-      const at = new Date("2026-01-10T08:00:00Z");
-      const number = await allocateWorkOrderNumber(db, redis, at);
-      expect(number).toBe("260110-0017");
-      expect(loggedError).toContain("Redis-success opportunistic Postgres sync failed:");
-      expect(loggedError).toContain("db sync failure");
-    } finally {
-      console.error = originalError;
-    }
+    const at = new Date("2026-01-10T08:00:00Z");
+    const number = await allocateWorkOrderNumber(db, redis, at);
+    expect(number).toBe("260110-0017");
+    expect(warnMock).toHaveBeenCalled();
+    const firstCall = warnMock.mock.calls[0] as unknown as [{ err: unknown }];
+    expect(firstCall[0].err).toBe(mockError);
   });
 });
 
