@@ -234,7 +234,10 @@ Fieldman 2 `"Selesai"` action on the Ongoing list. Transitions `ongoing -> ready
 Response 200:
 
 ```json
-{ "success": true, "data": { "id": "uuid", "status": "ready_to_process" } }
+{
+  "success": true,
+  "data": { "id": "uuid", "status": "ready_to_process", "submitted_at": "2025-01-01T00:00:00Z" }
+}
 ```
 
 Errors:
