@@ -3377,6 +3377,17 @@
           "destination_location_id": {
             "type": "string",
             "format": "uuid"
+          },
+          "vehicle_category_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "vehicle_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "plate_number": {
+            "type": "string"
           }
         },
         "required": [

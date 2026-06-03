@@ -8,12 +8,13 @@ import { jsonFromUnknown } from "@/lib/http";
 export async function travelAllowanceRatesLookupHandler(req: NextRequest): Promise<Response> {
   try {
     const { searchParams } = new URL(req.url);
-    const originLocationId = searchParams.get("origin_location_id");
-    const destinationLocationId = searchParams.get("destination_location_id");
 
     const parsed = travelAllowanceRatesLookupQuerySchema.safeParse({
-      origin_location_id: originLocationId,
-      destination_location_id: destinationLocationId,
+      origin_location_id: searchParams.get("origin_location_id") || undefined,
+      destination_location_id: searchParams.get("destination_location_id") || undefined,
+      vehicle_category_id: searchParams.get("vehicle_category_id") || undefined,
+      vehicle_id: searchParams.get("vehicle_id") || undefined,
+      plate_number: searchParams.get("plate_number") || undefined,
     });
 
     if (!parsed.success) {
