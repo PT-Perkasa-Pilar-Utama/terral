@@ -10,6 +10,10 @@ export type FilterBarProps = {
   setDateFrom: (val: string) => void;
   dateTo: string;
   setDateTo: (val: string) => void;
+  /**
+   * Hide the "Buat SPK" button. Used for Done list where Fieldman 1 should not see the create button.
+   * @default false
+   */
   hideCreateButton?: boolean | undefined;
 };
 

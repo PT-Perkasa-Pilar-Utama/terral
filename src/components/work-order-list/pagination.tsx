@@ -5,10 +5,9 @@ import { Select } from "@/components/dropdown";
 export type PaginationProps = {
   page: number;
   limit: number;
-  totalCount?: number;
+  totalCount: number;
   onPageChange: (page: number) => void;
   onLimitChange: (limit: number) => void;
-  hasMore: boolean;
 };
 
 export default function Pagination({
@@ -17,11 +16,9 @@ export default function Pagination({
   totalCount,
   onPageChange,
   onLimitChange,
-  hasMore,
 }: PaginationProps): JSX.Element {
-  const totalPages =
-    totalCount !== undefined ? Math.max(1, Math.ceil(totalCount / limit)) : undefined;
-  const displayPage = totalPages !== undefined ? Math.min(page, totalPages) : page;
+  const totalPages = Math.max(1, Math.ceil(totalCount / limit));
+  const displayPage = Math.min(page, totalPages);
   return (
     <div className="px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 mt-4 text-sm text-gray-600">
       <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-start">
@@ -53,15 +50,11 @@ export default function Pagination({
         >
           <ChevronLeft size={16} />
         </button>
-        <span className="px-2">
-          {totalPages !== undefined
-            ? `Halaman ${displayPage} dari ${totalPages}`
-            : `Halaman ${displayPage}`}
-        </span>
+        <span className="px-2">{`Halaman ${displayPage} dari ${totalPages}`}</span>
         <button
           type="button"
           onClick={() => onPageChange(page + 1)}
-          disabled={totalPages !== undefined ? page >= totalPages : !hasMore}
+          disabled={page >= totalPages}
           className="p-1 rounded border border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
           aria-label="Halaman selanjutnya"
         >
