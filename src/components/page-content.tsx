@@ -6,6 +6,13 @@ export type PageContentProps = {
   className?: string;
 };
 
+/**
+ * PageContent wraps the main section of a page below the header.
+ * Note: To support full-bleed elements (like tables that span edge-to-edge),
+ * this component does not apply global horizontal padding. Consumers or child
+ * components (e.g. forms, filters, pagination) must handle their own padding,
+ * typically using "px-4 sm:px-6".
+ */
 export function PageContent({
   description,
   children,
