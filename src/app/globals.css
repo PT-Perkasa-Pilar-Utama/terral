@@ -33,8 +33,8 @@
   --color-surface-elevated: #ffffff;
   --color-divider: #e2e8f0;
 
-+  /* Typography. Exo 2 is the primary typeface (loaded from public/Exo2.ttf).
-+     System fonts serve as fallbacks. */
+  /* Typography. Exo 2 is the primary typeface (loaded from public/Exo2.ttf).
+     System fonts serve as fallbacks. */
   --font-sans: "Exo 2", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   /* Component sizing. Buttons are full-width on forms; cards have 12px radius. */
