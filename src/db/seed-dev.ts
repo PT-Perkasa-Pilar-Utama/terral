@@ -9,12 +9,14 @@ import { drizzle } from "drizzle-orm/bun-sql";
 import { eq, inArray, sql as drizzleSql } from "drizzle-orm";
 import { DEV_SEED_REQUIRED_TABLES, assertTablesExist } from "./db-preflight";
 import * as schema from "./schema";
+import type { VehicleSeedData } from "./seed-data";
 import {
   seedCustomers,
   seedDrivers,
   seedLocationCodes,
   seedLocations,
   seedMaterials,
+  seedSuppliers,
   seedTravelAllowanceRates,
   seedVehicles,
 } from "./seed-data";
@@ -64,14 +66,23 @@ await db
   .onConflictDoNothing({ target: schema.users.username });
 
 console.log("Seeding vehicle categories...");
-const VEHICLE_CATEGORIES = ["DTT GENJO", "DTT GEARBOX", "DTT BU", "DT CDD", "DT ENGKEL"];
+const VEHICLE_CATEGORIES = ["DTT GENJO", "DTT GEARBOX", "DTT BU", "DT CDD", "DT ENGKEL", "DTT"];
 await db
   .insert(schema.vehicleCategories)
   .values(VEHICLE_CATEGORIES.map((name) => ({ name })))
   .onConflictDoNothing({ target: schema.vehicleCategories.name });
 
+console.log("Seeding suppliers...");
+await db
+  .insert(schema.suppliers)
+  .values(seedSuppliers)
+  .onConflictDoNothing({ target: schema.suppliers.code });
+
 const seededCategories = await db.select().from(schema.vehicleCategories);
 const categoryMap = new Map(seededCategories.map((c) => [c.name, c.id]));
+
+const seededSuppliers = await db.select().from(schema.suppliers);
+const supplierMap = new Map(seededSuppliers.map((s) => [s.code, s.id]));
 
 console.log("Seeding master data...");
 await db
@@ -89,16 +100,22 @@ await db
   .values(seedLocations)
   .onConflictDoNothing({ target: schema.locations.code });
 
-const vehicleInserts = seedVehicles.map((v) => {
+const vehicleInserts = seedVehicles.map((v: VehicleSeedData) => {
   const vehicleCategoryId = categoryMap.get(v.vehicleCategory);
   if (!vehicleCategoryId) {
     throw new Error(`Category ${v.vehicleCategory} not seeded.`);
   }
+  const supplierId = v.supplierId ? (supplierMap.get(v.supplierId) ?? null) : null;
   return {
     plateNumber: v.plateNumber,
     vehicleType: v.vehicleType,
     vehicleCategoryId,
     capacity: v.capacity,
+    length: v.length,
+    width: v.width,
+    height: v.height,
+    volume: v.volume,
+    supplierId,
   };
 });
 

@@ -2,6 +2,8 @@ import type { SQL } from "bun";
 
 export const DEV_SEED_REQUIRED_TABLES = [
   "users",
+  "suppliers",
+  "vehicle_categories",
   "customers",
   "materials",
   "locations",
