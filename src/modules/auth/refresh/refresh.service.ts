@@ -5,6 +5,7 @@ import { auditService } from "@/modules/audit/audit.service";
 import { db } from "@/db/client";
 import { UnauthorizedError, InternalError } from "@/lib/errors";
 import { roleSchema } from "@terral/shared";
+import { logger } from "@/lib/logger";
 import type { RefreshResponse } from "./refresh.schema";
 
 const REFRESH_ERROR_MESSAGE = "Sesi tidak valid atau sudah berakhir";
@@ -69,7 +70,7 @@ export async function refreshService(input: RefreshServiceInput): Promise<Refres
       });
     });
   } catch (auditErr) {
-    console.error("[refreshService] audit log failed (non-fatal):", auditErr);
+    logger.warn({ err: auditErr }, "audit log failed during token refresh (non-fatal)");
   }
 
   return {
