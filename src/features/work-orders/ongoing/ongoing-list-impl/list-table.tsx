@@ -1,5 +1,4 @@
 import type { JSX } from "react";
-import Link from "next/link";
 import type { WorkOrderListItem } from "@/modules/work-orders/work-orders.schema";
 import ActionMenu from "./action-menu";
 import { formatDate } from "@/lib/utils";
@@ -12,6 +11,7 @@ import {
   TableCell,
   TableLoading,
   TableEmpty,
+  TableLink,
 } from "@/components/table";
 
 export type ListTableProps = {
@@ -35,14 +35,11 @@ export default function ListTable({
       <TableRow key={item.id}>
         <TableCell>
           {userRole === "fieldman_2" || userRole === "super_admin" ? (
-            <Link
-              href={`/work-orders/${item.id}/detail`}
-              className="text-blue-600 hover:underline hover:text-blue-800 transition-colors"
-            >
-              {item.work_order_number}
-            </Link>
+            <TableLink href={`/work-orders/${item.id}/detail`}>
+              {item.display_number || item.work_order_number}
+            </TableLink>
           ) : (
-            item.work_order_number
+            item.display_number || item.work_order_number
           )}
         </TableCell>
         <TableCell>{item.delivery_note_number}</TableCell>
