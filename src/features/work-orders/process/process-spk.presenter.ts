@@ -90,8 +90,8 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
   }, [toast]);
 
   const handleSectionTwoSave = useCallback(() => {
-    volumeForm.handleSave();
-    if (volumeForm.form.formState.isValid) {
+    const isSaved = volumeForm.handleSave();
+    if (isSaved) {
       setProcessStep("section_three");
       setSectionTwoExpanded(false);
       setSectionThreeExpanded(true);
