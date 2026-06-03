@@ -125,7 +125,7 @@ export function ProcessSpkView({ workOrderId }: ProcessSpkViewProps): JSX.Elemen
         </div>
 
         {/* FE-S2-08 scope — footer buttons remain disabled until that task is implemented */}
-        <div className="flex flex-wrap items-center justify-end gap-2.5 mt-10">
+        <div className="flex flex-wrap items-center justify-end gap-2.5 my-6 mx-4">
           <Button type="button" variant="outline" onClick={() => window.history.back()}>
             <ArrowLeft size={14} />
             Kembali

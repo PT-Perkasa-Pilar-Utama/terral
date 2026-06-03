@@ -69,8 +69,8 @@ export function SectionTwoVolumeForm({
   return (
     <div className="pt-4 space-y-6">
       <div className="overflow-x-auto">
-        <div className="border border-gray-200 overflow-hidden">
-          <table className="w-full text-sm text-left table-fixed">
+        <div className="border-y border-gray-200 overflow-hidden min-w-175">
+          <table className="w-full min-w-175 text-xs md:text-sm text-left table-fixed">
             <tbody className="divide-y divide-gray-200">
               <tr className="divide-x divide-gray-200">
                 <td className="px-6 py-3 text-gray-600 w-1/3">Tanggal Selesai</td>
