@@ -88,7 +88,7 @@ export default function Sidebar({ collapsed = false }: SidebarProps): React.JSX.
 
         {/* ── Audit Trail ── */}
         <Link
-          href="/audit-trail"
+          href="/audit"
           className={`
             flex items-center gap-3 mx-2 px-4 py-3 rounded-md
             ${
