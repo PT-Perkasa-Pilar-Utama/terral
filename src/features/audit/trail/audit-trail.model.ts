@@ -1,0 +1,39 @@
+export type AuditLog = {
+  id: string;
+  module: string;
+  entity_type: string;
+  entity_id: string;
+  record_label: string;
+  action: string;
+  field_changed: string;
+  field_label: string;
+  old_value: string;
+  new_value: string;
+  user: { id: string; name: string; username: string };
+  ip_address: string;
+  created_at: string;
+};
+
+export type AuditFilters = {
+  module: string;
+  action: string;
+  record_id: string;
+  date_from: string;
+  date_to: string;
+  user_id: string;
+};
+
+export type AuditTrailState = {
+  logs: AuditLog[];
+  isLoading: boolean;
+  error: string | null;
+  filters: AuditFilters;
+};
+
+export type AuditTrailActions = {
+  onFilterChange: (key: keyof AuditFilters, value: string) => void;
+  onExportExcel: () => void;
+  onSort: (column: string) => void;
+};
+
+export type AuditTrailViewProps = AuditTrailState & AuditTrailActions;
