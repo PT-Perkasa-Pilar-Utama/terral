@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import type { AuthUser } from "@/middleware/auth";
 import type { RouteContext } from "@/middleware/rbac";
-import { ValidationError, InvalidTransitionError } from "@/lib/errors";
+import { ValidationError } from "@/lib/errors";
 import { jsonOk, jsonFromUnknown, ipFromRequest } from "@/lib/http";
 import { updateWorkOrderParamsSchema, updateWorkOrderRequestSchema } from "./update.schema";
 import { updateService } from "./update.service";
@@ -28,16 +28,11 @@ export async function updateHandler(
 
     const rawBody = await req.json();
 
-    // 2. Reject direct status transitions here per API specification
-    if ("status" in rawBody) {
-      throw new InvalidTransitionError("Transisi status tidak diizinkan");
-    }
-
-    // 3. Parse and validate request body
+    // 2. Parse and validate request body
     const bodyParsed = updateWorkOrderRequestSchema.safeParse(rawBody);
     if (!bodyParsed.success) {
       const details = bodyParsed.error.issues.map((issue) => ({
-        field: issue.path.join("."),
+        field: issue.path.join(".") || "body",
         message: issue.message,
       }));
       throw new ValidationError("Data tidak valid", details);
