@@ -172,6 +172,11 @@ export async function createWorkOrderService(
       ipAddress: input.ipAddress,
     });
 
+    // 4d. Invalidate autocomplete cache for driver & vehicle since they are now booked (inside transaction for consistency)
+    const { invalidateCacheNamespace } = await import("@/lib/cache");
+    await invalidateCacheNamespace("mdcache:drivers:*");
+    await invalidateCacheNamespace("mdcache:vehicles:*");
+
     const status = workOrderRow.status;
     if (status !== "ongoing" && status !== "ready_to_process" && status !== "done") {
       throw new UnprocessableEntityError("INVALID_STATUS", `Invalid status: ${status}`);
