@@ -1,12 +1,14 @@
 "use client";
 
 import type { JSX } from "react";
-import { Loader2, ArrowLeft, Save, Send } from "lucide-react";
+import { Loader2, ArrowLeft, Save, Send, TicketCheck, Circle } from "lucide-react";
+import type { WorkOrderDetail } from "@/modules/work-orders/work-orders.schema";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 import { PageContent } from "@/components/page-content";
 import { AccordionSection } from "@/components/accordion-section";
 import { Badge } from "@/components/badge";
+import type { BadgeVariant } from "@/components/badge";
 import Button from "@/components/button";
 import { useProcessSpkPresenter } from "./process-spk.presenter";
 import { SectionOneDataGrid } from "./process-spk-impl/section-one-data-grid";
@@ -15,6 +17,42 @@ import { SectionTwoVolumeForm } from "./process-spk-impl/section-two-volume-form
 export type ProcessSpkViewProps = {
   workOrderId: string;
 };
+
+type VoucherStatusConfig = {
+  label: string;
+  variant: BadgeVariant;
+};
+
+const VOUCHER_STATUS_MAP: Record<"active" | "invalidated" | "redeemed", VoucherStatusConfig> = {
+  redeemed: { label: "Voucher Redeemed", variant: "success" },
+  active: { label: "Voucher Aktif", variant: "info" },
+  invalidated: { label: "Voucher Invalidated", variant: "warning" },
+};
+
+function VoucherHeaderSlot({ workOrder }: { workOrder: WorkOrderDetail }): JSX.Element | null {
+  const voucher = workOrder.primary_voucher;
+  if (!voucher) return null;
+
+  const config = VOUCHER_STATUS_MAP[voucher.status];
+
+  return (
+    <>
+      <Badge variant={config.variant}>
+        <Circle size={8} strokeWidth={4} className="mr-1.5" />
+        {config.label}
+      </Badge>
+      <div className="w-px h-5 bg-gray-200 mx-2" />
+      <button
+        type="button"
+        className="flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 transition-colors cursor-pointer"
+        title="Redeem History"
+      >
+        <TicketCheck size={18} />
+        Redeem History
+      </button>
+    </>
+  );
+}
 
 export function ProcessSpkView({ workOrderId }: ProcessSpkViewProps): JSX.Element {
   const {
@@ -64,7 +102,11 @@ export function ProcessSpkView({ workOrderId }: ProcessSpkViewProps): JSX.Elemen
 
   return (
     <PageContainer>
-      <PageHeader parentTitle={parentTitle} title="PROSES SPK" />
+      <PageHeader
+        parentTitle={parentTitle}
+        title="PROSES SPK"
+        rightSlot={<VoucherHeaderSlot workOrder={workOrder} />}
+      />
 
       <PageContent>
         <div className="space-y-4">
@@ -124,7 +166,6 @@ export function ProcessSpkView({ workOrderId }: ProcessSpkViewProps): JSX.Elemen
           </AccordionSection>
         </div>
 
-        {/* FE-S2-08 scope — footer buttons remain disabled until that task is implemented */}
         <div className="flex flex-wrap items-center justify-end gap-2.5 my-6 mx-4">
           <Button type="button" variant="outline" onClick={() => window.history.back()}>
             <ArrowLeft size={14} />
