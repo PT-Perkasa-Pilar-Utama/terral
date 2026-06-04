@@ -46,6 +46,7 @@ function VoucherHeaderSlot({ workOrder }: { workOrder: WorkOrderDetail }): JSX.E
       <button
         type="button"
         className="flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 transition-colors cursor-pointer"
+        aria-label="Redeem History"
         title="Redeem History"
       >
         <TicketCheck size={18} />
@@ -167,6 +168,7 @@ export function ProcessSpkView({ workOrderId }: ProcessSpkViewProps): JSX.Elemen
           </AccordionSection>
         </div>
 
+        {/* FE-S2-08 scope — footer buttons remain disabled until that task is implemented */}
         <div className="flex flex-wrap items-center justify-end gap-2.5 my-6 mx-4">
           <Button type="button" variant="outline" onClick={() => window.history.back()}>
             <ArrowLeft size={14} />
