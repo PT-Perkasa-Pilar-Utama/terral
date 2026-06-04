@@ -52,7 +52,6 @@ export default function ReadyListView(): JSX.Element {
           totalCount={totalCount}
           onPageChange={setPage}
           onLimitChange={setLimit}
-          hasMore={data.length === limit}
         />
       </PageContent>
     </PageContainer>
