@@ -1,6 +1,7 @@
-import { apiFetchText } from "@/lib/api-client";
+import { apiFetch, apiFetchText } from "@/lib/api-client";
 import type { ApiResult } from "@/lib/api-client";
 import type { WorkOrderListItem } from "@/modules/work-orders/work-orders.schema";
+import type { VoucherReprintResponse } from "@/modules/documents/voucher-reprint/voucher-reprint.schema";
 
 export type ReadyListMeta = {
   page: number;
@@ -54,5 +55,13 @@ export const readyListApi = {
       },
       status: 200,
     };
+  },
+
+  async reprintPrimaryVoucher(
+    voucherId: string,
+  ): Promise<ApiResult<VoucherReprintResponse["data"]>> {
+    return apiFetch<VoucherReprintResponse["data"]>(`/documents/vouchers/${voucherId}/reprint`, {
+      method: "POST",
+    });
   },
 };
