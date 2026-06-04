@@ -7,41 +7,10 @@ import {
   UnprocessableEntityError,
 } from "@/lib/errors";
 import { mockState, resetMockState, mockAuditLog } from "./update-test.mocks";
+import { BASE_WORK_ORDER } from "./update-test-mocks/fixtures";
 
 // Import service after mock definitions
 const { updateService } = await import("./update.service");
-
-const BASE_WORK_ORDER = {
-  id: "wo-uuid",
-  workOrderNumber: "260110-0017",
-  displayNumber: null,
-  status: "ongoing" as const,
-  orderDate: "2026-01-10",
-  orderType: "trucking_material" as const,
-  deliveryNoteNumber: "2600018",
-  deliveryOrderNumber: "260006",
-  hasTravelAllowance: true,
-  travelAllowanceAmount: "500000.00",
-  createdAt: new Date(),
-  updatedAt: null,
-  completedAt: null,
-  vehicleType: "internal" as const,
-  customer: { id: "cust-1", code: "PBI", name: "PT PBI" },
-  material: { id: "mat-1", code: "SCR-B", name: "Screening Item B" },
-  originLocation: { id: "loc-1", name: "Ciamis" },
-  destinationLocation: { id: "loc-2", name: "Cianjur" },
-  vehicle: { id: "veh-1", plateNumber: "B 9898 AKK" },
-  driver: { id: "drv-1", name: "Yusuf" },
-  primaryVoucher: {
-    id: "voucher-1",
-    status: "active" as const,
-    reprintCount: 0,
-    issuedAt: new Date(),
-    redeemedAt: null,
-  },
-  additionalVoucher: null,
-  volume: null,
-};
 
 describe("updateService validations and execution", () => {
   beforeEach(() => {
