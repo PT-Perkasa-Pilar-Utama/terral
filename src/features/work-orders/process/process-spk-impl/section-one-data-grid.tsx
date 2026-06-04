@@ -2,9 +2,10 @@
 
 import type { JSX } from "react";
 import type { WorkOrderDetail } from "@/modules/work-orders/work-orders.schema";
-import { Pencil, CheckSquare } from "lucide-react";
+import { PencilLine, CheckCheck } from "lucide-react";
 import Button from "@/components/button";
 import { LinkButton } from "@/components/button";
+import { formatDisplayDateIndo } from "@/lib/utils";
 
 export type SectionOneDataGridProps = {
   workOrder: WorkOrderDetail;
@@ -12,16 +13,16 @@ export type SectionOneDataGridProps = {
   onSectionOneCheckedAction: () => void;
 };
 
-type GridRow = {
+type GridCell = {
   label: string;
   value: string;
 };
 
-function formatOrderType(type: string): string {
+function formatOrderType(type: "trucking_material" | "trucking_only"): string {
   return type === "trucking_material" ? "Trucking & Material" : "Trucking Only";
 }
 
-function formatVehicleType(type: string): string {
+function formatVehicleType(type: "internal" | "external"): string {
   return type === "internal" ? "Internal" : "External";
 }
 
@@ -29,28 +30,39 @@ function formatCurrency(amount: number): string {
   return `Rp ${amount.toLocaleString("id-ID")}`;
 }
 
-function buildGridRows(wo: WorkOrderDetail): GridRow[] {
-  return [
-    { label: "No. SPK", value: wo.work_order_number },
-    { label: "Tanggal Order", value: wo.order_date },
+function buildGridColumns(wo: WorkOrderDetail): [GridCell[], GridCell[], GridCell[]] {
+  const column1: GridCell[] = [
+    { label: "Nomor SPK", value: wo.work_order_number },
+    { label: "Tanggal Order", value: formatDisplayDateIndo(wo.order_date) },
     { label: "Jenis Order", value: formatOrderType(wo.order_type) },
     { label: "Nama Pelanggan", value: wo.customer.name },
+    { label: "Nama Material", value: wo.material?.name ?? "-" },
+  ];
+
+  const column2: GridCell[] = [
     { label: "Lokasi Asal", value: wo.origin_location.name },
     { label: "Lokasi Tujuan", value: wo.destination_location.name },
-    {
-      label: "Nama Material",
-      value: wo.material?.name ?? "-",
-    },
     { label: "Jenis Kendaraan", value: formatVehicleType(wo.vehicle_type) },
     { label: "Nopol Kendaraan", value: wo.vehicle.plate_number },
     { label: "Nama Sopir", value: wo.driver.name },
-    { label: "No. Surat Jalan", value: wo.delivery_note_number },
-    { label: "Nomor DO", value: wo.delivery_order_number ?? "-" },
-    {
-      label: "Uang Jalan Dimuka",
-      value: wo.has_travel_allowance ? formatCurrency(wo.travel_allowance_amount) : "Tidak ada",
-    },
   ];
+
+  const travelAllowanceValue = wo.has_travel_allowance
+    ? formatCurrency(wo.travel_allowance_amount)
+    : "Rp 0";
+
+  const column3: GridCell[] = [
+    { label: "Nomor Surat Jalan", value: wo.delivery_note_number },
+    { label: "Nomor DO", value: wo.delivery_order_number ?? "-" },
+    { label: "Uang Jalan dimuka", value: travelAllowanceValue },
+    {
+      label: "Penambahan Uang Jalan dimuka",
+      value: formatCurrency(wo.additional_travel_allowance_amount),
+    },
+    { label: "Total Uang Jalan dimuka", value: formatCurrency(wo.total_travel_allowance_amount) },
+  ];
+
+  return [column1, column2, column3];
 }
 
 export function SectionOneDataGrid({
@@ -58,28 +70,39 @@ export function SectionOneDataGrid({
   isSectionOneChecked,
   onSectionOneCheckedAction,
 }: SectionOneDataGridProps): JSX.Element {
-  const rows = buildGridRows(workOrder);
+  const [col1, col2, col3] = buildGridColumns(workOrder);
+
+  const allCells: GridCell[] = [];
+  for (let i = 0; i < 5; i++) {
+    if (col1[i]) allCells.push(col1[i] as GridCell);
+    if (col2[i]) allCells.push(col2[i] as GridCell);
+    if (col3[i]) allCells.push(col3[i] as GridCell);
+  }
 
   return (
-    <div className="pt-4 px-6 space-y-6">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
-        {rows.map((row) => (
-          <div key={row.label} className="flex gap-2">
-            <span className="text-sm text-gray-500 w-40 shrink-0">{row.label}</span>
-            <span className="text-sm text-gray-800 font-medium">{row.value}</span>
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-gray-200 border-y border-gray-200">
+        {allCells.map((cell, idx) => (
+          <div key={`${cell.label}-${idx}`} className="bg-white px-6 py-3">
+            <div className="flex items-center justify-between gap-4">
+              <span className="text-gray-500 text-sm">{cell.label}</span>
+              <span className="text-gray-900 text-sm font-medium text-right wrap-break-word">
+                {cell.value}
+              </span>
+            </div>
           </div>
         ))}
       </div>
 
       {!isSectionOneChecked && (
-        <div className="flex flex-wrap items-center justify-end gap-2.5">
+        <div className="flex flex-wrap items-center justify-end gap-2.5 px-6">
           <LinkButton variant="outline" href={`/work-orders/${workOrder.id}/edit`}>
-            <Pencil size={14} />
+            <PencilLine size={14} />
             Edit SPK
           </LinkButton>
 
           <Button type="button" variant="primary" onClick={onSectionOneCheckedAction}>
-            <CheckSquare size={14} />
+            <CheckCheck size={14} />
             Section 1 Checked
           </Button>
         </div>
