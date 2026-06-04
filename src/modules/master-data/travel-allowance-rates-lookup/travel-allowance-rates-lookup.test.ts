@@ -5,28 +5,25 @@ import { UnprocessableEntityError, DomainError } from "@/lib/errors";
 
 let mockRatesResult: TravelAllowanceRateRow[] = [];
 let mockVehicleResult: Record<string, unknown>[] = [];
-let selectedTableName = "";
+let isVehicleQuery = false;
 
-mock.module("@/db/client", () => {
-  const chain = {
-    select: () => chain,
-    from: (table: unknown) => {
-      selectedTableName =
-        table && typeof table === "object" && "keyAsName" in table
-          ? String((table as { keyAsName: unknown }).keyAsName)
-          : "";
-      return chain;
-    },
-    where: () => chain,
-    limit: () => {
-      if (selectedTableName === "vehicles") {
-        return Promise.resolve(mockVehicleResult);
-      }
-      return Promise.resolve(mockRatesResult);
-    },
-  };
-  return { db: chain };
+const chain = {
+  from: () => chain,
+  where: () => chain,
+  limit: () => Promise.resolve(isVehicleQuery ? mockVehicleResult : mockRatesResult),
+};
+
+const mockSelect = mock((arg?: unknown) => {
+  isVehicleQuery =
+    arg !== undefined && arg !== null && typeof arg === "object" && "vehicleCategoryId" in arg;
+  return chain;
 });
+
+mock.module("@/db/client", () => ({
+  db: {
+    select: mockSelect,
+  },
+}));
 
 const VALID_RATE: TravelAllowanceRateRow = {
   id: "rate-id-1",
@@ -44,7 +41,7 @@ describe("travelAllowanceRatesLookupService", () => {
   beforeEach(() => {
     mockRatesResult = [];
     mockVehicleResult = [];
-    selectedTableName = "";
+    isVehicleQuery = false;
   });
 
   it("returns mapped amount and currency when active rate is found with no category filter", async () => {

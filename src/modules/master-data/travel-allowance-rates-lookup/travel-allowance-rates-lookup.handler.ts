@@ -2,7 +2,8 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { travelAllowanceRatesLookupService } from "./travel-allowance-rates-lookup.service";
 import { travelAllowanceRatesLookupQuerySchema } from "./travel-allowance-rates-lookup.schema";
-import { ValidationError } from "@/lib/errors";
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+import { ValidationError, DomainError } from "@/lib/errors";
 import { jsonFromUnknown } from "@/lib/http";
 
 export async function travelAllowanceRatesLookupHandler(req: NextRequest): Promise<Response> {
