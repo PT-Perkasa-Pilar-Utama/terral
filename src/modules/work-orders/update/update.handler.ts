@@ -1,14 +1,14 @@
 import type { NextRequest } from "next/server";
 import type { AuthUser } from "@/middleware/auth";
 import type { RouteContext } from "@/middleware/rbac";
-import { ValidationError } from "@/lib/errors";
+import { DomainError, ValidationError } from "@/lib/errors";
 import { jsonOk, jsonFromUnknown, ipFromRequest } from "@/lib/http";
 import { updateWorkOrderParamsSchema, updateWorkOrderRequestSchema } from "./update.schema";
 import { updateService } from "./update.service";
 
 /**
  * Handler for PATCH /api/v1/work-orders/:id.
- * Enforces path/body validations, checks forbidden state transitions, and resolves actor context.
+ * Validates path params, rejects direct status mutations, and delegates to the service.
  */
 export async function updateHandler(
   req: NextRequest,
@@ -28,7 +28,16 @@ export async function updateHandler(
 
     const rawBody = await req.json();
 
-    // 2. Parse and validate request body
+    // 2. Reject direct status mutation — spec §PATCH /work-orders/:id requires 422
+    if ("status" in (rawBody as Record<string, unknown>)) {
+      throw new DomainError(
+        "INVALID_TRANSITION",
+        "Status tidak dapat diubah melalui endpoint ini",
+        422,
+      );
+    }
+
+    // 3. Parse and validate request body
     const bodyParsed = updateWorkOrderRequestSchema.safeParse(rawBody);
     if (!bodyParsed.success) {
       const details = bodyParsed.error.issues.map((issue) => ({

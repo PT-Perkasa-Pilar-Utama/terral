@@ -125,20 +125,6 @@ export async function updateService(
       }
     }
 
-    if (payload.delivery_note_number !== undefined && payload.delivery_order_number !== undefined) {
-      const noteExists = await checkDeliveryNoteNumberExists(
-        payload.delivery_note_number,
-        workOrderId,
-        tx,
-      );
-      const orderExists = normalizedDo
-        ? await checkDeliveryOrderNumberExists(normalizedDo, workOrderId, tx)
-        : false;
-      if (noteExists && orderExists) {
-        throw new ConflictError("DUPLICATE_ENTRY", "No. Surat Jalan dan No. DO sudah terpakai");
-      }
-    }
-
     const finalOrderType = payload.order_type ?? currentWo.orderType;
     let finalMaterialId = currentWo.material?.id ?? null;
     if (payload.material_id !== undefined) {
