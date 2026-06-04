@@ -54,6 +54,11 @@ export async function submitService(
       ipAddress,
     });
 
+    // 5. Invalidate drivers and vehicles autocomplete caches since driver/vehicle are now free (inside transaction for consistency)
+    const { invalidateCacheNamespace } = await import("@/lib/cache");
+    await invalidateCacheNamespace("mdcache:drivers:*");
+    await invalidateCacheNamespace("mdcache:vehicles:*");
+
     return {
       id: updated.id,
       status: "ready_to_process",
