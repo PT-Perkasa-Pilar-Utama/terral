@@ -27,6 +27,7 @@ export function resetMockState(): void {
   mockRedisIncr.mockClear();
   mockRedisExpire.mockClear();
   mockSignQrToken.mockClear();
+  mockInvalidateCacheNamespace.mockClear();
 }
 
 // Mock audit service
@@ -67,6 +68,12 @@ mock.module("@/lib/redis", () => ({
 export const mockSignQrToken = mock(() => Promise.resolve("mocked-qr-token"));
 mock.module("@/lib/qr", () => ({
   signQrToken: mockSignQrToken,
+}));
+
+// Mock cache invalidation
+export const mockInvalidateCacheNamespace = mock((_pattern: string) => Promise.resolve());
+mock.module("@/lib/cache", () => ({
+  invalidateCacheNamespace: mockInvalidateCacheNamespace,
 }));
 
 function getTableName(table: unknown): string {

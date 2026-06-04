@@ -1,7 +1,13 @@
 import { describe, it, expect, beforeEach } from "bun:test";
 import { ConflictError, UnprocessableEntityError } from "@/lib/errors";
 import type { CreateWorkOrderRequest } from "./create.schema";
-import { mockState, resetMockState, mockAuditLog, mockSignQrToken } from "./create-test.mocks";
+import {
+  mockState,
+  resetMockState,
+  mockAuditLog,
+  mockSignQrToken,
+  mockInvalidateCacheNamespace,
+} from "./create-test.mocks";
 
 import type { AuthUser } from "@/middleware/auth";
 
@@ -123,6 +129,10 @@ describe("POST /work-orders validations and execution", () => {
       expect(result.primaryVoucherId).toBeNull();
       expect(mockSignQrToken).toHaveBeenCalled();
       expect(mockAuditLog).toHaveBeenCalled();
+
+      // Verify cache invalidation for driver and vehicle namespaces
+      expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:drivers:*");
+      expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:vehicles:*");
 
       // Check the exact audit payload
       const calls = mockAuditLog.mock.calls;
