@@ -160,7 +160,7 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
     const result = await processSpkApi.processSubmit(workOrderId, {
       volume: {
         completion_date: formValues.completion_date,
-        volume_unit: "ton", // TODO(FE-S2-07): Read from form selection if unit picker is added
+        volume_unit: formValues.volume_unit ?? "ton",
         density: formValues.density_tons,
         loading_volume_tons: formValues.loading_volume_tons,
         unloading_volume_tons: formValues.unloading_volume_tons,
