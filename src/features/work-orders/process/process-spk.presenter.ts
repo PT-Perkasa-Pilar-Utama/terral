@@ -62,7 +62,7 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
   const volumeForm = useVolumeForm(workOrderId, userId);
   const attachmentUpload = useAttachmentUpload(workOrderId);
 
-  const draftKey = `terral:draft:work-orders:process:${workOrderId}:section2:${userId}`;
+  const draftKey = `terral:draft:work-orders:process:${workOrderId}:${userId}:section2`;
 
   useEffect(() => {
     async function fetchDetail(): Promise<void> {
@@ -160,7 +160,7 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
     const result = await processSpkApi.processSubmit(workOrderId, {
       volume: {
         completion_date: formValues.completion_date,
-        volume_unit: "ton",
+        volume_unit: "ton", // TODO(FE-S2-07): Read from form selection if unit picker is added
         density: formValues.density_tons,
         loading_volume_tons: formValues.loading_volume_tons,
         unloading_volume_tons: formValues.unloading_volume_tons,
