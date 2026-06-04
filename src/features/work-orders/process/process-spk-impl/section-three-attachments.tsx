@@ -186,10 +186,8 @@ function AddCard({ onClick, disabled }: { onClick: () => void; disabled: boolean
       className={`${CARD_STYLE} cursor-pointer hover:bg-gray-50 transition-colors border-dashed disabled:opacity-50 disabled:cursor-not-allowed`}
     >
       <div className="flex flex-col items-center justify-center gap-2 flex-1">
-        <div className="CARD_STYLE">
-          <div className="border border-gray-200 bg-gray-100 rounded-full p-6">
-            <CirclePlus size={32} strokeWidth={1.5} className="text-gray-500" />
-          </div>
+        <div className="border border-gray-200 bg-gray-100 rounded-full p-6">
+          <CirclePlus size={32} strokeWidth={1.5} className="text-gray-500" />
         </div>
       </div>
     </button>

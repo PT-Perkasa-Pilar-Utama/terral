@@ -12,6 +12,7 @@ const DECIMAL_PRECISION = 2;
 
 export const volumeFormSchema = z.object({
   completion_date: z.string().min(1, "Tanggal Selesai wajib diisi"),
+  volume_unit: z.enum(["ton", "m3"]),
   density_tons: z
     .number({
       error: "Density Tonase wajib diisi",
@@ -67,7 +68,7 @@ function roundTo(value: number, decimals: number): number {
 
 export function useVolumeForm(workOrderId: string, userId: string): VolumeFormReturn {
   const { toast } = useToast();
-  const draftKey = `terral:draft:work-orders:process:${workOrderId}:section2:${userId}`;
+  const draftKey = `terral:draft:work-orders:process:${workOrderId}:${userId}:section2`;
 
   // Prevents recursive setValue calls during auto-conversion
   const isAutoFilling = useRef(false);
@@ -81,6 +82,7 @@ export function useVolumeForm(workOrderId: string, userId: string): VolumeFormRe
 
   const defaultValues = {
     completion_date: "",
+    volume_unit: "ton" as const,
     density_tons: undefined as unknown as number,
     density_m3: undefined as unknown as number,
     loading_volume_tons: undefined as unknown as number,
