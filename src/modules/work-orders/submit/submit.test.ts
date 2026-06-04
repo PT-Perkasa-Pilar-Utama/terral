@@ -7,11 +7,17 @@ mock.module("@/modules/audit/audit.service", () => ({
   auditService: { log: mockAuditLog },
 }));
 
-// 2. Setup mock state variables
+// 2. Mock cache invalidation
+export const mockInvalidateCacheNamespace = mock((_pattern: string) => Promise.resolve());
+mock.module("@/lib/cache", () => ({
+  invalidateCacheNamespace: mockInvalidateCacheNamespace,
+}));
+
+// 3. Setup mock state variables
 let mockWorkOrder: { id: string; status: string; submittedAt: Date | null } | null = null;
 let updateCalled = false;
 
-// 3. Mock db client
+// 4. Mock db client
 mock.module("@/db/client", () => {
   const selectMock = (_fields: unknown) => {
     return {
@@ -76,6 +82,7 @@ describe("submitService", () => {
     mockWorkOrder = null;
     updateCalled = false;
     mockAuditLog.mockClear();
+    mockInvalidateCacheNamespace.mockClear();
   });
 
   it("throws NotFoundError when the work order does not exist", async () => {
@@ -149,5 +156,9 @@ describe("submitService", () => {
     expect(auditPayload.beforeState).toEqual({ id: "wo-uuid", status: "ongoing" });
     expect(auditPayload.afterState).toEqual({ id: "wo-uuid", status: "ready_to_process" });
     expect(auditPayload.ipAddress).toBe("192.168.1.100");
+
+    // Verify cache invalidation for driver and vehicle namespaces
+    expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:drivers:*");
+    expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:vehicles:*");
   });
 });
