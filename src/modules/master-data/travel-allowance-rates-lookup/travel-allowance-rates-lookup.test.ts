@@ -1,5 +1,6 @@
 import { describe, it, expect, mock, beforeEach } from "bun:test";
 import { travelAllowanceRatesLookupService } from "./travel-allowance-rates-lookup.service";
+import { travelAllowanceRatesLookupQuerySchema } from "./travel-allowance-rates-lookup.schema";
 import type { TravelAllowanceRateRow } from "@/db/schema";
 import { UnprocessableEntityError, DomainError } from "@/lib/errors";
 
@@ -27,9 +28,9 @@ mock.module("@/db/client", () => ({
 
 const VALID_RATE: TravelAllowanceRateRow = {
   id: "rate-id-1",
-  originLocationId: "00000000-0000-0000-0000-000000000001",
-  destinationLocationId: "00000000-0000-0000-0000-000000000002",
-  vehicleCategoryId: "00000000-0000-0000-0000-000000000003",
+  originLocationId: "00000000-0000-4000-8000-000000000001",
+  destinationLocationId: "00000000-0000-4000-8000-000000000002",
+  vehicleCategoryId: "00000000-0000-4000-8000-000000000003",
   amount: "750000.50",
   currency: "IDR",
   isActive: true,
@@ -48,8 +49,9 @@ describe("travelAllowanceRatesLookupService", () => {
     mockRatesResult = [VALID_RATE];
 
     const response = await travelAllowanceRatesLookupService({
-      origin_location_id: "00000000-0000-0000-0000-000000000001",
-      destination_location_id: "00000000-0000-0000-0000-000000000002",
+      origin_location_id: "00000000-0000-4000-8000-000000000001",
+      destination_location_id: "00000000-0000-4000-8000-000000000002",
+      vehicle_category_id: "00000000-0000-4000-8000-000000000003",
     });
 
     expect(response).toEqual({
@@ -62,13 +64,13 @@ describe("travelAllowanceRatesLookupService", () => {
   });
 
   it("resolves category and returns rate when vehicle_id is provided", async () => {
-    mockVehicleResult = [{ vehicleCategoryId: "00000000-0000-0000-0000-000000000003" }];
+    mockVehicleResult = [{ vehicleCategoryId: "00000000-0000-4000-8000-000000000003" }];
     mockRatesResult = [VALID_RATE];
 
     const response = await travelAllowanceRatesLookupService({
-      origin_location_id: "00000000-0000-0000-0000-000000000001",
-      destination_location_id: "00000000-0000-0000-0000-000000000002",
-      vehicle_id: "vehicle-uuid",
+      origin_location_id: "00000000-0000-4000-8000-000000000001",
+      destination_location_id: "00000000-0000-4000-8000-000000000002",
+      vehicle_id: "00000000-0000-4000-8000-000000000004",
     });
 
     expect(response.success).toBe(true);
@@ -76,12 +78,12 @@ describe("travelAllowanceRatesLookupService", () => {
   });
 
   it("resolves category and returns rate when plate_number is provided", async () => {
-    mockVehicleResult = [{ vehicleCategoryId: "00000000-0000-0000-0000-000000000003" }];
+    mockVehicleResult = [{ vehicleCategoryId: "00000000-0000-4000-8000-000000000003" }];
     mockRatesResult = [VALID_RATE];
 
     const response = await travelAllowanceRatesLookupService({
-      origin_location_id: "00000000-0000-0000-0000-000000000001",
-      destination_location_id: "00000000-0000-0000-0000-000000000002",
+      origin_location_id: "00000000-0000-4000-8000-000000000001",
+      destination_location_id: "00000000-0000-4000-8000-000000000002",
       plate_number: "B 1234 ABC",
     });
 
@@ -93,9 +95,9 @@ describe("travelAllowanceRatesLookupService", () => {
 
     await expect(
       travelAllowanceRatesLookupService({
-        origin_location_id: "00000000-0000-0000-0000-000000000001",
-        destination_location_id: "00000000-0000-0000-0000-000000000002",
-        vehicle_id: "missing-vehicle-uuid",
+        origin_location_id: "00000000-0000-4000-8000-000000000001",
+        destination_location_id: "00000000-0000-4000-8000-000000000002",
+        vehicle_id: "00000000-0000-4000-8000-000000000004",
       }),
     ).rejects.toThrow(new DomainError("VEHICLE_NOT_FOUND", "Kendaraan tidak ditemukan", 404));
   });
@@ -105,8 +107,9 @@ describe("travelAllowanceRatesLookupService", () => {
 
     await expect(
       travelAllowanceRatesLookupService({
-        origin_location_id: "00000000-0000-0000-0000-000000000001",
-        destination_location_id: "00000000-0000-0000-0000-000000000002",
+        origin_location_id: "00000000-0000-4000-8000-000000000001",
+        destination_location_id: "00000000-0000-4000-8000-000000000002",
+        vehicle_category_id: "00000000-0000-4000-8000-000000000003",
       }),
     ).rejects.toThrow(
       new UnprocessableEntityError(
@@ -114,5 +117,51 @@ describe("travelAllowanceRatesLookupService", () => {
         "Tarif uang jalan tidak ditemukan untuk rute ini",
       ),
     );
+  });
+});
+
+describe("travelAllowanceRatesLookupQuerySchema", () => {
+  const baseQuery = {
+    origin_location_id: "00000000-0000-4000-8000-000000000001",
+    destination_location_id: "00000000-0000-4000-8000-000000000002",
+  };
+
+  it("passes when vehicle_category_id is provided", () => {
+    const parsed = travelAllowanceRatesLookupQuerySchema.safeParse({
+      ...baseQuery,
+      vehicle_category_id: "00000000-0000-4000-8000-000000000003",
+    });
+    expect(parsed.success).toBe(true);
+  });
+
+  it("passes when vehicle_id is provided", () => {
+    const parsed = travelAllowanceRatesLookupQuerySchema.safeParse({
+      ...baseQuery,
+      vehicle_id: "00000000-0000-4000-8000-000000000004",
+    });
+    expect(parsed.success).toBe(true);
+  });
+
+  it("passes when plate_number is provided", () => {
+    const parsed = travelAllowanceRatesLookupQuerySchema.safeParse({
+      ...baseQuery,
+      plate_number: "B 1234 ABC",
+    });
+    expect(parsed.success).toBe(true);
+  });
+
+  it("fails when all three vehicle params are missing", () => {
+    const parsed = travelAllowanceRatesLookupQuerySchema.safeParse(baseQuery);
+    expect(parsed.success).toBe(false);
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0];
+      expect(issue).toBeDefined();
+      if (issue) {
+        expect(issue.message).toBe(
+          "Harus menyediakan minimal satu dari: vehicle_category_id, vehicle_id, atau plate_number",
+        );
+        expect(issue.path).toEqual(["vehicle_category_id"]);
+      }
+    }
   });
 });

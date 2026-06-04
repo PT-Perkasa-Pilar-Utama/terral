@@ -1,7 +1,8 @@
-import { db } from "@/db/client";
-import { eq } from "drizzle-orm";
-import { vehicles } from "@/db/schema";
-import { findActiveTravelAllowanceRate } from "../master-data.repository";
+import {
+  findActiveTravelAllowanceRate,
+  findVehicleCategoryById,
+  findVehicleCategoryByPlateNumber,
+} from "../master-data.repository";
 import { UnprocessableEntityError, DomainError } from "@/lib/errors";
 import type {
   TravelAllowanceRatesLookupQuery,
@@ -15,25 +16,17 @@ export async function travelAllowanceRatesLookupService(
 
   if (!resolvedCategoryId) {
     if (params.vehicle_id) {
-      const [vehicle] = await db
-        .select({ vehicleCategoryId: vehicles.vehicleCategoryId })
-        .from(vehicles)
-        .where(eq(vehicles.id, params.vehicle_id))
-        .limit(1);
-      if (!vehicle) {
+      const categoryId = await findVehicleCategoryById(params.vehicle_id);
+      if (!categoryId) {
         throw new DomainError("VEHICLE_NOT_FOUND", "Kendaraan tidak ditemukan", 404);
       }
-      resolvedCategoryId = vehicle.vehicleCategoryId;
+      resolvedCategoryId = categoryId;
     } else if (params.plate_number) {
-      const [vehicle] = await db
-        .select({ vehicleCategoryId: vehicles.vehicleCategoryId })
-        .from(vehicles)
-        .where(eq(vehicles.plateNumber, params.plate_number))
-        .limit(1);
-      if (!vehicle) {
+      const categoryId = await findVehicleCategoryByPlateNumber(params.plate_number);
+      if (!categoryId) {
         throw new DomainError("VEHICLE_NOT_FOUND", "Kendaraan tidak ditemukan", 404);
       }
-      resolvedCategoryId = vehicle.vehicleCategoryId;
+      resolvedCategoryId = categoryId;
     }
   }
 

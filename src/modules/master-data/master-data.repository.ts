@@ -253,3 +253,29 @@ export async function findActiveTravelAllowanceRate(
 
   return rows[0];
 }
+
+export async function findVehicleCategoryById(
+  vehicleId: string,
+  tx?: Pick<typeof db, "select">,
+): Promise<string | null> {
+  const client = tx ?? db;
+  const [vehicle] = await client
+    .select({ vehicleCategoryId: vehicles.vehicleCategoryId })
+    .from(vehicles)
+    .where(eq(vehicles.id, vehicleId))
+    .limit(1);
+  return vehicle?.vehicleCategoryId ?? null;
+}
+
+export async function findVehicleCategoryByPlateNumber(
+  plateNumber: string,
+  tx?: Pick<typeof db, "select">,
+): Promise<string | null> {
+  const client = tx ?? db;
+  const [vehicle] = await client
+    .select({ vehicleCategoryId: vehicles.vehicleCategoryId })
+    .from(vehicles)
+    .where(eq(vehicles.plateNumber, plateNumber))
+    .limit(1);
+  return vehicle?.vehicleCategoryId ?? null;
+}
