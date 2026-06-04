@@ -21,7 +21,7 @@ export function formatDisplayDateIndo(isoStr: string | null): string {
   if (!isoStr) return "";
 
   const d = new Date(isoStr);
-  const dd = String(d.getDate()).padStart(2, "0");
+  const dd = String(d.getDate());
   const months = [
     "Januari",
     "Februari",
