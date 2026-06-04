@@ -13,6 +13,7 @@ import Button from "@/components/button";
 import { useProcessSpkPresenter } from "./process-spk.presenter";
 import { SectionOneDataGrid } from "./process-spk-impl/section-one-data-grid";
 import { SectionTwoVolumeForm } from "./process-spk-impl/section-two-volume-form";
+import type { VoucherStatus } from "@terral/shared";
 
 export type ProcessSpkViewProps = {
   workOrderId: string;
@@ -23,7 +24,7 @@ type VoucherStatusConfig = {
   variant: BadgeVariant;
 };
 
-const VOUCHER_STATUS_MAP: Record<"active" | "invalidated" | "redeemed", VoucherStatusConfig> = {
+const VOUCHER_STATUS_MAP: Record<VoucherStatus, VoucherStatusConfig> = {
   redeemed: { label: "Voucher Redeemed", variant: "success" },
   active: { label: "Voucher Aktif", variant: "info" },
   invalidated: { label: "Voucher Invalidated", variant: "warning" },

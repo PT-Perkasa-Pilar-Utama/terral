@@ -74,9 +74,14 @@ export function SectionOneDataGrid({
 
   const allCells: GridCell[] = [];
   for (let i = 0; i < 5; i++) {
-    if (col1[i]) allCells.push(col1[i] as GridCell);
-    if (col2[i]) allCells.push(col2[i] as GridCell);
-    if (col3[i]) allCells.push(col3[i] as GridCell);
+    const c1 = col1[i];
+    if (c1) allCells.push(c1);
+
+    const c2 = col2[i];
+    if (c2) allCells.push(c2);
+
+    const c3 = col3[i];
+    if (c3) allCells.push(c3);
   }
 
   return (
