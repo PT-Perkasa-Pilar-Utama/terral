@@ -133,6 +133,23 @@ describe("updateService validations and execution", () => {
       );
     });
 
+    it("throws ConflictError when delivery order number already exists", async () => {
+      mockState.mockWorkOrder = { ...BASE_WORK_ORDER };
+      mockState.forceDeliveryOrderExists = true;
+
+      await expect(
+        updateService({
+          workOrderId: "wo-uuid",
+          payload: { delivery_order_number: "2600099" },
+          actorId: "actor-1",
+          actorRole: "fieldman_1",
+          ipAddress: "127.0.0.1",
+        }),
+      ).rejects.toThrow(
+        new ConflictError("DUPLICATE_DELIVERY_ORDER_NUMBER", "No. DO sudah terpakai"),
+      );
+    });
+
     it("throws ValidationError when trucking_material order lacks material_id or delivery_order_number", async () => {
       mockState.mockWorkOrder = { ...BASE_WORK_ORDER };
 
