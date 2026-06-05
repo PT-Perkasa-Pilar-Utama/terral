@@ -2,7 +2,6 @@ import { apiFetch } from "@/lib/api-client";
 import type { ApiResult } from "@/lib/api-client";
 import type { WorkOrderDetail, WorkOrderPatch } from "@/modules/work-orders/work-orders.schema";
 import type { UpdateWorkOrderResponse } from "@/modules/work-orders/update/update.schema";
-import type { CheckDuplicateResponse } from "@/modules/work-orders/check-duplicate/check-duplicate.schema";
 
 export const editSpkApi = {
   async getDetail(id: string): Promise<ApiResult<WorkOrderDetail>> {
@@ -30,18 +29,5 @@ export const editSpkApi = {
     return apiFetch<{ amount: number; currency: string }>(
       `/master-data/travel-allowance-rates/lookup?${params.toString()}`,
     );
-  },
-
-  async checkDuplicate(
-    deliveryNote: string,
-    deliveryOrder?: string | null,
-  ): Promise<ApiResult<CheckDuplicateResponse["data"]>> {
-    return apiFetch<CheckDuplicateResponse["data"]>("/work-orders/check-duplicate", {
-      method: "POST",
-      body: {
-        delivery_note_number: deliveryNote,
-        delivery_order_number: deliveryOrder || null,
-      },
-    });
   },
 };
