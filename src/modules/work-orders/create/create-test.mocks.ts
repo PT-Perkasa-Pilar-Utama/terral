@@ -30,6 +30,8 @@ export function resetMockState(): void {
   mockInvalidateCacheNamespace.mockClear();
 }
 
+import { auditLogs } from "@/db/schema/audit";
+
 // Mock audit service
 export const mockAuditLog = mock(
   (
@@ -47,7 +49,17 @@ export const mockAuditLog = mock(
   ) => Promise.resolve(),
 );
 mock.module("@/modules/audit/audit.service", () => ({
-  auditService: { log: mockAuditLog },
+  auditService: {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    log: async (tx: unknown, input: any) => {
+      mockAuditLog(tx, input);
+      if (tx && typeof tx === "object" && "insert" in tx) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const insertable = tx as any;
+        await insertable.insert(auditLogs).values(input);
+      }
+    },
+  },
 }));
 
 // Mock Redis client
