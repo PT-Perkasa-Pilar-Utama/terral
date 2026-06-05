@@ -120,7 +120,7 @@ describe("workOrderPrintService", () => {
 
     expect(html).toContain("<!DOCTYPE html>");
     expect(html).toContain("<html");
-    expect(html).toContain("PT BANGUN DJAYA SENTOSA");
+    expect(html).toContain("PT BANGUN DJAJA SENTOSA");
     expect(html).toContain("SURAT PERINTAH KERJA");
     expect(html).toContain("260110-0017");
 
@@ -196,7 +196,7 @@ describe("workOrderPrintHandler HTTP integration", () => {
 
     const text = await response.text();
     expect(text).toContain("<!DOCTYPE html>");
-    expect(text).toContain("PT BANGUN DJAYA SENTOSA");
+    expect(text).toContain("PT BANGUN DJAJA SENTOSA");
   });
 
   it("returns 404 JSON error envelope when work order is not found", async () => {
