@@ -174,7 +174,7 @@ export function renderVoucherRedemptionHtml(data: {
         ${detailsHtml}
         
         <div class="footer">
-          &copy; ${new Date().getFullYear()} PT Bangun Djaya Sentosa. Hak Cipta Dilindungi.
+          &copy; ${new Date().getFullYear()} PT Bangun Djaja Sentosa. Hak Cipta Dilindungi.
         </div>
       </div>
     </div>
