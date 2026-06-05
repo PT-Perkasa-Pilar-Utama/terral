@@ -73,6 +73,8 @@ mock.module("@/lib/qr", () => ({
 // Mock cache invalidation
 export const mockInvalidateCacheNamespace = mock((_pattern: string) => Promise.resolve());
 mock.module("@/lib/cache", () => ({
+  getCached: mock(() => Promise.resolve(null)),
+  setCached: mock(() => Promise.resolve()),
   invalidateCacheNamespace: mockInvalidateCacheNamespace,
 }));
 
