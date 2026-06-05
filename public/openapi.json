@@ -2548,6 +2548,18 @@
       "numericString": {
         "type": "string"
       },
+      "pathParamsSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
       "primaryVoucherEmbedSchema": {
         "type": "object",
         "properties": {
@@ -2593,7 +2605,8 @@
             "type": "object",
             "properties": {
               "completion_date": {
-                "type": "string"
+                "type": "string",
+                "format": "date"
               },
               "volume_unit": {
                 "type": "string",
@@ -2603,13 +2616,19 @@
                 ]
               },
               "density": {
-                "type": "number"
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true
               },
               "loading_volume_tons": {
-                "type": "number"
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true
               },
               "unloading_volume_tons": {
-                "type": "number"
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true
               }
             },
             "required": [
@@ -2632,7 +2651,8 @@
             "type": "object",
             "properties": {
               "completion_date": {
-                "type": "string"
+                "type": "string",
+                "format": "date"
               },
               "volume_unit": {
                 "type": "string",
@@ -2642,13 +2662,19 @@
                 ]
               },
               "density": {
-                "type": "number"
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true
               },
               "loading_volume_tons": {
-                "type": "number"
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true
               },
               "unloading_volume_tons": {
-                "type": "number"
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true
               }
             },
             "required": [

@@ -1,13 +1,8 @@
 import { describe, it, expect, beforeEach, mock } from "bun:test";
 import { NotFoundError, InvalidTransitionError } from "@/lib/errors";
+import { auditLogs } from "@/db/schema/audit";
 
-// 1. Mock audit service
-export const mockAuditLog = mock((_tx: unknown, _payload: unknown) => Promise.resolve());
-mock.module("@/modules/audit/audit.service", () => ({
-  auditService: { log: mockAuditLog },
-}));
-
-// 2. Mock cache invalidation
+// 1. Mock cache invalidation
 export const mockInvalidateCacheNamespace = mock((_pattern: string) => Promise.resolve());
 mock.module("@/lib/cache", () => ({
   getCached: mock(() => Promise.resolve(null)),
@@ -15,9 +10,10 @@ mock.module("@/lib/cache", () => ({
   invalidateCacheNamespace: mockInvalidateCacheNamespace,
 }));
 
-// 3. Setup mock state variables
+// 2. Setup mock state variables
 let mockWorkOrder: { id: string; status: string; submittedAt: Date | null } | null = null;
 let updateCalled = false;
+let mockAuditLogVal: unknown = null;
 
 // 4. Mock db client
 mock.module("@/db/client", () => {
@@ -59,13 +55,26 @@ mock.module("@/db/client", () => {
     };
   };
 
+  const insertMock = (table: unknown) => {
+    return {
+      values: async (val: unknown) => {
+        if (table === auditLogs) {
+          mockAuditLogVal = val;
+        }
+        return {};
+      },
+    };
+  };
+
   const dbMock = {
     select: selectMock,
     update: updateMock,
+    insert: insertMock,
     transaction: async <T>(cb: (tx: unknown) => Promise<T>): Promise<T> => {
       const txMock = {
         select: selectMock,
         update: updateMock,
+        insert: insertMock,
       };
       return cb(txMock);
     },
@@ -83,7 +92,7 @@ describe("submitService", () => {
   beforeEach(() => {
     mockWorkOrder = null;
     updateCalled = false;
-    mockAuditLog.mockClear();
+    mockAuditLogVal = null;
     mockInvalidateCacheNamespace.mockClear();
   });
 
@@ -99,7 +108,7 @@ describe("submitService", () => {
     ).rejects.toThrow(new NotFoundError("SPK tidak ditemukan"));
 
     expect(updateCalled).toBe(false);
-    expect(mockAuditLog).not.toHaveBeenCalled();
+    expect(mockAuditLogVal).toBeNull();
   });
 
   it("throws InvalidTransitionError when the work order is not in ongoing status", async () => {
@@ -118,7 +127,7 @@ describe("submitService", () => {
     ).rejects.toThrow(new InvalidTransitionError("Transisi status tidak diizinkan"));
 
     expect(updateCalled).toBe(false);
-    expect(mockAuditLog).not.toHaveBeenCalled();
+    expect(mockAuditLogVal).toBeNull();
   });
 
   it("successfully transitions work order from ongoing to ready_to_process and logs audit trail", async () => {
@@ -142,14 +151,8 @@ describe("submitService", () => {
     expect(mockWorkOrder.submittedAt).toBeInstanceOf(Date);
 
     // Verify audit log parameters
-    expect(mockAuditLog).toHaveBeenCalled();
-    const calls = mockAuditLog.mock.calls;
-    expect(calls.length).toBe(1);
-    const call = calls[0];
-    if (!call) {
-      throw new Error("Audit log was not called");
-    }
-    const auditPayload = call[1] as Record<string, unknown>;
+    expect(mockAuditLogVal).not.toBeNull();
+    const auditPayload = mockAuditLogVal as Record<string, unknown>;
     expect(auditPayload.userId).toBe("actor-uuid");
     expect(auditPayload.module).toBe("work_orders");
     expect(auditPayload.entityType).toBe("work_order");
