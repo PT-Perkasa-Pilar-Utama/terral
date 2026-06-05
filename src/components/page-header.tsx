@@ -29,6 +29,7 @@ export function PageHeader({
             type="button"
             onClick={handleBack}
             className="text-gray-400 hover:text-gray-600 transition-colors shrink-0"
+            aria-label="Kembali"
             title="Kembali"
           >
             <ArrowLeft size={16} />
