@@ -34,8 +34,10 @@ const mockSelect = mock(() => ({
   })),
 }));
 
+const mockValues = mock(() => Promise.resolve());
+
 const mockInsert = mock(() => ({
-  values: mock(() => Promise.resolve()),
+  values: mockValues,
 }));
 
 const mockTransaction = mock((cb: (tx: unknown) => Promise<unknown>) => cb({ insert: mockInsert }));
@@ -57,6 +59,7 @@ describe("refreshService", () => {
     mockSelect.mockClear();
     mockTransaction.mockClear();
     mockInsert.mockClear();
+    mockValues.mockClear();
 
     mockTransaction.mockImplementation((cb: (tx: unknown) => Promise<unknown>) =>
       cb({ insert: mockInsert }),

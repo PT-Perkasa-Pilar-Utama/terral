@@ -1,7 +1,6 @@
 import { describe, it, expect, mock, beforeEach } from "bun:test";
 import { NotFoundError, InvalidTransitionError, UnprocessableEntityError } from "@/lib/errors";
 import { workOrders, workOrderAttachments, workOrderVolumes } from "@/db/schema";
-import { auditLogs } from "@/db/schema/audit";
 
 let mockWorkOrder: {
   id: string;
@@ -15,12 +14,16 @@ let mockAttachments: { id: string; category: string }[] = [];
 let mockVolumeInserted: unknown | null = null;
 let mockUpdatedWoStatus: string | null = null;
 let mockUpdatedWoDisplayNumber: string | null = null;
-let auditLogLogged = false;
 
-let lastTable: unknown = null;
+const mockAuditLog = mock(async (_tx: unknown, _input: unknown) => {});
+mock.module("@/modules/audit/audit.service", () => ({
+  auditService: { log: mockAuditLog },
+}));
 
 // Mock database client queries via mock.module
 mock.module("@/db/client", () => {
+  let lastTable: unknown = null;
+
   const chain = {
     select: () => chain,
     from: (table: unknown) => {
@@ -56,10 +59,11 @@ mock.module("@/db/client", () => {
     values: (val: unknown) => {
       if (lastTable === workOrderVolumes) {
         mockVolumeInserted = val;
-      } else if (lastTable === auditLogs) {
-        auditLogLogged = true;
       }
-      return chain;
+      const promise = Promise.resolve(chain);
+      return Object.assign(promise, {
+        returning: () => Promise.resolve([]),
+      });
     },
     update: (table: unknown) => {
       lastTable = table;
@@ -78,6 +82,7 @@ mock.module("@/db/client", () => {
     },
   };
 });
+
 const { processService } = await import("./process.service");
 
 describe("processService", () => {
@@ -87,7 +92,7 @@ describe("processService", () => {
     mockVolumeInserted = null;
     mockUpdatedWoStatus = null;
     mockUpdatedWoDisplayNumber = null;
-    auditLogLogged = false;
+    mockAuditLog.mockClear();
   });
 
   const BASE_REQUEST = {
@@ -170,6 +175,18 @@ describe("processService", () => {
       volumeDifferenceM3: "0.714",
     });
 
-    expect(auditLogLogged).toBe(true);
+    expect(mockAuditLog).toHaveBeenCalledTimes(1);
+    const auditPayload = mockAuditLog.mock.calls[0]![1] as Record<string, unknown>;
+    expect(auditPayload.userId).toBe("actor-uuid");
+    expect(auditPayload.module).toBe("work_orders");
+    expect(auditPayload.entityType).toBe("work_order");
+    expect(auditPayload.entityId).toBe("wo-uuid-123");
+    expect(auditPayload.action).toBe("process");
+    expect(auditPayload.beforeState).toEqual({ id: "wo-uuid-123", status: "ready_to_process" });
+    expect(auditPayload.afterState).toEqual({
+      id: "wo-uuid-123",
+      status: "done",
+      displayNumber: "TM.INT.260110-0017",
+    } as Record<string, unknown>);
   });
 });

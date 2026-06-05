@@ -488,10 +488,10 @@
         ]
       },
       "AttachmentsDeleteResponse": {
-        "type": "object"
+        "type": "null"
       },
       "attachmentsDeleteResponseSchema": {
-        "type": "object"
+        "type": "null"
       },
       "attachmentsListParamsSchema": {
         "type": "object",
@@ -521,6 +521,24 @@
         },
         "required": [
           "id"
+        ]
+      },
+      "attachmentsUploadRequestSchema": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "surat_jalan_perusahaan",
+              "surat_jalan_asal",
+              "surat_penjualan_asal",
+              "surat_penerimaan_tujuan",
+              "others"
+            ]
+          }
+        },
+        "required": [
+          "category"
         ]
       },
       "AttachmentsUploadResponse": {
@@ -4524,7 +4542,7 @@
             "type": "integer",
             "minimum": 0
           },
-          "presigned_url": {
+          "download_url": {
             "type": "string"
           },
           "uploaded_at": {
@@ -4537,7 +4555,7 @@
           "original_name",
           "mime_type",
           "size_bytes",
-          "presigned_url",
+          "download_url",
           "uploaded_at"
         ]
       },
@@ -4561,28 +4579,21 @@
           "original_name": {
             "type": "string"
           },
-          "stored_key": {
-            "type": "string"
-          },
-          "is_current": {
-            "type": "boolean",
-            "enum": [
-              true
-            ]
-          },
           "version": {
             "type": "integer",
             "minimum": 0,
             "exclusiveMinimum": true
+          },
+          "uploaded_at": {
+            "$ref": "#/components/schemas/isoTimestamp"
           }
         },
         "required": [
           "id",
           "category",
           "original_name",
-          "stored_key",
-          "is_current",
-          "version"
+          "version",
+          "uploaded_at"
         ]
       },
       "workOrderDetailParamsSchema": {

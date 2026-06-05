@@ -16,8 +16,9 @@ Bun.env.REDIS_URL = "redis://localhost:6379/0";
 
 // ── mocks ──────────────────────────────────────────────────────────────────
 const mockRedisSet = mock(() => Promise.resolve("OK"));
+const mockValues = mock(() => Promise.resolve());
 const mockInsert = mock(() => ({
-  values: mock(() => Promise.resolve()),
+  values: mockValues,
 }));
 
 mock.module("@/lib/redis", () => ({
@@ -49,6 +50,7 @@ describe("logoutService", () => {
   beforeEach(() => {
     mockRedisSet.mockClear();
     mockInsert.mockClear();
+    mockValues.mockClear();
     db.transaction = mock((cb: (tx: unknown) => Promise<unknown>) => {
       return cb({ insert: mockInsert });
     }) as unknown as typeof db.transaction;

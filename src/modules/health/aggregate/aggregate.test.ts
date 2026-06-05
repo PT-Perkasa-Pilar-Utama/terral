@@ -1,20 +1,32 @@
-import { describe, it, expect } from "bun:test";
+import { describe, it, expect, mock } from "bun:test";
 
-// See probe.test.ts for the same rationale: stub env up-front so the live
-// probes can resolve without throwing on config validation.
-Bun.env.APP_ENV = "dev";
-Bun.env.DATABASE_URL = "postgres://test:test@localhost:54329/test";
-Bun.env.REDIS_URL = "redis://localhost:63799/0";
-Bun.env.JWT_PRIVATE_KEY =
-  Bun.env.JWT_PRIVATE_KEY ?? Buffer.from("-----BEGIN PRIVATE KEY-----\n").toString("base64");
-Bun.env.JWT_PUBLIC_KEY =
-  Bun.env.JWT_PUBLIC_KEY ?? Buffer.from("-----BEGIN PUBLIC KEY-----\n").toString("base64");
-Bun.env.QR_HMAC_SECRET = Bun.env.QR_HMAC_SECRET ?? "x".repeat(32);
-Bun.env.S3_BUCKET = Bun.env.S3_BUCKET ?? "test-bucket";
-Bun.env.S3_BUCKET_PREFIX = Bun.env.S3_BUCKET_PREFIX ?? "dev/";
-Bun.env.S3_REGION = Bun.env.S3_REGION ?? "ap-southeast-1";
-Bun.env.S3_ACCESS_KEY = Bun.env.S3_ACCESS_KEY ?? "test-access";
-Bun.env.S3_SECRET_KEY = Bun.env.S3_SECRET_KEY ?? "test-secret";
+// Mock config before importing the service to prevent leaked partial mocks from other tests
+mock.module("@/lib/config", () => ({
+  config: {
+    PORT: 3000,
+    APP_ENV: "dev",
+    APP_URL: "http://localhost:3000",
+    DATABASE_URL: "postgres://test:test@localhost:54329/test",
+    REDIS_URL: "redis://localhost:63799/0",
+    JWT_PRIVATE_KEY: "x",
+    JWT_PUBLIC_KEY: "x",
+    JWT_ACCESS_EXPIRY: "60m",
+    JWT_REFRESH_EXPIRY: "7d",
+    QR_HMAC_SECRET: "x".repeat(32),
+    S3_BUCKET: "test-bucket",
+    S3_BUCKET_PREFIX: "dev/",
+    S3_REGION: "ap-southeast-1",
+    S3_ACCESS_KEY: "test",
+    S3_SECRET_KEY: "test",
+    MAX_ATTACHMENT_SIZE_MB: 10,
+    RATE_LIMIT_DEFAULT_RPM: 120,
+    RATE_LIMIT_AUTOCOMPLETE_RPM: 300,
+    RATE_LIMIT_LOGIN_IP_PER_15M: 10,
+  },
+  isProd: () => false,
+  isDev: () => true,
+  isTest: () => false,
+}));
 
 const { aggregateHealthService } = await import("./aggregate.service");
 const { aggregateHealthResponseSchema } = await import("./aggregate.schema");
