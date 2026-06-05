@@ -2,6 +2,7 @@ import { PlaceholderPage } from "@/components/app-shell/placeholder-page";
 import {
   SAMPLE_LOCATION_ID,
   SAMPLE_ADDITIONAL_VOUCHER_ID,
+  SAMPLE_VEHICLE_ID,
 } from "@/components/app-shell/sample-ids";
 import { MOCK_REQUEST as ADD_ALLOWANCE_MOCK } from "@/modules/work-orders/additional-travel-allowance/additional-travel-allowance.schema";
 
@@ -36,7 +37,7 @@ export default async function Page({
         },
         {
           method: "GET",
-          path: `/api/v1/master-data/travel-allowance-rates/lookup?origin_location_id=${SAMPLE_LOCATION_ID}&destination_location_id=${SAMPLE_LOCATION_ID}`,
+          path: `/api/v1/master-data/travel-allowance-rates/lookup?origin_location_id=${SAMPLE_LOCATION_ID}&destination_location_id=${SAMPLE_LOCATION_ID}&vehicle_id=${SAMPLE_VEHICLE_ID}`,
           label: "Uang Jalan reference lookup",
           notes: "Helpful when the Super Admin wants the canonical rate as a starting point.",
         },

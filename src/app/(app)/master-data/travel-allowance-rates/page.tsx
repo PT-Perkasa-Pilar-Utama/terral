@@ -1,5 +1,9 @@
 import { PlaceholderPage } from "@/components/app-shell/placeholder-page";
-import { SAMPLE_LOCATION_ID, SAMPLE_TAR_ID } from "@/components/app-shell/sample-ids";
+import {
+  SAMPLE_LOCATION_ID,
+  SAMPLE_TAR_ID,
+  SAMPLE_VEHICLE_ID,
+} from "@/components/app-shell/sample-ids";
 import { MOCK_REQUEST as CREATE_MOCK } from "@/modules/master-data/travel-allowance-rates-create/travel-allowance-rates-create.schema";
 import { MOCK_REQUEST as PATCH_MOCK } from "@/modules/master-data/travel-allowance-rates-update/travel-allowance-rates-update.schema";
 
@@ -16,8 +20,8 @@ export default function Page(): React.JSX.Element {
         },
         {
           method: "GET",
-          path: `/api/v1/master-data/travel-allowance-rates/lookup?origin_location_id=${SAMPLE_LOCATION_ID}&destination_location_id=${SAMPLE_LOCATION_ID}`,
-          label: "Lookup by (origin, destination)",
+          path: `/api/v1/master-data/travel-allowance-rates/lookup?origin_location_id=${SAMPLE_LOCATION_ID}&destination_location_id=${SAMPLE_LOCATION_ID}&vehicle_id=${SAMPLE_VEHICLE_ID}`,
+          label: "Lookup by (origin, destination, vehicle)",
           notes: "Auto-fill source for Create SPK (AC-03.01).",
         },
         {
