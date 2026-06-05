@@ -108,7 +108,7 @@ export function SectionOneDataGrid({
 
           <Button type="button" variant="primary" onClick={onSectionOneCheckedAction}>
             <CheckCheck size={14} />
-            Section 1 Checked
+            Section I Checked
           </Button>
         </div>
       )}
