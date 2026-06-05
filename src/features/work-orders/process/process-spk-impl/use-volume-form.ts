@@ -206,9 +206,6 @@ export function useVolumeForm(workOrderId: string, userId: string): VolumeFormRe
       setIsSaved(true);
       toast.success("Data volume berhasil disimpan");
       return true;
-    } catch (e) {
-      console.error(e);
-      return false;
     } finally {
       setIsSaving(false);
     }
