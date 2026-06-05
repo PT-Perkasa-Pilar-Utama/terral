@@ -131,6 +131,8 @@ const MOCK_ATTACHMENT_ROW: WorkOrderAttachmentRepositoryRow = {
   category: "surat_jalan_perusahaan",
   originalName: "surat_jalan_perusahaan.pdf",
   storedKey: "work-orders/260110-0017/surat_jalan_perusahaan.pdf",
+  mimeType: "application/pdf",
+  sizeBytes: 2048576,
   version: 1,
   uploadedAt: new Date("2026-01-11T16:15:00Z"),
 };
