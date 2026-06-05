@@ -145,6 +145,7 @@ export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn
   const hasTravelAllowance = form.watch("has_travel_allowance") ?? false;
   const originId = form.watch("origin_location_id");
   const destinationId = form.watch("destination_location_id");
+  const vehicleId = form.watch("vehicle_id");
   const orderType = form.watch("order_type");
   const isTruckingOnly = orderType === "trucking_only";
 
@@ -152,7 +153,7 @@ export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn
   // changes because the rate is tied strictly to the route pairing.
   useEffect(() => {
     async function fetchAllowance(): Promise<void> {
-      if (!hasTravelAllowance || !originId || !destinationId) {
+      if (!hasTravelAllowance || !originId || !destinationId || !vehicleId) {
         if (!hasTravelAllowance) setAllowanceAmount(null);
         return;
       }
@@ -160,7 +161,7 @@ export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn
       setIsLoadingAllowance(true);
       setAllowanceAmount(null);
 
-      const res = await editSpkApi.lookupTravelAllowance(originId, destinationId);
+      const res = await editSpkApi.lookupTravelAllowance(originId, destinationId, vehicleId);
       if (res.ok) {
         setAllowanceAmount(res.data.amount);
       } else {
@@ -171,7 +172,7 @@ export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn
 
     fetchAllowance();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasTravelAllowance, originId, destinationId]);
+  }, [hasTravelAllowance, originId, destinationId, vehicleId]);
 
   // Note: If the user changes any field after a successful save, we must reset the saved state
   // so the 'Kirim' button is disabled until they save their new changes again.
