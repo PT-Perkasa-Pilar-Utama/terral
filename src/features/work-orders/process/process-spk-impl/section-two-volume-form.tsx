@@ -12,7 +12,7 @@ export type SectionTwoVolumeFormProps = {
   computed: ComputedVolumes;
   isSaving: boolean;
   isSaved?: boolean;
-  onSaveAction: () => void;
+  onSaveAction: () => Promise<void>;
   onFieldChangeAction: (name: keyof VolumeFormValues, value: number) => void;
 };
 
