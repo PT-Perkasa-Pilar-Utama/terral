@@ -470,17 +470,58 @@
           "download_url"
         ]
       },
+      "attachmentsDeleteParamsSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "attachmentId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "id",
+          "attachmentId"
+        ]
+      },
       "AttachmentsDeleteResponse": {
         "type": "object"
       },
       "attachmentsDeleteResponseSchema": {
         "type": "object"
       },
+      "attachmentsListParamsSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
       "AttachmentsListResponse": {
         "type": "object"
       },
       "attachmentsListResponseSchema": {
         "type": "object"
+      },
+      "attachmentsUploadParamsSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "id"
+        ]
       },
       "AttachmentsUploadResponse": {
         "type": "object"
@@ -3041,6 +3082,18 @@
         },
         "required": [
           "status"
+        ]
+      },
+      "storagePresignedParamsSchema": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "key"
         ]
       },
       "StoragePresignedResponse": {

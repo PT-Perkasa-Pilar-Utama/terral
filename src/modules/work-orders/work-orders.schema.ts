@@ -161,7 +161,7 @@ export const workOrderAttachmentSchema = z.object({
   original_name: z.string(),
   mime_type: z.string(),
   size_bytes: z.number().int().nonnegative(),
-  presigned_url: z.string(),
+  download_url: z.string(),
   uploaded_at: isoTimestamp,
 });
 export type WorkOrderAttachment = z.infer<typeof workOrderAttachmentSchema>;
@@ -176,8 +176,7 @@ export const workOrderAttachmentUploadedSchema = z.object({
     "others",
   ]),
   original_name: z.string(),
-  stored_key: z.string(),
-  is_current: z.literal(true),
   version: z.number().int().positive(),
+  uploaded_at: isoTimestamp,
 });
 export type WorkOrderAttachmentUploaded = z.infer<typeof workOrderAttachmentUploadedSchema>;
