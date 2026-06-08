@@ -2,6 +2,7 @@
 
 import type { JSX } from "react";
 import { Loader2, ArrowLeft, Save, Send, TicketCheck, Circle } from "lucide-react";
+import { useRouter } from "next/navigation";
 import type { WorkOrderDetail } from "@/modules/work-orders/work-orders.schema";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
@@ -58,6 +59,7 @@ function VoucherHeaderSlot({ workOrder }: { workOrder: WorkOrderDetail }): JSX.E
 }
 
 export function ProcessSpkView({ workOrderId }: ProcessSpkViewProps): JSX.Element {
+  const router = useRouter();
   const {
     workOrder,
     isLoading,
@@ -185,7 +187,16 @@ export function ProcessSpkView({ workOrderId }: ProcessSpkViewProps): JSX.Elemen
         </div>
 
         <div className="flex flex-wrap items-center justify-end gap-2.5 my-6 mx-4">
-          <Button type="button" variant="outline" onClick={() => window.history.back()}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              const status = workOrder?.status;
+              if (status === "done") router.push("/work-orders/done");
+              else if (status === "ready_to_process") router.push("/work-orders/ready");
+              else router.push("/work-orders/ongoing");
+            }}
+          >
             <ArrowLeft size={14} />
             Kembali
           </Button>

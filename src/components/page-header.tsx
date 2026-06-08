@@ -1,4 +1,5 @@
 import type { JSX, ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
 export type PageHeaderProps = {
@@ -16,9 +17,11 @@ export function PageHeader({
   hideBackButton,
   rightSlot,
 }: PageHeaderProps): JSX.Element {
+  const router = useRouter();
+
   const handleBack = () => {
     if (onBack) onBack();
-    else window.history.back();
+    else router.back();
   };
 
   return (

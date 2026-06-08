@@ -233,8 +233,11 @@ export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn
   }, [originalValues, form, workOrderId, draftKey, labelsDraftKey, toast, router]);
 
   const handleBack = useCallback(() => {
-    window.history.back();
-  }, []);
+    const status = workOrder?.status;
+    if (status === "done") router.push("/work-orders/done");
+    else if (status === "ready_to_process") router.push("/work-orders/ready");
+    else router.push("/work-orders/ongoing");
+  }, [router, workOrder?.status]);
 
   return {
     workOrder,
