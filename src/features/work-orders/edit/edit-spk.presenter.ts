@@ -218,7 +218,7 @@ export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn
 
     setIsSubmitting(true);
     const currentValues = form.getValues();
-    const patch = computePatch(originalValues, currentValues);
+    const patch = computePatch(originalValues, currentValues, editableFields);
 
     const result = await editSpkApi.updateWorkOrder(workOrderId, patch);
     if (result.ok) {

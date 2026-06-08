@@ -145,7 +145,7 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
       saveDraft(draftKey, volumeForm.form.getValues());
       setIsSimpanDone(true);
       setProcessStep("all_complete");
-      toast.success("Data SPK berhasil disimpan");
+      toast.success("Lampiran SPK berhasil disimpan");
     } finally {
       setIsSimpanLoading(false);
     }
