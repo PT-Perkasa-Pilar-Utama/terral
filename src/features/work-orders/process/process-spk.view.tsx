@@ -16,6 +16,7 @@ import { SectionOneDataGrid } from "./process-spk-impl/section-one-data-grid";
 import { SectionTwoVolumeForm } from "./process-spk-impl/section-two-volume-form";
 import type { VoucherStatus } from "@terral/shared";
 import { SectionThreeAttachments } from "./process-spk-impl/section-three-attachments";
+import { getWorkOrderBackRoute } from "@/features/work-orders/routing";
 
 export type ProcessSpkViewProps = {
   workOrderId: string;
@@ -191,10 +192,7 @@ export function ProcessSpkView({ workOrderId }: ProcessSpkViewProps): JSX.Elemen
             type="button"
             variant="outline"
             onClick={() => {
-              const status = workOrder?.status;
-              if (status === "done") router.push("/work-orders/done");
-              else if (status === "ready_to_process") router.push("/work-orders/ready");
-              else router.push("/work-orders/ongoing");
+              router.push(getWorkOrderBackRoute(workOrder?.status));
             }}
           >
             <ArrowLeft size={14} />

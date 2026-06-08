@@ -17,6 +17,7 @@ import {
   computePatch,
 } from "./edit-spk-impl/edit-form-helpers";
 import type { EditFormValues } from "./edit-spk-impl/edit-form-helpers";
+import { getWorkOrderBackRoute } from "@/features/work-orders/routing";
 
 // Note: We re-export EditFormValues here so that view and column components
 // can import it directly from the presenter barrel, keeping imports clean.
@@ -217,10 +218,7 @@ export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn
   }, [originalValues, form, workOrderId, draftKey, labelsDraftKey, toast, router]);
 
   const handleBack = useCallback(() => {
-    const status = workOrder?.status;
-    if (status === "done") router.push("/work-orders/done");
-    else if (status === "ready_to_process") router.push("/work-orders/ready");
-    else router.push("/work-orders/ongoing");
+    router.push(getWorkOrderBackRoute(workOrder?.status));
   }, [router, workOrder?.status]);
 
   return {
