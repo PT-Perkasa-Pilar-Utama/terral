@@ -1,7 +1,8 @@
 "use client";
 
 import type { JSX } from "react";
-import { Loader2, ArrowLeft, TicketCheck, Circle } from "lucide-react";
+import { Loader2, ArrowLeft, Circle } from "lucide-react";
+import { useRouter } from "next/navigation";
 import type { WorkOrderDetail } from "@/modules/work-orders/work-orders.schema";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
@@ -24,9 +25,9 @@ type VoucherStatusConfig = {
 };
 
 const VOUCHER_STATUS_MAP: Record<VoucherStatus, VoucherStatusConfig> = {
-  redeemed: { label: "Voucher Redeemed", variant: "success" },
+  redeemed: { label: "Voucher Ditukarkan", variant: "success" },
   active: { label: "Voucher Aktif", variant: "info" },
-  invalidated: { label: "Voucher Invalidated", variant: "warning" },
+  invalidated: { label: "Voucher Dibatalkan", variant: "warning" },
 };
 
 function VoucherHeaderSlot({ workOrder }: { workOrder: WorkOrderDetail }): JSX.Element | null {
@@ -41,21 +42,12 @@ function VoucherHeaderSlot({ workOrder }: { workOrder: WorkOrderDetail }): JSX.E
         <Circle size={8} strokeWidth={4} className="mr-1.5" />
         {config.label}
       </Badge>
-      <div className="w-px h-5 bg-gray-200 mx-2" />
-      <button
-        type="button"
-        className="flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 transition-colors cursor-pointer"
-        aria-label="Redeem History"
-        title="Redeem History"
-      >
-        <TicketCheck size={18} />
-        Redeem History
-      </button>
     </>
   );
 }
 
 export function DetailSpkView({ workOrderId }: DetailSpkViewProps): JSX.Element {
+  const router = useRouter();
   const {
     workOrder,
     isLoading,
@@ -143,7 +135,16 @@ export function DetailSpkView({ workOrderId }: DetailSpkViewProps): JSX.Element 
         </div>
 
         <div className="flex flex-wrap items-center justify-end gap-2.5 my-6 mx-4">
-          <Button type="button" variant="outline" onClick={() => window.history.back()}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              const status = workOrder?.status;
+              if (status === "done") router.push("/work-orders/done");
+              else if (status === "ready_to_process") router.push("/work-orders/ready");
+              else router.push("/work-orders/ongoing");
+            }}
+          >
             <ArrowLeft size={14} />
             Kembali
           </Button>

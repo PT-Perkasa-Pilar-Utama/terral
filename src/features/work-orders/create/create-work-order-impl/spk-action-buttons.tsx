@@ -1,4 +1,5 @@
 import type { JSX } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, Save, Send, Printer, Loader2 } from "lucide-react";
 import Button from "@/components/button";
 
@@ -31,9 +32,11 @@ export default function SpkActionButtons({
   onPrint,
   onBack,
 }: SpkActionButtonsProps): JSX.Element {
+  const router = useRouter();
+
   const handleBack = () => {
     if (onBack) onBack();
-    else window.history.back();
+    else router.back();
   };
 
   return (
