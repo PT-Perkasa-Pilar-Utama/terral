@@ -4,17 +4,6 @@ import { UnsupportedMediaTypeError, FileTooLargeError } from "@/lib/errors";
 const mockPutObject = mock(async () => {});
 const mockPresignedGetUrl = mock((key: string) => `https://s3.example.test/${key}`);
 
-mock.module("@/lib/config", () => ({
-  config: {
-    MAX_ATTACHMENT_SIZE_MB: 10,
-    S3_BUCKET: "test-bucket",
-    S3_BUCKET_PREFIX: "dev",
-    S3_REGION: "us-east-1",
-    S3_ACCESS_KEY: "test",
-    S3_SECRET_KEY: "test",
-  },
-}));
-
 mock.module("@/lib/s3", () => ({
   putObject: mockPutObject,
   presignedGetUrl: mockPresignedGetUrl,
