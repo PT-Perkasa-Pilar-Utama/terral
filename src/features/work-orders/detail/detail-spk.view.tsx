@@ -14,6 +14,7 @@ import Button from "@/components/button";
 import { useDetailSpkPresenter } from "./detail-spk.presenter";
 import { SectionOneDataGrid } from "@/features/work-orders/process/process-spk-impl/section-one-data-grid";
 import type { VoucherStatus } from "@terral/shared";
+import { getWorkOrderBackRoute } from "@/features/work-orders/routing";
 
 export type DetailSpkViewProps = {
   workOrderId: string;
@@ -139,10 +140,7 @@ export function DetailSpkView({ workOrderId }: DetailSpkViewProps): JSX.Element 
             type="button"
             variant="outline"
             onClick={() => {
-              const status = workOrder?.status;
-              if (status === "done") router.push("/work-orders/done");
-              else if (status === "ready_to_process") router.push("/work-orders/ready");
-              else router.push("/work-orders/ongoing");
+              router.push(getWorkOrderBackRoute(workOrder?.status));
             }}
           >
             <ArrowLeft size={14} />
