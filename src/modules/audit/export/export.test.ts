@@ -1,98 +1,155 @@
 /* eslint-disable */
-import { describe, it, expect, beforeEach, mock } from "bun:test";
+import { describe, it, expect, beforeEach, afterEach, mock } from "bun:test";
 import { exportService } from "./export.service";
 import { exportHandler } from "./export.handler";
 import { RateLimitedError } from "@/lib/errors";
-import { auditLogs } from "@/db/schema/audit";
-import * as XLSX from "xlsx";
+import ExcelJS from "exceljs";
 import type { NextRequest } from "next/server";
 
-// 1. Mock S3 Helpers
+declare global {
+  var __useAuditExportMocks: boolean | undefined;
+}
+
+// Set toggle to true for this test suite
+globalThis.__useAuditExportMocks = true;
+
+// 1. Mock S3 Helpers using the global toggle delegator pattern
 let lastS3UploadedKey: string | null = null;
-let lastS3UploadedBody: unknown = null;
+let lastS3UploadedBody: any = null;
+let s3ShouldFail = false;
 
-mock.module("@/lib/s3", () => ({
-  putObject: async (input: { key: string; body: unknown }) => {
-    lastS3UploadedKey = input.key;
-    lastS3UploadedBody = input.body;
-  },
-  presignedGetUrl: (key: string) => `https://s3.example.test/dev/${key}?sig=mock`,
-}));
+mock.module("@/lib/s3", () => {
+  return {
+    putObject: async (input: { key: string; body: unknown; contentType: string }) => {
+      if (!globalThis.__useAuditExportMocks) {
+        const original = require("../../../lib/s3?original");
+        return original.putObject(input);
+      }
+      if (s3ShouldFail) {
+        throw new Error("S3 Upload Failed");
+      }
+      lastS3UploadedKey = input.key;
+      lastS3UploadedBody = input.body;
+    },
+    presignedGetUrl: (key: string) => {
+      if (!globalThis.__useAuditExportMocks) {
+        const original = require("../../../lib/s3?original");
+        return original.presignedGetUrl(key);
+      }
+      return `https://s3.example.test/dev/${key}?sig=mock`;
+    },
+    s3Key: (key: string) => {
+      const original = require("../../../lib/s3?original");
+      return original.s3Key(key);
+    },
+  };
+});
 
-// 2. Mock Redis
+// 2. Mock Redis using the global toggle delegator pattern
 let redisIncrCount = 0;
 let redisExpireSet = false;
 let redisShouldFail = false;
 
-mock.module("@/lib/redis", () => ({
-  redis: {
-    incr: async (_key: string) => {
-      if (redisShouldFail) throw new Error("Redis connection lost");
-      redisIncrCount++;
-      return redisIncrCount;
-    },
-    expire: async (_key: string, _seconds: number) => {
-      if (redisShouldFail) throw new Error("Redis connection lost");
-      redisExpireSet = true;
-      return 1;
-    },
+const redisMock = {
+  incr: async (_key: string) => {
+    if (redisShouldFail) throw new Error("Redis connection lost");
+    redisIncrCount++;
+    return redisIncrCount;
   },
-}));
+  expire: async (_key: string, _seconds: number) => {
+    if (redisShouldFail) throw new Error("Redis connection lost");
+    redisExpireSet = true;
+    return 1;
+  },
+};
 
-// 3. Mock Database Client
+mock.module("@/lib/redis", () => {
+  return {
+    get redis() {
+      if (!globalThis.__useAuditExportMocks) {
+        const original = require("../../../lib/redis?original");
+        return original.redis;
+      }
+      return redisMock;
+    },
+  };
+});
+
+// 3. Mock Database Client using the global toggle delegator pattern
 let mockAuditLogsData: Array<Record<string, unknown>> = [];
 let mockAuditLogVal: unknown = null;
 let dbTransactionCalled = false;
 
-mock.module("@/db/client", () => {
-  const selectMock = (_fields?: unknown) => {
-    const chain: any = {
-      from: () => chain,
-      leftJoin: () => chain,
-      where: () => chain,
-      orderBy: () => chain,
-      then: (resolve: any) => resolve(mockAuditLogsData),
-    };
-    return chain;
+const selectMock = (_fields?: unknown) => {
+  const chain: any = {
+    from: () => chain,
+    leftJoin: () => chain,
+    where: () => chain,
+    orderBy: () => chain,
+    then: (resolve: any) => resolve(mockAuditLogsData),
   };
+  return chain;
+};
 
-  const insertMock = (_table: unknown) => {
-    return {
-      values: async (val: unknown) => {
-        mockAuditLogVal = val;
-        return {};
-      },
-    };
-  };
-
-  const dbMock = {
-    select: selectMock,
-    insert: insertMock,
-    transaction: async <T>(cb: (tx: unknown) => Promise<T>): Promise<T> => {
-      dbTransactionCalled = true;
-      const txMock = {
-        select: selectMock,
-        insert: insertMock,
-      };
-      return cb(txMock);
+const insertMock = (_table: unknown) => {
+  return {
+    values: async (val: unknown) => {
+      mockAuditLogVal = val;
+      return {};
     },
   };
+};
 
+const dbMock = {
+  select: selectMock,
+  insert: insertMock,
+  transaction: async <T>(cb: (tx: unknown) => Promise<T>): Promise<T> => {
+    dbTransactionCalled = true;
+    const txMock = {
+      select: selectMock,
+      insert: insertMock,
+    };
+    return cb(txMock);
+  },
+};
+
+mock.module("@/db/client", () => {
   return {
-    db: dbMock,
+    get db() {
+      if (!globalThis.__useAuditExportMocks) {
+        const original = require("../../../db/client?original");
+        return original.db;
+      }
+      return dbMock;
+    },
+    get sql() {
+      const original = require("../../../db/client?original");
+      return original.sql;
+    },
+    get schema() {
+      const original = require("../../../db/client?original");
+      return original.schema;
+    },
   };
 });
 
 describe("exportService", () => {
   beforeEach(() => {
+    globalThis.__useAuditExportMocks = true;
     lastS3UploadedKey = null;
     lastS3UploadedBody = null;
+    s3ShouldFail = false;
     redisIncrCount = 0;
     redisExpireSet = false;
     redisShouldFail = false;
     mockAuditLogsData = [];
     mockAuditLogVal = null;
     dbTransactionCalled = false;
+  });
+
+  afterEach(() => {
+    // Reset toggle to prevent leakage to other test files
+    globalThis.__useAuditExportMocks = false;
   });
 
   const BASE_INPUT = {
@@ -129,11 +186,30 @@ describe("exportService", () => {
     expect(lastS3UploadedKey).toContain(".xlsx");
     expect(lastS3UploadedBody).toBeInstanceOf(Buffer);
 
-    // Parse generated XLSX workbook
-    const workbook = XLSX.read(lastS3UploadedBody as Buffer, { type: "buffer" });
-    expect(workbook.SheetNames[0]).toBe("Audit Trail");
-    const ws = workbook.Sheets["Audit Trail"];
-    const rows = XLSX.utils.sheet_to_json(ws!) as Array<Record<string, string>>;
+    // Parse generated Excel workbook using exceljs
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(lastS3UploadedBody);
+    const ws = workbook.getWorksheet("Audit Trail");
+    expect(ws).toBeDefined();
+
+    // Map rows
+    const headers: string[] = [];
+    ws!.getRow(1).eachCell((cell, colNumber) => {
+      headers[colNumber] = cell.value ? String(cell.value) : "";
+    });
+
+    const rows: Record<string, string>[] = [];
+    ws!.eachRow((row, rowNumber) => {
+      if (rowNumber === 1) return;
+      const rowData: Record<string, string> = {};
+      for (let colNumber = 1; colNumber < headers.length; colNumber++) {
+        const header = headers[colNumber];
+        if (!header) continue;
+        const cellVal = row.getCell(colNumber).value;
+        rowData[header] = cellVal !== null && cellVal !== undefined ? String(cellVal) : "";
+      }
+      rows.push(rowData);
+    });
 
     expect(rows.length).toBe(1);
     expect(rows[0]!["Pengguna"]).toBe("Pengguna Satu");
@@ -172,9 +248,27 @@ describe("exportService", () => {
       include_raw: true,
     });
 
-    const workbook = XLSX.read(lastS3UploadedBody as Buffer, { type: "buffer" });
-    const ws = workbook.Sheets["Audit Trail"];
-    const rows = XLSX.utils.sheet_to_json(ws!) as Array<Record<string, string>>;
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(lastS3UploadedBody);
+    const ws = workbook.getWorksheet("Audit Trail");
+
+    const headers: string[] = [];
+    ws!.getRow(1).eachCell((cell, colNumber) => {
+      headers[colNumber] = cell.value ? String(cell.value) : "";
+    });
+
+    const rows: Record<string, string>[] = [];
+    ws!.eachRow((row, rowNumber) => {
+      if (rowNumber === 1) return;
+      const rowData: Record<string, string> = {};
+      for (let colNumber = 1; colNumber < headers.length; colNumber++) {
+        const header = headers[colNumber];
+        if (!header) continue;
+        const cellVal = row.getCell(colNumber).value;
+        rowData[header] = cellVal !== null && cellVal !== undefined ? String(cellVal) : "";
+      }
+      rows.push(rowData);
+    });
 
     expect(rows[0]!["Data Sebelum (Raw)"]).toBe('{"status":"ongoing"}');
     expect(rows[0]!["Data Sesudah (Raw)"]).toBe('{"status":"ready_to_process"}');
@@ -183,9 +277,14 @@ describe("exportService", () => {
 
 describe("exportHandler", () => {
   beforeEach(() => {
+    globalThis.__useAuditExportMocks = true;
     redisIncrCount = 0;
     redisExpireSet = false;
     redisShouldFail = false;
+  });
+
+  afterEach(() => {
+    globalThis.__useAuditExportMocks = false;
   });
 
   const mockUser = {
@@ -229,6 +328,20 @@ describe("exportHandler", () => {
 });
 
 describe("exportService error scenarios", () => {
+  beforeEach(() => {
+    globalThis.__useAuditExportMocks = true;
+    mockAuditLogsData = [];
+    mockAuditLogVal = null;
+    dbTransactionCalled = false;
+    lastS3UploadedKey = null;
+    lastS3UploadedBody = null;
+    s3ShouldFail = false;
+  });
+
+  afterEach(() => {
+    globalThis.__useAuditExportMocks = false;
+  });
+
   const BASE_INPUT = {
     actorId: "actor-uuid-123",
     ipAddress: "192.168.1.1",
@@ -241,30 +354,34 @@ describe("exportService error scenarios", () => {
     expect(result.row_count).toBe(0);
     expect(result.download_url).toBeDefined();
 
-    const workbook = XLSX.read(lastS3UploadedBody as Buffer, { type: "buffer" });
-    const ws = workbook.Sheets["Audit Trail"];
-    const rows = XLSX.utils.sheet_to_json(ws!) as Array<Record<string, string>>;
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(lastS3UploadedBody);
+    const ws = workbook.getWorksheet("Audit Trail");
+
+    const headers: string[] = [];
+    ws!.getRow(1).eachCell((cell, colNumber) => {
+      headers[colNumber] = cell.value ? String(cell.value) : "";
+    });
+
+    const rows: Record<string, string>[] = [];
+    ws!.eachRow((row, rowNumber) => {
+      if (rowNumber === 1) return;
+      const rowData: Record<string, string> = {};
+      for (let colNumber = 1; colNumber < headers.length; colNumber++) {
+        const header = headers[colNumber];
+        if (!header) continue;
+        const cellVal = row.getCell(colNumber).value;
+        rowData[header] = cellVal !== null && cellVal !== undefined ? String(cellVal) : "";
+      }
+      rows.push(rowData);
+    });
+
     expect(rows.length).toBe(0);
   });
 
   it("bubbles up error if S3 upload fails", async () => {
-    // Override s3 mock temporarily to throw error
-    mock.module("@/lib/s3", () => ({
-      putObject: async () => {
-        throw new Error("S3 Upload Failed");
-      },
-      presignedGetUrl: () => "https://s3.example.test",
-    }));
+    s3ShouldFail = true;
 
     await expect(exportService(BASE_INPUT)).rejects.toThrow("S3 Upload Failed");
-
-    // Restore s3 mock
-    mock.module("@/lib/s3", () => ({
-      putObject: async (input: { key: string; body: unknown }) => {
-        lastS3UploadedKey = input.key;
-        lastS3UploadedBody = input.body;
-      },
-      presignedGetUrl: (key: string) => `https://s3.example.test/dev/${key}?sig=mock`,
-    }));
   });
 });

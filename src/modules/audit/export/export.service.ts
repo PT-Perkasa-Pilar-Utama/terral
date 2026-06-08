@@ -1,4 +1,4 @@
-import * as XLSX from "xlsx";
+import ExcelJS from "exceljs";
 import { db } from "@/db/client";
 import { findAuditLogsForExport, resolveEntityNames } from "../audit.repository";
 import type { AuditLogWithRelations } from "../audit.repository";
@@ -147,11 +147,30 @@ export async function exportService(
       return rowObj;
     });
 
-    // 5. Render to XLSX workbook
-    const ws = XLSX.utils.json_to_sheet(sheetData);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Audit Trail");
-    const buffer = XLSX.write(wb, { type: "buffer", bookType: "xlsx" }) as Buffer;
+    // 5. Render to XLSX workbook using ExcelJS
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet("Audit Trail");
+
+    const headers = [
+      "Tanggal & Waktu",
+      "Pengguna",
+      "Modul",
+      "Aksi",
+      "Record",
+      "Kolom",
+      "Nilai Lama",
+      "Nilai Baru",
+      "Alamat IP",
+    ];
+    if (include_raw) {
+      headers.push("Data Sebelum (Raw)", "Data Sesudah (Raw)");
+    }
+
+    ws.columns = headers.map((h) => ({ header: h, key: h }));
+    for (const row of sheetData) {
+      ws.addRow(row);
+    }
+    const buffer = Buffer.from(await wb.xlsx.writeBuffer());
 
     // 6. Generate filename and upload to S3
     const dateStr = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(
