@@ -158,6 +158,22 @@ export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn
         return;
       }
 
+      // Note: If the user hasn't changed the route or vehicle from the original data,
+      // and the SPK already has travel allowance, we should use the existing amount
+      // instead of re-fetching. This prevents overriding the saved value on mount
+      // if the master data rate has changed or is no longer available.
+      if (
+        workOrder &&
+        originalValues &&
+        originalValues.has_travel_allowance &&
+        originId === originalValues.origin_location_id &&
+        destinationId === originalValues.destination_location_id &&
+        vehicleId === originalValues.vehicle_id
+      ) {
+        setAllowanceAmount(workOrder.travel_allowance_amount);
+        return;
+      }
+
       setIsLoadingAllowance(true);
       setAllowanceAmount(null);
 
