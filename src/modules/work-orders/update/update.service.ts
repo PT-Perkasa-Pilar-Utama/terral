@@ -75,32 +75,32 @@ export async function updateService(
 
   const newHasTravelAllowance = payload.has_travel_allowance ?? currentWo.hasTravelAllowance;
   let newAmount = Number(currentWo.travelAllowanceAmount);
-  if (actorRole === "fieldman_2") {
-    // Fieldman 2 editing a ready_to_process SPK should never trigger travel allowance recalculation.
-    // The travel allowance amount remains exactly what it was previously.
-    newAmount = Number(currentWo.travelAllowanceAmount);
-  } else if (newHasTravelAllowance) {
-    const originId = payload.origin_location_id ?? currentWo.originLocation.id;
-    const destId = payload.destination_location_id ?? currentWo.destinationLocation.id;
-    const locChanged =
-      (payload.origin_location_id !== undefined &&
-        payload.origin_location_id !== currentWo.originLocation.id) ||
-      (payload.destination_location_id !== undefined &&
-        payload.destination_location_id !== currentWo.destinationLocation.id);
-    const toggledToTrue = payload.has_travel_allowance === true && !currentWo.hasTravelAllowance;
+  // fieldman_2 cannot change has_travel_allowance (not in editable fields for ready_to_process),
+  // so skip recalculation and preserve the approved amount.
+  if (actorRole !== "fieldman_2") {
+    if (newHasTravelAllowance) {
+      const originId = payload.origin_location_id ?? currentWo.originLocation.id;
+      const destId = payload.destination_location_id ?? currentWo.destinationLocation.id;
+      const locChanged =
+        (payload.origin_location_id !== undefined &&
+          payload.origin_location_id !== currentWo.originLocation.id) ||
+        (payload.destination_location_id !== undefined &&
+          payload.destination_location_id !== currentWo.destinationLocation.id);
+      const toggledToTrue = payload.has_travel_allowance === true && !currentWo.hasTravelAllowance;
 
-    if (locChanged || toggledToTrue) {
-      const rate = await findActiveTravelAllowanceRate(originId, destId);
-      if (!rate) {
-        throw new UnprocessableEntityError(
-          "TRAVEL_ALLOWANCE_MAPPING_MISSING",
-          "Tarif uang jalan tidak ditemukan untuk rute ini",
-        );
+      if (locChanged || toggledToTrue) {
+        const rate = await findActiveTravelAllowanceRate(originId, destId);
+        if (!rate) {
+          throw new UnprocessableEntityError(
+            "TRAVEL_ALLOWANCE_MAPPING_MISSING",
+            "Tarif uang jalan tidak ditemukan untuk rute ini",
+          );
+        }
+        newAmount = Number(rate.amount);
       }
-      newAmount = Number(rate.amount);
+    } else {
+      newAmount = 0;
     }
-  } else {
-    newAmount = 0;
   }
 
   return await db.transaction(async (tx) => {
