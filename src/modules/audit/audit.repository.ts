@@ -15,7 +15,8 @@ import { eq, and, or, count, desc, gte, lte, inArray } from "drizzle-orm";
 import type { SQL, Column } from "drizzle-orm";
 import type { AuditListQuery } from "./list/list.schema";
 
-type QueryClient = typeof db;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type QueryClient = any;
 
 export type AuditLogWithRelations = {
   id: string;
@@ -48,7 +49,10 @@ export type AuditLogWithRelations = {
   supplierCode: string | null;
 };
 
-async function buildConditions(params: AuditListQuery, client: QueryClient) {
+async function buildConditions(
+  params: Omit<AuditListQuery, "page" | "limit">,
+  client: QueryClient,
+) {
   const conditions = [];
 
   if (params.module) {
@@ -92,7 +96,9 @@ async function buildConditions(params: AuditListQuery, client: QueryClient) {
           eq(workOrders.displayNumber, params.record_id),
         ),
       );
-    const workOrderIds = wos.map((w) => w.id);
+    const workOrderIds = wos
+      .map((w: { id: string | null }) => w.id)
+      .filter((id: string | null): id is string => id !== null);
 
     if (workOrderIds.length > 0) {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- Drizzle UUID column type workaround: entityId is typed as AnyColumn but inArray() overload expects Column
@@ -162,6 +168,7 @@ export async function findAuditLogs(
     .limit(params.limit)
     .offset(offset);
 
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- Drizzle join inference does not narrow to AuditLogWithRelations
   return rows as AuditLogWithRelations[];
 }
 
@@ -225,4 +232,57 @@ export async function resolveEntityNames(
   for (const r of catRows) if (r.id && r.name) nameMap.set(r.id, r.name);
   for (const r of vehRows) if (r.id && r.plateNumber) nameMap.set(r.id, r.plateNumber);
   return nameMap;
+}
+
+export async function findAuditLogsForExport(
+  params: Omit<AuditListQuery, "page" | "limit">,
+  tx?: QueryClient,
+): Promise<AuditLogWithRelations[]> {
+  const client = tx ?? db;
+  const whereClause = await buildConditions(params, client);
+
+  const rows = await client
+    .select({
+      id: auditLogs.id,
+      module: auditLogs.module,
+      entityType: auditLogs.entityType,
+      entityId: auditLogs.entityId,
+      action: auditLogs.action,
+      beforeState: auditLogs.beforeState,
+      afterState: auditLogs.afterState,
+      ipAddress: auditLogs.ipAddress,
+      createdAt: auditLogs.createdAt,
+      user: {
+        id: users.id,
+        name: users.name,
+        username: users.username,
+      },
+      workOrderDisplayNumber: workOrders.displayNumber,
+      workOrderNumber: workOrders.workOrderNumber,
+      driverName: drivers.name,
+      driverCode: drivers.code,
+      vehiclePlate: vehicles.plateNumber,
+      locationName: locations.name,
+      locationCode: locations.code,
+      materialName: materials.name,
+      materialCode: materials.code,
+      customerName: customers.name,
+      customerCode: customers.code,
+      supplierName: suppliers.name,
+      supplierCode: suppliers.code,
+    })
+    .from(auditLogs)
+    .leftJoin(users, eq(auditLogs.userId, users.id))
+    .leftJoin(workOrders, eq(auditLogs.entityId, workOrders.id))
+    .leftJoin(drivers, eq(auditLogs.entityId, drivers.id))
+    .leftJoin(vehicles, eq(auditLogs.entityId, vehicles.id))
+    .leftJoin(locations, eq(auditLogs.entityId, locations.id))
+    .leftJoin(materials, eq(auditLogs.entityId, materials.id))
+    .leftJoin(customers, eq(auditLogs.entityId, customers.id))
+    .leftJoin(suppliers, eq(auditLogs.entityId, suppliers.id))
+    .where(whereClause)
+    .orderBy(desc(auditLogs.createdAt));
+
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- Drizzle join inference does not narrow to AuditLogWithRelations
+  return rows as AuditLogWithRelations[];
 }

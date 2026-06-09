@@ -550,28 +550,104 @@
       "AuditExportRequest": {
         "type": "object",
         "properties": {
+          "module": {
+            "type": "string",
+            "enum": [
+              "work_orders",
+              "master_data",
+              "auth",
+              "storage",
+              "documents"
+            ]
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "create",
+              "update",
+              "delete",
+              "submit",
+              "process",
+              "reprint_voucher",
+              "redeem_voucher",
+              "add_additional_allowance",
+              "audit_export",
+              "import",
+              "login",
+              "logout",
+              "force_logout"
+            ]
+          },
           "record_id": {
             "type": "string"
           },
           "date_from": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           },
           "date_to": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "include_raw": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
       "auditExportRequestSchema": {
         "type": "object",
         "properties": {
+          "module": {
+            "type": "string",
+            "enum": [
+              "work_orders",
+              "master_data",
+              "auth",
+              "storage",
+              "documents"
+            ]
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "create",
+              "update",
+              "delete",
+              "submit",
+              "process",
+              "reprint_voucher",
+              "redeem_voucher",
+              "add_additional_allowance",
+              "audit_export",
+              "import",
+              "login",
+              "logout",
+              "force_logout"
+            ]
+          },
           "record_id": {
             "type": "string"
           },
           "date_from": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           },
           "date_to": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "include_raw": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
