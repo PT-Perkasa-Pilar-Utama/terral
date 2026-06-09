@@ -15,7 +15,8 @@ import { eq, and, or, count, desc, gte, lte, inArray } from "drizzle-orm";
 import type { SQL, Column } from "drizzle-orm";
 import type { AuditListQuery } from "./list/list.schema";
 
-type QueryClient = typeof db;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type QueryClient = any;
 
 export type AuditLogWithRelations = {
   id: string;
@@ -48,7 +49,10 @@ export type AuditLogWithRelations = {
   supplierCode: string | null;
 };
 
-async function buildConditions(params: Omit<AuditListQuery, "page" | "limit">, client: QueryClient) {
+async function buildConditions(
+  params: Omit<AuditListQuery, "page" | "limit">,
+  client: QueryClient,
+) {
   const conditions = [];
 
   if (params.module) {
@@ -92,7 +96,9 @@ async function buildConditions(params: Omit<AuditListQuery, "page" | "limit">, c
           eq(workOrders.displayNumber, params.record_id),
         ),
       );
-    const workOrderIds = wos.map((w: { id: string }) => w.id);
+    const workOrderIds = wos
+      .map((w: { id: string | null }) => w.id)
+      .filter((id: string | null): id is string => id !== null);
 
     if (workOrderIds.length > 0) {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- Drizzle UUID column type workaround: entityId is typed as AnyColumn but inArray() overload expects Column
