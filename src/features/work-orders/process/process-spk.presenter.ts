@@ -160,6 +160,7 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
 
     if (
       formValues.density_tons === undefined ||
+      Number.isNaN(formValues.density_tons) ||
       formValues.loading_volume_tons === undefined ||
       formValues.unloading_volume_tons === undefined
     ) {
