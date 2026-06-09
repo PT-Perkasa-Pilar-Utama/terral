@@ -1,6 +1,7 @@
-import { describe, it, expect, mock, beforeEach } from "bun:test";
+import { describe, it, expect, mock, beforeEach, afterEach, spyOn } from "bun:test";
 import { NotFoundError, InvalidTransitionError, UnprocessableEntityError } from "@/lib/errors";
 import { workOrders, workOrderAttachments, workOrderVolumes } from "@/db/schema";
+import { auditService } from "@/modules/audit/audit.service";
 
 let mockWorkOrder: {
   id: string;
@@ -16,9 +17,6 @@ let mockUpdatedWoStatus: string | null = null;
 let mockUpdatedWoDisplayNumber: string | null = null;
 
 const mockAuditLog = mock(async (_tx: unknown, _input: unknown) => {});
-mock.module("@/modules/audit/audit.service", () => ({
-  auditService: { log: mockAuditLog },
-}));
 
 // Mock database client queries via mock.module
 mock.module("@/db/client", () => {
@@ -85,6 +83,8 @@ mock.module("@/db/client", () => {
 
 const { processService } = await import("./process.service");
 
+let auditSpy: ReturnType<typeof spyOn> | null = null;
+
 describe("processService", () => {
   beforeEach(() => {
     mockWorkOrder = null;
@@ -93,6 +93,13 @@ describe("processService", () => {
     mockUpdatedWoStatus = null;
     mockUpdatedWoDisplayNumber = null;
     mockAuditLog.mockClear();
+    auditSpy = spyOn(auditService, "log").mockImplementation(mockAuditLog);
+  });
+
+  afterEach(() => {
+    if (auditSpy) {
+      auditSpy.mockRestore();
+    }
   });
 
   const BASE_REQUEST = {
