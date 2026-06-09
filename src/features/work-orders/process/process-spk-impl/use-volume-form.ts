@@ -12,10 +12,9 @@ const DECIMAL_PRECISION = 2;
 
 const numberFieldSchema = (name: string) =>
   z
-    .number({ error: `${name} wajib diisi` })
-    .optional()
-    .refine((val) => val !== undefined && !isNaN(val), { message: `${name} wajib diisi` })
-    .refine((val) => val === undefined || isNaN(val) || val > 0, {
+    .union([z.number({ error: `${name} wajib diisi` }), z.undefined()])
+    .refine((val) => val !== undefined, { message: `${name} wajib diisi` })
+    .refine((val) => val === undefined || val > 0, {
       message: `${name} harus lebih dari 0`,
     });
 
@@ -30,7 +29,7 @@ export const volumeFormSchema = z.object({
   unloading_volume_m3: numberFieldSchema("Volume Unloading (M3)"),
 });
 
-export type VolumeFormValues = z.infer<typeof volumeFormSchema>;
+export type VolumeFormValues = z.input<typeof volumeFormSchema>;
 
 export type ComputedVolumes = {
   volume_difference_tons: number;
