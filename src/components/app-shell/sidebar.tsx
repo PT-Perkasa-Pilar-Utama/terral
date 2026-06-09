@@ -18,7 +18,7 @@ export default function Sidebar({ collapsed = false }: SidebarProps): React.JSX.
   const isOngoingActive = pathname === "/work-orders/ongoing";
   const isReadyActive = pathname === "/work-orders/ready-to-process";
   const isDoneActive = pathname === "/work-orders/done";
-  const isAuditActive = pathname.startsWith("/audit-trail");
+  const isAuditActive = pathname.startsWith("/audit");
 
   return (
     <aside

@@ -26,7 +26,9 @@ export type AuditFilters = {
 export type AuditTrailState = {
   logs: AuditLog[];
   isLoading: boolean;
+  isExporting: boolean;
   error: string | null;
+  exportError: string | null;
   filters: AuditFilters;
 };
 
