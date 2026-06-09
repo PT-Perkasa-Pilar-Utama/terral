@@ -35,15 +35,22 @@ export function EditLeftColumn({
         isEditing={editingFields.has("order_date")}
         canEdit={editableFields.has("order_date")}
         onToggleEditAction={() => onToggleFieldAction("order_date")}
+        disabledEditButton={editingFields.size > 0 && !editingFields.has("order_date")}
       >
-        <Input
-          layout="horizontal"
-          type="date"
-          label="Tanggal Order"
-          mandatory
-          disabled={!editingFields.has("order_date")}
-          {...form.register("order_date")}
-          error={form.formState.errors.order_date?.message}
+        <Controller
+          name="order_date"
+          control={form.control}
+          render={({ field }) => (
+            <Input
+              layout="horizontal"
+              type="date"
+              label="Tanggal Order"
+              mandatory
+              disabled={!editingFields.has("order_date")}
+              {...field}
+              error={form.formState.errors.order_date?.message}
+            />
+          )}
         />
       </EditableField>
 
@@ -52,19 +59,26 @@ export function EditLeftColumn({
         canEdit={editableFields.has("order_type")}
         onToggleEditAction={() => onToggleFieldAction("order_type")}
         lockedReason="Hanya Super Admin yang dapat mengedit Jenis Order"
+        disabledEditButton={editingFields.size > 0 && !editingFields.has("order_type")}
       >
-        <Select
-          layout="horizontal"
-          label="Jenis Order"
-          placeholder="Pilih jenis order..."
-          mandatory
-          disabled={!editingFields.has("order_type")}
-          {...form.register("order_type")}
-          error={form.formState.errors.order_type?.message}
-          options={[
-            { label: "Trucking Only", value: "trucking_only" },
-            { label: "Trucking & Material", value: "trucking_material" },
-          ]}
+        <Controller
+          name="order_type"
+          control={form.control}
+          render={({ field }) => (
+            <Select
+              layout="horizontal"
+              label="Jenis Order"
+              placeholder="Pilih jenis order..."
+              mandatory
+              disabled={!editingFields.has("order_type")}
+              {...field}
+              error={form.formState.errors.order_type?.message}
+              options={[
+                { label: "Trucking Only", value: "trucking_only" },
+                { label: "Trucking & Material", value: "trucking_material" },
+              ]}
+            />
+          )}
         />
       </EditableField>
 
@@ -72,6 +86,7 @@ export function EditLeftColumn({
         isEditing={editingFields.has("customer_id")}
         canEdit={editableFields.has("customer_id")}
         onToggleEditAction={() => onToggleFieldAction("customer_id")}
+        disabledEditButton={editingFields.size > 0 && !editingFields.has("customer_id")}
       >
         <Controller
           name="customer_id"
@@ -101,6 +116,7 @@ export function EditLeftColumn({
         isEditing={editingFields.has("origin_location_id")}
         canEdit={editableFields.has("origin_location_id")}
         onToggleEditAction={() => onToggleFieldAction("origin_location_id")}
+        disabledEditButton={editingFields.size > 0 && !editingFields.has("origin_location_id")}
       >
         <Controller
           name="origin_location_id"
@@ -133,6 +149,7 @@ export function EditLeftColumn({
         isEditing={editingFields.has("destination_location_id")}
         canEdit={editableFields.has("destination_location_id")}
         onToggleEditAction={() => onToggleFieldAction("destination_location_id")}
+        disabledEditButton={editingFields.size > 0 && !editingFields.has("destination_location_id")}
       >
         <Controller
           name="destination_location_id"
@@ -167,6 +184,7 @@ export function EditLeftColumn({
         isEditing={editingFields.has("material_id")}
         canEdit={editableFields.has("material_id")}
         onToggleEditAction={() => onToggleFieldAction("material_id")}
+        disabledEditButton={editingFields.size > 0 && !editingFields.has("material_id")}
       >
         <Controller
           name="material_id"

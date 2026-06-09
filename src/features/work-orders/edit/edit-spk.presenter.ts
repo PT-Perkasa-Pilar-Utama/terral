@@ -135,6 +135,7 @@ export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn
       if (next.has(field)) {
         next.delete(field);
       } else {
+        if (next.size > 0) return prev;
         next.add(field);
         setHasAnyFieldEdited(true);
       }
@@ -154,6 +155,10 @@ export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn
   // changes because the rate is tied strictly to the route pairing.
   useEffect(() => {
     async function fetchAllowance(): Promise<void> {
+      if (!editableFields.has("has_travel_allowance")) {
+        return;
+      }
+
       if (!hasTravelAllowance || !originId || !destinationId || !vehicleId) {
         if (!hasTravelAllowance) setAllowanceAmount(null);
         return;
