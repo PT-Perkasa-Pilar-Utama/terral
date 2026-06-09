@@ -1,14 +1,18 @@
 /* eslint-disable */
-import { describe, it, expect, beforeEach, afterEach, mock } from "bun:test";
+import { describe, it, expect, beforeEach, afterEach, mock, spyOn } from "bun:test";
 import { exportService } from "./export.service";
 import { exportHandler } from "./export.handler";
 import { RateLimitedError } from "@/lib/errors";
 import ExcelJS from "exceljs";
 import type { NextRequest } from "next/server";
+import { auditService } from "../audit.service";
 
 declare global {
   var __useAuditExportMocks: boolean | undefined;
 }
+
+const mockAuditLog = mock(async (_tx: unknown, _input: unknown) => {});
+let auditSpy: ReturnType<typeof spyOn> | null = null;
 
 // Set toggle to true for this test suite
 globalThis.__useAuditExportMocks = true;
@@ -145,11 +149,16 @@ describe("exportService", () => {
     mockAuditLogsData = [];
     mockAuditLogVal = null;
     dbTransactionCalled = false;
+    mockAuditLog.mockClear();
+    auditSpy = spyOn(auditService, "log").mockImplementation(mockAuditLog);
   });
 
   afterEach(() => {
     // Reset toggle to prevent leakage to other test files
     globalThis.__useAuditExportMocks = false;
+    if (auditSpy) {
+      auditSpy.mockRestore();
+    }
   });
 
   const BASE_INPUT = {
@@ -218,13 +227,13 @@ describe("exportService", () => {
     expect(rows[0]!["Alamat IP"]).toBe("127.0.0.1");
 
     // Verify audit log entry
-    expect(mockAuditLogVal).not.toBeNull();
-    const loggedVal = mockAuditLogVal as Record<string, unknown>;
-    expect(loggedVal.userId).toBe("actor-uuid-123");
-    expect(loggedVal.module).toBe("audit");
-    expect(loggedVal.entityType).toBe("audit");
-    expect(loggedVal.action).toBe("audit_export");
-    expect(loggedVal.ipAddress).toBe("192.168.1.1");
+    expect(mockAuditLog).toHaveBeenCalledTimes(1);
+    const auditPayload = mockAuditLog.mock.calls[0]![1] as Record<string, unknown>;
+    expect(auditPayload.userId).toBe("actor-uuid-123");
+    expect(auditPayload.module).toBe("audit");
+    expect(auditPayload.entityType).toBe("audit");
+    expect(auditPayload.action).toBe("audit_export");
+    expect(auditPayload.ipAddress).toBe("192.168.1.1");
   });
 
   it("includes raw data columns in Excel sheet if include_raw is true", async () => {
