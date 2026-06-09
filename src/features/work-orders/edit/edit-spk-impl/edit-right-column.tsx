@@ -49,19 +49,26 @@ export function EditRightColumn({
         isEditing={editingFields.has("vehicle_type")}
         canEdit={editableFields.has("vehicle_type")}
         onToggleEditAction={() => onToggleFieldAction("vehicle_type")}
+        disabledEditButton={editingFields.size > 0 && !editingFields.has("vehicle_type")}
       >
-        <Select
-          layout="horizontal"
-          label="Jenis Kendaraan"
-          placeholder="Pilih jenis kendaraan..."
-          mandatory
-          disabled={!editingFields.has("vehicle_type")}
-          {...form.register("vehicle_type")}
-          error={form.formState.errors.vehicle_type?.message}
-          options={[
-            { label: "Internal", value: "internal" },
-            { label: "External", value: "external" },
-          ]}
+        <Controller
+          name="vehicle_type"
+          control={form.control}
+          render={({ field }) => (
+            <Select
+              layout="horizontal"
+              label="Jenis Kendaraan"
+              placeholder="Pilih jenis kendaraan..."
+              mandatory
+              disabled={!editingFields.has("vehicle_type")}
+              {...field}
+              error={form.formState.errors.vehicle_type?.message}
+              options={[
+                { label: "Internal", value: "internal" },
+                { label: "External", value: "external" },
+              ]}
+            />
+          )}
         />
       </EditableField>
 
@@ -69,6 +76,7 @@ export function EditRightColumn({
         isEditing={editingFields.has("vehicle_id")}
         canEdit={editableFields.has("vehicle_id")}
         onToggleEditAction={() => onToggleFieldAction("vehicle_id")}
+        disabledEditButton={editingFields.size > 0 && !editingFields.has("vehicle_id")}
       >
         <Controller
           name="vehicle_id"
@@ -100,6 +108,7 @@ export function EditRightColumn({
         canEdit={editableFields.has("driver_id")}
         onToggleEditAction={() => onToggleFieldAction("driver_id")}
         lockedReason="Hanya Super Admin yang dapat mengedit Nama Sopir"
+        disabledEditButton={editingFields.size > 0 && !editingFields.has("driver_id")}
       >
         <Controller
           name="driver_id"
@@ -130,15 +139,22 @@ export function EditRightColumn({
         canEdit={editableFields.has("delivery_note_number")}
         onToggleEditAction={() => onToggleFieldAction("delivery_note_number")}
         lockedReason="Hanya Super Admin yang dapat mengedit No. Surat Jalan"
+        disabledEditButton={editingFields.size > 0 && !editingFields.has("delivery_note_number")}
       >
-        <Input
-          layout="horizontal"
-          label="No. Surat Jalan"
-          placeholder="Ketik no. surat jalan..."
-          mandatory
-          disabled={!editingFields.has("delivery_note_number")}
-          {...form.register("delivery_note_number")}
-          error={form.formState.errors.delivery_note_number?.message}
+        <Controller
+          name="delivery_note_number"
+          control={form.control}
+          render={({ field }) => (
+            <Input
+              layout="horizontal"
+              label="No. Surat Jalan"
+              placeholder="Ketik no. surat jalan..."
+              mandatory
+              disabled={!editingFields.has("delivery_note_number")}
+              {...field}
+              error={form.formState.errors.delivery_note_number?.message}
+            />
+          )}
         />
       </EditableField>
 
@@ -147,24 +163,32 @@ export function EditRightColumn({
         canEdit={editableFields.has("delivery_order_number")}
         onToggleEditAction={() => onToggleFieldAction("delivery_order_number")}
         lockedReason="Hanya Super Admin yang dapat mengedit Nomor DO"
+        disabledEditButton={editingFields.size > 0 && !editingFields.has("delivery_order_number")}
       >
-        <Input
-          layout="horizontal"
-          label={
-            <>
-              Nomor DO
-              {isTruckingOnly && (
-                <span className="text-xs text-gray-400 font-normal whitespace-nowrap ml-1.5">
-                  (opsional)
-                </span>
-              )}
-            </>
-          }
-          placeholder="Ketik nomor DO..."
-          mandatory={!isTruckingOnly}
-          disabled={!editingFields.has("delivery_order_number")}
-          {...form.register("delivery_order_number")}
-          error={form.formState.errors.delivery_order_number?.message}
+        <Controller
+          name="delivery_order_number"
+          control={form.control}
+          render={({ field }) => (
+            <Input
+              layout="horizontal"
+              label={
+                <>
+                  Nomor DO
+                  {isTruckingOnly && (
+                    <span className="text-xs text-gray-400 font-normal whitespace-nowrap ml-1.5">
+                      (opsional)
+                    </span>
+                  )}
+                </>
+              }
+              placeholder="Ketik nomor DO..."
+              mandatory={!isTruckingOnly}
+              disabled={!editingFields.has("delivery_order_number")}
+              {...field}
+              value={field.value ?? ""}
+              error={form.formState.errors.delivery_order_number?.message}
+            />
+          )}
         />
       </EditableField>
 
@@ -173,16 +197,27 @@ export function EditRightColumn({
         canEdit={editableFields.has("has_travel_allowance")}
         onToggleEditAction={() => onToggleFieldAction("has_travel_allowance")}
         lockedReason="Hanya Super Admin yang dapat mengedit Uang Jalan Dimuka"
+        disabledEditButton={editingFields.size > 0 && !editingFields.has("has_travel_allowance")}
       >
         <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 w-full">
           <div className="text-sm text-gray-700 sm:w-52 sm:shrink-0 flex items-center gap-2">
-            <input
-              type="checkbox"
-              aria-label="Uang Jalan Dimuka"
-              checked={hasTravelAllowance}
-              disabled={!editingFields.has("has_travel_allowance")}
-              className="w-5 h-5 accent-red-600 cursor-pointer rounded border-gray-300 shrink-0"
-              {...form.register("has_travel_allowance")}
+            <Controller
+              name="has_travel_allowance"
+              control={form.control}
+              render={({ field }) => (
+                <input
+                  type="checkbox"
+                  aria-label="Uang Jalan Dimuka"
+                  checked={field.value}
+                  onChange={(e) => field.onChange(e.target.checked)}
+                  disabled={!editingFields.has("has_travel_allowance")}
+                  className={`w-5 h-5 accent-red-600 rounded border-gray-300 shrink-0 ${
+                    !editingFields.has("has_travel_allowance")
+                      ? "cursor-not-allowed"
+                      : "cursor-pointer"
+                  }`}
+                />
+              )}
             />
             <span className="text-gray-700 whitespace-nowrap">Uang Jalan Dimuka</span>
             <span className="text-xs text-gray-400 whitespace-nowrap font-normal">(opsional)</span>

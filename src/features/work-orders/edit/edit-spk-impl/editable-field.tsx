@@ -12,6 +12,8 @@ export type EditableFieldProps = {
   onToggleEditAction: () => void;
   /** Tooltip shown when the field is locked (canEdit = false). */
   lockedReason?: string;
+  /** Whether the edit button should be visually disabled (e.g. another field is currently being edited). */
+  disabledEditButton?: boolean;
   /** The form field to render inside this wrapper. */
   children: ReactNode;
 };
@@ -27,6 +29,7 @@ export function EditableField({
   canEdit,
   onToggleEditAction,
   lockedReason,
+  disabledEditButton,
   children,
 }: EditableFieldProps): JSX.Element {
   // Note: We use a lock icon instead of hiding the button entirely so users understand
@@ -47,6 +50,19 @@ export function EditableField({
     );
   }
 
+  let buttonClass = "shrink-0 border rounded p-2 transition-colors cursor-pointer ";
+  let buttonTitle = "Edit field ini";
+
+  if (isEditing) {
+    buttonClass += "text-white bg-blue-600 hover:bg-blue-700";
+    buttonTitle = "Konfirmasi perubahan";
+  } else if (disabledEditButton) {
+    buttonClass += "text-gray-400 border-gray-200 bg-gray-50 cursor-not-allowed opacity-60";
+    buttonTitle = "Selesaikan edit pada field lain terlebih dahulu";
+  } else {
+    buttonClass += "text-gray-800 border-gray-300 hover:bg-gray-100";
+  }
+
   // Note: The check icon serves as a clear confirmation step, ensuring users review
   // their changes before locking the field again.
   return (
@@ -55,12 +71,9 @@ export function EditableField({
       <button
         type="button"
         onClick={onToggleEditAction}
-        className={`shrink-0 border rounded p-2 transition-colors cursor-pointer ${
-          isEditing
-            ? "text-white bg-blue-600 hover:bg-blue-700"
-            : "text-gray-800 border-gray-300 hover:bg-gray-100"
-        }`}
-        title={isEditing ? "Konfirmasi perubahan" : "Edit field ini"}
+        disabled={disabledEditButton && !isEditing}
+        className={buttonClass}
+        title={buttonTitle}
       >
         {isEditing ? <Check size={16} /> : <PencilLine size={16} />}
       </button>
