@@ -52,7 +52,7 @@ function roundTo(value: number, decimals: number): number {
 
 export function useVolumeForm(workOrderId: string, userId: string): VolumeFormReturn {
   const { toast } = useToast();
-  const draftKey = `terral:draft:work-orders:process:${workOrderId}:${userId}:section2`;
+  const sectionTwoDraftKey = `terral:draft:work-orders:process:${workOrderId}:section2:${userId}`;
 
   // Prevents recursive setValue calls during auto-conversion
   const isAutoFilling = useRef(false);
@@ -77,7 +77,7 @@ export function useVolumeForm(workOrderId: string, userId: string): VolumeFormRe
 
   const form = useForm<VolumeFormValues>({
     resolver: zodResolver(volumeFormSchema),
-    defaultValues: readDraft<VolumeFormValues>(draftKey) ?? defaultValues,
+    defaultValues: readDraft<VolumeFormValues>(sectionTwoDraftKey) ?? defaultValues,
     mode: "onChange",
   });
 
@@ -198,14 +198,14 @@ export function useVolumeForm(workOrderId: string, userId: string): VolumeFormRe
 
     setIsSaving(true);
     try {
-      saveDraft(draftKey, form.getValues());
+      saveDraft(sectionTwoDraftKey, form.getValues());
       setIsSaved(true);
       toast.success("Data volume berhasil disimpan");
       return true;
     } finally {
       setIsSaving(false);
     }
-  }, [form, draftKey, toast]);
+  }, [form, sectionTwoDraftKey, toast]);
 
   return {
     form,

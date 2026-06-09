@@ -62,8 +62,8 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
   const volumeForm = useVolumeForm(workOrderId, userId);
   const attachmentUpload = useAttachmentUpload(workOrderId);
 
-  const draftKey = `terral:draft:work-orders:process:${workOrderId}:${userId}:section2`;
-  const sectionOneDraftKey = `terral:draft:work-orders:process:section1:${workOrderId}:${userId}`;
+  const sectionOneDraftKey = `terral:draft:work-orders:process:${workOrderId}:section1:${userId}`;
+  const sectionTwoDraftKey = `terral:draft:work-orders:process:${workOrderId}:section2:${userId}`;
 
   useEffect(() => {
     async function fetchDetail(): Promise<void> {
@@ -80,9 +80,9 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
     }
     fetchDetail();
 
-    const draft = readDraft(draftKey);
     const draftSectionOne = readDraft(sectionOneDraftKey);
-    if (draft) {
+    const draftSectionTwo = readDraft(sectionTwoDraftKey);
+    if (draftSectionTwo) {
       setProcessStep("section_three");
       setSectionOneExpanded(false);
       setSectionTwoExpanded(false);
@@ -93,7 +93,7 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
       setSectionTwoExpanded(true);
       setSectionThreeExpanded(false);
     }
-  }, [workOrderId, toast, draftKey, sectionOneDraftKey]);
+  }, [workOrderId, toast, sectionOneDraftKey, sectionTwoDraftKey]);
 
   // Derived from processStep
   const isSectionOneLocked = false;
@@ -150,14 +150,14 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
 
     setIsSimpanLoading(true);
     try {
-      saveDraft(draftKey, volumeForm.form.getValues());
+      saveDraft(sectionTwoDraftKey, volumeForm.form.getValues());
       setIsSimpanDone(true);
       setProcessStep("all_complete");
       toast.success("Lampiran SPK berhasil disimpan");
     } finally {
       setIsSimpanLoading(false);
     }
-  }, [volumeForm.form, draftKey, toast]);
+  }, [volumeForm.form, sectionTwoDraftKey, toast]);
 
   const handleFooterKirim = useCallback(async () => {
     if (!workOrder) return;
@@ -188,15 +188,23 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
     });
 
     if (result.ok) {
-      clearDraft(draftKey);
       clearDraft(sectionOneDraftKey);
+      clearDraft(sectionTwoDraftKey);
       toast.success("SPK berhasil diproses");
       router.push("/work-orders/done");
     } else {
       toast.error(result.error.message);
       setIsKirimLoading(false);
     }
-  }, [workOrder, workOrderId, volumeForm.form, draftKey, sectionOneDraftKey, toast, router]);
+  }, [
+    workOrder,
+    workOrderId,
+    volumeForm.form,
+    sectionOneDraftKey,
+    sectionTwoDraftKey,
+    toast,
+    router,
+  ]);
 
   return {
     workOrder,
