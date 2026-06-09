@@ -694,8 +694,7 @@
               "import",
               "login",
               "logout",
-              "force_logout",
-              "refresh"
+              "force_logout"
             ]
           },
           "record_id": {
@@ -6024,7 +6023,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/customersCreateRequest"
+                "$ref": "#/components/schemas/customersCreateRequestSchema"
               }
             }
           }
