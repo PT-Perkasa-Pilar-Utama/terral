@@ -63,6 +63,7 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
   const attachmentUpload = useAttachmentUpload(workOrderId);
 
   const draftKey = `terral:draft:work-orders:process:${workOrderId}:${userId}:section2`;
+  const sectionOneDraftKey = `terral:draft:work-orders:process:section1:${workOrderId}:${userId}`;
 
   useEffect(() => {
     async function fetchDetail(): Promise<void> {
@@ -80,13 +81,19 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
     fetchDetail();
 
     const draft = readDraft(draftKey);
+    const draftSectionOne = readDraft(sectionOneDraftKey);
     if (draft) {
       setProcessStep("section_three");
       setSectionOneExpanded(false);
       setSectionTwoExpanded(false);
       setSectionThreeExpanded(true);
+    } else if (draftSectionOne) {
+      setProcessStep("section_two");
+      setSectionOneExpanded(false);
+      setSectionTwoExpanded(true);
+      setSectionThreeExpanded(false);
     }
-  }, [workOrderId, toast, draftKey]);
+  }, [workOrderId, toast, draftKey, sectionOneDraftKey]);
 
   // Derived from processStep
   const isSectionOneLocked = false;
@@ -110,11 +117,12 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
   }, [isSectionThreeLocked]);
 
   const onSectionOneChecked = useCallback(() => {
+    saveDraft(sectionOneDraftKey, { checked: true });
     setProcessStep("section_two");
     setSectionOneExpanded(false);
     setSectionTwoExpanded(true);
     toast.success("Section I telah diverifikasi");
-  }, [toast]);
+  }, [toast, sectionOneDraftKey]);
 
   const handleSectionTwoSave = useCallback(async () => {
     const isSaved = await volumeForm.handleSave();
@@ -181,13 +189,14 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
 
     if (result.ok) {
       clearDraft(draftKey);
+      clearDraft(sectionOneDraftKey);
       toast.success("SPK berhasil diproses");
       router.push("/work-orders/done");
     } else {
       toast.error(result.error.message);
       setIsKirimLoading(false);
     }
-  }, [workOrder, workOrderId, volumeForm.form, draftKey, toast, router]);
+  }, [workOrder, workOrderId, volumeForm.form, draftKey, sectionOneDraftKey, toast, router]);
 
   return {
     workOrder,
