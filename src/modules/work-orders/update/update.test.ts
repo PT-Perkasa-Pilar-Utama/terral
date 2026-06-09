@@ -252,6 +252,29 @@ describe("updateService validations and execution", () => {
         ),
       );
     });
+
+    it("does NOT recalculate travel allowance rate for fieldman_2 even if location changes", async () => {
+      mockState.mockWorkOrder = { ...BASE_WORK_ORDER, status: "ready_to_process" };
+      mockState.mockRates = [
+        {
+          originLocationId: "loc-changed",
+          destinationLocationId: "loc-2",
+          amount: "600000.00",
+          isActive: true,
+        },
+      ];
+
+      await updateService({
+        workOrderId: "wo-uuid",
+        payload: { origin_location_id: "loc-changed" },
+        actorId: "actor-1",
+        actorRole: "fieldman_2",
+        ipAddress: "127.0.0.1",
+      });
+
+      expect(mockState.updateFieldsCalled?.travelAllowanceAmount).toBe("500000.00");
+      expect(mockState.updateVoucherAmountCalled).toBeNull();
+    });
   });
 
   describe("Audit trail logging", () => {

@@ -75,7 +75,11 @@ export async function updateService(
 
   const newHasTravelAllowance = payload.has_travel_allowance ?? currentWo.hasTravelAllowance;
   let newAmount = Number(currentWo.travelAllowanceAmount);
-  if (newHasTravelAllowance) {
+  if (actorRole === "fieldman_2") {
+    // Fieldman 2 editing a ready_to_process SPK should never trigger travel allowance recalculation.
+    // The travel allowance amount remains exactly what it was previously.
+    newAmount = Number(currentWo.travelAllowanceAmount);
+  } else if (newHasTravelAllowance) {
     const originId = payload.origin_location_id ?? currentWo.originLocation.id;
     const destId = payload.destination_location_id ?? currentWo.destinationLocation.id;
     const locChanged =
