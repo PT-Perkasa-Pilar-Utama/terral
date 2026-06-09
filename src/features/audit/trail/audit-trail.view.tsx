@@ -29,7 +29,9 @@ const SortableHeader = ({ label, onClick }: { label: string; onClick: () => void
 export function AuditTrailView({
   logs,
   isLoading,
+  isExporting,
   error,
+  exportError,
   filters,
   onFilterChange,
   onExportExcel,
@@ -101,7 +103,7 @@ export function AuditTrailView({
         {/* Filter Bar */}
         <div className="flex items-stretch border border-gray-300 text-sm">
           {/* Module Filter */}
-          <div className="relative border-r border-gray-300 w-44">
+          <div className="relative border-r border-gray-300 w-44 shrink-0">
             <select
               className="w-full h-full px-3 py-2.5 appearance-none bg-transparent outline-none cursor-pointer text-gray-700 text-sm"
               value={filters.module}
@@ -118,7 +120,7 @@ export function AuditTrailView({
           </div>
 
           {/* Action Filter */}
-          <div className="relative border-r border-gray-300 w-44">
+          <div className="relative border-r border-gray-300 w-44 shrink-0">
             <select
               className="w-full h-full px-3 py-2.5 appearance-none bg-transparent outline-none cursor-pointer text-gray-700 text-sm"
               value={filters.action}
@@ -140,7 +142,7 @@ export function AuditTrailView({
           </div>
 
           {/* Record ID Filter */}
-          <div className="flex items-center gap-2 px-3 py-2.5 border-r border-gray-300 w-52">
+          <div className="flex items-center gap-2 px-3 py-2.5 border-r border-gray-300 w-52 shrink-0">
             <Search className="w-4 h-4 text-gray-400 shrink-0" />
             <input
               type="text"
@@ -152,7 +154,7 @@ export function AuditTrailView({
           </div>
 
           {/* Date Range Filter */}
-          <div className="flex items-center gap-2 px-3 py-2.5 border-r border-gray-300 min-w-[320px]">
+          <div className="flex items-center gap-2 px-3 py-2.5 border-r border-gray-300 min-w-[320px] shrink-0">
             <Calendar className="w-4 h-4 text-gray-400 shrink-0" />
             <input
               type="date"
@@ -173,11 +175,12 @@ export function AuditTrailView({
           <div className="flex-1" />
 
           {/* Export Button using Shared Component */}
-          <div className="flex items-center px-4 py-2 border-l border-gray-200">
-            <Button type="button" variant="primary" onClick={onExportExcel}>
+          <div className="flex flex-col items-end justify-center px-4 py-2 border-l border-gray-200 gap-1">
+            <Button type="button" variant="primary" onClick={onExportExcel} disabled={isExporting}>
               <Download className="w-4 h-4" />
-              Ekspor Excel
+              {isExporting ? "Mengekspor..." : "Ekspor Excel"}
             </Button>
+            {exportError !== null && <p className="text-xs text-red-500">{exportError}</p>}
           </div>
         </div>
 
