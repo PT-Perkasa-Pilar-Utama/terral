@@ -10,39 +10,24 @@ import { useToast } from "@/hooks/use-toast";
 
 const DECIMAL_PRECISION = 2;
 
+const numberFieldSchema = (name: string) =>
+  z
+    .number({ error: `${name} wajib diisi` })
+    .optional()
+    .refine((val) => val !== undefined && !isNaN(val), { message: `${name} wajib diisi` })
+    .refine((val) => val === undefined || isNaN(val) || val > 0, {
+      message: `${name} harus lebih dari 0`,
+    });
+
 export const volumeFormSchema = z.object({
   completion_date: z.string().min(1, "Tanggal Selesai wajib diisi"),
   volume_unit: z.enum(["ton", "m3"]),
-  density_tons: z
-    .number({
-      error: "Density Tonase wajib diisi",
-    })
-    .positive("Density Tonase harus lebih dari 0"),
-  density_m3: z
-    .number({
-      error: "Density Kubikasi wajib diisi",
-    })
-    .positive("Density Kubikasi harus lebih dari 0"),
-  loading_volume_tons: z
-    .number({
-      error: "Volume Loading (Ton) wajib diisi",
-    })
-    .positive("Volume Loading (Ton) harus lebih dari 0"),
-  loading_volume_m3: z
-    .number({
-      error: "Volume Loading (M3) wajib diisi",
-    })
-    .positive("Volume Loading (M3) harus lebih dari 0"),
-  unloading_volume_tons: z
-    .number({
-      error: "Volume Unloading (Ton) wajib diisi",
-    })
-    .positive("Volume Unloading (Ton) harus lebih dari 0"),
-  unloading_volume_m3: z
-    .number({
-      error: "Volume Unloading (M3) wajib diisi",
-    })
-    .positive("Volume Unloading (M3) harus lebih dari 0"),
+  density_tons: numberFieldSchema("Density Tonase"),
+  density_m3: numberFieldSchema("Density Kubikasi"),
+  loading_volume_tons: numberFieldSchema("Volume Loading (Ton)"),
+  loading_volume_m3: numberFieldSchema("Volume Loading (M3)"),
+  unloading_volume_tons: numberFieldSchema("Volume Unloading (Ton)"),
+  unloading_volume_m3: numberFieldSchema("Volume Unloading (M3)"),
 });
 
 export type VolumeFormValues = z.infer<typeof volumeFormSchema>;
@@ -83,12 +68,12 @@ export function useVolumeForm(workOrderId: string, userId: string): VolumeFormRe
   const defaultValues = {
     completion_date: "",
     volume_unit: "ton" as const,
-    density_tons: undefined as unknown as number,
-    density_m3: undefined as unknown as number,
-    loading_volume_tons: undefined as unknown as number,
-    loading_volume_m3: undefined as unknown as number,
-    unloading_volume_tons: undefined as unknown as number,
-    unloading_volume_m3: undefined as unknown as number,
+    density_tons: undefined,
+    density_m3: undefined,
+    loading_volume_tons: undefined,
+    loading_volume_m3: undefined,
+    unloading_volume_tons: undefined,
+    unloading_volume_m3: undefined,
   };
 
   const form = useForm<VolumeFormValues>({
@@ -119,8 +104,20 @@ export function useVolumeForm(workOrderId: string, userId: string): VolumeFormRe
 
   const handleFieldChange = useCallback(
     (name: keyof VolumeFormValues, value: number) => {
-      if (isAutoFilling.current || isNaN(value)) return;
+      if (isAutoFilling.current) return;
       isAutoFilling.current = true;
+
+      if (isNaN(value)) {
+        if (name === "loading_volume_tons" || name === "loading_volume_m3") {
+          form.setValue("loading_volume_tons", undefined, { shouldValidate: true });
+          form.setValue("loading_volume_m3", undefined, { shouldValidate: true });
+        } else if (name === "unloading_volume_tons" || name === "unloading_volume_m3") {
+          form.setValue("unloading_volume_tons", undefined, { shouldValidate: true });
+          form.setValue("unloading_volume_m3", undefined, { shouldValidate: true });
+        }
+        isAutoFilling.current = false;
+        return;
+      }
 
       const densityTons = name === "density_tons" ? value : form.getValues("density_tons") || 1;
       const densityM3 = name === "density_m3" ? value : form.getValues("density_m3") || 1;

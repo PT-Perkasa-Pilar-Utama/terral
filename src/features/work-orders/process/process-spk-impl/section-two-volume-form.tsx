@@ -51,9 +51,7 @@ function InputCell({
         registration.onChange(e);
         if (onAutoFill) {
           const val = e.target.valueAsNumber;
-          if (!isNaN(val)) {
-            onAutoFill(name, val);
-          }
+          onAutoFill(name, val);
         }
       }}
     />

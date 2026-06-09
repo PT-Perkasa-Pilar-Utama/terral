@@ -157,6 +157,17 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
     setIsKirimLoading(true);
 
     const formValues = volumeForm.form.getValues();
+
+    if (
+      formValues.density_tons === undefined ||
+      formValues.loading_volume_tons === undefined ||
+      formValues.unloading_volume_tons === undefined
+    ) {
+      toast.error("Data volume tidak lengkap");
+      setIsKirimLoading(false);
+      return;
+    }
+
     const result = await processSpkApi.processSubmit(workOrderId, {
       volume: {
         completion_date: formValues.completion_date,
