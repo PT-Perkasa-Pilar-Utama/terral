@@ -772,8 +772,7 @@
               "import",
               "login",
               "logout",
-              "force_logout",
-              "refresh"
+              "force_logout"
             ]
           },
           "record_id": {

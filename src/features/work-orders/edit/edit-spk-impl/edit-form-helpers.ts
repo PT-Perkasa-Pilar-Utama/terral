@@ -63,28 +63,61 @@ export function buildLabelsFromDetail(wo: WorkOrderDetail): Record<string, strin
  * Note: To prevent unintentional overwrites and reduce payload size, we compare current values
  * against original values and produce a WorkOrderPatch that contains ONLY the fields that actually changed.
  */
-export function computePatch(original: EditFormValues, current: EditFormValues): WorkOrderPatch {
+export function computePatch(
+  original: EditFormValues,
+  current: EditFormValues,
+  editableFields: ReadonlySet<string>,
+): WorkOrderPatch {
   const patch: WorkOrderPatch = {};
-  if (current.order_date !== original.order_date) patch.order_date = current.order_date;
-  if (current.order_type !== original.order_type) patch.order_type = current.order_type;
-  if (current.customer_id !== original.customer_id) patch.customer_id = current.customer_id;
-  if (current.material_id !== original.material_id) patch.material_id = current.material_id;
-  if (current.origin_location_id !== original.origin_location_id) {
+  if (editableFields.has("order_date") && current.order_date !== original.order_date) {
+    patch.order_date = current.order_date;
+  }
+  if (editableFields.has("order_type") && current.order_type !== original.order_type) {
+    patch.order_type = current.order_type;
+  }
+  if (editableFields.has("customer_id") && current.customer_id !== original.customer_id) {
+    patch.customer_id = current.customer_id;
+  }
+  if (editableFields.has("material_id") && current.material_id !== original.material_id) {
+    patch.material_id = current.material_id;
+  }
+  if (
+    editableFields.has("origin_location_id") &&
+    current.origin_location_id !== original.origin_location_id
+  ) {
     patch.origin_location_id = current.origin_location_id;
   }
-  if (current.destination_location_id !== original.destination_location_id) {
+  if (
+    editableFields.has("destination_location_id") &&
+    current.destination_location_id !== original.destination_location_id
+  ) {
     patch.destination_location_id = current.destination_location_id;
   }
-  if (current.vehicle_type !== original.vehicle_type) patch.vehicle_type = current.vehicle_type;
-  if (current.vehicle_id !== original.vehicle_id) patch.vehicle_id = current.vehicle_id;
-  if (current.driver_id !== original.driver_id) patch.driver_id = current.driver_id;
-  if (current.delivery_note_number !== original.delivery_note_number) {
+  if (editableFields.has("vehicle_type") && current.vehicle_type !== original.vehicle_type) {
+    patch.vehicle_type = current.vehicle_type;
+  }
+  if (editableFields.has("vehicle_id") && current.vehicle_id !== original.vehicle_id) {
+    patch.vehicle_id = current.vehicle_id;
+  }
+  if (editableFields.has("driver_id") && current.driver_id !== original.driver_id) {
+    patch.driver_id = current.driver_id;
+  }
+  if (
+    editableFields.has("delivery_note_number") &&
+    current.delivery_note_number !== original.delivery_note_number
+  ) {
     patch.delivery_note_number = current.delivery_note_number;
   }
-  if (current.delivery_order_number !== original.delivery_order_number) {
+  if (
+    editableFields.has("delivery_order_number") &&
+    current.delivery_order_number !== original.delivery_order_number
+  ) {
     patch.delivery_order_number = current.delivery_order_number;
   }
-  if (current.has_travel_allowance !== original.has_travel_allowance) {
+  if (
+    editableFields.has("has_travel_allowance") &&
+    current.has_travel_allowance !== original.has_travel_allowance
+  ) {
     patch.has_travel_allowance = current.has_travel_allowance;
   }
   return patch;

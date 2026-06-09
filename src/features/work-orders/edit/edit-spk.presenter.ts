@@ -218,7 +218,7 @@ export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn
 
     setIsSubmitting(true);
     const currentValues = form.getValues();
-    const patch = computePatch(originalValues, currentValues);
+    const patch = computePatch(originalValues, currentValues, editableFields);
 
     const result = await editSpkApi.updateWorkOrder(workOrderId, patch);
     if (result.ok) {
@@ -231,7 +231,7 @@ export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn
       toast.error(result.error.message || "Gagal mengirim perubahan SPK");
     }
     setIsSubmitting(false);
-  }, [originalValues, form, workOrderId, draftKey, labelsDraftKey, toast, router]);
+  }, [originalValues, form, workOrderId, draftKey, labelsDraftKey, editableFields, toast, router]);
 
   const handleBack = useCallback(() => {
     router.push(getWorkOrderBackRoute(workOrder?.status));

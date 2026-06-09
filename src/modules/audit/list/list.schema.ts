@@ -47,7 +47,6 @@ export const auditListQuerySchema = z.object({
       "login",
       "logout",
       "force_logout",
-      "refresh",
     ])
     .optional(),
   record_id: z.string().optional(),

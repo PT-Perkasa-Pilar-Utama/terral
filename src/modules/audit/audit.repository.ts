@@ -15,8 +15,7 @@ import { eq, and, or, count, desc, gte, lte, inArray } from "drizzle-orm";
 import type { SQL, Column } from "drizzle-orm";
 import type { AuditListQuery } from "./list/list.schema";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type QueryClient = any;
+type QueryClient = typeof db;
 
 export type AuditLogWithRelations = {
   id: string;
@@ -49,10 +48,7 @@ export type AuditLogWithRelations = {
   supplierCode: string | null;
 };
 
-async function buildConditions(
-  params: Omit<AuditListQuery, "page" | "limit">,
-  client: QueryClient,
-) {
+async function buildConditions(params: Omit<AuditListQuery, "page" | "limit">, client: QueryClient) {
   const conditions = [];
 
   if (params.module) {
