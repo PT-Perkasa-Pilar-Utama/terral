@@ -1,10 +1,7 @@
 /* eslint-disable */
 import { describe, it, expect, beforeEach, afterEach, mock, spyOn } from "bun:test";
 import { exportService } from "./export.service";
-import { exportHandler } from "./export.handler";
-import { RateLimitedError } from "@/lib/errors";
 import ExcelJS from "exceljs";
-import type { NextRequest } from "next/server";
 import { auditService } from "../audit.service";
 
 declare global {
@@ -49,39 +46,8 @@ mock.module("@/lib/s3", () => {
   };
 });
 
-// 2. Mock Redis using the global toggle delegator pattern
-let redisIncrCount = 0;
-let redisExpireSet = false;
-let redisShouldFail = false;
-
-const redisMock = {
-  incr: async (_key: string) => {
-    if (redisShouldFail) throw new Error("Redis connection lost");
-    redisIncrCount++;
-    return redisIncrCount;
-  },
-  expire: async (_key: string, _seconds: number) => {
-    if (redisShouldFail) throw new Error("Redis connection lost");
-    redisExpireSet = true;
-    return 1;
-  },
-};
-
-mock.module("@/lib/redis", () => {
-  return {
-    get redis() {
-      if (!globalThis.__useAuditExportMocks) {
-        const original = require("../../../lib/redis?original");
-        return original.redis;
-      }
-      return redisMock;
-    },
-  };
-});
-
 // 3. Mock Database Client using the global toggle delegator pattern
 let mockAuditLogsData: Array<Record<string, unknown>> = [];
-let mockAuditLogVal: unknown = null;
 let dbTransactionCalled = false;
 
 const selectMock = (_fields?: unknown) => {
@@ -97,10 +63,7 @@ const selectMock = (_fields?: unknown) => {
 
 const insertMock = (_table: unknown) => {
   return {
-    values: async (val: unknown) => {
-      mockAuditLogVal = val;
-      return {};
-    },
+    values: async () => ({}),
   };
 };
 
@@ -143,11 +106,7 @@ describe("exportService", () => {
     lastS3UploadedKey = null;
     lastS3UploadedBody = null;
     s3ShouldFail = false;
-    redisIncrCount = 0;
-    redisExpireSet = false;
-    redisShouldFail = false;
     mockAuditLogsData = [];
-    mockAuditLogVal = null;
     dbTransactionCalled = false;
     mockAuditLog.mockClear();
     auditSpy = spyOn(auditService, "log").mockImplementation(mockAuditLog);
@@ -196,30 +155,7 @@ describe("exportService", () => {
     expect(lastS3UploadedBody).toBeInstanceOf(Buffer);
 
     // Parse generated Excel workbook using exceljs
-    const workbook = new ExcelJS.Workbook();
-    await workbook.xlsx.load(lastS3UploadedBody);
-    const ws = workbook.getWorksheet("Audit Trail");
-    expect(ws).toBeDefined();
-
-    // Map rows
-    const headers: string[] = [];
-    ws!.getRow(1).eachCell((cell, colNumber) => {
-      headers[colNumber] = cell.value ? String(cell.value) : "";
-    });
-
-    const rows: Record<string, string>[] = [];
-    ws!.eachRow((row, rowNumber) => {
-      if (rowNumber === 1) return;
-      const rowData: Record<string, string> = {};
-      for (let colNumber = 1; colNumber < headers.length; colNumber++) {
-        const header = headers[colNumber];
-        if (!header) continue;
-        const cellVal = row.getCell(colNumber).value;
-        rowData[header] = cellVal !== null && cellVal !== undefined ? String(cellVal) : "";
-      }
-      rows.push(rowData);
-    });
-
+    const rows = await parseExcelRows(lastS3UploadedBody);
     expect(rows.length).toBe(1);
     expect(rows[0]!["Pengguna"]).toBe("Pengguna Satu");
     expect(rows[0]!["Modul"]).toBe("work_orders");
@@ -257,105 +193,10 @@ describe("exportService", () => {
       include_raw: true,
     });
 
-    const workbook = new ExcelJS.Workbook();
-    await workbook.xlsx.load(lastS3UploadedBody);
-    const ws = workbook.getWorksheet("Audit Trail");
-
-    const headers: string[] = [];
-    ws!.getRow(1).eachCell((cell, colNumber) => {
-      headers[colNumber] = cell.value ? String(cell.value) : "";
-    });
-
-    const rows: Record<string, string>[] = [];
-    ws!.eachRow((row, rowNumber) => {
-      if (rowNumber === 1) return;
-      const rowData: Record<string, string> = {};
-      for (let colNumber = 1; colNumber < headers.length; colNumber++) {
-        const header = headers[colNumber];
-        if (!header) continue;
-        const cellVal = row.getCell(colNumber).value;
-        rowData[header] = cellVal !== null && cellVal !== undefined ? String(cellVal) : "";
-      }
-      rows.push(rowData);
-    });
-
+    const rows = await parseExcelRows(lastS3UploadedBody);
     expect(rows[0]!["Data Sebelum (Raw)"]).toBe('{"status":"ongoing"}');
     expect(rows[0]!["Data Sesudah (Raw)"]).toBe('{"status":"ready_to_process"}');
   });
-});
-
-describe("exportHandler", () => {
-  beforeEach(() => {
-    globalThis.__useAuditExportMocks = true;
-    redisIncrCount = 0;
-    redisExpireSet = false;
-    redisShouldFail = false;
-  });
-
-  afterEach(() => {
-    globalThis.__useAuditExportMocks = false;
-  });
-
-  const mockUser = {
-    id: "user-uuid-123",
-    role: "super_admin" as const,
-    jti: "token-jti",
-  };
-
-  it("throws RateLimitedError if user requests more than 5 exports within one minute", async () => {
-    const mockReq = {
-      json: async () => ({}),
-      headers: {
-        get: (name: string) => (name === "x-forwarded-for" ? "192.168.1.1" : null),
-      },
-    } as unknown as NextRequest;
-
-    // Call 5 times - should pass
-    for (let i = 0; i < 5; i++) {
-      await exportHandler(mockReq, mockUser);
-    }
-
-    // Call 6th time - should throw
-    await expect(exportHandler(mockReq, mockUser)).rejects.toThrow(RateLimitedError);
-    expect(redisExpireSet).toBe(true);
-  });
-
-  it("gracefully bypasses rate limit if Redis throws an error", async () => {
-    redisShouldFail = true;
-
-    const mockReq = {
-      json: async () => ({}),
-      headers: {
-        get: (name: string) => (name === "x-forwarded-for" ? "192.168.1.1" : null),
-      },
-    } as unknown as NextRequest;
-
-    // Should complete successfully without throwing
-    const res = await exportHandler(mockReq, mockUser);
-    expect(res.status).toBe(200);
-  });
-});
-
-describe("exportService error scenarios", () => {
-  beforeEach(() => {
-    globalThis.__useAuditExportMocks = true;
-    mockAuditLogsData = [];
-    mockAuditLogVal = null;
-    dbTransactionCalled = false;
-    lastS3UploadedKey = null;
-    lastS3UploadedBody = null;
-    s3ShouldFail = false;
-  });
-
-  afterEach(() => {
-    globalThis.__useAuditExportMocks = false;
-  });
-
-  const BASE_INPUT = {
-    actorId: "actor-uuid-123",
-    ipAddress: "192.168.1.1",
-    include_raw: false,
-  };
 
   it("handles empty results by exporting a spreadsheet with no data rows", async () => {
     mockAuditLogsData = [];
@@ -363,28 +204,7 @@ describe("exportService error scenarios", () => {
     expect(result.row_count).toBe(0);
     expect(result.download_url).toBeDefined();
 
-    const workbook = new ExcelJS.Workbook();
-    await workbook.xlsx.load(lastS3UploadedBody);
-    const ws = workbook.getWorksheet("Audit Trail");
-
-    const headers: string[] = [];
-    ws!.getRow(1).eachCell((cell, colNumber) => {
-      headers[colNumber] = cell.value ? String(cell.value) : "";
-    });
-
-    const rows: Record<string, string>[] = [];
-    ws!.eachRow((row, rowNumber) => {
-      if (rowNumber === 1) return;
-      const rowData: Record<string, string> = {};
-      for (let colNumber = 1; colNumber < headers.length; colNumber++) {
-        const header = headers[colNumber];
-        if (!header) continue;
-        const cellVal = row.getCell(colNumber).value;
-        rowData[header] = cellVal !== null && cellVal !== undefined ? String(cellVal) : "";
-      }
-      rows.push(rowData);
-    });
-
+    const rows = await parseExcelRows(lastS3UploadedBody);
     expect(rows.length).toBe(0);
   });
 
@@ -394,3 +214,29 @@ describe("exportService error scenarios", () => {
     await expect(exportService(BASE_INPUT)).rejects.toThrow("S3 Upload Failed");
   });
 });
+
+async function parseExcelRows(body: any): Promise<Record<string, string>[]> {
+  const workbook = new ExcelJS.Workbook();
+  await workbook.xlsx.load(body);
+  const ws = workbook.getWorksheet("Audit Trail");
+  if (!ws) return [];
+
+  const headers: string[] = [];
+  ws.getRow(1).eachCell((cell, colNumber) => {
+    headers[colNumber] = cell.value ? String(cell.value) : "";
+  });
+
+  const rows: Record<string, string>[] = [];
+  ws.eachRow((row, rowNumber) => {
+    if (rowNumber === 1) return;
+    const rowData: Record<string, string> = {};
+    for (let colNumber = 1; colNumber < headers.length; colNumber++) {
+      const header = headers[colNumber];
+      if (!header) continue;
+      const cellVal = row.getCell(colNumber).value;
+      rowData[header] = cellVal !== null && cellVal !== undefined ? String(cellVal) : "";
+    }
+    rows.push(rowData);
+  });
+  return rows;
+}

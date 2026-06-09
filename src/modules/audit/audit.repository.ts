@@ -49,7 +49,10 @@ export type AuditLogWithRelations = {
   supplierCode: string | null;
 };
 
-async function buildConditions(params: AuditListQuery, client: QueryClient) {
+async function buildConditions(
+  params: Omit<AuditListQuery, "page" | "limit">,
+  client: QueryClient,
+) {
   const conditions = [];
 
   if (params.module) {
@@ -163,6 +166,7 @@ export async function findAuditLogs(
     .limit(params.limit)
     .offset(offset);
 
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- Drizzle join inference does not narrow to AuditLogWithRelations
   return rows as AuditLogWithRelations[];
 }
 
@@ -233,7 +237,7 @@ export async function findAuditLogsForExport(
   tx?: QueryClient,
 ): Promise<AuditLogWithRelations[]> {
   const client = tx ?? db;
-  const whereClause = await buildConditions(params as AuditListQuery, client);
+  const whereClause = await buildConditions(params, client);
 
   const rows = await client
     .select({
@@ -277,5 +281,6 @@ export async function findAuditLogsForExport(
     .where(whereClause)
     .orderBy(desc(auditLogs.createdAt));
 
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- Drizzle join inference does not narrow to AuditLogWithRelations
   return rows as AuditLogWithRelations[];
 }
