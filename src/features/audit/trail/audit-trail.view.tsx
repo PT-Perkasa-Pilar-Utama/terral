@@ -35,6 +35,7 @@ export function AuditTrailView({
   exportError,
   filters,
   meta,
+  displayTotalCount,
   onFilterChange,
   onExportExcel,
   onSort,
@@ -90,17 +91,6 @@ export function AuditTrailView({
     ));
   };
 
-  const getDisplayTotalCount = (): number => {
-    if (!meta) return 0;
-    if (meta.total > 0) {
-      return meta.total;
-    }
-    if (logs.length === meta.limit) {
-      return meta.page * meta.limit + 1;
-    }
-    return (meta.page - 1) * meta.limit + logs.length;
-  };
-
   return (
     <div className="bg-white min-h-screen">
       {/* Header Title */}
@@ -117,7 +107,7 @@ export function AuditTrailView({
 
         {/* Filter Bar */}
         <div className="flex items-stretch border border-gray-300 text-sm">
-          {/* Module Filter */}
+          {/* Module Filter (Hidden) */}
           {/* <div className="relative border-r border-gray-300 w-44 shrink-0">
             <select
               className="w-full h-full px-3 py-2.5 appearance-none bg-transparent outline-none cursor-pointer text-gray-700 text-sm"
@@ -135,7 +125,7 @@ export function AuditTrailView({
           </div> 
           */}
 
-          {/* Action Filter  */}
+          {/* Action Filter (Hidden) */}
           {/* <div className="relative border-r border-gray-300 w-44 shrink-0">
             <select
               className="w-full h-full px-3 py-2.5 appearance-none bg-transparent outline-none cursor-pointer text-gray-700 text-sm"
@@ -227,7 +217,7 @@ export function AuditTrailView({
             <Pagination
               page={meta.page}
               limit={meta.limit}
-              totalCount={getDisplayTotalCount()}
+              totalCount={displayTotalCount}
               onPageChange={onPageChange}
               onLimitChange={onLimitChange}
             />

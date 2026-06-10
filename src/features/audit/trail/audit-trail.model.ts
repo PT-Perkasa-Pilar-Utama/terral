@@ -37,6 +37,7 @@ export type AuditTrailState = {
   exportError: string | null;
   filters: AuditFilters;
   meta: AuditMeta;
+  displayTotalCount: number;
 };
 
 export type AuditTrailActions = {

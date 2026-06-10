@@ -7,7 +7,14 @@ export type GetAuditLogsParams = AuditFilters & {
   limit: number;
 };
 
-export async function getAuditLogs(params: GetAuditLogsParams): Promise<ApiResult<AuditLog[]>> {
+export type GetAuditLogsResponse = {
+  data: AuditLog[];
+  meta: { page: number; limit: number; total: number };
+};
+
+export async function getAuditLogs(
+  params: GetAuditLogsParams,
+): Promise<ApiResult<GetAuditLogsResponse>> {
   const query = new URLSearchParams();
 
   if (params.module) query.set("module", params.module);
@@ -20,7 +27,7 @@ export async function getAuditLogs(params: GetAuditLogsParams): Promise<ApiResul
   query.set("page", String(params.page));
   query.set("limit", String(params.limit));
 
-  return apiFetch<AuditLog[]>(`/audit?${query.toString()}`);
+  return apiFetch<GetAuditLogsResponse>(`/audit?${query.toString()}`);
 }
 
 type ExportAuditResponse = {

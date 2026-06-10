@@ -3,7 +3,7 @@
 import { useState, useCallback, useEffect } from "react";
 import type { JSX } from "react";
 import { AuditTrailView } from "./audit-trail.view";
-import type { AuditTrailState, AuditFilters, AuditLog } from "./audit-trail.model";
+import type { AuditTrailState, AuditFilters, AuditLog, AuditMeta } from "./audit-trail.model";
 import { getAuditLogs, exportAuditLogs } from "./audit-trail-api";
 
 type SortState = {
@@ -25,6 +25,12 @@ const DEFAULT_FILTERS: AuditFilters = {
 const isRecord = (val: unknown): val is Record<string, unknown> =>
   val !== null && typeof val === "object";
 
+const computeDisplayTotalCount = (meta: AuditMeta, logsLength: number): number => {
+  if (meta.total > 0) return meta.total;
+  if (logsLength === meta.limit) return meta.page * meta.limit + 1;
+  return (meta.page - 1) * meta.limit + logsLength;
+};
+
 export function AuditTrailPresenter(): JSX.Element {
   const [state, setState] = useState<PresenterState>({
     logs: [],
@@ -35,6 +41,7 @@ export function AuditTrailPresenter(): JSX.Element {
     filters: DEFAULT_FILTERS,
     sort: { column: null, direction: "asc" },
     meta: { page: 1, limit: 20, total: 0 },
+    displayTotalCount: 0,
   });
 
   const fetchAuditLogs = useCallback(async (filters: AuditFilters, page: number, limit: number) => {
@@ -43,16 +50,13 @@ export function AuditTrailPresenter(): JSX.Element {
     const result = await getAuditLogs({ ...filters, page, limit });
 
     if (result.ok) {
-      type FallbackResponse = { data?: AuditLog[]; meta?: { total?: number }; total?: number };
-      const responseData = result.data as unknown as FallbackResponse;
-
       setState((prev) => ({
         ...prev,
-        logs: responseData.data ?? (result.data as AuditLog[]),
+        logs: result.data.data,
         meta: {
           page,
           limit,
-          total: responseData.meta?.total ?? responseData.total ?? 0,
+          total: result.data.meta.total,
         },
         isLoading: false,
       }));
@@ -137,6 +141,7 @@ export function AuditTrailPresenter(): JSX.Element {
       exportError={state.exportError}
       filters={state.filters}
       meta={state.meta}
+      displayTotalCount={computeDisplayTotalCount(state.meta, state.logs.length)}
       onFilterChange={handleFilterChange}
       onExportExcel={handleExportExcel}
       onSort={handleSort}
