@@ -2,7 +2,6 @@ import { z } from "@/lib/zod";
 import { successEnvelope } from "@/lib/api-envelope";
 
 export const auditExportRequestSchema = z.object({
-  module: z.enum(["work_orders"]).optional(),
   action: z.enum(["process", "update"]).optional(),
   record_id: z.string().optional(),
   date_from: z

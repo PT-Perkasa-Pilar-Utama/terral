@@ -550,12 +550,6 @@
       "AuditExportRequest": {
         "type": "object",
         "properties": {
-          "module": {
-            "type": "string",
-            "enum": [
-              "work_orders"
-            ]
-          },
           "action": {
             "type": "string",
             "enum": [
@@ -587,12 +581,6 @@
       "auditExportRequestSchema": {
         "type": "object",
         "properties": {
-          "module": {
-            "type": "string",
-            "enum": [
-              "work_orders"
-            ]
-          },
           "action": {
             "type": "string",
             "enum": [
@@ -715,12 +703,6 @@
       "auditListQuerySchema": {
         "type": "object",
         "properties": {
-          "module": {
-            "type": "string",
-            "enum": [
-              "work_orders"
-            ]
-          },
           "action": {
             "type": "string",
             "enum": [
