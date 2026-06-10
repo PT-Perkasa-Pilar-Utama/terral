@@ -14,39 +14,7 @@ let auditSpy: ReturnType<typeof spyOn> | null = null;
 // Set toggle to true for this test suite
 globalThis.__useAuditExportMocks = true;
 
-// 1. Mock S3 Helpers using the global toggle delegator pattern
-let lastS3UploadedKey: string | null = null;
-let lastS3UploadedBody: any = null;
-let s3ShouldFail = false;
-
-mock.module("@/lib/s3", () => {
-  return {
-    putObject: async (input: { key: string; body: unknown; contentType: string }) => {
-      if (!globalThis.__useAuditExportMocks) {
-        const original = require("../../../lib/s3?original");
-        return original.putObject(input);
-      }
-      if (s3ShouldFail) {
-        throw new Error("S3 Upload Failed");
-      }
-      lastS3UploadedKey = input.key;
-      lastS3UploadedBody = input.body;
-    },
-    presignedGetUrl: (key: string) => {
-      if (!globalThis.__useAuditExportMocks) {
-        const original = require("../../../lib/s3?original");
-        return original.presignedGetUrl(key);
-      }
-      return `https://s3.example.test/dev/${key}?sig=mock`;
-    },
-    s3Key: (key: string) => {
-      const original = require("../../../lib/s3?original");
-      return original.s3Key(key);
-    },
-  };
-});
-
-// 3. Mock Database Client using the global toggle delegator pattern
+// Mock Database Client using the global toggle delegator pattern
 let mockAuditLogsData: Array<Record<string, unknown>> = [];
 let dbTransactionCalled = false;
 
@@ -103,9 +71,6 @@ mock.module("@/db/client", () => {
 describe("exportService", () => {
   beforeEach(() => {
     globalThis.__useAuditExportMocks = true;
-    lastS3UploadedKey = null;
-    lastS3UploadedBody = null;
-    s3ShouldFail = false;
     mockAuditLogsData = [];
     dbTransactionCalled = false;
     mockAuditLog.mockClear();
@@ -126,7 +91,7 @@ describe("exportService", () => {
     include_raw: false,
   };
 
-  it("successfully exports audit logs to S3 and creates an audit entry for the export itself", async () => {
+  it("successfully exports audit logs and creates an audit entry for the export itself", async () => {
     mockAuditLogsData = [
       {
         id: "log-uuid-1",
@@ -145,17 +110,11 @@ describe("exportService", () => {
     const result = await exportService(BASE_INPUT);
 
     expect(result.row_count).toBe(1);
-    expect(result.download_url).toContain("exports/audit/");
-    expect(result.expires_at).toBeDefined();
+    expect(result.buffer).toBeInstanceOf(Buffer);
     expect(dbTransactionCalled).toBe(true);
 
-    // Verify S3 upload key and body
-    expect(lastS3UploadedKey).toContain("exports/audit/");
-    expect(lastS3UploadedKey).toContain(".xlsx");
-    expect(lastS3UploadedBody).toBeInstanceOf(Buffer);
-
     // Parse generated Excel workbook using exceljs
-    const rows = await parseExcelRows(lastS3UploadedBody);
+    const rows = await parseExcelRows(result.buffer);
     expect(rows.length).toBe(1);
     expect(rows[0]!["Pengguna"]).toBe("Pengguna Satu");
     expect(rows[0]!["Modul"]).toBe("work_orders");
@@ -188,12 +147,12 @@ describe("exportService", () => {
       },
     ];
 
-    await exportService({
+    const result = await exportService({
       ...BASE_INPUT,
       include_raw: true,
     });
 
-    const rows = await parseExcelRows(lastS3UploadedBody);
+    const rows = await parseExcelRows(result.buffer);
     expect(rows[0]!["Data Sebelum (Raw)"]).toBe('{"status":"ongoing"}');
     expect(rows[0]!["Data Sesudah (Raw)"]).toBe('{"status":"ready_to_process"}');
   });
@@ -202,16 +161,10 @@ describe("exportService", () => {
     mockAuditLogsData = [];
     const result = await exportService(BASE_INPUT);
     expect(result.row_count).toBe(0);
-    expect(result.download_url).toBeDefined();
+    expect(result.buffer).toBeInstanceOf(Buffer);
 
-    const rows = await parseExcelRows(lastS3UploadedBody);
+    const rows = await parseExcelRows(result.buffer);
     expect(rows.length).toBe(0);
-  });
-
-  it("bubbles up error if S3 upload fails", async () => {
-    s3ShouldFail = true;
-
-    await expect(exportService(BASE_INPUT)).rejects.toThrow("S3 Upload Failed");
   });
 });
 

@@ -4,7 +4,6 @@ import { auditExportRequestSchema } from "./export.schema";
 import { RateLimitedError, ValidationError } from "@/lib/errors";
 import { redis } from "@/lib/redis";
 import { logger } from "@/lib/logger";
-import { jsonOk } from "@/lib/http";
 import type { AuthUser } from "@/middleware/auth";
 
 /**
@@ -50,11 +49,20 @@ export async function exportHandler(req: NextRequest, user: AuthUser): Promise<R
     logger.warn({ err: redisErr }, "Redis rate limiting failed. Bypassing.");
   }
 
-  const result = await exportService({
+  const { buffer, row_count } = await exportService({
     ...parsed.data,
     actorId,
     ipAddress,
   });
 
-  return jsonOk(result, 200);
+  const dateStr = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
+
+  return new Response(new Uint8Array(buffer), {
+    status: 200,
+    headers: {
+      "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "Content-Disposition": `attachment; filename=audit-trail-${dateStr}.xlsx`,
+      "X-Row-Count": String(row_count),
+    },
+  });
 }
