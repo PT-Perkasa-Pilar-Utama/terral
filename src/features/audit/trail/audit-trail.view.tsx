@@ -90,6 +90,7 @@ export function AuditTrailView({
     ));
   };
 
+  // Helper function untuk menghindari aturan no-nested-ternary dari oxlint
   const getDisplayTotalCount = (): number => {
     if (!meta) return 0;
     if (meta.total > 0) {
@@ -117,6 +118,47 @@ export function AuditTrailView({
 
         {/* Filter Bar */}
         <div className="flex items-stretch border border-gray-300 text-sm">
+          {/* Module Filter (Dihide menggunakan komentar JSX agar tetap tersimpan) */}
+          {/* <div className="relative border-r border-gray-300 w-44 shrink-0">
+            <select
+              className="w-full h-full px-3 py-2.5 appearance-none bg-transparent outline-none cursor-pointer text-gray-700 text-sm"
+              value={filters.module}
+              onChange={(e) => onFilterChange("module", e.target.value)}
+            >
+              <option value="">Semua Modul</option>
+              <option value="work_orders">SPK</option>
+              <option value="master_data">Master Data</option>
+              <option value="auth">Auth</option>
+              <option value="storage">Storage</option>
+              <option value="documents">Dokumen</option>
+            </select>
+            <ChevronDown className="w-4 h-4 text-gray-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          </div> 
+          */}
+
+          {/* Action Filter (Dihide menggunakan komentar JSX agar tetap tersimpan) */}
+          {/* <div className="relative border-r border-gray-300 w-44 shrink-0">
+            <select
+              className="w-full h-full px-3 py-2.5 appearance-none bg-transparent outline-none cursor-pointer text-gray-700 text-sm"
+              value={filters.action}
+              onChange={(e) => onFilterChange("action", e.target.value)}
+            >
+              <option value="">Semua Aksi</option>
+              <option value="create">Buat</option>
+              <option value="update">Ubah</option>
+              <option value="delete">Hapus</option>
+              <option value="submit">Kirim</option>
+              <option value="process">Proses</option>
+              <option value="reprint_voucher">Cetak Ulang Voucher</option>
+              <option value="redeem_voucher">Tukar Voucher</option>
+              <option value="add_additional_allowance">Tambah Tunjangan</option>
+              <option value="audit_export">Ekspor Audit</option>
+              <option value="import">Impor</option>
+            </select>
+            <ChevronDown className="w-4 h-4 text-gray-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          </div> 
+          */}
+
           {/* Record ID Filter */}
           <div className="flex items-center gap-2 px-3 py-2.5 border-r border-gray-300 w-52 shrink-0">
             <Search className="w-4 h-4 text-gray-400 shrink-0" />
