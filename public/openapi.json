@@ -553,29 +553,14 @@
           "module": {
             "type": "string",
             "enum": [
-              "work_orders",
-              "master_data",
-              "auth",
-              "storage",
-              "documents"
+              "work_orders"
             ]
           },
           "action": {
             "type": "string",
             "enum": [
-              "create",
-              "update",
-              "delete",
-              "submit",
               "process",
-              "reprint_voucher",
-              "redeem_voucher",
-              "add_additional_allowance",
-              "audit_export",
-              "import",
-              "login",
-              "logout",
-              "force_logout"
+              "update"
             ]
           },
           "record_id": {
@@ -605,29 +590,14 @@
           "module": {
             "type": "string",
             "enum": [
-              "work_orders",
-              "master_data",
-              "auth",
-              "storage",
-              "documents"
+              "work_orders"
             ]
           },
           "action": {
             "type": "string",
             "enum": [
-              "create",
-              "update",
-              "delete",
-              "submit",
               "process",
-              "reprint_voucher",
-              "redeem_voucher",
-              "add_additional_allowance",
-              "audit_export",
-              "import",
-              "login",
-              "logout",
-              "force_logout"
+              "update"
             ]
           },
           "record_id": {
@@ -742,29 +712,14 @@
           "module": {
             "type": "string",
             "enum": [
-              "work_orders",
-              "master_data",
-              "auth",
-              "storage",
-              "documents"
+              "work_orders"
             ]
           },
           "action": {
             "type": "string",
             "enum": [
-              "create",
-              "update",
-              "delete",
-              "submit",
               "process",
-              "reprint_voucher",
-              "redeem_voucher",
-              "add_additional_allowance",
-              "audit_export",
-              "import",
-              "login",
-              "logout",
-              "force_logout"
+              "update"
             ]
           },
           "record_id": {

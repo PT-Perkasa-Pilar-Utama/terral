@@ -55,12 +55,18 @@ async function buildConditions(
 ) {
   const conditions = [];
 
-  if (params.module) {
-    conditions.push(eq(auditLogs.module, params.module));
-  }
+  // Enforce query only to work_orders module
+  conditions.push(eq(auditLogs.module, "work_orders"));
 
+  // Enforce actions only to process and update
   if (params.action) {
-    conditions.push(eq(auditLogs.action, params.action));
+    if (params.action === "process" || params.action === "update") {
+      conditions.push(eq(auditLogs.action, params.action));
+    } else {
+      conditions.push(eq(auditLogs.action, "__unauthorized_action__"));
+    }
+  } else {
+    conditions.push(inArray(auditLogs.action, ["process", "update"]));
   }
 
   if (params.user_id) {

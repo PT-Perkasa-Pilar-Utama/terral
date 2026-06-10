@@ -31,24 +31,8 @@ export const auditListResponseSchema = z.object({
 export type AuditListResponse = z.infer<typeof auditListResponseSchema>;
 
 export const auditListQuerySchema = z.object({
-  module: z.enum(["work_orders", "master_data", "auth", "storage", "documents"]).optional(),
-  action: z
-    .enum([
-      "create",
-      "update",
-      "delete",
-      "submit",
-      "process",
-      "reprint_voucher",
-      "redeem_voucher",
-      "add_additional_allowance",
-      "audit_export",
-      "import",
-      "login",
-      "logout",
-      "force_logout",
-    ])
-    .optional(),
+  module: z.enum(["work_orders"]).optional(),
+  action: z.enum(["process", "update"]).optional(),
   record_id: z.string().optional(),
   date_from: z
     .string()
