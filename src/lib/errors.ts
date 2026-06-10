@@ -87,5 +87,11 @@ export class InternalError extends DomainError {
 }
 
 export function isDomainError(err: unknown): err is DomainError {
-  return err instanceof DomainError;
+  if (err instanceof DomainError) {
+    return true;
+  }
+  if (err !== null && typeof err === "object" && "code" in err && "status" in err) {
+    return typeof err.code === "string" && typeof err.status === "number";
+  }
+  return false;
 }
