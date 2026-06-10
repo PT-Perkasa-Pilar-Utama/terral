@@ -64,16 +64,8 @@ export function AuditTrailPresenter(): JSX.Element {
   }, []);
 
   const handleExportExcel = useCallback(async () => {
-    let shouldProceed = false;
-    setState((prev) => {
-      if (prev.isExporting) return prev;
-      shouldProceed = true;
-      return { ...prev, isExporting: true, exportError: null };
-    });
-    if (!shouldProceed) return;
-
+    setState((prev) => ({ ...prev, isExporting: true, exportError: null }));
     const result = await exportAuditLogs(state.filters);
-
     if (result.ok) {
       window.open(result.data.download_url, "_blank", "noopener,noreferrer");
       setState((prev) => ({ ...prev, isExporting: false }));
