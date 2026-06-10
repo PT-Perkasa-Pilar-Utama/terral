@@ -1,4 +1,4 @@
-import { apiFetch, apiFetchBlob } from "@/lib/api-client";
+import { apiFetchText, apiFetchBlob } from "@/lib/api-client";
 import type { ApiResult } from "@/lib/api-client";
 import type { AuditFilters, AuditLog } from "./audit-trail.model";
 
@@ -7,10 +7,34 @@ export type GetAuditLogsParams = AuditFilters & {
   limit: number;
 };
 
+export type AuditMeta = { page: number; limit: number; total: number };
+
 export type GetAuditLogsResponse = {
   data: AuditLog[];
-  meta: { page: number; limit: number; total: number };
+  meta: AuditMeta;
 };
+
+const isAuditMeta = (value: unknown): value is AuditMeta =>
+  typeof value === "object" &&
+  value !== null &&
+  "page" in value &&
+  "limit" in value &&
+  "total" in value &&
+  typeof value.page === "number" &&
+  typeof value.limit === "number" &&
+  typeof value.total === "number";
+
+const isAuditListEnvelope = (
+  value: unknown,
+): value is { success: true; data: AuditLog[]; meta: AuditMeta } =>
+  typeof value === "object" &&
+  value !== null &&
+  "success" in value &&
+  value.success === true &&
+  "data" in value &&
+  Array.isArray(value.data) &&
+  "meta" in value &&
+  isAuditMeta(value.meta);
 
 export async function getAuditLogs(
   params: GetAuditLogsParams,
@@ -27,7 +51,27 @@ export async function getAuditLogs(
   query.set("page", String(params.page));
   query.set("limit", String(params.limit));
 
-  return apiFetch<GetAuditLogsResponse>(`/audit?${query.toString()}`);
+  // apiFetch only returns the envelope `data` field and discards the sibling
+  // `meta` (pagination). Parse the raw envelope so `meta` survives.
+  const res = await apiFetchText(`/audit?${query.toString()}`);
+  if (!res.ok) return res;
+
+  let payload: unknown;
+  try {
+    payload = JSON.parse(res.data);
+  } catch {
+    payload = null;
+  }
+
+  if (isAuditListEnvelope(payload)) {
+    return { ok: true, data: { data: payload.data, meta: payload.meta } };
+  }
+
+  return {
+    ok: false,
+    error: { code: "MALFORMED_RESPONSE", message: "Respons server tidak valid" },
+    status: 200,
+  };
 }
 
 export async function exportAuditLogs(filters: AuditFilters): Promise<ApiResult<Blob>> {
