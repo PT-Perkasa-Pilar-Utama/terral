@@ -8,16 +8,16 @@ List audit log entries. Backs the Audit Trail page (AC-14.01, AC-14.02, AC-14.03
 
 Query parameters:
 
-| Param       | Type   | Description                                                                                                                                   |
-| ----------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `module`    | string | `work_orders`, `master_data`, `auth`, `storage`, `documents`. Defaults to all.                                                                |
-| `action`    | string | `create`, `update`, `delete`, `submit`, `process`, `reprint_voucher`, `redeem_voucher`, `add_additional_allowance`, `audit_export`, `import`. |
-| `record_id` | string | Exact match on `entity_id` (UUID) or on related `work_order_number` / `display_number`.                                                       |
-| `date_from` | date   | Inclusive (`YYYY-MM-DD`)                                                                                                                      |
-| `date_to`   | date   | Inclusive (`YYYY-MM-DD`)                                                                                                                      |
-| `user_id`   | uuid   | Filter by actor                                                                                                                               |
-| `page`      | int    | Default `1`                                                                                                                                   |
-| `limit`     | int    | Default `20`, max `100`                                                                                                                       |
+| Param       | Type   | Description                                                                                                                                                                      |
+| ----------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `module`    | string | `work_orders`, `master_data`, `auth`, `storage`, `documents`. Defaults to all.                                                                                                   |
+| `action`    | string | `create`, `update`, `delete`, `submit`, `process`, `reprint_voucher`, `redeem_voucher`, `add_additional_allowance`, `audit_export`, `import`, `login`, `logout`, `force_logout`. |
+| `record_id` | string | Exact match on `entity_id` (UUID) or on related `work_order_number` / `display_number`.                                                                                          |
+| `date_from` | date   | Inclusive (`YYYY-MM-DD`)                                                                                                                                                         |
+| `date_to`   | date   | Inclusive (`YYYY-MM-DD`)                                                                                                                                                         |
+| `user_id`   | uuid   | Filter by actor                                                                                                                                                                  |
+| `page`      | int    | Default `1`                                                                                                                                                                      |
+| `limit`     | int    | Default `20`, max `100`                                                                                                                                                          |
 
 Response 200:
 
@@ -52,10 +52,10 @@ Notes:
 
 ## POST /audit/export
 
-Export filtered audit rows as XLSX. Writes an audit entry for the export itself.
+Export filtered audit rows as an XLSX file. Writes an audit entry for the export itself.
 
 - Access: `super_admin`
-- Request body: same filter fields as `GET /audit`, plus optional `include_raw` boolean.
+- Request body: same filter fields as `GET /audit` (`module`, `action`, `record_id`, `date_from`, `date_to`, `user_id`), plus optional `include_raw` boolean (default `false`).
 
 ```json
 {
@@ -67,26 +67,23 @@ Export filtered audit rows as XLSX. Writes an audit entry for the export itself.
 }
 ```
 
-Response 200:
+Response 200: the XLSX workbook is streamed directly as a binary attachment. There is no JSON envelope and no S3 round-trip.
 
-```json
-{
-  "success": true,
-  "data": {
-    "export_id": "uuid",
-    "download_url": "<presigned>",
-    "expires_at": "2026-01-11T10:05:00+07:00",
-    "row_count": 128
-  }
-}
 ```
+Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+Content-Disposition: attachment; filename=audit-trail-<YYYY-MM-DD>.xlsx
+X-Row-Count: 128
+```
+
+The `<YYYY-MM-DD>` in the filename is the current date in the `Asia/Jakarta` timezone. `X-Row-Count` is the number of audit rows in the workbook.
+
+Worksheet columns (headers in Bahasa Indonesia): `Tanggal & Waktu`, `Pengguna`, `Modul`, `Aksi`, `Record`, `Kolom`, `Nilai Lama`, `Nilai Baru`, `Alamat IP`. When `include_raw = true`, two extra columns are appended: `Data Sebelum (Raw)` and `Data Sesudah (Raw)` (JSON-stringified `before_state` / `after_state`).
 
 Server behavior:
 
-1. Render the XLSX with column headers in Bahasa Indonesia, cell values in English (same code values stored in DB).
-2. Upload to S3 at `<env>/exports/audit/<YYYY-MM-DD>-<hash>.xlsx`.
-3. Issue a presigned URL (TTL 5 minutes).
-4. Write audit log entry `action = audit_export`.
+1. Fetch the filtered rows and render the XLSX workbook (ExcelJS).
+2. Write an audit log entry `action = audit_export`, capturing the applied filters and the `include_raw` flag, in the same `db.transaction()` as the fetch.
+3. Stream the workbook buffer back to the caller.
 
 Errors:
 

@@ -42,12 +42,16 @@ Errors:
 
 ## GET /documents/additional-vouchers/:id
 
+> **Status: SCAFFOLD.** Returns a hardcoded mock; the contract below is the target.
+
 Same layout and behavior as the primary voucher endpoint but for `type = 'additional'` (AC-12.02).
 
 - Access: `fieldman_1`, `super_admin`
 - Path param: `id` is the additional voucher id.
 
 ## POST /documents/vouchers/:id/reprint
+
+> **Status: SCAFFOLD.** Returns a hardcoded mock; the contract and transaction below are the target.
 
 Issue a fresh QR for the primary voucher. Invalidates the current token and issues a new active row (instruction.md item 5: reprint generates a completely different QR and invalidates the previous).
 
@@ -83,6 +87,8 @@ Errors:
 | `NOT_FOUND`              | 404  | Voucher does not exist                                            |
 
 ## POST /documents/additional-vouchers/:id/reprint
+
+> **Status: SCAFFOLD.** Returns a hardcoded mock; the contract below is the target.
 
 Issue a fresh QR for the additional voucher. Same semantics as the primary voucher reprint (AC-13.05 and AC-13.07 imply reprintability of `"Voucher UJ Tambahan"` while it is still active).
 

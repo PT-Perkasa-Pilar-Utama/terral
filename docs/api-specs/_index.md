@@ -13,95 +13,100 @@ Legend: `OK` implemented and tested, `WIP` in progress, `TODO` not yet started, 
 ### System / Health
 
 ```
-TODO GET /health                    # aggregate
-TODO GET /health/db
-TODO GET /health/redis
-TODO GET /health/s3
-TODO GET /health/services           # per-module status
+OK GET /health                    # aggregate
+OK GET /health/db
+OK GET /health/redis
+OK GET /health/s3
+OK GET /health/services           # per-module status
 ```
 
 ### Authentication
 
 ```
-TODO POST /auth/login
-TODO POST /auth/refresh
-TODO POST /auth/logout
+OK POST /auth/login
+OK POST /auth/refresh
+OK POST /auth/logout
 ```
 
 ### Work Orders (SPK)
 
 ```
-TODO GET    /work-orders                                  # list with status + filters
-TODO POST   /work-orders                                  # "Kirim" of "Create SPK" (Fieldman 1 only)
-TODO GET    /work-orders/:id                              # detail
-TODO PATCH  /work-orders/:id                              # "Kirim" of "Edit SPK" (role + status scoped)
-TODO POST   /work-orders/:id/submit                       # "Selesai": ongoing -> ready_to_process
-TODO PATCH  /work-orders/:id/process                      # final "Kirim": ready_to_process -> done
-TODO POST   /work-orders/:id/additional-travel-allowance  # Super Admin adds "Uang Jalan Tambahan"
-TODO POST   /work-orders/:id/attachments                  # upload lampiran
-TODO GET    /work-orders/:id/attachments                  # list lampiran with presigned URLs
-TODO DELETE /work-orders/:id/attachments/:attachmentId    # remove (Others category only)
+OK       GET    /work-orders                                  # list with status + filters
+OK       POST   /work-orders                                  # "Kirim" of "Create SPK" (Fieldman 1 only)
+OK       POST   /work-orders/check-duplicate                  # pre-submit uniqueness probe
+OK       GET    /work-orders/:id                              # detail
+OK       PATCH  /work-orders/:id                              # "Kirim" of "Edit SPK" (role + status scoped)
+OK       POST   /work-orders/:id/submit                       # "Selesai": ongoing -> ready_to_process
+OK       PATCH  /work-orders/:id/process                      # final "Kirim": ready_to_process -> done
+SCAFFOLD POST   /work-orders/:id/additional-travel-allowance  # Super Admin adds "Uang Jalan Tambahan"
+OK       POST   /work-orders/:id/attachments                  # upload lampiran
+OK       GET    /work-orders/:id/attachments                  # list lampiran with presigned URLs
+OK       DELETE /work-orders/:id/attachments/:attachmentId    # remove (others category only)
 ```
 
 ### Documents (print + QR)
 
 ```
-TODO GET  /documents/work-orders/:id                              # SPK print HTML (2 copies)
-TODO GET  /documents/vouchers/:id                                 # primary voucher print HTML with QR
-TODO POST /documents/vouchers/:id/reprint                         # invalidate old QR, issue new
-TODO POST /documents/vouchers/:id/redeem                          # QR scan callback
-TODO GET  /documents/additional-vouchers/:id                      # additional voucher print HTML with QR
-TODO POST /documents/additional-vouchers/:id/reprint              # invalidate old additional QR, issue new
+OK       GET  /documents/work-orders/:id                        # SPK print HTML (2 copies)
+OK       GET  /documents/vouchers/:id                           # primary voucher print HTML with QR
+SCAFFOLD POST /documents/vouchers/:id/reprint                   # invalidate old QR, issue new
+OK       POST /documents/vouchers/:id/redeem                    # QR scan callback
+SCAFFOLD GET  /documents/additional-vouchers/:id                # additional voucher print HTML with QR
+SCAFFOLD POST /documents/additional-vouchers/:id/reprint        # invalidate old additional QR, issue new
 ```
 
 ### Audit
 
 ```
-TODO GET  /audit                    # Edit History list with filter
-TODO POST /audit/export             # XLSX export to S3 + presigned URL
+OK GET  /audit                    # Edit History list with filter
+OK POST /audit/export             # XLSX binary stream (Content-Disposition attachment)
 ```
 
 ### Storage
 
 ```
-TODO POST /storage/upload                  # backend-proxied multipart upload
-TODO GET  /storage/:key/presigned          # presigned download URL refresh
+OK POST /storage/upload                  # backend-proxied multipart upload
+OK GET  /storage/:key/presigned          # presigned download URL refresh
 ```
 
 ### Master Data
 
+Only the entity list endpoints and the travel-allowance lookup are real. Every create / update / delete, the travel-allowance-rates list, and all `users` endpoints are still Sprint-0 scaffolds returning mock responses.
+
 ```
-TODO GET    /master-data/customers
-TODO POST   /master-data/customers                            # CRUD by Super Admin only
-TODO PATCH  /master-data/customers/:id
-TODO DELETE /master-data/customers/:id                        # soft delete (is_active = false)
-TODO GET    /master-data/materials
-TODO POST   /master-data/materials
-TODO PATCH  /master-data/materials/:id
-TODO DELETE /master-data/materials/:id
-TODO GET    /master-data/locations                            # ?q= ?type=origin|destination|bidirectional
-TODO POST   /master-data/locations
-TODO PATCH  /master-data/locations/:id
-TODO DELETE /master-data/locations/:id
-TODO GET    /master-data/travel-allowance-rates
-TODO POST   /master-data/travel-allowance-rates
-TODO PATCH  /master-data/travel-allowance-rates/:id
-TODO DELETE /master-data/travel-allowance-rates/:id
-TODO GET    /master-data/travel-allowance-rates/lookup        # by (origin, destination)
-TODO GET    /master-data/vehicles
-TODO POST   /master-data/vehicles
-TODO PATCH  /master-data/vehicles/:id
-TODO DELETE /master-data/vehicles/:id
-TODO GET    /master-data/drivers
-TODO POST   /master-data/drivers
-TODO PATCH  /master-data/drivers/:id
-TODO DELETE /master-data/drivers/:id
-TODO GET    /master-data/users
-TODO POST   /master-data/users
-TODO PATCH  /master-data/users/:id
-TODO DELETE /master-data/users/:id                            # soft deactivate + force-logout
-TODO POST   /master-data/users/:id/force-logout               # Super Admin blacklist all refresh tokens
+OK       GET    /master-data/customers
+SCAFFOLD POST   /master-data/customers                            # CRUD by Super Admin only
+SCAFFOLD PATCH  /master-data/customers/:id
+SCAFFOLD DELETE /master-data/customers/:id                        # soft delete (is_active = false)
+OK       GET    /master-data/materials
+SCAFFOLD POST   /master-data/materials
+SCAFFOLD PATCH  /master-data/materials/:id
+SCAFFOLD DELETE /master-data/materials/:id
+OK       GET    /master-data/locations                            # ?q= ?type=origin|destination|bidirectional
+SCAFFOLD POST   /master-data/locations
+SCAFFOLD PATCH  /master-data/locations/:id
+SCAFFOLD DELETE /master-data/locations/:id
+SCAFFOLD GET    /master-data/travel-allowance-rates
+SCAFFOLD POST   /master-data/travel-allowance-rates
+SCAFFOLD PATCH  /master-data/travel-allowance-rates/:id
+SCAFFOLD DELETE /master-data/travel-allowance-rates/:id
+OK       GET    /master-data/travel-allowance-rates/lookup        # by (origin, destination) + vehicle selector
+OK       GET    /master-data/vehicles
+SCAFFOLD POST   /master-data/vehicles
+SCAFFOLD PATCH  /master-data/vehicles/:id
+SCAFFOLD DELETE /master-data/vehicles/:id
+OK       GET    /master-data/drivers
+SCAFFOLD POST   /master-data/drivers
+SCAFFOLD PATCH  /master-data/drivers/:id
+SCAFFOLD DELETE /master-data/drivers/:id
+SCAFFOLD GET    /master-data/users
+SCAFFOLD POST   /master-data/users
+SCAFFOLD PATCH  /master-data/users/:id
+SCAFFOLD DELETE /master-data/users/:id                            # soft deactivate + force-logout
+SCAFFOLD POST   /master-data/users/:id/force-logout               # Super Admin blacklist all refresh tokens
 ```
+
+> **Master-data scope note:** the implemented master-data schemas are the lean MVP shape (see [07-master-data.md](07-master-data.md)). The richer model in earlier drafts — `category`/`prefix` fields, auto-generated codes, `suppliers`, `vehicle-categories`, vehicle dimensions, location `customer_id`/`jenis` — is **planned (AC-17 through AC-24) and not yet built**. 07-master-data.md marks each planned block explicitly.
 
 There is no `/send` endpoint. In `"Create SPK"`, `"Simpan"` is a client-side localStorage draft save only (no API call, no validation). `"Kirim"` maps to `POST /work-orders` and is where uniqueness validation runs (AC-01.19, AC-01.20, AC-01.21). In `"Edit SPK"`, `"Kirim"` maps to `PATCH /work-orders/:id`. See [../technical-specs/05-module-definitions.md §5.8](../technical-specs/05-module-definitions.md).
 

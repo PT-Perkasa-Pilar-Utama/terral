@@ -33,6 +33,8 @@ Response 200:
       "additional_travel_allowance_amount": 0,
       "primary_voucher_status": "active",
       "additional_voucher_status": null,
+      "primary_voucher_id": "uuid",
+      "additional_voucher_id": null,
       "created_at": "2026-01-10T09:15:00+07:00",
       "updated_at": null
     }
@@ -122,6 +124,43 @@ Errors:
 | `DUPLICATE_ENTRY`                  | 409  | Both numbers duplicate. Message `"No. Surat Jalan dan No. DO sudah terpakai"` (AC-01.21) |
 | `TRAVEL_ALLOWANCE_MAPPING_MISSING` | 422  | No `travel_allowance_rates` row for the pair                                             |
 
+## POST /work-orders/check-duplicate
+
+Pre-submit uniqueness probe for `delivery_note_number` and `delivery_order_number`. The `"Create SPK"` and `"Edit SPK"` forms call this before `"Kirim"` to surface duplicates inline (AC-01.19, AC-01.20, AC-01.21). `POST /work-orders` and `PATCH /work-orders/:id` re-run the same checks authoritatively.
+
+- Access: `fieldman_1`, `fieldman_2`, `super_admin`
+- Request body:
+
+```json
+{
+  "delivery_note_number": "2600018",
+  "delivery_order_number": "260006",
+  "exclude_work_order_id": "uuid"
+}
+```
+
+| Field                   | Type   | Required | Description                                                    |
+| ----------------------- | ------ | -------- | -------------------------------------------------------------- |
+| `delivery_note_number`  | string | Yes      | Min length 1.                                                  |
+| `delivery_order_number` | string | No       | Nullable.                                                      |
+| `exclude_work_order_id` | uuid   | No       | Exclude this work order from the check (used by `"Edit SPK"`). |
+
+Response 200 (no duplicates):
+
+```json
+{
+  "success": true,
+  "data": {
+    "delivery_note_number": "2600018",
+    "delivery_order_number": "260006",
+    "is_duplicate_delivery_note": false,
+    "is_duplicate_delivery_order": false
+  }
+}
+```
+
+When a duplicate exists the endpoint throws the same conflict errors as `POST /work-orders`: `DUPLICATE_DELIVERY_NOTE_NUMBER`, `DUPLICATE_DELIVERY_ORDER_NUMBER`, or `DUPLICATE_ENTRY` (both) — all `409`.
+
 ## GET /work-orders/:id
 
 Full detail for the `"View SPK"` and `"Proses SPK"` pages.
@@ -180,11 +219,12 @@ Response 200 (abbreviated):
     "attachments": [
       {
         "id": "uuid",
-        "category": "company_delivery_note",
+        "category": "surat_jalan_perusahaan",
         "original_name": "surat_jalan_perusahaan.pdf",
-        "version": 1,
-        "uploaded_at": "2026-01-11T16:15:00+07:00",
-        "download_url": "<presigned>"
+        "mime_type": "application/pdf",
+        "size_bytes": 2048576,
+        "download_url": "<presigned>",
+        "uploaded_at": "2026-01-11T16:15:00+07:00"
       }
     ],
     "created_at": "2026-01-10T09:15:00+07:00",
@@ -295,6 +335,8 @@ Errors:
 
 Super Admin adds `"Uang Jalan Tambahan"`. Creates a new `vouchers` row with `type = 'additional'` and an independent QR token (AC-05.02, AC-05.03).
 
+> **Status: SCAFFOLD.** This endpoint currently returns a hardcoded mock response and does not yet persist a voucher or run the preconditions below. The contract documented here is the target the scaffold will be replaced with (see `docs/TASK_BREAKDOWN.md`). The current scaffold accepts `super_admin` only and validates the `amount` field.
+
 - Access: `super_admin`
 - Request body:
 
@@ -342,17 +384,17 @@ Upload a `"Lampiran SPK"` file. Multipart.
 
 | Field      | Type   | Required | Description                                                                                                                     |
 | ---------- | ------ | -------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `category` | string | Yes      | One of: `company_delivery_note`, `origin_delivery_note`, `origin_sales_note`, `destination_receipt_note`, `others`.             |
+| `category` | string | Yes      | One of: `surat_jalan_perusahaan`, `surat_jalan_asal`, `surat_penjualan_asal`, `surat_penerimaan_tujuan`, `others`.              |
 | `file`     | file   | Yes      | PDF or image. Max 10 MB. Replacing an existing `is_current` in the same `(category, original_name)` tuple increments `version`. |
 
-Response 201:
+Response 201 (the upload response is the only attachment shape that carries `version`):
 
 ```json
 {
   "success": true,
   "data": {
     "id": "uuid",
-    "category": "company_delivery_note",
+    "category": "surat_jalan_perusahaan",
     "original_name": "surat_jalan_perusahaan.pdf",
     "version": 1,
     "uploaded_at": "2026-01-11T16:15:00+07:00"
@@ -372,10 +414,11 @@ Response 200:
   "data": [
     {
       "id": "uuid",
-      "category": "company_delivery_note",
+      "category": "surat_jalan_perusahaan",
       "original_name": "surat_jalan_perusahaan.pdf",
+      "mime_type": "application/pdf",
+      "size_bytes": 2048576,
       "download_url": "<presigned>",
-      "version": 1,
       "uploaded_at": "2026-01-11T16:15:00+07:00"
     }
   ]
