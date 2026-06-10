@@ -55,16 +55,10 @@ async function buildConditions(
 ) {
   const conditions = [];
 
-  // Enforce query only to work_orders module
   conditions.push(eq(auditLogs.module, "work_orders"));
 
-  // Enforce actions only to process and update
   if (params.action) {
-    if (params.action === "process" || params.action === "update") {
-      conditions.push(eq(auditLogs.action, params.action));
-    } else {
-      conditions.push(eq(auditLogs.action, "__unauthorized_action__"));
-    }
+    conditions.push(eq(auditLogs.action, params.action));
   } else {
     conditions.push(inArray(auditLogs.action, ["process", "update"]));
   }
