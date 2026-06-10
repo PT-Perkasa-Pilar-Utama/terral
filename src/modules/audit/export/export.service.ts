@@ -3,9 +3,8 @@ import { db } from "@/db/client";
 import { findAuditLogsForExport, resolveEntityNames } from "../audit.repository";
 import type { AuditLogWithRelations } from "../audit.repository";
 import { FIELD_LABEL_MAP } from "../list/list.constants";
-import { putObject, presignedGetUrl } from "@/lib/s3";
 import { auditService } from "../audit.service";
-import type { AuditExportRequest, AuditExportResponse } from "./export.schema";
+import type { AuditExportRequest } from "./export.schema";
 import { formatValue, getRecordLabel } from "../audit.utils";
 
 type ExportServiceInput = AuditExportRequest & {
@@ -15,7 +14,7 @@ type ExportServiceInput = AuditExportRequest & {
 
 export async function exportService(
   input: ExportServiceInput,
-): Promise<AuditExportResponse["data"]> {
+): Promise<{ export_id: string; buffer: Buffer; row_count: number }> {
   const { actorId, ipAddress, include_raw, ...filters } = input;
 
   return await db.transaction(async (tx) => {
@@ -172,24 +171,9 @@ export async function exportService(
     }
     const buffer = Buffer.from(await wb.xlsx.writeBuffer());
 
-    // 6. Generate filename and upload to S3
-    const dateStr = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(
-      new Date(),
-    );
-    const hash = crypto.randomUUID();
-    const s3Path = `exports/audit/${dateStr}-${hash}.xlsx`;
-
-    await putObject({
-      key: s3Path,
-      body: buffer,
-      contentType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    });
-
-    const downloadUrl = presignedGetUrl(s3Path);
-    const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
     const exportId = crypto.randomUUID();
 
-    // 7. Log audit entry for the export itself
+    // 6. Log audit entry for the export itself
     await auditService.log(tx, {
       userId: actorId,
       module: "audit",
@@ -200,15 +184,13 @@ export async function exportService(
       afterState: {
         filters,
         include_raw,
-        s3_key: s3Path,
       },
       ipAddress,
     });
 
     return {
       export_id: exportId,
-      download_url: downloadUrl,
-      expires_at: expiresAt,
+      buffer,
       row_count: rows.length,
     };
   });
