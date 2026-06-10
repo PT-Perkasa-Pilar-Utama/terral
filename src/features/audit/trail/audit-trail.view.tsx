@@ -90,7 +90,6 @@ export function AuditTrailView({
     ));
   };
 
-  // Helper function untuk menghindari aturan no-nested-ternary dari oxlint
   const getDisplayTotalCount = (): number => {
     if (!meta) return 0;
     if (meta.total > 0) {
@@ -118,7 +117,7 @@ export function AuditTrailView({
 
         {/* Filter Bar */}
         <div className="flex items-stretch border border-gray-300 text-sm">
-          {/* Module Filter (Dihide menggunakan komentar JSX agar tetap tersimpan) */}
+          {/* Module Filter */}
           {/* <div className="relative border-r border-gray-300 w-44 shrink-0">
             <select
               className="w-full h-full px-3 py-2.5 appearance-none bg-transparent outline-none cursor-pointer text-gray-700 text-sm"
@@ -136,7 +135,7 @@ export function AuditTrailView({
           </div> 
           */}
 
-          {/* Action Filter (Dihide menggunakan komentar JSX agar tetap tersimpan) */}
+          {/* Action Filter  */}
           {/* <div className="relative border-r border-gray-300 w-44 shrink-0">
             <select
               className="w-full h-full px-3 py-2.5 appearance-none bg-transparent outline-none cursor-pointer text-gray-700 text-sm"
