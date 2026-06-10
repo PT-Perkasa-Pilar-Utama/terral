@@ -34,15 +34,28 @@ export function AuditTrailPresenter(): JSX.Element {
     exportError: null,
     filters: DEFAULT_FILTERS,
     sort: { column: null, direction: "asc" },
+    meta: { page: 1, limit: 20, total: 0 },
   });
 
-  const fetchAuditLogs = useCallback(async (filters: AuditFilters) => {
+  const fetchAuditLogs = useCallback(async (filters: AuditFilters, page: number, limit: number) => {
     setState((prev) => ({ ...prev, isLoading: true, error: null }));
 
-    const result = await getAuditLogs({ ...filters, page: 1, limit: 20 });
+    const result = await getAuditLogs({ ...filters, page, limit });
 
     if (result.ok) {
-      setState((prev) => ({ ...prev, logs: result.data, isLoading: false }));
+      type FallbackResponse = { data?: AuditLog[]; meta?: { total?: number }; total?: number };
+      const responseData = result.data as unknown as FallbackResponse;
+
+      setState((prev) => ({
+        ...prev,
+        logs: responseData.data ?? (result.data as AuditLog[]),
+        meta: {
+          page,
+          limit,
+          total: responseData.meta?.total ?? responseData.total ?? 0,
+        },
+        isLoading: false,
+      }));
     } else {
       setState((prev) => ({
         ...prev,
@@ -53,19 +66,30 @@ export function AuditTrailPresenter(): JSX.Element {
   }, []);
 
   useEffect(() => {
-    fetchAuditLogs(state.filters);
-  }, [state.filters, fetchAuditLogs]);
+    fetchAuditLogs(state.filters, state.meta.page, state.meta.limit);
+  }, [state.filters, state.meta.page, state.meta.limit, fetchAuditLogs]);
 
   const handleFilterChange = useCallback((key: keyof AuditFilters, value: string) => {
     setState((prev) => ({
       ...prev,
       filters: { ...prev.filters, [key]: value },
+      meta: { ...prev.meta, page: 1 },
     }));
+  }, []);
+
+  const handlePageChange = useCallback((page: number) => {
+    setState((prev) => ({ ...prev, meta: { ...prev.meta, page } }));
+  }, []);
+
+  const handleLimitChange = useCallback((limit: number) => {
+    setState((prev) => ({ ...prev, meta: { ...prev.meta, limit, page: 1 } }));
   }, []);
 
   const handleExportExcel = useCallback(async () => {
     setState((prev) => ({ ...prev, isExporting: true, exportError: null }));
+
     const result = await exportAuditLogs(state.filters);
+
     if (result.ok) {
       const blob = result.data;
       const url = window.URL.createObjectURL(blob);
@@ -123,9 +147,12 @@ export function AuditTrailPresenter(): JSX.Element {
       error={state.error}
       exportError={state.exportError}
       filters={state.filters}
+      meta={state.meta}
       onFilterChange={handleFilterChange}
       onExportExcel={handleExportExcel}
       onSort={handleSort}
+      onPageChange={handlePageChange}
+      onLimitChange={handleLimitChange}
     />
   );
 }
