@@ -23,6 +23,12 @@ export type AuditFilters = {
   user_id: string;
 };
 
+export type AuditMeta = {
+  page: number;
+  limit: number;
+  total: number;
+};
+
 export type AuditTrailState = {
   logs: AuditLog[];
   isLoading: boolean;
@@ -30,12 +36,15 @@ export type AuditTrailState = {
   error: string | null;
   exportError: string | null;
   filters: AuditFilters;
+  meta: AuditMeta;
 };
 
 export type AuditTrailActions = {
   onFilterChange: (key: keyof AuditFilters, value: string) => void;
   onExportExcel: () => void;
   onSort: (column: string) => void;
+  onPageChange: (page: number) => void;
+  onLimitChange: (limit: number) => void;
 };
 
 export type AuditTrailViewProps = AuditTrailState & AuditTrailActions;

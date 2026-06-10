@@ -1,7 +1,8 @@
 import type { JSX } from "react";
-import { ArrowUpDown, Calendar, /* ChevronDown, */ Download, Search } from "lucide-react";
+import { ArrowUpDown, Calendar, Download, Search } from "lucide-react";
 import type { AuditTrailViewProps } from "./audit-trail.model";
 import Button from "@/components/button";
+import Pagination from "@/components/work-order-list/pagination";
 
 const formatTimestamp = (iso: string): string => {
   const date = new Date(iso);
@@ -33,9 +34,12 @@ export function AuditTrailView({
   error,
   exportError,
   filters,
+  meta,
   onFilterChange,
   onExportExcel,
   onSort,
+  onPageChange,
+  onLimitChange,
 }: AuditTrailViewProps): JSX.Element {
   const renderTableBody = () => {
     if (isLoading) {
@@ -86,6 +90,17 @@ export function AuditTrailView({
     ));
   };
 
+  const getDisplayTotalCount = (): number => {
+    if (!meta) return 0;
+    if (meta.total > 0) {
+      return meta.total;
+    }
+    if (logs.length === meta.limit) {
+      return meta.page * meta.limit + 1;
+    }
+    return (meta.page - 1) * meta.limit + logs.length;
+  };
+
   return (
     <div className="bg-white min-h-screen">
       {/* Header Title */}
@@ -102,45 +117,6 @@ export function AuditTrailView({
 
         {/* Filter Bar */}
         <div className="flex items-stretch border border-gray-300 text-sm">
-          {/* Module Filter */}
-          {/* <div className="relative border-r border-gray-300 w-44 shrink-0">
-            <select
-              className="w-full h-full px-3 py-2.5 appearance-none bg-transparent outline-none cursor-pointer text-gray-700 text-sm"
-              value={filters.module}
-              onChange={(e) => onFilterChange("module", e.target.value)}
-            >
-              <option value="">Semua Modul</option>
-              <option value="work_orders">SPK</option>
-              <option value="master_data">Master Data</option>
-              <option value="auth">Auth</option>
-              <option value="storage">Storage</option>
-              <option value="documents">Dokumen</option>
-            </select>
-            <ChevronDown className="w-4 h-4 text-gray-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          </div> */}
-
-          {/* Action Filter */}
-          {/* <div className="relative border-r border-gray-300 w-44 shrink-0">
-            <select
-              className="w-full h-full px-3 py-2.5 appearance-none bg-transparent outline-none cursor-pointer text-gray-700 text-sm"
-              value={filters.action}
-              onChange={(e) => onFilterChange("action", e.target.value)}
-            >
-              <option value="">Semua Aksi</option>
-              <option value="create">Buat</option>
-              <option value="update">Ubah</option>
-              <option value="delete">Hapus</option>
-              <option value="submit">Kirim</option>
-              <option value="process">Proses</option>
-              <option value="reprint_voucher">Cetak Ulang Voucher</option>
-              <option value="redeem_voucher">Tukar Voucher</option>
-              <option value="add_additional_allowance">Tambah Tunjangan</option>
-              <option value="audit_export">Ekspor Audit</option>
-              <option value="import">Impor</option>
-            </select>
-            <ChevronDown className="w-4 h-4 text-gray-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          </div> */}
-
           {/* Record ID Filter */}
           <div className="flex items-center gap-2 px-3 py-2.5 border-r border-gray-300 w-52 shrink-0">
             <Search className="w-4 h-4 text-gray-400 shrink-0" />
@@ -203,6 +179,19 @@ export function AuditTrailView({
             <tbody>{renderTableBody()}</tbody>
           </table>
         </div>
+
+        {/* Pagination Wrapper */}
+        {meta && logs.length > 0 && (
+          <div className="pb-4 pt-4 border-t border-gray-200">
+            <Pagination
+              page={meta.page}
+              limit={meta.limit}
+              totalCount={getDisplayTotalCount()}
+              onPageChange={onPageChange}
+              onLimitChange={onLimitChange}
+            />
+          </div>
+        )}
       </div>
     </div>
   );
