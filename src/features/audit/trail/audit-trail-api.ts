@@ -1,4 +1,4 @@
-import { apiFetch } from "@/lib/api-client";
+import { apiFetch, apiFetchBlob } from "@/lib/api-client";
 import type { ApiResult } from "@/lib/api-client";
 import type { AuditFilters, AuditLog } from "./audit-trail.model";
 
@@ -23,16 +23,7 @@ export async function getAuditLogs(params: GetAuditLogsParams): Promise<ApiResul
   return apiFetch<AuditLog[]>(`/audit?${query.toString()}`);
 }
 
-type ExportAuditResponse = {
-  export_id: string;
-  download_url: string;
-  expires_at: string;
-  row_count: number;
-};
-
-export async function exportAuditLogs(
-  filters: AuditFilters,
-): Promise<ApiResult<ExportAuditResponse>> {
+export async function exportAuditLogs(filters: AuditFilters): Promise<ApiResult<Blob>> {
   const body: Record<string, string | boolean> = {};
 
   if (filters.module) body["module"] = filters.module;
@@ -43,7 +34,7 @@ export async function exportAuditLogs(
 
   body["include_raw"] = false;
 
-  return apiFetch<ExportAuditResponse>("/audit/export", {
+  return apiFetchBlob("/audit/export", {
     method: "POST",
     body,
   });

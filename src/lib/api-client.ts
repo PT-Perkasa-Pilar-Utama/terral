@@ -212,3 +212,69 @@ export async function apiFetchText(path: string, init: FetchInit = {}): Promise<
     status: response.status,
   };
 }
+
+export async function apiFetchBlob(path: string, init: FetchInit = {}): Promise<ApiResult<Blob>> {
+  const url = path.startsWith("http") ? path : `${API_BASE}${path}`;
+  const headers = new Headers(init.headers);
+  if (accessToken !== null) {
+    headers.set("authorization", `Bearer ${accessToken}`);
+  }
+
+  const { body: rawBody, ...restInit } = init;
+  let body: BodyInit | null = null;
+  if (rawBody !== undefined && rawBody !== null) {
+    if (rawBody instanceof FormData || rawBody instanceof Blob) {
+      body = rawBody;
+    } else {
+      headers.set("content-type", "application/json");
+      body = JSON.stringify(rawBody);
+    }
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      ...restInit,
+      headers,
+      body,
+      credentials: "include",
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Tidak dapat menghubungi server";
+    return {
+      ok: false,
+      error: { code: "NETWORK_ERROR", message },
+      status: 0,
+    };
+  }
+
+  if (response.ok) {
+    const blob = await response.blob();
+    return { ok: true, data: blob };
+  }
+
+  const contentType = response.headers.get("content-type") ?? "";
+  if (!contentType.includes("application/json")) {
+    return {
+      ok: false,
+      error: {
+        code: "UNEXPECTED_RESPONSE",
+        message: `HTTP ${response.status}`,
+      },
+      status: response.status,
+    };
+  }
+
+  const payload: unknown = await response.json();
+  if (isErrorEnvelope(payload)) {
+    return { ok: false, error: payload.error, status: response.status };
+  }
+  return {
+    ok: false,
+    error: {
+      code: "MALFORMED_RESPONSE",
+      message: "Respons server tidak valid",
+    },
+    status: response.status,
+  };
+}

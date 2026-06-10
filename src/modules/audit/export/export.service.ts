@@ -14,7 +14,7 @@ type ExportServiceInput = AuditExportRequest & {
 
 export async function exportService(
   input: ExportServiceInput,
-): Promise<{ export_id: string; buffer: Buffer; row_count: number }> {
+): Promise<{ buffer: Buffer; row_count: number }> {
   const { actorId, ipAddress, include_raw, ...filters } = input;
 
   return await db.transaction(async (tx) => {
@@ -189,7 +189,6 @@ export async function exportService(
     });
 
     return {
-      export_id: exportId,
       buffer,
       row_count: rows.length,
     };
