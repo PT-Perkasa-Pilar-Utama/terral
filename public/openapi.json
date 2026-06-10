@@ -651,12 +651,6 @@
           }
         }
       },
-      "AuditExportResponse": {
-        "type": "object"
-      },
-      "auditExportResponseSchema": {
-        "type": "object"
-      },
       "auditListEntrySchema": {
         "type": "object",
         "properties": {
@@ -5498,7 +5492,7 @@
     "/v1/audit/export": {
       "post": {
         "operationId": "post-v1-audit-export",
-        "summary": "XLSX export to S3 + presigned URL (AC-14.04)",
+        "summary": "XLSX export — streams binary directly to client (AC-14.04)",
         "description": "",
         "tags": [
           "audit"
@@ -5519,16 +5513,6 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuditExportResponse"
-                }
-              }
-            }
-          },
           "400": {
             "$ref": "#/components/responses/400"
           },

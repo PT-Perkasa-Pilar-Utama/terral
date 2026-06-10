@@ -75,7 +75,18 @@ export function AuditTrailPresenter(): JSX.Element {
     const result = await exportAuditLogs(state.filters);
 
     if (result.ok) {
-      window.open(result.data.download_url, "_blank", "noopener,noreferrer");
+      const blob = result.data;
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      const dateStr = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(
+        new Date(),
+      );
+      a.download = `audit-trail-${dateStr}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
       setState((prev) => ({ ...prev, isExporting: false }));
     } else {
       setState((prev) => ({
