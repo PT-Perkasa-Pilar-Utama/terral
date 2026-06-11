@@ -1,30 +1,6 @@
-import { apiFetch, apiFetchText, apiFetchBlob } from "@/lib/api-client";
+import { apiFetchText } from "@/lib/api-client";
 import type { ApiResult } from "@/lib/api-client";
-import type { AuditFilters, AuditLog, RecordOption, RecordOptionItem } from "./audit-trail.model";
-
-const RECORD_OPTIONS_LIMIT = 20;
-
-// Source for the Record ID filter dropdown (AC-14.02). The API `record_id` is
-// the SPK number string, used both as the displayed label and the value the
-// audit list filter submits back. Throws so useAutocomplete can surface errors.
-export async function fetchRecordOptions(
-  query: string,
-  signal: AbortSignal,
-): Promise<RecordOptionItem[]> {
-  const params = new URLSearchParams();
-  if (query) params.set("q", query);
-  params.set("limit", String(RECORD_OPTIONS_LIMIT));
-
-  const res = await apiFetch<RecordOption[]>(`/audit/record-options?${params.toString()}`, {
-    signal,
-  });
-  if (!res.ok) throw new Error(res.error.message);
-
-  return res.data.map((row) => ({
-    id: row.record_id,
-    name: row.record_id,
-  }));
-}
+import type { AuditFilters, AuditLog, RecordOptionItem } from "./audit-trail.model";
 
 export type GetAuditLogsParams = AuditFilters & {
   page: number;
@@ -44,9 +20,9 @@ const isAuditMeta = (value: unknown): value is AuditMeta =>
   "page" in value &&
   "limit" in value &&
   "total" in value &&
-  typeof value.page === "number" &&
-  typeof value.limit === "number" &&
-  typeof value.total === "number";
+  typeof (value as Record<string, unknown>).page === "number" &&
+  typeof (value as Record<string, unknown>).limit === "number" &&
+  typeof (value as Record<string, unknown>).total === "number";
 
 const isAuditListEnvelope = (
   value: unknown,
@@ -54,11 +30,11 @@ const isAuditListEnvelope = (
   typeof value === "object" &&
   value !== null &&
   "success" in value &&
-  value.success === true &&
+  (value as Record<string, unknown>).success === true &&
   "data" in value &&
-  Array.isArray(value.data) &&
+  Array.isArray((value as Record<string, unknown>).data) &&
   "meta" in value &&
-  isAuditMeta(value.meta);
+  isAuditMeta((value as Record<string, unknown>).meta);
 
 export async function getAuditLogs(
   params: GetAuditLogsParams,
@@ -75,8 +51,6 @@ export async function getAuditLogs(
   query.set("page", String(params.page));
   query.set("limit", String(params.limit));
 
-  // apiFetch only returns the envelope `data` field and discards the sibling
-  // `meta` (pagination). Parse the raw envelope so `meta` survives.
   const res = await apiFetchText(`/audit?${query.toString()}`);
   if (!res.ok) return res;
 
@@ -109,8 +83,76 @@ export async function exportAuditLogs(filters: AuditFilters): Promise<ApiResult<
 
   body["include_raw"] = false;
 
-  return apiFetchBlob("/audit/export", {
-    method: "POST",
-    body,
-  });
+  try {
+    const res = await fetch("/api/v1/audit/export", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+
+    if (!res.ok) {
+      let code = "EXPORT_FAILED";
+      let message = "Gagal mengekspor data audit";
+
+      try {
+        const err = (await res.json()) as Record<string, unknown>;
+        if (typeof err.code === "string") code = err.code;
+        if (typeof err.message === "string") message = err.message;
+      } catch {}
+
+      return { ok: false, error: { code, message }, status: res.status };
+    }
+
+    const blob = await res.blob();
+    return { ok: true, data: blob };
+  } catch {
+    return {
+      ok: false,
+      error: { code: "NETWORK_ERROR", message: "Koneksi gagal saat mengekspor data" },
+      status: 0,
+    };
+  }
+}
+
+export async function getRecordOptions(q: string): Promise<ApiResult<RecordOptionItem[]>> {
+  const query = new URLSearchParams();
+  if (q) query.set("q", q);
+  query.set("limit", "20");
+
+  const res = await apiFetchText(`/audit/record-options?${query.toString()}`);
+  if (!res.ok) return res;
+
+  let payload: unknown;
+  try {
+    payload = JSON.parse(res.data);
+  } catch {
+    payload = null;
+  }
+
+  const isEnvelope = (
+    v: unknown,
+  ): v is {
+    success: true;
+    data: Array<{ record_id: string; work_order_number: string; display_number: string | null }>;
+  } =>
+    typeof v === "object" &&
+    v !== null &&
+    "success" in v &&
+    (v as Record<string, unknown>).success === true &&
+    "data" in v &&
+    Array.isArray((v as Record<string, unknown>).data);
+
+  if (isEnvelope(payload)) {
+    const items: RecordOptionItem[] = payload.data.map((row) => ({
+      id: row.record_id,
+      name: row.display_number ?? row.work_order_number,
+    }));
+    return { ok: true, data: items };
+  }
+
+  return {
+    ok: false,
+    error: { code: "MALFORMED_RESPONSE", message: "Respons server tidak valid" },
+    status: 200,
+  };
 }
