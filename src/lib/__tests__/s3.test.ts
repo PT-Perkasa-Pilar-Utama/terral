@@ -5,8 +5,9 @@ const originalEnv = { ...Bun.env };
 Bun.env.APP_ENV = "dev";
 Bun.env.DATABASE_URL = "postgres://test:test@localhost:5432/test";
 Bun.env.REDIS_URL = "redis://localhost:6379/0";
-Bun.env.JWT_PRIVATE_KEY = "x";
-Bun.env.JWT_PUBLIC_KEY = "x";
+// JWT keys intentionally not set here: this suite only exercises S3 config, and
+// the test preload already provides a valid keypair. Setting an invalid value
+// poisoned the process-global config cache for unrelated JWT tests by load order.
 Bun.env.JWT_ACCESS_EXPIRY = "60m";
 Bun.env.JWT_REFRESH_EXPIRY = "7d";
 Bun.env.QR_HMAC_SECRET = "x".repeat(32);

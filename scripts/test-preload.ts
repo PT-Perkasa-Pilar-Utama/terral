@@ -40,12 +40,3 @@ const defaults: Record<string, string> = {
 for (const [key, value] of Object.entries(defaults)) {
   if (!Bun.env[key]) Bun.env[key] = value;
 }
-
-// Warm the lazy config cache now, while this baseline is the only env set.
-// config snapshots Bun.env on first access and the cache is process-global.
-// Test files that later overwrite Bun.env at module-eval time (their own
-// ephemeral JWT keypair, etc.) would otherwise be the first to trigger the
-// snapshot in the full suite, poisoning config for unrelated auth/JWT tests by
-// load order. Locking it here makes every test see one valid, matched config.
-const { config } = await import("@/lib/config");
-void config.JWT_PRIVATE_KEY;
