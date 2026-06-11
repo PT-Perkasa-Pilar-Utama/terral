@@ -1,10 +1,16 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import type { JSX } from "react";
 import { AuditTrailView } from "./audit-trail.view";
-import type { AuditTrailState, AuditFilters, AuditLog, AuditMeta } from "./audit-trail.model";
-import { getAuditLogs, exportAuditLogs, fetchRecordOptions } from "./audit-trail-api";
+import type {
+  AuditTrailState,
+  AuditFilters,
+  AuditLog,
+  AuditMeta,
+  RecordOptionItem,
+} from "./audit-trail.model";
+import { getAuditLogs, exportAuditLogs, getRecordOptions } from "./audit-trail-api";
 
 type SortState = {
   column: string | null;
@@ -14,8 +20,8 @@ type SortState = {
 type PresenterState = AuditTrailState & { sort: SortState };
 
 const DEFAULT_FILTERS: AuditFilters = {
-  module: "",
-  action: "",
+  module: "work_orders",
+  action: "update",
   record_id: "",
   date_from: "",
   date_to: "",
@@ -44,6 +50,14 @@ export function AuditTrailPresenter(): JSX.Element {
     displayTotalCount: 0,
   });
 
+  const filtersRef = useRef(state.filters);
+  const pageRef = useRef(state.meta.page);
+  const limitRef = useRef(state.meta.limit);
+
+  filtersRef.current = state.filters;
+  pageRef.current = state.meta.page;
+  limitRef.current = state.meta.limit;
+
   const fetchAuditLogs = useCallback(async (filters: AuditFilters, page: number, limit: number) => {
     setState((prev) => ({ ...prev, isLoading: true, error: null }));
 
@@ -52,12 +66,12 @@ export function AuditTrailPresenter(): JSX.Element {
     if (result.ok) {
       setState((prev) => ({
         ...prev,
-        logs: result.data.data,
-        meta: {
-          page,
-          limit,
-          total: result.data.meta.total,
-        },
+        logs: result.data.data.slice(0, limit),
+        meta: { page, limit, total: result.data.meta.total },
+        displayTotalCount: computeDisplayTotalCount(
+          { page, limit, total: result.data.meta.total },
+          result.data.data.length,
+        ),
         isLoading: false,
       }));
     } else {
@@ -69,19 +83,17 @@ export function AuditTrailPresenter(): JSX.Element {
     }
   }, []);
 
+  const filterKey = JSON.stringify(state.filters);
   useEffect(() => {
-    fetchAuditLogs(state.filters, state.meta.page, state.meta.limit);
-  }, [state.filters, state.meta.page, state.meta.limit, fetchAuditLogs]);
+    void fetchAuditLogs(filtersRef.current, pageRef.current, limitRef.current);
+  }, [filterKey, state.meta.page, state.meta.limit, fetchAuditLogs]);
 
   const handleFilterChange = useCallback((key: keyof AuditFilters, value: string) => {
-    setState((prev) => {
-      if (prev.filters[key] === value) return prev;
-      return {
-        ...prev,
-        filters: { ...prev.filters, [key]: value },
-        meta: { ...prev.meta, page: 1 },
-      };
-    });
+    setState((prev) => ({
+      ...prev,
+      filters: { ...prev.filters, [key]: value },
+      meta: { ...prev.meta, page: 1 },
+    }));
   }, []);
 
   const handlePageChange = useCallback((page: number) => {
@@ -95,21 +107,20 @@ export function AuditTrailPresenter(): JSX.Element {
   const handleExportExcel = useCallback(async () => {
     setState((prev) => ({ ...prev, isExporting: true, exportError: null }));
 
-    const result = await exportAuditLogs(state.filters);
+    const result = await exportAuditLogs(filtersRef.current);
 
     if (result.ok) {
-      const blob = result.data;
-      const url = window.URL.createObjectURL(blob);
+      const url = URL.createObjectURL(result.data);
       const a = document.createElement("a");
       a.href = url;
-      const dateStr = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(
-        new Date(),
-      );
+      const dateStr = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Jakarta",
+      }).format(new Date());
       a.download = `audit-trail-${dateStr}.xlsx`;
       document.body.appendChild(a);
       a.click();
       a.remove();
-      window.URL.revokeObjectURL(url);
+      URL.revokeObjectURL(url);
       setState((prev) => ({ ...prev, isExporting: false }));
     } else {
       setState((prev) => ({
@@ -118,32 +129,34 @@ export function AuditTrailPresenter(): JSX.Element {
         exportError: result.error.message,
       }));
     }
-  }, [state.filters]);
+  }, []);
 
   const handleSort = useCallback((column: string) => {
     setState((prev) => {
       const isSameColumn = prev.sort.column === column;
       const direction = isSameColumn && prev.sort.direction === "asc" ? "desc" : "asc";
+
       const getValue = (obj: AuditLog, path: string): string => {
         const value = path.split(".").reduce<unknown>((acc, key) => {
-          if (isRecord(acc) && key in acc) {
-            return acc[key];
-          }
+          if (isRecord(acc) && key in acc) return acc[key];
           return undefined;
         }, obj);
         return String(value ?? "");
       };
+
       const sorted = [...prev.logs].sort((a, b) => {
         const aVal = getValue(a, column);
         const bVal = getValue(b, column);
         return direction === "asc" ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
       });
-      return {
-        ...prev,
-        sort: { column, direction },
-        logs: sorted,
-      };
+
+      return { ...prev, sort: { column, direction }, logs: sorted };
     });
+  }, []);
+
+  const handleSearchRecordOptions = useCallback(async (q: string): Promise<RecordOptionItem[]> => {
+    const result = await getRecordOptions(q);
+    return result.ok ? result.data : [];
   }, []);
 
   return (
@@ -157,11 +170,11 @@ export function AuditTrailPresenter(): JSX.Element {
       meta={state.meta}
       displayTotalCount={computeDisplayTotalCount(state.meta, state.logs.length)}
       onFilterChange={handleFilterChange}
-      onExportExcel={handleExportExcel}
+      onExportExcel={() => void handleExportExcel()}
       onSort={handleSort}
       onPageChange={handlePageChange}
       onLimitChange={handleLimitChange}
-      searchRecordOptions={fetchRecordOptions}
+      searchRecordOptions={handleSearchRecordOptions}
     />
   );
 }
