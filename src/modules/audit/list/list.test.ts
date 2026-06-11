@@ -206,4 +206,9 @@ describe("listService", () => {
     // Verify total data count = 3 (2 update field rows + 1 submit generic row)
     expect(result.data.length).toBe(3);
   });
+
+  it("supports maxrecord query parameter to override limit in meta", async () => {
+    const result = await listService({ page: 1, limit: 20, maxrecord: 5 });
+    expect(result.meta.limit).toBe(5);
+  });
 });

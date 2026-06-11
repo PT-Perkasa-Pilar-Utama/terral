@@ -550,12 +550,11 @@
       "AuditExportRequest": {
         "type": "object",
         "properties": {
+          "module": {
+            "type": "string"
+          },
           "action": {
-            "type": "string",
-            "enum": [
-              "process",
-              "update"
-            ]
+            "type": "string"
           },
           "record_id": {
             "type": "string"
@@ -581,12 +580,11 @@
       "auditExportRequestSchema": {
         "type": "object",
         "properties": {
+          "module": {
+            "type": "string"
+          },
           "action": {
-            "type": "string",
-            "enum": [
-              "process",
-              "update"
-            ]
+            "type": "string"
           },
           "record_id": {
             "type": "string"
@@ -697,12 +695,11 @@
       "auditListQuerySchema": {
         "type": "object",
         "properties": {
+          "module": {
+            "type": "string"
+          },
           "action": {
-            "type": "string",
-            "enum": [
-              "process",
-              "update"
-            ]
+            "type": "string"
           },
           "record_id": {
             "type": "string"
@@ -730,6 +727,11 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 100
+          },
+          "maxrecord": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
           }
         },
         "required": [
