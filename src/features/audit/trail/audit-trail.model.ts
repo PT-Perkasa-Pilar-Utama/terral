@@ -15,18 +15,11 @@ export type AuditLog = {
 };
 
 export type AuditFilters = {
-  module: string;
   action: string;
   record_id: string;
   date_from: string;
   date_to: string;
   user_id: string;
-};
-
-export type AuditMeta = {
-  page: number;
-  limit: number;
-  total: number;
 };
 
 export type AuditTrailState = {
@@ -36,16 +29,12 @@ export type AuditTrailState = {
   error: string | null;
   exportError: string | null;
   filters: AuditFilters;
-  meta: AuditMeta;
-  displayTotalCount: number;
 };
 
 export type AuditTrailActions = {
   onFilterChange: (key: keyof AuditFilters, value: string) => void;
   onExportExcel: () => void;
   onSort: (column: string) => void;
-  onPageChange: (page: number) => void;
-  onLimitChange: (limit: number) => void;
 };
 
 export type AuditTrailViewProps = AuditTrailState & AuditTrailActions;

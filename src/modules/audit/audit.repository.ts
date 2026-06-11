@@ -107,7 +107,9 @@ async function buildConditions(
 
     if (orConds.length === 0) {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- Drizzle UUID column type workaround
-      orConds.push(eq(auditLogs.entityId as unknown as Column, params.record_id));
+      orConds.push(
+        eq(auditLogs.entityId as unknown as Column, "00000000-0000-0000-0000-000000000000"),
+      );
     }
 
     conditions.push(or(...orConds));
