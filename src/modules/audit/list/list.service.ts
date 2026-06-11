@@ -149,7 +149,7 @@ export async function listService(query: AuditListQuery): Promise<AuditListRespo
     data,
     meta: {
       page: query.page,
-      limit: query.limit,
+      limit: query.maxrecord ?? query.limit,
       total,
     },
   };

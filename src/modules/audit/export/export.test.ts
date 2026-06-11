@@ -117,6 +117,7 @@ describe("exportService", () => {
     const rows = await parseExcelRows(result.buffer);
     expect(rows.length).toBe(1);
     expect(rows[0]!["Pengguna"]).toBe("Pengguna Satu");
+    expect(rows[0]!["Tanggal & Waktu"]).toBe("05/06/2026 17:00:00");
     expect(rows[0]!["Modul"]).toBe("work_orders");
     expect(rows[0]!["Aksi"]).toBe("submit");
     expect(rows[0]!["Alamat IP"]).toBe("127.0.0.1");

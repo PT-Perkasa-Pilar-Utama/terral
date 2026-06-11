@@ -110,6 +110,17 @@ export async function exportService(
     // 3. Resolve UUID labels
     const uuidNameMap = await resolveEntityNames(Array.from(uuidsToLookup), tx);
 
+    const formatter = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Jakarta",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
+    });
+
     // 4. Map to Excel rows in Bahasa Indonesia
     const sheetData = rawChangesList.map(({ row, field, oldVal, newVal }) => {
       let oldFormatted = formatValue(field ?? "", oldVal);
@@ -126,8 +137,10 @@ export async function exportService(
         }
       }
 
+      const formattedDate = formatter.format(row.createdAt).replace(",", "");
+
       const rowObj: Record<string, string | null> = {
-        "Tanggal & Waktu": row.createdAt.toISOString(),
+        "Tanggal & Waktu": formattedDate,
         Pengguna: row.user ? row.user.name : "-",
         Modul: row.module,
         Aksi: row.action,

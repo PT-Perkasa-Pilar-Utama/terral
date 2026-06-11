@@ -31,7 +31,8 @@ export const auditListResponseSchema = z.object({
 export type AuditListResponse = z.infer<typeof auditListResponseSchema>;
 
 export const auditListQuerySchema = z.object({
-  action: z.enum(["process", "update"]).optional(),
+  module: z.string().optional(),
+  action: z.string().optional(),
   record_id: z.string().optional(),
   date_from: z
     .string()
@@ -44,5 +45,6 @@ export const auditListQuerySchema = z.object({
   user_id: z.string().uuid().optional(),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
+  maxrecord: z.coerce.number().int().min(1).max(10000).optional(),
 });
 export type AuditListQuery = z.infer<typeof auditListQuerySchema>;
