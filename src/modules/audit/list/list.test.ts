@@ -1,6 +1,29 @@
-/* eslint-disable */
 import { describe, it, expect, mock } from "bun:test";
 import { listService } from "./list.service";
+
+type SelectFields = Record<string, unknown>;
+type FromTable = { tableName?: string };
+type QueryNode = Promise<unknown> & {
+  leftJoin: () => QueryNode;
+  where: () => QueryNode;
+  orderBy: () => QueryNode;
+  limit: () => QueryNode;
+  offset: () => QueryNode;
+};
+
+const WO_LOOKUP_ID = "11112222-3333-4444-5555-666677770017";
+
+// Drizzle's builder is awaited at different terminals (where for count/lookup,
+// offset for the paged query). A real Promise carries the awaited value; the
+// page terminals switch to the audit rows the paged query resolves to.
+const makeNode = (data: unknown): QueryNode =>
+  Object.assign(Promise.resolve(data), {
+    leftJoin: () => makeNode(data),
+    where: () => makeNode(data),
+    orderBy: () => makeNode(mockAuditLogsData),
+    limit: () => makeNode(mockAuditLogsData),
+    offset: () => makeNode(mockAuditLogsData),
+  });
 
 // 1. Mock DB client data
 const mockAuditLogsData = [
@@ -83,72 +106,24 @@ const mockLocations = [
 mock.module("@/db/client", () => {
   return {
     db: {
-      select: (fields: any) => {
-        return {
-          from: (table: any) => {
-            const isCount = fields && typeof fields === "object" && "total" in fields;
-            const isWorkOrderLookup =
-              fields &&
-              typeof fields === "object" &&
-              "id" in fields &&
-              table?.tableName === "work_orders";
-            const isBulkLookup =
-              fields && typeof fields === "object" && ("name" in fields || "plateNumber" in fields);
+      select: (fields: SelectFields) => ({
+        from: (table: FromTable): QueryNode => {
+          const isCount = "total" in fields;
+          const isWorkOrderLookup = "id" in fields && table?.tableName === "work_orders";
+          const isBulkLookup = "name" in fields || "plateNumber" in fields;
 
-            const chain = {
-              leftJoin: () => chain,
-              where: (_cond: any) => {
-                const queryPromise = {
-                  then: (resolve: any) => {
-                    if (isCount) {
-                      return resolve([{ total: mockAuditLogsData.length }]);
-                    }
-                    if (isWorkOrderLookup) {
-                      return resolve([{ id: "11112222-3333-4444-5555-666677770017" }]);
-                    }
-                    if (isBulkLookup) {
-                      return resolve([...mockDrivers, ...mockLocations]);
-                    }
-                    return resolve(mockAuditLogsData);
-                  },
-                  orderBy: () => ({
-                    limit: () => ({
-                      offset: () => queryPromise,
-                      then: (resolve: any) => resolve(mockAuditLogsData),
-                    }),
-                    then: (resolve: any) => resolve(mockAuditLogsData),
-                  }),
-                };
-                return queryPromise;
-              },
-              orderBy: () => ({
-                limit: () => ({
-                  offset: () => {
-                    return {
-                      then: (resolve: any) => resolve(mockAuditLogsData),
-                    };
-                  },
-                  then: (resolve: any) => resolve(mockAuditLogsData),
-                }),
-                then: (resolve: any) => resolve(mockAuditLogsData),
-              }),
-              then: (resolve: any) => {
-                if (isCount) {
-                  return resolve([{ total: mockAuditLogsData.length }]);
-                }
-                if (isWorkOrderLookup) {
-                  return resolve([{ id: "11112222-3333-4444-5555-666677770017" }]);
-                }
-                if (isBulkLookup) {
-                  return resolve([...mockDrivers, ...mockLocations]);
-                }
-                return resolve(mockAuditLogsData);
-              },
-            };
-            return chain;
-          },
-        };
-      },
+          let awaitData: unknown = mockAuditLogsData;
+          if (isCount) {
+            awaitData = [{ total: mockAuditLogsData.length }];
+          } else if (isWorkOrderLookup) {
+            awaitData = [{ id: WO_LOOKUP_ID }];
+          } else if (isBulkLookup) {
+            awaitData = [...mockDrivers, ...mockLocations];
+          }
+
+          return makeNode(awaitData);
+        },
+      }),
     },
   };
 });

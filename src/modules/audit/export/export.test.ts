@@ -1,8 +1,14 @@
-/* eslint-disable */
 import { describe, it, expect, beforeEach, afterEach, mock, spyOn } from "bun:test";
 import { exportService } from "./export.service";
 import ExcelJS from "exceljs";
 import { auditService } from "../audit.service";
+
+type QueryNode = Promise<unknown> & {
+  from: () => QueryNode;
+  leftJoin: () => QueryNode;
+  where: () => QueryNode;
+  orderBy: () => QueryNode;
+};
 
 declare global {
   var __useAuditExportMocks: boolean | undefined;
@@ -18,15 +24,16 @@ globalThis.__useAuditExportMocks = true;
 let mockAuditLogsData: Array<Record<string, unknown>> = [];
 let dbTransactionCalled = false;
 
-const selectMock = (_fields?: unknown) => {
-  const chain: any = {
-    from: () => chain,
-    leftJoin: () => chain,
-    where: () => chain,
-    orderBy: () => chain,
-    then: (resolve: any) => resolve(mockAuditLogsData),
-  };
-  return chain;
+// Every terminal in the export query resolves to the same rows, so the node is
+// a real Promise carrying the rows with chain methods returning itself.
+const selectMock = (_fields?: unknown): QueryNode => {
+  const node: QueryNode = Object.assign(Promise.resolve(mockAuditLogsData), {
+    from: () => node,
+    leftJoin: () => node,
+    where: () => node,
+    orderBy: () => node,
+  });
+  return node;
 };
 
 const insertMock = (_table: unknown) => {
@@ -169,8 +176,9 @@ describe("exportService", () => {
   });
 });
 
-async function parseExcelRows(body: any): Promise<Record<string, string>[]> {
+async function parseExcelRows(body: Buffer): Promise<Record<string, string>[]> {
   const workbook = new ExcelJS.Workbook();
+  // @ts-expect-error bun-types and @types/node declare structurally incompatible Buffer shapes; body is a valid Buffer at runtime
   await workbook.xlsx.load(body);
   const ws = workbook.getWorksheet("Audit Trail");
   if (!ws) return [];

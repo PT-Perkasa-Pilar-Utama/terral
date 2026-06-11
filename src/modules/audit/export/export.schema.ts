@@ -1,8 +1,6 @@
 import { z } from "@/lib/zod";
 
 export const auditExportRequestSchema = z.object({
-  module: z.string().optional(),
-  action: z.string().optional(),
   record_id: z.string().optional(),
   date_from: z
     .string()
