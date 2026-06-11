@@ -58,8 +58,9 @@ SCAFFOLD POST /documents/additional-vouchers/:id/reprint        # invalidate old
 ### Audit
 
 ```
-OK GET  /audit                    # Edit History list with filter
-OK POST /audit/export             # XLSX binary stream (Content-Disposition attachment)
+OK   GET  /audit                  # Edit History list with filter
+TODO GET  /audit/record-options   # Record ID filter dropdown source (AC-14.02)
+OK   POST /audit/export           # XLSX binary stream (Content-Disposition attachment)
 ```
 
 ### Storage

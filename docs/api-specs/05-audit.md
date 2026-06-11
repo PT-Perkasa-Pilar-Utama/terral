@@ -50,6 +50,45 @@ Notes:
 - `field_changed` is the English column name. `field_label` is the Bahasa Indonesia UI label (e.g. `"Nama Sopir"` maps to `driver_id`). The UI renders `field_label`.
 - `record_label` is `display_number` when set, otherwise `work_order_number` for work orders, or the `code`/`name` for master-data entities.
 
+## GET /audit/record-options
+
+Autocomplete source for the Edit History "Record ID" filter dropdown (AC-14.02). Returns distinct SPK records that have at least one audit entry, so the dropdown only offers records the user can actually filter to.
+
+- Access: `super_admin`
+- Scope: work orders only (`module = work_orders`, `entity_type = work_order`). Master-data audit rows are not offered here.
+
+Query parameters:
+
+| Param   | Type   | Default | Description                                                                                      |
+| ------- | ------ | ------- | ------------------------------------------------------------------------------------------------ |
+| `q`     | string | `""`    | Partial, case-insensitive match on `work_order_number` / `display_number`. Drives the typeahead. |
+| `limit` | int    | `20`    | Max `50`. No `page`; the dropdown narrows via `q` rather than paging.                            |
+
+Response 200:
+
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "record_id": "TM.INT.260110-0017",
+      "work_order_number": "260110-0017",
+      "display_number": "TM.INT.260110-0017",
+      "change_count": 4,
+      "last_changed_at": "2025-12-04T09:15:00+07:00"
+    }
+  ],
+  "meta": { "limit": 20, "total": 1 }
+}
+```
+
+Notes:
+
+- `record_id` is the SPK number string — `display_number` when set, otherwise `work_order_number`, the same labeling rule as `GET /audit`. It is both what the dropdown renders and what the UI submits back as the `record_id` query parameter of `GET /audit` (which matches it against `work_order_number` / `display_number`).
+- `display_number` is `null` until the work order reaches `done`; records still in `ongoing` / `ready_to_process` appear under their `work_order_number`.
+- `change_count` counts audit rows for the record; `last_changed_at` is the newest entry. Results are ordered by `last_changed_at` descending.
+- `total` is the count of distinct matching records (after `q`), capped at `limit`; it is the number of rows returned, not a page total.
+
 ## POST /audit/export
 
 Export filtered audit rows as an XLSX file. Writes an audit entry for the export itself.
