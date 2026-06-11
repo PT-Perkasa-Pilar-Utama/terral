@@ -24,8 +24,6 @@ export type RecordOption = {
   last_changed_at: string;
 };
 
-// Mapped shape consumed by the Record ID AutocompleteField (AC-14.02): `id` is
-// the value submitted to the list filter, `name` is the dropdown label.
 export type RecordOptionItem = {
   id: string;
   name: string;

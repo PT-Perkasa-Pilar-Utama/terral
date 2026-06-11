@@ -154,10 +154,13 @@ export function AuditTrailPresenter(): JSX.Element {
     });
   }, []);
 
-  const handleSearchRecordOptions = useCallback(async (q: string): Promise<RecordOptionItem[]> => {
-    const result = await getRecordOptions(q);
-    return result.ok ? result.data : [];
-  }, []);
+  const handleSearchRecordOptions = useCallback(
+    async (q: string, signal: AbortSignal): Promise<RecordOptionItem[]> => {
+      const result = await getRecordOptions(q, signal);
+      return result.ok ? result.data : [];
+    },
+    [],
+  );
 
   return (
     <AuditTrailView

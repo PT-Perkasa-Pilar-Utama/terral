@@ -1,4 +1,4 @@
-import { apiFetchText } from "@/lib/api-client";
+import { apiFetchText, apiFetchBlob } from "@/lib/api-client";
 import type { ApiResult } from "@/lib/api-client";
 import type { AuditFilters, AuditLog, RecordOptionItem } from "./audit-trail.model";
 
@@ -20,9 +20,9 @@ const isAuditMeta = (value: unknown): value is AuditMeta =>
   "page" in value &&
   "limit" in value &&
   "total" in value &&
-  typeof (value as Record<string, unknown>).page === "number" &&
-  typeof (value as Record<string, unknown>).limit === "number" &&
-  typeof (value as Record<string, unknown>).total === "number";
+  typeof value.page === "number" &&
+  typeof value.limit === "number" &&
+  typeof value.total === "number";
 
 const isAuditListEnvelope = (
   value: unknown,
@@ -30,11 +30,11 @@ const isAuditListEnvelope = (
   typeof value === "object" &&
   value !== null &&
   "success" in value &&
-  (value as Record<string, unknown>).success === true &&
+  value.success === true &&
   "data" in value &&
-  Array.isArray((value as Record<string, unknown>).data) &&
+  Array.isArray(value.data) &&
   "meta" in value &&
-  isAuditMeta((value as Record<string, unknown>).meta);
+  isAuditMeta(value.meta);
 
 export async function getAuditLogs(
   params: GetAuditLogsParams,
@@ -83,43 +83,21 @@ export async function exportAuditLogs(filters: AuditFilters): Promise<ApiResult<
 
   body["include_raw"] = false;
 
-  try {
-    const res = await fetch("/api/v1/audit/export", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-
-    if (!res.ok) {
-      let code = "EXPORT_FAILED";
-      let message = "Gagal mengekspor data audit";
-
-      try {
-        const err = (await res.json()) as Record<string, unknown>;
-        if (typeof err.code === "string") code = err.code;
-        if (typeof err.message === "string") message = err.message;
-      } catch {}
-
-      return { ok: false, error: { code, message }, status: res.status };
-    }
-
-    const blob = await res.blob();
-    return { ok: true, data: blob };
-  } catch {
-    return {
-      ok: false,
-      error: { code: "NETWORK_ERROR", message: "Koneksi gagal saat mengekspor data" },
-      status: 0,
-    };
-  }
+  return apiFetchBlob("/audit/export", {
+    method: "POST",
+    body,
+  });
 }
 
-export async function getRecordOptions(q: string): Promise<ApiResult<RecordOptionItem[]>> {
+export async function getRecordOptions(
+  q: string,
+  signal: AbortSignal,
+): Promise<ApiResult<RecordOptionItem[]>> {
   const query = new URLSearchParams();
   if (q) query.set("q", q);
   query.set("limit", "20");
 
-  const res = await apiFetchText(`/audit/record-options?${query.toString()}`);
+  const res = await apiFetchText(`/audit/record-options?${query.toString()}`, { signal });
   if (!res.ok) return res;
 
   let payload: unknown;
@@ -138,9 +116,9 @@ export async function getRecordOptions(q: string): Promise<ApiResult<RecordOptio
     typeof v === "object" &&
     v !== null &&
     "success" in v &&
-    (v as Record<string, unknown>).success === true &&
+    v.success === true &&
     "data" in v &&
-    Array.isArray((v as Record<string, unknown>).data);
+    Array.isArray(v.data);
 
   if (isEnvelope(payload)) {
     const items: RecordOptionItem[] = payload.data.map((row) => ({

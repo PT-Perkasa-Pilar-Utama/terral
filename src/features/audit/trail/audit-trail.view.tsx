@@ -1,8 +1,9 @@
 import type { JSX } from "react";
-import { ArrowUpDown, Calendar, Download, Search } from "lucide-react";
+import { ArrowUpDown, Calendar, Download } from "lucide-react";
 import type { AuditTrailViewProps } from "./audit-trail.model";
 import Button from "@/components/button";
 import Pagination from "@/components/work-order-list/pagination";
+import { AutocompleteField } from "@/components/forms/autocomplete-field";
 
 const formatTimestamp = (iso: string): string => {
   const date = new Date(iso);
@@ -41,9 +42,8 @@ export function AuditTrailView({
   onSort,
   onPageChange,
   onLimitChange,
+  searchRecordOptions,
 }: AuditTrailViewProps): JSX.Element {
-  const recordLabelOptions = Array.from(new Set(logs.map((l) => l.record_label).filter(Boolean)));
-
   const renderTableBody = () => {
     if (isLoading) {
       return (
@@ -105,21 +105,13 @@ export function AuditTrailView({
 
         {/* Filter Bar */}
         <div className="flex items-stretch border border-gray-300 text-sm">
-          <div className="flex items-center gap-2 px-3 py-2.5 border-r border-gray-300 w-56 shrink-0">
-            <Search className="w-4 h-4 text-gray-400 shrink-0" />
-            <input
-              type="text"
-              list="record-id-options"
-              className="w-full outline-none bg-transparent text-sm placeholder-gray-400 text-gray-700"
+          <div className="flex items-center border-r border-gray-300 w-56 shrink-0">
+            <AutocompleteField
               placeholder="Record ID"
               value={filters.record_id}
-              onChange={(e) => onFilterChange("record_id", e.target.value)}
+              onChange={(id: string | null) => onFilterChange("record_id", id ?? "")}
+              fetcher={searchRecordOptions}
             />
-            <datalist id="record-id-options">
-              {recordLabelOptions.map((label) => (
-                <option key={label} value={label} />
-              ))}
-            </datalist>
           </div>
 
           {/* Date Range — AC-14.03 */}
@@ -144,7 +136,6 @@ export function AuditTrailView({
 
           <div className="flex-1" />
 
-          {/* AC-4: button wording "Export Excel" (English, per AC) */}
           <div className="flex flex-col items-end justify-center px-4 py-2 border-l border-gray-200 gap-1">
             <Button type="button" variant="primary" onClick={onExportExcel} disabled={isExporting}>
               <Download className="w-4 h-4" />
@@ -154,12 +145,10 @@ export function AuditTrailView({
           </div>
         </div>
 
-        {/* Table — AC-1: 6 columns only */}
         <div className="overflow-x-auto border-t border-gray-200">
           <table className="w-full text-sm text-left text-gray-700">
             <thead className="text-xs bg-gray-50 border-b border-gray-200">
               <tr>
-                {/* AC-1: order & rename */}
                 <SortableHeader label="Record ID" onClick={() => onSort("record_label")} />
                 <SortableHeader label="User" onClick={() => onSort("user.name")} />
                 <SortableHeader label="Field Changed" onClick={() => onSort("field_label")} />
