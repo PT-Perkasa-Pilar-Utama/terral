@@ -1,3 +1,5 @@
+import type { AutocompleteFetcher } from "@/components/forms/use-autocomplete";
+
 export type AuditLog = {
   id: string;
   module: string;
@@ -12,6 +14,21 @@ export type AuditLog = {
   user: { id: string; name: string; username: string };
   ip_address: string;
   created_at: string;
+};
+
+export type RecordOption = {
+  record_id: string;
+  work_order_number: string;
+  display_number: string | null;
+  change_count: number;
+  last_changed_at: string;
+};
+
+// Mapped shape consumed by the Record ID AutocompleteField (AC-14.02): `id` is
+// the value submitted to the list filter, `name` is the dropdown label.
+export type RecordOptionItem = {
+  id: string;
+  name: string;
 };
 
 export type AuditFilters = {
@@ -46,6 +63,7 @@ export type AuditTrailActions = {
   onSort: (column: string) => void;
   onPageChange: (page: number) => void;
   onLimitChange: (limit: number) => void;
+  searchRecordOptions: AutocompleteFetcher<RecordOptionItem>;
 };
 
 export type AuditTrailViewProps = AuditTrailState & AuditTrailActions;

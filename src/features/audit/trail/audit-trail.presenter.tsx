@@ -4,7 +4,7 @@ import { useState, useCallback, useEffect } from "react";
 import type { JSX } from "react";
 import { AuditTrailView } from "./audit-trail.view";
 import type { AuditTrailState, AuditFilters, AuditLog, AuditMeta } from "./audit-trail.model";
-import { getAuditLogs, exportAuditLogs } from "./audit-trail-api";
+import { getAuditLogs, exportAuditLogs, fetchRecordOptions } from "./audit-trail-api";
 
 type SortState = {
   column: string | null;
@@ -74,11 +74,14 @@ export function AuditTrailPresenter(): JSX.Element {
   }, [state.filters, state.meta.page, state.meta.limit, fetchAuditLogs]);
 
   const handleFilterChange = useCallback((key: keyof AuditFilters, value: string) => {
-    setState((prev) => ({
-      ...prev,
-      filters: { ...prev.filters, [key]: value },
-      meta: { ...prev.meta, page: 1 },
-    }));
+    setState((prev) => {
+      if (prev.filters[key] === value) return prev;
+      return {
+        ...prev,
+        filters: { ...prev.filters, [key]: value },
+        meta: { ...prev.meta, page: 1 },
+      };
+    });
   }, []);
 
   const handlePageChange = useCallback((page: number) => {
@@ -158,6 +161,7 @@ export function AuditTrailPresenter(): JSX.Element {
       onSort={handleSort}
       onPageChange={handlePageChange}
       onLimitChange={handleLimitChange}
+      searchRecordOptions={fetchRecordOptions}
     />
   );
 }

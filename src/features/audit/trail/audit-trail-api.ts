@@ -1,6 +1,30 @@
-import { apiFetchText, apiFetchBlob } from "@/lib/api-client";
+import { apiFetch, apiFetchText, apiFetchBlob } from "@/lib/api-client";
 import type { ApiResult } from "@/lib/api-client";
-import type { AuditFilters, AuditLog } from "./audit-trail.model";
+import type { AuditFilters, AuditLog, RecordOption, RecordOptionItem } from "./audit-trail.model";
+
+const RECORD_OPTIONS_LIMIT = 20;
+
+// Source for the Record ID filter dropdown (AC-14.02). The API `record_id` is
+// the SPK number string, used both as the displayed label and the value the
+// audit list filter submits back. Throws so useAutocomplete can surface errors.
+export async function fetchRecordOptions(
+  query: string,
+  signal: AbortSignal,
+): Promise<RecordOptionItem[]> {
+  const params = new URLSearchParams();
+  if (query) params.set("q", query);
+  params.set("limit", String(RECORD_OPTIONS_LIMIT));
+
+  const res = await apiFetch<RecordOption[]>(`/audit/record-options?${params.toString()}`, {
+    signal,
+  });
+  if (!res.ok) throw new Error(res.error.message);
+
+  return res.data.map((row) => ({
+    id: row.record_id,
+    name: row.record_id,
+  }));
+}
 
 export type GetAuditLogsParams = AuditFilters & {
   page: number;

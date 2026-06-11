@@ -1,8 +1,9 @@
 import type { JSX } from "react";
 import { ArrowUpDown, Calendar, Download, Search } from "lucide-react";
-import type { AuditTrailViewProps } from "./audit-trail.model";
+import type { AuditTrailViewProps, RecordOptionItem } from "./audit-trail.model";
 import Button from "@/components/button";
 import Pagination from "@/components/work-order-list/pagination";
+import { AutocompleteField } from "@/components/forms/autocomplete-field";
 
 const formatTimestamp = (iso: string): string => {
   const date = new Date(iso);
@@ -41,6 +42,7 @@ export function AuditTrailView({
   onSort,
   onPageChange,
   onLimitChange,
+  searchRecordOptions,
 }: AuditTrailViewProps): JSX.Element {
   const renderTableBody = () => {
     if (isLoading) {
@@ -148,15 +150,16 @@ export function AuditTrailView({
           </div> 
           */}
 
-          {/* Record ID Filter */}
+          {/* Record ID Filter (AC-14.02): pick an SPK from the dropdown of
+              records that have edit history; selection drives the list filter. */}
           <div className="flex items-center gap-2 px-3 py-2.5 border-r border-gray-300 w-52 shrink-0">
             <Search className="w-4 h-4 text-gray-400 shrink-0" />
-            <input
-              type="text"
-              className="w-full outline-none bg-transparent text-sm placeholder-gray-400 text-gray-700"
+            <AutocompleteField<RecordOptionItem>
+              variant="bare"
               placeholder="Record ID"
+              fetcher={searchRecordOptions}
               value={filters.record_id}
-              onChange={(e) => onFilterChange("record_id", e.target.value)}
+              onChange={(id) => onFilterChange("record_id", id ?? "")}
             />
           </div>
 

@@ -1,11 +1,14 @@
 import { useState, useEffect, useRef } from "react";
 import { apiFetch } from "@/lib/api-client";
 
-export type AutocompleteParams = {
-  resource: string;
+export type AutocompleteFetcher<TRow> = (query: string, signal: AbortSignal) => Promise<TRow[]>;
+
+export type AutocompleteParams<TRow = unknown> = {
+  resource?: string;
   query: string;
   filter?: Record<string, string>;
   debounceMs?: number;
+  fetcher?: AutocompleteFetcher<TRow>;
 };
 
 export function useAutocomplete<TRow = unknown>({
@@ -13,7 +16,8 @@ export function useAutocomplete<TRow = unknown>({
   query,
   filter,
   debounceMs = 300,
-}: AutocompleteParams): {
+  fetcher,
+}: AutocompleteParams<TRow>): {
   items: TRow[];
   loading: boolean;
   error: string | null;
@@ -36,6 +40,17 @@ export function useAutocomplete<TRow = unknown>({
       setError(null);
 
       try {
+        if (fetcher) {
+          const rows = await fetcher(query, controller.signal);
+          setItems(rows);
+          return;
+        }
+
+        if (!resource) {
+          setItems([]);
+          return;
+        }
+
         const queryParams = new URLSearchParams();
         if (query) queryParams.set("q", query);
         queryParams.set("limit", "20");
@@ -55,13 +70,11 @@ export function useAutocomplete<TRow = unknown>({
           setError(res.error.message || "Gagal mengambil data");
         }
       } catch (err: unknown) {
-        if (err instanceof Error && err.name !== "AbortError") {
-          console.error("Autocomplete fetch error:", err);
-          setError("Terjadi kesalahan jaringan");
-        } else if (!(err instanceof Error)) {
-          console.error("Autocomplete fetch error:", err);
-          setError("Terjadi kesalahan jaringan");
+        if (err instanceof Error && err.name === "AbortError") {
+          return;
         }
+        console.error("Autocomplete fetch error:", err);
+        setError("Terjadi kesalahan jaringan");
       } finally {
         setLoading(false);
       }
@@ -73,7 +86,7 @@ export function useAutocomplete<TRow = unknown>({
         abortControllerRef.current.abort();
       }
     };
-  }, [resource, query, filter, debounceMs]);
+  }, [resource, query, filter, debounceMs, fetcher]);
 
   return { items, loading, error };
 }
