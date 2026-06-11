@@ -819,6 +819,126 @@
           "meta"
         ]
       },
+      "auditRecordOptionEntrySchema": {
+        "type": "object",
+        "properties": {
+          "record_id": {
+            "type": "string"
+          },
+          "work_order_number": {
+            "type": "string"
+          },
+          "display_number": {
+            "type": "string",
+            "nullable": true
+          },
+          "change_count": {
+            "type": "integer"
+          },
+          "last_changed_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "record_id",
+          "work_order_number",
+          "display_number",
+          "change_count",
+          "last_changed_at"
+        ]
+      },
+      "auditRecordOptionsQuerySchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "default": ""
+          },
+          "limit": {
+            "default": 20,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "required": [
+          "limit"
+        ]
+      },
+      "AuditRecordOptionsResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/auditRecordOptionEntrySchema"
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "limit": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "limit",
+              "total"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ]
+      },
+      "auditRecordOptionsResponseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/auditRecordOptionEntrySchema"
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "limit": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "limit",
+              "total"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ]
+      },
       "CheckDuplicateRequest": {
         "type": "object",
         "properties": {
@@ -5450,6 +5570,40 @@
           }
         },
         "responses": {
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/audit/record-options": {
+      "get": {
+        "operationId": "get-v1-audit-record-options",
+        "summary": "Autocomplete source for the Edit History \"Record ID\" filter dropdown (AC-14.02)",
+        "description": "",
+        "tags": [
+          "audit"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditRecordOptionsResponse"
+                }
+              }
+            }
+          },
           "400": {
             "$ref": "#/components/responses/400"
           },

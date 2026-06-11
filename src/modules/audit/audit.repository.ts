@@ -11,7 +11,7 @@ import {
   suppliers,
   vehicleCategories,
 } from "@/db/schema";
-import { eq, and, or, count, desc, gte, lte, inArray } from "drizzle-orm";
+import { eq, and, or, count, desc, gte, lte, inArray, sql, ilike } from "drizzle-orm";
 import type { SQL, Column } from "drizzle-orm";
 import type { AuditListQuery } from "./list/list.schema";
 
@@ -107,7 +107,9 @@ async function buildConditions(
 
     if (orConds.length === 0) {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- Drizzle UUID column type workaround
-      orConds.push(eq(auditLogs.entityId as unknown as Column, params.record_id));
+      orConds.push(
+        eq(auditLogs.entityId as unknown as Column, "00000000-0000-0000-0000-000000000000"),
+      );
     }
 
     conditions.push(or(...orConds));
@@ -285,4 +287,46 @@ export async function findAuditLogsForExport(
 
   // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- Drizzle join inference does not narrow to AuditLogWithRelations
   return rows as AuditLogWithRelations[];
+}
+
+export type AuditRecordOptionRow = {
+  workOrderNumber: string;
+  displayNumber: string | null;
+  changeCount: number;
+  lastChangedAt: Date;
+};
+
+export async function findRecordOptions(
+  params: { q: string; limit: number },
+  tx?: QueryClient,
+): Promise<AuditRecordOptionRow[]> {
+  const client = tx ?? db;
+
+  const searchPattern = `%${params.q}%`;
+  const whereConds = [eq(auditLogs.module, "work_orders"), eq(auditLogs.entityType, "work_order")];
+
+  if (params.q) {
+    whereConds.push(
+      or(
+        ilike(workOrders.workOrderNumber, searchPattern),
+        ilike(workOrders.displayNumber, searchPattern),
+      ) as SQL,
+    );
+  }
+
+  const rows = await client
+    .select({
+      workOrderNumber: workOrders.workOrderNumber,
+      displayNumber: workOrders.displayNumber,
+      changeCount: sql<number>`count(${auditLogs.id})`.mapWith(Number),
+      lastChangedAt: sql<Date>`max(${auditLogs.createdAt})`,
+    })
+    .from(auditLogs)
+    .innerJoin(workOrders, eq(auditLogs.entityId, workOrders.id))
+    .where(and(...whereConds))
+    .groupBy(workOrders.id, workOrders.workOrderNumber, workOrders.displayNumber)
+    .orderBy(desc(sql`max(${auditLogs.createdAt})`))
+    .limit(params.limit);
+
+  return rows as AuditRecordOptionRow[];
 }
