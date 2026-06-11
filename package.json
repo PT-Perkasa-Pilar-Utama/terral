@@ -1,6 +1,6 @@
 {
   "name": "terral",
-  "version": "0.11.1",
+  "version": "0.11.2",
   "private": true,
   "description": "Logistic Mine Application for PT Bangun Djaya Sentosa",
   "workspaces": [
