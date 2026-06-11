@@ -107,6 +107,7 @@ export function AuditTrailView({
         <div className="flex items-stretch border border-gray-300 text-sm">
           <div className="flex items-center border-r border-gray-300 w-56 shrink-0">
             <AutocompleteField
+              variant="bare"
               placeholder="Record ID"
               value={filters.record_id}
               onChange={(id: string | null) => onFilterChange("record_id", id ?? "")}

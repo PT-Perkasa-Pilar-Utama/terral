@@ -16,14 +16,6 @@ export type AuditLog = {
   created_at: string;
 };
 
-export type RecordOption = {
-  record_id: string;
-  work_order_number: string;
-  display_number: string | null;
-  change_count: number;
-  last_changed_at: string;
-};
-
 export type RecordOptionItem = {
   id: string;
   name: string;
