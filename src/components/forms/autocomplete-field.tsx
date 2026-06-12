@@ -2,12 +2,13 @@ import type { JSX, ReactNode } from "react";
 import { useState, useRef, useEffect } from "react";
 import { Loader2 } from "lucide-react";
 import { useAutocomplete } from "./use-autocomplete";
-import type { AutocompleteParams } from "./use-autocomplete";
+import type { AutocompleteFetcher, AutocompleteParams } from "./use-autocomplete";
 
 export type AutocompleteFieldProps<TRow> = {
   label?: ReactNode | undefined;
   placeholder?: string | undefined;
-  resource: "customers" | "materials" | "locations" | "vehicles" | "drivers";
+  resource?: "customers" | "materials" | "locations" | "vehicles" | "drivers" | undefined;
+  fetcher?: AutocompleteFetcher<TRow> | undefined;
   filter?: Record<string, string> | undefined;
   value: string | null;
   onChange: (id: string | null, row: TRow | null) => void;
@@ -15,6 +16,7 @@ export type AutocompleteFieldProps<TRow> = {
   error?: string | undefined;
   mandatory?: boolean | undefined;
   layout?: "vertical" | "horizontal" | undefined;
+  variant?: "default" | "bare" | undefined;
   disabled?: boolean | undefined;
   initialLabel?: string | undefined;
 };
@@ -25,12 +27,14 @@ export function AutocompleteField<
   label,
   placeholder = "Ketik di sini...",
   resource,
+  fetcher,
   filter,
   onChange,
   displayKey = "name",
   error,
   mandatory,
   layout = "vertical",
+  variant = "default",
   disabled,
   initialLabel = "",
 }: AutocompleteFieldProps<TRow>): JSX.Element {
@@ -39,10 +43,15 @@ export function AutocompleteField<
   const [activeIndex, setActiveIndex] = useState(-1);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
-  const params: AutocompleteParams = {
-    resource,
+  const params: AutocompleteParams<TRow> = {
     query: inputValue,
   };
+  if (resource) {
+    params.resource = resource;
+  }
+  if (fetcher) {
+    params.fetcher = fetcher;
+  }
   if (filter) {
     params.filter = filter;
   }
@@ -179,11 +188,19 @@ export function AutocompleteField<
             onChange(null, null);
           }}
           onKeyDown={handleKeyDown}
-          className={`w-full border rounded px-3 py-2 text-sm transition-colors focus:outline-none focus:border-blue-400 focus:ring-blue-400 focus:ring-1 ${
-            activeError
-              ? "border-red-500 focus:ring-red-500 focus:border-red-500 bg-red-50 text-red-600"
-              : "border-gray-300 text-gray-700 placeholder-gray-400"
-          } ${disabled ? "bg-gray-100 cursor-not-allowed text-gray-500" : "bg-white"}`}
+          className={
+            variant === "bare"
+              ? `w-full bg-transparent outline-none text-sm ${
+                  activeError
+                    ? "text-red-600 placeholder-red-400"
+                    : "text-gray-700 placeholder-gray-400"
+                } ${disabled ? "cursor-not-allowed text-gray-500" : ""}`
+              : `w-full border rounded px-3 py-2 text-sm transition-colors focus:outline-none focus:border-blue-400 focus:ring-blue-400 focus:ring-1 ${
+                  activeError
+                    ? "border-red-500 focus:ring-red-500 focus:border-red-500 bg-red-50 text-red-600"
+                    : "border-gray-300 text-gray-700 placeholder-gray-400"
+                } ${disabled ? "bg-gray-100 cursor-not-allowed text-gray-500" : "bg-white"}`
+          }
         />
 
         {isOpen && !disabled && (

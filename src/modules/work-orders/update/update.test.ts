@@ -1,9 +1,312 @@
-import { describe, it, expect } from "bun:test";
-import { updateService } from "./update.service";
-import { MOCK_RESPONSE } from "./update.schema";
+import { describe, it, expect, beforeEach } from "bun:test";
+import {
+  ConflictError,
+  NotFoundError,
+  ValidationError,
+  DomainError,
+  UnprocessableEntityError,
+} from "@/lib/errors";
+import { mockState, resetMockState, mockAuditLog } from "./update-test.mocks";
+import { BASE_WORK_ORDER } from "./update-test-mocks/fixtures";
 
-describe("updateService (Sprint-0 scaffold)", () => {
-  it("returns MOCK_RESPONSE verbatim", () => {
-    expect(updateService()).toEqual(MOCK_RESPONSE);
+// Import service after mock definitions
+const { updateService } = await import("./update.service");
+
+describe("updateService validations and execution", () => {
+  beforeEach(() => {
+    resetMockState();
+  });
+
+  it("throws NotFoundError when the work order does not exist", async () => {
+    mockState.mockWorkOrder = null;
+
+    await expect(
+      updateService({
+        workOrderId: "non-existent-uuid",
+        payload: { order_date: "2026-01-11" },
+        actorId: "actor-1",
+        actorRole: "fieldman_1",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toThrow(new NotFoundError("SPK tidak ditemukan"));
+  });
+
+  describe("Role-and-Status Matrix Permissions", () => {
+    it("rejects Fieldman 1 trying to edit order_type (disallowed field)", async () => {
+      mockState.mockWorkOrder = { ...BASE_WORK_ORDER };
+
+      await expect(
+        updateService({
+          workOrderId: "wo-uuid",
+          payload: { order_type: "trucking_only" },
+          actorId: "actor-1",
+          actorRole: "fieldman_1",
+          ipAddress: "127.0.0.1",
+        }),
+      ).rejects.toThrow(
+        new DomainError("FORBIDDEN", "Anda tidak memiliki akses untuk tindakan ini", 403),
+      );
+    });
+
+    it("rejects Fieldman 2 trying to edit ongoing work order", async () => {
+      mockState.mockWorkOrder = { ...BASE_WORK_ORDER, status: "ongoing" };
+
+      await expect(
+        updateService({
+          workOrderId: "wo-uuid",
+          payload: { order_date: "2026-01-11" },
+          actorId: "actor-1",
+          actorRole: "fieldman_2",
+          ipAddress: "127.0.0.1",
+        }),
+      ).rejects.toThrow(
+        new DomainError("FORBIDDEN", "Anda tidak memiliki akses untuk tindakan ini", 403),
+      );
+    });
+
+    it("rejects Fieldman 2 trying to edit driver_id on ready_to_process status", async () => {
+      mockState.mockWorkOrder = { ...BASE_WORK_ORDER, status: "ready_to_process" };
+
+      await expect(
+        updateService({
+          workOrderId: "wo-uuid",
+          payload: { driver_id: "drv-2" },
+          actorId: "actor-1",
+          actorRole: "fieldman_2",
+          ipAddress: "127.0.0.1",
+        }),
+      ).rejects.toThrow(
+        new DomainError("FORBIDDEN", "Anda tidak memiliki akses untuk tindakan ini", 403),
+      );
+    });
+
+    it("rejects Fieldman 1 trying to edit ready_to_process status", async () => {
+      mockState.mockWorkOrder = { ...BASE_WORK_ORDER, status: "ready_to_process" };
+
+      await expect(
+        updateService({
+          workOrderId: "wo-uuid",
+          payload: { order_date: "2026-01-11" },
+          actorId: "actor-1",
+          actorRole: "fieldman_1",
+          ipAddress: "127.0.0.1",
+        }),
+      ).rejects.toThrow(
+        new DomainError("FORBIDDEN", "Anda tidak memiliki akses untuk tindakan ini", 403),
+      );
+    });
+
+    it("allows Super Admin to edit all ongoing fields", async () => {
+      mockState.mockWorkOrder = { ...BASE_WORK_ORDER };
+
+      const result = await updateService({
+        workOrderId: "wo-uuid",
+        payload: {
+          order_type: "trucking_only",
+          has_travel_allowance: false,
+        },
+        actorId: "actor-1",
+        actorRole: "super_admin",
+        ipAddress: "127.0.0.1",
+      });
+
+      expect(result.id).toBe("wo-uuid");
+      expect(mockState.updateFieldsCalled).not.toBeNull();
+    });
+  });
+
+  describe("Business validation constraints", () => {
+    it("throws ConflictError when delivery note number already exists", async () => {
+      mockState.mockWorkOrder = { ...BASE_WORK_ORDER };
+      mockState.forceDeliveryNoteExists = true;
+
+      await expect(
+        updateService({
+          workOrderId: "wo-uuid",
+          payload: { delivery_note_number: "2600099" },
+          actorId: "actor-1",
+          actorRole: "fieldman_1",
+          ipAddress: "127.0.0.1",
+        }),
+      ).rejects.toThrow(
+        new ConflictError("DUPLICATE_DELIVERY_NOTE_NUMBER", "No. Surat Jalan sudah terpakai"),
+      );
+    });
+
+    it("throws ConflictError when delivery order number already exists", async () => {
+      mockState.mockWorkOrder = { ...BASE_WORK_ORDER };
+      mockState.forceDeliveryOrderExists = true;
+
+      await expect(
+        updateService({
+          workOrderId: "wo-uuid",
+          payload: { delivery_order_number: "2600099" },
+          actorId: "actor-1",
+          actorRole: "fieldman_1",
+          ipAddress: "127.0.0.1",
+        }),
+      ).rejects.toThrow(
+        new ConflictError("DUPLICATE_DELIVERY_ORDER_NUMBER", "No. DO sudah terpakai"),
+      );
+    });
+
+    it("throws ValidationError when trucking_material order lacks material_id or delivery_order_number", async () => {
+      mockState.mockWorkOrder = { ...BASE_WORK_ORDER };
+
+      await expect(
+        updateService({
+          workOrderId: "wo-uuid",
+          payload: { material_id: "" }, // empty string is trimmed/cleared
+          actorId: "actor-1",
+          actorRole: "fieldman_1",
+          ipAddress: "127.0.0.1",
+        }),
+      ).rejects.toThrow(new ValidationError("Data tidak valid"));
+    });
+  });
+
+  describe("Travel Allowance Rate Updates", () => {
+    it("throws UnprocessableEntityError when location change has no rate mapping", async () => {
+      mockState.mockWorkOrder = { ...BASE_WORK_ORDER };
+      mockState.mockRates = []; // Empty rates
+
+      await expect(
+        updateService({
+          workOrderId: "wo-uuid",
+          payload: { origin_location_id: "loc-changed" },
+          actorId: "actor-1",
+          actorRole: "fieldman_1",
+          ipAddress: "127.0.0.1",
+        }),
+      ).rejects.toThrow(
+        new UnprocessableEntityError(
+          "TRAVEL_ALLOWANCE_MAPPING_MISSING",
+          "Tarif uang jalan tidak ditemukan untuk rute ini",
+        ),
+      );
+    });
+
+    it("recalculates travel allowance amount and updates active voucher amount on location change", async () => {
+      mockState.mockWorkOrder = { ...BASE_WORK_ORDER };
+      mockState.mockRates = [
+        {
+          originLocationId: "loc-changed",
+          destinationLocationId: "loc-2",
+          amount: "600000.00",
+          isActive: true,
+        },
+      ];
+
+      await updateService({
+        workOrderId: "wo-uuid",
+        payload: { origin_location_id: "loc-changed" },
+        actorId: "actor-1",
+        actorRole: "fieldman_1",
+        ipAddress: "127.0.0.1",
+      });
+
+      expect(mockState.updateFieldsCalled?.travelAllowanceAmount).toBe("600000.00");
+      expect(mockState.updateVoucherAmountCalled?.amount).toBe("600000.00");
+    });
+
+    it("invalidates voucher if travel allowance is toggled off", async () => {
+      mockState.mockWorkOrder = { ...BASE_WORK_ORDER };
+
+      await updateService({
+        workOrderId: "wo-uuid",
+        payload: { has_travel_allowance: false },
+        actorId: "actor-1",
+        actorRole: "super_admin",
+        ipAddress: "127.0.0.1",
+      });
+
+      expect(mockState.updateFieldsCalled?.travelAllowanceAmount).toBe("0.00");
+      expect(mockState.invalidateVoucherCalled).toBe("voucher-1");
+    });
+
+    it("rejects toggling has_travel_allowance if primary voucher is already redeemed", async () => {
+      mockState.mockWorkOrder = {
+        ...BASE_WORK_ORDER,
+        primaryVoucher: {
+          id: "voucher-1",
+          status: "redeemed" as const,
+          reprintCount: 0,
+          issuedAt: new Date(),
+          redeemedAt: new Date(),
+        },
+      };
+
+      await expect(
+        updateService({
+          workOrderId: "wo-uuid",
+          payload: { has_travel_allowance: false },
+          actorId: "actor-1",
+          actorRole: "super_admin",
+          ipAddress: "127.0.0.1",
+        }),
+      ).rejects.toThrow(
+        new DomainError(
+          "FORBIDDEN",
+          "Uang jalan dimuka tidak dapat diubah karena sudah dicairkan",
+          403,
+        ),
+      );
+    });
+
+    it("does NOT recalculate travel allowance rate for fieldman_2 even if location changes", async () => {
+      mockState.mockWorkOrder = { ...BASE_WORK_ORDER, status: "ready_to_process" };
+      mockState.mockRates = [
+        {
+          originLocationId: "loc-changed",
+          destinationLocationId: "loc-2",
+          amount: "600000.00",
+          isActive: true,
+        },
+      ];
+
+      await updateService({
+        workOrderId: "wo-uuid",
+        payload: { origin_location_id: "loc-changed" },
+        actorId: "actor-1",
+        actorRole: "fieldman_2",
+        ipAddress: "127.0.0.1",
+      });
+
+      expect(mockState.updateFieldsCalled?.travelAllowanceAmount).toBe("500000.00");
+      expect(mockState.updateVoucherAmountCalled).toBeNull();
+    });
+  });
+
+  describe("Audit trail logging", () => {
+    it("writes audit logs representing before and after states of changed fields", async () => {
+      mockState.mockWorkOrder = { ...BASE_WORK_ORDER };
+      mockState.forceDeliveryNoteExists = false;
+      mockState.forceDeliveryOrderExists = false;
+
+      await updateService({
+        workOrderId: "wo-uuid",
+        payload: { delivery_note_number: "2600099" },
+        actorId: "actor-1",
+        actorRole: "fieldman_1",
+        ipAddress: "192.168.1.5",
+      });
+
+      expect(mockAuditLog).toHaveBeenCalled();
+      const calls = mockAuditLog.mock.calls;
+      expect(calls.length).toBe(1);
+      const call = calls[0];
+      if (!call) {
+        throw new Error("Audit log was not called");
+      }
+      const auditPayload = call[1] as Record<string, unknown>;
+      expect(auditPayload.userId).toBe("actor-1");
+      expect(auditPayload.module).toBe("work_orders");
+      expect(auditPayload.entityType).toBe("work_order");
+      expect(auditPayload.entityId).toBe("wo-uuid");
+      expect(auditPayload.action).toBe("update");
+      expect(auditPayload.beforeState).toEqual({ delivery_note_number: "2600018" });
+      expect(auditPayload.afterState).toEqual({ delivery_note_number: "2600099" });
+      expect(auditPayload.ipAddress).toBe("192.168.1.5");
+    });
   });
 });

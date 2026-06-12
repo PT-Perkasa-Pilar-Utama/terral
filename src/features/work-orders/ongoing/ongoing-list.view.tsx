@@ -2,9 +2,9 @@
 
 import type { JSX } from "react";
 import { useOngoingListPresenter } from "./ongoing-list.presenter";
-import FilterBar from "../../../components/work-order-list/filter-bar";
+import FilterBar from "@/components/work-order-list/filter-bar";
 import ListTable from "./ongoing-list-impl/list-table";
-import Pagination from "../../../components/work-order-list/pagination";
+import Pagination from "@/components/work-order-list/pagination";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 import { PageContent } from "@/components/page-content";
@@ -15,6 +15,7 @@ export default function OngoingListView(): JSX.Element {
     isLoading,
     page,
     limit,
+    totalCount,
     setPage,
     setLimit,
     searchQuery,
@@ -23,6 +24,8 @@ export default function OngoingListView(): JSX.Element {
     setDateFrom,
     dateTo,
     setDateTo,
+    userRole,
+    refetch,
   } = useOngoingListPresenter();
 
   return (
@@ -37,14 +40,20 @@ export default function OngoingListView(): JSX.Element {
           setDateFrom={setDateFrom}
           dateTo={dateTo}
           setDateTo={setDateTo}
+          hideCreateButton={userRole !== "fieldman_1"}
         />
-        <ListTable data={data} isLoading={isLoading} />
+        <ListTable
+          data={data}
+          isLoading={isLoading}
+          userRole={userRole}
+          onRefetchAction={refetch}
+        />
         <Pagination
           page={page}
           limit={limit}
+          totalCount={totalCount}
           onPageChange={setPage}
           onLimitChange={setLimit}
-          hasMore={data.length === limit}
         />
       </PageContent>
     </PageContainer>

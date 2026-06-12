@@ -16,7 +16,7 @@
 2. US-07 — Mengedit SPK saat Proses SPK (Fieldman 2)
 3. US-08 — Memproses SPK (Input Detail SPK 2) (Fieldman 2)
 4. US-09 — Upload Lampiran SPK (Fieldman 2)
-5. US-14 — Melihat Riwayat Perubahan Data SPK (Fieldman 1, Fieldman 2, Super Admin)
+5. US-14 — Melihat Riwayat Perubahan Data SPK (Super Admin)
 
 ## Sprint 3 — Edit SPK + Detail SPK + UJ Tambahan
 
@@ -27,13 +27,17 @@
 
 ## Sprint 4 — Master Data
 
-1. US-17 — User Management (persona unspecified in source; treated as Super Admin)
-2. US-18 — Master Data Pelanggan (persona unspecified in source; treated as Super Admin)
-3. US-19 — Master Data Material (persona unspecified in source; treated as Super Admin)
-4. US-20 — Master Data Lokasi (persona unspecified in source; treated as Super Admin)
-5. US-21 — Master Data Uang Jalan (persona unspecified in source; treated as Super Admin)
-6. US-22 — Master Data Kendaraan (persona unspecified in source; treated as Super Admin)
-7. US-23 — Master Data Driver (persona unspecified in source; treated as Super Admin)
+1. US-17 — User Management (Super Admin)
+2. US-18 — Master Data Pelanggan (Super Admin)
+3. US-19 — Master Data Barang dan Jasa (Super Admin)
+4. US-20 — Master Data Lokasi (Super Admin)
+5. US-21 — Master Data Uang Jalan (Super Admin)
+6. US-22 — Master Data Pemasok (Super Admin)
+7. US-23 — Master Data Kendaraan (Super Admin)
+8. US-24 — Master Data Supir (Super Admin)
+9. US-25 — Master Data Kategori (Super Admin)
+
+> Note: US-25 (Master Data Kategori) was not explicitly listed in the user-provided sprint breakdown but is included in Sprint 4 as it belongs to the Master Data module. US-25 has no acceptance criteria in the source document.
 
 ## Engineer Composition
 

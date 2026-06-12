@@ -25,10 +25,12 @@ export const createWorkOrderApi = {
   async lookupTravelAllowance(
     originId: string,
     destinationId: string,
+    vehicleId: string,
   ): Promise<ApiResult<{ amount: number; currency: string }>> {
     const params = new URLSearchParams({
       origin_location_id: originId,
       destination_location_id: destinationId,
+      vehicle_id: vehicleId,
     });
     return apiFetch<{ amount: number; currency: string }>(
       `/master-data/travel-allowance-rates/lookup?${params.toString()}`,

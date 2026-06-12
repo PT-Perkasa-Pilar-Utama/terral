@@ -3,7 +3,8 @@ import type { Role } from "@terral/shared";
 import { authenticate } from "./auth";
 import type { AuthUser } from "./auth";
 import { ForbiddenError, isDomainError } from "@/lib/errors";
-import { jsonFromUnknown } from "@/lib/http";
+import { jsonFromDomainError, jsonFromUnknown } from "@/lib/http";
+import { requestLogger } from "@/lib/logger";
 
 // Handler shape every endpoint exports. `ctx` is the optional Next.js route
 // context (carries dynamic `params` as `Promise<{ ... }>` in Next 15+).
@@ -28,14 +29,32 @@ export function withRbac(
 ): (req: NextRequest, ctx: RouteContext) => Promise<Response> {
   const allowed = new Set<Role>(allowedRoles);
   return async (req, ctx) => {
+    const requestId = req.headers.get("x-request-id") ?? "";
+    const reqLog = requestLogger(requestId);
+    const start = performance.now();
+
     try {
       const user = await authenticate(req);
       if (!allowed.has(user.role)) {
         throw new ForbiddenError();
       }
-      return await handler(req, user, ctx);
+
+      const url = new URL(req.url).pathname;
+      reqLog.info({ method: req.method, url, userId: user.id, role: user.role }, "request started");
+
+      const response = await handler(req, user, ctx);
+      const durationMs = Math.round(performance.now() - start);
+
+      reqLog.info({ statusCode: response.status, durationMs }, "request completed");
+
+      return response;
     } catch (err) {
-      if (isDomainError(err)) return jsonFromUnknown(err);
+      const durationMs = Math.round(performance.now() - start);
+      if (isDomainError(err)) {
+        reqLog.warn({ err, statusCode: err.status, durationMs }, "domain error");
+        return jsonFromDomainError(err);
+      }
+      reqLog.error({ err, durationMs }, "unhandled error");
       return jsonFromUnknown(err);
     }
   };

@@ -84,6 +84,8 @@ export type WorkOrderAttachmentRepositoryRow = {
     | "others";
   originalName: string;
   storedKey: string;
+  mimeType: string;
+  sizeBytes: number;
   version: number;
   uploadedAt: Date | null;
 };

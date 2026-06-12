@@ -1,4 +1,5 @@
-import type { JSX } from "react";
+import type { JSX, ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
 export type PageHeaderProps = {
@@ -6,6 +7,7 @@ export type PageHeaderProps = {
   title: string;
   onBack?: () => void;
   hideBackButton?: boolean;
+  rightSlot?: ReactNode;
 };
 
 export function PageHeader({
@@ -13,20 +15,24 @@ export function PageHeader({
   title,
   onBack,
   hideBackButton,
+  rightSlot,
 }: PageHeaderProps): JSX.Element {
+  const router = useRouter();
+
   const handleBack = () => {
     if (onBack) onBack();
-    else window.history.back();
+    else router.back();
   };
 
   return (
-    <div className="border-b border-gray-200 bg-white flex items-center px-4 sm:px-6 h-16 sticky top-0 z-20">
-      <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap w-full max-w-7xl mx-auto">
+    <div className="border-b border-gray-200 bg-white flex items-center justify-between h-16 sticky top-0 z-20 px-4 sm:px-6">
+      <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
         {!hideBackButton && (
           <button
             type="button"
             onClick={handleBack}
             className="text-gray-400 hover:text-gray-600 transition-colors shrink-0"
+            aria-label="Kembali"
             title="Kembali"
           >
             <ArrowLeft size={16} />
@@ -39,6 +45,8 @@ export function PageHeader({
         <span className="text-gray-400 text-sm sm:text-base shrink-0">/</span>
         <span className="text-gray-600 text-sm sm:text-base whitespace-nowrap">{title}</span>
       </div>
+
+      {rightSlot && <div className="flex items-center gap-2 shrink-0">{rightSlot}</div>}
     </div>
   );
 }

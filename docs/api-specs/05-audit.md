@@ -8,16 +8,16 @@ List audit log entries. Backs the Audit Trail page (AC-14.01, AC-14.02, AC-14.03
 
 Query parameters:
 
-| Param       | Type   | Description                                                                                                                                   |
-| ----------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `module`    | string | `work_orders`, `master_data`, `auth`, `storage`, `documents`. Defaults to all.                                                                |
-| `action`    | string | `create`, `update`, `delete`, `submit`, `process`, `reprint_voucher`, `redeem_voucher`, `add_additional_allowance`, `audit_export`, `import`. |
-| `record_id` | string | Exact match on `entity_id` (UUID) or on related `work_order_number` / `display_number`.                                                       |
-| `date_from` | date   | Inclusive (`YYYY-MM-DD`)                                                                                                                      |
-| `date_to`   | date   | Inclusive (`YYYY-MM-DD`)                                                                                                                      |
-| `user_id`   | uuid   | Filter by actor                                                                                                                               |
-| `page`      | int    | Default `1`                                                                                                                                   |
-| `limit`     | int    | Default `20`, max `100`                                                                                                                       |
+| Param       | Type   | Description                                                                                                                                                                      |
+| ----------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `module`    | string | `work_orders`, `master_data`, `auth`, `storage`, `documents`. Defaults to all.                                                                                                   |
+| `action`    | string | `create`, `update`, `delete`, `submit`, `process`, `reprint_voucher`, `redeem_voucher`, `add_additional_allowance`, `audit_export`, `import`, `login`, `logout`, `force_logout`. |
+| `record_id` | string | Exact match on `entity_id` (UUID) or on related `work_order_number` / `display_number`.                                                                                          |
+| `date_from` | date   | Inclusive (`YYYY-MM-DD`)                                                                                                                                                         |
+| `date_to`   | date   | Inclusive (`YYYY-MM-DD`)                                                                                                                                                         |
+| `user_id`   | uuid   | Filter by actor                                                                                                                                                                  |
+| `page`      | int    | Default `1`                                                                                                                                                                      |
+| `limit`     | int    | Default `20`, max `100`                                                                                                                                                          |
 
 Response 200:
 
@@ -50,12 +50,51 @@ Notes:
 - `field_changed` is the English column name. `field_label` is the Bahasa Indonesia UI label (e.g. `"Nama Sopir"` maps to `driver_id`). The UI renders `field_label`.
 - `record_label` is `display_number` when set, otherwise `work_order_number` for work orders, or the `code`/`name` for master-data entities.
 
-## POST /audit/export
+## GET /audit/record-options
 
-Export filtered audit rows as XLSX. Writes an audit entry for the export itself.
+Autocomplete source for the Edit History "Record ID" filter dropdown (AC-14.02). Returns distinct SPK records that have at least one audit entry, so the dropdown only offers records the user can actually filter to.
 
 - Access: `super_admin`
-- Request body: same filter fields as `GET /audit`, plus optional `include_raw` boolean.
+- Scope: work orders only (`module = work_orders`, `entity_type = work_order`). Master-data audit rows are not offered here.
+
+Query parameters:
+
+| Param   | Type   | Default | Description                                                                                      |
+| ------- | ------ | ------- | ------------------------------------------------------------------------------------------------ |
+| `q`     | string | `""`    | Partial, case-insensitive match on `work_order_number` / `display_number`. Drives the typeahead. |
+| `limit` | int    | `20`    | Max `50`. No `page`; the dropdown narrows via `q` rather than paging.                            |
+
+Response 200:
+
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "record_id": "TM.INT.260110-0017",
+      "work_order_number": "260110-0017",
+      "display_number": "TM.INT.260110-0017",
+      "change_count": 4,
+      "last_changed_at": "2025-12-04T09:15:00+07:00"
+    }
+  ],
+  "meta": { "limit": 20, "total": 1 }
+}
+```
+
+Notes:
+
+- `record_id` is the SPK number string — `display_number` when set, otherwise `work_order_number`, the same labeling rule as `GET /audit`. It is both what the dropdown renders and what the UI submits back as the `record_id` query parameter of `GET /audit` (which matches it against `work_order_number` / `display_number`).
+- `display_number` is `null` until the work order reaches `done`; records still in `ongoing` / `ready_to_process` appear under their `work_order_number`.
+- `change_count` counts audit rows for the record; `last_changed_at` is the newest entry. Results are ordered by `last_changed_at` descending.
+- `total` is the count of distinct matching records (after `q`), capped at `limit`; it is the number of rows returned, not a page total.
+
+## POST /audit/export
+
+Export filtered audit rows as an XLSX file. Writes an audit entry for the export itself.
+
+- Access: `super_admin`
+- Request body: same filter fields as `GET /audit` (`module`, `action`, `record_id`, `date_from`, `date_to`, `user_id`), plus optional `include_raw` boolean (default `false`).
 
 ```json
 {
@@ -67,26 +106,23 @@ Export filtered audit rows as XLSX. Writes an audit entry for the export itself.
 }
 ```
 
-Response 200:
+Response 200: the XLSX workbook is streamed directly as a binary attachment. There is no JSON envelope and no S3 round-trip.
 
-```json
-{
-  "success": true,
-  "data": {
-    "export_id": "uuid",
-    "download_url": "<presigned>",
-    "expires_at": "2026-01-11T10:05:00+07:00",
-    "row_count": 128
-  }
-}
 ```
+Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+Content-Disposition: attachment; filename=audit-trail-<YYYY-MM-DD>.xlsx
+X-Row-Count: 128
+```
+
+The `<YYYY-MM-DD>` in the filename is the current date in the `Asia/Jakarta` timezone. `X-Row-Count` is the number of audit rows in the workbook.
+
+Worksheet columns (headers in Bahasa Indonesia): `Tanggal & Waktu`, `Pengguna`, `Modul`, `Aksi`, `Record`, `Kolom`, `Nilai Lama`, `Nilai Baru`, `Alamat IP`. When `include_raw = true`, two extra columns are appended: `Data Sebelum (Raw)` and `Data Sesudah (Raw)` (JSON-stringified `before_state` / `after_state`).
 
 Server behavior:
 
-1. Render the XLSX with column headers in Bahasa Indonesia, cell values in English (same code values stored in DB).
-2. Upload to S3 at `<env>/exports/audit/<YYYY-MM-DD>-<hash>.xlsx`.
-3. Issue a presigned URL (TTL 5 minutes).
-4. Write audit log entry `action = audit_export`.
+1. Fetch the filtered rows and render the XLSX workbook (ExcelJS).
+2. Write an audit log entry `action = audit_export`, capturing the applied filters and the `include_raw` flag, in the same `db.transaction()` as the fetch.
+3. Stream the workbook buffer back to the caller.
 
 Errors:
 

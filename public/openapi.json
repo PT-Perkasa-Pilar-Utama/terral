@@ -470,11 +470,40 @@
           "download_url"
         ]
       },
+      "attachmentsDeleteParamsSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "attachmentId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "id",
+          "attachmentId"
+        ]
+      },
       "AttachmentsDeleteResponse": {
-        "type": "object"
+        "type": "null"
       },
       "attachmentsDeleteResponseSchema": {
-        "type": "object"
+        "type": "null"
+      },
+      "attachmentsListParamsSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "id"
+        ]
       },
       "AttachmentsListResponse": {
         "type": "object"
@@ -482,34 +511,96 @@
       "attachmentsListResponseSchema": {
         "type": "object"
       },
+      "attachmentsUploadParamsSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "attachmentsUploadRequestSchema": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "surat_jalan_perusahaan",
+              "surat_jalan_asal",
+              "surat_penjualan_asal",
+              "surat_penerimaan_tujuan",
+              "others"
+            ]
+          }
+        },
+        "required": [
+          "category"
+        ]
+      },
       "AttachmentsUploadResponse": {
         "type": "object"
       },
       "attachmentsUploadResponseSchema": {
         "type": "object"
       },
-      "auditEntrySchema": {
+      "AuditExportRequest": {
+        "type": "object",
+        "properties": {
+          "record_id": {
+            "type": "string"
+          },
+          "date_from": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "date_to": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "include_raw": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "auditExportRequestSchema": {
+        "type": "object",
+        "properties": {
+          "record_id": {
+            "type": "string"
+          },
+          "date_from": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "date_to": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "include_raw": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "auditListEntrySchema": {
         "type": "object",
         "properties": {
           "id": {
             "type": "string",
             "format": "uuid"
-          },
-          "user": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "string",
-                "format": "uuid"
-              },
-              "username": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "id",
-              "username"
-            ]
           },
           "module": {
             "type": "string"
@@ -521,32 +612,48 @@
             "type": "string",
             "format": "uuid"
           },
-          "action": {
+          "record_label": {
             "type": "string",
-            "enum": [
-              "create",
-              "update",
-              "delete",
-              "submit",
-              "process",
-              "reprint_voucher",
-              "redeem_voucher",
-              "add_additional_allowance",
-              "audit_export",
-              "import",
-              "login",
-              "logout",
-              "force_logout"
-            ]
-          },
-          "before_state": {
-            "type": "object",
-            "additionalProperties": {},
             "nullable": true
           },
-          "after_state": {
+          "action": {
+            "type": "string"
+          },
+          "field_changed": {
+            "type": "string",
+            "nullable": true
+          },
+          "field_label": {
+            "type": "string",
+            "nullable": true
+          },
+          "old_value": {
+            "type": "string",
+            "nullable": true
+          },
+          "new_value": {
+            "type": "string",
+            "nullable": true
+          },
+          "user": {
             "type": "object",
-            "additionalProperties": {},
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              },
+              "username": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "username"
+            ],
             "nullable": true
           },
           "ip_address": {
@@ -559,50 +666,60 @@
         },
         "required": [
           "id",
-          "user",
           "module",
           "entity_type",
           "entity_id",
+          "record_label",
           "action",
-          "before_state",
-          "after_state",
+          "field_changed",
+          "field_label",
+          "old_value",
+          "new_value",
+          "user",
           "ip_address",
           "created_at"
         ]
       },
-      "AuditExportRequest": {
+      "auditListQuerySchema": {
         "type": "object",
         "properties": {
           "record_id": {
             "type": "string"
           },
           "date_from": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           },
           "date_to": {
-            "type": "string"
-          }
-        }
-      },
-      "auditExportRequestSchema": {
-        "type": "object",
-        "properties": {
-          "record_id": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           },
-          "date_from": {
-            "type": "string"
+          "user_id": {
+            "type": "string",
+            "format": "uuid"
           },
-          "date_to": {
-            "type": "string"
+          "page": {
+            "default": 1,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "default": 20,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "maxrecord": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
           }
-        }
-      },
-      "AuditExportResponse": {
-        "type": "object"
-      },
-      "auditExportResponseSchema": {
-        "type": "object"
+        },
+        "required": [
+          "page",
+          "limit"
+        ]
       },
       "AuditListResponse": {
         "type": "object",
@@ -616,7 +733,7 @@
           "data": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/auditEntrySchema"
+              "$ref": "#/components/schemas/auditListEntrySchema"
             }
           },
           "meta": {
@@ -657,7 +774,7 @@
           "data": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/auditEntrySchema"
+              "$ref": "#/components/schemas/auditListEntrySchema"
             }
           },
           "meta": {
@@ -675,6 +792,126 @@
             },
             "required": [
               "page",
+              "limit",
+              "total"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ]
+      },
+      "auditRecordOptionEntrySchema": {
+        "type": "object",
+        "properties": {
+          "record_id": {
+            "type": "string"
+          },
+          "work_order_number": {
+            "type": "string"
+          },
+          "display_number": {
+            "type": "string",
+            "nullable": true
+          },
+          "change_count": {
+            "type": "integer"
+          },
+          "last_changed_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "record_id",
+          "work_order_number",
+          "display_number",
+          "change_count",
+          "last_changed_at"
+        ]
+      },
+      "auditRecordOptionsQuerySchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "default": ""
+          },
+          "limit": {
+            "default": 20,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "required": [
+          "limit"
+        ]
+      },
+      "AuditRecordOptionsResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/auditRecordOptionEntrySchema"
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "limit": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "limit",
+              "total"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ]
+      },
+      "auditRecordOptionsResponseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/auditRecordOptionEntrySchema"
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "limit": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
               "limit",
               "total"
             ]
@@ -2507,6 +2744,18 @@
       "numericString": {
         "type": "string"
       },
+      "pathParamsSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
       "primaryVoucherEmbedSchema": {
         "type": "object",
         "properties": {
@@ -2552,7 +2801,8 @@
             "type": "object",
             "properties": {
               "completion_date": {
-                "type": "string"
+                "type": "string",
+                "format": "date"
               },
               "volume_unit": {
                 "type": "string",
@@ -2562,13 +2812,19 @@
                 ]
               },
               "density": {
-                "type": "number"
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true
               },
               "loading_volume_tons": {
-                "type": "number"
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true
               },
               "unloading_volume_tons": {
-                "type": "number"
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true
               }
             },
             "required": [
@@ -2591,7 +2847,8 @@
             "type": "object",
             "properties": {
               "completion_date": {
-                "type": "string"
+                "type": "string",
+                "format": "date"
               },
               "volume_unit": {
                 "type": "string",
@@ -2601,13 +2858,19 @@
                 ]
               },
               "density": {
-                "type": "number"
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true
               },
               "loading_volume_tons": {
-                "type": "number"
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true
               },
               "unloading_volume_tons": {
-                "type": "number"
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true
               }
             },
             "required": [
@@ -3043,6 +3306,18 @@
           "status"
         ]
       },
+      "storagePresignedParamsSchema": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "key"
+        ]
+      },
       "StoragePresignedResponse": {
         "type": "object"
       },
@@ -3054,6 +3329,18 @@
       },
       "storageUploadResponseSchema": {
         "type": "object"
+      },
+      "submitWorkOrderParamsSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "id"
+        ]
       },
       "SubmitWorkOrderResponse": {
         "type": "object"
@@ -3377,6 +3664,17 @@
           "destination_location_id": {
             "type": "string",
             "format": "uuid"
+          },
+          "vehicle_category_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "vehicle_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "plate_number": {
+            "type": "string"
           }
         },
         "required": [
@@ -3484,6 +3782,18 @@
         "required": [
           "success",
           "data"
+        ]
+      },
+      "updateWorkOrderParamsSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "id"
         ]
       },
       "UpdateWorkOrderRequest": {
@@ -4410,7 +4720,7 @@
             "type": "integer",
             "minimum": 0
           },
-          "presigned_url": {
+          "download_url": {
             "type": "string"
           },
           "uploaded_at": {
@@ -4423,7 +4733,7 @@
           "original_name",
           "mime_type",
           "size_bytes",
-          "presigned_url",
+          "download_url",
           "uploaded_at"
         ]
       },
@@ -4447,28 +4757,21 @@
           "original_name": {
             "type": "string"
           },
-          "stored_key": {
-            "type": "string"
-          },
-          "is_current": {
-            "type": "boolean",
-            "enum": [
-              true
-            ]
-          },
           "version": {
             "type": "integer",
             "minimum": 0,
             "exclusiveMinimum": true
+          },
+          "uploaded_at": {
+            "$ref": "#/components/schemas/isoTimestamp"
           }
         },
         "required": [
           "id",
           "category",
           "original_name",
-          "stored_key",
-          "is_current",
-          "version"
+          "version",
+          "uploaded_at"
         ]
       },
       "workOrderDetailParamsSchema": {
@@ -5230,7 +5533,7 @@
     "/v1/audit/export": {
       "post": {
         "operationId": "post-v1-audit-export",
-        "summary": "XLSX export to S3 + presigned URL (AC-14.04)",
+        "summary": "XLSX export — streams binary directly to client (AC-14.04)",
         "description": "",
         "tags": [
           "audit"
@@ -5251,12 +5554,36 @@
           }
         },
         "responses": {
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/audit/record-options": {
+      "get": {
+        "operationId": "get-v1-audit-record-options",
+        "summary": "Autocomplete source for the Edit History \"Record ID\" filter dropdown (AC-14.02)",
+        "description": "",
+        "tags": [
+          "audit"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
           "200": {
             "description": "Successful response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AuditExportResponse"
+                  "$ref": "#/components/schemas/AuditRecordOptionsResponse"
                 }
               }
             }

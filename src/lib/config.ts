@@ -44,7 +44,37 @@ let cached: Config | null = null;
 
 function loadConfig(): Config {
   if (cached !== null) return cached;
-  const parsed = EnvSchema.safeParse(Bun.env);
+
+  // During build, Bun.env is empty. Provide defaults so Next.js can collect
+  // page data. Gated behind SKIP_ENV_VALIDATION (set in the Dockerfile build
+  // stage) so these never apply at runtime — the running container validates
+  // the real injected env strictly.
+  const buildEnv = {
+    PORT: Bun.env.PORT || "3000",
+    APP_ENV: Bun.env.APP_ENV || "dev",
+    APP_URL: Bun.env.APP_URL || "http://localhost:3000",
+    DATABASE_URL: Bun.env.DATABASE_URL || "postgres://localhost:5432/terral",
+    REDIS_URL: Bun.env.REDIS_URL || "redis://localhost:6379/0",
+    JWT_PRIVATE_KEY: Bun.env.JWT_PRIVATE_KEY || "dev-key-private",
+    JWT_PUBLIC_KEY: Bun.env.JWT_PUBLIC_KEY || "dev-key-public",
+    JWT_ACCESS_EXPIRY: Bun.env.JWT_ACCESS_EXPIRY || "60m",
+    JWT_REFRESH_EXPIRY: Bun.env.JWT_REFRESH_EXPIRY || "7d",
+    QR_HMAC_SECRET: Bun.env.QR_HMAC_SECRET || "dev-hmac-secret-key-32-chars-minimum",
+    S3_BUCKET: Bun.env.S3_BUCKET || "terral-shared",
+    S3_BUCKET_PREFIX: Bun.env.S3_BUCKET_PREFIX || "dev/",
+    S3_REGION: Bun.env.S3_REGION || "ap-southeast-1",
+    S3_ACCESS_KEY: Bun.env.S3_ACCESS_KEY || "dev-access-key",
+    S3_SECRET_KEY: Bun.env.S3_SECRET_KEY || "dev-secret-key",
+    MAX_ATTACHMENT_SIZE_MB: Bun.env.MAX_ATTACHMENT_SIZE_MB || "10",
+    RATE_LIMIT_DEFAULT_RPM: Bun.env.RATE_LIMIT_DEFAULT_RPM || "120",
+    RATE_LIMIT_AUTOCOMPLETE_RPM: Bun.env.RATE_LIMIT_AUTOCOMPLETE_RPM || "300",
+    RATE_LIMIT_LOGIN_IP_PER_15M: Bun.env.RATE_LIMIT_LOGIN_IP_PER_15M || "10",
+  };
+
+  const isBuildPhase =
+    Bun.env.SKIP_ENV_VALIDATION === "1" || Bun.env.NEXT_PHASE === "phase-production-build";
+
+  const parsed = EnvSchema.safeParse(isBuildPhase ? buildEnv : Bun.env);
   if (!parsed.success) {
     console.error("Invalid environment variables:");
     console.error(JSON.stringify(parsed.error.flatten().fieldErrors, null, 2));

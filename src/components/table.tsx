@@ -1,5 +1,6 @@
-import type { JSX, ReactNode, ThHTMLAttributes, TdHTMLAttributes } from "react";
+import type { JSX, ReactNode, ThHTMLAttributes, TdHTMLAttributes, ComponentProps } from "react";
 import { Loader2 } from "lucide-react";
+import Link from "next/link";
 
 export function Table({
   children,
@@ -9,9 +10,7 @@ export function Table({
   className?: string;
 }): JSX.Element {
   return (
-    <div
-      className={`bg-white rounded-lg shadow-sm border border-gray-200 overflow-visible ${className}`}
-    >
+    <div className={`bg-white shadow-sm border border-gray-200 overflow-visible ${className}`}>
       <div className="overflow-x-auto overflow-y-visible">
         <table className="w-full text-left text-sm whitespace-nowrap">{children}</table>
       </div>
@@ -21,7 +20,7 @@ export function Table({
 
 export function TableHeader({ children }: { children: ReactNode }): JSX.Element {
   return (
-    <thead className="bg-gray-50 border-b border-gray-200 text-gray-600 font-medium">
+    <thead className="bg-gray-100 border-b border-gray-200 text-gray-600 font-medium">
       {children}
     </thead>
   );
@@ -38,7 +37,7 @@ export function TableRow({
   children: ReactNode;
   className?: string;
 }): JSX.Element {
-  return <tr className={`hover:bg-gray-50 transition-colors ${className}`}>{children}</tr>;
+  return <tr className={`hover:bg-gray-100 transition-colors ${className}`}>{children}</tr>;
 }
 
 export function TableHead({
@@ -88,5 +87,14 @@ export function TableEmpty({
         {message}
       </td>
     </tr>
+  );
+}
+
+export function TableLink({ className = "", ...props }: ComponentProps<typeof Link>): JSX.Element {
+  return (
+    <Link
+      className={`text-blue-600 hover:underline hover:text-blue-800 transition-colors font-medium ${className}`}
+      {...props}
+    />
   );
 }

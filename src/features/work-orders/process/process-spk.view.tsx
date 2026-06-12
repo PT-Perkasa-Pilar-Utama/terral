@@ -1,0 +1,227 @@
+"use client";
+
+import type { JSX } from "react";
+import { Loader2, ArrowLeft, Save, Send, TicketCheck, Circle } from "lucide-react";
+import { useRouter } from "next/navigation";
+import type { WorkOrderDetail } from "@/modules/work-orders/work-orders.schema";
+import { PageContainer } from "@/components/page-container";
+import { PageHeader } from "@/components/page-header";
+import { PageContent } from "@/components/page-content";
+import { AccordionSection } from "@/components/accordion-section";
+import { Badge } from "@/components/badge";
+import type { BadgeVariant } from "@/components/badge";
+import Button from "@/components/button";
+import { useProcessSpkPresenter } from "./process-spk.presenter";
+import { SectionOneDataGrid } from "./process-spk-impl/section-one-data-grid";
+import { SectionTwoVolumeForm } from "./process-spk-impl/section-two-volume-form";
+import type { VoucherStatus } from "@terral/shared";
+import { SectionThreeAttachments } from "./process-spk-impl/section-three-attachments";
+import { getWorkOrderBackRoute } from "@/features/work-orders/routing";
+
+export type ProcessSpkViewProps = {
+  workOrderId: string;
+};
+
+type VoucherStatusConfig = {
+  label: string;
+  variant: BadgeVariant;
+};
+
+const VOUCHER_STATUS_MAP: Record<VoucherStatus, VoucherStatusConfig> = {
+  redeemed: { label: "Voucher Redeemed", variant: "success" },
+  active: { label: "Voucher Aktif", variant: "info" },
+  invalidated: { label: "Voucher Invalidated", variant: "warning" },
+};
+
+function VoucherHeaderSlot({ workOrder }: { workOrder: WorkOrderDetail }): JSX.Element | null {
+  const voucher = workOrder.primary_voucher;
+  if (!voucher) return null;
+
+  const config = VOUCHER_STATUS_MAP[voucher.status];
+
+  return (
+    <>
+      <Badge variant={config.variant}>
+        <Circle size={8} strokeWidth={4} className="mr-1.5" />
+        {config.label}
+      </Badge>
+      <div className="w-px h-5 bg-gray-200 mx-2" />
+      <button
+        type="button"
+        className="flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 transition-colors cursor-pointer"
+        aria-label="Redeem History"
+        title="Redeem History"
+      >
+        <TicketCheck size={18} />
+        Redeem History
+      </button>
+    </>
+  );
+}
+
+export function ProcessSpkView({ workOrderId }: ProcessSpkViewProps): JSX.Element {
+  const router = useRouter();
+  const {
+    workOrder,
+    isLoading,
+    loadError,
+    processStep,
+    isSectionOneExpanded,
+    isSectionTwoExpanded,
+    isSectionThreeExpanded,
+    isSectionOneLocked,
+    isSectionTwoLocked,
+    isSectionThreeLocked,
+    onToggleSectionOne,
+    onToggleSectionTwo,
+    onToggleSectionThree,
+    onSectionOneChecked,
+    volumeForm,
+    handleSectionTwoSave,
+    attachmentUpload,
+    isSimpanEnabled,
+    isKirimEnabled,
+    isSimpanLoading,
+    isKirimLoading,
+    handleFooterSimpan,
+    handleFooterKirim,
+  } = useProcessSpkPresenter(workOrderId);
+
+  const parentTitle = workOrder?.work_order_number ?? workOrderId;
+
+  if (isLoading) {
+    return (
+      <PageContainer>
+        <PageHeader parentTitle={parentTitle} title="PROSES SPK" />
+        <div className="flex items-center justify-center p-12">
+          <Loader2 className="animate-spin text-gray-400" size={32} />
+        </div>
+      </PageContainer>
+    );
+  }
+
+  if (loadError || !workOrder) {
+    return (
+      <PageContainer>
+        <PageHeader parentTitle={parentTitle} title="PROSES SPK" />
+        <PageContent>
+          <div className="text-center py-12">
+            <p className="text-red-600 text-sm">{loadError ?? "Data SPK tidak ditemukan"}</p>
+          </div>
+        </PageContent>
+      </PageContainer>
+    );
+  }
+
+  return (
+    <PageContainer>
+      <PageHeader
+        parentTitle={parentTitle}
+        title="PROSES SPK"
+        rightSlot={<VoucherHeaderSlot workOrder={workOrder} />}
+      />
+
+      <PageContent>
+        <div className="space-y-4">
+          <AccordionSection
+            title="Section I — Detail SPK"
+            expanded={isSectionOneExpanded}
+            locked={isSectionOneLocked}
+            onToggleAction={onToggleSectionOne}
+            badge={
+              processStep !== "section_one" ? (
+                <Badge variant="success" className="ml-2">
+                  Checked
+                </Badge>
+              ) : undefined
+            }
+          >
+            <SectionOneDataGrid
+              workOrder={workOrder}
+              isSectionOneChecked={processStep !== "section_one"}
+              onSectionOneCheckedAction={onSectionOneChecked}
+            />
+          </AccordionSection>
+
+          <AccordionSection
+            title="Section II — Detail Volume"
+            expanded={isSectionTwoExpanded}
+            locked={isSectionTwoLocked}
+            onToggleAction={onToggleSectionTwo}
+            badge={
+              processStep === "section_three" || processStep === "all_complete" ? (
+                <Badge variant="success" className="ml-2">
+                  Saved
+                </Badge>
+              ) : undefined
+            }
+          >
+            <SectionTwoVolumeForm
+              form={volumeForm.form}
+              computed={volumeForm.computed}
+              isSaving={volumeForm.isSaving}
+              isSaved={
+                volumeForm.isSaved ||
+                processStep === "section_three" ||
+                processStep === "all_complete"
+              }
+              onSaveAction={handleSectionTwoSave}
+              onFieldChangeAction={volumeForm.handleFieldChange}
+            />
+          </AccordionSection>
+
+          <AccordionSection
+            title="Section III — Detail Lampiran"
+            expanded={isSectionThreeExpanded}
+            locked={isSectionThreeLocked}
+            onToggleAction={onToggleSectionThree}
+          >
+            <SectionThreeAttachments
+              uploadedFiles={attachmentUpload.uploadedFiles}
+              isUploading={attachmentUpload.isUploading}
+              othersSlots={attachmentUpload.othersSlots}
+              onFileSelectAction={attachmentUpload.handleFileSelect}
+              onDeleteOthersFileAction={attachmentUpload.handleDeleteOthersFile}
+              onAddOthersCardAction={attachmentUpload.handleAddOthersCard}
+            />
+          </AccordionSection>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-end gap-2.5 my-6 mx-4">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              router.push(getWorkOrderBackRoute(workOrder?.status));
+            }}
+          >
+            <ArrowLeft size={14} />
+            Kembali
+          </Button>
+
+          <Button
+            type="button"
+            variant="primary"
+            disabled={!isSimpanEnabled}
+            onClick={handleFooterSimpan}
+            title={!isSimpanEnabled ? "Pastikan semua lampiran wajib sudah diupload" : undefined}
+          >
+            {isSimpanLoading ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
+            Simpan
+          </Button>
+
+          <Button
+            type="button"
+            variant="primary"
+            disabled={!isKirimEnabled}
+            onClick={handleFooterKirim}
+            title={!isKirimEnabled ? "Pastikan data sudah disimpan sebelum mengirim" : undefined}
+          >
+            {isKirimLoading ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
+            Kirim
+          </Button>
+        </div>
+      </PageContent>
+    </PageContainer>
+  );
+}

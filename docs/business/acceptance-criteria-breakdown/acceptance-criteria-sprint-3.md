@@ -1,15 +1,11 @@
 # Acceptance Criteria — Sprint 3
 
-Source of truth for Sprint 3 acceptance criteria. See [../acceptance-criteria.md](../acceptance-criteria.md) for the cross-sprint index.
-
 ## User Stories in Scope
 
 - **US-05** Menambah Uang Jalan — Super Admin
 - **US-10** Mengedit SPK — Fieldman 1, Fieldman 2, Super Admin
 - **US-11** Melihat Detail SPK — Fieldman 1, Fieldman 2, Super Admin
 - **US-12** Mencetak Voucher Uang Jalan Tambahan — Fieldman 1, Super Admin
-
----
 
 ## US-05 — Menambah Uang Jalan (Super Admin)
 
@@ -33,7 +29,7 @@ Then Sistem menampilkan tombol:
 ```gherkin
 Given Saya seorang Super Admin
   And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
-  And tombol "Penambah UJ" (button) aktif pada kolom Action
+  And tombol "Penambah UJ" aktif pada kolom Action
 When Saya mengklik "Penambah UJ"
 Then Sistem menampilkan halaman "Uang Jalan Tambahan" yang berisi form dengan setiap field yang sama seperti saat pembuatan form SPK
   And terdapat field baru "Uang Jalan Tambahan" yang bisa diisi oleh saya
@@ -96,7 +92,7 @@ Then Informasi dari field "Total Uang Jalan" terisi dengan value "Rp 600.000" (5
 ### AC-10.01 — Membuka form Edit SPK
 
 ```gherkin
-Given Saya seorang Fieldman 1/Super Admin
+Given Saya seorang Fieldman1/Super Admin
   And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
 When Saya mengklik tombol "Edit SPK" dari kolom Action pada row SPK
 Then Halaman "Edit SPK" terbuka menampilkan form yang berisi semua data SPK yang sudah tersimpan
@@ -105,22 +101,23 @@ Then Halaman "Edit SPK" terbuka menampilkan form yang berisi semua data SPK yang
 ### AC-10.02 — Fieldman1 mengedit field SPK yang diizinkan
 
 ```gherkin
-Given Saya seorang Fieldman 1
+Given Saya seorang Fieldman1
   And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
 When Saya mengklik tombol "Edit SPK" dari kolom Action pada row SPK
-Then Field yang BISA diedit oleh saya:
-  - Tanggal Order (datepicker): Ya
-  - Nama Pelanggan (auto complete): Ya
-  - Nama Material (auto complete): Ya
-  - Lokasi Asal (auto complete): Ya
-  - Lokasi Tujuan (auto complete): Ya
-  - Jenis Kendaraan (dropdown): Ya
-  - Nopol Kendaraan (auto complete): Ya
-  - Nama Sopir (auto complete): Ya
-  - No. Surat Jalan (text field): Ya
-  - No. DO (text field): Ya
-  - Jenis Order (dropdown): TIDAK (Super Admin Only)
-  - Uang Jalan Dimuka (currency read-only): TIDAK (Super Admin Only)
+Then Field yang BISA diedit oleh saya :
+  | Field | Type | Editable |
+  | Tanggal Order | datepicker | Ya |
+  | Nama Pelanggan | auto complete | Ya |
+  | Nama Material | auto complete | Ya |
+  | Lokasi Asal | auto complete | Ya |
+  | Lokasi Tujuan | auto complete | Ya |
+  | Jenis Kendaraan | dropdown | Ya |
+  | Nopol Kendaraan | auto complete | Ya |
+  | Nama Sopir | auto complete | Ya |
+  | No. Surat Jalan | text field | Ya |
+  | No. DO | text field | Ya |
+  | Jenis Order | dropdown | TIDAK (Super Admin Only) |
+  | Uang Jalan Dimuka | currency (read-only) | TIDAK (Super Admin Only) |
 ```
 
 ### AC-10.03 — Super Admin dapat mengedit seluruh field SPK yang berstatus Ongoing
@@ -142,7 +139,7 @@ Then Halaman "Proses SPK" dengan seluruh accordion list dari setiap section terb
   And tombol "Edit SPK" hanya muncul di Section I - Detail SPK 1
 ```
 
-### AC-10.05 — Super Admin dapat edit semua field pada Section I - Detail SPK 1 untuk SPK berstatus Done
+### AC-10.05 — Super Admin dapat edit semua field pada Section I — Detail SPK 1 untuk SPK berstatus Done
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -179,7 +176,7 @@ Given Saya seorang Super Admin
   And saya sudah mengklik "Action" di salah satu SPK
 When Saya mengklik "Edit SPK"
 Then Halaman "Edit SPK" ditampilkan dengan 3 accordion list
-  And accordion list dari Section II dan Section III terbuka menampilkan isi data detail SPK 2 dan Lampiran SPK yang sudah tersimpan
+  And acoordion list dari Section II dan Section III terbuka menampilkan isi data detail SPK 2 dan Lampiran SPK yang sudah tersimpan
   And terdapat tombol icon pensil (edit) di setiap field dari masing-masing section
 ```
 
@@ -219,7 +216,7 @@ Then Tombol dengan icon pensil (edit) berubah menjadi tombol dengan icon checkli
 ### AC-10.11 — Menyimpan perubahan data dari field yang diedit
 
 ```gherkin
-Given Saya seorang Fieldman 1/Fieldman 2/Super Admin
+Given Saya seorang Fieldman 1/ Fieldman 2/Super Admin
   And saya sudah mengedit field
 When Saya klik tombol dengan icon checklist (simpan) di field yang sudah saya edit
 Then Field kembali menjadi disabled dengan menampilkan value terbaru yang saya isikan
@@ -228,7 +225,7 @@ Then Field kembali menjadi disabled dengan menampilkan value terbaru yang saya i
 ### AC-10.12 — Menyimpan perubahan data secara keseluruhan
 
 ```gherkin
-Given Saya seorang Fieldman 1/Fieldman 2/Super Admin
+Given Saya seorang Fieldman1/Fieldman 2/Super Admin
   And saya berada di form Edit SPK
   And perubahan sudah dilakukan pada satu atau beberapa field
   And tombol "Simpan" sudah berubah dari disabled menjadi enabled (aktif)
@@ -239,7 +236,7 @@ Then Notifikasi success muncul dengan teks "Perubahan SPK berhasil disimpan"
 ### AC-10.13 — Tombol Kirim aktif setelah berhasil menyimpan perubahan SPK
 
 ```gherkin
-Given Saya seorang Fieldman 1/Super Admin
+Given Saya seorang Fieldman1/Super Admin
   And saya berada di form Edit SPK
   And perubahan sudah dilakukan pada satu atau beberapa field
   And tombol "Simpan" sudah berubah dari disabled menjadi enabled (aktif)
@@ -250,7 +247,7 @@ Then Tombol "Kirim" berubah dari disabled menjadi enabled (aktif)
 ### AC-10.14 — Mengirimkan perubahan data setelah berhasil menyimpan data
 
 ```gherkin
-Given Saya seorang Fieldman 1/Super Admin
+Given Saya seorang Fieldman1/Super Admin
   And saya berada di form Edit SPK
   And saya sudah berhasil menyimpan perubahan SPK
 When Saya mengklik tombol "Kirim"
@@ -260,7 +257,7 @@ Then Notifikasi success muncul dengan teks "Perubahan SPK berhasil dikirim"
 ### AC-10.15 — Redirect ke halaman Surat Perintah Kerja (SPK) yang berstatus Ongoing ataupun Done setelah berhasil mengirim perubahan SPK di masing-masing status
 
 ```gherkin
-Given Saya seorang Fieldman 1/Super Admin
+Given Saya seorang Fieldman1/Super Admin
   And saya berada di form Edit SPK
   And saya sudah berhasil menyimpan perubahan SPK
 When Saya mengklik tombol "Kirim"
@@ -274,11 +271,12 @@ Given Saya seorang Super Admin
   And perubahan SPK baru saja berhasil disimpan
 When Saya membuka Edit History
 Then Setiap perubahan tercatat dengan:
-  - Record ID: Nomor SPK yang diubah
-  - User: Pengguna yang melakukan perubahan
-  - Field Changed: Kolom yang diubah
-  - Old Value: Value awal dari kolom yang diubah
-  - New Value: Value dari kolom setelah diubah
+  | Field | Keterangan |
+  | Record ID | Nomor SPK yang diubah |
+  | User | Pengguna yang melakukan perubahan |
+  | Field Changed | Kolom yang diubah |
+  | Old Value | Value awal dari kolom yang diubah |
+  | New Value | Value dari kolom setelah diubah |
 ```
 
 ---
@@ -288,7 +286,7 @@ Then Setiap perubahan tercatat dengan:
 ### AC-11.01 — Melihat halaman Detail SPK yang berstatus Ongoing
 
 ```gherkin
-Given Saya seorang Fieldman 2/Super Admin
+Given Saya seorang Fieldman 1/Fieldman 2/Super Admin
   And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
 When Saya klik "Detail SPK" di kolom Action dari salah satu SPK
 Then Halaman "Detail SPK" ditampilkan dengan 3 accordion list dari setiap section
@@ -338,14 +336,12 @@ Then Halaman "Detail SPK" ditampilkan dengan 3 accordion list dari setiap sectio
 ### AC-11.03 — Melihat halaman Detail SPK yang berstatus Done
 
 ```gherkin
-Given Saya seorang Fieldman 1/Fieldman 2/Super Admin
-  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Done
+Given Saya seorang Fieldman 2/Super Admin
+  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ready To Process
 When Saya klik "Detail SPK" di kolom Action dari salah satu SPK
 Then Halaman "Detail SPK" ditampilkan dengan 3 accordion list dari setiap section
   And seluruh accordion list dari setiap section terbuka dengan menampilkan data SPK yang sudah tersimpan
 ```
-
-> Note: source AC-11.03 GIVEN says "Ready To Process" but the scenario title and THEN ("seluruh accordion list terbuka") match Done-status behavior. Treat as a source typo; scope is Done.
 
 ### AC-11.04 — Melihat status voucher uang jalan di halaman detail SPK
 
@@ -376,16 +372,17 @@ Given Saya seorang Fieldman 1/Fieldman 2/Super Admin
   And saya berada di halaman "Detail SPK"
 When Saya klik tombol "Riwayat Pencairan"
 Then Halaman "Riwayat Pencairan" ditampilkan dengan informasi:
-  - Total Voucher: total voucher uang jalan yang dicetak dari satu SPK
-  - Total Pencairan: total voucher uang jalan yang dicairkan dari satu SPK
-  - Total Uang Jalan: total uang jalan yang dicairkan
+  - Total Voucher, informasi total voucher uang jalan yang dicetak dari satu SPK
+  - Total Pencairan, informasi total voucher uang jalan yang dicairkan dari satu SPK
+  - Total Uang Jalan, informasi total uang jalan yang dicairkan
   And riwayat pencairan ditampilkan dalam tabel:
-  - Jenis Voucher: Voucher UJ / Voucher UJ Tambahan
-  - No. Voucher: Nomor unik voucher
-  - Tanggal Cetak: Kapan voucher dicetak
-  - Tanggal Pencairan: Kapan voucher di-scan/dicairkan
-  - Status: Terbayar / Belum Terbayar
-  - Diterima Oleh: Nama sopir yang menerima uang
+  | Field | Keterangan |
+  | Jenis Voucher | Voucher UJ / Voucher UJ Tambahan |
+  | No. Voucher | Nomor unik voucher |
+  | Tanggal Cetak | Kapan voucher dicetak |
+  | Tanggal Pencairan | Kapan voucher di-scan/dicairkan |
+  | Status | Terbayar / Belum Terbayar |
+  | Diterima Oleh | Nama sopir yang menerima uang |
 ```
 
 ---
@@ -409,11 +406,12 @@ Given Saya seorang Fieldman 1/Super Admin
 When Saya mengklik tombol "Print Voucher UJ Tambahan" di kolom Action dari salah satu SPK
 Then Muncul tab baru untuk Print Preview yang menampilkan dokumen "Voucher UJ Tambahan" yang akan dicetak
   And Voucher Uang Jalan Tambahan dicetak dengan format:
-  - Nama Sopir (label): contoh "Dadan Mukthar"
-  - No. Kend. (label): contoh "B 9898 AKK"
-  - Tujuan (label): contoh "Cimanggis"
-  - Nilai (currency label): contoh "Rp. 100,000.-" (nilai tambahan saja)
-  - QR Code (QR code image): Link berbeda dari voucher uang jalan
+  | Field | Type | Contoh Value |
+  | Nama Sopir | label | Dadan Mukthar |
+  | No. Kend. | label | B 9898 AKK |
+  | Tujuan | label | Cimanggis |
+  | Nilai | currency label | Rp. 100,000.- (nilai tambahan saja) |
+  | QR Code | QR code image | Link berbeda dari voucher uang jalan |
 ```
 
 ### AC-12.03 — Pencetakan Voucher Uang Jalan Tambahan tercatat di riwayat pencairan
@@ -423,8 +421,8 @@ Given Saya seorang Fieldman 1/Super Admin
   And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
 When Saya mengklik tombol "Print Voucher UJ Tambahan" di kolom Action dari salah satu SPK
 Then Riwayat voucher UJ tambahan yang dicetak tercatat di halaman "Riwayat Pencairan" dengan status:
-  - Terbayar (jika sudah dicairkan)
-  - Belum Terbayar (jika belum dicairkan)
+  - Terbayar, jika sudah dicairkan
+  - Belum Terbayar, jika belum dicairkan
 ```
 
 ### AC-12.04 — Voucher Uang Jalan Tambahan memiliki QR Code yang berbeda dan terpisah dari Voucher Uang Jalan

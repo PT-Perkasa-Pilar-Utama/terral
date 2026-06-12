@@ -14,7 +14,7 @@ on:
 jobs:
   build-and-push:
     name: Build, slim, and push Docker image
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write

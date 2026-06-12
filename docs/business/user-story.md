@@ -74,18 +74,18 @@ Format per entry: `### US-XX — <Title>` then `Persona`, `Action`, `Business va
 
 - **Persona:** Fieldman 1, Super Admin
 - **Action:** Mencetak voucher uang jalan tambahan yang sudah dibuat oleh super admin
-- **Business value:** Dokumentasi fisik berupa voucher uang jalan tambahan dapat tersedia untuk supir yang bertugas
+- **Business value:** dokumentasi fisik berupa voucher uang jalan tambahan dapat tersedia untuk supir yang bertugas
 
 ### US-13 — Sub-menu SPK per-Status
 
 - **Persona:** Fieldman 1, Fieldman 2, Super Admin
 - **Action:** Melihat proses SPK berdasarkan masing-masing status SPK
-- **Business value:** Proses SPK dapat dilihat dari masing-masing status, tidak tercampur dengan status yang lain
+- **Business value:** proses SPK dapat dilihat dari masing-masing status, tidak tercampur dengan status yang lain
 
 ### US-14 — Melihat Riwayat Perubahan Data SPK
 
-- **Persona:** Fieldman 1, Fieldman 2, Super Admin
-- **Action:** Melihat perubahan data yang dilakukan dalam proses SPK yang berkaitan dengan masing-masing role
+- **Persona:** Super Admin
+- **Action:** Melihat perubahan data yang dilakukan dalam proses SPK yang berkaitan dengan masing-masiing role
 - **Business value:** Dapat melacak pengguna yang melakukan perubahan data di dalam proses SPK
 
 ### US-15 — Login Akun
@@ -102,42 +102,54 @@ Format per entry: `### US-XX — <Title>` then `Persona`, `Action`, `Business va
 
 ### US-17 — User Management
 
-- **Persona:** (not specified in source; downstream docs treat as Super Admin)
-- **Action:** (not specified in source)
-- **Business value:** (not specified in source)
+- **Persona:** Super Admin
+- **Action:** N/A
+- **Business value:** N/A
 
 ### US-18 — Master Data Pelanggan
 
-- **Persona:** (not specified in source; downstream docs treat as Super Admin)
-- **Action:** (not specified in source)
-- **Business value:** (not specified in source)
+- **Persona:** Super Admin
+- **Action:** N/A
+- **Business value:** N/A
 
-### US-19 — Master Data Material
+### US-19 — Master Data Barang dan Jasa
 
-- **Persona:** (not specified in source; downstream docs treat as Super Admin)
-- **Action:** (not specified in source)
-- **Business value:** (not specified in source)
+- **Persona:** Super Admin
+- **Action:** N/A
+- **Business value:** N/A
 
 ### US-20 — Master Data Lokasi
 
-- **Persona:** (not specified in source; downstream docs treat as Super Admin)
-- **Action:** (not specified in source)
-- **Business value:** (not specified in source)
+- **Persona:** Super Admin
+- **Action:** N/A
+- **Business value:** N/A
 
 ### US-21 — Master Data Uang Jalan
 
-- **Persona:** (not specified in source; downstream docs treat as Super Admin)
-- **Action:** (not specified in source)
-- **Business value:** (not specified in source)
+- **Persona:** Super Admin
+- **Action:** N/A
+- **Business value:** N/A
 
-### US-22 — Master Data Kendaraan
+### US-22 — Master Data Pemasok
 
-- **Persona:** (not specified in source; downstream docs treat as Super Admin)
-- **Action:** (not specified in source)
-- **Business value:** (not specified in source)
+- **Persona:** Super Admin
+- **Action:** N/A
+- **Business value:** N/A
 
-### US-23 — Master Data Driver
+### US-23 — Master Data Kendaraan
 
-- **Persona:** (not specified in source; downstream docs treat as Super Admin)
-- **Action:** (not specified in source)
-- **Business value:** (not specified in source)
+- **Persona:** Super Admin
+- **Action:** N/A
+- **Business value:** N/A
+
+### US-24 — Master Data Supir
+
+- **Persona:** Super Admin
+- **Action:** N/A
+- **Business value:** N/A
+
+### US-25 — Master Data Kategori
+
+- **Persona:** Super Admin
+- **Action:** N/A
+- **Business value:** N/A

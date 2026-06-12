@@ -1,189 +1,90 @@
-const MASTER_DATA_SEED_COUNT = 100;
+import type { VehicleSeedData } from "./seed-data-modules/vehicles";
+import { seedVehicles } from "./seed-data-modules/vehicles";
+import { seedCustomers } from "./seed-data-modules/customers";
+import { seedMaterials } from "./seed-data-modules/materials";
+import { seedDrivers } from "./seed-data-modules/drivers";
+import { seedLocations } from "./seed-data-modules/locations";
 
-const CUSTOMER_NAMES = [
-  "PT Pembangunan Berkah Indonesia",
-  "PT Bangun Djaya Sentosa",
-  "PT Karya Beton Nusantara",
-  "PT Mitra Tambang Sejahtera",
-  "PT Sumber Batu Mandiri",
-  "CV Cahaya Logistik Abadi",
-  "PT Prima Konstruksi Raya",
-  "PT Andesit Jaya Perkasa",
-  "PT Sarana Infrastruktur Bogor",
-  "CV Maju Lancar Sentosa",
+export { seedVehicles, type VehicleSeedData };
+export { seedCustomers };
+export { seedMaterials };
+export { seedDrivers };
+export { seedLocations };
+
+export const seedSuppliers = [
+  {
+    code: "SUPP0001",
+    name: "BUKIT MUTIARA INDONESIA, PT",
+    category: "PERUSAHAAN",
+  },
+  {
+    code: "SUPP0002",
+    name: "MANDIRI SEJAHTERA SENTRA, PT",
+    category: "PERUSAHAAN",
+  },
+  {
+    code: "SUPP0003",
+    name: "TARABATUH MANUNGGAL, PT",
+    category: "PERUSAHAAN",
+  },
+  {
+    code: "SUPP0004",
+    name: "YUDI ISKANDAR, BPK",
+    category: "PERORANGAN",
+  },
+  {
+    code: "SUPP0005",
+    name: "BESI BAJA SUMBER REZEKI, PT",
+    category: "PERUSAHAAN",
+  },
 ];
 
-const LOCATION_NAMES = [
-  "Cianjur",
-  "Ciawi",
-  "Cibinong",
-  "Sentul",
-  "Jonggol",
-  "Cikampek",
-  "Gunung Putri",
-  "Klapanunggal",
-  "Cileungsi",
-  "Parung Panjang",
-  "Rumpin",
-  "Leuwiliang",
-  "Sukabumi",
-  "Padalarang",
-  "Karawang",
-  "Bekasi",
-  "Depok",
-  "Tangerang",
-  "Purwakarta",
-  "Subang",
+export const seedLocationCodes = seedLocations.map((location) => location.code);
+
+// "DT TRONTON GEARBOX" -> "DTT GEARBOX", "DT TRONTON GENJO" -> "DTT GENJO",
+// "DT TRONTON BU" -> "DTT BU", "DT TRONTON" -> "DTT" (external),
+// "DT ENGKEL" -> "DT ENGKEL", "DT CDD" -> "DT CDD"
+export const seedTravelAllowanceRates = [
+  {
+    originCode: "BMI-QR01",
+    destinationCode: "PBI-PL03",
+    vehicleCategory: "DTT GEARBOX",
+    amount: "750000.00",
+  },
+  {
+    originCode: "BMI-QR01",
+    destinationCode: "PBI-PL08",
+    vehicleCategory: "DTT GENJO",
+    amount: "650000.00",
+  },
+  {
+    originCode: "BMI-QR01",
+    destinationCode: "BRIK-PL03",
+    vehicleCategory: "DTT BU",
+    amount: "800000.00",
+  },
+  {
+    originCode: "BMI-QR01",
+    destinationCode: "BRIK-PL03",
+    vehicleCategory: "DTT",
+    amount: "800000.00",
+  },
+  {
+    originCode: "BMI-QR01",
+    destinationCode: "SCG-PL02",
+    vehicleCategory: "DTT",
+    amount: "700000.00",
+  },
+  {
+    originCode: "BMI-QR01",
+    destinationCode: "BAJS-TB02",
+    vehicleCategory: "DT ENGKEL",
+    amount: "600000.00",
+  },
+  {
+    originCode: "BMI-QR01",
+    destinationCode: "BAJS-TB01",
+    vehicleCategory: "DT CDD",
+    amount: "600000.00",
+  },
 ];
-
-const MATERIALS = [
-  { name: "Screening Item B", unit: "ton" },
-  { name: "Batu Split 1-2", unit: "ton" },
-  { name: "Batu Split 2-3", unit: "ton" },
-  { name: "Abu Batu", unit: "ton" },
-  { name: "Sirtu", unit: "m3" },
-  { name: "Pasir Beton", unit: "m3" },
-  { name: "Pasir Pasang", unit: "m3" },
-  { name: "Makadam", unit: "ton" },
-  { name: "Base Course A", unit: "ton" },
-  { name: "Limestone", unit: "ton" },
-];
-
-const DRIVER_NAMES = [
-  "Yusuf Hidayat",
-  "Asep Suraep",
-  "Dedi Hidayat",
-  "Wawan Setiawan",
-  "Agus Supriatna",
-  "Rahmat Fauzi",
-  "Ujang Mulyana",
-  "Heri Kurniawan",
-  "Jajang Nurjaman",
-  "Dadan Ramdani",
-  "Bambang Suryana",
-  "Taufik Ismail",
-  "Slamet Riyadi",
-  "Rudi Hartono",
-  "Iwan Saputra",
-  "Nana Suprana",
-  "Cecep Permana",
-  "Andri Maulana",
-  "Rizki Pratama",
-  "Fajar Nugraha",
-];
-
-const ADDRESS_AREAS = [
-  "Bogor",
-  "Cianjur",
-  "Sukabumi",
-  "Bekasi",
-  "Karawang",
-  "Depok",
-  "Tangerang",
-  "Purwakarta",
-  "Subang",
-  "Bandung Barat",
-];
-
-function range(count: number): number[] {
-  return Array.from({ length: count }, (_, index) => index + 1);
-}
-
-function pad2(value: number): string {
-  return String(value).padStart(2, "0");
-}
-
-function pad3(value: number): string {
-  return String(value).padStart(3, "0");
-}
-
-function itemAt<T>(items: T[], index: number): T {
-  const item = items[(index - 1) % items.length];
-  if (item === undefined) {
-    throw new Error("Seed data source is empty.");
-  }
-  return item;
-}
-
-function locationType(index: number): string {
-  if (index % 3 === 0) {
-    return "bidirectional";
-  }
-  if (index % 2 === 0) {
-    return "destination";
-  }
-  return "origin";
-}
-
-function customerName(index: number): string {
-  const baseName = itemAt(CUSTOMER_NAMES, index);
-  const branchNumber = Math.ceil(index / CUSTOMER_NAMES.length);
-  return `${baseName} Cabang ${pad2(branchNumber)}`;
-}
-
-function locationName(index: number): string {
-  const baseName = itemAt(LOCATION_NAMES, index);
-  const sectorNumber = Math.ceil(index / LOCATION_NAMES.length);
-  return `${baseName} Area ${pad2(sectorNumber)}`;
-}
-
-function driverName(index: number): string {
-  const baseName = itemAt(DRIVER_NAMES, index);
-  const batchNumber = Math.ceil(index / DRIVER_NAMES.length);
-  return `${baseName} ${pad2(batchNumber)}`;
-}
-
-function platePrefix(index: number): string {
-  if (index % 5 === 0) {
-    return "D";
-  }
-  if (index % 3 === 0) {
-    return "F";
-  }
-  return "B";
-}
-
-const masterDataIndexes = range(MASTER_DATA_SEED_COUNT);
-
-export const seedLocationCodes = masterDataIndexes.map((index) => `LOC${pad3(index)}`);
-
-export const seedCustomers = masterDataIndexes.map((index) => ({
-  code: `CUST${pad3(index)}`,
-  name: customerName(index),
-  address: `Jl. Raya ${itemAt(ADDRESS_AREAS, index)} KM ${4 + index}, ${itemAt(ADDRESS_AREAS, index)}`,
-  contact: `PIC ${pad3(index)} 0812-91${pad2(index)}-${String(1000 + index).padStart(4, "0")}`,
-}));
-
-export const seedMaterials = masterDataIndexes.map((index) => {
-  const material = itemAt(MATERIALS, index);
-  return {
-    code: `MAT${pad3(index)}`,
-    name: `${material.name} ${pad2(Math.ceil(index / MATERIALS.length))}`,
-    defaultUnit: material.unit,
-  };
-});
-
-export const seedLocations = masterDataIndexes.map((index) => ({
-  code: `LOC${pad3(index)}`,
-  name: locationName(index),
-  type: locationType(index),
-}));
-
-export const seedVehicles = masterDataIndexes.map((index) => ({
-  plateNumber: `${platePrefix(index)} ${String(8000 + index).padStart(4, "0")} ${index % 2 === 0 ? "BDS" : "TRL"}`,
-  vehicleType: index % 2 === 0 ? "external" : "internal",
-  capacity: `${8 + (index % 8)} ton`,
-}));
-
-export const seedDrivers = masterDataIndexes.map((index) => ({
-  name: driverName(index),
-  idCardNumber: `320101${String(10_000_000_000 + index).padStart(10, "0")}`,
-  driverLicenseNumber: `B-${String(1_000_000_000 + index).padStart(10, "0")}`,
-  phone: `0812-92${pad2(index)}-${String(2000 + index).padStart(4, "0")}`,
-}));
-
-export const seedTravelAllowanceRates = masterDataIndexes.map((index) => ({
-  originCode: `LOC${pad3(index)}`,
-  destinationCode: `LOC${pad3((index % MASTER_DATA_SEED_COUNT) + 1)}`,
-  amount: `${300_000 + index * 5_000}.00`,
-}));

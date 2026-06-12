@@ -11,39 +11,48 @@ import {
   TableCell,
   TableLoading,
   TableEmpty,
+  TableLink,
 } from "@/components/table";
 
 export type ListTableProps = {
   data: WorkOrderListItem[];
   isLoading: boolean;
+  userRole?: string | undefined;
+  onRefetchAction: () => void;
 };
 
-export default function ListTable({ data, isLoading }: ListTableProps): JSX.Element {
-  const renderTableBody = () => {
-    if (isLoading) {
-      return <TableLoading colSpan={9} />;
-    }
-
-    if (data.length === 0) {
-      return <TableEmpty colSpan={9} />;
-    }
+export default function ListTable({
+  data,
+  isLoading,
+  userRole,
+  onRefetchAction,
+}: ListTableProps): JSX.Element {
+  const renderTableBody = (): JSX.Element | JSX.Element[] => {
+    if (isLoading) return <TableLoading colSpan={9} />;
+    if (data.length === 0) return <TableEmpty colSpan={9} />;
 
     return data.map((item) => (
       <TableRow key={item.id}>
-        <TableCell>{item.work_order_number}</TableCell>
+        <TableCell>
+          {userRole === "fieldman_2" || userRole === "super_admin" ? (
+            <TableLink href={`/work-orders/${item.id}/detail`}>
+              {item.display_number || item.work_order_number}
+            </TableLink>
+          ) : (
+            item.display_number || item.work_order_number
+          )}
+        </TableCell>
         <TableCell>{item.delivery_note_number}</TableCell>
         <TableCell>{item.customer?.name || "-"}</TableCell>
         <TableCell>
           {item.order_type === "trucking_material" ? "Trucking & Material" : "Trucking Only"}
         </TableCell>
-        <TableCell className="text-right">{formatDate(item.order_date)}</TableCell>
+        <TableCell>{formatDate(item.order_date)}</TableCell>
         <TableCell>{item.plate_number}</TableCell>
-        <TableCell className="text-right">{formatDate(item.created_at, false)}</TableCell>
-        <TableCell className="text-right">
-          {item.updated_at ? formatDate(item.updated_at, false) : "-"}
-        </TableCell>
+        <TableCell>{formatDate(item.created_at, false)}</TableCell>
+        <TableCell>{item.updated_at ? formatDate(item.updated_at, false) : "-"}</TableCell>
         <TableCell className="text-center relative overflow-visible">
-          <ActionMenu item={item} />
+          <ActionMenu item={item} userRole={userRole} onRefetchAction={onRefetchAction} />
         </TableCell>
       </TableRow>
     ));
@@ -57,10 +66,10 @@ export default function ListTable({ data, isLoading }: ListTableProps): JSX.Elem
           <TableHead>No. Surat Jalan</TableHead>
           <TableHead>Nama Pelanggan</TableHead>
           <TableHead>Jenis Order</TableHead>
-          <TableHead className="text-right">Tanggal Order</TableHead>
+          <TableHead>Tanggal Order</TableHead>
           <TableHead>Nopol</TableHead>
-          <TableHead className="text-right">Tanggal Dibuat</TableHead>
-          <TableHead className="text-right">Tanggal Diperbarui</TableHead>
+          <TableHead>Tanggal Dibuat</TableHead>
+          <TableHead>Tanggal Diperbarui</TableHead>
           <TableHead className="text-center">Action</TableHead>
         </TableRow>
       </TableHeader>

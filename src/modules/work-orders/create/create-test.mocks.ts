@@ -27,7 +27,10 @@ export function resetMockState(): void {
   mockRedisIncr.mockClear();
   mockRedisExpire.mockClear();
   mockSignQrToken.mockClear();
+  mockInvalidateCacheNamespace.mockClear();
 }
+
+import { auditLogs } from "@/db/schema/audit";
 
 // Mock audit service
 export const mockAuditLog = mock(
@@ -46,7 +49,17 @@ export const mockAuditLog = mock(
   ) => Promise.resolve(),
 );
 mock.module("@/modules/audit/audit.service", () => ({
-  auditService: { log: mockAuditLog },
+  auditService: {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    log: async (tx: unknown, input: any) => {
+      mockAuditLog(tx, input);
+      if (tx && typeof tx === "object" && "insert" in tx) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const insertable = tx as any;
+        await insertable.insert(auditLogs).values(input);
+      }
+    },
+  },
 }));
 
 // Mock Redis client
@@ -67,6 +80,14 @@ mock.module("@/lib/redis", () => ({
 export const mockSignQrToken = mock(() => Promise.resolve("mocked-qr-token"));
 mock.module("@/lib/qr", () => ({
   signQrToken: mockSignQrToken,
+}));
+
+// Mock cache invalidation
+export const mockInvalidateCacheNamespace = mock((_pattern: string) => Promise.resolve());
+mock.module("@/lib/cache", () => ({
+  getCached: mock(() => Promise.resolve(null)),
+  setCached: mock(() => Promise.resolve()),
+  invalidateCacheNamespace: mockInvalidateCacheNamespace,
 }));
 
 function getTableName(table: unknown): string {

@@ -2,10 +2,9 @@ import { withRbac } from "@/middleware/rbac";
 import { exportHandler } from "@/modules/audit/export/export.handler";
 
 /**
- * XLSX export to S3 + presigned URL (AC-14.04)
+ * XLSX export — streams binary directly to client (AC-14.04)
  * @tag audit
  * @body AuditExportRequest
- * @response AuditExportResponse
  * @auth bearer
  * @openapi
  */

@@ -85,6 +85,7 @@ export function useCreateWorkOrderPresenter(): {
 
   const originId = form.watch("origin_location_id");
   const destinationId = form.watch("destination_location_id");
+  const vehicleId = form.watch("vehicle_id");
   const hasTravelAllowance = form.watch("has_travel_allowance");
   const orderType = form.watch("order_type");
   const isTruckingOnly = orderType === "trucking_only";
@@ -101,12 +102,12 @@ export function useCreateWorkOrderPresenter(): {
   useEffect(() => {
     async function fetchAllowance() {
       if (hasTravelAllowance) {
-        if (!originId || !destinationId) {
+        if (!originId || !destinationId || !vehicleId) {
           form.setValue("has_travel_allowance", false, {
             shouldDirty: true,
             shouldValidate: true,
           });
-          toast.error("Pilih Lokasi Asal dan Tujuan dari daftar terlebih dahulu");
+          toast.error("Pilih Lokasi Asal, Tujuan, dan Kendaraan terlebih dahulu");
           setAllowanceAmount(null);
           return;
         }
@@ -115,7 +116,11 @@ export function useCreateWorkOrderPresenter(): {
         setAllowanceAmount(null);
 
         try {
-          const res = await createWorkOrderApi.lookupTravelAllowance(originId, destinationId);
+          const res = await createWorkOrderApi.lookupTravelAllowance(
+            originId,
+            destinationId,
+            vehicleId,
+          );
 
           if (res.ok) {
             setAllowanceAmount(res.data.amount);
@@ -141,7 +146,7 @@ export function useCreateWorkOrderPresenter(): {
     }
 
     fetchAllowance();
-  }, [hasTravelAllowance, originId, destinationId, form, toast]);
+  }, [hasTravelAllowance, originId, destinationId, vehicleId, form, toast]);
 
   const handleSave = form.handleSubmit(async (values: CreateWorkOrderRequest) => {
     setIsSaving(true);

@@ -1,15 +1,17 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { ongoingListApi } from "./ongoing-list.api";
 import type { WorkOrderListItem } from "@/modules/work-orders/work-orders.schema";
+import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 
-export function useOngoingListPresenter(): {
+export type OngoingListPresenterReturn = {
   data: WorkOrderListItem[];
   isLoading: boolean;
   page: number;
   limit: number;
+  totalCount: number;
   setPage: (page: number) => void;
   setLimit: (limit: number) => void;
   searchQuery: string;
@@ -18,9 +20,14 @@ export function useOngoingListPresenter(): {
   setDateFrom: (val: string) => void;
   dateTo: string;
   setDateTo: (val: string) => void;
-} {
+  userRole?: string | undefined;
+  refetch: () => void;
+};
+
+export function useOngoingListPresenter(): OngoingListPresenterReturn {
   const [data, setData] = useState<WorkOrderListItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [totalCount, setTotalCount] = useState(0);
 
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
@@ -30,41 +37,61 @@ export function useOngoingListPresenter(): {
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
 
+  const { user } = useAuth();
   const { toast } = useToast();
+  const toastRef = useRef(toast);
+  toastRef.current = toast;
 
   useEffect(() => {
-    const timer = setTimeout(() => setDebouncedQuery(searchQuery), 500);
+    const timer = setTimeout(() => {
+      setDebouncedQuery(searchQuery);
+      setPage(1);
+    }, 500);
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  useEffect(() => {
-    async function fetchList() {
-      setIsLoading(true);
-      const result = await ongoingListApi.getOngoing(page, limit, debouncedQuery, dateFrom, dateTo);
+  const handleSetDateFrom = useCallback((val: string) => {
+    setDateFrom(val);
+    setPage(1);
+  }, []);
 
-      if (result.ok) {
-        setData(result.data || []);
-      } else {
-        toast.error("Gagal memuat daftar SPK");
-      }
-      setIsLoading(false);
+  const handleSetDateTo = useCallback((val: string) => {
+    setDateTo(val);
+    setPage(1);
+  }, []);
+
+  const fetchList = useCallback(async () => {
+    setIsLoading(true);
+    const result = await ongoingListApi.getOngoing(page, limit, debouncedQuery, dateFrom, dateTo);
+
+    if (result.ok) {
+      setData(result.data.items);
+      setTotalCount(result.data.meta.total);
+    } else {
+      toastRef.current.error("Gagal memuat daftar SPK");
     }
+    setIsLoading(false);
+  }, [page, limit, debouncedQuery, dateFrom, dateTo]);
 
+  useEffect(() => {
     fetchList();
-  }, [toast, page, limit, debouncedQuery, dateFrom, dateTo]);
+  }, [fetchList]);
 
   return {
     data,
     isLoading,
     page,
     limit,
+    totalCount,
     setPage,
     setLimit,
     searchQuery,
     setSearchQuery,
     dateFrom,
-    setDateFrom,
+    setDateFrom: handleSetDateFrom,
     dateTo,
-    setDateTo,
+    setDateTo: handleSetDateTo,
+    userRole: user?.role,
+    refetch: fetchList,
   };
 }

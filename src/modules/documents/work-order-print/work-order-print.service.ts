@@ -136,7 +136,7 @@ export async function workOrderPrintService(workOrderId: string, baseUrl: string
         <!-- Header -->
         <div class="header">
           <div class="company-info">
-            <h1>PT BANGUN DJAYA SENTOSA</h1>
+            <h1>PT BANGUN DJAJA SENTOSA</h1>
             <p>Logistics &amp; Transportation Services</p>
           </div>
           <div class="doc-title">

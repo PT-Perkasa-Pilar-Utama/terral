@@ -1,0 +1,240 @@
+"use client";
+
+import type { JSX } from "react";
+import { Controller } from "react-hook-form";
+import type { UseFormReturn } from "react-hook-form";
+import { Input } from "@/components/input";
+import { Select } from "@/components/dropdown";
+import { AutocompleteField } from "@/components/forms/autocomplete-field";
+import type { EditFormValues } from "../edit-spk.presenter";
+import type { EditableFieldKey } from "./field-permissions";
+import { EditableField } from "./editable-field";
+
+type EditRightColumnProps = {
+  form: UseFormReturn<EditFormValues>;
+  editableFields: ReadonlySet<EditableFieldKey>;
+  editingFields: ReadonlySet<string>;
+  onToggleFieldAction: (field: string) => void;
+  draftLabels: Record<string, string>;
+  updateLabelAction: (field: string, label: string | null) => void;
+  isTruckingOnly: boolean;
+  hasTravelAllowance: boolean;
+  allowanceAmount: number | null;
+  isLoadingAllowance: boolean;
+};
+
+export function EditRightColumn({
+  form,
+  editableFields,
+  editingFields,
+  onToggleFieldAction,
+  draftLabels,
+  updateLabelAction,
+  isTruckingOnly,
+  hasTravelAllowance,
+  allowanceAmount,
+  isLoadingAllowance,
+}: EditRightColumnProps): JSX.Element {
+  const getAllowanceDisplayValue = (): string => {
+    if (isLoadingAllowance) return "";
+    if (hasTravelAllowance && allowanceAmount !== null) {
+      return `Rp ${allowanceAmount.toLocaleString("id-ID")}`;
+    }
+    return "Rp 0";
+  };
+
+  return (
+    <div className="space-y-5">
+      <EditableField
+        isEditing={editingFields.has("vehicle_type")}
+        canEdit={editableFields.has("vehicle_type")}
+        onToggleEditAction={() => onToggleFieldAction("vehicle_type")}
+        disabledEditButton={editingFields.size > 0 && !editingFields.has("vehicle_type")}
+      >
+        <Controller
+          name="vehicle_type"
+          control={form.control}
+          render={({ field }) => (
+            <Select
+              layout="horizontal"
+              label="Jenis Kendaraan"
+              placeholder="Pilih jenis kendaraan..."
+              mandatory
+              disabled={!editingFields.has("vehicle_type")}
+              {...field}
+              error={form.formState.errors.vehicle_type?.message}
+              options={[
+                { label: "Internal", value: "internal" },
+                { label: "External", value: "external" },
+              ]}
+            />
+          )}
+        />
+      </EditableField>
+
+      <EditableField
+        isEditing={editingFields.has("vehicle_id")}
+        canEdit={editableFields.has("vehicle_id")}
+        onToggleEditAction={() => onToggleFieldAction("vehicle_id")}
+        disabledEditButton={editingFields.size > 0 && !editingFields.has("vehicle_id")}
+      >
+        <Controller
+          name="vehicle_id"
+          control={form.control}
+          render={({ field }) => (
+            <AutocompleteField
+              layout="horizontal"
+              label="Nopol Kendaraan"
+              placeholder="Ketik no. polisi kendaraan..."
+              resource="vehicles"
+              displayKey="plate_number"
+              value={field.value ?? ""}
+              initialLabel={draftLabels.vehicle_id}
+              disabled={!editingFields.has("vehicle_id")}
+              onChange={(id, row) => {
+                field.onChange(id || undefined);
+                const label = row && typeof row.plate_number === "string" ? row.plate_number : null;
+                updateLabelAction("vehicle_id", label);
+              }}
+              error={form.formState.errors.vehicle_id ? "Wajib dipilih dari daftar" : undefined}
+              mandatory
+            />
+          )}
+        />
+      </EditableField>
+
+      <EditableField
+        isEditing={editingFields.has("driver_id")}
+        canEdit={editableFields.has("driver_id")}
+        onToggleEditAction={() => onToggleFieldAction("driver_id")}
+        lockedReason="Hanya Super Admin yang dapat mengedit Nama Sopir"
+        disabledEditButton={editingFields.size > 0 && !editingFields.has("driver_id")}
+      >
+        <Controller
+          name="driver_id"
+          control={form.control}
+          render={({ field }) => (
+            <AutocompleteField
+              layout="horizontal"
+              label="Nama Sopir"
+              placeholder="Ketik nama sopir..."
+              resource="drivers"
+              value={field.value ?? ""}
+              initialLabel={draftLabels.driver_id}
+              disabled={!editingFields.has("driver_id")}
+              onChange={(id, row) => {
+                field.onChange(id || undefined);
+                const label = row && typeof row.name === "string" ? row.name : null;
+                updateLabelAction("driver_id", label);
+              }}
+              error={form.formState.errors.driver_id ? "Wajib dipilih dari daftar" : undefined}
+              mandatory
+            />
+          )}
+        />
+      </EditableField>
+
+      <EditableField
+        isEditing={editingFields.has("delivery_note_number")}
+        canEdit={editableFields.has("delivery_note_number")}
+        onToggleEditAction={() => onToggleFieldAction("delivery_note_number")}
+        lockedReason="Hanya Super Admin yang dapat mengedit No. Surat Jalan"
+        disabledEditButton={editingFields.size > 0 && !editingFields.has("delivery_note_number")}
+      >
+        <Controller
+          name="delivery_note_number"
+          control={form.control}
+          render={({ field }) => (
+            <Input
+              layout="horizontal"
+              label="No. Surat Jalan"
+              placeholder="Ketik no. surat jalan..."
+              mandatory
+              disabled={!editingFields.has("delivery_note_number")}
+              {...field}
+              error={form.formState.errors.delivery_note_number?.message}
+            />
+          )}
+        />
+      </EditableField>
+
+      <EditableField
+        isEditing={editingFields.has("delivery_order_number")}
+        canEdit={editableFields.has("delivery_order_number")}
+        onToggleEditAction={() => onToggleFieldAction("delivery_order_number")}
+        lockedReason="Hanya Super Admin yang dapat mengedit Nomor DO"
+        disabledEditButton={editingFields.size > 0 && !editingFields.has("delivery_order_number")}
+      >
+        <Controller
+          name="delivery_order_number"
+          control={form.control}
+          render={({ field }) => (
+            <Input
+              layout="horizontal"
+              label={
+                <>
+                  Nomor DO
+                  {isTruckingOnly && (
+                    <span className="text-xs text-gray-400 font-normal whitespace-nowrap ml-1.5">
+                      (opsional)
+                    </span>
+                  )}
+                </>
+              }
+              placeholder="Ketik nomor DO..."
+              mandatory={!isTruckingOnly}
+              disabled={!editingFields.has("delivery_order_number")}
+              {...field}
+              value={field.value ?? ""}
+              error={form.formState.errors.delivery_order_number?.message}
+            />
+          )}
+        />
+      </EditableField>
+
+      <EditableField
+        isEditing={editingFields.has("has_travel_allowance")}
+        canEdit={editableFields.has("has_travel_allowance")}
+        onToggleEditAction={() => onToggleFieldAction("has_travel_allowance")}
+        lockedReason="Hanya Super Admin yang dapat mengedit Uang Jalan Dimuka"
+        disabledEditButton={editingFields.size > 0 && !editingFields.has("has_travel_allowance")}
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 w-full">
+          <div className="text-sm text-gray-700 sm:w-52 sm:shrink-0 flex items-center gap-2">
+            <Controller
+              name="has_travel_allowance"
+              control={form.control}
+              render={({ field }) => (
+                <input
+                  type="checkbox"
+                  aria-label="Uang Jalan Dimuka"
+                  checked={field.value}
+                  onChange={(e) => field.onChange(e.target.checked)}
+                  disabled={!editingFields.has("has_travel_allowance")}
+                  className={`w-5 h-5 accent-red-600 rounded border-gray-300 shrink-0 ${
+                    !editingFields.has("has_travel_allowance")
+                      ? "cursor-not-allowed"
+                      : "cursor-pointer"
+                  }`}
+                />
+              )}
+            />
+            <span className="text-gray-700 whitespace-nowrap">Uang Jalan Dimuka</span>
+            <span className="text-xs text-gray-400 whitespace-nowrap font-normal">(opsional)</span>
+          </div>
+          <div className="flex-1 min-w-0">
+            <input
+              type="text"
+              placeholder={isLoadingAllowance ? "Menghitung..." : undefined}
+              disabled
+              value={getAllowanceDisplayValue()}
+              aria-label="Nominal uang jalan"
+              readOnly
+              className="w-full border rounded px-3 py-2 text-sm placeholder-gray-400 focus:outline-none transition-colors bg-gray-100 text-gray-400 border-gray-300 cursor-not-allowed"
+            />
+          </div>
+        </div>
+      </EditableField>
+    </div>
+  );
+}

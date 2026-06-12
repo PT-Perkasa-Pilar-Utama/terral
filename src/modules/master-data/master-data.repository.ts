@@ -231,20 +231,51 @@ export async function findAvailableDrivers(params: {
 export async function findActiveTravelAllowanceRate(
   originLocationId: string,
   destinationLocationId: string,
+  vehicleCategoryId?: string,
   tx?: Pick<typeof db, "select">,
 ): Promise<TravelAllowanceRateRow | undefined> {
   const client = tx ?? db;
+  const conditions = [
+    eq(travelAllowanceRates.originLocationId, originLocationId),
+    eq(travelAllowanceRates.destinationLocationId, destinationLocationId),
+    eq(travelAllowanceRates.isActive, true),
+  ];
+
+  if (vehicleCategoryId) {
+    conditions.push(eq(travelAllowanceRates.vehicleCategoryId, vehicleCategoryId));
+  }
+
   const rows = await client
     .select()
     .from(travelAllowanceRates)
-    .where(
-      and(
-        eq(travelAllowanceRates.originLocationId, originLocationId),
-        eq(travelAllowanceRates.destinationLocationId, destinationLocationId),
-        eq(travelAllowanceRates.isActive, true),
-      ),
-    )
+    .where(and(...conditions))
     .limit(1);
 
   return rows[0];
+}
+
+export async function findVehicleCategoryById(
+  vehicleId: string,
+  tx?: Pick<typeof db, "select">,
+): Promise<string | null> {
+  const client = tx ?? db;
+  const [vehicle] = await client
+    .select({ vehicleCategoryId: vehicles.vehicleCategoryId })
+    .from(vehicles)
+    .where(eq(vehicles.id, vehicleId))
+    .limit(1);
+  return vehicle?.vehicleCategoryId ?? null;
+}
+
+export async function findVehicleCategoryByPlateNumber(
+  plateNumber: string,
+  tx?: Pick<typeof db, "select">,
+): Promise<string | null> {
+  const client = tx ?? db;
+  const [vehicle] = await client
+    .select({ vehicleCategoryId: vehicles.vehicleCategoryId })
+    .from(vehicles)
+    .where(eq(vehicles.plateNumber, plateNumber))
+    .limit(1);
+  return vehicle?.vehicleCategoryId ?? null;
 }

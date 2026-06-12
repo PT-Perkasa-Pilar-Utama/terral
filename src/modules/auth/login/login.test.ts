@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, mock, afterAll } from "bun:test";
+import { describe, it, expect, beforeEach, afterEach, mock, afterAll } from "bun:test";
 import { NextRequest } from "next/server";
 import { generateKeyPair, exportPKCS8, exportSPKI } from "jose";
 
@@ -48,11 +48,33 @@ const mockSelect = mock(() => ({
   })),
 }));
 
-mock.module("@/db/client", () => ({
-  db: {
-    select: mockSelect,
-  },
-}));
+declare global {
+  var __useLoginMocks: boolean | undefined;
+}
+
+globalThis.__useLoginMocks = true;
+
+mock.module("@/db/client", () => {
+  return {
+    get db() {
+      if (!globalThis.__useLoginMocks) {
+        const original = require("../../../db/client?original");
+        return original.db;
+      }
+      return {
+        select: mockSelect,
+      };
+    },
+    get sql() {
+      const original = require("../../../db/client?original");
+      return original.sql;
+    },
+    get schema() {
+      const original = require("../../../db/client?original");
+      return original.schema;
+    },
+  };
+});
 
 // Reset the JWT key cache so our test keypair is used.
 const { resetJwtKeyCache } = await import("@/lib/jwt");
@@ -96,8 +118,13 @@ function setCookieHeader(response: Response): string {
 // ── tests ───────────────────────────────────────────────────────────────
 describe("loginService", () => {
   beforeEach(() => {
+    globalThis.__useLoginMocks = true;
     mockSelect.mockClear();
     resetMockToReturn(ACTIVE_USER);
+  });
+
+  afterEach(() => {
+    globalThis.__useLoginMocks = false;
   });
 
   it("returns access_token, refresh_token, and user on valid credentials", async () => {

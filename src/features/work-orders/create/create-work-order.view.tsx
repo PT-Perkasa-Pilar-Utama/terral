@@ -43,7 +43,7 @@ export function CreateWorkOrderView(): JSX.Element {
             <Loader2 className="animate-spin text-gray-400" size={32} />
           </div>
         ) : (
-          <form>
+          <form className="px-4 sm:px-6 pb-6">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-12 gap-y-5">
               <LeftColumn
                 form={form}

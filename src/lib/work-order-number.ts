@@ -12,6 +12,7 @@
 import { sql, eq } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import { workOrderDailyCounters } from "@/db/schema";
+import { logger } from "@/lib/logger";
 
 const TIMEZONE = "Asia/Jakarta";
 const REDIS_PREFIX = "work-order:counter:";
@@ -72,7 +73,7 @@ export function formatWorkOrderNumber(yyMMdd: string, sequence: number): string 
 
 // Report failures during opportunistic Redis-to-Postgres counter synchronization.
 export function reportWorkOrderCounterSyncFailure(error: unknown): void {
-  console.error("[work-order-number] Redis-success opportunistic Postgres sync failed:", error);
+  logger.warn({ err: error }, "Redis-success opportunistic Postgres sync failed");
 }
 
 // Allocate the next number for today. Tries Redis first; on any failure,
