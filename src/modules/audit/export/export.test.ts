@@ -32,6 +32,7 @@ const selectMock = (_fields?: unknown): QueryNode => {
     leftJoin: () => node,
     where: () => node,
     orderBy: () => node,
+    limit: () => node,
   });
   return node;
 };

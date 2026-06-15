@@ -550,6 +550,12 @@
       "AuditExportRequest": {
         "type": "object",
         "properties": {
+          "module": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
           "record_id": {
             "type": "string"
           },
@@ -574,6 +580,12 @@
       "auditExportRequestSchema": {
         "type": "object",
         "properties": {
+          "module": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
           "record_id": {
             "type": "string"
           },
@@ -683,6 +695,12 @@
       "auditListQuerySchema": {
         "type": "object",
         "properties": {
+          "module": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
           "record_id": {
             "type": "string"
           },

@@ -11,7 +11,7 @@ import {
   suppliers,
   vehicleCategories,
 } from "@/db/schema";
-import { eq, and, or, count, desc, gte, lte, inArray, sql, ilike } from "drizzle-orm";
+import { eq, and, or, desc, gte, lte, inArray, sql, ilike } from "drizzle-orm";
 import type { SQL, Column } from "drizzle-orm";
 import type { AuditListQuery } from "./list/list.schema";
 
@@ -55,8 +55,11 @@ async function buildConditions(
 ) {
   const conditions = [];
 
-  conditions.push(eq(auditLogs.module, "work_orders"));
-  conditions.push(eq(auditLogs.action, "update"));
+  const moduleVal = params.module ?? "work_orders";
+  const actionVal = params.action ?? "update";
+
+  conditions.push(eq(auditLogs.module, moduleVal));
+  conditions.push(eq(auditLogs.action, actionVal));
 
   if (params.user_id) {
     conditions.push(eq(auditLogs.userId, params.user_id));
@@ -111,72 +114,6 @@ async function buildConditions(
   }
 
   return conditions.length > 0 ? and(...conditions) : undefined;
-}
-
-export async function findAuditLogs(
-  params: AuditListQuery,
-  tx?: QueryClient,
-): Promise<AuditLogWithRelations[]> {
-  const client = tx ?? db;
-  const limitValue = params.maxrecord ?? params.limit;
-  const offset = (params.page - 1) * limitValue;
-  const whereClause = await buildConditions(params, client);
-
-  const rows = await client
-    .select({
-      id: auditLogs.id,
-      module: auditLogs.module,
-      entityType: auditLogs.entityType,
-      entityId: auditLogs.entityId,
-      action: auditLogs.action,
-      beforeState: auditLogs.beforeState,
-      afterState: auditLogs.afterState,
-      ipAddress: auditLogs.ipAddress,
-      createdAt: auditLogs.createdAt,
-      user: {
-        id: users.id,
-        name: users.name,
-        username: users.username,
-      },
-      workOrderDisplayNumber: workOrders.displayNumber,
-      workOrderNumber: workOrders.workOrderNumber,
-      driverName: drivers.name,
-      driverCode: drivers.code,
-      vehiclePlate: vehicles.plateNumber,
-      locationName: locations.name,
-      locationCode: locations.code,
-      materialName: materials.name,
-      materialCode: materials.code,
-      customerName: customers.name,
-      customerCode: customers.code,
-      supplierName: suppliers.name,
-      supplierCode: suppliers.code,
-    })
-    .from(auditLogs)
-    .leftJoin(users, eq(auditLogs.userId, users.id))
-    .leftJoin(workOrders, eq(auditLogs.entityId, workOrders.id))
-    .leftJoin(drivers, eq(auditLogs.entityId, drivers.id))
-    .leftJoin(vehicles, eq(auditLogs.entityId, vehicles.id))
-    .leftJoin(locations, eq(auditLogs.entityId, locations.id))
-    .leftJoin(materials, eq(auditLogs.entityId, materials.id))
-    .leftJoin(customers, eq(auditLogs.entityId, customers.id))
-    .leftJoin(suppliers, eq(auditLogs.entityId, suppliers.id))
-    .where(whereClause)
-    .orderBy(desc(auditLogs.createdAt))
-    .limit(limitValue)
-    .offset(offset);
-
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- Drizzle join inference does not narrow to AuditLogWithRelations
-  return rows as AuditLogWithRelations[];
-}
-
-export async function countAuditLogs(params: AuditListQuery, tx?: QueryClient): Promise<number> {
-  const client = tx ?? db;
-  const whereClause = await buildConditions(params, client);
-
-  const [result] = await client.select({ total: count() }).from(auditLogs).where(whereClause);
-
-  return result?.total ?? 0;
 }
 
 /**
@@ -279,7 +216,8 @@ export async function findAuditLogsForExport(
     .leftJoin(customers, eq(auditLogs.entityId, customers.id))
     .leftJoin(suppliers, eq(auditLogs.entityId, suppliers.id))
     .where(whereClause)
-    .orderBy(desc(auditLogs.createdAt));
+    .orderBy(desc(auditLogs.createdAt))
+    .limit(10000);
 
   // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- Drizzle join inference does not narrow to AuditLogWithRelations
   return rows as AuditLogWithRelations[];
