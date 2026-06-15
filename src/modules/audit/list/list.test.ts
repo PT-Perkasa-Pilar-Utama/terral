@@ -135,7 +135,7 @@ describe("listService", () => {
     expect(result.success).toBe(true);
     expect(result.meta.page).toBe(1);
     expect(result.meta.limit).toBe(20);
-    expect(result.meta.total).toBe(2);
+    expect(result.meta.total).toBe(3);
 
     const updateEntries = result.data.filter((d) => d.action === "update");
     expect(updateEntries.length).toBe(2); // driverId + destinationLocationId
@@ -182,8 +182,9 @@ describe("listService", () => {
     expect(result.data.length).toBe(3);
   });
 
-  it("supports maxrecord query parameter to override limit in meta", async () => {
-    const result = await listService({ page: 1, limit: 20, maxrecord: 5 });
-    expect(result.meta.limit).toBe(5);
+  it("supports maxrecord query parameter to limit effective total", async () => {
+    const result = await listService({ page: 1, limit: 20, maxrecord: 2 });
+    expect(result.meta.limit).toBe(20);
+    expect(result.meta.total).toBe(2);
   });
 });

@@ -31,6 +31,8 @@ export const auditListResponseSchema = z.object({
 export type AuditListResponse = z.infer<typeof auditListResponseSchema>;
 
 export const auditListQuerySchema = z.object({
+  module: z.string().optional(),
+  action: z.string().optional(),
   record_id: z.string().optional(),
   date_from: z
     .string()

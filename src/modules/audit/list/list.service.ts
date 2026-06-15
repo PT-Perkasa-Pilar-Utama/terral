@@ -1,4 +1,4 @@
-import { findAuditLogs, countAuditLogs, resolveEntityNames } from "../audit.repository";
+import { findAuditLogsForExport, resolveEntityNames } from "../audit.repository";
 import type { AuditLogWithRelations } from "../audit.repository";
 import type { AuditListQuery, AuditListResponse, AuditListEntry } from "./list.schema";
 
@@ -6,7 +6,7 @@ import { FIELD_LABEL_MAP } from "./list.constants";
 import { formatValue, getRecordLabel } from "../audit.utils";
 
 export async function listService(query: AuditListQuery): Promise<AuditListResponse> {
-  const [rows, total] = await Promise.all([findAuditLogs(query), countAuditLogs(query)]);
+  const rows = await findAuditLogsForExport(query);
 
   // 1. Identify which rows are updates and collect all UUID values that might need translation
   const uuidsToLookup = new Set<string>();
@@ -144,13 +144,19 @@ export async function listService(query: AuditListQuery): Promise<AuditListRespo
     };
   });
 
+  // 4. Memory-based Pagination over expanded entries (Opsi B)
+  const offset = (query.page - 1) * query.limit;
+  const effectiveTotal =
+    query.maxrecord !== undefined ? Math.min(data.length, query.maxrecord) : data.length;
+  const paginatedData = data.slice(offset, Math.min(offset + query.limit, effectiveTotal));
+
   return {
     success: true,
-    data,
+    data: paginatedData,
     meta: {
       page: query.page,
-      limit: query.maxrecord ?? query.limit,
-      total,
+      limit: query.limit,
+      total: effectiveTotal,
     },
   };
 }
