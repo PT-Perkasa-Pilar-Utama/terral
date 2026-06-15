@@ -28,9 +28,9 @@ type VoucherStatusConfig = {
 };
 
 const VOUCHER_STATUS_MAP: Record<VoucherStatus, VoucherStatusConfig> = {
-  redeemed: { label: "Voucher Redeemed", variant: "success" },
+  redeemed: { label: "Voucher Ditukarkan", variant: "success" },
   active: { label: "Voucher Aktif", variant: "info" },
-  invalidated: { label: "Voucher Invalidated", variant: "warning" },
+  invalidated: { label: "Voucher Dibatalkan", variant: "warning" },
 };
 
 function VoucherHeaderSlot({ workOrder }: { workOrder: WorkOrderDetail }): JSX.Element | null {
@@ -49,11 +49,11 @@ function VoucherHeaderSlot({ workOrder }: { workOrder: WorkOrderDetail }): JSX.E
       <button
         type="button"
         className="flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 transition-colors cursor-pointer"
-        aria-label="Redeem History"
-        title="Redeem History"
+        aria-label="Riwayat Pencairan"
+        title="Riwayat Pencairan"
       >
         <TicketCheck size={18} />
-        Redeem History
+        Riwayat Pencairan
       </button>
     </>
   );
