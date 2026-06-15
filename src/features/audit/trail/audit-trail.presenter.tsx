@@ -1,13 +1,12 @@
 "use client";
 
-import { useState, useCallback, useEffect, useRef } from "react";
+import { useState, useCallback, useEffect } from "react";
 import type { JSX } from "react";
 import { AuditTrailView } from "./audit-trail.view";
 import type {
   AuditTrailState,
   AuditFilters,
   AuditLog,
-  AuditMeta,
   RecordOptionItem,
 } from "./audit-trail.model";
 import { getAuditLogs, exportAuditLogs, getRecordOptions } from "./audit-trail-api";
@@ -31,12 +30,6 @@ const DEFAULT_FILTERS: AuditFilters = {
 const isRecord = (val: unknown): val is Record<string, unknown> =>
   val !== null && typeof val === "object";
 
-const computeDisplayTotalCount = (meta: AuditMeta, logsLength: number): number => {
-  if (meta.total > 0) return meta.total;
-  if (logsLength === meta.limit) return meta.page * meta.limit + 1;
-  return (meta.page - 1) * meta.limit + logsLength;
-};
-
 export function AuditTrailPresenter(): JSX.Element {
   const [state, setState] = useState<PresenterState>({
     logs: [],
@@ -47,16 +40,7 @@ export function AuditTrailPresenter(): JSX.Element {
     filters: DEFAULT_FILTERS,
     sort: { column: null, direction: "asc" },
     meta: { page: 1, limit: 20, total: 0 },
-    displayTotalCount: 0,
   });
-
-  const filtersRef = useRef(state.filters);
-  const pageRef = useRef(state.meta.page);
-  const limitRef = useRef(state.meta.limit);
-
-  filtersRef.current = state.filters;
-  pageRef.current = state.meta.page;
-  limitRef.current = state.meta.limit;
 
   const fetchAuditLogs = useCallback(async (filters: AuditFilters, page: number, limit: number) => {
     setState((prev) => ({ ...prev, isLoading: true, error: null }));
@@ -66,12 +50,11 @@ export function AuditTrailPresenter(): JSX.Element {
     if (result.ok) {
       setState((prev) => ({
         ...prev,
-        logs: result.data.data.slice(0, limit),
+        // ✅ No slice — backend returns expanded entries per changed field;
+        //    slicing discards valid rows that never appear on the next page
+        //    because the DB offset already skips past the raw rows.
+        logs: result.data.data,
         meta: { page, limit, total: result.data.meta.total },
-        displayTotalCount: computeDisplayTotalCount(
-          { page, limit, total: result.data.meta.total },
-          result.data.data.length,
-        ),
         isLoading: false,
       }));
     } else {
@@ -83,10 +66,13 @@ export function AuditTrailPresenter(): JSX.Element {
     }
   }, []);
 
-  const filterKey = JSON.stringify(state.filters);
+  // ✅ Read state values directly — no stale-ref workaround needed.
+  //    When filters and page change together, both are captured from the
+  //    current render's state snapshot, so a single re-fetch fires correctly.
   useEffect(() => {
-    void fetchAuditLogs(filtersRef.current, pageRef.current, limitRef.current);
-  }, [filterKey, state.meta.page, state.meta.limit, fetchAuditLogs]);
+    void fetchAuditLogs(state.filters, state.meta.page, state.meta.limit);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.filters, state.meta.page, state.meta.limit, fetchAuditLogs]);
 
   const handleFilterChange = useCallback((key: keyof AuditFilters, value: string) => {
     setState((prev) => ({
@@ -107,7 +93,7 @@ export function AuditTrailPresenter(): JSX.Element {
   const handleExportExcel = useCallback(async () => {
     setState((prev) => ({ ...prev, isExporting: true, exportError: null }));
 
-    const result = await exportAuditLogs(filtersRef.current);
+    const result = await exportAuditLogs(state.filters);
 
     if (result.ok) {
       const url = URL.createObjectURL(result.data);
@@ -129,7 +115,8 @@ export function AuditTrailPresenter(): JSX.Element {
         exportError: result.error.message,
       }));
     }
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.filters]);
 
   const handleSort = useCallback((column: string) => {
     setState((prev) => {
@@ -171,7 +158,6 @@ export function AuditTrailPresenter(): JSX.Element {
       exportError={state.exportError}
       filters={state.filters}
       meta={state.meta}
-      displayTotalCount={computeDisplayTotalCount(state.meta, state.logs.length)}
       onFilterChange={handleFilterChange}
       onExportExcel={() => void handleExportExcel()}
       onSort={handleSort}
