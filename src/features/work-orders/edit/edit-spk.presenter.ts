@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import type { UseFormReturn } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { saveDraft, readDraft, clearDraft } from "@/lib/local-draft";
 import { useAuth } from "@/hooks/use-auth";
@@ -18,6 +19,7 @@ import {
 } from "./edit-spk-impl/edit-form-helpers";
 import type { EditFormValues } from "./edit-spk-impl/edit-form-helpers";
 import { getWorkOrderBackRoute } from "@/features/work-orders/routing";
+import { createWorkOrderRequestSchema } from "@/modules/work-orders/create/create.schema";
 
 // Note: We re-export EditFormValues here so that view and column components
 // can import it directly from the presenter barrel, keeping imports clean.
@@ -62,7 +64,10 @@ export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn
   const [loadError, setLoadError] = useState<string | null>(null);
   const [originalValues, setOriginalValues] = useState<EditFormValues | null>(null);
 
-  const form = useForm<EditFormValues>({ mode: "onChange" });
+  const form = useForm<EditFormValues>({
+    resolver: zodResolver(createWorkOrderRequestSchema),
+    mode: "onChange",
+  });
 
   const [editingFields, setEditingFields] = useState<Set<string>>(new Set());
   const [hasAnyFieldEdited, setHasAnyFieldEdited] = useState(false);
@@ -201,7 +206,8 @@ export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn
     return () => subscription.unsubscribe();
   }, [form, savedOnce]);
 
-  const canSave = hasAnyFieldEdited && !savedOnce && editingFields.size === 0;
+  const canSave =
+    form.formState.isValid && hasAnyFieldEdited && !savedOnce && editingFields.size === 0;
   const canSend = savedOnce && !isSubmitting;
 
   const handleSave = useCallback(() => {
