@@ -50,9 +50,6 @@ export function AuditTrailPresenter(): JSX.Element {
     if (result.ok) {
       setState((prev) => ({
         ...prev,
-        // ✅ No slice — backend returns expanded entries per changed field;
-        //    slicing discards valid rows that never appear on the next page
-        //    because the DB offset already skips past the raw rows.
         logs: result.data.data,
         meta: { page, limit, total: result.data.meta.total },
         isLoading: false,
@@ -66,12 +63,8 @@ export function AuditTrailPresenter(): JSX.Element {
     }
   }, []);
 
-  // ✅ Read state values directly — no stale-ref workaround needed.
-  //    When filters and page change together, both are captured from the
-  //    current render's state snapshot, so a single re-fetch fires correctly.
   useEffect(() => {
     void fetchAuditLogs(state.filters, state.meta.page, state.meta.limit);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.filters, state.meta.page, state.meta.limit, fetchAuditLogs]);
 
   const handleFilterChange = useCallback((key: keyof AuditFilters, value: string) => {
@@ -115,7 +108,6 @@ export function AuditTrailPresenter(): JSX.Element {
         exportError: result.error.message,
       }));
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.filters]);
 
   const handleSort = useCallback((column: string) => {
