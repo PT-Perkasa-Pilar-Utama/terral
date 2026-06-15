@@ -1,7 +1,7 @@
 "use client";
 
 import type { JSX } from "react";
-import { Loader2, ArrowLeft, Circle } from "lucide-react";
+import { Loader2, ArrowLeft, Circle, TicketCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import type { WorkOrderDetail } from "@/modules/work-orders/work-orders.schema";
 import { PageContainer } from "@/components/page-container";
@@ -13,6 +13,8 @@ import type { BadgeVariant } from "@/components/badge";
 import Button from "@/components/button";
 import { useDetailSpkPresenter } from "./detail-spk.presenter";
 import { SectionOneDataGrid } from "@/features/work-orders/process/process-spk-impl/section-one-data-grid";
+import { SectionTwoVolumeReadOnly } from "./detail-spk-impl/section-two-volume-readonly";
+import { SectionThreeAttachmentsReadOnly } from "./detail-spk-impl/section-three-attachments-readonly";
 import type { VoucherStatus } from "@terral/shared";
 import { getWorkOrderBackRoute } from "@/features/work-orders/routing";
 
@@ -36,13 +38,28 @@ function VoucherHeaderSlot({ workOrder }: { workOrder: WorkOrderDetail }): JSX.E
   if (!voucher) return null;
 
   const config = VOUCHER_STATUS_MAP[voucher.status];
+  const showBadge = workOrder.status !== "ongoing";
 
   return (
     <>
-      <Badge variant={config.variant}>
-        <Circle size={8} strokeWidth={4} className="mr-1.5" />
-        {config.label}
-      </Badge>
+      {showBadge && (
+        <>
+          <Badge variant={config.variant}>
+            <Circle size={8} strokeWidth={4} className="mr-1.5" />
+            {config.label}
+          </Badge>
+          <div className="w-px h-5 bg-gray-200 mx-2" />
+        </>
+      )}
+      <button
+        type="button"
+        className="flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 transition-colors cursor-pointer"
+        aria-label="Redeem History"
+        title="Redeem History"
+      >
+        <TicketCheck size={18} />
+        Redeem History
+      </button>
     </>
   );
 }
@@ -87,7 +104,7 @@ export function DetailSpkView({ workOrderId }: DetailSpkViewProps): JSX.Element 
     );
   }
 
-  const isOngoing = workOrder.status === "ongoing" || workOrder.status === "ready_to_process";
+  const isLocked = workOrder.status !== "done";
 
   return (
     <PageContainer>
@@ -115,23 +132,31 @@ export function DetailSpkView({ workOrderId }: DetailSpkViewProps): JSX.Element 
           <AccordionSection
             title="Section II — Detail Volume"
             expanded={isSectionTwoExpanded}
-            locked={isOngoing}
+            locked={isLocked}
             onToggleAction={onToggleSectionTwo}
           >
-            <div className="bg-white p-8 flex items-center justify-center text-gray-500 text-sm">
-              Data belum tersedia
-            </div>
+            {workOrder.status === "done" && workOrder.volume ? (
+              <SectionTwoVolumeReadOnly volume={workOrder.volume} />
+            ) : (
+              <div className="bg-white p-8 flex items-center justify-center text-gray-500 text-sm">
+                Data belum tersedia
+              </div>
+            )}
           </AccordionSection>
 
           <AccordionSection
             title="Section III — Detail Lampiran"
             expanded={isSectionThreeExpanded}
-            locked={isOngoing}
+            locked={isLocked}
             onToggleAction={onToggleSectionThree}
           >
-            <div className="bg-white p-8 flex items-center justify-center text-gray-500 text-sm">
-              Data belum tersedia
-            </div>
+            {workOrder.status === "done" ? (
+              <SectionThreeAttachmentsReadOnly attachments={workOrder.attachments} />
+            ) : (
+              <div className="bg-white p-8 flex items-center justify-center text-gray-500 text-sm">
+                Data belum tersedia
+              </div>
+            )}
           </AccordionSection>
         </div>
 

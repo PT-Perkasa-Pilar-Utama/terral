@@ -1,11 +1,13 @@
 "use client";
 
-import type { JSX } from "react";
+import type { JSX, ReactNode } from "react";
 import type { WorkOrderDetail } from "@/modules/work-orders/work-orders.schema";
 import { PencilLine, CheckCheck } from "lucide-react";
 import Button from "@/components/button";
 import { LinkButton } from "@/components/button";
 import { formatDisplayDateIndo } from "@/lib/utils";
+import { Badge } from "@/components/badge";
+import { VOUCHER_STATUS_PILL_LABEL } from "@terral/shared";
 
 export type SectionOneDataGridProps = {
   workOrder: WorkOrderDetail;
@@ -15,7 +17,7 @@ export type SectionOneDataGridProps = {
 
 type GridCell = {
   label: string;
-  value: string;
+  value: ReactNode;
 };
 
 function formatOrderType(type: "trucking_material" | "trucking_only"): string {
@@ -47,9 +49,38 @@ function buildGridColumns(wo: WorkOrderDetail): [GridCell[], GridCell[], GridCel
     { label: "Nama Sopir", value: wo.driver.name },
   ];
 
-  const travelAllowanceValue = wo.has_travel_allowance
-    ? formatCurrency(wo.travel_allowance_amount)
-    : "Rp 0";
+  const travelAllowanceValue = wo.has_travel_allowance ? (
+    <div className="flex items-center justify-end gap-2">
+      {wo.primary_voucher && (
+        <Badge
+          variant={wo.primary_voucher.status === "redeemed" ? "success" : "neutral"}
+          className="px-2! py-0.5 text-xs whitespace-nowrap"
+        >
+          {VOUCHER_STATUS_PILL_LABEL[wo.primary_voucher.status]}
+        </Badge>
+      )}
+      <span>{formatCurrency(wo.travel_allowance_amount)}</span>
+    </div>
+  ) : (
+    "Rp 0"
+  );
+
+  const additionalAllowanceValue =
+    wo.additional_travel_allowance_amount > 0 ? (
+      <div className="flex items-center justify-end gap-2">
+        {wo.additional_voucher && (
+          <Badge
+            variant={wo.additional_voucher.status === "redeemed" ? "success" : "neutral"}
+            className="px-2 py-0.5 text-xs whitespace-nowrap"
+          >
+            {VOUCHER_STATUS_PILL_LABEL[wo.additional_voucher.status]}
+          </Badge>
+        )}
+        <span>{formatCurrency(wo.additional_travel_allowance_amount)}</span>
+      </div>
+    ) : (
+      formatCurrency(wo.additional_travel_allowance_amount)
+    );
 
   const column3: GridCell[] = [
     { label: "Nomor Surat Jalan", value: wo.delivery_note_number },
@@ -57,7 +88,7 @@ function buildGridColumns(wo: WorkOrderDetail): [GridCell[], GridCell[], GridCel
     { label: "Uang Jalan dimuka", value: travelAllowanceValue },
     {
       label: "Penambahan Uang Jalan dimuka",
-      value: formatCurrency(wo.additional_travel_allowance_amount),
+      value: additionalAllowanceValue,
     },
     { label: "Total Uang Jalan dimuka", value: formatCurrency(wo.total_travel_allowance_amount) },
   ];
