@@ -55,8 +55,11 @@ async function buildConditions(
 ) {
   const conditions = [];
 
-  conditions.push(eq(auditLogs.module, "work_orders"));
-  conditions.push(eq(auditLogs.action, "update"));
+  const moduleVal = params.module ?? "work_orders";
+  const actionVal = params.action ?? "update";
+
+  conditions.push(eq(auditLogs.module, moduleVal));
+  conditions.push(eq(auditLogs.action, actionVal));
 
   if (params.user_id) {
     conditions.push(eq(auditLogs.userId, params.user_id));
@@ -119,7 +122,7 @@ export async function findAuditLogs(
 ): Promise<AuditLogWithRelations[]> {
   const client = tx ?? db;
   const limitValue = params.maxrecord ?? params.limit;
-  const offset = (params.page - 1) * limitValue;
+  const offset = (params.page - 1) * params.limit;
   const whereClause = await buildConditions(params, client);
 
   const rows = await client
@@ -279,7 +282,8 @@ export async function findAuditLogsForExport(
     .leftJoin(customers, eq(auditLogs.entityId, customers.id))
     .leftJoin(suppliers, eq(auditLogs.entityId, suppliers.id))
     .where(whereClause)
-    .orderBy(desc(auditLogs.createdAt));
+    .orderBy(desc(auditLogs.createdAt))
+    .limit(10000);
 
   // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- Drizzle join inference does not narrow to AuditLogWithRelations
   return rows as AuditLogWithRelations[];
