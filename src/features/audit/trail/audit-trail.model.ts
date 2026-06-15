@@ -11,7 +11,7 @@ export type AuditLog = {
   field_label: string;
   old_value: string;
   new_value: string;
-  user: { id: string; name: string; username: string };
+  user: { id: string; name: string; username: string } | null;
   ip_address: string;
   created_at: string;
 };
@@ -44,7 +44,6 @@ export type AuditTrailState = {
   exportError: string | null;
   filters: AuditFilters;
   meta: AuditMeta;
-  displayTotalCount: number;
 };
 
 export type AuditTrailActions = {

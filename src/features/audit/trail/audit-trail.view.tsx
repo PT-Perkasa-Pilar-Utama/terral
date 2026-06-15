@@ -36,7 +36,6 @@ export function AuditTrailView({
   exportError,
   filters,
   meta,
-  displayTotalCount,
   onFilterChange,
   onExportExcel,
   onSort,
@@ -81,7 +80,7 @@ export function AuditTrailView({
         className="bg-white border-b border-gray-100 hover:bg-gray-50 transition-colors"
       >
         <td className="px-4 py-3 font-mono text-xs">{log.record_label}</td>
-        <td className="px-4 py-3">{log.user.name}</td>
+        <td className="px-4 py-3">{log.user?.name ?? "—"}</td>
         <td className="px-4 py-3">{log.field_label}</td>
         <td className="px-4 py-3">{log.old_value}</td>
         <td className="px-4 py-3">{log.new_value}</td>
@@ -105,7 +104,7 @@ export function AuditTrailView({
 
         {/* Filter Bar */}
         <div className="flex items-stretch border border-gray-300 text-sm">
-          <div className="flex items-center border-r border-gray-300 w-56 shrink-0">
+          <div className="flex items-center border-r border-gray-300 w-56 shrink-0 px-3">
             <AutocompleteField
               variant="bare"
               placeholder="Record ID"
@@ -115,7 +114,7 @@ export function AuditTrailView({
             />
           </div>
 
-          {/* Date Range — AC-14.03 */}
+          {/* Date Range */}
           <div className="flex items-center gap-2 px-3 py-2.5 border-r border-gray-300 min-w-[320px] shrink-0">
             <Calendar className="w-4 h-4 text-gray-400 shrink-0" />
             <input
@@ -167,7 +166,7 @@ export function AuditTrailView({
             <Pagination
               page={meta.page}
               limit={meta.limit}
-              totalCount={displayTotalCount}
+              totalCount={meta.total}
               onPageChange={onPageChange}
               onLimitChange={onLimitChange}
             />
