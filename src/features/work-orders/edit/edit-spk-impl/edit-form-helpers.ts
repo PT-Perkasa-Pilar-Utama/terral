@@ -3,25 +3,14 @@
 
 import type { WorkOrderDetail, WorkOrderPatch } from "@/modules/work-orders/work-orders.schema";
 
+import type { CreateWorkOrderRequest } from "@/modules/work-orders/create/create.schema";
+
 /**
  * EditFormValues requires all fields to be present.
  * Note: We cannot use the generated WorkOrderPatch directly for form state because react-hook-form
  * needs complete initial values to determine "dirty" state correctly against the server's data.
  */
-export type EditFormValues = {
-  order_date: string;
-  order_type: "trucking_material" | "trucking_only";
-  customer_id: string;
-  material_id: string | null;
-  origin_location_id: string;
-  destination_location_id: string;
-  vehicle_type: "internal" | "external";
-  vehicle_id: string;
-  driver_id: string;
-  delivery_note_number: string;
-  delivery_order_number: string | null;
-  has_travel_allowance: boolean;
-};
+export type EditFormValues = CreateWorkOrderRequest;
 
 /**
  * Note: We map the complex nested WorkOrderDetail response into a flat structure
