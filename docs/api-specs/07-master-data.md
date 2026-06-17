@@ -1,14 +1,12 @@
 # 07. Master Data
 
-All master-data endpoints back the `"Create SPK"` autocomplete flow. `GET` is available to every authenticated role. Write access (`POST` / `PATCH` / `DELETE`) is `super_admin` only.
+All master-data endpoints back the `"Create SPK"` autocomplete flow and the Sprint 4 management pages. `GET` is available to every authenticated role unless noted. Write access (`POST` / `PATCH` / `DELETE`) is `super_admin` only.
 
-> **Implementation status.** Only the entity **list** endpoints (customers, materials, locations, vehicles, drivers) and `GET /travel-allowance-rates/lookup` are real. Every `POST` / `PATCH` / `DELETE`, the `travel-allowance-rates` list, and all `users` endpoints are still Sprint-0 scaffolds returning hardcoded mock responses. See the status tracker in [\_index.md](_index.md).
->
-> **Scope.** The schemas below are the lean MVP shape that is actually implemented (the Zod schemas in `src/modules/master-data/master-data.schema.ts` are the source of truth). A richer model — `category`/`prefix` fields, server-generated codes, `suppliers`, `vehicle-categories`, vehicle dimensions, location `customer_id`/`jenis`/`hanya_asal`, driver `code` — is **planned (AC-17 through AC-24) and not yet built**. It is captured at the end of this file under [Planned enhancements](#planned-enhancements-not-yet-implemented).
+> **Implementation status.** Only the entity **list** endpoints (customers, materials, locations, vehicles, drivers) and `GET /travel-allowance-rates/lookup` are real. Every `POST` / `PATCH` / `DELETE`, the `travel-allowance-rates` list, all `users` endpoints, and all `suppliers` / `categories` endpoints are Sprint-0 scaffolds. The richer schemas below (auto-generated codes, category fields, import/export) are the Sprint 4 build target — not yet running. See the status tracker in [\_index.md](_index.md).
 
 ## Generic Shape
 
-### GET /master-data/<resource>
+### GET /master-data/\<resource\>
 
 List or autocomplete.
 
@@ -22,28 +20,64 @@ List or autocomplete.
 | `page`      | int    | `1`     | Min `1`.                                                                    |
 | `limit`     | int    | `20`    | Min `1`.                                                                    |
 
-Resource-specific query parameters are documented per subsection. `users` and `travel-allowance-rates` lists do not expose the `q`/`is_active` filters in their current scaffold.
+Resource-specific query parameters are documented per subsection.
 
 Response 200: standard collection envelope (`data` array + `meta` with `page`, `limit`, `total`).
 
-### POST /master-data/<resource>
+### POST /master-data/\<resource\>
 
 - Access: `super_admin`. Response 201 with the created row.
 
-### PATCH /master-data/<resource>/:id
+### PATCH /master-data/\<resource\>/:id
 
 - Access: `super_admin`. Body is a partial of the create body. Response 200 with the updated row.
 
-### DELETE /master-data/<resource>/:id
+### DELETE /master-data/\<resource\>/:id
 
 Soft delete; sets `is_active = false`. Historical work orders keep referencing the row.
 
 - Access: `super_admin`.
-- Response 200 (not 204):
+- Response 200:
 
 ```json
 { "success": true, "data": { "id": "uuid", "is_active": false } }
 ```
+
+## Import / Export / Template Pattern
+
+Every master-data resource exposes three additional endpoints for bulk operations (Sprint 4).
+
+### GET /master-data/\<resource\>/template
+
+Download a blank Excel template for bulk import.
+
+- Access: `super_admin`.
+- Response 200: `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` with `Content-Disposition: attachment; filename="Template <Resource>.xlsx"`.
+
+### POST /master-data/\<resource\>/import
+
+Upload an Excel file to bulk-create rows.
+
+- Access: `super_admin`.
+- Content-Type: `multipart/form-data`. Field name: `file`.
+- Validation:
+  - File extension must be `.xlsx` or `.xls`. Error: `INVALID_FILE_FORMAT` 400.
+  - File size ≤ 5 MB. Error: `FILE_TOO_LARGE` 400.
+  - Rows already present in the database (matched by natural key) are reported as conflicts. Error: `DUPLICATE_IMPORT_DATA` 409, body includes `conflicts` array.
+- Response 201:
+
+```json
+{ "success": true, "data": { "imported": 42, "skipped": 0, "conflicts": [] } }
+```
+
+### GET /master-data/\<resource\>/export
+
+Export the current active rows as an Excel file.
+
+- Access: `super_admin`.
+- Response 200: `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` with `Content-Disposition: attachment; filename="<Resource>.xlsx"`.
+
+---
 
 ## Customers (UI label: `"Pelanggan"`)
 
@@ -54,33 +88,41 @@ Path: `/master-data/customers`.
   "id": "uuid",
   "code": "CUST0009",
   "name": "PT Pembangunan Berkah Indonesia",
-  "address": "Jl. Sudirman No. 1, Jakarta",
-  "contact": "Bapak Budi 0812-9000-0001",
+  "inisial": "PBI",
+  "category": "Perusahaan",
   "is_active": true,
   "created_at": "2026-01-05T08:00:00+07:00",
   "updated_at": "2026-01-05T08:00:00+07:00"
 }
 ```
 
+`code` is auto-generated server-side in format `CUSTXXXX` (4-digit auto-increment, AC-18.09). It is not accepted in the request body.
+
 ### POST /master-data/customers
 
 ```json
 {
-  "code": "CUST0009",
   "name": "PT Pembangunan Berkah Indonesia",
-  "address": "Jl. Sudirman No. 1, Jakarta",
-  "contact": "Bapak Budi 0812-9000-0001"
+  "inisial": "PBI",
+  "category": "Perusahaan"
 }
 ```
 
-| Field     | Type   | Required |
-| --------- | ------ | -------- |
-| `code`    | string | Yes      |
-| `name`    | string | Yes      |
-| `address` | string | No       |
-| `contact` | string | No       |
+| Field      | Type   | Required | Notes                                          |
+| ---------- | ------ | -------- | ---------------------------------------------- |
+| `name`     | string | Yes      | Unique. Error: `DUPLICATE_CUSTOMER_NAME` 409   |
+| `inisial`  | string | Yes      | Abbreviated display name used on SPK print     |
+| `category` | string | Yes      | Value from categories resource (type=customer) |
 
-## Materials (UI label: `"Material"`)
+Errors:
+
+| Code                      | HTTP | Condition           |
+| ------------------------- | ---- | ------------------- |
+| `DUPLICATE_CUSTOMER_NAME` | 409  | Name already exists |
+
+---
+
+## Materials / Barang dan Jasa (UI label: `"Barang dan Jasa"`)
 
 Path: `/master-data/materials`.
 
@@ -89,6 +131,7 @@ Path: `/master-data/materials`.
   "id": "uuid",
   "code": "BMI-001",
   "name": "Abu Batu 0-5 MM EX BMI",
+  "category": "Material Batu",
   "default_unit": "ton",
   "is_active": true,
   "created_at": "2026-01-05T08:00:00+07:00",
@@ -99,14 +142,30 @@ Path: `/master-data/materials`.
 ### POST /master-data/materials
 
 ```json
-{ "code": "BMI-001", "name": "Abu Batu 0-5 MM EX BMI", "default_unit": "ton" }
+{
+  "code": "BMI-001",
+  "name": "Abu Batu 0-5 MM EX BMI",
+  "category": "Material Batu",
+  "default_unit": "ton"
+}
 ```
 
-| Field          | Type          | Required |
-| -------------- | ------------- | -------- |
-| `code`         | string        | Yes      |
-| `name`         | string        | Yes      |
-| `default_unit` | `ton` \| `m3` | Yes      |
+| Field          | Type                   | Required | Notes                                                                                               |
+| -------------- | ---------------------- | -------- | --------------------------------------------------------------------------------------------------- |
+| `code`         | string                 | Yes      | Client-supplied. Stored as uppercase. Case-insensitive unique. Error: `DUPLICATE_MATERIAL_CODE` 409 |
+| `name`         | string                 | Yes      |                                                                                                     |
+| `category`     | string                 | Yes      | Value from categories resource (type=material)                                                      |
+| `default_unit` | `ton` \| `m3` \| `RIT` | Yes      |                                                                                                     |
+
+Default category values (AC-19.03): `Material Batu`, `Material Pasir`, `Material Campuran`, `Jasa Angkut`.
+
+Errors:
+
+| Code                      | HTTP | Condition                              |
+| ------------------------- | ---- | -------------------------------------- |
+| `DUPLICATE_MATERIAL_CODE` | 409  | Code already exists (case-insensitive) |
+
+---
 
 ## Locations (UI label: `"Lokasi"`)
 
@@ -136,6 +195,15 @@ Path: `/master-data/locations`.
 | `name` | string                                       | Yes      |
 | `type` | `origin` \| `destination` \| `bidirectional` | Yes      |
 
+Both `name` and `code` are independently unique (AC-20.10, AC-20.11). The same error code is returned for either.
+
+Errors:
+
+| Code                      | HTTP | Condition           |
+| ------------------------- | ---- | ------------------- |
+| `DUPLICATE_LOCATION_NAME` | 409  | Name already exists |
+| `DUPLICATE_LOCATION_CODE` | 409  | Code already exists |
+
 ### GET /master-data/locations query parameters
 
 In addition to the generic params:
@@ -144,7 +212,52 @@ In addition to the generic params:
 | ------ | ------ | ----------------------------------------------------------------------------------------------------------------------- |
 | `type` | string | `origin`, `destination`, or `bidirectional`. Omit to return all types. Drives the asal/tujuan autocompletes (AC-02.04). |
 
-## Vehicles (UI label: `"Kendaraan"`)
+---
+
+## Suppliers / Pemasok (UI label: `"Pemasok"`)
+
+Path: `/master-data/suppliers`. New in Sprint 4 (US-22).
+
+```json
+{
+  "id": "uuid",
+  "code": "SUPP0001",
+  "name": "PT Tarabatuh Manunggal",
+  "inisial": "TTM",
+  "category": "Perusahaan",
+  "is_active": true,
+  "created_at": "2026-01-05T08:00:00+07:00",
+  "updated_at": "2026-01-05T08:00:00+07:00"
+}
+```
+
+`code` is auto-generated server-side in format `SUPPXXXX` (AC-22.04). Not accepted in request body.
+
+### POST /master-data/suppliers
+
+```json
+{
+  "name": "PT Tarabatuh Manunggal",
+  "inisial": "TTM",
+  "category": "Perusahaan"
+}
+```
+
+| Field      | Type   | Required | Notes                                          |
+| ---------- | ------ | -------- | ---------------------------------------------- |
+| `name`     | string | Yes      | Unique. Error: `DUPLICATE_SUPPLIER_NAME` 409   |
+| `inisial`  | string | Yes      | Abbreviated display name                       |
+| `category` | string | Yes      | Value from categories resource (type=supplier) |
+
+Errors:
+
+| Code                      | HTTP | Condition           |
+| ------------------------- | ---- | ------------------- |
+| `DUPLICATE_SUPPLIER_NAME` | 409  | Name already exists |
+
+---
+
+## Vehicles / Kendaraan (UI label: `"Kendaraan"`)
 
 Path: `/master-data/vehicles`.
 
@@ -153,7 +266,13 @@ Path: `/master-data/vehicles`.
   "id": "uuid",
   "plate_number": "B 9898 AKK",
   "vehicle_type": "external",
-  "capacity": "12 ton",
+  "vehicle_category": "DTT BU",
+  "length_cm": 640,
+  "width_cm": 235,
+  "height_cm": 170,
+  "volume_m3": 25.56,
+  "supplier_id": "uuid",
+  "supplier_name": "PT Tarabatuh Manunggal",
   "is_active": true,
   "created_at": "2026-01-05T08:00:00+07:00",
   "updated_at": "2026-01-05T08:00:00+07:00"
@@ -163,24 +282,46 @@ Path: `/master-data/vehicles`.
 ### POST /master-data/vehicles
 
 ```json
-{ "plate_number": "B 9898 AKK", "vehicle_type": "external", "capacity": "12 ton" }
+{
+  "plate_number": "B 9898 AKK",
+  "vehicle_type": "external",
+  "vehicle_category": "DTT BU",
+  "length_cm": 640,
+  "width_cm": 235,
+  "height_cm": 170,
+  "supplier_id": "uuid"
+}
 ```
 
-| Field          | Type                     | Required |
-| -------------- | ------------------------ | -------- |
-| `plate_number` | string                   | Yes      |
-| `vehicle_type` | `internal` \| `external` | Yes      |
-| `capacity`     | string                   | No       |
+| Field              | Type                     | Required        | Notes                                                                            |
+| ------------------ | ------------------------ | --------------- | -------------------------------------------------------------------------------- |
+| `plate_number`     | string                   | Yes             | Unique. Error: `DUPLICATE_VEHICLE_PLATE` 409                                     |
+| `vehicle_type`     | `internal` \| `external` | Yes             |                                                                                  |
+| `vehicle_category` | string                   | Yes             | One of: `DTT BU`, `DTT CDD`, `DTT GENJO`, `DTT GEARBOX`, `DTT ENGKEL` (AC-23.03) |
+| `length_cm`        | int                      | No              |                                                                                  |
+| `width_cm`         | int                      | No              |                                                                                  |
+| `height_cm`        | int                      | No              |                                                                                  |
+| `supplier_id`      | uuid                     | When `external` | Must be omitted or null for `internal` (AC-23.05). Error: `MISSING_SUPPLIER` 422 |
 
-`capacity` is optional human-readable text. Autocomplete filters out vehicles attached to an `ongoing` work order; the filter reverses when the SPK moves to `ready_to_process` (AC-06.03).
+`volume_m3` is computed server-side from `(length_cm × width_cm × height_cm) / 1_000_000`. Autocomplete filters out vehicles on an `ongoing` work order; reverses at `ready_to_process` (AC-06.03).
 
-## Drivers (UI label: `"Sopir"`)
+Errors:
+
+| Code                      | HTTP | Condition                                      |
+| ------------------------- | ---- | ---------------------------------------------- |
+| `DUPLICATE_VEHICLE_PLATE` | 409  | Plate number already registered                |
+| `MISSING_SUPPLIER`        | 422  | `vehicle_type = external` but no `supplier_id` |
+
+---
+
+## Drivers / Sopir (UI label: `"Sopir"`)
 
 Path: `/master-data/drivers`.
 
 ```json
 {
   "id": "uuid",
+  "code": "9001",
   "name": "BABAN FIRMANSYAH",
   "id_card_number": "3201011234567890",
   "driver_license_number": "B-0011223344",
@@ -191,10 +332,13 @@ Path: `/master-data/drivers`.
 }
 ```
 
+`code` is client-supplied in format `9XXX` (AC-24.05). Must be unique.
+
 ### POST /master-data/drivers
 
 ```json
 {
+  "code": "9001",
   "name": "Yusuf",
   "id_card_number": "3201011234567890",
   "driver_license_number": "B-0011223344",
@@ -202,14 +346,24 @@ Path: `/master-data/drivers`.
 }
 ```
 
-| Field                   | Type   | Required |
-| ----------------------- | ------ | -------- |
-| `name`                  | string | Yes      |
-| `id_card_number`        | string | No       |
-| `driver_license_number` | string | No       |
-| `phone`                 | string | No       |
+| Field                   | Type   | Required | Notes                                                     |
+| ----------------------- | ------ | -------- | --------------------------------------------------------- |
+| `code`                  | string | Yes      | Format `9XXX`. Unique. Error: `DUPLICATE_DRIVER_CODE` 409 |
+| `name`                  | string | Yes      | Unique. Error: `DUPLICATE_DRIVER_NAME` 409                |
+| `id_card_number`        | string | No       |                                                           |
+| `driver_license_number` | string | No       |                                                           |
+| `phone`                 | string | No       |                                                           |
 
-Availability rules mirror vehicles (AC-06.02).
+Availability mirrors vehicles (AC-06.02).
+
+Errors:
+
+| Code                    | HTTP | Condition           |
+| ----------------------- | ---- | ------------------- |
+| `DUPLICATE_DRIVER_CODE` | 409  | Code already exists |
+| `DUPLICATE_DRIVER_NAME` | 409  | Name already exists |
+
+---
 
 ## Travel Allowance Rates (UI label: `"Uang Jalan"`)
 
@@ -220,13 +374,14 @@ Path: `/master-data/travel-allowance-rates`.
   "id": "uuid",
   "origin_location": { "id": "uuid", "code": "CIAN", "name": "Cianjur" },
   "destination_location": { "id": "uuid", "code": "CIAW", "name": "Ciawi" },
+  "vehicle_category": "DTT BU",
   "amount": "500000.00",
   "currency": "IDR",
   "is_active": true
 }
 ```
 
-`amount` is returned as a numeric string. There is no `created_at` / `updated_at` on this read shape.
+Rate is now keyed on `(origin_location_id, destination_location_id, vehicle_category)`. The `vehicle_category` field aligns with the vehicles resource.
 
 ### POST /master-data/travel-allowance-rates
 
@@ -234,45 +389,54 @@ Path: `/master-data/travel-allowance-rates`.
 {
   "origin_location_id": "uuid",
   "destination_location_id": "uuid",
+  "vehicle_category": "DTT BU",
   "amount": 500000,
   "currency": "IDR"
 }
 ```
 
-| Field                     | Type   | Required | Notes              |
-| ------------------------- | ------ | -------- | ------------------ |
-| `origin_location_id`      | uuid   | Yes      |                    |
-| `destination_location_id` | uuid   | Yes      |                    |
-| `amount`                  | int    | Yes      | Non-negative.      |
-| `currency`                | string | No       | Defaults to `IDR`. |
+| Field                     | Type   | Required | Notes                                         |
+| ------------------------- | ------ | -------- | --------------------------------------------- |
+| `origin_location_id`      | uuid   | Yes      |                                               |
+| `destination_location_id` | uuid   | Yes      |                                               |
+| `vehicle_category`        | string | Yes      | One of the vehicle category values (AC-21.04) |
+| `amount`                  | int    | Yes      | Non-negative.                                 |
+| `currency`                | string | No       | Defaults to `IDR`.                            |
+
+The triple `(origin, destination, vehicle_category)` must be unique where `is_active = true`. Error: `DUPLICATE_TRAVEL_ALLOWANCE_RULE` 409.
+
+Errors:
+
+| Code                              | HTTP | Condition                                            |
+| --------------------------------- | ---- | ---------------------------------------------------- |
+| `DUPLICATE_TRAVEL_ALLOWANCE_RULE` | 409  | Active rule for this route + category already exists |
 
 ### GET /master-data/travel-allowance-rates/lookup
 
-Resolve the rate for a route, used by the `"Create SPK"` flow when computing `travel_allowance_amount`.
+Resolve the rate for a route.
 
-Query: `?origin_location_id=<uuid>&destination_location_id=<uuid>` plus **at least one** of:
+Query: `?origin_location_id=<uuid>&destination_location_id=<uuid>&vehicle_category=<string>`
 
-- `vehicle_category_id=<uuid>`
-- `vehicle_id=<uuid>`
-- `plate_number=<string>`
-
-Omitting all three is a `VALIDATION_ERROR` (400). Response 200:
+All three parameters are required. Response 200:
 
 ```json
 { "success": true, "data": { "amount": 500000, "currency": "IDR" } }
 ```
 
-`amount` is returned as an integer here (contrast with the numeric-string `amount` on the list shape).
+Errors:
 
-| Code               | HTTP | Condition                                   |
-| ------------------ | ---- | ------------------------------------------- |
-| `VALIDATION_ERROR` | 400  | Missing required ids or no vehicle selector |
+| Code                               | HTTP | Condition                                |
+| ---------------------------------- | ---- | ---------------------------------------- |
+| `VALIDATION_ERROR`                 | 400  | Missing required query params            |
+| `TRAVEL_ALLOWANCE_MAPPING_MISSING` | 404  | No active rule for this route + category |
+
+---
 
 ## Users (UI label: `"User"`)
 
 Path: `/master-data/users`. `super_admin` only for every verb (including list).
 
-Read response (`password_hash` is never returned, AC-17.01):
+Read response (`password_hash` is never returned):
 
 ```json
 {
@@ -284,29 +448,32 @@ Read response (`password_hash` is never returned, AC-17.01):
 }
 ```
 
-The read shape carries no `created_at` / `updated_at`.
-
 ### POST /master-data/users
 
 ```json
 { "name": "Andi Hidayat", "username": "Andi12", "password": "Andi123!", "role": "fieldman_1" }
 ```
 
-| Field      | Type                                          | Required | Notes        |
-| ---------- | --------------------------------------------- | -------- | ------------ |
-| `name`     | string                                        | Yes      | Min length 1 |
-| `username` | string                                        | Yes      | Min length 1 |
-| `password` | string                                        | Yes      | Min length 8 |
-| `role`     | `fieldman_1` \| `fieldman_2` \| `super_admin` | Yes      |              |
+| Field      | Type                                          | Required | Notes                                   |
+| ---------- | --------------------------------------------- | -------- | --------------------------------------- |
+| `name`     | string                                        | Yes      | Min length 1                            |
+| `username` | string                                        | Yes      | Unique. Error: `DUPLICATE_USERNAME` 409 |
+| `password` | string                                        | Yes      | Min length 8                            |
+| `role`     | `fieldman_1` \| `fieldman_2` \| `super_admin` | Yes      |                                         |
 
-- `password` is hashed via `Bun.password.hash(..., { algorithm: 'bcrypt', cost: 12 })`.
-- DELETE is soft deactivation (`is_active = false`, AC-17.08) and triggers force-logout of the target user.
+`password` is hashed via `Bun.password.hash(..., { algorithm: 'bcrypt', cost: 12 })`. DELETE is soft deactivation (`is_active = false`, AC-17.08) and triggers force-logout.
+
+Errors:
+
+| Code                 | HTTP | Condition              |
+| -------------------- | ---- | ---------------------- |
+| `DUPLICATE_USERNAME` | 409  | Username already taken |
 
 ### POST /master-data/users/:id/force-logout
 
-Invalidate every outstanding session for a user. Used by Super Admin when changing a user's role or deactivating a user (see [../technical-specs/09-authentication.md §9.5](../technical-specs/09-authentication.md)).
+Invalidate every outstanding session for a user.
 
-- Access: `super_admin`. Path param: `id` is the target user id. No request body.
+- Access: `super_admin`. No request body.
 
 Response 200:
 
@@ -314,20 +481,54 @@ Response 200:
 { "success": true, "data": { "user_id": "uuid", "invalidated_tokens": 1 } }
 ```
 
-Server behavior: blacklist each active refresh-token `jti` in Redis (`SET auth:refresh:blacklist:<jti> 1 EX <remaining_seconds>`) and write an audit entry (`action = force_logout`, `entity_type = user`). The next request from those sessions returns `401 UNAUTHORIZED`.
+Server behavior: blacklist each active refresh-token `jti` in Redis and write an audit entry (`action = force_logout`, `entity_type = user`).
 
 ---
 
-## Planned enhancements (not yet implemented)
+## Categories / Kategori (UI label: `"Manajemen Kategori"`)
 
-The following were specified in earlier drafts against AC-17 through AC-24 but are **not present in the current schemas or routes**. They are retained here as the forward design target, not as a description of running behavior. Do not integrate against them yet.
+Path: `/master-data/categories`. New in Sprint 4 (US-25). Manages the category value lists used across other master-data resources.
 
-- **Server-generated codes.** `customers.code` (`CUSTXXXX`), `suppliers.code` (`SUPPXXXX`), `materials.code` (`[PREFIX]-XXX`), `locations.code` (`[PREFIX]-[TYPE]XX`), `drivers.code` (`9XXX`) auto-generated server-side with per-prefix auto-increment. Today `code` is a required client-supplied field on customers/materials/locations and absent on drivers.
-- **Customer category + prefix.** `category` (`PERUSAHAAN` / `PERORANGAN`), `prefix` (uppercased, unique) and the errors `DUPLICATE_CUSTOMER_NAME`, `DUPLICATE_CUSTOMER_PREFIX` (AC-18.\*).
-- **Material category + RIT unit.** `category` (`MATERIAL BATU`, `MATERIAL PASIR`, `MATERIAL CAMPURAN`, `JASA ANGKUT`), `prefix`, and `default_unit = RIT` for `JASA ANGKUT` (AC-19.\*).
-- **Location ownership.** `customer_id`, `jenis` (`Plant`/`QR`/`SP`/`TB`), `hanya_asal` flag and the `[PREFIX]-[TYPE]XX` code scheme (AC-20.\*).
-- **Suppliers resource.** `/master-data/suppliers` (`code`, `name`, `category`, `DUPLICATE_SUPPLIER_NAME`) (AC-22.\*).
-- **Vehicle categories resource.** `/master-data/vehicle-categories` (`DTT GENJO`, `DTT GEARBOX`, `DTT BU`, `DT CDD`, `DT ENGKEL`).
-- **Vehicle enrichment.** `vehicle_category_id`, `supplier_id` (required for `external`), dimensions `length`/`width`/`height`, computed `volume`, plus `INVALID_VEHICLE_TYPE` / `MISSING_SUPPLIER` errors (AC-23.\*).
-- **Travel-allowance per vehicle category.** Rate keyed on `(origin, destination, vehicle_category_id)` with `DUPLICATE_TRAVEL_ALLOWANCE_RULE` and `TRAVEL_ALLOWANCE_MAPPING_MISSING` / `VEHICLE_NOT_FOUND` on lookup. Today the rate is keyed on `(origin, destination)` only and the lookup vehicle selector is accepted but does not yet narrow by category.
-- **Name-uniqueness errors.** `DUPLICATE_CUSTOMER_NAME`, `DUPLICATE_SUPPLIER_NAME`, `DUPLICATE_DRIVER_NAME`, `DUPLICATE_VEHICLE_PLATE`, `DUPLICATE_USERNAME` (the scaffolded writes do not enforce uniqueness yet).
+```json
+{
+  "id": "uuid",
+  "type": "customer",
+  "name": "Perusahaan",
+  "is_active": true
+}
+```
+
+`type` values and their UI labels (AC-25.01):
+
+| `type`     | UI column label             |
+| ---------- | --------------------------- |
+| `customer` | Kategori Pelanggan          |
+| `supplier` | Kategori Pemasok            |
+| `material` | Kategori Barang dan Jasa    |
+| `vehicle`  | Kategori Kendaraan          |
+| `unit`     | Kategori Unit Jual dan Beli |
+
+### GET /master-data/categories query parameters
+
+In addition to the generic params:
+
+| Param  | Type   | Description                                |
+| ------ | ------ | ------------------------------------------ |
+| `type` | string | Filter by category type (e.g. `customer`). |
+
+### POST /master-data/categories
+
+```json
+{ "type": "customer", "name": "Gabungan" }
+```
+
+| Field  | Type   | Required | Notes                                                              |
+| ------ | ------ | -------- | ------------------------------------------------------------------ |
+| `type` | string | Yes      | One of the type values above.                                      |
+| `name` | string | Yes      | Unique per `type`. Error: `DUPLICATE_CATEGORY_NAME` 409 (AC-25.05) |
+
+Errors:
+
+| Code                      | HTTP | Condition                              |
+| ------------------------- | ---- | -------------------------------------- |
+| `DUPLICATE_CATEGORY_NAME` | 409  | Name already exists within this `type` |
