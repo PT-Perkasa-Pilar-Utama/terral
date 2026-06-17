@@ -42,7 +42,7 @@ function VoucherHeaderSlot({ workOrder }: { workOrder: WorkOrderDetail }): JSX.E
         <>
           <Badge variant={variant}>
             <Circle size={8} strokeWidth={4} className="mr-1.5" />
-            {VOUCHER_STATUS_PILL_LABEL[voucher.status]}
+            Voucher {VOUCHER_STATUS_PILL_LABEL[voucher.status]}
           </Badge>
           <div className="w-px h-5 bg-gray-200 mx-2" />
         </>
