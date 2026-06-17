@@ -14,6 +14,7 @@ import Button from "@/components/button";
 import { useProcessSpkPresenter } from "./process-spk.presenter";
 import { SectionOneDataGrid } from "./process-spk-impl/section-one-data-grid";
 import { SectionTwoVolumeForm } from "./process-spk-impl/section-two-volume-form";
+import { VOUCHER_STATUS_PILL_LABEL } from "@terral/shared";
 import type { VoucherStatus } from "@terral/shared";
 import { SectionThreeAttachments } from "./process-spk-impl/section-three-attachments";
 import { getWorkOrderBackRoute } from "@/features/work-orders/routing";
@@ -22,28 +23,23 @@ export type ProcessSpkViewProps = {
   workOrderId: string;
 };
 
-type VoucherStatusConfig = {
-  label: string;
-  variant: BadgeVariant;
-};
-
-const VOUCHER_STATUS_MAP: Record<VoucherStatus, VoucherStatusConfig> = {
-  redeemed: { label: "Voucher Ditukarkan", variant: "success" },
-  active: { label: "Voucher Aktif", variant: "info" },
-  invalidated: { label: "Voucher Dibatalkan", variant: "warning" },
+const VOUCHER_STATUS_VARIANT: Record<VoucherStatus, BadgeVariant> = {
+  redeemed: "success",
+  active: "warning",
+  invalidated: "warning",
 };
 
 function VoucherHeaderSlot({ workOrder }: { workOrder: WorkOrderDetail }): JSX.Element | null {
   const voucher = workOrder.primary_voucher;
   if (!voucher) return null;
 
-  const config = VOUCHER_STATUS_MAP[voucher.status];
+  const variant = VOUCHER_STATUS_VARIANT[voucher.status];
 
   return (
     <>
-      <Badge variant={config.variant}>
+      <Badge variant={variant}>
         <Circle size={8} strokeWidth={4} className="mr-1.5" />
-        {config.label}
+        {VOUCHER_STATUS_PILL_LABEL[voucher.status]}
       </Badge>
       <div className="w-px h-5 bg-gray-200 mx-2" />
       <button
