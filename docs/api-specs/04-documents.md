@@ -6,7 +6,29 @@ Return the print-ready HTML for an SPK. Used by the `/print/work-orders/[id]` pa
 
 - Access: All authenticated roles
 
-Response 200: `text/html` containing the two-copy SPK layout required by AC-04.01 and AC-04.04.
+Response 200: `text/html` containing the SPK print layout required by AC-04.01, AC-04.04, and AC-26.03.
+
+**Print format (AC-26.03) — A5 Portrait:**
+
+| Field            | Notes                                        |
+| ---------------- | -------------------------------------------- |
+| Nama Perusahaan  | PT Bangun Djaja Sentosa (static)             |
+| No. SPK          | `work_order_number` or `display_number`      |
+| Tanggal Order    | DD-MM-YYYY                                   |
+| Jenis Order      |                                              |
+| Pelanggan        | `inisial` (abbreviated name) of the customer |
+| Material         |                                              |
+| Lokasi Asal      |                                              |
+| Lokasi Tujuan    |                                              |
+| Jenis Kendaraan  |                                              |
+| Nopol Kendaraan  |                                              |
+| Nama Sopir       |                                              |
+| No. Surat Jalan  |                                              |
+| Nomor DO         |                                              |
+| Total Uang Jalan | Section "Rincian Uang Jalan" — total only    |
+| Dicetak oleh     | Fieldman 1 `name` and `username`             |
+
+No signature column. No duplicate copy.
 
 ## GET /documents/vouchers/:id
 
@@ -15,14 +37,17 @@ Return the primary voucher print HTML. The SVG QR is inline in the HTML.
 - Access: `fieldman_1`, `super_admin`
 - Path param: `id` is the voucher id.
 
-Response 200: `text/html` with the voucher layout required by AC-04.03:
+Response 200: `text/html` with the voucher layout required by AC-04.03 and AC-26.01.
+
+**Print format (AC-26.01) — A5 Landscape:**
 
 ```
 VOUCHER UANG JALAN
-Nama Sopir : Yusuf
-No. Kend.  : B 9898 AKK
-Tujuan     : Cianjur
-Nilai      : Rp 500.000
+Nama Sopir    : Dadan Mukthar
+No. Kend.     : B 9898 AKK
+Tujuan        : Cimanggis
+Nilai         : Rp. 550,000.-
+Tanggal Cetak : 03-06-2026
 
 [ QR Code ]
 
@@ -32,7 +57,11 @@ UANG DIBERIKAN SAAT KETERANGAN BERHASIL MUNCUL
 JANGAN SAMPAI HILANG
 ```
 
+`Tanggal Cetak` is the server-side timestamp of the print request (DD-MM-YYYY). Amount formatted as `Rp. X,XXX.-`.
+
 The print endpoint always renders the most recently issued QR for the voucher row, regardless of status. A redeemed voucher still renders for historical viewing inside Detail SPK and Riwayat Pencairan. The `"Reprint Voucher UJ"` action menu item is hidden in the UI when the voucher is `redeemed` (AC-13.05, AC-13.07).
+
+Per AC-26.02: reprint from the action column opens a new print-preview tab with the same QR. The QR is only refreshed (invalidated and reissued) when the `travel_allowance_amount` changes — i.e., via `POST /documents/vouchers/:id/reprint`, not on every print.
 
 Errors:
 
