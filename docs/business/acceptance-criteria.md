@@ -1,23 +1,27 @@
 # Acceptance Criteria — Index
 
-This file is an index. The full Given/When/Then bodies live in the per-sprint files under [`acceptance-criteria-breakdown/`](acceptance-criteria-breakdown/). Each entry below lists `AC-ID — Scenario` with the user story id; click through to the sprint file for the full scenario.
+This file is an index. The full Given/When/Then bodies live in the per-sprint files under
+[`acceptance-criteria-breakdown/`](acceptance-criteria-breakdown/). Each entry below lists
+`AC-ID — Scenario` with the user story id; click through to the sprint file for the full scenario.
 
 Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, grouped under its user story.
 
 ## Sprints at a Glance
 
-| Sprint   | Goal                                | User Stories                                                  | AC Count |
-| :------- | :---------------------------------- | :------------------------------------------------------------ | :------- |
-| Sprint 1 | Create SPK + Login + List shells    | US-01, US-02, US-03, US-04, US-13, US-15, US-16               | 57       |
-| Sprint 2 | Selesai + Proses SPK + Audit        | US-06, US-07, US-08, US-09, US-14                             | 39       |
-| Sprint 3 | Edit SPK + Detail SPK + UJ Tambahan | US-05, US-10, US-11, US-12                                    | 34       |
-| Sprint 4 | Master Data                         | US-17, US-18, US-19, US-20, US-21, US-22, US-23, US-24, US-25 | 86       |
+| Sprint   | User Stories                                           | AC Count |
+| :------- | :----------------------------------------------------- | :------- |
+| Sprint 1 | US-01, US-02, US-03, US-04, US-13, US-15, US-16        | 57       |
+| Sprint 2 | US-06, US-07, US-08, US-09, US-14                      | 39       |
+| Sprint 3 | US-05, US-10, US-11, US-12, US-17, US-26               | 46       |
+| Sprint 4 | US-18, US-19, US-20, US-21, US-22, US-23, US-24, US-25 | 138      |
 
-## Sprint 1 — Create SPK + Login + List shells
+## Sprint 1
+
+**Goal:** Fieldman 1 logs in, creates an SPK, prints the SPK and "Voucher Uang Jalan", and sees it on the Ongoing list. All roles can log in.
 
 [Full bodies →](acceptance-criteria-breakdown/acceptance-criteria-sprint-1.md)
 
-### US-01 Membuat SPK Baru (Fieldman 1)
+### US-01 — Membuat SPK Baru (Fieldman 1)
 
 - AC-01.01 — Mengakses halaman Buat SPK (+)
 - AC-01.02 — Melihat tombol yang aktif saat pengisian form SPK
@@ -40,7 +44,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-01.19 — Melihat validasi error No. DO yang sudah pernah digunakan
 - AC-01.20 — Melihat validasi error Surat Jalan dan No. DO yang sudah pernah digunakan
 
-### US-02 Mengisi Data di Field Auto Complete (Fieldman 1)
+### US-02 — Mengisi Data di Field Auto Complete (Fieldman 1)
 
 - AC-02.01 — Filter list pelanggan di field Nama Pelanggan berdasarkan kata kunci
 - AC-02.02 — Memilih pelanggan dari hasil filter
@@ -52,7 +56,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-02.08 — Hasil pencarian kosong jika data tidak ditemukan
 - AC-02.09 — Menghapus input untuk melihat semua data kembali
 
-### US-03 Mengisi Uang Jalan Otomatis (Fieldman 1)
+### US-03 — Mengisi Uang Jalan Otomatis (Fieldman 1)
 
 - AC-03.01 — Auto-fill di field uang jalan dari database relasi lokasi
 - AC-03.02 — Field uang jalan menjadi read-only setelah auto-fill
@@ -61,7 +65,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-03.05 — Tidak ada voucher uang jalan yang dicetak jika uang jalan tidak diisi
 - AC-03.06 — Melihat tombol aktif yang bisa diakses di kolom Action setelah membuat SPK dengan tanpa Uang Jalan Dimuka
 
-### US-04 Mencetak SPK dan Voucher Uang Jalan (Fieldman 1)
+### US-04 — Mencetak SPK dan Voucher Uang Jalan (Fieldman 1)
 
 - AC-04.01 — Mencetak 2 lembar dokumen SPK
 - AC-04.02 — Mencetak 1 lembar Voucher Uang Jalan
@@ -69,7 +73,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-04.04 — Melihat format SPK yang akan dicetak
 - AC-04.05 — Tombol Cetak disabled sebelum SPK disimpan dan dikirim
 
-### US-13 Sub-menu SPK per-Status (Fieldman 1, Fieldman 2, Super Admin)
+### US-13 — Sub-menu SPK per-Status (Fieldman 1, Fieldman 2, Super Admin)
 
 - AC-13.01 — Melihat SPK dengan status Ongoing
 - AC-13.02 — Melihat SPK dengan status Ready to Process
@@ -85,30 +89,30 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-13.12 — Melihat kolom action di SPK yang berstatus Done untuk Fieldman 2
 - AC-13.13 — Melihat kolom action di SPK yang berstatus Done untuk Super Admin
 
-### US-15 Login Akun (Fieldman 1, Fieldman 2, Super Admin)
+### US-15 — Login Akun (Fieldman 1, Fieldman 2, Super Admin)
 
 - AC-15.01 — Login Akun Berhasil
 - AC-15.02 — Melihat notifikasi success login
 - AC-15.03 — Login Akun Gagal karena salah memasukkan username dan/atau password
 
-### US-16 Logout Akun (Fieldman 1, Fieldman 2, Super Admin)
+### US-16 — Logout Akun (Fieldman 1, Fieldman 2, Super Admin)
 
 - AC-16.01 — Logout Akun
 
----
+## Sprint 2
 
-## Sprint 2 — Selesai + Proses SPK + Audit
+**Goal:** Fieldman 2 moves work orders Ongoing → Ready to Process, completes the three-section "Proses SPK" flow, and submits to Done. Super Admin queries the Audit Trail and exports to Excel.
 
 [Full bodies →](acceptance-criteria-breakdown/acceptance-criteria-sprint-2.md)
 
-### US-06 Menyelesaikan SPK (Status Ready) (Fieldman 2)
+### US-06 — Menyelesaikan SPK (Status Ready) (Fieldman 2)
 
 - AC-06.01 — Status SPK berubah dari Ongoing ke Ready To Process
 - AC-06.02 — Supir menjadi Available setelah SPK berubah ke status Ready To Process
 - AC-06.03 — Kendaraan menjadi Available setelah SPK berubah ke status Ready To Process
 - AC-06.04 — Tombol Action berubah setelah status Ready To Process
 
-### US-07 Mengedit SPK saat Proses SPK (Fieldman 2)
+### US-07 — Mengedit SPK saat Proses SPK (Fieldman 2)
 
 - AC-07.01 — Membuka halaman Proses SPK
 - AC-07.02 — Semua data SPK ditampilkan di Section I
@@ -121,21 +125,21 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-07.09 — Menyimpan hasil pengeditan detail SPK secara keseluruhan
 - AC-07.10 — Menyelesaikan pemeriksaan data SPK di Section I
 
-### US-08 Memproses SPK (Input Detail SPK 2) (Fieldman 2)
+### US-08 — Memproses SPK (Input Detail SPK 2) (Fieldman 2)
 
 - AC-08.01 — Melihat isi form di dalam accordion list dari Section II - Detail SPK 2
 - AC-08.02 — Mengisi Detail SPK di section II dengan data volume
 - AC-08.03 — Melihat hasil kalkulasi otomatis Volume Loading di kolom Kubikasi (M3)
-- AC-08.04 — Melihat hasil kalkulasi otomatis Volume Unloading di kolom Kubikasi M3 dan Selisih
+- AC-08.04 — Melihat hasil kalkulasi otomatis Volume Unloading di kolom Kubikasi M3
 - AC-08.05 — Melihat hasil kalkulasi Volume Loading dan Volume Unloading di baris Selisih Volume
-- AC-08.06 — Section 3 terbuka setelah Section 2 selesai
+- AC-08.06 — Mengisi baris Density dengan bilangan 0
+- AC-08.07 — Section 3 terbuka setelah Section 2 selesai
 
-### US-09 Upload Lampiran SPK (Fieldman 2)
+### US-09 — Upload Lampiran SPK (Fieldman 2)
 
 - AC-09.01 — Melihat windows file explorer terbuka untuk upload file lampiran
 - AC-09.02 — Upload lampiran untuk setiap kategori
 - AC-09.03 — Tombol Select File berubah menjadi Change File ketika berhasil upload file lampiran SPK
-- AC-09.04 — Beberapa kategori tidak dapat menampung multiple files
 - AC-09.05 — Kategori Lain-Lain dapat menampung multiple files
 - AC-09.06 — Upload lampiran SPK dengan format file selain pdf
 - AC-09.07 — Upload file lampiran SPK dengan ukuran file melebihi 5 MB
@@ -148,20 +152,20 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-09.14 — SPK berpindah ke halaman Surat Perintah Kerja (SPK) yang berstatus Done
 - AC-09.15 — Nomor SPK ditambah prefix sesuai jenis order
 
-### US-14 Melihat Riwayat Perubahan Data SPK (Super Admin)
+### US-14 — Melihat Riwayat Perubahan Data SPK (Super Admin)
 
 - AC-14.01 — Mengakses halaman menu Edit History
 - AC-14.02 — Filter tampilan daftar Edit History berdasarkan Record ID
 - AC-14.03 — Filter tampilan daftar Edit History berdasarkan Date Range
 - AC-14.04 — Export tabel detail perubahan SPK ke dalam format file Excel
 
----
+## Sprint 3
 
-## Sprint 3 — Edit SPK + Detail SPK + UJ Tambahan
+**Goal:** Super Admin adds "Uang Jalan Tambahan" on redeemed work orders. "Detail SPK" and "Riwayat Pencairan" are complete. "Edit SPK" covers every role-and-status combination.
 
 [Full bodies →](acceptance-criteria-breakdown/acceptance-criteria-sprint-3.md)
 
-### US-05 Menambah Uang Jalan (Super Admin)
+### US-05 — Menambah Uang Jalan (Super Admin)
 
 - AC-05.01 — Melihat tombol Penambah UJ muncul di kolom Action ketika Uang Jalan dari SPK yang dibuat sudah dicairkan
 - AC-05.02 — Mengkases halaman edit untuk menambahkan Uang Jalan
@@ -171,7 +175,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-05.06 — Tombol Print Voucher UJ Tambahan muncul di kolom Action
 - AC-05.07 — Total uang jalan terakumulasi
 
-### US-10 Mengedit SPK (Fieldman 1, Fieldman 2, Super Admin)
+### US-10 — Mengedit SPK (Fieldman 1, Fieldman 2, Super Admin)
 
 - AC-10.01 — Membuka form Edit SPK
 - AC-10.02 — Fieldman1 mengedit field SPK yang diizinkan
@@ -190,7 +194,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-10.15 — Redirect ke halaman Surat Perintah Kerja (SPK) yang berstatus Ongoing ataupun Done setelah berhasil mengirim perubahan SPK di masing-masing status
 - AC-10.16 — Perubahan tercatat di Edit History
 
-### US-11 Melihat Detail SPK (Fieldman 1, Fieldman 2, Super Admin)
+### US-11 — Melihat Detail SPK (Fieldman 1, Fieldman 2, Super Admin)
 
 - AC-11.01 — Melihat halaman Detail SPK yang berstatus Ongoing
 - AC-11.02 — Melihat halaman Detail SPK yang berstatus Ready To Process
@@ -199,7 +203,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-11.05 — Melihat status voucher uang jalan tambahan di halaman detail SPK
 - AC-11.06 — Melihat informasi riwayat pencairan uang jalan
 
-### US-12 Mencetak Voucher Uang Jalan Tambahan (Fieldman 1, Super Admin)
+### US-12 — Mencetak Voucher Uang Jalan Tambahan (Fieldman 1, Super Admin)
 
 - AC-12.01 — Melihat tombol Print Voucher UJ Tambahan muncul di kolom Action dari SPK
 - AC-12.02 — Mencetak voucher uang jalan tambahan
@@ -207,11 +211,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-12.04 — Voucher Uang Jalan Tambahan memiliki QR Code yang berbeda dan terpisah dari Voucher Uang Jalan
 - AC-12.05 — Voucher Uang Jalan Tambahan dan Voucher Uang Jalan dicairkan secara terpisah
 
-## Sprint 4 — Master Data
-
-[Full bodies →](acceptance-criteria-breakdown/acceptance-criteria-sprint-4.md)
-
-### US-17 — User Management
+### US-17 — User Management (Super Admin)
 
 - AC-17.01 — Mengakses menu Manajemen User
 - AC-17.02 — Melihat modal Tambah User
@@ -223,78 +223,120 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-17.08 — Menghapus pengguna dari sistem
 - AC-17.09 — Membatalkan penghapusan pengguna dari sistem
 
-### US-18 — Master Data Pelanggan
+### US-26 — Enhancement : Format SPK dan Voucher Uang Jalan (Fieldman 1)
+
+- AC-26.01 — Melihat format Voucher Uang Jalan yang akan dicetak
+- AC-26.02 — Mencetak kembali voucher uang jalan
+- AC-26.03 — Melihat format SPK yang akan dicetak
+
+## Sprint 4
+
+**Goal:** Super Admin manages every master-data entity end-to-end.
+
+[Full bodies →](acceptance-criteria-breakdown/acceptance-criteria-sprint-4.md)
+
+### US-18 — Master Data Pelanggan (Super Admin)
 
 - AC-18.01 — Mengakses menu Data Pelanggan
 - AC-18.02 — Melihat modal Tambah Pelanggan
 - AC-18.03 — Menambahkan data pelanggan baru
-- AC-18.04 — Melihat kolom Kode ID Pelanggan terisi secara otomatis ketika berhasil menambahkan pelanggan baru
-- AC-18.05 — Menambahkan data pelanggan baru dengan nama pelanggan yang pernah ditambahkan
-- AC-18.06 — Menambahkan data pelanggan baru dengan Prefix ID Lokasi Pelanggan yang sudah dipakai
-- AC-18.07 — Prefix ID Lokasi Pelanggan bersifat case insensitive
-- AC-18.08 — Prefix ID Lokasi Pelanggan secara otomatis tersimpan dengan huruf kapital
-- AC-18.09 — Melihat modal Edit Pelanggan
-- AC-18.10 — Mengubah data pelanggan
-- AC-18.11 — Melihat modal konfirmasi penghapusan data pelanggan
-- AC-18.12 — Menghapus data pelanggan dari sistem
-- AC-18.13 — Membatalkan penghapusan data pelanggan dari sistem
+- AC-18.04 — Download file template
+- AC-18.05 — Melihat windows file explorer terbuka untuk upload file data pelanggan
+- AC-18.06 — Menambahkan data pelanggan baru dengan import file
+- AC-18.07 — Upload file data pelanggan dengan format file selain excel
+- AC-18.08 — Upload file data pelanggan dengan ukuran file lebih besar daru
+- AC-18.09 — Melihat kolom Kode ID Pelanggan terisi secara otomatis ketika berhasil menambahkan pelanggan baru
+- AC-18.10 — Menambahkan data pelanggan baru dengan nama pelanggan yang pernah ditambahkan
+- AC-18.11 — Melihat validasi dari sistem ketika file yang diupload memiliki data yang sama dengan data yang ada di database
+- AC-18.12 — Melihat modal Edit Pelanggan
+- AC-18.13 — Mengubah data pelanggan
+- AC-18.14 — Melihat modal konfirmasi penghapusan data pelanggan
+- AC-18.15 — Menghapus data pelanggan dari sistem
+- AC-18.16 — Membatalkan penghapusan data pelanggan dari sistem
+- AC-18.17 — Export tabel data Pelanggan
 
-### US-19 — Master Data Barang dan Jasa
+### US-19 — Master Data Barang dan Jasa (Super Admin)
 
 - AC-19.01 — Mengakses halaman menu Data Barang dan Jasa
 - AC-19.02 — Melihat modal Tambah Barang Jasa Baru
 - AC-19.03 — Melihat list dari dropdown Kategori Barang Jasa
 - AC-19.04 — Menambahkan barang dan jasa baru
-- AC-19.05 — Kode ID Barang auto-generated setelah berhasil menambahkan barang dan jasa baru
+- AC-19.05 — Menambahkan barang dan jasa baru dengan Kode ID Barang yang sudah ditambahkan sebelumnya
 - AC-19.06 — Kode ID Barang bersifat case insensitive
 - AC-19.07 — Kode ID Barang secara otomatis tersimpan dengan huruf kapital
-- AC-19.08 — Melihat modal Edit Barang Jasa
-- AC-19.09 — Mengubah data barang dan jasa yang sudah tersimpan
-- AC-19.10 — Melihat modal konfirmasi penghapusan data
-- AC-19.11 — Menghapus data barang dan jasa
-- AC-19.12 — Batal menghapus data barang dan jasa
+- AC-19.08 — Download file template
+- AC-19.09 — Melihat windows file explorer terbuka untuk upload file data barang dan jasa
+- AC-19.10 — Menambahkan data barang dan jasa baru dengan import file
+- AC-19.11 — Upload file data barang dan jasa dengan format file selain excel
+- AC-19.12 — Upload file data barang dan jasa dengan ukuran file lebih besar dari 5 MB
+- AC-19.13 — Melihat validasi dari sistem ketika file yang diupload memiliki data yang sama dengan data yang ada di database
+- AC-19.14 — Melihat modal Edit Barang Jasa
+- AC-19.15 — Mengubah data barang dan jasa yang sudah tersimpan
+- AC-19.16 — Melihat modal konfirmasi penghapusan data
+- AC-19.17 — Menghapus data barang dan jasa
+- AC-19.18 — Batal menghapus data barang dan jasa
+- AC-19.19 — Export tabel data Barang dan Jasa
 
-### US-20 — Master Data Lokasi
+### US-20 — Master Data Lokasi (Super Admin)
 
 - AC-20.01 — Mengakses menu Data Lokasi
 - AC-20.02 — Melihat modal Tambah Lokasi Baru
 - AC-20.03 — Menambahkan lokasi baru
-- AC-20.04 — Menambahkan lokasi baru hanya untuk lokasi asal
-- AC-20.05 — Lokasi baru yang ditambahkan hanya untuk lokasi asal tidak dapat dipilih sebagai lokasi tujuan saat pembuatan SPK
-- AC-20.06 — Melihat kode lokasi hasil auto-generated
-- AC-20.07 — Menambahkan lokasi baru dengan data yang sudah pernah ditambahkan sebelumnya
-- AC-20.08 — Melihat modal Edit Lokasi
-- AC-20.09 — Mengubah data lokasi
-- AC-20.10 — Melihat modal konfirmasi penghapusan lokasi
-- AC-20.11 — Menghapus lokasi
-- AC-20.12 — Membatalkan penghapusan lokasi
+- AC-20.04 — Download file template
+- AC-20.05 — Melihat windows file explorer untuk upload file data lokasi baru
+- AC-20.06 — Menambahkan data lokasi baru dengan import file
+- AC-20.07 — Upload file data lokasi baru dengan format file selain Excel
+- AC-20.08 — Upload file data lokasi baru dengan ukuran file lebih dari 5 MB
+- AC-20.09 — Validasi jika data yang diupload duplikat dengan data yang tersimpan di database
+- AC-20.10 — Menambahkan lokasi baru dengan nama lokasi yang sudah pernah ditambahkan sebelumnya
+- AC-20.11 — Menambahkan lokasi baru dengan Kode ID Lokasi yang sudah pernah ditambahkan sebelumnya
+- AC-20.12 — Melihat modal Edit Lokasi
+- AC-20.13 — Mengubah data lokasi
+- AC-20.14 — Melihat modal konfirmasi penghapusan lokasi
+- AC-20.15 — Menghapus lokasi
+- AC-20.16 — Membatalkan penghapusan lokasi
+- AC-20.17 — Export tabel data Lokasi
 
-### US-21 — Master Data Uang Jalan
+### US-21 — Master Data Uang Jalan (Super Admin)
 
 - AC-21.01 — Mengakses menu Daftar Uang Jalan
 - AC-21.02 — Melihat modal Tambah Uang Jalan
 - AC-21.03 — Menambahkan aturan uang jalan baru
 - AC-21.04 — Menambahkan aturan uang jalan baru dengan memasukkan lokasi asal, lokasi tujuan dan kategori kendaraan yang sama persis dengan yang sudah ditambahkan
-- AC-21.05 — Melihat modal Edit Uang Jalan
-- AC-21.06 — Mengubah aturan uang jalan
-- AC-21.07 — Melihat modal konfirmasi penghapusan uang jalan
-- AC-21.08 — Menghapus aturan uang jalan
-- AC-21.09 — Membatalkan penghapusan aturan uang jalan
+- AC-21.05 — Download file template uang jalan
+- AC-21.06 — Melihat windows explorer untuk dapat upload file uang jalan
+- AC-21.07 — Menambahkan aturan uang jalan baru dengan import file
+- AC-21.08 — Upload file aturan uang jalan baru dengan format file selain Excel
+- AC-21.09 — Upload file aturan uang jalan baru dengan ukuran file lebih dari 5 MB
+- AC-21.10 — Validasi duplikasi data dari file yang diupload dengan data yang tersimpan di database
+- AC-21.11 — Melihat modal Edit Uang Jalan
+- AC-21.12 — Mengubah aturan uang jalan
+- AC-21.13 — Melihat modal konfirmasi penghapusan uang jalan
+- AC-21.14 — Menghapus aturan uang jalan
+- AC-21.15 — Membatalkan penghapusan aturan uang jalan
+- AC-21.16 — Export tabel Uang Jalan
 
-### US-22 — Master Data Pemasok
+### US-22 — Master Data Pemasok (Super Admin)
 
 - AC-22.01 — Mengakses menu Data Pemasok
 - AC-22.02 — Melihat modal Tambah Pemasok Baru
 - AC-22.03 — Menambahkan pemasok baru
 - AC-22.04 — Melihat Kode ID Pemasok sudah auto-generated
 - AC-22.05 — Menambahkan pemasok baru dengan nama pemasok yang sudah ditambahkan sebelumnya
-- AC-22.06 — Melihat modal Edit Pemasok
-- AC-22.07 — Mengubah data pemasok
-- AC-22.08 — Melihat modal konfirmasi penghapusan data pemasok
-- AC-22.09 — Menghapus data pemasok
-- AC-22.10 — Membatalkan penghapusan data pemasok
+- AC-22.06 — Download file template
+- AC-22.07 — Melihat windows file explorer untuk upload file data pemasok baru
+- AC-22.08 — Menambahkan pemasok baru dengan import file
+- AC-22.09 — Upload file dengan format file selain Excel
+- AC-22.10 — Upload file dengan ukuran lebih dari 5 MB
+- AC-22.11 — Melihat validasi dari sistem ketika file yang diupload memiliki data yang sama dengan data yang ada di database
+- AC-22.12 — Melihat modal Edit Pemasok
+- AC-22.13 — Mengubah data pemasok
+- AC-22.14 — Melihat modal konfirmasi penghapusan data pemasok
+- AC-22.15 — Menghapus data pemasok
+- AC-22.16 — Membatalkan penghapusan data pemasok
+- AC-22.17 — Export tabel daftar pemasok
 
-### US-23 — Master Data Kendaraan
+### US-23 — Master Data Kendaraan (Super Admin)
 
 - AC-23.01 — Mengakses menu Data Kendaraan
 - AC-23.02 — Melihat modal Tambah Kendaraan Baru
@@ -302,25 +344,55 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-23.04 — Menambah kendaraan baru
 - AC-23.05 — Dropdown Nama Pemasok Kendaraan menjadi disable ketika jenis kendaraan yang dipilih adalah kendaraan internal
 - AC-23.06 — Menambah kendaraan baru dengan Nopol Kendaraan yang sudah ditambahkan
-- AC-23.07 — Melihat modal Edit Data Kendaraan
-- AC-23.08 — Mengubah data kendaraan yang sudah ditambahkan
-- AC-23.09 — Melihat modal penghapusan data kendaraan
-- AC-23.10 — Menghapusa data kendaraan
-- AC-23.11 — Membatalkan penghapusan data kendaraan
+- AC-23.07 — Download file template
+- AC-23.08 — Melihat windows file explorer untuk upload file data kendaraan baru
+- AC-23.09 — Menambahkan kendaraan baru dengan import file
+- AC-23.10 — Upload file dengan format file selain Excel
+- AC-23.11 — Upload file dengan ukuran lebih dari 5 MB
+- AC-23.12 — Melihat validasi dari sistem ketika file yang diupload memiliki data yang sama dengan data yang ada di database
+- AC-23.13 — Melihat modal Edit Data Kendaraan
+- AC-23.14 — Mengubah data kendaraan yang sudah ditambahkan
+- AC-23.15 — Melihat modal penghapusan data kendaraan
+- AC-23.16 — Menghapusa data kendaraan
+- AC-23.17 — Membatalkan penghapusan data kendaraan
+- AC-23.18 — Export tabel daftar kendaraan
 
-### US-24 — Master Data Supir
+### US-24 — Master Data Supir (Super Admin)
 
 - AC-24.01 — Mengakses menu Data Sopir
 - AC-24.02 — Melihat modal Tambah Sopir Baru
 - AC-24.03 — Menambahkan data sopir baru
-- AC-24.04 — Melihat Kode ID Sopir sudah auto-generated
-- AC-24.05 — Menambahkan data sopir baru dengan nama sopir yang sama
-- AC-24.06 — Melihat modal Edit Data Sopir
-- AC-24.07 — Mengubah data sopir
-- AC-24.08 — Melihat modal konfirmasi penghapusan data supir yang sudah ditambahkan
-- AC-24.09 — Menghapus data sopir yang dipilih
-- AC-24.10 — Membatalkan penghapusan data sopir
+- AC-24.04 — Menambahkan data sopir baru dengan nama sopir yang sama
+- AC-24.05 — Menambahkan data sopir baru dengan Kode ID Sopir yang sama dan Nama Sopir yang berbeda
+- AC-24.06 — Download file template
+- AC-24.07 — Melihat windows file explorer untuk upload file data sopir baru
+- AC-24.08 — Menambahkan sopir baru dengan import file
+- AC-24.09 — Upload file dengan format file selain Excel
+- AC-24.10 — Upload file dengan ukuran lebih dari 5 MB
+- AC-24.11 — Melihat validasi dari sistem ketika file yang diupload memiliki data yang sama dengan data yang ada di database
+- AC-24.12 — Melihat modal Edit Data Sopir
+- AC-24.13 — Mengubah data sopir
+- AC-24.14 — Melihat modal konfirmasi penghapusan data supir yang sudah ditambahkan
+- AC-24.15 — Menghapus data sopir yang dipilih
+- AC-24.16 — Membatalkan penghapusan data sopir
+- AC-24.17 — Export tabel daftar sopir
 
-### US-25 — Master Data Kategori
+### US-25 — Master Data Kategori (Super Admin)
 
-> Note: No acceptance criteria defined for this story in the source document.
+- AC-25.01 — Mengakses menu Manajemen Kategori
+- AC-25.02 — Melihat modal Tambah Kategori Baru
+- AC-25.03 — Melihat daftar dropdown Pilih Kategori
+- AC-25.04 — Menambahkan kategori baru
+- AC-25.05 — Menambahkan nama kategori baru yang sama di kategori umum
+- AC-25.06 — Download file template
+- AC-25.07 — Melihat windows file explorer untuk upload file kategori baru
+- AC-25.08 — Menambahkan kategori baru dengan import file
+- AC-25.09 — Upload file dengan format file selain Excel
+- AC-25.10 — Upload file dengan ukuran lebih dari 5 MB
+- AC-25.11 — Melihat validasi dari sistem ketika file yang diupload memiliki data yang sama dengan data yang ada di database
+- AC-25.12 — Melihat modal Edit Kategori
+- AC-25.13 — Mengubah data kategori
+- AC-25.14 — Melihat modal konfirmasi penghapusan kategori yang sudah ditambahkan
+- AC-25.15 — Menghapus data kategori yang dipilih
+- AC-25.16 — Membatalkan penghapusan kategori
+- AC-25.17 — Export tabel daftar kategori

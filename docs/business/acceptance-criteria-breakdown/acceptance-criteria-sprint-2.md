@@ -1,5 +1,7 @@
 # Acceptance Criteria — Sprint 2
 
+Source of truth for Sprint 2 acceptance criteria. See [../acceptance-criteria.md](../acceptance-criteria.md) for the cross-sprint index.
+
 ## User Stories in Scope
 
 - **US-06** Menyelesaikan SPK (Status Ready) — Fieldman 2
@@ -7,6 +9,8 @@
 - **US-08** Memproses SPK (Input Detail SPK 2) — Fieldman 2
 - **US-09** Upload Lampiran SPK — Fieldman 2
 - **US-14** Melihat Riwayat Perubahan Data SPK — Super Admin
+
+---
 
 ## US-06 — Menyelesaikan SPK (Status Ready) (Fieldman 2)
 
@@ -54,8 +58,6 @@ When Saya melihat kolom "Action" pada row SPK tersebut
 Then Seluruh baris di kolom Action kini hanya memiliki tombol "Proses SPK"
 ```
 
----
-
 ## US-07 — Mengedit SPK saat Proses SPK (Fieldman 2)
 
 ### AC-07.01 — Membuka halaman Proses SPK
@@ -98,20 +100,19 @@ Given Saya seorang Fieldman 2
   And saya berada di halaman "Proses SPK" Section I
 When Saya mengklik tombol "Edit SPK"
 Then Field yang bisa diedit oleh saya:
-  | Field | Type | Editable |
-  | No. SPK | text (read-only) | TIDAK (Terkunci Permanent) |
-  | Tanggal Order | datepicker | Ya |
-  | Nama Pelanggan | auto complete | Ya |
-  | Jenis Order | dropdown (read-only) | TIDAK (Super Admin Only) |
-  | Nama Material | auto complete | Ya |
-  | Lokasi Asal | auto complete | Ya |
-  | Lokasi Tujuan | auto complete | Ya |
-  | Jenis Kendaraan | dropdown | Ya |
-  | Nopol Kendaraan | auto complete | Ya |
-  | Nama Sopir | auto complete (read-only) | TIDAK (Super Admin Only) |
-  | No. Surat Jalan | text field (read-only) | TIDAK (Super Admin Only) |
-  | No. DO | text field (read only) | TIDAK (Super Admin Only) |
-  | Uang Jalan Dimuka | currency (read-only) | TIDAK (Super Admin Only) |
+    - No. SPK (text (read-only)): TIDAK (Terkunci Permanent)
+    - Tanggal Order (datepicker): Ya
+    - Nama Pelanggan (auto complete): Ya
+    - Jenis Order (dropdown (read-only)): TIDAK (Super Admin Only)
+    - Nama Material (auto complete): Ya
+    - Lokasi Asal (auto complete): Ya
+    - Lokasi Tujuan (auto complete): Ya
+    - Jenis Kendaraan (dropdown): Ya
+    - Nopol Kendaraan (auto complete): Ya
+    - Nama Sopir (auto complete (read-only)): TIDAK (Super Admin Only)
+    - No. Surat Jalan (text field (read-only)): TIDAK (Super Admin Only)
+    - No. DO (text field (read only)): TIDAK (Super Admin Only)
+    - Uang Jalan Dimuka (currency (read-only)): TIDAK (Super Admin Only)
 ```
 
 ### AC-07.05 — Mengaktifikan field yang akan diedit
@@ -174,11 +175,9 @@ Then Accordion list dari "Section I - Detail SPK 1" tertutup
   And accordion list "Section II - Detail SPK 2" terbuka
 ```
 
----
-
 ## US-08 — Memproses SPK (Input Detail SPK 2) (Fieldman 2)
 
-### AC-08.01 — Melihat isi form di dalam accordion list dari Section II — Detail SPK 2
+### AC-08.01 — Melihat isi form di dalam accordion list dari Section II - Detail SPK 2
 
 ```gherkin
 Given Saya seorang Fieldman 2
@@ -201,13 +200,12 @@ Given Saya seorang Fieldman 2
   And saya berada di halaman "Proses SPK" Section II - Detail SPK 2
   And form Section 2 masih kosong
 When Saya mengisi form Section 2:
-  | Field | Value |
-  | Tanggal Selesai | 2024-01-11 |
-  And | Unit Satuan Angkut | Ton | M3
-  And | Density | 1.4 | 1
-  And | Volume Loading | 35 | 25
-  And | Volume Unloading | 38 | 27.14
-  And | Selisih Volume | 3.00
+    - Tanggal Selesai: 2024-01-11
+    - Unit Satuan Angkut | Ton | M3
+    - Density | 1.4 | 1
+    - Volume Loading | 35 | 25
+    - Volume Unloading | 38 | 27.14
+    - Selisih Volume: 3.00
   And saya mengklik tombol "Simpan"
 Then Data tersimpan di Section 2
 ```
@@ -219,17 +217,17 @@ Given Saya seorang Fieldman 2
   And saya berada di halaman "Proses SPK" Section II - Detail SPK 2
 When Saya mengisi "Volume Loading" di kolom "Tonase (Ton)" dengan "35"
 Then Volume Loading di kolom Kubikasi (M3) otomatis terisi dengan value "25" (35/1.4)
-  And Volume Loading bersifat read-only (tidak bisa diedit)
+  And Volume Loading di kolom Kubikasi (M3) bersifat read-only (tidak bisa diedit)
 ```
 
-### AC-08.04 — Melihat hasil kalkulasi otomatis Volume Unloading di kolom Kubikasi M3 dan Selisih
+### AC-08.04 — Melihat hasil kalkulasi otomatis Volume Unloading di kolom Kubikasi M3
 
 ```gherkin
 Given Saya seorang Fieldman 2
   And saya berada di halaman "Proses SPK" Section II - Detail SPK 2
 When Saya mengisi "Volume Unloading" di kolom "Tonase (Ton)" dengan "38"
 Then Volume Unloading di kolom Kubikasi (M3) otomatis terisi dengan value "27.14" (38/1.4)
-  And Volume Unloading bersifat read-only (tidak bisa diedit)
+  And Volume Unloading di kolom Kubikasi (M3) bersifat read-only (tidak bisa diedit)
 ```
 
 ### AC-08.05 — Melihat hasil kalkulasi Volume Loading dan Volume Unloading di baris Selisih Volume
@@ -242,7 +240,17 @@ When Saya mengisi "Volume Unloading" di kolom "Tonase (Ton)" dengan "38"
 Then Selisih Volume secara otomatis ditampilkan dari hasil perhitungan Volume Unloading - Volume Loading di masing-masing kolom ("Tonase (Ton)", "Kubikasi (M3)")
 ```
 
-### AC-08.06 — Section 3 terbuka setelah Section 2 selesai
+### AC-08.06 — Mengisi baris Density dengan bilangan 0
+
+```gherkin
+Given Saya seorang Fieldman 2
+  And saya berada di halaman "Proses SPK" Section II - Detail SPK 2
+  And form Section 2 masih kosong
+When Saya mengisi baris Density di kolom Tonase (Ton) dengan angka "0"
+Then Sistem menampilkan notifikasi error "Masukkan bilangan lebih besar dari 0"
+```
+
+### AC-08.07 — Section 3 terbuka setelah Section 2 selesai
 
 ```gherkin
 Given Saya seorang Fieldman 2
@@ -256,8 +264,6 @@ Then Section III - Lampiran SPK terbuka dan aktif berisi beberapa kategori field
   - Lain-Lain
   And masing-masing field upload file memiliki keterangan "No File Uploaded"
 ```
-
----
 
 ## US-09 — Upload Lampiran SPK (Fieldman 2)
 
@@ -287,20 +293,6 @@ Given Saya seorang Fieldman 2
   And saya sudah klik "Select File" di field upload file untuk "Surat Jalan Perusahaan"
 When Saya klik file "Surat Jalan Perusahaan.pdf" yang memiliki ukuran "3 Mb"
 Then Tombol "Select File" di field upload file "Surat Jalan Perusahaan" berubah menjadi "Change File"
-```
-
-### AC-09.04 — Beberapa kategori tidak dapat menampung multiple files
-
-```gherkin
-Given Saya seorang Fieldman 2
-  And saya sudah klik "Select File" di field upload file untuk "Surat Jalan Perusahaan"
-When Saya klik file "Surat Jalan Perusahaan.pdf" yang memiliki ukuran "3 Mb"
-Then Tombol "Select File" di field upload file "Surat Jalan Perusahaan" berubah menjadi "Change File"
-  And saya hanya bisa mengganti file, bukan menambahkan file baru di kategori:
-  - Surat Jalan Perusahaan
-  - Surat Jalan Asal (Quarry)
-  - Surat Penjualan Asal (Quarry)
-  - Surat Penerimaan Tujuan (Pelanggan)
 ```
 
 ### AC-09.05 — Kategori Lain-Lain dapat menampung multiple files
@@ -377,10 +369,9 @@ Then Tombol "Kirim" yang awalnya disabled menjadi enabled (aktif)
 ```gherkin
 Given Saya seorang Fieldman 2
   And semua Section sudah diisi dengan data berikut:
-  | Section | Status | Data |
-  | Section I - Detail SPK 1 | Complete | Data SPK dari Fieldman1 |
-  | Section II - Detail SPK 2 | Complete | Tanggal Selesai, Unit Satuan, Density, Volume Loading/Unloading |
-  | Section III - Lampiran SPK | Complete | Semua file lampiran wajib sudah diupload |
+    - Section I - Detail SPK 1 (Complete): Data SPK dari Fieldman1
+    - Section II - Detail SPK 2 (Complete): Tanggal Selesai, Unit Satuan, Density, Volume Loading/Unloading
+    - Section III - Lampiran SPK (Complete): Semua file lampiran wajib sudah diupload
   And tombol "Kirim" sudah enabled (aktif)
 When Saya mengklik tombol "Kirim"
 Then Sistem kembali ke halaman "Surat Perintah Kerja (SPK)" yang berstatus Done dengan menampilkan SPK yang berhasil diproses di daftar SPK
@@ -391,10 +382,9 @@ Then Sistem kembali ke halaman "Surat Perintah Kerja (SPK)" yang berstatus Done 
 ```gherkin
 Given Saya seorang Fieldman 2
   And semua Section sudah diisi dengan data berikut:
-  | Section | Status | Data |
-  | Section I - Detail SPK 1 | Complete | Data SPK dari Fieldman1 |
-  | Section II - Detail SPK 2 | Complete | Tanggal Selesai, Unit Satuan, Density, Volume Loading/Unloading |
-  | Section III - Lampiran SPK | Complete | Semua file lampiran wajib sudah diupload |
+    - Section I - Detail SPK 1 (Complete): Data SPK dari Fieldman1
+    - Section II - Detail SPK 2 (Complete): Tanggal Selesai, Unit Satuan, Density, Volume Loading/Unloading
+    - Section III - Lampiran SPK (Complete): Semua file lampiran wajib sudah diupload
   And tombol "Kirim" sudah enabled (aktif)
 When Saya mengklik tombol "Kirim"
 Then Notifikasi success muncul dengan teks "SPK berhasil diproses" di halaman "Surat Perintah Kerja (SPK)" yang berstatus Done
@@ -405,10 +395,9 @@ Then Notifikasi success muncul dengan teks "SPK berhasil diproses" di halaman "S
 ```gherkin
 Given Saya seorang Fieldman 2
   And semua Section sudah diisi dengan data berikut:
-  | Section | Status | Data |
-  | Section I - Detail SPK 1 | Complete | Data SPK dari Fieldman1 |
-  | Section II - Detail SPK 2 | Complete | Tanggal Selesai, Unit Satuan, Density, Volume Loading/Unloading |
-  | Section III - Lampiran SPK | Complete | Semua file lampiran wajib sudah diupload |
+    - Section I - Detail SPK 1 (Complete): Data SPK dari Fieldman1
+    - Section II - Detail SPK 2 (Complete): Tanggal Selesai, Unit Satuan, Density, Volume Loading/Unloading
+    - Section III - Lampiran SPK (Complete): Semua file lampiran wajib sudah diupload
   And tombol "Kirim" sudah enabled (aktif)
 When Saya mengklik tombol "Kirim"
 Then SPK berpindah dari halaman "Surat Perintah Kerja (SPK)" berstatus Ready To Process ke halaman "Surat Perintah Kerja (SPK)" berstatus Done
@@ -419,10 +408,9 @@ Then SPK berpindah dari halaman "Surat Perintah Kerja (SPK)" berstatus Ready To 
 ```gherkin
 Given Saya seorang Fieldman 2
   And semua Section sudah diisi dengan data berikut:
-  | Section | Status | Data |
-  | Section I - Detail SPK 1 | Complete | Data SPK dari Fieldman1 |
-  | Section II - Detail SPK 2 | Complete | Tanggal Selesai, Unit Satuan, Density, Volume Loading/Unloading |
-  | Section III - Lampiran SPK | Complete | Semua file lampiran wajib sudah diupload |
+    - Section I - Detail SPK 1 (Complete): Data SPK dari Fieldman1
+    - Section II - Detail SPK 2 (Complete): Tanggal Selesai, Unit Satuan, Density, Volume Loading/Unloading
+    - Section III - Lampiran SPK (Complete): Semua file lampiran wajib sudah diupload
   And tombol "Kirim" sudah enabled (aktif)
 When Saya mengklik tombol "Kirim"
 Then Nomor SPK ditampilkan di daftar SPK pada halaman "Surat Perintah Kerja (SPK)" yang berstatus Done dengan tambahan prefix:
@@ -431,8 +419,6 @@ Then Nomor SPK ditampilkan di daftar SPK pada halaman "Surat Perintah Kerja (SPK
   - "TO.INT.260110-0017" ("Jenis Order:Trucking Only", "Jenis Kendaraan: Internal"), atau
   - "TO.EXT.260110-0017" ("Jenis Order:Trucking Only", "Jenis Kendaraan: External")
 ```
-
----
 
 ## US-14 — Melihat Riwayat Perubahan Data SPK (Super Admin)
 
@@ -447,12 +433,12 @@ Then Halaman menu "Riwayat Perubahan Data" terbuka yang menampilkan:
   - Filter Date Range
   - Tabel Edit History
   And tabel edit historyl berisi:
-  | Field | Keterangan |
-  | Record ID | Nomor SPK yang diubah |
-  | User | Pengguna yang melakukan perubahan |
-  | Field Changed | Kolom yang diubah |
-  | Old Value | Value awal dari kolom yang diubah |
-  | New Value | Value dari kolom setelah diubah |
+    - Record ID: Nomor SPK yang diubah
+    - User: Pengguna yang melakukan perubahan
+    - Field Changed: Kolom yang diubah
+    - Old Value: Value awal dari kolom yang diubah
+    - New Value: Value dari kolom setelah diubah
+    - Timeline: Tanggal perubahan yang dilakukan user
 ```
 
 ### AC-14.02 — Filter tampilan daftar Edit History berdasarkan Record ID
