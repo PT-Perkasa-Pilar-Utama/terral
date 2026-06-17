@@ -6,8 +6,6 @@ import { PencilLine, CheckCheck } from "lucide-react";
 import Button from "@/components/button";
 import { LinkButton } from "@/components/button";
 import { formatDisplayDateIndo } from "@/lib/utils";
-import { Badge } from "@/components/badge";
-import { VOUCHER_STATUS_PILL_LABEL } from "@terral/shared";
 
 export type SectionOneDataGridProps = {
   workOrder: WorkOrderDetail;
@@ -49,38 +47,11 @@ function buildGridColumns(wo: WorkOrderDetail): [GridCell[], GridCell[], GridCel
     { label: "Nama Sopir", value: wo.driver.name },
   ];
 
-  const travelAllowanceValue = wo.has_travel_allowance ? (
-    <div className="flex items-center justify-end gap-2">
-      {wo.primary_voucher && (
-        <Badge
-          variant={wo.primary_voucher.status === "redeemed" ? "success" : "neutral"}
-          className="px-2! py-0.5 text-xs whitespace-nowrap"
-        >
-          {VOUCHER_STATUS_PILL_LABEL[wo.primary_voucher.status]}
-        </Badge>
-      )}
-      <span>{formatCurrency(wo.travel_allowance_amount)}</span>
-    </div>
-  ) : (
-    "Rp 0"
-  );
+  const travelAllowanceValue = wo.has_travel_allowance
+    ? formatCurrency(wo.travel_allowance_amount)
+    : "Rp 0";
 
-  const additionalAllowanceValue =
-    wo.additional_travel_allowance_amount > 0 ? (
-      <div className="flex items-center justify-end gap-2">
-        {wo.additional_voucher && (
-          <Badge
-            variant={wo.additional_voucher.status === "redeemed" ? "success" : "neutral"}
-            className="px-2 py-0.5 text-xs whitespace-nowrap"
-          >
-            {VOUCHER_STATUS_PILL_LABEL[wo.additional_voucher.status]}
-          </Badge>
-        )}
-        <span>{formatCurrency(wo.additional_travel_allowance_amount)}</span>
-      </div>
-    ) : (
-      formatCurrency(wo.additional_travel_allowance_amount)
-    );
+  const additionalAllowanceValue = formatCurrency(wo.additional_travel_allowance_amount);
 
   const column3: GridCell[] = [
     { label: "Nomor Surat Jalan", value: wo.delivery_note_number },
