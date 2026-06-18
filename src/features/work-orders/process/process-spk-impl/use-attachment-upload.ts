@@ -5,6 +5,7 @@ import type { AttachmentCategory } from "@terral/shared";
 import { MANDATORY_ATTACHMENT_CATEGORIES } from "@terral/shared";
 import { useToast } from "@/hooks/use-toast";
 import { processSpkApi } from "../process-spk.api";
+import type { WorkOrderDetail } from "@/modules/work-orders/work-orders.schema";
 
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_MIME_TYPE = "application/pdf";
@@ -24,6 +25,7 @@ export type AttachmentUploadReturn = {
   handleFileSelect: (category: AttachmentCategory, file: File, clientId?: string) => Promise<void>;
   handleDeleteOthersFile: (attachmentId: string, clientId: string) => Promise<void>;
   handleAddOthersCard: () => void;
+  resetAttachments: (attachments: WorkOrderDetail["attachments"]) => void;
 };
 
 export function useAttachmentUpload(workOrderId: string): AttachmentUploadReturn {
@@ -127,6 +129,35 @@ export function useAttachmentUpload(workOrderId: string): AttachmentUploadReturn
     setOthersSlots((prev) => [...prev, crypto.randomUUID()]);
   }, []);
 
+  const resetAttachments = useCallback((attachments: WorkOrderDetail["attachments"]) => {
+    const nextMap = new Map<AttachmentCategory, UploadedFile[]>();
+    const newOthersSlots: string[] = [];
+
+    for (const att of attachments) {
+      const existing = nextMap.get(att.category as AttachmentCategory) ?? [];
+      const clientId = crypto.randomUUID();
+      const uploaded: UploadedFile = {
+        id: att.id,
+        clientId,
+        category: att.category as AttachmentCategory,
+        originalName: att.original_name,
+      };
+
+      nextMap.set(att.category as AttachmentCategory, [...existing, uploaded]);
+
+      if (att.category === "others") {
+        newOthersSlots.push(clientId);
+      }
+    }
+
+    if (newOthersSlots.length === 0) {
+      newOthersSlots.push(crypto.randomUUID());
+    }
+
+    setUploadedFiles(nextMap);
+    setOthersSlots(newOthersSlots);
+  }, []);
+
   return {
     uploadedFiles,
     isUploading,
@@ -135,5 +166,6 @@ export function useAttachmentUpload(workOrderId: string): AttachmentUploadReturn
     handleFileSelect,
     handleDeleteOthersFile,
     handleAddOthersCard,
+    resetAttachments,
   };
 }

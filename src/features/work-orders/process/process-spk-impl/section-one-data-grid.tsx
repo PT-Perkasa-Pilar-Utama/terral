@@ -11,6 +11,8 @@ export type SectionOneDataGridProps = {
   workOrder: WorkOrderDetail;
   isSectionOneChecked: boolean;
   onSectionOneCheckedAction: () => void;
+  showEditButton?: boolean;
+  showCheckButton?: boolean;
 };
 
 type GridCell = {
@@ -69,8 +71,9 @@ function buildGridColumns(wo: WorkOrderDetail): [GridCell[], GridCell[], GridCel
 
 export function SectionOneDataGrid({
   workOrder,
-  isSectionOneChecked,
   onSectionOneCheckedAction,
+  showEditButton = false,
+  showCheckButton = false,
 }: SectionOneDataGridProps): JSX.Element {
   const [col1, col2, col3] = buildGridColumns(workOrder);
 
@@ -101,17 +104,21 @@ export function SectionOneDataGrid({
         ))}
       </div>
 
-      {!isSectionOneChecked && (
+      {(showEditButton || showCheckButton) && (
         <div className="flex flex-wrap items-center justify-end gap-2.5 px-6">
-          <LinkButton variant="outline" href={`/work-orders/${workOrder.id}/edit`}>
-            <PencilLine size={14} />
-            Edit SPK
-          </LinkButton>
+          {showEditButton && (
+            <LinkButton variant="outline" href={`/work-orders/${workOrder.id}/edit`}>
+              <PencilLine size={14} />
+              Edit SPK
+            </LinkButton>
+          )}
 
-          <Button type="button" variant="primary" onClick={onSectionOneCheckedAction}>
-            <CheckCheck size={14} />
-            Section I Checked
-          </Button>
+          {showCheckButton && (
+            <Button type="button" variant="primary" onClick={onSectionOneCheckedAction}>
+              <CheckCheck size={14} />
+              Section I Checked
+            </Button>
+          )}
         </div>
       )}
     </div>

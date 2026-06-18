@@ -38,6 +38,8 @@ export type ProcessSpkPresenterReturn = {
   isKirimLoading: boolean;
   handleFooterSimpan: () => Promise<void>;
   handleFooterKirim: () => Promise<void>;
+  mode: "process" | "edit_done";
+  userRole?: string | undefined;
 };
 
 export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenterReturn {
@@ -72,6 +74,55 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
       const result = await processSpkApi.getDetail(workOrderId);
       if (result.ok) {
         setWorkOrder(result.data);
+
+        if (result.data.status === "done") {
+          setProcessStep("all_complete");
+          setSectionOneExpanded(true);
+          setSectionTwoExpanded(true);
+          setSectionThreeExpanded(true);
+
+          // Populate volume data if no draft exists
+          const draftSectionTwo = readDraft(sectionTwoDraftKey);
+          if (!draftSectionTwo && result.data.volume) {
+            const vol = result.data.volume;
+            const densityTons = vol.density || 0;
+            const densityM3 =
+              vol.loading_volume_tons && vol.loading_volume_m3
+                ? Number(
+                    (densityTons * (vol.loading_volume_m3 / vol.loading_volume_tons)).toFixed(2),
+                  )
+                : densityTons;
+
+            volumeForm.form.reset({
+              completion_date: vol.completion_date,
+              volume_unit: vol.volume_unit as "ton" | "m3",
+              density_tons: densityTons,
+              density_m3: densityM3,
+              loading_volume_tons: vol.loading_volume_tons,
+              loading_volume_m3: vol.loading_volume_m3,
+              unloading_volume_tons: vol.unloading_volume_tons,
+              unloading_volume_m3: vol.unloading_volume_m3,
+            });
+          }
+
+          if (result.data.attachments.length > 0) {
+            attachmentUpload.resetAttachments(result.data.attachments);
+          }
+        } else {
+          const draftSectionOne = readDraft(sectionOneDraftKey);
+          const draftSectionTwo = readDraft(sectionTwoDraftKey);
+          if (draftSectionTwo) {
+            setProcessStep("section_three");
+            setSectionOneExpanded(false);
+            setSectionTwoExpanded(false);
+            setSectionThreeExpanded(true);
+          } else if (draftSectionOne) {
+            setProcessStep("section_two");
+            setSectionOneExpanded(false);
+            setSectionTwoExpanded(true);
+            setSectionThreeExpanded(false);
+          }
+        }
       } else {
         setLoadError(result.error.message);
         toast.error(result.error.message);
@@ -79,26 +130,22 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
       setIsLoading(false);
     }
     fetchDetail();
+  }, [
+    workOrderId,
+    toast,
+    sectionOneDraftKey,
+    sectionTwoDraftKey,
+    volumeForm.form,
+    attachmentUpload.resetAttachments,
+  ]);
 
-    const draftSectionOne = readDraft(sectionOneDraftKey);
-    const draftSectionTwo = readDraft(sectionTwoDraftKey);
-    if (draftSectionTwo) {
-      setProcessStep("section_three");
-      setSectionOneExpanded(false);
-      setSectionTwoExpanded(false);
-      setSectionThreeExpanded(true);
-    } else if (draftSectionOne) {
-      setProcessStep("section_two");
-      setSectionOneExpanded(false);
-      setSectionTwoExpanded(true);
-      setSectionThreeExpanded(false);
-    }
-  }, [workOrderId, toast, sectionOneDraftKey, sectionTwoDraftKey]);
+  const mode = workOrder?.status === "done" ? "edit_done" : "process";
 
-  // Derived from processStep
+  // Derived from processStep & mode
   const isSectionOneLocked = false;
-  const isSectionTwoLocked = processStep === "section_one";
-  const isSectionThreeLocked = processStep === "section_one" || processStep === "section_two";
+  const isSectionTwoLocked = mode === "process" && processStep === "section_one";
+  const isSectionThreeLocked =
+    mode === "process" && (processStep === "section_one" || processStep === "section_two");
 
   const onToggleSectionOne = useCallback(() => {
     setSectionOneExpanded((prev) => !prev);
@@ -134,12 +181,15 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
   }, [volumeForm]);
 
   const isSimpanEnabled =
-    (processStep === "section_three" || processStep === "all_complete") &&
-    attachmentUpload.allMandatoryUploaded &&
-    !isSimpanDone &&
-    !isSimpanLoading;
+    mode === "edit_done"
+      ? volumeForm.form.formState.isDirty && !isSimpanLoading && !isSimpanDone
+      : (processStep === "section_three" || processStep === "all_complete") &&
+        attachmentUpload.allMandatoryUploaded &&
+        !isSimpanDone &&
+        !isSimpanLoading;
 
-  const isKirimEnabled = isSimpanDone && !isKirimLoading;
+  const isKirimEnabled =
+    mode === "edit_done" ? isSimpanDone && !isKirimLoading : isSimpanDone && !isKirimLoading;
 
   const handleFooterSimpan = useCallback(async () => {
     const isValid = await volumeForm.form.trigger();
@@ -152,12 +202,18 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
     try {
       saveDraft(sectionTwoDraftKey, volumeForm.form.getValues());
       setIsSimpanDone(true);
-      setProcessStep("all_complete");
-      toast.success("Lampiran SPK berhasil disimpan");
+      if (mode === "process") {
+        setProcessStep("all_complete");
+      }
+      toast.success(
+        mode === "edit_done"
+          ? "Draft perubahan berhasil disimpan"
+          : "Lampiran SPK berhasil disimpan",
+      );
     } finally {
       setIsSimpanLoading(false);
     }
-  }, [volumeForm.form, sectionTwoDraftKey, toast]);
+  }, [volumeForm.form, sectionTwoDraftKey, toast, mode]);
 
   const handleFooterKirim = useCallback(async () => {
     if (!workOrder) return;
@@ -230,5 +286,7 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
     isKirimLoading,
     handleFooterSimpan,
     handleFooterKirim,
+    mode,
+    userRole: user?.role,
   };
 }
