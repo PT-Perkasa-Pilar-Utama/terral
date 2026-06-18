@@ -178,8 +178,8 @@ describe("processService", () => {
       unloadingVolumeTons: "34",
       loadingVolumeM3: "25",
       unloadingVolumeM3: "24.286",
-      volumeDifferenceTons: "1",
-      volumeDifferenceM3: "0.714",
+      volumeDifferenceTons: "-1",
+      volumeDifferenceM3: "-0.714",
     });
 
     expect(mockAuditLog).toHaveBeenCalledTimes(1);
