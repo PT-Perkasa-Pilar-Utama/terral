@@ -34,7 +34,7 @@ export default function ActionMenu({ item, userRole }: ActionMenuProps): JSX.Ele
       </DropdownLink>
 
       <DropdownLink
-        href={`/work-orders/${item.id}/edit`}
+        href={`/work-orders/${item.id}/process`}
         onClickAction={() => actionMenuRef.current?.closeMenu()}
         icon={<Edit2 size={14} />}
       >

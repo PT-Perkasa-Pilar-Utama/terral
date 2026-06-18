@@ -82,6 +82,8 @@ export function ProcessSpkView({ workOrderId }: ProcessSpkViewProps): JSX.Elemen
     isKirimLoading,
     handleFooterSimpan,
     handleFooterKirim,
+    mode,
+    userRole,
   } = useProcessSpkPresenter(workOrderId);
 
   const parentTitle = workOrder?.work_order_number ?? workOrderId;
@@ -137,6 +139,8 @@ export function ProcessSpkView({ workOrderId }: ProcessSpkViewProps): JSX.Elemen
               workOrder={workOrder}
               isSectionOneChecked={processStep !== "section_one"}
               onSectionOneCheckedAction={onSectionOneChecked}
+              showEditButton={mode === "edit_done" && userRole === "super_admin"}
+              showCheckButton={mode === "process" && processStep === "section_one"}
             />
           </AccordionSection>
 
@@ -164,6 +168,7 @@ export function ProcessSpkView({ workOrderId }: ProcessSpkViewProps): JSX.Elemen
               }
               onSaveAction={handleSectionTwoSave}
               onFieldChangeAction={volumeForm.handleFieldChange}
+              isEditDoneMode={mode === "edit_done"}
             />
           </AccordionSection>
 
@@ -180,6 +185,7 @@ export function ProcessSpkView({ workOrderId }: ProcessSpkViewProps): JSX.Elemen
               onFileSelectAction={attachmentUpload.handleFileSelect}
               onDeleteOthersFileAction={attachmentUpload.handleDeleteOthersFile}
               onAddOthersCardAction={attachmentUpload.handleAddOthersCard}
+              isEditDoneMode={mode === "edit_done"}
             />
           </AccordionSection>
         </div>
@@ -187,24 +193,34 @@ export function ProcessSpkView({ workOrderId }: ProcessSpkViewProps): JSX.Elemen
         <div className="flex flex-wrap items-center justify-end gap-2.5 my-6 mx-4">
           <Button
             type="button"
-            variant="outline"
+            variant={mode === "edit_done" && userRole === "fieldman_2" ? "primary" : "outline"}
             onClick={() => {
               router.push(getWorkOrderBackRoute(workOrder?.status));
             }}
           >
-            <ArrowLeft size={14} />
-            Kembali
+            {mode === "edit_done" && userRole === "fieldman_2" ? (
+              "Batal"
+            ) : (
+              <>
+                <ArrowLeft size={14} />
+                Kembali
+              </>
+            )}
           </Button>
 
           <Button
             type="button"
-            variant="primary"
+            variant={
+              mode === "edit_done" && userRole === "fieldman_2" && !isSimpanEnabled
+                ? "outline"
+                : "primary"
+            }
             disabled={!isSimpanEnabled}
             onClick={handleFooterSimpan}
             title={!isSimpanEnabled ? "Pastikan semua lampiran wajib sudah diupload" : undefined}
           >
             {isSimpanLoading ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
-            Simpan
+            {isSimpanLoading ? "Menyimpan..." : "Simpan"}
           </Button>
 
           <Button
@@ -215,7 +231,7 @@ export function ProcessSpkView({ workOrderId }: ProcessSpkViewProps): JSX.Elemen
             title={!isKirimEnabled ? "Pastikan data sudah disimpan sebelum mengirim" : undefined}
           >
             {isKirimLoading ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
-            Kirim
+            {isKirimLoading ? "Memproses..." : "Kirim"}
           </Button>
         </div>
       </PageContent>

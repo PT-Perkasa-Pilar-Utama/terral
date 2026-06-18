@@ -18,6 +18,7 @@ export type SectionThreeAttachmentsProps = {
   ) => Promise<void>;
   onDeleteOthersFileAction: (attachmentId: string, clientId: string) => Promise<void>;
   onAddOthersCardAction: () => void;
+  isEditDoneMode?: boolean;
 };
 
 const CARD_STYLE =
@@ -101,7 +102,7 @@ function MandatoryCard({
         className={ACTION_BUTTON_STYLE}
       >
         {isUploading ? <Loader2 size={12} className="animate-spin" /> : <Upload size={12} />}
-        {hasFile ? "Change file" : "Select file"}
+        {hasFile ? "Ganti file" : "Pilih file"}
       </button>
     </div>
   );
@@ -171,7 +172,7 @@ function OthersCard({
         className={ACTION_BUTTON_STYLE}
       >
         {isUploading ? <Loader2 size={12} className="animate-spin" /> : <Upload size={12} />}
-        {file ? "Change file" : "Select file"}
+        {file ? "Ganti file" : "Pilih file"}
       </button>
     </div>
   );
@@ -183,7 +184,7 @@ function AddCard({ onClick, disabled }: { onClick: () => void; disabled: boolean
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`${CARD_STYLE} cursor-pointer hover:bg-gray-50 transition-colors border-dashed disabled:opacity-50 disabled:cursor-not-allowed`}
+      className={`${CARD_STYLE} justify-center! cursor-pointer hover:bg-gray-50 transition-colors border-dashed disabled:opacity-50 disabled:cursor-not-allowed`}
     >
       <div className="border border-gray-200 bg-gray-100 rounded-full p-6">
         <CirclePlus size={32} strokeWidth={1.5} className="text-gray-500" />
@@ -199,6 +200,7 @@ export function SectionThreeAttachments({
   onFileSelectAction,
   onDeleteOthersFileAction,
   onAddOthersCardAction,
+  isEditDoneMode = false,
 }: SectionThreeAttachmentsProps): JSX.Element {
   return (
     <div className="pt-4 px-6 space-y-2">
@@ -220,6 +222,10 @@ export function SectionThreeAttachments({
         {othersSlots.map((slotClientId) => {
           const file =
             uploadedFiles.get("others")?.find((f) => f.clientId === slotClientId) ?? null;
+
+          // In edit_done mode, hide empty 'others' slots
+          if (isEditDoneMode && !file) return null;
+
           return (
             <OthersCard
               key={slotClientId}
@@ -232,7 +238,7 @@ export function SectionThreeAttachments({
           );
         })}
 
-        <AddCard onClick={onAddOthersCardAction} disabled={isUploading} />
+        {!isEditDoneMode && <AddCard onClick={onAddOthersCardAction} disabled={isUploading} />}
       </div>
     </div>
   );
