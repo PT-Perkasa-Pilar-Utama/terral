@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import type { JSX } from "react";
 import { Loader2, ArrowLeft, Save, Send, TicketCheck, Circle } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -17,12 +18,19 @@ import { VOUCHER_STATUS_PILL_LABEL } from "@terral/shared";
 import { SectionThreeAttachments } from "./process-spk-impl/section-three-attachments";
 import { getWorkOrderBackRoute } from "@/features/work-orders/routing";
 import { VOUCHER_STATUS_VARIANT } from "@/features/work-orders/voucher-badge";
+import { RedemptionHistoryModal } from "@/features/work-orders/detail/detail-spk-impl/redemption-history-modal";
 
 export type ProcessSpkViewProps = {
   workOrderId: string;
 };
 
-function VoucherHeaderSlot({ workOrder }: { workOrder: WorkOrderDetail }): JSX.Element | null {
+function VoucherHeaderSlot({
+  workOrder,
+  onOpenHistoryAction,
+}: {
+  workOrder: WorkOrderDetail;
+  onOpenHistoryAction: () => void;
+}): JSX.Element | null {
   const primaryVoucher = workOrder.primary_voucher;
   const additionalVoucher = workOrder.additional_voucher;
 
@@ -45,6 +53,7 @@ function VoucherHeaderSlot({ workOrder }: { workOrder: WorkOrderDetail }): JSX.E
       {(primaryVoucher || additionalVoucher) && <div className="w-px h-5 bg-gray-200 mx-2" />}
       <button
         type="button"
+        onClick={onOpenHistoryAction}
         className="flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 transition-colors cursor-pointer"
         aria-label="Riwayat Pencairan"
         title="Riwayat Pencairan"
@@ -86,6 +95,8 @@ export function ProcessSpkView({ workOrderId }: ProcessSpkViewProps): JSX.Elemen
     userRole,
   } = useProcessSpkPresenter(workOrderId);
 
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+
   const parentTitle = workOrder?.work_order_number ?? workOrderId;
 
   if (isLoading) {
@@ -114,125 +125,142 @@ export function ProcessSpkView({ workOrderId }: ProcessSpkViewProps): JSX.Elemen
 
   return (
     <PageContainer>
-      <PageHeader
-        parentTitle={parentTitle}
-        title="PROSES SPK"
-        rightSlot={<VoucherHeaderSlot workOrder={workOrder} />}
-      />
-
-      <PageContent>
-        <div className="space-y-4">
-          <AccordionSection
-            title="Section I — Detail SPK"
-            expanded={isSectionOneExpanded}
-            locked={isSectionOneLocked}
-            onToggleAction={onToggleSectionOne}
-            badge={
-              processStep !== "section_one" ? (
-                <Badge variant="success" className="ml-2">
-                  Checked
-                </Badge>
-              ) : undefined
-            }
-          >
-            <SectionOneDataGrid
+      <div className={isHistoryOpen ? "hidden" : "contents"}>
+        <PageHeader
+          parentTitle={parentTitle}
+          title="PROSES SPK"
+          rightSlot={
+            <VoucherHeaderSlot
               workOrder={workOrder}
-              onSectionOneCheckedAction={onSectionOneChecked}
-              showEditButton={mode === "edit_done" && userRole === "super_admin"}
-              showCheckButton={mode === "process" && processStep === "section_one"}
+              onOpenHistoryAction={() => setIsHistoryOpen(true)}
             />
-          </AccordionSection>
+          }
+        />
 
-          <AccordionSection
-            title="Section II — Detail Volume"
-            expanded={isSectionTwoExpanded}
-            locked={isSectionTwoLocked}
-            onToggleAction={onToggleSectionTwo}
-            badge={
-              processStep === "section_three" || processStep === "all_complete" ? (
-                <Badge variant="success" className="ml-2">
-                  Saved
-                </Badge>
-              ) : undefined
-            }
-          >
-            <SectionTwoVolumeForm
-              form={volumeForm.form}
-              computed={volumeForm.computed}
-              isSaving={volumeForm.isSaving}
-              isSaved={
-                volumeForm.isSaved ||
-                processStep === "section_three" ||
-                processStep === "all_complete"
+        <PageContent>
+          <div className="space-y-4">
+            <AccordionSection
+              title="Section I — Detail SPK"
+              expanded={isSectionOneExpanded}
+              locked={isSectionOneLocked}
+              onToggleAction={onToggleSectionOne}
+              badge={
+                processStep !== "section_one" ? (
+                  <Badge variant="success" className="ml-2">
+                    Checked
+                  </Badge>
+                ) : undefined
               }
-              onSaveAction={handleSectionTwoSave}
-              onFieldChangeAction={volumeForm.handleFieldChange}
-              isEditDoneMode={mode === "edit_done"}
-            />
-          </AccordionSection>
+            >
+              <SectionOneDataGrid
+                workOrder={workOrder}
+                onSectionOneCheckedAction={onSectionOneChecked}
+                showEditButton={mode === "edit_done" && userRole === "super_admin"}
+                showCheckButton={mode === "process" && processStep === "section_one"}
+              />
+            </AccordionSection>
 
-          <AccordionSection
-            title="Section III — Detail Lampiran"
-            expanded={isSectionThreeExpanded}
-            locked={isSectionThreeLocked}
-            onToggleAction={onToggleSectionThree}
-          >
-            <SectionThreeAttachments
-              uploadedFiles={attachmentUpload.uploadedFiles}
-              isUploading={attachmentUpload.isUploading}
-              othersSlots={attachmentUpload.othersSlots}
-              onFileSelectAction={attachmentUpload.handleFileSelect}
-              onDeleteOthersFileAction={attachmentUpload.handleDeleteOthersFile}
-              onAddOthersCardAction={attachmentUpload.handleAddOthersCard}
-            />
-          </AccordionSection>
-        </div>
+            <AccordionSection
+              title="Section II — Detail Volume"
+              expanded={isSectionTwoExpanded}
+              locked={isSectionTwoLocked}
+              onToggleAction={onToggleSectionTwo}
+              badge={
+                processStep === "section_three" || processStep === "all_complete" ? (
+                  <Badge variant="success" className="ml-2">
+                    Saved
+                  </Badge>
+                ) : undefined
+              }
+            >
+              <SectionTwoVolumeForm
+                form={volumeForm.form}
+                computed={volumeForm.computed}
+                isSaving={volumeForm.isSaving}
+                isSaved={
+                  volumeForm.isSaved ||
+                  processStep === "section_three" ||
+                  processStep === "all_complete"
+                }
+                onSaveAction={handleSectionTwoSave}
+                onFieldChangeAction={volumeForm.handleFieldChange}
+                isEditDoneMode={mode === "edit_done"}
+              />
+            </AccordionSection>
 
-        <div className="flex flex-wrap items-center justify-end gap-2.5 my-6 mx-4">
-          <Button
-            type="button"
-            variant={mode === "edit_done" && userRole === "fieldman_2" ? "primary" : "outline"}
-            onClick={() => {
-              router.push(getWorkOrderBackRoute(workOrder?.status));
-            }}
-          >
-            {mode === "edit_done" && userRole === "fieldman_2" ? (
-              "Batal"
-            ) : (
-              <>
-                <ArrowLeft size={14} />
-                Kembali
-              </>
-            )}
-          </Button>
+            <AccordionSection
+              title="Section III — Detail Lampiran"
+              expanded={isSectionThreeExpanded}
+              locked={isSectionThreeLocked}
+              onToggleAction={onToggleSectionThree}
+            >
+              <SectionThreeAttachments
+                uploadedFiles={attachmentUpload.uploadedFiles}
+                isUploading={attachmentUpload.isUploading}
+                othersSlots={attachmentUpload.othersSlots}
+                onFileSelectAction={attachmentUpload.handleFileSelect}
+                onDeleteOthersFileAction={attachmentUpload.handleDeleteOthersFile}
+                onAddOthersCardAction={attachmentUpload.handleAddOthersCard}
+              />
+            </AccordionSection>
+          </div>
 
-          <Button
-            type="button"
-            variant={
-              mode === "edit_done" && userRole === "fieldman_2" && !isSimpanEnabled
-                ? "outline"
-                : "primary"
-            }
-            disabled={!isSimpanEnabled}
-            onClick={handleFooterSimpan}
-            title={!isSimpanEnabled ? "Pastikan semua lampiran wajib sudah diupload" : undefined}
-          >
-            {isSimpanLoading ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
-            {isSimpanLoading ? "Menyimpan..." : "Simpan"}
-          </Button>
+          <div className="flex flex-wrap items-center justify-end gap-2.5 my-6 mx-4">
+            <Button
+              type="button"
+              variant={mode === "edit_done" && userRole === "fieldman_2" ? "primary" : "outline"}
+              onClick={() => {
+                router.push(getWorkOrderBackRoute(workOrder?.status));
+              }}
+            >
+              {mode === "edit_done" && userRole === "fieldman_2" ? (
+                "Batal"
+              ) : (
+                <>
+                  <ArrowLeft size={14} />
+                  Kembali
+                </>
+              )}
+            </Button>
 
-          <Button
-            type="button"
-            variant="primary"
-            disabled={!isKirimEnabled}
-            onClick={handleFooterKirim}
-            title={!isKirimEnabled ? "Pastikan data sudah disimpan sebelum mengirim" : undefined}
-          >
-            {isKirimLoading ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
-            {isKirimLoading ? "Memproses..." : "Kirim"}
-          </Button>
-        </div>
-      </PageContent>
+            <Button
+              type="button"
+              variant={
+                mode === "edit_done" && userRole === "fieldman_2" && !isSimpanEnabled
+                  ? "outline"
+                  : "primary"
+              }
+              disabled={!isSimpanEnabled}
+              onClick={handleFooterSimpan}
+              title={!isSimpanEnabled ? "Pastikan semua lampiran wajib sudah diupload" : undefined}
+            >
+              {isSimpanLoading ? (
+                <Loader2 size={14} className="animate-spin" />
+              ) : (
+                <Save size={14} />
+              )}
+              {isSimpanLoading ? "Menyimpan..." : "Simpan"}
+            </Button>
+
+            <Button
+              type="button"
+              variant="primary"
+              disabled={!isKirimEnabled}
+              onClick={handleFooterKirim}
+              title={!isKirimEnabled ? "Pastikan data sudah disimpan sebelum mengirim" : undefined}
+            >
+              {isKirimLoading ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
+              {isKirimLoading ? "Memproses..." : "Kirim"}
+            </Button>
+          </div>
+        </PageContent>
+      </div>
+
+      <RedemptionHistoryModal
+        workOrder={workOrder}
+        open={isHistoryOpen}
+        onCloseAction={() => setIsHistoryOpen(false)}
+      />
     </PageContainer>
   );
 }

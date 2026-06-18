@@ -10,7 +10,7 @@ export function Table({
   className?: string;
 }): JSX.Element {
   return (
-    <div className={`bg-white shadow-sm border border-gray-200 overflow-visible ${className}`}>
+    <div className={`bg-white shadow-sm border-y border-gray-200 overflow-visible ${className}`}>
       <div className="overflow-x-auto overflow-y-visible">
         <table className="w-full text-left text-sm whitespace-nowrap">{children}</table>
       </div>
