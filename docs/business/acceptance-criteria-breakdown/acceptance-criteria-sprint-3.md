@@ -1,11 +1,17 @@
 # Acceptance Criteria — Sprint 3
 
+Source of truth for Sprint 3 acceptance criteria. See [../acceptance-criteria.md](../acceptance-criteria.md) for the cross-sprint index.
+
 ## User Stories in Scope
 
 - **US-05** Menambah Uang Jalan — Super Admin
 - **US-10** Mengedit SPK — Fieldman 1, Fieldman 2, Super Admin
 - **US-11** Melihat Detail SPK — Fieldman 1, Fieldman 2, Super Admin
 - **US-12** Mencetak Voucher Uang Jalan Tambahan — Fieldman 1, Super Admin
+- **US-17** User Management — Super Admin
+- **US-26** Enhancement : Format SPK dan Voucher Uang Jalan — Fieldman 1
+
+---
 
 ## US-05 — Menambah Uang Jalan (Super Admin)
 
@@ -85,8 +91,6 @@ Then Informasi dari field "Total Uang Jalan" terisi dengan value "Rp 600.000" (5
   And penambahan tercatat di Edit History dengan timestamp dan nama user
 ```
 
----
-
 ## US-10 — Mengedit SPK (Fieldman 1, Fieldman 2, Super Admin)
 
 ### AC-10.01 — Membuka form Edit SPK
@@ -105,19 +109,18 @@ Given Saya seorang Fieldman1
   And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
 When Saya mengklik tombol "Edit SPK" dari kolom Action pada row SPK
 Then Field yang BISA diedit oleh saya :
-  | Field | Type | Editable |
-  | Tanggal Order | datepicker | Ya |
-  | Nama Pelanggan | auto complete | Ya |
-  | Nama Material | auto complete | Ya |
-  | Lokasi Asal | auto complete | Ya |
-  | Lokasi Tujuan | auto complete | Ya |
-  | Jenis Kendaraan | dropdown | Ya |
-  | Nopol Kendaraan | auto complete | Ya |
-  | Nama Sopir | auto complete | Ya |
-  | No. Surat Jalan | text field | Ya |
-  | No. DO | text field | Ya |
-  | Jenis Order | dropdown | TIDAK (Super Admin Only) |
-  | Uang Jalan Dimuka | currency (read-only) | TIDAK (Super Admin Only) |
+    - Tanggal Order (datepicker): Ya
+    - Nama Pelanggan (auto complete): Ya
+    - Nama Material (auto complete): Ya
+    - Lokasi Asal (auto complete): Ya
+    - Lokasi Tujuan (auto complete): Ya
+    - Jenis Kendaraan (dropdown): Ya
+    - Nopol Kendaraan (auto complete): Ya
+    - Nama Sopir (auto complete): Ya
+    - No. Surat Jalan (text field): Ya
+    - No. DO (text field): Ya
+    - Jenis Order (dropdown): TIDAK (Super Admin Only)
+    - Uang Jalan Dimuka (currency (read-only)): TIDAK (Super Admin Only)
 ```
 
 ### AC-10.03 — Super Admin dapat mengedit seluruh field SPK yang berstatus Ongoing
@@ -139,7 +142,7 @@ Then Halaman "Proses SPK" dengan seluruh accordion list dari setiap section terb
   And tombol "Edit SPK" hanya muncul di Section I - Detail SPK 1
 ```
 
-### AC-10.05 — Super Admin dapat edit semua field pada Section I — Detail SPK 1 untuk SPK berstatus Done
+### AC-10.05 — Super Admin dapat edit semua field pada Section I - Detail SPK 1 untuk SPK berstatus Done
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -271,15 +274,12 @@ Given Saya seorang Super Admin
   And perubahan SPK baru saja berhasil disimpan
 When Saya membuka Edit History
 Then Setiap perubahan tercatat dengan:
-  | Field | Keterangan |
-  | Record ID | Nomor SPK yang diubah |
-  | User | Pengguna yang melakukan perubahan |
-  | Field Changed | Kolom yang diubah |
-  | Old Value | Value awal dari kolom yang diubah |
-  | New Value | Value dari kolom setelah diubah |
+    - Record ID: Nomor SPK yang diubah
+    - User: Pengguna yang melakukan perubahan
+    - Field Changed: Kolom yang diubah
+    - Old Value: Value awal dari kolom yang diubah
+    - New Value: Value dari kolom setelah diubah
 ```
-
----
 
 ## US-11 — Melihat Detail SPK (Fieldman 1, Fieldman 2, Super Admin)
 
@@ -376,16 +376,13 @@ Then Halaman "Riwayat Pencairan" ditampilkan dengan informasi:
   - Total Pencairan, informasi total voucher uang jalan yang dicairkan dari satu SPK
   - Total Uang Jalan, informasi total uang jalan yang dicairkan
   And riwayat pencairan ditampilkan dalam tabel:
-  | Field | Keterangan |
-  | Jenis Voucher | Voucher UJ / Voucher UJ Tambahan |
-  | No. Voucher | Nomor unik voucher |
-  | Tanggal Cetak | Kapan voucher dicetak |
-  | Tanggal Pencairan | Kapan voucher di-scan/dicairkan |
-  | Status | Terbayar / Belum Terbayar |
-  | Diterima Oleh | Nama sopir yang menerima uang |
+    - Jenis Voucher: Voucher UJ / Voucher UJ Tambahan
+    - No. Voucher: Nomor unik voucher
+    - Tanggal Cetak: Kapan voucher dicetak
+    - Tanggal Pencairan: Kapan voucher di-scan/dicairkan
+    - Status: Terbayar / Belum Terbayar
+    - Diterima Oleh: Nama sopir yang menerima uang
 ```
-
----
 
 ## US-12 — Mencetak Voucher Uang Jalan Tambahan (Fieldman 1, Super Admin)
 
@@ -406,12 +403,11 @@ Given Saya seorang Fieldman 1/Super Admin
 When Saya mengklik tombol "Print Voucher UJ Tambahan" di kolom Action dari salah satu SPK
 Then Muncul tab baru untuk Print Preview yang menampilkan dokumen "Voucher UJ Tambahan" yang akan dicetak
   And Voucher Uang Jalan Tambahan dicetak dengan format:
-  | Field | Type | Contoh Value |
-  | Nama Sopir | label | Dadan Mukthar |
-  | No. Kend. | label | B 9898 AKK |
-  | Tujuan | label | Cimanggis |
-  | Nilai | currency label | Rp. 100,000.- (nilai tambahan saja) |
-  | QR Code | QR code image | Link berbeda dari voucher uang jalan |
+    - Nama Sopir (label): Dadan Mukthar
+    - No. Kend. (label): B 9898 AKK
+    - Tujuan (label): Cimanggis
+    - Nilai (currency label): Rp. 100,000.- (nilai tambahan saja)
+    - QR Code (QR code image): Link berbeda dari voucher uang jalan
 ```
 
 ### AC-12.03 — Pencetakan Voucher Uang Jalan Tambahan tercatat di riwayat pencairan
@@ -441,4 +437,178 @@ Given Saya seorang Fieldman 1/Fieldman 2/Super Admin
   And sopir sudah mencairkan voucher uang jalan dan voucher uang jalan tambahan
 When Saya membuka "Riwayat Pencairan"
 Then Kedua voucher yang sudah dicairkan tercatat di halaman "Riwayat Pencairan"
+```
+
+## US-17 — User Management (Super Admin)
+
+### AC-17.01 — Mengakses menu Manajemen User
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya sudah login ke dalam sistem
+When Saya klik menu "Manajemen User"
+Then Halaman "Manajemen User" ditampilkan dengan isi:
+  - tabel yang berisi daftar pengguna aplikasi
+  - tombol "Tambah User"
+  And tabel berisi daftar pengguna aplikasi dengan kolom:
+  - Nama
+  - Username
+  - Password
+  - Role
+  - Action, berisi tombol action ("Edit User", "Hapus User")
+```
+
+### AC-17.02 — Melihat modal Tambah User
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya berada di halaman "Manajemen User"
+When Saya klik tombol "Tambah User"
+Then Modal "Tambah User" ditampilkan berisi form input user baru dengan field dan dropdown:
+  - field "Nama"
+  - field "Username"
+  - field "Password"
+  - field "Role", memiliki pilihan ("Fieldman 1", "Fieldman 2", "Super Admin")
+```
+
+### AC-17.03 — Menambahkan pengguna baru
+
+```gherkin
+Given Saya seorang Super Admin
+  And sistem sudah menampilkan modal "Tambah User"
+When Saya mengisi:
+  - field "Nama" dengan "Andi Hidayat"
+  - field "Username" dengan "Andi12"
+  - field "Password" dengan "Andi123!"
+  - field "Role" dengan "Fieldman 1"
+  And saya klik "Simpan"
+Then Modal tertutup kembali
+  And sistem menampilkan notifikasi sukes dengan teks "User baru berhasil ditambahkan"
+```
+
+### AC-17.04 — Menambahkan pengguna baru dengan username yang sudah pernah ditambahkan sebelumnya
+
+```gherkin
+Given Saya seorang Super Admin
+  And sistem sudah menampilkan modal "Tambah User"
+  And pengguna dengan username "Andi12" sudah pernah ditambahkan ke dalam sistem
+When Saya mengisi:
+  - field "Nama" dengan "Andi Budiman"
+  - field "Username" dengan "Andi12"
+  - field "Password" dengan "Andi321!"
+  - field "Role" dengan "Fieldman 1"
+  And saya klik "Simpan"
+Then Sistem menampilkan notifikasi gagal dengan teks "Username sudah dipakai"
+  And field "Username" ter-highlight
+```
+
+### AC-17.05 — Melihat modal Edit User
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya berada di halaman "Manajemen User"
+  And saya sudah klik titik tiga (...) dari kolom action di salah satu user
+When Saya klik tombol "Edit User"
+Then Modal "Edit User" ditampilkan dengan setiap kolom sama dengan yang terdapat di modal "Tambah User"
+  And setiap kolom berisi data user yang sudah diinputkan
+```
+
+### AC-17.06 — Mengubah data pengguna
+
+```gherkin
+Given Saya seorang Super Admin
+  And sistem sudah menampilkan modal "Edit User"
+When Saya mengubah isi field "Nama" dengan "Budi"
+  And saya klik "Simpan"
+Then Modal tertutup kembali
+  And sistem menampilkan notifikasi sukses dengan teks "Data user berhasil diubah"
+```
+
+### AC-17.07 — Melihat modal konfirmasi penghapusan data pengguna
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya berada di halaman "Manajemen User"
+  And saya sudah klik titik tiga (...) dari kolom action di salah satu user
+When Saya klik tombol "Hapus User"
+Then Modal konfirmasi penghapusan pengguna ditampilkan  "Apa Anda yakin ingin menghapus [username] ini?" dengan pilihan tombol "Iya, Hapus" dan "Batal"
+```
+
+### AC-17.08 — Menghapus pengguna dari sistem
+
+```gherkin
+Given Saya seorang Super Admin
+  And sistem sudah menampilkan modal konfirmasi penghapusan pengguna
+When Saya klik tombol "Iya, Hapus"
+Then Modal tertutup kembali
+  And sistem menampilkan notifikasi sukses dengan teks "User berhasil dihapus"
+```
+
+### AC-17.09 — Membatalkan penghapusan pengguna dari sistem
+
+```gherkin
+Given Saya seorang Super Admin
+  And sistem sudah menampilkan modal konfirmasi penghapusan pengguna
+When Saya klik tombol "Batal"
+Then Modal tertutup
+  And sistem kembali ke halaman "Manajemen User" tanpa ada perubahan pada tabel daftar pengguna
+```
+
+## US-26 — Enhancement : Format SPK dan Voucher Uang Jalan (Fieldman 1)
+
+### AC-26.01 — Melihat format Voucher Uang Jalan yang akan dicetak
+
+```gherkin
+Given Saya seorang Fieldman1
+  And SPK baru saja berhasil disimpan
+  And notifikasi success sudah muncul
+  And tombol "Cetak" sudah aktif (enabled)
+When Saya mengklik tombol "Cetak"
+Then Tab baru dengan Print Preview ditampilkan dengan isi dokumen dari voucher Uang Jalan yang akan dicetak, memiliki format:
+    - Nama Sopir (label): Dadan Mukthar
+    - No. Kend. (label): B 9898 AKK
+    - Tujuan (label): Cimanggis
+    - Nilai (currency label): Rp. 550,000.-
+    - Tanggal Cetak (label): 03-06-2026
+    - QR Code (QR code image): Link ke sistem untuk claim/redeem
+  And Voucher Uang Jalan ditampilkan untuk ukuran kertas A5 dengan layout Landscape
+```
+
+### AC-26.02 — Mencetak kembali voucher uang jalan
+
+```gherkin
+Given Saya seorang Fieldman 1
+  And saya sudah mencetak Voucher Uang Jalan
+  And saya sudah klik tombol di kolom Action
+When Saya mengklik "Reprint Voucher UJ"
+Then Tab baru dengan Print Preview ditampilkan dengan isi isi dokumen dari voucher Uang Jalan yang akan dicetak memiliki format sesuai template dengan QR Code tidak berubah
+  And QR Code akan diperbaharui ketika terdapat perubahan di nominal Uang Jalan
+```
+
+### AC-26.03 — Melihat format SPK yang akan dicetak
+
+```gherkin
+Given Saya seorang Fieldman1
+  And SPK baru saja berhasil disimpan
+  And notifikasi success sudah muncul
+  And tombol "Cetak" sudah aktif (enabled)
+When Saya mengklik tombol "Cetak"
+Then Tab baru dengan Print Preview ditampilkan dengan isi dokumen dari SPK yang akan dicetak, memiliki isi:
+  - Nama Perusahaan : PT Bangun Djaja Sentosa
+  - No. SPK
+  - Tanggal Order : DD-MM-YYYY
+  - Jenis Order
+  - Pelanggan : nama inisial pelanggan
+  - Material
+  - Lokasi Asal
+  - Lokasi Tujuan
+  - Jenis Kendaraan
+  - Nopol Kendaraan
+  - Nama Sopir
+  - No. Surat Jalan
+  - Nomor DO
+  - Section Rincian Uang Jalan : hanya terdapat Total Uang Jalan
+  And terdapat informasi nama dan username Fieldman1 yang mencetak SPK
+  And tidak ada kolom tanda tangan
+  And SPK memiliki ukuran dalam kertas A5 dengan layout potrait
 ```

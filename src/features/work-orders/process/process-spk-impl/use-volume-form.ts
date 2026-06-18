@@ -90,8 +90,8 @@ export function useVolumeForm(workOrderId: string, userId: string): VolumeFormRe
   const unloadingM3 = form.watch("unloading_volume_m3") || 0;
 
   const computed: ComputedVolumes = {
-    volume_difference_tons: roundTo(loadingTons - unloadingTons, DECIMAL_PRECISION),
-    volume_difference_m3: roundTo(loadingM3 - unloadingM3, DECIMAL_PRECISION),
+    volume_difference_tons: roundTo(unloadingTons - loadingTons, DECIMAL_PRECISION),
+    volume_difference_m3: roundTo(unloadingM3 - loadingM3, DECIMAL_PRECISION),
   };
 
   useEffect(() => {
