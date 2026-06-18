@@ -24,8 +24,8 @@ function roundTo(value: number, decimals: number): number {
  * Formulas:
  * - loading_volume_m3      = loading_volume_tons / density
  * - unloading_volume_m3    = unloading_volume_tons / density
- * - volume_difference_tons = loading_volume_tons - unloading_volume_tons
- * - volume_difference_m3   = (loading_volume_tons - unloading_volume_tons) / density
+ * - volume_difference_tons = unloading_volume_tons - loading_volume_tons
+ * - volume_difference_m3   = (unloading_volume_tons - loading_volume_tons) / density
  */
 export function calculateVolumeConversion(
   loadingTons: number,
@@ -61,7 +61,7 @@ export function calculateVolumeConversion(
 
   const loadingVolumeM3 = roundTo(loadingTons / density, 3);
   const unloadingVolumeM3 = roundTo(unloadingTons / density, 3);
-  const volumeDifferenceTons = roundTo(loadingTons - unloadingTons, 3);
+  const volumeDifferenceTons = roundTo(unloadingTons - loadingTons, 3);
   const volumeDifferenceM3 = roundTo(volumeDifferenceTons / density, 3);
 
   return {
