@@ -26,14 +26,24 @@ function getTableName(table: unknown): string {
 mock.module("@/db/client", () => {
   const chainMock: Record<string, unknown> = {
     select: () => chainMock,
-    from: () => chainMock,
+    from: (table: unknown) => {
+      chainMock.tableName = getTableName(table);
+      return chainMock;
+    },
     innerJoin: () => chainMock,
     leftJoin: () => chainMock,
     where: () => chainMock,
     limit: () => chainMock,
+    tableName: "",
     // eslint-disable-next-line unicorn/no-thenable
     then: (resolve: (val: unknown) => void) => {
-      return resolve(mockDbResult);
+      // If the query is on work_orders, return our mockDbResult.
+      // Otherwise, return empty or do not intercept if possible,
+      // but since mock.module is global, we should check tableName
+      if (chainMock.tableName === "work_orders") {
+        return resolve(mockDbResult);
+      }
+      return resolve([]);
     },
     insert: (table: unknown) => {
       const tableName = getTableName(table);
