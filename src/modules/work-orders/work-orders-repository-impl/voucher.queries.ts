@@ -42,3 +42,15 @@ export async function invalidateVoucher(voucherId: string, tx?: Tx): Promise<voi
     .set({ status: "invalidated", invalidatedAt: new Date() })
     .where(eq(vouchers.id, voucherId));
 }
+
+/**
+ * Update the reprint count of a voucher.
+ */
+export async function updateVoucherReprintCount(
+  voucherId: string,
+  reprintCount: number,
+  tx?: Tx,
+): Promise<void> {
+  const client: QueryClient = tx ?? db;
+  await client.update(vouchers).set({ reprintCount }).where(eq(vouchers.id, voucherId));
+}
