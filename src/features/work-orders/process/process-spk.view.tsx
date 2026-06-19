@@ -30,18 +30,26 @@ const VOUCHER_STATUS_VARIANT: Record<VoucherStatus, BadgeVariant> = {
 };
 
 function VoucherHeaderSlot({ workOrder }: { workOrder: WorkOrderDetail }): JSX.Element | null {
-  const voucher = workOrder.primary_voucher;
-  if (!voucher) return null;
+  const primaryVoucher = workOrder.primary_voucher;
+  const additionalVoucher = workOrder.additional_voucher;
 
-  const variant = VOUCHER_STATUS_VARIANT[voucher.status];
+  if (!primaryVoucher && !additionalVoucher) return null;
 
   return (
     <>
-      <Badge variant={variant}>
-        <Circle size={8} strokeWidth={4} className="mr-1.5" />
-        Voucher {VOUCHER_STATUS_PILL_LABEL[voucher.status]}
-      </Badge>
-      <div className="w-px h-5 bg-gray-200 mx-2" />
+      {primaryVoucher && (
+        <Badge variant={VOUCHER_STATUS_VARIANT[primaryVoucher.status]}>
+          <Circle size={8} strokeWidth={4} className="mr-1.5" />
+          Voucher {VOUCHER_STATUS_PILL_LABEL[primaryVoucher.status]}
+        </Badge>
+      )}
+      {additionalVoucher && (
+        <Badge variant={VOUCHER_STATUS_VARIANT[additionalVoucher.status]} className="ml-2">
+          <Circle size={8} strokeWidth={4} className="mr-1.5" />
+          Voucher Tambahan {VOUCHER_STATUS_PILL_LABEL[additionalVoucher.status]}
+        </Badge>
+      )}
+      {(primaryVoucher || additionalVoucher) && <div className="w-px h-5 bg-gray-200 mx-2" />}
       <button
         type="button"
         className="flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 transition-colors cursor-pointer"
