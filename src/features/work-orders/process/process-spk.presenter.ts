@@ -63,6 +63,7 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
 
   const volumeForm = useVolumeForm(workOrderId, userId);
   const attachmentUpload = useAttachmentUpload(workOrderId);
+  const { resetAttachments } = attachmentUpload;
 
   const sectionOneDraftKey = `terral:draft:work-orders:process:${workOrderId}:section1:${userId}`;
   const sectionTwoDraftKey = `terral:draft:work-orders:process:${workOrderId}:section2:${userId}`;
@@ -106,7 +107,7 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
           }
 
           if (result.data.attachments.length > 0) {
-            attachmentUpload.resetAttachments(result.data.attachments);
+            resetAttachments(result.data.attachments);
           }
         } else {
           const draftSectionOne = readDraft(sectionOneDraftKey);
@@ -136,7 +137,7 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
     sectionOneDraftKey,
     sectionTwoDraftKey,
     volumeForm.form,
-    attachmentUpload.resetAttachments,
+    resetAttachments,
   ]);
 
   const mode = workOrder?.status === "done" ? "edit_done" : "process";
@@ -182,7 +183,9 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
 
   const isSimpanEnabled =
     mode === "edit_done"
-      ? volumeForm.form.formState.isDirty && !isSimpanLoading && !isSimpanDone
+      ? (volumeForm.form.formState.isDirty || attachmentUpload.isDirty) &&
+        !isSimpanLoading &&
+        !isSimpanDone
       : (processStep === "section_three" || processStep === "all_complete") &&
         attachmentUpload.allMandatoryUploaded &&
         !isSimpanDone &&

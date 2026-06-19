@@ -18,7 +18,6 @@ export type SectionThreeAttachmentsProps = {
   ) => Promise<void>;
   onDeleteOthersFileAction: (attachmentId: string, clientId: string) => Promise<void>;
   onAddOthersCardAction: () => void;
-  isEditDoneMode?: boolean;
 };
 
 const CARD_STYLE =
@@ -200,7 +199,6 @@ export function SectionThreeAttachments({
   onFileSelectAction,
   onDeleteOthersFileAction,
   onAddOthersCardAction,
-  isEditDoneMode = false,
 }: SectionThreeAttachmentsProps): JSX.Element {
   return (
     <div className="pt-4 px-6 space-y-2">
@@ -223,9 +221,6 @@ export function SectionThreeAttachments({
           const file =
             uploadedFiles.get("others")?.find((f) => f.clientId === slotClientId) ?? null;
 
-          // In edit_done mode, hide empty 'others' slots
-          if (isEditDoneMode && !file) return null;
-
           return (
             <OthersCard
               key={slotClientId}
@@ -238,7 +233,7 @@ export function SectionThreeAttachments({
           );
         })}
 
-        {!isEditDoneMode && <AddCard onClick={onAddOthersCardAction} disabled={isUploading} />}
+        <AddCard onClick={onAddOthersCardAction} disabled={isUploading} />
       </div>
     </div>
   );

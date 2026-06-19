@@ -185,7 +185,6 @@ export function ProcessSpkView({ workOrderId }: ProcessSpkViewProps): JSX.Elemen
               onFileSelectAction={attachmentUpload.handleFileSelect}
               onDeleteOthersFileAction={attachmentUpload.handleDeleteOthersFile}
               onAddOthersCardAction={attachmentUpload.handleAddOthersCard}
-              isEditDoneMode={mode === "edit_done"}
             />
           </AccordionSection>
         </div>
