@@ -1,9 +1,208 @@
-import { describe, it, expect } from "bun:test";
-import { additionalVoucherReprintService } from "./additional-voucher-reprint.service";
-import { MOCK_RESPONSE } from "./additional-voucher-reprint.schema";
+import { describe, it, expect, beforeEach, mock, spyOn, afterEach } from "bun:test";
+import { NotFoundError, ConflictError } from "@/lib/errors";
+import { auditService } from "@/modules/audit/audit.service";
 
-describe("additionalVoucherReprintService (Sprint-0 scaffold)", () => {
-  it("returns MOCK_RESPONSE verbatim", () => {
-    expect(additionalVoucherReprintService()).toEqual(MOCK_RESPONSE);
+// ── Mock Audit Log ───────────────────────────────────────────────────
+const mockAuditLog = mock(async (_tx: unknown, _input: unknown) => {});
+let auditSpy: ReturnType<typeof spyOn> | null = null;
+
+// ── Mock DB client ────────────────────────────────────────────────────
+let mockDbResult: Record<string, unknown>[] = [];
+let mockVoucherInserted: Record<string, unknown> | null = null;
+let mockVoucherInvalidated: string | null = null;
+
+function getTableName(table: unknown): string {
+  if (table && (typeof table === "object" || typeof table === "function")) {
+    const symbols = Object.getOwnPropertySymbols(table);
+    const nameSymbol = symbols.find((s) => s.toString() === "Symbol(drizzle:Name)");
+    if (nameSymbol && nameSymbol in table) {
+      const val = Reflect.get(table, nameSymbol);
+      if (typeof val === "string") return val;
+    }
+  }
+  return "";
+}
+
+let mockVoucherReprintCountUpdated: number | null = null;
+
+mock.module("@/db/client", () => {
+  const chainMock: Record<string, unknown> = {
+    select: () => chainMock,
+    from: (table: unknown) => {
+      chainMock.tableName = getTableName(table);
+      return chainMock;
+    },
+    innerJoin: () => chainMock,
+    leftJoin: () => chainMock,
+    where: () => chainMock,
+    limit: () => chainMock,
+    for: () => chainMock,
+    tableName: "",
+    // eslint-disable-next-line unicorn/no-thenable
+    then: (resolve: (val: unknown) => void) => {
+      if (chainMock.tableName === "vouchers") {
+        return resolve(mockDbResult);
+      }
+      return resolve([]);
+    },
+    update: (table: unknown) => {
+      const tableName = getTableName(table);
+      return {
+        set: (values: Record<string, unknown>) => {
+          return {
+            where: () => {
+              if (tableName === "vouchers" && values.status === "invalidated") {
+                mockVoucherInvalidated = "invalidated";
+              }
+              if (tableName === "vouchers" && values.reprintCount !== undefined) {
+                mockVoucherReprintCountUpdated = values.reprintCount as number;
+              }
+              return Promise.resolve();
+            },
+          };
+        },
+      };
+    },
+    insert: (table: unknown) => {
+      const tableName = getTableName(table);
+      return {
+        values: (val: Record<string, unknown>) => {
+          if (tableName === "vouchers") {
+            mockVoucherInserted = val;
+          }
+          return {
+            returning: () => Promise.resolve([val]),
+          };
+        },
+      };
+    },
+  };
+
+  return {
+    db: {
+      ...chainMock,
+      transaction: (fn: (tx: unknown) => unknown) => fn(chainMock),
+    },
+  };
+});
+
+// Import service after mocking
+const { additionalVoucherReprintService } = await import("./additional-voucher-reprint.service");
+
+// ── Sample Data ───────────────────────────────────────────────────────
+const MOCK_VOUCHER = {
+  id: "voucher-additional-uuid",
+  workOrderId: "wo-uuid-1",
+  type: "additional",
+  amount: "150000.00",
+  qrToken: "v1.old-token",
+  status: "active",
+  reprintCount: 0,
+  issuedBy: "user-1",
+  issuedAt: new Date(),
+  invalidatedAt: null,
+  redeemedAt: null,
+};
+
+describe("additionalVoucherReprintService", () => {
+  beforeEach(() => {
+    mockDbResult = [];
+    mockVoucherInserted = null;
+    mockVoucherInvalidated = null;
+    mockVoucherReprintCountUpdated = null;
+    mockAuditLog.mockClear();
+    auditSpy = spyOn(auditService, "log").mockImplementation(mockAuditLog);
+  });
+
+  afterEach(() => {
+    if (auditSpy) {
+      auditSpy.mockRestore();
+    }
+  });
+
+  it("throws NotFoundError if voucher does not exist", async () => {
+    mockDbResult = [];
+    const promise = additionalVoucherReprintService({
+      voucherId: "non-existent",
+      actorId: "actor-uuid",
+      ipAddress: "127.0.0.1",
+    });
+    await expect(promise).rejects.toThrow(NotFoundError);
+  });
+
+  it("throws NotFoundError if voucher type is not additional", async () => {
+    mockDbResult = [
+      {
+        ...MOCK_VOUCHER,
+        type: "primary",
+      },
+    ];
+    const promise = additionalVoucherReprintService({
+      voucherId: "voucher-additional-uuid",
+      actorId: "actor-uuid",
+      ipAddress: "127.0.0.1",
+    });
+    await expect(promise).rejects.toThrow(NotFoundError);
+  });
+
+  it("throws ConflictError VOUCHER_NOT_REDEEMABLE if status is not active", async () => {
+    mockDbResult = [
+      {
+        ...MOCK_VOUCHER,
+        status: "redeemed",
+      },
+    ];
+    const promise = additionalVoucherReprintService({
+      voucherId: "voucher-additional-uuid",
+      actorId: "actor-uuid",
+      ipAddress: "127.0.0.1",
+    });
+    await expect(promise).rejects.toThrow(
+      new ConflictError("VOUCHER_NOT_REDEEMABLE", "Voucher tidak dapat dicetak ulang"),
+    );
+  });
+
+  it("simple reprint: updates existing voucher reprintCount and retains QR code", async () => {
+    mockDbResult = [MOCK_VOUCHER];
+
+    const result = await additionalVoucherReprintService({
+      voucherId: "voucher-additional-uuid",
+      actorId: "actor-uuid",
+      ipAddress: "192.168.1.1",
+    });
+
+    expect(result.success).toBe(true);
+    expect(result.data.voucher_id).toBe("voucher-additional-uuid");
+    expect(result.data.status).toBe("active");
+    expect(result.data.reprint_count).toBe(1);
+    expect(result.data.print_url).toBe(`/print/additional-vouchers/voucher-additional-uuid`);
+
+    expect(mockVoucherInvalidated).toBeNull();
+    expect(mockVoucherInserted).toBeNull();
+    expect(mockVoucherReprintCountUpdated).toBe(1);
+
+    expect(mockAuditLog).toHaveBeenCalledTimes(1);
+    const auditCallArgs = mockAuditLog.mock.calls[0]![1] as {
+      userId: string;
+      module: string;
+      entityType: string;
+      action: string;
+      beforeState: Record<string, unknown>;
+      afterState: Record<string, unknown>;
+      ipAddress: string;
+    };
+    expect(auditCallArgs.userId).toBe("actor-uuid");
+    expect(auditCallArgs.module).toBe("documents");
+    expect(auditCallArgs.entityType).toBe("voucher");
+    expect(auditCallArgs.action).toBe("reprint_voucher");
+    expect(auditCallArgs.beforeState.id).toBe("voucher-additional-uuid");
+    expect(auditCallArgs.beforeState.status).toBe("active");
+    expect(auditCallArgs.beforeState.qr_token).toBe("v1.old-token");
+    expect(auditCallArgs.beforeState.reprintCount).toBeUndefined();
+    expect(auditCallArgs.afterState.id).toBe("voucher-additional-uuid");
+    expect(auditCallArgs.afterState.status).toBe("active");
+    expect(auditCallArgs.afterState.qr_token).toBe("v1.old-token");
+    expect(auditCallArgs.afterState.reprint_count).toBe(1);
+    expect(auditCallArgs.ipAddress).toBe("192.168.1.1");
   });
 });

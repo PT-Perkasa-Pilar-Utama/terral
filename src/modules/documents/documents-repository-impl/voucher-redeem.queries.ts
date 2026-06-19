@@ -145,3 +145,15 @@ export async function findVoucherByIdLocked(
     status,
   };
 }
+
+/**
+ * Fetches the full voucher row by ID.
+ */
+export async function findVoucherRowById(
+  tx: Tx | undefined,
+  voucherId: string,
+): Promise<typeof vouchers.$inferSelect | undefined> {
+  const executor: QueryClient = tx ?? db;
+  const [row] = await executor.select().from(vouchers).where(eq(vouchers.id, voucherId)).limit(1);
+  return row;
+}
