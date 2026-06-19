@@ -20,6 +20,7 @@ export type UploadedFile = {
 export type AttachmentUploadReturn = {
   uploadedFiles: ReadonlyMap<AttachmentCategory, UploadedFile[]>;
   isUploading: boolean;
+  isDirty: boolean;
   allMandatoryUploaded: boolean;
   othersSlots: string[];
   handleFileSelect: (category: AttachmentCategory, file: File, clientId?: string) => Promise<void>;
@@ -34,6 +35,7 @@ export function useAttachmentUpload(workOrderId: string): AttachmentUploadReturn
     () => new Map(),
   );
   const [isUploading, setIsUploading] = useState(false);
+  const [isDirty, setIsDirty] = useState(false);
   const [othersSlots, setOthersSlots] = useState<string[]>(() => [crypto.randomUUID()]);
 
   // Prevent double-click race conditions
@@ -86,6 +88,7 @@ export function useAttachmentUpload(workOrderId: string): AttachmentUploadReturn
           return next;
         });
 
+        setIsDirty(true);
         toast.success(`File "${file.name}" berhasil diupload`);
       } else {
         toast.error(result.error.message);
@@ -117,6 +120,7 @@ export function useAttachmentUpload(workOrderId: string): AttachmentUploadReturn
           return prev.filter((id) => id !== clientId);
         });
 
+        setIsDirty(true);
         toast.success("File berhasil dihapus");
       } else {
         toast.error(result.error.message);
@@ -156,11 +160,13 @@ export function useAttachmentUpload(workOrderId: string): AttachmentUploadReturn
 
     setUploadedFiles(nextMap);
     setOthersSlots(newOthersSlots);
+    setIsDirty(false);
   }, []);
 
   return {
     uploadedFiles,
     isUploading,
+    isDirty,
     allMandatoryUploaded,
     othersSlots,
     handleFileSelect,
