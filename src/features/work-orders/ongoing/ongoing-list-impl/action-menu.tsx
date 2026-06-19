@@ -24,7 +24,6 @@ export default function ActionMenu({
   onRefetchAction,
 }: ActionMenuProps): JSX.Element {
   const isFieldman2 = userRole === "fieldman_2";
-  const [isReprinting, setIsReprinting] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const actionMenuRef = useRef<TableActionMenuRef>(null);
   const { toast } = useToast();
@@ -43,42 +42,6 @@ export default function ActionMenu({
       onRefetchAction();
     } else {
       toast.error(res.error.message || "Gagal menyelesaikan SPK");
-    }
-  };
-
-  const handleReprintPrimary = async (): Promise<void> => {
-    if (!item.primary_voucher_id) {
-      toast.error("ID Voucher tidak ditemukan");
-      return;
-    }
-
-    setIsReprinting(true);
-    const res = await ongoingListApi.reprintPrimaryVoucher(item.primary_voucher_id);
-    setIsReprinting(false);
-
-    if (res.ok) {
-      actionMenuRef.current?.closeMenu();
-      window.open(res.data.print_url, "_blank");
-    } else {
-      toast.error(res.error.message || "Gagal mencetak ulang voucher");
-    }
-  };
-
-  const handleReprintAdditional = async (): Promise<void> => {
-    if (!item.additional_voucher_id) {
-      toast.error("ID Voucher Tambahan tidak ditemukan");
-      return;
-    }
-
-    setIsReprinting(true);
-    const res = await ongoingListApi.reprintAdditionalVoucher(item.additional_voucher_id);
-    setIsReprinting(false);
-
-    if (res.ok) {
-      actionMenuRef.current?.closeMenu();
-      window.open(res.data.print_url, "_blank");
-    } else {
-      toast.error(res.error.message || "Gagal mencetak ulang voucher tambahan");
     }
   };
 
@@ -133,28 +96,26 @@ export default function ActionMenu({
             Reprint SPK
           </TableActionLink>
 
-          {hasTravelAllowance && (
-            <TableActionButton
-              onClickAction={handleReprintPrimary}
-              disabled={isReprinting}
-              isLoading={isReprinting}
+          {hasTravelAllowance && item.primary_voucher_id && (
+            <TableActionLink
+              href={`/print/vouchers/${item.primary_voucher_id}`}
+              target="_blank"
+              onClickAction={() => actionMenuRef.current?.closeMenu()}
               icon={<Printer size={14} />}
-              title={isReprinting ? "Sedang mencetak ulang voucher" : undefined}
             >
               Reprint Voucher UJ
-            </TableActionButton>
+            </TableActionLink>
           )}
 
-          {hasAdditionalAllowance && (
-            <TableActionButton
-              onClickAction={handleReprintAdditional}
-              disabled={isReprinting}
-              isLoading={isReprinting}
+          {hasAdditionalAllowance && item.additional_voucher_id && (
+            <TableActionLink
+              href={`/print/vouchers/${item.additional_voucher_id}`}
+              target="_blank"
+              onClickAction={() => actionMenuRef.current?.closeMenu()}
               icon={<Printer size={14} />}
-              title={isReprinting ? "Sedang mencetak ulang voucher tambahan" : undefined}
             >
               Print Voucher UJ Tambahan
-            </TableActionButton>
+            </TableActionLink>
           )}
         </>
       )}
