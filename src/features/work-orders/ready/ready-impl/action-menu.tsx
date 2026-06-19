@@ -46,17 +46,6 @@ export default function ActionMenu({ item, userRole }: ActionMenuProps): JSX.Ele
       >
         Reprint SPK
       </DropdownLink>
-
-      {item.travel_allowance_amount > 0 && item.primary_voucher_id && (
-        <DropdownLink
-          href={`/print/vouchers/${item.primary_voucher_id}`}
-          target="_blank"
-          onClickAction={() => actionMenuRef.current?.closeMenu()}
-          icon={<Printer size={14} />}
-        >
-          Reprint Voucher UJ
-        </DropdownLink>
-      )}
     </TableActionMenu>
   );
 }
