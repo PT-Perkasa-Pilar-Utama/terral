@@ -91,6 +91,52 @@ export async function findVoucherForPrint(voucherId: string): Promise<VoucherPri
 }
 
 /**
+ * Fetches the requested additional voucher by ID.
+ * Restricted to type = "additional" per 04-documents.md spec.
+ */
+export async function findAdditionalVoucherForPrint(
+  voucherId: string,
+): Promise<VoucherPrintRow | undefined> {
+  const [row] = await db
+    .select({
+      id: vouchers.id,
+      workOrderId: vouchers.workOrderId,
+      type: vouchers.type,
+      amount: vouchers.amount,
+      qrToken: vouchers.qrToken,
+      status: vouchers.status,
+    })
+    .from(vouchers)
+    .where(and(eq(vouchers.id, voucherId), eq(vouchers.type, VOUCHER_TYPE_ADDITIONAL)))
+    .limit(1);
+
+  if (
+    !row ||
+    !row.id ||
+    !row.workOrderId ||
+    !row.type ||
+    !row.amount ||
+    !row.qrToken ||
+    !row.status
+  ) {
+    return undefined;
+  }
+
+  if (!isVoucherType(row.type) || !isVoucherStatus(row.status)) {
+    return undefined;
+  }
+
+  return {
+    id: row.id,
+    workOrderId: row.workOrderId,
+    type: row.type,
+    amount: row.amount,
+    qrToken: row.qrToken,
+    status: row.status,
+  };
+}
+
+/**
  * Fetches the latest issued voucher for the same (workOrderId, type).
  */
 export async function findLatestVoucherForPrint(
