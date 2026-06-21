@@ -155,6 +155,7 @@ export async function findWorkOrderDetailById(
         status: additionalVoucher.status,
         amount: additionalVoucher.amount,
         issuedAt: additionalVoucher.issuedAt,
+        redeemedAt: additionalVoucher.redeemedAt,
       },
       volume: {
         completionDate: workOrderVolumes.completionDate,
@@ -258,6 +259,7 @@ export async function findWorkOrderDetailById(
             status: row.additionalVoucher.status ?? "active",
             amount: row.additionalVoucher.amount,
             issuedAt: row.additionalVoucher.issuedAt,
+            redeemedAt: row.additionalVoucher.redeemedAt,
           }
         : null,
     volume:

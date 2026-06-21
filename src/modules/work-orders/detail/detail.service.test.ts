@@ -112,6 +112,7 @@ const MOCK_DB_ROW: WorkOrderDetailRepositoryRow = {
     status: "active",
     amount: "100000.00",
     issuedAt: new Date("2026-01-10T12:30:00Z"),
+    redeemedAt: null,
   },
   volume: {
     completionDate: "2026-01-11",
@@ -202,6 +203,7 @@ describe("detailService", () => {
         status: "active",
         amount: 100000,
         issued_at: new Date("2026-01-10T12:30:00Z").toISOString(),
+        redeemed_at: null,
       },
       volume: {
         completion_date: "2026-01-11",

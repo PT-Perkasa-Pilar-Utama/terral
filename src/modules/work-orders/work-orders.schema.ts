@@ -71,6 +71,7 @@ export const additionalVoucherEmbedSchema = z.object({
   status: z.enum(["active", "invalidated", "redeemed"]),
   amount: z.number().int().nonnegative(),
   issued_at: isoTimestamp,
+  redeemed_at: isoTimestamp.nullable(),
 });
 
 export const volumeEmbedSchema = z.object({

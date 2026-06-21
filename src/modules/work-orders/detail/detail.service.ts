@@ -50,6 +50,7 @@ export async function detailService(workOrderId: string): Promise<WorkOrderDetai
         status: additionalV.status, // already pre-narrowed by repository shape (F2 compliant)
         amount: Math.round(parseFloat(additionalV.amount ?? "0")),
         issued_at: additionalV.issuedAt ? additionalV.issuedAt.toISOString() : "",
+        redeemed_at: toIsoString(additionalV.redeemedAt),
       }
     : null;
 
