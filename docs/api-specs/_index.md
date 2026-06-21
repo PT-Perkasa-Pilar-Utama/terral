@@ -2,7 +2,7 @@
 
 ## Terral: Logistic Mine App
 
-**Version:** 1.1.0 | **Base URL:** `/api/v1`
+**Version:** 2.0.0 | **Base URL:** `/api/v1`
 
 ---
 
