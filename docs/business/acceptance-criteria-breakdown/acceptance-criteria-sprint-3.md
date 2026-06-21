@@ -9,6 +9,8 @@ Source of truth for Sprint 3 acceptance criteria. See [../acceptance-criteria.md
 - **US-11** Melihat Detail SPK — Fieldman 1, Fieldman 2, Super Admin
 - **US-12** Mencetak Voucher Uang Jalan Tambahan — Fieldman 1, Super Admin
 - **US-17** User Management — Super Admin
+- **US-18** Master Data Pelanggan — Super Admin
+- **US-19** Master Data Barang dan Jasa — Super Admin
 - **US-26** Enhancement : Format SPK dan Voucher Uang Jalan — Fieldman 1
 
 ---
@@ -552,6 +554,406 @@ Given Saya seorang Super Admin
 When Saya klik tombol "Batal"
 Then Modal tertutup
   And sistem kembali ke halaman "Manajemen User" tanpa ada perubahan pada tabel daftar pengguna
+```
+
+## US-18 — Master Data Pelanggan (Super Admin)
+
+### AC-18.01 — Mengakses menu Data Pelanggan
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya sudah login ke dalam sistem
+When Saya klik menu "Data Pelanggan"
+Then Halaman "Data Pelanggan" ditampilkan dengan isi:
+  - tabel yang berisi daftar pelanggan
+  - tombol "Tambah Pelanggan"
+  And tabel berisi daftar pelanggan terdiri atas kolom:
+  - Kode ID Pelanggan
+  - Nama Pelanggan
+  - Kategori Pelanggan
+  - Inisial Pelanggan
+  - Action, berisi tombol action ("Edit User", "Hapus User")
+```
+
+### AC-18.02 — Melihat modal Tambah Pelanggan
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya berada di halaman "Data Pelanggan"
+When Saya klik tombol "Tambah Pelanggan"
+Then Modal "Tambah Pelanggan Baru" ditampilkan berisi form input pelanggan baru dengan :
+  - field "Nama Pelanggan"
+  - dropdown "Kategori Pelanggan", dengan pilihan ("Perusahaan", "Perseorangan")
+  - field "Inisial Pelanggan"
+```
+
+### AC-18.03 — Menambahkan data pelanggan baru
+
+```gherkin
+Given Saya seorang Super Admin
+  And sistem sudah menampilkan modal "Tambah Pelanggan Baru"
+When Saya mengisi:
+  - field "Nama Pelanggan" dengan "PBI Jaya"
+  - dropdown "Kategori Pelanggan" dengan "Perusahaan"
+  - field "Inisial Pelanggan" dengan "PBJ"
+  And saya klik tombol "Simpan"
+Then Modal tertutup
+  And sistem menampilkan notifikasi sukses dengan teks "Pelanggan baru berhasil ditambahkan"
+```
+
+### AC-18.04 — Download file template
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya berada di halaman "Data Pelanggan"
+When Saya klik tombol "Download Template"
+Then File "Template Data Pelanggan.xlsx" secara otomatis terdownload ke device yang sedang saya gunakan
+```
+
+### AC-18.05 — Melihat windows file explorer terbuka untuk upload file data pelanggan
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya berada di halaman "Data Pelanggan"
+When Saya klik tombol "Import Data Pelanggan"
+Then Windows file explorer terbuka untuk saya dapat memilih file yang akan diupload
+```
+
+### AC-18.06 — Menambahkan data pelanggan baru dengan import file
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya sudah klik tombol "Import Data Pelanggan"
+When Saya pilih file "Data Pelanggan.xlsx" dengan ukuran file "1 MB"
+Then Sistem menampilkan notifikasi "Pelanggan baru berhasil ditambahkan"
+  And data pelanggan yang terdapat pada file "Data Pelanggan.xlsx" tersimpan dan ditampilkan di tabel daftar pelanggan
+```
+
+### AC-18.07 — Upload file data pelanggan dengan format file selain excel
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya sudah klik tombol "Import Data Pelanggan"
+When Saya pilih file "Data Pelanggan.pdf" dengan ukuran file "1 MB"
+Then Sistem menampilkan notifikasi gagal "File harus memiliki format Excel"
+```
+
+### AC-18.08 — Upload file data pelanggan dengan ukuran file lebih besar daru
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya sudah klik tombol "Import Data Pelanggan"
+When Saya pilih file "Data Pelanggan.xlsx" dengan ukuran file "6 MB"
+Then Sistem menampilkan notifikasi gagal "File Maksimal memiliki ukuran 5 MB"
+```
+
+### AC-18.09 — Melihat kolom Kode ID Pelanggan terisi secara otomatis ketika berhasil menambahkan pelanggan baru
+
+```gherkin
+Given Saya seorang Super Admin
+  And sistem sudah menampilkan modal "Tambah Pelanggan Baru"
+When Saya mengisi:
+  - field "Nama Pelanggan" dengan "PBI Jaya"
+  - dropdown "Kategori Pelanggan" dengan "Perusahaan"
+  And saya klik tombol "Simpan"
+Then Kolom "Kode ID Pelanggan" di tabel terisi dengan sistem auto-generated, memiliki format "CUSTXXXX"
+  And format "CUSTXXXX" bersifat auto-increment
+```
+
+### AC-18.10 — Menambahkan data pelanggan baru dengan nama pelanggan yang pernah ditambahkan
+
+```gherkin
+Given Saya seorang Super Admin
+  And sistem sudah menampilkan modal "Tambah Pelanggan Baru"
+  And pelanggan "PBI Jaya" sudah pernah ditambahkan ke dalam sistem
+When Saya mengisi:
+  - field "Nama Pelanggan" dengan "PBI Jaya"
+  - dropdown "Kategori Pelanggan" dengan "Perusahaan"
+  And saya klik tombol "Simpan"
+Then Sistem menampilkan notifikasi gagal dengan teks "Pelanggan sudah pernah ditambahkan"
+  And field "Nama Pelanggan" ter-highlight
+```
+
+### AC-18.11 — Melihat validasi dari sistem ketika file yang diupload memiliki data yang sama dengan data yang ada di database
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya sudah klik tombol "Import Data Pelanggan"
+  And terdapat 10 data yang bersifat duplikat
+When Saya pilih file "Data Pelanggan.xlsx" dengan ukuran file "1 MB"
+Then File gagal di-upload
+  And sistem menampilkan notifikasi gagal "File gagal tersimpan. Terdapat [jumlah data] data duplikat. Data duplikat di [baris dan kolom]."
+```
+
+### AC-18.12 — Melihat modal Edit Pelanggan
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya berada di halaman "Data Pelanggan"
+  And saya sudah klik titik tiga (...) dari kolom action di salah satu pelanggan
+When Saya klik tombol "Edit Pelanggan"
+Then Modal "Edit Pelanggan" ditampilkan dengan setiap kolom sudah terisi data pelanggan yang sudah diinputkan
+```
+
+### AC-18.13 — Mengubah data pelanggan
+
+```gherkin
+Given Saya seorang Super Admin
+  And sistem sudah menampilkan modal "Edit Pelanggan"
+When Saya mengubah isi field "Nama Pelanggan" dari "PBI Jaya" menjadi "PBI Djaya"
+  And saya klik tombol "Simpan"
+Then Modal tertutup
+  And sistem menampilkan notifikasi sukses dengan teks "Data Pelanggan berhasil diperbaharui"
+```
+
+### AC-18.14 — Melihat modal konfirmasi penghapusan data pelanggan
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya berada di halaman "Data Pelanggan"
+  And saya sudah klik titik tiga (...) dari kolom action di salah satu pelanggan
+When Saya klik tombol "Hapus Pelanggan"
+Then Modal konfirmasi penghapusan pelanggan ditampilkan "Apa Anda yakin ingin menghapus data pelanggan ini?" dengan pilihan tombol "Iya, Hapus" dan "Batal"
+```
+
+### AC-18.15 — Menghapus data pelanggan dari sistem
+
+```gherkin
+Given Saya seorang Super Admin
+  And sistem sudah menampilkan modal konfirmasi penghapusan data pelanggan
+When Saya klik tombol "Iya, Hapus"
+Then Modal tertutup
+  And sistem menampilkan notifikasi sukses dengan teks "Pelanggan berhasil dihapus"
+```
+
+### AC-18.16 — Membatalkan penghapusan data pelanggan dari sistem
+
+```gherkin
+Given Saya seorang Super Admin
+  And sistem sudah menampilkan modal konfirmasi penghapusan data pelanggan
+When Saya klik tombol "Batal"
+Then Modal tertutup
+  And sistem kembali ke halaman "Data Pelanggan" tanpa ada perubahan pada tabel daftar pelanggan
+```
+
+### AC-18.17 — Export tabel data Pelanggan
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya berada di halaman "Data Pelanggan"
+When Saya klik tombol "Export Data Pelanggan"
+Then Tabel daftar pelanggan terdownload secara otomatis dalam format file Excel ke device yang saya gunakan
+```
+
+## US-19 — Master Data Barang dan Jasa (Super Admin)
+
+### AC-19.01 — Mengakses halaman menu Data Barang dan Jasa
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya sudah login ke dalam sistem
+When Saya klik menu "Data Barang dan Jasa"
+Then Halaman "Data Barang dan Jasa" ditampilkan dengan isi:
+  - tabel yang berisi daftar barang dan jasa
+  - tombol "Tambah Barang dan Jasa"
+  And tabel daftar material terdiri atas kolom:
+  - Kode ID Barang
+  - Nama Barang dan Jasa
+  - Kategori Barang Jasa
+```
+
+### AC-19.02 — Melihat modal Tambah Barang Jasa Baru
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya berada di halaman "Data Barang dan Jasa"
+When Saya klik tombol "Tambah Barang dan Jasa"
+Then Modal "Tambah Material Baru" ditampilkan berisi form input material baru dengan :
+  - field "Kode ID Barang"
+  - field "Nama Barang dan Jasa"
+  - dropdown "Kategori Barang Jasa"
+```
+
+### AC-19.03 — Melihat list dari dropdown Kategori Barang Jasa
+
+```gherkin
+Given Saya seorang Super Admin
+  And sistem sudah menampilkan modal "Tambah Barang Jasa Baru"
+When Saya membuka dropdown "Kategori Barang Jasa"
+Then Dropdown "Kategori Barang Jasa" berisi list kategori:
+  - Material Batu
+  - Material Pasir
+  - Material Campuran
+  - Jasa Angkut (Trucking Only)
+```
+
+### AC-19.04 — Menambahkan barang dan jasa baru
+
+```gherkin
+Given Saya seorang Super Admin
+  And sistem sudah menampilkan modal "Tambah Barang Jasa Baru"
+When Saya mengisi:
+  - field "Kode ID Barang" dengan "BMI-001"
+  - field "Nama Barang dan Jasa" dengan "Abu Batu 0-5 MM EX BMI"
+  - dropdown "Kategori Barang Jasa" dengan "Material Batu"
+  And saya klik tombol "Simpan"
+Then Modal tertutup
+  And sistem menampilkan notifikasi sukses dengan teks "Barang dan Jasa baru berhasil ditambahkan"
+```
+
+### AC-19.05 — Menambahkan barang dan jasa baru dengan Kode ID Barang yang sudah ditambahkan sebelumnya
+
+```gherkin
+Given Saya seorang Super Admin
+  And sistem sudah menampilkan modal "Tambah Barang Jasa Baru"
+When Saya mengisi:
+  - field "Kode ID Barang" dengan "BMI-001"
+  - field "Nama Barang dan Jasa" dengan "Batu 0-5 MM EX BMI"
+  - dropdown "Kategori Barang Jasa" dengan "Material Batu"
+  And saya klik tombol "Simpan"
+Then Sistem menampilkan notifikasi gagal "Kode ID Barang sudah tersimpan"
+```
+
+### AC-19.06 — Kode ID Barang bersifat case insensitive
+
+```gherkin
+Given Saya seorang Super Admin
+  And sistem sudah menampilkan modal "Tambah Barang Jasa Baru"
+When Saya mengisi:
+  - field "Kode ID Barang" dengan "Bmi-001"
+  - field "Nama Barang dan Jasa" dengan "Abu Batu 0-5 MM EX BMI"
+  - dropdown "Kategori Barang Jasa" dengan "Material Batu"
+  And saya klik tombol "Simpan"
+Then Kode ID Barang yang diinputkan bersifat case insensitive, sehingga kode ID barang "Bmi-001" akan sama dengan "BMI-001"
+```
+
+### AC-19.07 — Kode ID Barang secara otomatis tersimpan dengan huruf kapital
+
+```gherkin
+Given Saya seorang Super Admin
+  And sistem sudah menampilkan modal "Tambah Barang Jasa Baru"
+When Saya mengisi:
+  - field "Kode ID Barang" dengan "Bmi"
+  - field "Nama Barang dan Jasa" dengan "Abu Batu 0-5 MM EX BMI"
+  - dropdown "Kategori Barang Jasa" dengan "Material Batu"
+  And saya klik tombol "Simpan"
+Then Kode ID Barang dari "Abu Batu 0-5 MM EX BMI" akan tersimpan sebagai "BMI"
+```
+
+### AC-19.08 — Download file template
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya berada di halaman "Data Barang dan Jasa"
+When Saya klik tombol "Download Template"
+Then File "Template Barang dan Jasa.xlsx" secara otomatis terdownload ke device yang sedang saya gunakan
+```
+
+### AC-19.09 — Melihat windows file explorer terbuka untuk upload file data barang dan jasa
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya berada di halaman "Data Barang dan Jasa"
+When Saya klik tombol "Import Barang dan Jasa"
+Then Windows file explorer terbuka untuk saya dapat memilih file yang akan diupload
+```
+
+### AC-19.10 — Menambahkan data barang dan jasa baru dengan import file
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya sudah klik tombol "Import Barang dan Jasa"
+When Saya pilih file "Barang dan Jasa.xlsx" dengan ukuran file "1 MB"
+Then Sistem menampilkan notifikasi "Barang dan Jasa baru berhasil ditambahkan"
+  And data pelanggan yang terdapat pada file "Barang dan Jasa.xlsx" tersimpan dan ditampilkan di tabel daftar barang dan jasa
+```
+
+### AC-19.11 — Upload file data barang dan jasa dengan format file selain excel
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya sudah klik tombol "Import Barang dan Jasa"
+When Saya pilih file "Barang dan Jasa.pdf" dengan ukuran file "1 MB"
+Then Sistem menampilkan notifikasi gagal "File harus memiliki format Excel"
+```
+
+### AC-19.12 — Upload file data barang dan jasa dengan ukuran file lebih besar dari 5 MB
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya sudah klik tombol "Import Barang dan Jasa"
+When Saya pilih file "Barang dan Jasa.xlsx" dengan ukuran file "6 MB"
+Then Sistem menampilkan notifikasi gagal "File Maksimal memiliki ukuran 5 MB"
+```
+
+### AC-19.13 — Melihat validasi dari sistem ketika file yang diupload memiliki data yang sama dengan data yang ada di database
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya sudah klik tombol "Import Barang dan Jasa"
+When Saya pilih file "Barang dan Jasa.xlsx" dengan ukuran file "1 MB"
+Then File gagal di-upload
+  And sistem menampilkan notifikasi gagal "File gagal tersimpan. Terdapat [jumlah data] data duplikat. Data duplikat di [baris dan kolom]."
+```
+
+### AC-19.14 — Melihat modal Edit Barang Jasa
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya berada di halaman "Data Barang dan Jasa"
+  And saya sudah klik titik tiga (...) dari kolom action di salah satu user
+When Saya klik tombol "Edit Barang Jasa"
+Then Modal "Edit Barang Jasa" ditampilkan dengan setiap kolom berisi data material yang sudah diinputkan
+```
+
+### AC-19.15 — Mengubah data barang dan jasa yang sudah tersimpan
+
+```gherkin
+Given Saya seorang Super Admin
+  And sistem sudah menampilkan modal "Edit Barang Jasa"
+When Saya mengubah isi field "Nama Barang dan Jasa" menjadi "Batu Abu 0-5 MM EX BMI"
+  And saya klik "Simpan"
+Then Modal tertutup
+  And sistem menampilkan notifikasi sukses dengan teks "Barang dan Jasa berhasil diperbaharui"
+```
+
+### AC-19.16 — Melihat modal konfirmasi penghapusan data
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya berada di halaman "Data Barang dan Jasa"
+  And saya sudah klik titik tiga (...) dari kolom action di salah satu user
+When Saya klik tombol "Hapus Barang Jasa"
+Then Modal konfirmasi penghapusan data material ditampilkan berisi teks "Apa Anda yakin ingin menghapus ini?" dengan pilihan "Iya, Hapus" dan "Batal"
+```
+
+### AC-19.17 — Menghapus data barang dan jasa
+
+```gherkin
+Given Saya seorang Super Admin
+  And sistem sudah menampilkan modal konfirmasi penghapusan data
+When Saya klik tombol "Iya, Hapus"
+Then Modal tertutup
+  And sistem menampilkan notifikasi sukses dengan teks "Barang dan Jasa berhasil dihapus"
+```
+
+### AC-19.18 — Batal menghapus data barang dan jasa
+
+```gherkin
+Given Saya seorang Super Admin
+  And sistem sudah menampilkan modal konfirmasi penghapusan data barang dan jasa
+When Saya klik tombol "Batal"
+Then Modal tertutup
+  And sistem kembali ke halaman "Data Barang dan Jasa" tanpa adanya perubahan dari daftar barang dan jasa
+```
+
+### AC-19.19 — Export tabel data Barang dan Jasa
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya berada di halaman "Data Barang dan Jasa"
+When Saya klik tombol "Export Data Barang dan Jasa"
+Then Tabel daftar barang dan jasa terdownload secara otomatis dalam format file Excel ke device yang saya gunakan
 ```
 
 ## US-26 — Enhancement : Format SPK dan Voucher Uang Jalan (Fieldman 1)

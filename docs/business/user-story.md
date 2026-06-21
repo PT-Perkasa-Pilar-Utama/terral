@@ -128,14 +128,14 @@ Format per entry: `### US-XX — <Title>` then `Persona`, `Action`, `Business va
 - **Persona:** Super Admin
 - **Action:** —
 - **Business value:** —
-- **Sprint:** Sprint 4
+- **Sprint:** Sprint 3
 
 ### US-19 — Master Data Barang dan Jasa
 
 - **Persona:** Super Admin
 - **Action:** —
 - **Business value:** —
-- **Sprint:** Sprint 4
+- **Sprint:** Sprint 3
 
 ### US-20 — Master Data Lokasi
 
