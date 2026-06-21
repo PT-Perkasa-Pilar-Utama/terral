@@ -304,3 +304,9 @@ All three sections are visible and expanded simultaneously. Editing is **partial
 - Batal disappears
 - Simpan inactive
 - **Kirim active**
+
+---
+
+## Role Access Restrictions
+
+> **Note:** Fieldman 2 role tidak memiliki akses ke menu **Manajemen User**. Menu ini hanya tersedia untuk **Super Admin**. Fieldman 2 hanya dapat mengelola data SPK dan tidak memiliki hak akses untuk menambah, mengedit, atau menghapus akun pengguna lainnya.
