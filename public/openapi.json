@@ -76,13 +76,21 @@
           },
           "issued_at": {
             "$ref": "#/components/schemas/isoTimestamp"
+          },
+          "redeemed_at": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/isoTimestamp"
+              }
+            ]
           }
         },
         "required": [
           "id",
           "status",
           "amount",
-          "issued_at"
+          "issued_at",
+          "redeemed_at"
         ]
       },
       "AdditionalVoucherPrintResponse": {

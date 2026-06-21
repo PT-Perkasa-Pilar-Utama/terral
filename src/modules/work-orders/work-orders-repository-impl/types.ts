@@ -60,6 +60,7 @@ export type WorkOrderDetailRepositoryRow = {
     status: "active" | "invalidated" | "redeemed";
     amount: string | null;
     issuedAt: Date | null;
+    redeemedAt: Date | null;
   } | null;
   volume: {
     completionDate: string | null;

@@ -52,7 +52,7 @@ function buildRedemptionRows(wo: WorkOrderDetail): RedemptionRow[] {
       voucherType: "Voucher UJ Tambahan",
       voucherId: wo.additional_voucher.id,
       issuedAt: wo.additional_voucher.issued_at,
-      redeemedAt: null,
+      redeemedAt: wo.additional_voucher.redeemed_at,
       status: wo.additional_voucher.status,
       amount: wo.additional_voucher.amount,
       receivedBy: wo.additional_voucher.status === "redeemed" ? wo.driver.name : null,
@@ -125,7 +125,7 @@ export function RedemptionHistoryModal({
         }
       />
 
-      <PageContent description="Semua penukaran poin yang pernah kamu lakukan ada di sini. Cek status pengiriman atau lihat kembali kode voucher yang sudah kamu klaim kapan saja.">
+      <PageContent description="Riwayat pencairan voucher uang jalan untuk SPK ini. Lihat status pencairan dan detail voucher yang sudah dicetak.">
         <div className="space-y-4">
           <div className="border-y border-gray-200 w-full">
             <div className="grid grid-cols-1 sm:grid-cols-3 lg:max-w-3xl">
