@@ -167,7 +167,7 @@ Schema table: `vouchers`. `type` values: `primary`, `additional`.
 
 ### QR Token
 
-Signed HMAC-SHA256 embedded in the QR image. One active token per voucher. Reprint invalidates the old.
+Signed HMAC-SHA256 embedded in the QR image. One active token per voucher. Per AC-26.02, reprint does NOT invalidate the QR token — the same QR is reused unless QR-relevant fields change (Nominal Uang Jalan, Nama Sopir, Nomor Kendaraan, Alamat Asal, Alamat Tujuan).
 
 ### Redeem (Pencairan)
 

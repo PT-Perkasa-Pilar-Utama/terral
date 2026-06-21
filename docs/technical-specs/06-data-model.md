@@ -430,19 +430,19 @@ Indexes: `ix_work_order_attachments_current` on `(work_order_id, category, is_cu
 
 ### VOUCHERS (UI label: `"Voucher Uang Jalan"`)
 
-| Column           | Type          | Nullable | Description                                                                                                | Example                  |
-| ---------------- | ------------- | -------- | ---------------------------------------------------------------------------------------------------------- | ------------------------ |
-| `id`             | uuid          | No       | Primary key                                                                                                | `44445555-...`           |
-| `work_order_id`  | uuid FK       | No       | References `work_orders.id`                                                                                | `11112222-...`           |
-| `type`           | varchar(20)   | No       | `primary` (`"Uang Jalan Dimuka"`) or `additional` (`"Uang Jalan Tambahan"`). AC-04.02, AC-05.\*, AC-12.01. | `primary`                |
-| `amount`         | numeric(15,2) | No       | Voucher face value                                                                                         | `500000.00`              |
-| `qr_token`       | varchar(255)  | No       | Signed HMAC token embedded in the QR image                                                                 | `v1.eyJ2...`             |
-| `status`         | varchar(20)   | No       | `active`, `invalidated` (superseded by reprint), `redeemed`                                                | `active`                 |
-| `reprint_count`  | int           | No       | Increments on every reprint. AC for reprint implicit from business rule.                                   | `0`                      |
-| `issued_by`      | uuid FK       | No       | Issuer (Fieldman 1 for `primary`; Super Admin for `additional`). AC-05.01.                                 | `8b3d1a24-...`           |
-| `issued_at`      | timestamptz   | No       |                                                                                                            | `2026-01-10 09:15:00+07` |
-| `invalidated_at` | timestamptz   | Yes      | Set when a reprint supersedes this token                                                                   | `null`                   |
-| `redeemed_at`    | timestamptz   | Yes      | Set on redemption                                                                                          | `null`                   |
+| Column           | Type          | Nullable | Description                                                                                                                   | Example                  |
+| ---------------- | ------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| `id`             | uuid          | No       | Primary key                                                                                                                   | `44445555-...`           |
+| `work_order_id`  | uuid FK       | No       | References `work_orders.id`                                                                                                   | `11112222-...`           |
+| `type`           | varchar(20)   | No       | `primary` (`"Uang Jalan Dimuka"`) or `additional` (`"Uang Jalan Tambahan"`). AC-04.02, AC-05.\*, AC-12.01.                    | `primary`                |
+| `amount`         | numeric(15,2) | No       | Voucher face value                                                                                                            | `500000.00`              |
+| `qr_token`       | varchar(255)  | No       | Signed HMAC token embedded in the QR image                                                                                    | `v1.eyJ2...`             |
+| `status`         | varchar(20)   | No       | `active`, `invalidated` (superseded when QR-relevant fields changed), `redeemed`                                              | `active`                 |
+| `reprint_count`  | int           | No       | Increments on every reprint (simple reprint just increments count; QR only changes when QR-relevant fields change). AC-26.02. | `0`                      |
+| `issued_by`      | uuid FK       | No       | Issuer (Fieldman 1 for `primary`; Super Admin for `additional`). AC-05.01.                                                    | `8b3d1a24-...`           |
+| `issued_at`      | timestamptz   | No       |                                                                                                                               | `2026-01-10 09:15:00+07` |
+| `invalidated_at` | timestamptz   | Yes      | Set when QR-relevant fields change and QR token is refreshed. Simple reprint does NOT set this. See AC-26.02.                 | `null`                   |
+| `redeemed_at`    | timestamptz   | Yes      | Set on redemption                                                                                                             | `null`                   |
 
 Unique constraint: `ux_vouchers_active_per_type` on `(work_order_id, type)` where `status = 'active'`. At most one active voucher of each type per work order.
 
@@ -589,4 +589,4 @@ Source of truth: AC-10.04 (Super Admin Section I), AC-10.07 (Fieldman 2 Section 
 3. `travel_allowance_amount` is a lookup from `travel_allowance_rates` whenever `has_travel_allowance = true` and `origin_location_id` + `destination_location_id` change. If the primary voucher is already `redeemed`, the stored amount updates but no new voucher is issued (AC-10.06).
 4. Section II volume fields are computed per the formulas in §5.10.4.
 5. Four of the five attachment categories are mandatory to transition `ready_to_process -> done`. `others` is optional and accepts multiple files (AC-09.02).
-6. Voucher reprint invalidates the prior token: a `VOUCHERS` row with `status = active` transitions to `status = invalidated` (with `invalidated_at` set) and a new active row is issued with `reprint_count = prev + 1`. The old QR will fail at the redeem endpoint (instruction.md item 5).
+6. Voucher reprint behavior (AC-26.02): Simple reprint does NOT change the QR token — only increments `reprint_count`. QR token is refreshed (invalidate old, issue new) only when QR-relevant fields change: Nominal Uang Jalan, Nama Sopir, Nomor Kendaraan, Alamat Asal, Alamat Tujuan.
