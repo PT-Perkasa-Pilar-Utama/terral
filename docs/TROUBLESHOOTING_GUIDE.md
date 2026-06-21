@@ -265,7 +265,7 @@ If not WIB, file a bug to fix the counter code.
 
 ### 9.1 `"QR Invalid"` After Reprint
 
-Expected. Reprint invalidates the old QR.
+Expected behavior per AC-26.02: simple reprint does NOT invalidate the QR token. The QR is only refreshed when QR-relevant fields change (Nominal Uang Jalan, Nama Sopir, Nomor Kendaraan, Alamat Asal, Alamat Tujuan). If you see this error, check whether those fields changed recently.
 
 ### 9.2 `"Already Redeemed"`
 

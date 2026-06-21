@@ -251,11 +251,11 @@ The project methodology. Four sprints. Tasks pre-assigned by the Tech Lead at sp
 
 ### Voucher Status
 
-| Value         | Meaning                                                         |
-| ------------- | --------------------------------------------------------------- |
-| `active`      | QR token valid. Can be reprinted (invalidates the old token).   |
-| `invalidated` | Historical record; superseded by a reprint. Cannot be redeemed. |
-| `redeemed`    | Client scanned and redeemed. Cannot be reprinted.               |
+| Value         | Meaning                                                                                                                                                           |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `active`      | QR token valid. Can be reprinted (keeps same QR per AC-26.02; QR only refreshes when QR-relevant fields change).                                                  |
+| `invalidated` | Historical record; QR token superseded when QR-relevant fields changed (Nominal UJ, Nama Sopir, Nomor Kendaraan, Alamat Asal, Alamat Tujuan). Cannot be redeemed. |
+| `redeemed`    | Client scanned and redeemed. Cannot be reprinted.                                                                                                                 |
 
 ### Location Type
 
