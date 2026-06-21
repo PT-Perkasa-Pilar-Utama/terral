@@ -61,7 +61,7 @@ JANGAN SAMPAI HILANG
 
 The print endpoint always renders the most recently issued QR for the voucher row, regardless of status. A redeemed voucher still renders for historical viewing inside Detail SPK and Riwayat Pencairan. The `"Reprint Voucher UJ"` action menu item is hidden in the UI when the voucher is `redeemed` (AC-13.05, AC-13.07).
 
-Per AC-26.02: reprint from the action column opens a new print-preview tab with the same QR. The QR is only refreshed (invalidated and reissued) when the `travel_allowance_amount` changes — i.e., via `POST /documents/vouchers/:id/reprint`, not on every print.
+Per AC-26.02: reprint from the action column opens a new print-preview tab with the same QR. The QR is NOT regenerated on simple reprint. QR Code will only be refreshed when QR-relevant fields change (Nominal Uang Jalan, Nama Sopir, Nomor Kendaraan, Alamat Asal, Alamat Tujuan).
 
 Errors:
 
@@ -80,9 +80,11 @@ Same layout and behavior as the primary voucher endpoint but for `type = 'additi
 
 ## POST /documents/vouchers/:id/reprint
 
-> **Status: SCAFFOLD.** Returns a hardcoded mock; the contract and transaction below are the target.
+> **Status: SCAFFOLD.** Returns a hardcoded mock; the contract below is the target.
 
-Issue a fresh QR for the primary voucher. Invalidates the current token and issues a new active row (instruction.md item 5: reprint generates a completely different QR and invalidates the previous).
+Issue a reprint request for the primary voucher. **Per AC-26.02, the QR code does NOT change on simple reprint.** The voucher row remains `active` with the same `qr_token`. Only increments `reprint_count` and logs the action.
+
+> **Note:** QR code regeneration when QR-relevant fields change (Nominal Uang Jalan, Nama Sopir, Nomor Kendaraan, Alamat Asal, Alamat Tujuan) is handled separately — see `docs/technical-specs/05-module-definitions.md` for the integration point.
 
 - Access: `fieldman_1`, `super_admin`
 - Path param: `id` is the voucher id.
@@ -104,9 +106,10 @@ Response 200:
 Server behavior (single transaction):
 
 1. Reject with `409 VOUCHER_NOT_REDEEMABLE` when current status is not `active` (already redeemed cannot be reprinted; the menu item is hidden in this state).
-2. Mark the current row `status = invalidated`, set `invalidated_at = now()`. The old QR token will fail at the redeem endpoint with `QR_INVALIDATED`.
-3. Insert a new `vouchers` row for the same `(work_order_id, type)` with `status = active`, fresh `qr_token = v1.<base64url(HMAC(QR_HMAC_SECRET, voucher_id + nonce))>`, `reprint_count = prev + 1`.
-4. Write an audit log entry (`action = reprint_voucher`) capturing the superseded voucher id.
+2. Verify the voucher type is `primary` (return `404 NOT_FOUND` for `additional` type).
+3. Increment `reprint_count` on the existing voucher row.
+4. Write an audit log entry (`action = reprint_voucher`) with `beforeState: { reprint_count: old }` and `afterState: { reprint_count: new }`.
+5. Return the same `voucher_id` and `print_url` (QR token unchanged).
 
 Errors:
 
@@ -119,7 +122,7 @@ Errors:
 
 > **Status: SCAFFOLD.** Returns a hardcoded mock; the contract below is the target.
 
-Issue a fresh QR for the additional voucher. Same semantics as the primary voucher reprint (AC-13.05 and AC-13.07 imply reprintability of `"Voucher UJ Tambahan"` while it is still active).
+Issue a reprint request for the additional voucher. **Same semantics as primary voucher: QR does NOT change on simple reprint.** Only increments `reprint_count` and logs the action.
 
 - Access: `fieldman_1`, `super_admin`
 - Path param: `id` is the additional voucher id.
