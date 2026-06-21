@@ -2,8 +2,8 @@
 
 ## Terral: Logistic Mine App
 
-**Version:** 2.0.0  
-**Date:** 2026-05-13  
+**Version:** 3.0.0  
+**Date:** 2026-06-22  
 **Author:** Tech Lead  
 **Status:** Living Document
 
