@@ -9,7 +9,6 @@ import { formatDisplayDateIndo } from "@/lib/utils";
 
 export type SectionOneDataGridProps = {
   workOrder: WorkOrderDetail;
-  isSectionOneChecked: boolean;
   onSectionOneCheckedAction: () => void;
   showEditButton?: boolean;
   showCheckButton?: boolean;

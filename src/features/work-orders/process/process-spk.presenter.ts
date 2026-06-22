@@ -191,8 +191,7 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
         !isSimpanDone &&
         !isSimpanLoading;
 
-  const isKirimEnabled =
-    mode === "edit_done" ? isSimpanDone && !isKirimLoading : isSimpanDone && !isKirimLoading;
+  const isKirimEnabled = isSimpanDone && !isKirimLoading;
 
   const handleFooterSimpan = useCallback(async () => {
     const isValid = await volumeForm.form.trigger();
@@ -236,20 +235,31 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
       return;
     }
 
-    const result = await processSpkApi.processSubmit(workOrderId, {
-      volume: {
-        completion_date: formValues.completion_date,
-        volume_unit: formValues.volume_unit ?? "ton",
-        density: formValues.density_tons,
-        loading_volume_tons: formValues.loading_volume_tons,
-        unloading_volume_tons: formValues.unloading_volume_tons,
-      },
-    });
+    const result =
+      mode === "edit_done"
+        ? await processSpkApi.editSubmit(workOrderId, {
+            volume: {
+              completion_date: formValues.completion_date,
+              volume_unit: formValues.volume_unit ?? "ton",
+              density: formValues.density_tons,
+              loading_volume_tons: formValues.loading_volume_tons,
+              unloading_volume_tons: formValues.unloading_volume_tons,
+            },
+          })
+        : await processSpkApi.processSubmit(workOrderId, {
+            volume: {
+              completion_date: formValues.completion_date,
+              volume_unit: formValues.volume_unit ?? "ton",
+              density: formValues.density_tons,
+              loading_volume_tons: formValues.loading_volume_tons,
+              unloading_volume_tons: formValues.unloading_volume_tons,
+            },
+          });
 
     if (result.ok) {
       clearDraft(sectionOneDraftKey);
       clearDraft(sectionTwoDraftKey);
-      toast.success("SPK berhasil diproses");
+      toast.success(mode === "edit_done" ? "SPK berhasil diperbarui" : "SPK berhasil diproses");
       router.push("/work-orders/done");
     } else {
       toast.error(result.error.message);
@@ -263,6 +273,7 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
     sectionTwoDraftKey,
     toast,
     router,
+    mode,
   ]);
 
   return {

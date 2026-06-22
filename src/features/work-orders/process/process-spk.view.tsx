@@ -137,7 +137,6 @@ export function ProcessSpkView({ workOrderId }: ProcessSpkViewProps): JSX.Elemen
           >
             <SectionOneDataGrid
               workOrder={workOrder}
-              isSectionOneChecked={processStep !== "section_one"}
               onSectionOneCheckedAction={onSectionOneChecked}
               showEditButton={mode === "edit_done" && userRole === "super_admin"}
               showCheckButton={mode === "process" && processStep === "section_one"}

@@ -23,6 +23,16 @@ export const processSpkApi = {
     });
   },
 
+  async editSubmit(
+    id: string,
+    payload: ProcessWorkOrderRequest,
+  ): Promise<ApiResult<ProcessWorkOrderResponse["data"]>> {
+    return apiFetch<ProcessWorkOrderResponse["data"]>(`/work-orders/${id}`, {
+      method: "PATCH",
+      body: payload,
+    });
+  },
+
   async uploadAttachment(
     workOrderId: string,
     category: AttachmentCategory,
