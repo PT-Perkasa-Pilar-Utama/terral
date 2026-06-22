@@ -8,8 +8,13 @@ import {
   workOrders,
   travelAllowanceRates,
 } from "@/db/schema";
+import type { users } from "@/db/schema";
 import type { CustomerRow, MaterialRow, LocationRow, TravelAllowanceRateRow } from "@/db/schema";
 import { eq, and, or, ilike, count, inArray, isNull } from "drizzle-orm";
+
+export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+export type QueryClient = typeof db | Tx;
+export type NewUser = typeof users.$inferInsert;
 
 export type VehicleSelectRow = {
   id: string | null;
@@ -279,3 +284,11 @@ export async function findVehicleCategoryByPlateNumber(
     .limit(1);
   return vehicle?.vehicleCategoryId ?? null;
 }
+
+export {
+  findUsers,
+  findUserById,
+  findUserByUsername,
+  insertUser,
+  updateUser,
+} from "./master-data-repository-impl/users.queries";

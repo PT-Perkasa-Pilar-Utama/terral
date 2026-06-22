@@ -4109,6 +4109,24 @@
           "data"
         ]
       },
+      "usersListQuerySchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "default": ""
+          },
+          "is_active": {
+            "type": "string"
+          },
+          "page": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "string"
+          }
+        }
+      },
       "UsersListResponse": {
         "type": "object",
         "properties": {
