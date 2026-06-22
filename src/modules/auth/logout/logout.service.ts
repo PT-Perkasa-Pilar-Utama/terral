@@ -30,6 +30,10 @@ export async function logoutService(input: LogoutServiceInput): Promise<LogoutRe
     }
   }
 
+  if (jti) {
+    await redis.srem(`auth:user:${input.actorId}:jtis`, jti);
+  }
+
   // Audit logout event if we had a valid jti.
   await db.transaction(async (tx) => {
     await auditService.log(tx, {
