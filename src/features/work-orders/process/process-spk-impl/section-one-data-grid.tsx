@@ -1,6 +1,6 @@
 "use client";
 
-import type { JSX, ReactNode } from "react";
+import type { JSX } from "react";
 import type { WorkOrderDetail } from "@/modules/work-orders/work-orders.schema";
 import { PencilLine, CheckCheck } from "lucide-react";
 import Button from "@/components/button";
@@ -15,7 +15,7 @@ export type SectionOneDataGridProps = {
 
 type GridCell = {
   label: string;
-  value: ReactNode;
+  value: string;
 };
 
 function formatOrderType(type: "trucking_material" | "trucking_only"): string {

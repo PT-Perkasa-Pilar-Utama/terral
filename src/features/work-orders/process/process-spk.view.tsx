@@ -9,24 +9,17 @@ import { PageHeader } from "@/components/page-header";
 import { PageContent } from "@/components/page-content";
 import { AccordionSection } from "@/components/accordion-section";
 import { Badge } from "@/components/badge";
-import type { BadgeVariant } from "@/components/badge";
 import Button from "@/components/button";
 import { useProcessSpkPresenter } from "./process-spk.presenter";
 import { SectionOneDataGrid } from "./process-spk-impl/section-one-data-grid";
 import { SectionTwoVolumeForm } from "./process-spk-impl/section-two-volume-form";
 import { VOUCHER_STATUS_PILL_LABEL } from "@terral/shared";
-import type { VoucherStatus } from "@terral/shared";
 import { SectionThreeAttachments } from "./process-spk-impl/section-three-attachments";
 import { getWorkOrderBackRoute } from "@/features/work-orders/routing";
+import { VOUCHER_STATUS_VARIANT } from "@/features/work-orders/voucher-badge";
 
 export type ProcessSpkViewProps = {
   workOrderId: string;
-};
-
-const VOUCHER_STATUS_VARIANT: Record<VoucherStatus, BadgeVariant> = {
-  redeemed: "success",
-  active: "warning",
-  invalidated: "warning",
 };
 
 function VoucherHeaderSlot({ workOrder }: { workOrder: WorkOrderDetail }): JSX.Element | null {
