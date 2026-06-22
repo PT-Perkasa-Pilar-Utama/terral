@@ -63,4 +63,16 @@ export const ongoingListApi = {
       method: "POST",
     });
   },
+
+  async reprintPrimaryVoucher(id: string): Promise<ApiResult<{ print_url: string }>> {
+    return apiFetch<{ print_url: string }>(`/documents/vouchers/${id}/reprint`, {
+      method: "POST",
+    });
+  },
+
+  async reprintAdditionalVoucher(id: string): Promise<ApiResult<{ print_url: string }>> {
+    return apiFetch<{ print_url: string }>(`/documents/additional-vouchers/${id}/reprint`, {
+      method: "POST",
+    });
+  },
 };
