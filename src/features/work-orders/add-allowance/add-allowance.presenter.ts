@@ -49,7 +49,7 @@ export function useAddAllowancePresenter(spkId: string): UseAddAllowancePresente
     setIsLoading(true);
     const result = await getWorkOrderForAllowance(spkId);
     if (result.ok) {
-      setSpkData(result.data.data);
+      setSpkData(result.data);
     } else {
       toast.error("Gagal memuat detail SPK");
       router.push("/work-orders/ongoing");

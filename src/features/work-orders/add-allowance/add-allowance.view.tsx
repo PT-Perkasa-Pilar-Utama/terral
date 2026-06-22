@@ -6,7 +6,7 @@ import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 import { PageContent } from "@/components/page-content";
 import Button from "@/components/button";
-import { Loader2, ChevronDown } from "lucide-react";
+import { Loader2, ChevronDown, Save, Send } from "lucide-react";
 
 const ReadOnlyDropdown = ({
   label,
@@ -167,28 +167,31 @@ export default function AddAllowanceView({ spkId }: { spkId: string }): JSX.Elem
           <hr className="my-6 border-gray-200" />
 
           {/* Action Buttons */}
-          <div className="flex justify-end items-center gap-3">
+          <div className="flex flex-wrap items-center justify-end gap-2.5 mt-10 w-full">
             <Button type="button" variant="outline" onClick={handleBack}>
-              Kembali
+              Batal
             </Button>
+
             <Button
               type="button"
-              variant="outline"
+              variant="primary"
               disabled={!isSimpanActive}
               onClick={handleSimpan}
               title={!isSimpanActive ? "Masukkan nominal terlebih dahulu" : undefined}
             >
+              <Save size={14} />
               Simpan
             </Button>
+
             <Button
               type="button"
               variant="primary"
-              disabled={!isKirimActive}
+              disabled={!isKirimActive || isSubmitting}
               onClick={handleKirim}
-              title={!isKirimActive ? "Klik Simpan terlebih dahulu" : undefined}
+              title={!isKirimActive ? "Simpan terlebih dahulu untuk mengirim" : undefined}
             >
-              {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-              Kirim
+              {isSubmitting ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
+              {isSubmitting ? "Mengirim..." : "Kirim"}
             </Button>
           </div>
         </div>
