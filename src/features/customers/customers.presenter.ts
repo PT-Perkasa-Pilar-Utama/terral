@@ -1,0 +1,264 @@
+"use client";
+
+import { useState, useEffect, useCallback, useContext } from "react";
+import { customersApi } from "./customers.api";
+import { ToastContext } from "@/components/toast";
+import type {
+  Customer,
+  CustomerCreate,
+  CustomerPatch,
+} from "@/modules/master-data/master-data.schema";
+
+export type CustomersPresenterReturn = {
+  data: Customer[];
+  isLoading: boolean;
+  page: number;
+  limit: number;
+  totalCount: number;
+  setPage: (page: number) => void;
+  setLimit: (limit: number) => void;
+  searchQuery: string;
+  setSearchQuery: (val: string) => void;
+
+  sortBy: string;
+  sortOrder: "asc" | "desc";
+  handleSort: (column: string) => void;
+
+  modalMode: "create" | "edit" | null;
+  setModalMode: (mode: "create" | "edit" | null) => void;
+  editingCustomer: Customer | null;
+  setEditingCustomer: (customer: Customer | null) => void;
+
+  deletingCustomer: Customer | null;
+  setDeletingCustomer: (customer: Customer | null) => void;
+
+  isSubmitting: boolean;
+  handleCreate: (data: CustomerCreate) => Promise<boolean>;
+  handleUpdate: (data: CustomerPatch) => Promise<boolean>;
+  handleDelete: () => Promise<boolean>;
+
+  handleDownloadTemplate: () => Promise<void>;
+  handleImport: (file: File) => Promise<void>;
+  handleExport: () => Promise<void>;
+
+  categories: { id: string; name: string }[];
+  refetch: () => void;
+};
+
+export function useCustomersPresenter(): CustomersPresenterReturn {
+  const [data, setData] = useState<Customer[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [totalCount, setTotalCount] = useState(0);
+
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
+
+  const [sortBy, setSortBy] = useState<string>("");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+
+  const [modalMode, setModalMode] = useState<"create" | "edit" | null>(null);
+  const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
+  const [deletingCustomer, setDeletingCustomer] = useState<Customer | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const [categories, setCategories] = useState<{ id: string; name: string }[]>([
+    { id: "Perusahaan", name: "Perusahaan" },
+    { id: "Perseorangan", name: "Perseorangan" },
+  ]);
+
+  const toast = useContext(ToastContext);
+
+  // Search debounce
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedQuery(searchQuery);
+      setPage(1);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  // Fetch list
+  const fetchList = useCallback(async () => {
+    setIsLoading(true);
+    const result = await customersApi.getCustomersRaw(
+      page,
+      limit,
+      debouncedQuery,
+      sortBy,
+      sortOrder,
+    );
+
+    if (result.ok) {
+      setData(result.data.items);
+      setTotalCount(result.data.meta.total);
+    } else {
+      toast?.error("Gagal memuat daftar pelanggan");
+    }
+    setIsLoading(false);
+  }, [page, limit, debouncedQuery, sortBy, sortOrder, toast]);
+
+  useEffect(() => {
+    fetchList();
+  }, [fetchList]);
+
+  // Fetch categories silently if the endpoint becomes available later
+  useEffect(() => {
+    async function loadCategories() {
+      const res = await customersApi.getCategories();
+      if (res.ok && res.data.length > 0) {
+        setCategories(res.data);
+      }
+    }
+    void loadCategories();
+  }, []);
+
+  const handleCreate = async (formData: CustomerCreate): Promise<boolean> => {
+    setIsSubmitting(true);
+    const result = await customersApi.createCustomer(formData);
+    setIsSubmitting(false);
+
+    if (result.ok) {
+      toast?.success("Data pelanggan berhasil ditambahkan");
+      setModalMode(null);
+      fetchList();
+      return true;
+    }
+
+    if (result.error.code === "VALIDATION_ERROR" || result.error.code === "CONFLICT") {
+      toast?.error("Pelanggan sudah pernah ditambahkan");
+    } else {
+      toast?.error("Gagal menambahkan pelanggan");
+    }
+    return false;
+  };
+
+  const handleUpdate = async (formData: CustomerPatch): Promise<boolean> => {
+    if (!editingCustomer) return false;
+    setIsSubmitting(true);
+    const result = await customersApi.updateCustomer(editingCustomer.id, formData);
+    setIsSubmitting(false);
+
+    if (result.ok) {
+      toast?.success("Data Pelanggan berhasil diperbaharui");
+      setModalMode(null);
+      setEditingCustomer(null);
+      fetchList();
+      return true;
+    }
+
+    toast?.error("Gagal memperbarui data pelanggan");
+    return false;
+  };
+
+  const handleDelete = async (): Promise<boolean> => {
+    if (!deletingCustomer) return false;
+    setIsSubmitting(true);
+    const result = await customersApi.deleteCustomer(deletingCustomer.id);
+    setIsSubmitting(false);
+
+    if (result.ok) {
+      toast?.success("Data pelanggan berhasil dihapus");
+      setDeletingCustomer(null);
+      fetchList();
+      return true;
+    }
+
+    toast?.error("Gagal menghapus pelanggan");
+    return false;
+  };
+
+  const handleDownloadTemplate = async () => {
+    const result = await customersApi.downloadTemplate();
+    if (result.ok) {
+      const url = window.URL.createObjectURL(result.data);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "template-pelanggan.xlsx";
+      a.click();
+      window.URL.revokeObjectURL(url);
+    } else {
+      toast?.error("Gagal mengunduh template");
+    }
+  };
+
+  const handleImport = async (file: File) => {
+    if (file.size > 5 * 1024 * 1024) {
+      toast?.error("File maksimal memiliki ukuran 5 MB");
+      return;
+    }
+
+    setIsSubmitting(true);
+    const result = await customersApi.importFile(file);
+    setIsSubmitting(false);
+
+    if (result.ok) {
+      toast?.success(`${result.data.imported} data pelanggan berhasil diimport`);
+      fetchList();
+    } else {
+      if (result.error.code === "VALIDATION_ERROR") {
+        const details = result.error.details?.map((d) => d.message).join(", ");
+        toast?.error(`File gagal tersimpan. ${details || "Format file tidak valid"}`);
+      } else {
+        toast?.error("File gagal tersimpan. Terjadi kesalahan.");
+      }
+    }
+  };
+
+  const handleExport = async () => {
+    const result = await customersApi.exportData();
+    if (result.ok) {
+      const url = window.URL.createObjectURL(result.data);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "data-pelanggan.xlsx";
+      a.click();
+      window.URL.revokeObjectURL(url);
+    } else {
+      toast?.error("Gagal mengekspor data");
+    }
+  };
+
+  return {
+    data,
+    isLoading,
+    page,
+    limit,
+    totalCount,
+    setPage,
+    setLimit,
+    searchQuery,
+    setSearchQuery,
+    sortBy,
+    sortOrder,
+    handleSort: (column: string) => {
+      if (sortBy === column) {
+        if (sortOrder === "asc") setSortOrder("desc");
+        else {
+          setSortBy("");
+          setSortOrder("asc");
+        }
+      } else {
+        setSortBy(column);
+        setSortOrder("asc");
+      }
+    },
+    modalMode,
+    setModalMode,
+    editingCustomer,
+    setEditingCustomer,
+    deletingCustomer,
+    setDeletingCustomer,
+    isSubmitting,
+    handleCreate,
+    handleUpdate,
+    handleDelete,
+    handleDownloadTemplate,
+    handleImport,
+    handleExport,
+    categories,
+    refetch: fetchList,
+  };
+}
