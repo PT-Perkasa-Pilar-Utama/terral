@@ -5,7 +5,7 @@ import type { WorkOrderDetail } from "@/modules/work-orders/work-orders.schema";
 import { PencilLine, CheckCheck } from "lucide-react";
 import Button from "@/components/button";
 import { LinkButton } from "@/components/button";
-import { formatDisplayDateIndo } from "@/lib/utils";
+import { formatDisplayDateIndo, formatCurrency } from "@/lib/utils";
 
 export type SectionOneDataGridProps = {
   workOrder: WorkOrderDetail;
@@ -25,10 +25,6 @@ function formatOrderType(type: "trucking_material" | "trucking_only"): string {
 
 function formatVehicleType(type: "internal" | "external"): string {
   return type === "internal" ? "Internal" : "External";
-}
-
-function formatCurrency(amount: number): string {
-  return `Rp ${amount.toLocaleString("id-ID")}`;
 }
 
 function buildGridColumns(wo: WorkOrderDetail): [GridCell[], GridCell[], GridCell[]] {

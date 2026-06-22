@@ -145,7 +145,7 @@ export function RedemptionHistoryModal({
                 <TableHead>Jenis Voucher</TableHead>
                 <TableHead>Nomor Voucher</TableHead>
                 <TableHead>Tanggal Cetak</TableHead>
-                <TableHead>Tanggal Redeem</TableHead>
+                <TableHead>Tanggal Pencairan</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Diterima Oleh</TableHead>
               </TableRow>
