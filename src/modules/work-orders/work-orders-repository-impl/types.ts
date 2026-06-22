@@ -90,3 +90,14 @@ export type WorkOrderAttachmentRepositoryRow = {
   version: number;
   uploadedAt: Date | null;
 };
+
+export type VoucherRedemptionRepositoryRow = {
+  id: string;
+  type: "primary" | "additional";
+  amount: string;
+  reprintCount: number;
+  issuedAt: Date;
+  status: "active" | "invalidated" | "redeemed";
+  redeemedAt: Date | null;
+  redeemedByName: string | null;
+};

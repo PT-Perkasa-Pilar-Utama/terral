@@ -4745,6 +4745,62 @@
           "data"
         ]
       },
+      "voucherRedemptionSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "primary",
+              "additional"
+            ]
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reprint_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "issued_at": {
+            "$ref": "#/components/schemas/isoTimestamp"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "invalidated",
+              "redeemed"
+            ]
+          },
+          "redeemed_at": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/isoTimestamp"
+              }
+            ]
+          },
+          "redeemed_by_name": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "amount",
+          "reprint_count",
+          "issued_at",
+          "status",
+          "redeemed_at",
+          "redeemed_by_name"
+        ]
+      },
       "VoucherReprintResponse": {
         "type": "object"
       },
@@ -4990,6 +5046,24 @@
               "$ref": "#/components/schemas/attachmentEmbedSchema"
             }
           },
+          "voucher_redemptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/voucherRedemptionSchema"
+            }
+          },
+          "total_vouchers_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "total_redemptions_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "total_redeemed_amount": {
+            "type": "integer",
+            "minimum": 0
+          },
           "created_at": {
             "$ref": "#/components/schemas/isoTimestamp"
           },
@@ -5032,6 +5106,10 @@
           "additional_voucher",
           "volume",
           "attachments",
+          "voucher_redemptions",
+          "total_vouchers_count",
+          "total_redemptions_count",
+          "total_redeemed_amount",
           "created_at",
           "updated_at",
           "completed_at"

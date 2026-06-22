@@ -26,31 +26,50 @@ function getTableName(table: unknown): string {
 // ── mock repository layer ──────────────────────────────────────────────
 let mockDbResult: Record<string, unknown>[] = [];
 let mockAttachmentsResult: Record<string, unknown>[] = [];
+let mockRedemptionsResult: Record<string, unknown>[] = [];
+let mockVouchersListResult: Record<string, unknown>[] = [];
 
 mock.module("@/db/client", () => {
   const selectMock = (_fields: unknown) => {
-    return {
+    const chainMock: Record<string, unknown> = {
       from: (table: unknown) => {
         const tableName = getTableName(table);
-        const chainMock: Record<string, unknown> = {
-          innerJoin: () => chainMock,
-          leftJoin: () => chainMock,
-          where: () => chainMock,
-          limit: () => chainMock,
-          // eslint-disable-next-line unicorn/no-thenable
-          then: (resolve: (val: unknown) => void) => {
-            if (tableName === "work_orders") {
-              return resolve(mockDbResult);
-            }
-            if (tableName === "work_order_attachments") {
-              return resolve(mockAttachmentsResult);
-            }
-            return resolve([]);
-          },
-        };
+        chainMock._tableName = tableName;
         return chainMock;
       },
+      innerJoin: () => {
+        chainMock._hasJoins = true;
+        return chainMock;
+      },
+      leftJoin: () => {
+        chainMock._hasJoins = true;
+        return chainMock;
+      },
+      where: () => chainMock,
+      limit: () => chainMock,
+      orderBy: () => chainMock,
+      // eslint-disable-next-line unicorn/no-thenable
+      then: (resolve: (val: unknown) => void) => {
+        const tableName = chainMock._tableName;
+        if (tableName === "work_orders") {
+          return resolve(mockDbResult);
+        }
+        if (tableName === "work_order_attachments") {
+          return resolve(mockAttachmentsResult);
+        }
+        if (tableName === "voucher_redemptions") {
+          return resolve(mockRedemptionsResult);
+        }
+        if (tableName === "vouchers") {
+          if (chainMock._hasJoins) {
+            return resolve(mockRedemptionsResult);
+          }
+          return resolve(mockVouchersListResult);
+        }
+        return resolve([]);
+      },
     };
+    return chainMock;
   };
 
   return {
@@ -143,11 +162,60 @@ describe("detailService", () => {
   beforeEach(() => {
     mockDbResult = [];
     mockAttachmentsResult = [];
+    mockRedemptionsResult = [];
+    mockVouchersListResult = [];
   });
 
   it("returns full dynamic details on a happy path query with vouchers, volume, and attachments", async () => {
     mockDbResult = [MOCK_DB_ROW];
     mockAttachmentsResult = [MOCK_ATTACHMENT_ROW];
+    mockRedemptionsResult = [
+      {
+        id: "voucher-primary-uuid",
+        type: "primary",
+        amount: "500000.00",
+        reprintCount: 0,
+        issuedAt: new Date("2026-01-10T09:15:00Z"),
+        status: "redeemed",
+        redeemedAt: new Date("2026-01-10T10:00:00Z"),
+        redeemedByName: "Dedi",
+      },
+      {
+        id: "voucher-additional-uuid",
+        type: "additional",
+        amount: "100000.00",
+        reprintCount: 1,
+        issuedAt: new Date("2026-01-10T12:30:00Z"),
+        status: "active",
+        redeemedAt: null,
+        redeemedByName: null,
+      },
+    ];
+    mockVouchersListResult = [
+      {
+        id: "voucher-primary-uuid",
+        workOrderId: "work-order-uuid-1",
+        type: "primary",
+        amount: "500000.00",
+        qrToken: "token-1",
+        status: "redeemed",
+        reprintCount: 0,
+        issuedBy: "user-uuid",
+        issuedAt: new Date("2026-01-10T09:15:00Z"),
+        redeemedAt: new Date("2026-01-10T10:00:00Z"),
+      },
+      {
+        id: "voucher-additional-uuid",
+        workOrderId: "work-order-uuid-1",
+        type: "additional",
+        amount: "100000.00",
+        qrToken: "token-2",
+        status: "active",
+        reprintCount: 1,
+        issuedBy: "user-uuid",
+        issuedAt: new Date("2026-01-10T12:30:00Z"),
+      },
+    ];
 
     const result = await detailService("work-order-uuid-1");
 
@@ -227,6 +295,31 @@ describe("detailService", () => {
             "https://s3.example.test/dev/work-orders/260110-0017/surat_jalan_perusahaan.pdf?sig=mock",
         },
       ],
+      voucher_redemptions: [
+        {
+          id: "voucher-primary-uuid",
+          type: "primary",
+          amount: 500000,
+          reprint_count: 0,
+          issued_at: new Date("2026-01-10T09:15:00Z").toISOString(),
+          status: "redeemed",
+          redeemed_at: new Date("2026-01-10T10:00:00Z").toISOString(),
+          redeemed_by_name: "Dedi",
+        },
+        {
+          id: "voucher-additional-uuid",
+          type: "additional",
+          amount: 100000,
+          reprint_count: 1,
+          issued_at: new Date("2026-01-10T12:30:00Z").toISOString(),
+          status: "active",
+          redeemed_at: null,
+          redeemed_by_name: null,
+        },
+      ],
+      total_vouchers_count: 3, // primary (reprintCount 0 + 1) + additional (reprintCount 1 + 1) = 1 + 2 = 3
+      total_redemptions_count: 1,
+      total_redeemed_amount: 500000,
       created_at: new Date("2026-01-10T09:15:00Z").toISOString(),
       updated_at: new Date("2026-01-11T16:20:00Z").toISOString(),
       completed_at: new Date("2026-01-11T16:20:00Z").toISOString(),

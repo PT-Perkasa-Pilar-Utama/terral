@@ -1,4 +1,8 @@
-import { findWorkOrderDetailById, findWorkOrderAttachments } from "../work-orders.repository";
+import {
+  findWorkOrderDetailById,
+  findWorkOrderAttachments,
+  findVoucherRedemptionsByWorkOrderId,
+} from "../work-orders.repository";
 import { NotFoundError } from "@/lib/errors";
 import { presignedGetUrl } from "@/lib/s3";
 import type { WorkOrderDetail } from "../work-orders.schema";
@@ -77,6 +81,30 @@ export async function detailService(workOrderId: string): Promise<WorkOrderDetai
       }
     : null;
 
+  const redemptions = await findVoucherRedemptionsByWorkOrderId(workOrderId);
+
+  // total_vouchers_count: sum of reprint_count + 1 for each voucher (active, invalidated, redeemed)
+  let totalVouchersCount = 0;
+  for (const r of redemptions) {
+    totalVouchersCount += r.reprintCount + 1;
+  }
+
+  const totalRedemptionsCount = redemptions.filter((r) => r.status === "redeemed").length;
+  const totalRedeemedAmount = redemptions
+    .filter((r) => r.status === "redeemed")
+    .reduce((sum, r) => sum + Math.round(parseFloat(r.amount)), 0);
+
+  const mappedRedemptions = redemptions.map((r) => ({
+    id: r.id,
+    type: r.type,
+    amount: Math.round(parseFloat(r.amount)),
+    reprint_count: r.reprintCount,
+    issued_at: r.issuedAt.toISOString(),
+    status: r.status,
+    redeemed_at: toIsoString(r.redeemedAt),
+    redeemed_by_name: r.redeemedByName,
+  }));
+
   return {
     id: row.id,
     work_order_number: row.workOrderNumber,
@@ -120,5 +148,9 @@ export async function detailService(workOrderId: string): Promise<WorkOrderDetai
     additional_voucher: additionalVoucherData,
     volume: volumeData,
     attachments: mappedAttachments,
+    voucher_redemptions: mappedRedemptions,
+    total_vouchers_count: totalVouchersCount,
+    total_redemptions_count: totalRedemptionsCount,
+    total_redeemed_amount: totalRedeemedAmount,
   };
 }
