@@ -118,11 +118,7 @@ export function DetailSpkView({ workOrderId }: DetailSpkViewProps): JSX.Element 
             locked={false}
             onToggleAction={onToggleSectionOne}
           >
-            <SectionOneDataGrid
-              workOrder={workOrder}
-              isSectionOneChecked={true}
-              onSectionOneCheckedAction={() => {}}
-            />
+            <SectionOneDataGrid workOrder={workOrder} onSectionOneCheckedAction={() => {}} />
           </AccordionSection>
 
           <AccordionSection
