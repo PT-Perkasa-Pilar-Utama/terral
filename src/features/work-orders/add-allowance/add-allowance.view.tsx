@@ -73,6 +73,8 @@ export default function AddAllowanceView({ spkId }: { spkId: string }): JSX.Elem
     isKirimActive,
     isSubmitting,
     isPrimaryAllowanceRedeemed,
+    orderTypeLabel,
+    vehicleTypeLabel,
   } = useAddAllowancePresenter(spkId);
 
   if (isLoading || !spkData) {
@@ -85,9 +87,6 @@ export default function AddAllowanceView({ spkId }: { spkId: string }): JSX.Elem
     );
   }
 
-  const isTruckingMaterial = spkData.order_type === "trucking_material";
-  const isInternal = spkData.vehicle_type === "internal";
-
   return (
     <PageContainer>
       <PageHeader
@@ -96,16 +95,13 @@ export default function AddAllowanceView({ spkId }: { spkId: string }): JSX.Elem
         onBack={handleBack}
       />
 
-      <PageContent description="Please fill out the form below to start creating a work order.">
+      <PageContent description="Isi nominal uang jalan tambahan di bawah ini.">
         <div className="bg-white p-6 rounded-md border border-gray-200 shadow-sm">
           <div className="grid grid-cols-1 md:grid-cols-2 md:gap-x-12">
             {/* Kiri */}
             <div>
               <ReadOnlyInput label="Tanggal Order" value={spkData.order_date} />
-              <ReadOnlyDropdown
-                label="Jenis Order"
-                value={isTruckingMaterial ? "Trucking & Material" : "Trucking Only"}
-              />
+              <ReadOnlyDropdown label="Jenis Order" value={orderTypeLabel} />
               <ReadOnlyDropdown label="Nama Pelanggan" value={spkData.customer.name} />
               <ReadOnlyDropdown label="Lokasi Asal" value={spkData.origin_location.name} />
               <ReadOnlyDropdown label="Lokasi Tujuan" value={spkData.destination_location.name} />
@@ -118,10 +114,7 @@ export default function AddAllowanceView({ spkId }: { spkId: string }): JSX.Elem
 
             {/* Kanan */}
             <div>
-              <ReadOnlyDropdown
-                label="Jenis Kendaraan"
-                value={isInternal ? "Internal" : "External"}
-              />
+              <ReadOnlyDropdown label="Jenis Kendaraan" value={vehicleTypeLabel} />
               <ReadOnlyDropdown label="Nopol Kendaraan" value={spkData.vehicle.plate_number} />
               <ReadOnlyDropdown label="Nama Sopir" value={spkData.driver.name} />
               <ReadOnlyInput label="No. Surat Jalan" value={spkData.delivery_note_number} />
@@ -155,7 +148,7 @@ export default function AddAllowanceView({ spkId }: { spkId: string }): JSX.Elem
               {isPrimaryAllowanceRedeemed && (
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 w-full mb-4">
                   <label className="text-sm text-gray-700 sm:w-48 sm:shrink-0">
-                    Uang jalan dimuka tambahan
+                    Uang Jalan Tambahan
                   </label>
                   <div className="flex-1 min-w-0">
                     <input
