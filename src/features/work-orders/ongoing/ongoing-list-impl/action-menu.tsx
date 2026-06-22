@@ -109,7 +109,7 @@ export default function ActionMenu({
 
           {hasAdditionalAllowance && item.additional_voucher_id && (
             <TableActionLink
-              href={`/print/vouchers/${item.additional_voucher_id}`}
+              href={`/print/additional-vouchers/${item.additional_voucher_id}`}
               target="_blank"
               onClickAction={() => actionMenuRef.current?.closeMenu()}
               icon={<Printer size={14} />}
