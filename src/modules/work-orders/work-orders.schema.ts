@@ -101,6 +101,17 @@ export const attachmentEmbedSchema = z.object({
   download_url: z.string(),
 });
 
+export const voucherRedemptionSchema = z.object({
+  id: z.string().uuid(),
+  type: z.enum(["primary", "additional"]),
+  amount: z.number().int().nonnegative(),
+  reprint_count: z.number().int().nonnegative(),
+  issued_at: isoTimestamp,
+  status: z.enum(["active", "invalidated", "redeemed"]),
+  redeemed_at: isoTimestamp.nullable(),
+  redeemed_by_name: z.string().nullable(),
+});
+
 export const workOrderDetailSchema = z.object({
   id: z.string().uuid(),
   work_order_number: z.string().regex(WORK_ORDER_NUMBER_PATTERN),
@@ -125,6 +136,10 @@ export const workOrderDetailSchema = z.object({
   additional_voucher: additionalVoucherEmbedSchema.nullable(),
   volume: volumeEmbedSchema.nullable(),
   attachments: z.array(attachmentEmbedSchema),
+  voucher_redemptions: z.array(voucherRedemptionSchema),
+  total_vouchers_count: z.number().int().nonnegative(),
+  total_redemptions_count: z.number().int().nonnegative(),
+  total_redeemed_amount: z.number().int().nonnegative(),
   created_at: isoTimestamp,
   updated_at: isoTimestamp.nullable(),
   completed_at: isoTimestamp.nullable(),

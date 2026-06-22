@@ -21,31 +21,41 @@ function getTableName(table: unknown): string {
 // ── mock repository layer ──────────────────────────────────────────────
 let mockDbResult: Record<string, unknown>[] = [];
 let mockAttachmentsResult: Record<string, unknown>[] = [];
+let mockRedemptionsResult: Record<string, unknown>[] = [];
+let mockVouchersListResult: Record<string, unknown>[] = [];
 
 mock.module("@/db/client", () => {
   const selectMock = (_fields: unknown) => {
-    return {
+    const chainMock: Record<string, unknown> = {
       from: (table: unknown) => {
         const tableName = getTableName(table);
-        const chainMock: Record<string, unknown> = {
-          innerJoin: () => chainMock,
-          leftJoin: () => chainMock,
-          where: () => chainMock,
-          limit: () => chainMock,
-          // eslint-disable-next-line unicorn/no-thenable
-          then: (resolve: (val: unknown) => void) => {
-            if (tableName === "work_orders") {
-              return resolve(mockDbResult);
-            }
-            if (tableName === "work_order_attachments") {
-              return resolve(mockAttachmentsResult);
-            }
-            return resolve([]);
-          },
-        };
+        chainMock._tableName = tableName;
         return chainMock;
       },
+      innerJoin: () => chainMock,
+      leftJoin: () => chainMock,
+      where: () => chainMock,
+      limit: () => chainMock,
+      orderBy: () => chainMock,
+      // eslint-disable-next-line unicorn/no-thenable
+      then: (resolve: (val: unknown) => void) => {
+        const tableName = chainMock._tableName;
+        if (tableName === "work_orders") {
+          return resolve(mockDbResult);
+        }
+        if (tableName === "work_order_attachments") {
+          return resolve(mockAttachmentsResult);
+        }
+        if (tableName === "voucher_redemptions") {
+          return resolve(mockRedemptionsResult);
+        }
+        if (tableName === "vouchers") {
+          return resolve(mockVouchersListResult);
+        }
+        return resolve([]);
+      },
     };
+    return chainMock;
   };
 
   return {
@@ -143,6 +153,8 @@ describe("detailHandler HTTP integration", () => {
   beforeEach(() => {
     mockDbResult = [];
     mockAttachmentsResult = [];
+    mockRedemptionsResult = [];
+    mockVouchersListResult = [];
   });
 
   it("returns 200 OK and correct envelope structure on happy path", async () => {

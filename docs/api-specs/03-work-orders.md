@@ -227,6 +227,31 @@ Response 200 (abbreviated):
         "uploaded_at": "2026-01-11T16:15:00+07:00"
       }
     ],
+    "voucher_redemptions": [
+      {
+        "id": "uuid",
+        "type": "primary",
+        "amount": 500000,
+        "reprint_count": 0,
+        "issued_at": "2026-01-10T09:15:00+07:00",
+        "status": "redeemed",
+        "redeemed_at": "2026-01-10T10:00:00+07:00",
+        "redeemed_by_name": "Dedi"
+      },
+      {
+        "id": "uuid",
+        "type": "additional",
+        "amount": 100000,
+        "reprint_count": 0,
+        "issued_at": "2026-01-10T12:30:00+07:00",
+        "status": "active",
+        "redeemed_at": null,
+        "redeemed_by_name": null
+      }
+    ],
+    "total_vouchers_count": 2,
+    "total_redemptions_count": 1,
+    "total_redeemed_amount": 500000,
     "created_at": "2026-01-10T09:15:00+07:00",
     "updated_at": "2026-01-11T16:20:00+07:00",
     "completed_at": "2026-01-11T16:20:00+07:00"
