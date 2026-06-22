@@ -16,14 +16,15 @@ export type UseAddAllowancePresenterResult = {
   spkData: WorkOrderDetail | null;
   isLoading: boolean;
   additionalAmount: string;
+  formattedAdditionalAmount: string;
   handleAmountChange: (val: string) => void;
   handleSimpan: () => void;
   handleKirim: () => Promise<void>;
+  handleBack: () => void;
   isSimpanActive: boolean;
   isKirimActive: boolean;
   isSubmitting: boolean;
   isPrimaryAllowanceRedeemed: boolean;
-  router: ReturnType<typeof useRouter>;
 };
 
 export function useAddAllowancePresenter(spkId: string): UseAddAllowancePresenterResult {
@@ -74,6 +75,10 @@ export function useAddAllowancePresenter(spkId: string): UseAddAllowancePresente
     if (isSavedLocally) setIsSavedLocally(false);
   };
 
+  const handleBack = () => {
+    router.push("/work-orders/ongoing");
+  };
+
   const handleSimpan = () => {
     if (!additionalAmount || Number(additionalAmount) <= 0) return;
     if (draftKeyValue) {
@@ -105,17 +110,22 @@ export function useAddAllowancePresenter(spkId: string): UseAddAllowancePresente
 
   const isPrimaryAllowanceRedeemed = spkData?.primary_voucher?.status === "redeemed";
 
+  const formattedAdditionalAmount = additionalAmount
+    ? parseInt(additionalAmount, 10).toLocaleString("id-ID")
+    : "";
+
   return {
     spkData,
     isLoading,
     additionalAmount,
+    formattedAdditionalAmount,
     handleAmountChange,
     handleSimpan,
     handleKirim,
+    handleBack,
     isSimpanActive,
     isKirimActive,
     isSubmitting,
     isPrimaryAllowanceRedeemed,
-    router,
   };
 }

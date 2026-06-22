@@ -64,15 +64,15 @@ export default function AddAllowanceView({ spkId }: { spkId: string }): JSX.Elem
   const {
     spkData,
     isLoading,
-    additionalAmount,
+    formattedAdditionalAmount,
     handleAmountChange,
     handleSimpan,
     handleKirim,
+    handleBack,
     isSimpanActive,
     isKirimActive,
     isSubmitting,
     isPrimaryAllowanceRedeemed,
-    router,
   } = useAddAllowancePresenter(spkId);
 
   if (isLoading || !spkData) {
@@ -85,11 +85,6 @@ export default function AddAllowanceView({ spkId }: { spkId: string }): JSX.Elem
     );
   }
 
-  const formatRupiah = (val: string) => {
-    if (!val) return "";
-    return parseInt(val, 10).toLocaleString("id-ID");
-  };
-
   const isTruckingMaterial = spkData.order_type === "trucking_material";
   const isInternal = spkData.vehicle_type === "internal";
 
@@ -98,7 +93,7 @@ export default function AddAllowanceView({ spkId }: { spkId: string }): JSX.Elem
       <PageHeader
         parentTitle={spkData.work_order_number}
         title="UANG JALAN TAMBAHAN"
-        onBack={() => router.push("/work-orders/ongoing")}
+        onBack={handleBack}
       />
 
       <PageContent description="Please fill out the form below to start creating a work order.">
@@ -166,7 +161,7 @@ export default function AddAllowanceView({ spkId }: { spkId: string }): JSX.Elem
                     <input
                       type="text"
                       placeholder="Masukkan nominal"
-                      value={formatRupiah(additionalAmount)}
+                      value={formattedAdditionalAmount}
                       onChange={(e) => handleAmountChange(e.target.value)}
                       className="w-full border border-gray-300 rounded px-3 py-2 text-sm text-gray-900 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-colors"
                     />
@@ -180,11 +175,7 @@ export default function AddAllowanceView({ spkId }: { spkId: string }): JSX.Elem
 
           {/* Action Buttons */}
           <div className="flex justify-end items-center gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => router.push("/work-orders/ongoing")}
-            >
+            <Button type="button" variant="outline" onClick={handleBack}>
               Kembali
             </Button>
             <Button
@@ -192,10 +183,17 @@ export default function AddAllowanceView({ spkId }: { spkId: string }): JSX.Elem
               variant="outline"
               disabled={!isSimpanActive}
               onClick={handleSimpan}
+              title={!isSimpanActive ? "Masukkan nominal terlebih dahulu" : undefined}
             >
               Simpan
             </Button>
-            <Button type="button" variant="primary" disabled={!isKirimActive} onClick={handleKirim}>
+            <Button
+              type="button"
+              variant="primary"
+              disabled={!isKirimActive}
+              onClick={handleKirim}
+              title={!isKirimActive ? "Klik Simpan terlebih dahulu" : undefined}
+            >
               {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
               Kirim
             </Button>
