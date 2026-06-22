@@ -79,15 +79,6 @@ export default function SuperAdminActionMenu({ item }: SuperAdminActionMenuProps
         Edit SPK
       </TableActionLink>
 
-      <TableActionLink
-        href={`/print/work-orders/${item.id}`}
-        target="_blank"
-        onClickAction={() => actionMenuRef.current?.closeMenu()}
-        icon={<Printer size={14} />}
-      >
-        Reprint SPK
-      </TableActionLink>
-
       {isVoucherRedeemed && (
         <TableActionLink
           href={`/work-orders/${item.id}/add-allowance`}
@@ -97,6 +88,15 @@ export default function SuperAdminActionMenu({ item }: SuperAdminActionMenuProps
           Penambah UJ
         </TableActionLink>
       )}
+
+      <TableActionLink
+        href={`/print/work-orders/${item.id}`}
+        target="_blank"
+        onClickAction={() => actionMenuRef.current?.closeMenu()}
+        icon={<Printer size={14} />}
+      >
+        Reprint SPK
+      </TableActionLink>
 
       {hasTravelAllowance && (
         <TableActionButton
