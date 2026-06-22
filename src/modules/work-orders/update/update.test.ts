@@ -113,6 +113,57 @@ describe("updateService validations and execution", () => {
       expect(result.id).toBe("wo-uuid");
       expect(mockState.updateFieldsCalled).not.toBeNull();
     });
+
+    it("allows Super Admin to edit Section I fields when status is done", async () => {
+      mockState.mockWorkOrder = { ...BASE_WORK_ORDER, status: "done" };
+
+      const result = await updateService({
+        workOrderId: "wo-uuid",
+        payload: {
+          order_date: "2026-01-12",
+          delivery_note_number: "2600099",
+        },
+        actorId: "actor-1",
+        actorRole: "super_admin",
+        ipAddress: "127.0.0.1",
+      });
+
+      expect(result.id).toBe("wo-uuid");
+      expect(mockState.updateFieldsCalled?.orderDate).toBe("2026-01-12");
+      expect(mockState.updateFieldsCalled?.deliveryNoteNumber).toBe("2600099");
+    });
+
+    it("rejects Fieldman 1 trying to edit Section I fields when status is done", async () => {
+      mockState.mockWorkOrder = { ...BASE_WORK_ORDER, status: "done" };
+
+      await expect(
+        updateService({
+          workOrderId: "wo-uuid",
+          payload: { order_date: "2026-01-12" },
+          actorId: "actor-1",
+          actorRole: "fieldman_1",
+          ipAddress: "127.0.0.1",
+        }),
+      ).rejects.toThrow(
+        new DomainError("FORBIDDEN", "Anda tidak memiliki akses untuk tindakan ini", 403),
+      );
+    });
+
+    it("rejects Fieldman 2 trying to edit Section I fields when status is done", async () => {
+      mockState.mockWorkOrder = { ...BASE_WORK_ORDER, status: "done" };
+
+      await expect(
+        updateService({
+          workOrderId: "wo-uuid",
+          payload: { order_date: "2026-01-12" },
+          actorId: "actor-1",
+          actorRole: "fieldman_2",
+          ipAddress: "127.0.0.1",
+        }),
+      ).rejects.toThrow(
+        new DomainError("FORBIDDEN", "Anda tidak memiliki akses untuk tindakan ini", 403),
+      );
+    });
   });
 
   describe("Business validation constraints", () => {
