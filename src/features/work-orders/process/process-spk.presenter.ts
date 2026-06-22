@@ -208,9 +208,7 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
         setProcessStep("all_complete");
       }
       toast.success(
-        mode === "edit_done"
-          ? "Draft perubahan berhasil disimpan"
-          : "Lampiran SPK berhasil disimpan",
+        mode === "edit_done" ? "Perubahan SPK berhasil disimpan" : "Lampiran SPK berhasil disimpan",
       );
     } finally {
       setIsSimpanLoading(false);
@@ -259,7 +257,9 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
     if (result.ok) {
       clearDraft(sectionOneDraftKey);
       clearDraft(sectionTwoDraftKey);
-      toast.success(mode === "edit_done" ? "SPK berhasil diperbarui" : "SPK berhasil diproses");
+      toast.success(
+        mode === "edit_done" ? "Perubahan SPK berhasil dikirim" : "SPK berhasil diproses",
+      );
       router.push("/work-orders/done");
     } else {
       toast.error(result.error.message);
