@@ -15,8 +15,9 @@ type AddAllowanceDraft = {
 export type UseAddAllowancePresenterResult = {
   spkData: WorkOrderDetail | null;
   isLoading: boolean;
-  additionalAmount: string;
   formattedAdditionalAmount: string;
+  orderTypeLabel: string;
+  vehicleTypeLabel: string;
   handleAmountChange: (val: string) => void;
   handleSimpan: () => void;
   handleKirim: () => Promise<void>;
@@ -114,11 +115,16 @@ export function useAddAllowancePresenter(spkId: string): UseAddAllowancePresente
     ? parseInt(additionalAmount, 10).toLocaleString("id-ID")
     : "";
 
+  const orderTypeLabel =
+    spkData?.order_type === "trucking_material" ? "Trucking & Material" : "Trucking Only";
+  const vehicleTypeLabel = spkData?.vehicle_type === "internal" ? "Internal" : "External";
+
   return {
     spkData,
     isLoading,
-    additionalAmount,
     formattedAdditionalAmount,
+    orderTypeLabel,
+    vehicleTypeLabel,
     handleAmountChange,
     handleSimpan,
     handleKirim,

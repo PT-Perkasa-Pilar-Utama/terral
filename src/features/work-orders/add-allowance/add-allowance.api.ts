@@ -6,10 +6,6 @@ export type GetWorkOrderForAllowanceResponse = {
   data: WorkOrderDetail;
 };
 
-// TODO(BE-S3-01): blocked on BE-S3-01 — backend is still the Sprint-0
-// scaffold (hardcoded response, no amount validation, no
-// PRIMARY_VOUCHER_NOT_REDEEMED / ADDITIONAL_VOUCHER_EXISTS checks). Re-test
-// this flow once BE-S3-01 lands. Target contract: docs/api-specs/03-work-orders.md.
 export type SubmitAdditionalAllowanceResponse = {
   data: {
     id: string;
