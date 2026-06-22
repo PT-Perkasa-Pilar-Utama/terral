@@ -12,4 +12,10 @@ export const printApi = {
     if (!result.ok) throw new Error(result.error.message);
     return result.data;
   },
+
+  async getAdditionalVoucherHtml(id: string): Promise<string> {
+    const result = await apiFetchText(`/documents/additional-vouchers/${id}`);
+    if (!result.ok) throw new Error(result.error.message);
+    return result.data;
+  },
 };
