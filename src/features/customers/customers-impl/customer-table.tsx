@@ -1,5 +1,4 @@
 import type { JSX } from "react";
-import type { Customer } from "@/modules/master-data/master-data.schema";
 import {
   Table,
   TableHeader,
@@ -14,10 +13,7 @@ import {
 import TableActionMenu, { TableActionButton } from "@/components/work-order-list/table-action-menu";
 import { Edit2, Trash2 } from "lucide-react";
 
-export type CustomerRow = Customer & {
-  inisial?: string;
-  category?: string;
-};
+import type { CustomerRow } from "./types";
 
 export type CustomerTableProps = {
   data: CustomerRow[];
@@ -93,14 +89,14 @@ export default function CustomerTable({
                       icon={<Edit2 size={16} />}
                       onClickAction={() => onEditAction(row)}
                     >
-                      Edit
+                      Edit Pelanggan
                     </TableActionButton>
                     <TableActionButton
                       icon={<Trash2 size={16} className="text-red-500" />}
                       onClickAction={() => onDeleteAction(row)}
                       className="text-red-600 hover:text-red-700 hover:bg-red-50"
                     >
-                      Hapus
+                      Hapus Pelanggan
                     </TableActionButton>
                   </TableActionMenu>
                 </TableCell>

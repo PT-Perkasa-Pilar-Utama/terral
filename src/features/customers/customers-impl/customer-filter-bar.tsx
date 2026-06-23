@@ -59,7 +59,7 @@ export default function CustomerFilterBar({
             disabled={isSubmitting}
             className="w-full sm:w-auto whitespace-nowrap"
           >
-            <Upload size={16} /> Export Data
+            <Download size={16} /> Export Data Pelanggan
           </Button>
 
           <input
@@ -75,7 +75,7 @@ export default function CustomerFilterBar({
             disabled={isSubmitting}
             className="w-full sm:w-auto whitespace-nowrap"
           >
-            <Download size={16} /> Import Data
+            <Upload size={16} /> Import Data Pelanggan
           </Button>
 
           <Button

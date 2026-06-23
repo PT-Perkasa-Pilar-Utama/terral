@@ -22,7 +22,7 @@ export function SideModal({
   children,
   isSubmitting,
   submitLabel = "Simpan",
-  cancelLabel = "Cancel",
+  cancelLabel = "Batal",
   formId,
 }: SideModalProps): JSX.Element | null {
   if (!isOpen) return null;

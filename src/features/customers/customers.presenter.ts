@@ -3,11 +3,7 @@
 import { useState, useEffect, useCallback, useContext } from "react";
 import { customersApi } from "./customers.api";
 import { ToastContext } from "@/components/toast";
-import type {
-  Customer,
-  CustomerCreate,
-  CustomerPatch,
-} from "@/modules/master-data/master-data.schema";
+import type { Customer, CustomerCreate } from "@/modules/master-data/master-data.schema";
 
 export type CustomersPresenterReturn = {
   data: Customer[];
@@ -33,8 +29,12 @@ export type CustomersPresenterReturn = {
   setDeletingCustomer: (customer: Customer | null) => void;
 
   isSubmitting: boolean;
-  handleCreate: (data: CustomerCreate) => Promise<boolean>;
-  handleUpdate: (data: CustomerPatch) => Promise<boolean>;
+  handleCreate: (
+    data: CustomerCreate,
+  ) => Promise<{ error?: { code: string; message: string } } | true>;
+  handleUpdate: (
+    data: CustomerCreate,
+  ) => Promise<{ error?: { code: string; message: string } } | true>;
   handleDelete: () => Promise<boolean>;
 
   handleDownloadTemplate: () => Promise<void>;
@@ -115,13 +115,15 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
     void loadCategories();
   }, []);
 
-  const handleCreate = async (formData: CustomerCreate): Promise<boolean> => {
+  const handleCreate = async (
+    payload: CustomerCreate,
+  ): Promise<{ error?: { code: string; message: string } } | true> => {
     setIsSubmitting(true);
-    const result = await customersApi.createCustomer(formData);
+    const result = await customersApi.createCustomer(payload);
     setIsSubmitting(false);
 
     if (result.ok) {
-      toast?.success("Data pelanggan berhasil ditambahkan");
+      toast?.success("Pelanggan baru berhasil ditambahkan");
       setModalMode(null);
       fetchList();
       return true;
@@ -129,16 +131,20 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
 
     if (result.error.code === "VALIDATION_ERROR" || result.error.code === "CONFLICT") {
       toast?.error("Pelanggan sudah pernah ditambahkan");
+      return { error: { code: result.error.code, message: "Pelanggan sudah pernah ditambahkan" } };
     } else {
       toast?.error("Gagal menambahkan pelanggan");
+      return { error: { code: "UNKNOWN", message: "Gagal menambahkan pelanggan" } };
     }
-    return false;
   };
 
-  const handleUpdate = async (formData: CustomerPatch): Promise<boolean> => {
-    if (!editingCustomer) return false;
+  const handleUpdate = async (
+    payload: CustomerCreate,
+  ): Promise<{ error?: { code: string; message: string } } | true> => {
+    if (!editingCustomer) return true;
+
     setIsSubmitting(true);
-    const result = await customersApi.updateCustomer(editingCustomer.id, formData);
+    const result = await customersApi.updateCustomer(editingCustomer.id, payload);
     setIsSubmitting(false);
 
     if (result.ok) {
@@ -150,7 +156,7 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
     }
 
     toast?.error("Gagal memperbarui data pelanggan");
-    return false;
+    return { error: { code: "UNKNOWN", message: "Gagal memperbarui data pelanggan" } };
   };
 
   const handleDelete = async (): Promise<boolean> => {
@@ -160,7 +166,7 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
     setIsSubmitting(false);
 
     if (result.ok) {
-      toast?.success("Data pelanggan berhasil dihapus");
+      toast?.success("Pelanggan berhasil dihapus");
       setDeletingCustomer(null);
       fetchList();
       return true;
@@ -185,8 +191,21 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
   };
 
   const handleImport = async (file: File) => {
+    // Frontend validation: file size must not exceed 5 MB
+    const allowed = [
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "application/vnd.ms-excel",
+    ];
+    const allowedExts = [".xlsx", ".xls"];
+    const ext = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
+
+    if (!allowed.includes(file.type) && !allowedExts.includes(ext)) {
+      toast?.error("File harus memiliki format Excel");
+      return;
+    }
+
     if (file.size > 5 * 1024 * 1024) {
-      toast?.error("File maksimal memiliki ukuran 5 MB");
+      toast?.error("File Maksimal memiliki ukuran 5 MB");
       return;
     }
 
@@ -195,7 +214,7 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
     setIsSubmitting(false);
 
     if (result.ok) {
-      toast?.success(`${result.data.imported} data pelanggan berhasil diimport`);
+      toast?.success("Pelanggan baru berhasil ditambahkan");
       fetchList();
     } else {
       if (result.error.code === "VALIDATION_ERROR") {

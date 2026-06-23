@@ -12,7 +12,6 @@ import CustomerModal from "./customers-impl/customer-modal";
 import { DeleteConfirmModal } from "@/components/delete-confirm-modal";
 import { Download } from "lucide-react";
 import Button from "@/components/button";
-import type { CustomerCreate } from "@/modules/master-data/master-data.schema";
 
 export default function CustomersView(): JSX.Element {
   const {
@@ -109,12 +108,10 @@ export default function CustomersView(): JSX.Element {
             setEditingCustomer(null);
           }}
           onSubmit={(formData) => {
-            // Need to cast back to CustomerCreate since we extended it
-            const payload = formData as CustomerCreate;
             if (modalMode === "create") {
-              handleCreate(payload);
+              return handleCreate(formData);
             } else {
-              handleUpdate(payload);
+              return handleUpdate(formData);
             }
           }}
         />
@@ -130,6 +127,7 @@ export default function CustomersView(): JSX.Element {
               ini?
             </>
           }
+          confirmLabel="Iya, Hapus"
           isSubmitting={isSubmitting}
           onClose={() => setDeletingCustomer(null)}
           onConfirm={handleDelete}
