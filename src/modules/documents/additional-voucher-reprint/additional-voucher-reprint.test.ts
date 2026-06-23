@@ -123,7 +123,7 @@ describe("additionalVoucherReprintService", () => {
   it("throws NotFoundError if voucher does not exist", async () => {
     mockDbResult = [];
     const promise = additionalVoucherReprintService({
-      voucherId: "non-existent",
+      id: "non-existent",
       actorId: "actor-uuid",
       ipAddress: "127.0.0.1",
     });
@@ -138,7 +138,7 @@ describe("additionalVoucherReprintService", () => {
       },
     ];
     const promise = additionalVoucherReprintService({
-      voucherId: "voucher-additional-uuid",
+      id: "voucher-additional-uuid",
       actorId: "actor-uuid",
       ipAddress: "127.0.0.1",
     });
@@ -153,7 +153,7 @@ describe("additionalVoucherReprintService", () => {
       },
     ];
     const promise = additionalVoucherReprintService({
-      voucherId: "voucher-additional-uuid",
+      id: "voucher-additional-uuid",
       actorId: "actor-uuid",
       ipAddress: "127.0.0.1",
     });
@@ -166,16 +166,15 @@ describe("additionalVoucherReprintService", () => {
     mockDbResult = [MOCK_VOUCHER];
 
     const result = await additionalVoucherReprintService({
-      voucherId: "voucher-additional-uuid",
+      id: "voucher-additional-uuid",
       actorId: "actor-uuid",
       ipAddress: "192.168.1.1",
     });
 
-    expect(result.success).toBe(true);
-    expect(result.data.voucher_id).toBe("voucher-additional-uuid");
-    expect(result.data.status).toBe("active");
-    expect(result.data.reprint_count).toBe(1);
-    expect(result.data.print_url).toBe(`/print/additional-vouchers/voucher-additional-uuid`);
+    expect(result.voucher_id).toBe("voucher-additional-uuid");
+    expect(result.status).toBe("active");
+    expect(result.reprint_count).toBe(1);
+    expect(result.print_url).toBe(`/print/additional-vouchers/voucher-additional-uuid`);
 
     expect(mockVoucherInvalidated).toBeNull();
     expect(mockVoucherInserted).toBeNull();

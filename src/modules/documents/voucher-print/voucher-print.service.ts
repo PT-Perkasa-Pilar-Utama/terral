@@ -8,8 +8,20 @@ import { escapeHtml } from "@/lib/html";
 import QRCode from "qrcode";
 
 /**
- * Generates premium, print-ready HTML for a voucher with inline SVG QR.
- * Meets AC-04.02 and AC-04.03.
+ * Format Date to DD-MM-YYYY format
+ */
+function formatDateDDMMYYYY(dateString: string): string {
+  const date = new Date(dateString);
+  if (isNaN(date.getTime())) return dateString;
+  const day = String(date.getDate()).padStart(2, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const year = date.getFullYear();
+  return `${day}-${month}-${year}`;
+}
+
+/**
+ * Generates premium, print-ready A5 Landscape HTML for a voucher with inline SVG QR.
+ * Meets AC-26.01 and AC-04.03.
  */
 export async function voucherPrintService(voucherId: string, baseUrl: string): Promise<string> {
   // 1. Fetch the requested voucher row using the repository layer
@@ -33,18 +45,19 @@ export async function voucherPrintService(voucherId: string, baseUrl: string): P
   const safeVehiclePlate = escapeHtml(wo.vehiclePlate);
   const safeDestinationName = escapeHtml(wo.destinationName);
 
-  // 5. Format currency (Rp. X.XXX.-) and redirect URL
-  const formattedAmount = `Rp. ${Number(activeVoucher.amount).toLocaleString("id-ID")}.-`;
+  // 5. Format currency (Rp. X,XXX.-) with comma separators, and redirect URL
+  const formattedAmount = `Rp. ${Number(activeVoucher.amount).toLocaleString("en-US")}.-`;
   const redirectUrl = `${baseUrl}/api/v1/documents/vouchers/${activeVoucher.id}/redeem?t=${activeVoucher.qrToken}`;
+  const printDateStr = formatDateDDMMYYYY(new Date().toISOString());
 
-  // 5. Generate QR Code SVG string inline
+  // 6. Generate QR Code SVG string inline
   const qrSvg = await QRCode.toString(redirectUrl, {
     type: "svg",
     margin: 1,
-    width: 200,
+    width: 180,
   });
 
-  // 6. Return premium HTML print layout
+  // 7. Return premium HTML print layout
   return `<!DOCTYPE html>
 <html lang="id">
   <head>
@@ -70,27 +83,27 @@ export async function voucherPrintService(voucherId: string, baseUrl: string): P
         background-color: #ffffff;
         border: 2px solid #cbd5e1;
         border-radius: 12px;
-        padding: 32px;
+        padding: 24px;
         box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
         text-align: center;
       }
       .voucher-title {
-        font-size: 20px;
+        font-size: 18px;
         font-weight: 800;
         color: #c21a1a;
-        margin: 0 0 24px 0;
+        margin: 0 0 16px 0;
         letter-spacing: 0.05em;
         border-bottom: 2px dashed #e2e8f0;
-        padding-bottom: 12px;
+        padding-bottom: 8px;
       }
       .details-table {
         width: 100%;
-        margin-bottom: 24px;
+        margin-bottom: 16px;
         border-collapse: collapse;
       }
       .details-table td {
-        padding: 6px 0;
-        font-size: 14px;
+        padding: 4px 0;
+        font-size: 13px;
         vertical-align: top;
       }
       .details-table td.label {
@@ -111,37 +124,38 @@ export async function voucherPrintService(voucherId: string, baseUrl: string): P
         width: 60%;
       }
       .qr-container {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        margin: 24px 0;
-        padding: 12px;
+        display: inline-block;
+        padding: 8px;
         border: 1px dashed #cbd5e1;
         border-radius: 8px;
         background-color: #f8fafc;
-        display: inline-block;
+        margin: 16px 0;
       }
       .qr-container svg {
         display: block;
       }
       .instruction-text {
-        font-size: 10px;
+        font-size: 9px;
         font-weight: 700;
         color: #475569;
         text-transform: uppercase;
-        margin: 4px 0;
+        margin: 2px 0;
         letter-spacing: 0.025em;
         line-height: 1.4;
       }
       .warning-text {
-        font-size: 16px;
+        font-size: 14px;
         font-weight: 800;
         color: #c21a1a;
         text-transform: uppercase;
-        margin-top: 24px;
+        margin-top: 16px;
         letter-spacing: 0.05em;
       }
       @media print {
+        @page {
+          size: A5 landscape;
+          margin: 10mm;
+        }
         body {
           background-color: #ffffff;
           min-height: auto;
@@ -180,6 +194,11 @@ export async function voucherPrintService(voucherId: string, baseUrl: string): P
           <td class="label">Nilai</td>
           <td class="separator">:</td>
           <td class="value" style="color: #c21a1a; font-size: 16px;">${formattedAmount}</td>
+        </tr>
+        <tr>
+          <td class="label">Tanggal Cetak</td>
+          <td class="separator">:</td>
+          <td class="value">${printDateStr}</td>
         </tr>
       </table>
 

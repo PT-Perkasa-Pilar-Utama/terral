@@ -12,19 +12,19 @@ import {
 import type { VoucherReprintResponse } from "./voucher-reprint.schema";
 
 export type VoucherReprintInput = {
-  voucherId: string;
+  id: string;
   actorId: string;
   ipAddress: string | null;
 };
 
 export async function voucherReprintService(
   input: VoucherReprintInput,
-): Promise<VoucherReprintResponse> {
-  const { voucherId, actorId, ipAddress } = input;
+): Promise<VoucherReprintResponse["data"]> {
+  const { id, actorId, ipAddress } = input;
   const now = new Date();
 
   // 1. Fetch voucher
-  const oldVoucher = await findVoucherRowById(undefined, voucherId);
+  const oldVoucher = await findVoucherRowById(undefined, id);
   if (!oldVoucher) {
     throw new NotFoundError("Voucher tidak ditemukan");
   }
@@ -35,8 +35,6 @@ export async function voucherReprintService(
   }
 
   // 3. Enforce status is active (already redeemed/invalidated cannot be reprinted)
-  // VOUCHER_NOT_REDEEMABLE is reused for reprint since both share the same constraint:
-  // already redeemed or invalidated vouchers cannot be reprinted.
   if (oldVoucher.status !== "active") {
     throw new ConflictError("VOUCHER_NOT_REDEEMABLE", "Voucher tidak dapat dicetak ulang");
   }
@@ -63,13 +61,13 @@ export async function voucherReprintService(
 
     await db.transaction(async (tx) => {
       // Prevent race conditions: re-fetch and lock status
-      const lockedVoucher = await findVoucherByIdLocked(tx, voucherId);
+      const lockedVoucher = await findVoucherByIdLocked(tx, id);
       if (!lockedVoucher || lockedVoucher.status !== "active") {
         throw new ConflictError("VOUCHER_NOT_REDEEMABLE", "Voucher tidak dapat dicetak ulang");
       }
 
       // Invalidate old voucher
-      await invalidateVoucher(voucherId, tx);
+      await invalidateVoucher(id, tx);
 
       // Insert new active voucher with the updated amount
       await insertVoucher(
@@ -95,7 +93,7 @@ export async function voucherReprintService(
         entityId: newVoucherId,
         action: "reprint_voucher",
         beforeState: {
-          id: voucherId,
+          id,
           status: oldVoucher.status,
           qr_token: oldVoucher.qrToken,
         },
@@ -110,13 +108,10 @@ export async function voucherReprintService(
     });
 
     return {
-      success: true,
-      data: {
-        voucher_id: newVoucherId,
-        status: "active",
-        reprint_count: nextReprintCount,
-        print_url: `/print/vouchers/${newVoucherId}`,
-      },
+      voucher_id: newVoucherId,
+      status: "active",
+      reprint_count: nextReprintCount,
+      print_url: `/print/vouchers/${newVoucherId}`,
     };
   } else {
     // QR Code does not change on simple reprint (AC-26.02)
@@ -124,28 +119,28 @@ export async function voucherReprintService(
 
     await db.transaction(async (tx) => {
       // Prevent race conditions: re-fetch and lock status
-      const lockedVoucher = await findVoucherByIdLocked(tx, voucherId);
+      const lockedVoucher = await findVoucherByIdLocked(tx, id);
       if (!lockedVoucher || lockedVoucher.status !== "active") {
         throw new ConflictError("VOUCHER_NOT_REDEEMABLE", "Voucher tidak dapat dicetak ulang");
       }
 
       // Simply update reprint count on existing voucher row
-      await updateVoucherReprintCount(voucherId, nextReprintCount, tx);
+      await updateVoucherReprintCount(id, nextReprintCount, tx);
 
       // Log reprint action with same QR token and updated count
       await auditService.log(tx, {
         userId: actorId,
         module: "documents",
         entityType: "voucher",
-        entityId: voucherId,
+        entityId: id,
         action: "reprint_voucher",
         beforeState: {
-          id: voucherId,
+          id,
           status: oldVoucher.status,
           qr_token: oldVoucher.qrToken,
         },
         afterState: {
-          id: voucherId,
+          id,
           status: oldVoucher.status,
           qr_token: oldVoucher.qrToken,
           reprint_count: nextReprintCount,
@@ -155,13 +150,10 @@ export async function voucherReprintService(
     });
 
     return {
-      success: true,
-      data: {
-        voucher_id: voucherId,
-        status: "active",
-        reprint_count: nextReprintCount,
-        print_url: `/print/vouchers/${voucherId}`,
-      },
+      voucher_id: id,
+      status: "active",
+      reprint_count: nextReprintCount,
+      print_url: `/print/vouchers/${id}`,
     };
   }
 }
