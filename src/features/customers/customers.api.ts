@@ -7,37 +7,9 @@ import type {
 } from "@/modules/master-data/master-data.schema";
 import type { customersListResponse } from "@/modules/master-data/customers-list/customers-list.schema";
 
+import { customersListResponseSchema } from "@/modules/master-data/customers-list/customers-list.schema";
+
 export const customersApi = {
-  async getCustomers(
-    page: number = 1,
-    limit: number = 20,
-    query?: string,
-    sortBy?: string,
-    sortOrder?: "asc" | "desc",
-  ): Promise<ApiResult<customersListResponse["data"]>> {
-    const params = new URLSearchParams({
-      page: String(page),
-      limit: String(limit),
-    });
-    if (query) params.set("q", query);
-    if (sortBy) params.set("sort_by", sortBy);
-    if (sortOrder) params.set("sort_order", sortOrder);
-
-    const res = await apiFetch<customersListResponse["data"]>(
-      `/master-data/customers?${params.toString()}`,
-    );
-    // Since the API envelope gives `data` inside `data` property, we need to extract meta too.
-    // The apiFetch currently just returns the `data` payload if success=true,
-    // but the payload itself contains { data: Customer[], meta: {...} } so we can't just return it.
-    // Wait, let's look at apiFetch: it returns `payload.data`.
-    // In `customersListResponse`, `data` is `Customer[]`, but there is also `meta`.
-    // Actually, `apiFetch` does `return { ok: true, data: payload.data };`.
-    // If the server payload is `{ success: true, data: Customer[], meta: Meta }`,
-    // `payload.data` is just `Customer[]` and `meta` is dropped!
-    // Let's use `apiFetchText` instead, like in `ongoing-list.api.ts` to get both.
-    return res;
-  },
-
   async getCustomersRaw(
     page: number = 1,
     limit: number = 20,
@@ -59,22 +31,32 @@ export const customersApi = {
 
     try {
       const payload = JSON.parse(res.data);
-      if (payload.success) {
+      const parsed = customersListResponseSchema.parse(payload);
+      if (parsed.success) {
         return {
           ok: true,
           data: {
-            items: payload.data as Customer[],
-            meta: payload.meta as customersListResponse["meta"],
+            items: parsed.data,
+            meta: parsed.meta,
           },
         };
       }
-    } catch {}
+    } catch {
+      return {
+        ok: false,
+        error: {
+          code: "MALFORMED_RESPONSE",
+          message: "Respons server tidak valid",
+        },
+        status: 200,
+      };
+    }
 
     return {
       ok: false,
       error: {
-        code: "MALFORMED_RESPONSE",
-        message: "Respons server tidak valid",
+        code: "UNKNOWN",
+        message: "Respons tidak dikenali",
       },
       status: 200,
     };
