@@ -37,8 +37,10 @@ export async function loginService(input: LoginRequest): Promise<LoginServiceRes
   ]);
 
   // Track refresh token JTI in a Redis set per user (for force-logout)
-  await redis.sadd(`auth:user:${userId}:jtis`, refreshJti);
-  await redis.expire(`auth:user:${userId}:jtis`, 7 * 24 * 3600); // 7 days matching refresh token expiry
+  await redis.send("MULTI", []);
+  await redis.send("SADD", [`auth:user:${userId}:jtis`, refreshJti]);
+  await redis.send("EXPIRE", [`auth:user:${userId}:jtis`, String(7 * 24 * 3600)]);
+  await redis.send("EXEC", []);
 
   return {
     access_token: accessToken,

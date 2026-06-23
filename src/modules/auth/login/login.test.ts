@@ -76,12 +76,14 @@ mock.module("@/db/client", () => {
   };
 });
 
-mock.module("@/lib/redis", () => ({
-  redis: {
-    sadd: () => Promise.resolve(1),
-    expire: () => Promise.resolve(1),
-  },
-}));
+mock.module("@/lib/redis", () => {
+  const sendMock = mock(() => Promise.resolve([]));
+  return {
+    redis: {
+      send: sendMock,
+    },
+  };
+});
 
 // Reset the JWT key cache so our test keypair is used.
 const { resetJwtKeyCache } = await import("@/lib/jwt");
