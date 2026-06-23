@@ -156,7 +156,7 @@ describe("voucherReprintService", () => {
   it("throws NotFoundError if voucher does not exist", async () => {
     mockDbResult = [];
     const promise = voucherReprintService({
-      voucherId: "non-existent",
+      id: "non-existent",
       actorId: "actor-uuid",
       ipAddress: "127.0.0.1",
     });
@@ -171,7 +171,7 @@ describe("voucherReprintService", () => {
       },
     ];
     const promise = voucherReprintService({
-      voucherId: "voucher-primary-uuid",
+      id: "voucher-primary-uuid",
       actorId: "actor-uuid",
       ipAddress: "127.0.0.1",
     });
@@ -186,7 +186,7 @@ describe("voucherReprintService", () => {
       },
     ];
     const promise = voucherReprintService({
-      voucherId: "voucher-primary-uuid",
+      id: "voucher-primary-uuid",
       actorId: "actor-uuid",
       ipAddress: "127.0.0.1",
     });
@@ -200,16 +200,15 @@ describe("voucherReprintService", () => {
     mockWorkOrderResult.travelAllowanceAmount = "500000.00"; // same as MOCK_VOUCHER
 
     const result = await voucherReprintService({
-      voucherId: "voucher-primary-uuid",
+      id: "voucher-primary-uuid",
       actorId: "actor-uuid",
       ipAddress: "192.168.1.1",
     });
 
-    expect(result.success).toBe(true);
-    expect(result.data.voucher_id).toBe("voucher-primary-uuid");
-    expect(result.data.status).toBe("active");
-    expect(result.data.reprint_count).toBe(1);
-    expect(result.data.print_url).toBe(`/print/vouchers/voucher-primary-uuid`);
+    expect(result.voucher_id).toBe("voucher-primary-uuid");
+    expect(result.status).toBe("active");
+    expect(result.reprint_count).toBe(1);
+    expect(result.print_url).toBe(`/print/vouchers/voucher-primary-uuid`);
 
     expect(mockVoucherInvalidated).toBeNull();
     expect(mockVoucherInserted).toBeNull();
@@ -245,16 +244,15 @@ describe("voucherReprintService", () => {
     mockWorkOrderResult.travelAllowanceAmount = "600000.00"; // changed
 
     const result = await voucherReprintService({
-      voucherId: "voucher-primary-uuid",
+      id: "voucher-primary-uuid",
       actorId: "actor-uuid",
       ipAddress: "192.168.1.1",
     });
 
-    expect(result.success).toBe(true);
-    expect(result.data.status).toBe("active");
-    expect(result.data.reprint_count).toBe(1);
-    expect(result.data.voucher_id).not.toBe("voucher-primary-uuid");
-    expect(result.data.print_url).toBe(`/print/vouchers/${result.data.voucher_id}`);
+    expect(result.status).toBe("active");
+    expect(result.reprint_count).toBe(1);
+    expect(result.voucher_id).not.toBe("voucher-primary-uuid");
+    expect(result.print_url).toBe(`/print/vouchers/${result.voucher_id}`);
 
     expect(mockVoucherInvalidated).toBe("invalidated");
     expect(mockVoucherInserted).not.toBeNull();
@@ -287,7 +285,7 @@ describe("voucherReprintService", () => {
     expect(auditCallArgs.beforeState.status).toBe("active");
     expect(auditCallArgs.beforeState.qr_token).toBe("v1.old-token");
     expect(auditCallArgs.beforeState.reprintCount).toBeUndefined();
-    expect(auditCallArgs.afterState.id).toBe(result.data.voucher_id);
+    expect(auditCallArgs.afterState.id).toBe(result.voucher_id);
     expect(auditCallArgs.afterState.status).toBe("active");
     expect(auditCallArgs.afterState.qr_token).toBe(token);
     expect(auditCallArgs.afterState.reprint_count).toBe(1);

@@ -1,6 +1,8 @@
 import type { NextRequest } from "next/server";
 import { workOrderPrintService } from "./work-order-print.service";
+import { findPrinterUserInfo } from "../documents.repository";
 import type { RouteContext } from "@/middleware/rbac";
+import type { AuthUser } from "@/middleware/auth";
 import { UnprocessableEntityError } from "@/lib/errors";
 import { jsonFromUnknown } from "@/lib/http";
 import { config } from "@/lib/config";
@@ -24,7 +26,13 @@ export async function workOrderPrintHandler(
       throw new UnprocessableEntityError("MISSING_ID", "ID Surat Perintah Kerja wajib diisi");
     }
 
-    const html = await workOrderPrintService(workOrderId, config.APP_URL);
+    const user = _user as AuthUser | undefined;
+    let printedBy: { name: string; username: string } | undefined;
+    if (user?.id) {
+      printedBy = await findPrinterUserInfo(user.id);
+    }
+
+    const html = await workOrderPrintService(workOrderId, config.APP_URL, printedBy);
 
     return new Response(html, {
       status: 200,

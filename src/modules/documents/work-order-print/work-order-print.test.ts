@@ -22,8 +22,13 @@ function createDrizzleMock(resolveValue: unknown) {
 
 let mockDetailRow: WorkOrderPrintRow | null = null;
 let mockVoucherRow: Record<string, unknown> | null = null;
+let mockUserRow: Record<string, unknown> | null = null;
 
 const mockSelect = mock((arg?: unknown) => {
+  // If selecting columns that represent a user
+  if (arg && typeof arg === "object" && "username" in arg) {
+    return createDrizzleMock(mockUserRow ? [mockUserRow] : []);
+  }
   // If selecting columns that represent a voucher (has qrToken)
   if (arg && typeof arg === "object" && "qrToken" in arg) {
     return createDrizzleMock(mockVoucherRow ? [mockVoucherRow] : []);
@@ -108,47 +113,52 @@ describe("workOrderPrintService", () => {
   beforeEach(() => {
     mockDetailRow = null;
     mockVoucherRow = null;
+    mockUserRow = null;
   });
 
-  it("returns full dynamic premium HTML with two copies on happy path (no travel allowance)", async () => {
+  it("returns full dynamic A5 Portrait HTML on happy path (no travel allowance)", async () => {
     mockDetailRow = {
       ...MOCK_DB_ROW,
       hasTravelAllowance: false,
     };
 
-    const html = await workOrderPrintService("work-order-uuid-1", "http://localhost:3000");
+    const html = await workOrderPrintService("work-order-uuid-1", "http://localhost:3000", {
+      name: "Fieldman A",
+      username: "fieldman_a",
+    });
 
     expect(html).toContain("<!DOCTYPE html>");
     expect(html).toContain("<html");
     expect(html).toContain("PT BANGUN DJAJA SENTOSA");
     expect(html).toContain("SURAT PERINTAH KERJA");
-    expect(html).toContain("260110-0017");
+    expect(html).toContain("TM.INT.260110-0017");
+    expect(html).toContain("Dicetak oleh: Fieldman A (fieldman_a)");
 
-    // Both salinan titles must appear
-    expect(html).toContain("SALINAN 1 - ARSIP OPERASIONAL KANTOR");
-    expect(html).toContain("SALINAN 2 - ARSIP DRIVER / SOPIR");
+    // No copy badges or signatures
+    expect(html).not.toContain("SALINAN 1 - ARSIP OPERASIONAL KANTOR");
+    expect(html).not.toContain("SALINAN 2 - ARSIP DRIVER / SOPIR");
+    expect(html).not.toContain("Dibuat Oleh");
 
     // Should NOT contain the travel allowance voucher card
     expect(html).not.toContain("VOUCHER UANG JALAN");
     expect(html).not.toContain("JANGAN SAMPAI HILANG");
   });
 
-  it("returns 3 pages including primary voucher when hasTravelAllowance is true and voucher exists", async () => {
+  it("returns A5 Landscape voucher page when hasTravelAllowance is true and voucher exists", async () => {
     mockDetailRow = MOCK_DB_ROW;
     mockVoucherRow = MOCK_VOUCHER_ROW;
 
     const html = await workOrderPrintService("work-order-uuid-1", "http://localhost:3000");
 
     expect(html).toContain("<!DOCTYPE html>");
-    expect(html).toContain("SALINAN 1 - ARSIP OPERASIONAL KANTOR");
-    expect(html).toContain("SALINAN 2 - ARSIP DRIVER / SOPIR");
+    expect(html).toContain("TM.INT.260110-0017");
 
-    // Must contain Page 3: Travel Allowance Voucher
+    // Must contain Page 2: Travel Allowance Voucher
     expect(html).toContain("VOUCHER UANG JALAN");
     expect(html).toContain("Yusuf");
     expect(html).toContain("B 9898 AKK");
     expect(html).toContain("Cianjur");
-    expect(html).toContain("Rp 500.000");
+    expect(html).toContain("Rp. 500,000.-");
     expect(html).toContain("v1.voucher-uuid-1.sig1");
     expect(html).toContain("JANGAN SAMPAI HILANG");
   });
@@ -180,23 +190,26 @@ describe("workOrderPrintHandler HTTP integration", () => {
   beforeEach(() => {
     mockDetailRow = null;
     mockVoucherRow = null;
+    mockUserRow = null;
   });
 
   it("returns 200 OK and raw text/html on happy path", async () => {
     mockDetailRow = MOCK_DB_ROW;
+    mockUserRow = { name: "Test User", username: "test_user" };
 
     const req = new NextRequest("http://localhost/api/v1/documents/work-orders/work-order-uuid-1");
     const ctx = {
       params: Promise.resolve({ id: "work-order-uuid-1" }),
     };
 
-    const response = await workOrderPrintHandler(req, {}, ctx);
+    const response = await workOrderPrintHandler(req, { id: "user-uuid-1" }, ctx);
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toBe("text/html; charset=utf-8");
 
     const text = await response.text();
     expect(text).toContain("<!DOCTYPE html>");
     expect(text).toContain("PT BANGUN DJAJA SENTOSA");
+    expect(text).toContain("Dicetak oleh: Test User (test_user)");
   });
 
   it("returns 404 JSON error envelope when work order is not found", async () => {

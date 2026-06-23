@@ -60,7 +60,7 @@ describe("additionalVoucherPrintService", () => {
     expect(html).toContain("Yusuf");
     expect(html).toContain("B 9898 AKK");
     expect(html).toContain("Cianjur");
-    expect(html).toContain("Rp. 150.000.-");
+    expect(html).toContain("Rp. 150,000.-");
 
     // Must contain inline QR SVG
     expect(html).toContain("<svg");

@@ -1,10 +1,10 @@
 import type { NextRequest } from "next/server";
-import type { AuthUser } from "@/middleware/auth";
+import { voucherReprintService } from "./voucher-reprint.service";
 import type { RouteContext } from "@/middleware/rbac";
+import type { AuthUser } from "@/middleware/auth";
 import { z } from "@/lib/zod";
 import { ValidationError } from "@/lib/errors";
-import { jsonFromUnknown, ipFromRequest } from "@/lib/http";
-import { voucherReprintService } from "./voucher-reprint.service";
+import { jsonOk, jsonFromUnknown, ipFromRequest } from "@/lib/http";
 
 const paramsSchema = z.object({
   id: z.string().uuid("ID must be UUID"),
@@ -32,12 +32,12 @@ export async function voucherReprintHandler(
     const ipAddress = ipFromRequest(req) || null;
 
     const result = await voucherReprintService({
-      voucherId: paramsParsed.data.id,
+      id: paramsParsed.data.id,
       actorId: user.id,
       ipAddress,
     });
 
-    return Response.json(result);
+    return jsonOk(result);
   } catch (err) {
     return jsonFromUnknown(err);
   }
