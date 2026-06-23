@@ -88,7 +88,6 @@ export default function ActionMenu({
 
   return (
     <TableActionMenu ref={actionMenuRef}>
-      {/* --- MENU UNTUK FIELDMAN 2 --- */}
       {isFieldman2 && (
         <>
           <TableActionLink
@@ -111,7 +110,6 @@ export default function ActionMenu({
         </>
       )}
 
-      {/* --- MENU UNTUK SUPER ADMIN --- */}
       {isSuperAdmin && (
         <>
           <TableActionLink
@@ -175,7 +173,6 @@ export default function ActionMenu({
         </>
       )}
 
-      {/* --- MENU UNTUK FIELDMAN 1 (Atau Role Lainnya) --- */}
       {!isFieldman2 && !isSuperAdmin && (
         <>
           <TableActionLink
