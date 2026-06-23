@@ -232,13 +232,22 @@ export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn
       clearDraft(draftKey);
       clearDraft(labelsDraftKey);
       toast.success("Perubahan SPK berhasil dikirim");
-      // redirect back to Proses SPK page
-      router.push(`/work-orders/${workOrderId}/process`);
+      router.push(getWorkOrderBackRoute(workOrder?.status));
     } else {
       toast.error(result.error.message || "Gagal mengirim perubahan SPK");
     }
     setIsSubmitting(false);
-  }, [originalValues, form, workOrderId, draftKey, labelsDraftKey, editableFields, toast, router]);
+  }, [
+    originalValues,
+    form,
+    workOrderId,
+    draftKey,
+    labelsDraftKey,
+    editableFields,
+    toast,
+    router,
+    workOrder,
+  ]);
 
   const handleBack = useCallback(() => {
     router.push(getWorkOrderBackRoute(workOrder?.status));
