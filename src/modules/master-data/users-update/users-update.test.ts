@@ -125,13 +125,22 @@ describe("usersUpdateService", () => {
         {
           action: string;
           beforeState: { id: string; name?: string; passwordHash?: string };
-          afterState: { id: string; name?: string; passwordHash?: string };
+          afterState: {
+            id: string;
+            name?: string;
+            passwordHash?: string;
+            password_changed?: boolean;
+          };
         },
       ]
     )[1];
     expect(auditArgs.action).toBe("update");
     expect(auditArgs.beforeState).toEqual({ id: "target-user-uuid", name: "Super Admin 2" });
-    expect(auditArgs.afterState).toEqual({ id: "target-user-uuid", name: "Updated Name" });
+    expect(auditArgs.afterState).toEqual({
+      id: "target-user-uuid",
+      name: "Updated Name",
+      password_changed: true,
+    });
     // password and passwordHash are excluded
     expect(auditArgs.beforeState?.passwordHash).toBeUndefined();
     expect(auditArgs.afterState?.passwordHash).toBeUndefined();

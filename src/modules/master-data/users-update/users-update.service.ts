@@ -3,6 +3,7 @@ import { findUserById, findUserByUsername, updateUser } from "../master-data.rep
 import { NotFoundError, ConflictError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
 import { roleSchema } from "@terral/shared";
+import type { UserRow } from "@/db/schema";
 import type { UsersUpdateRequest, UsersUpdateResponse } from "./users-update.schema";
 
 export type UsersUpdateServiceInput = {
@@ -24,7 +25,7 @@ export async function usersUpdateService(
       throw new NotFoundError("User tidak ditemukan");
     }
 
-    const updatePatch: Record<string, unknown> = {};
+    const updatePatch: Partial<Pick<UserRow, "name" | "username" | "role" | "passwordHash">> = {};
     const beforeDiff: Record<string, unknown> = { id };
     const afterDiff: Record<string, unknown> = { id };
 
@@ -61,6 +62,7 @@ export async function usersUpdateService(
       });
       updatePatch.passwordHash = passwordHash;
       // Do not add password/hash to beforeDiff/afterDiff for audit logging
+      afterDiff.password_changed = true;
     }
 
     // If nothing changed, return existing user mapped
