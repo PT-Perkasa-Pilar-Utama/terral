@@ -75,6 +75,8 @@ export default function AddAllowanceView({ spkId }: { spkId: string }): JSX.Elem
     isPrimaryAllowanceRedeemed,
     orderTypeLabel,
     vehicleTypeLabel,
+    hasTravelAllowance,
+    formattedTravelAllowanceAmount,
   } = useAddAllowancePresenter(spkId);
 
   if (isLoading || !spkData) {
@@ -107,7 +109,7 @@ export default function AddAllowanceView({ spkId }: { spkId: string }): JSX.Elem
               <ReadOnlyDropdown label="Lokasi Tujuan" value={spkData.destination_location.name} />
               <ReadOnlyDropdown
                 label="Nama Material"
-                value={spkData.material?.name || "Select"}
+                value={spkData.material?.name || ""}
                 optional
               />
             </div>
@@ -120,7 +122,7 @@ export default function AddAllowanceView({ spkId }: { spkId: string }): JSX.Elem
               <ReadOnlyInput label="No. Surat Jalan" value={spkData.delivery_note_number} />
               <ReadOnlyInput
                 label="Nomor DO"
-                value={spkData.delivery_order_number || "Type here"}
+                value={spkData.delivery_order_number || ""}
                 optional
               />
 
@@ -128,7 +130,7 @@ export default function AddAllowanceView({ spkId }: { spkId: string }): JSX.Elem
                 <label className="text-sm text-gray-500 sm:w-48 sm:shrink-0 flex items-center gap-2">
                   <input
                     type="checkbox"
-                    checked
+                    checked={hasTravelAllowance}
                     disabled
                     className="w-4 h-4 rounded border-gray-300 text-red-600 focus:ring-red-500 disabled:opacity-50"
                   />
@@ -139,7 +141,7 @@ export default function AddAllowanceView({ spkId }: { spkId: string }): JSX.Elem
                   <input
                     type="text"
                     disabled
-                    value={spkData.travel_allowance_amount.toLocaleString("id-ID")}
+                    value={formattedTravelAllowanceAmount}
                     className="w-full border border-gray-200 rounded px-3 py-2 text-sm bg-gray-100 text-gray-500 cursor-not-allowed"
                   />
                 </div>
