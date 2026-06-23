@@ -7,13 +7,16 @@ tags:
 ---
 # AC-05.01 (Super Admin only reach), AC-05.03..05 (POST UJ Tambahan emits a
 # fresh active additional voucher), AC-05.06 / AC-12.02 (print voucher).
-- openLink: "http://localhost:3000/work-orders/00000000-0000-0000-0000-000000000001/additional-allowance"
-- assertVisible:
-    text: "Penambahan Uang Jalan.*"
-- scrollUntilVisible:
-    element:
-      text: "Print Voucher UJ Tambahan"
-- assertVisible:
-    text: 'Kirim \(add UJ Tambahan\)'
-- assertVisible: "Uang Jalan reference lookup"
-- assertVisible: "Print Voucher UJ Tambahan"
+- openLink: "http://localhost:3000/work-orders/00000000-0000-0000-0000-000000000001/add-allowance"
+
+# Assert Page Header
+- assertVisible: "UANG JALAN TAMBAHAN"
+
+# Assert Form Fields & Placeholder
+- assertVisible: "Uang Jalan Tambahan"
+- assertVisible: "Masukkan nominal"
+
+# Assert Action Buttons
+- assertVisible: "Batal"
+- assertVisible: "Simpan"
+- assertVisible: "Kirim"

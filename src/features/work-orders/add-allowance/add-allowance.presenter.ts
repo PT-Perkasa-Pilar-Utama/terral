@@ -26,6 +26,8 @@ export type UseAddAllowancePresenterResult = {
   isKirimActive: boolean;
   isSubmitting: boolean;
   isPrimaryAllowanceRedeemed: boolean;
+  hasTravelAllowance: boolean;
+  formattedTravelAllowanceAmount: string;
 };
 
 export function useAddAllowancePresenter(spkId: string): UseAddAllowancePresenterResult {
@@ -119,6 +121,11 @@ export function useAddAllowancePresenter(spkId: string): UseAddAllowancePresente
     spkData?.order_type === "trucking_material" ? "Trucking & Material" : "Trucking Only";
   const vehicleTypeLabel = spkData?.vehicle_type === "internal" ? "Internal" : "External";
 
+  const hasTravelAllowance = spkData?.has_travel_allowance ?? false;
+  const formattedTravelAllowanceAmount = spkData
+    ? spkData.travel_allowance_amount.toLocaleString("id-ID")
+    : "";
+
   return {
     spkData,
     isLoading,
@@ -133,5 +140,7 @@ export function useAddAllowancePresenter(spkId: string): UseAddAllowancePresente
     isKirimActive,
     isSubmitting,
     isPrimaryAllowanceRedeemed,
+    hasTravelAllowance,
+    formattedTravelAllowanceAmount,
   };
 }
