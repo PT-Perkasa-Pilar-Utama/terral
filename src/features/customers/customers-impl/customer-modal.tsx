@@ -4,7 +4,7 @@ import type { JSX } from "react";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "@/lib/zod";
+import type { z } from "@/lib/zod";
 import { customerCreateSchema } from "@/modules/master-data/master-data.schema";
 import { Input } from "@/components/input";
 import { Select } from "@/components/dropdown";
@@ -12,13 +12,7 @@ import { SideModal } from "@/components/side-modal";
 
 import type { CustomerRow } from "./types";
 
-// We use the create schema for both create and edit since the fields are the same
-// Extend the BE schema since it hasn't been updated yet
-const formSchema = customerCreateSchema.extend({
-  name: z.string().min(1, "Nama Pelanggan wajib diisi"),
-  inisial: z.string().min(1, "Inisial wajib diisi").optional(),
-  category: z.string().min(1, "Kategori wajib diisi").optional(),
-});
+const formSchema = customerCreateSchema;
 export type FormData = z.infer<typeof formSchema>;
 
 export type CustomerModalProps = {

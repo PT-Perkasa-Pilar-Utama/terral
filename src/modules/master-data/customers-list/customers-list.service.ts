@@ -33,6 +33,8 @@ export async function customersListService(
     id: row.id ?? "",
     code: row.code,
     name: row.name,
+    inisial: row.inisial,
+    category: row.category,
     address: row.address ?? null,
     contact: row.contact ?? null,
     is_active: row.isActive,

@@ -1,9 +1,105 @@
-import { describe, it, expect } from "bun:test";
-import { customersDeleteService } from "./customers-delete.service";
-import { MOCK_RESPONSE } from "./customers-delete.schema";
+import { describe, it, expect, beforeEach, mock } from "bun:test";
+import { NotFoundError } from "@/lib/errors";
 
-describe("customersDeleteService (Sprint-0 scaffold)", () => {
-  it("returns MOCK_RESPONSE verbatim", () => {
-    expect(customersDeleteService()).toEqual(MOCK_RESPONSE);
+let mockCustomerInDb: Record<string, unknown> | null = null;
+const mockDeleteCustomer = mock((id: string) =>
+  Promise.resolve([
+    {
+      id,
+      isActive: false,
+    },
+  ]),
+);
+
+const mockAuditLog = mock(() => Promise.resolve());
+mock.module("@/modules/audit/audit.service", () => ({
+  auditService: { log: mockAuditLog },
+}));
+
+const mockDb = {
+  transaction: (callback: (tx: unknown) => Promise<unknown>) => callback(mockDb),
+  select: mock(() => {
+    return {
+      from: () => ({
+        where: () => ({
+          limit: (_n: number) => {
+            return Promise.resolve(mockCustomerInDb ? [mockCustomerInDb] : []);
+          },
+        }),
+      }),
+    };
+  }),
+  update: () => ({
+    set: (_patch: Record<string, unknown>) => ({
+      where: (_cond: unknown) => ({
+        returning: () => mockDeleteCustomer("customer-uuid"),
+      }),
+    }),
+  }),
+};
+
+mock.module("@/db/client", () => ({
+  db: mockDb,
+}));
+
+const { customersDeleteService } = await import("./customers-delete.service");
+
+describe("customersDeleteService", () => {
+  beforeEach(() => {
+    mockCustomerInDb = {
+      id: "customer-uuid",
+      code: "CUST0001",
+      name: "PT Pembangunan Berkah Indonesia",
+      inisial: "PBI",
+      category: "Perusahaan",
+      isActive: true,
+    };
+    mockDeleteCustomer.mockClear();
+    mockAuditLog.mockClear();
+  });
+
+  it("throws NotFoundError if customer is missing", async () => {
+    mockCustomerInDb = null;
+    expect(
+      customersDeleteService({
+        id: "missing-uuid",
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toThrow(NotFoundError);
+  });
+
+  it("successfully soft-deletes customer and writes audit log with null afterState", async () => {
+    const result = await customersDeleteService({
+      id: "customer-uuid",
+      actorId: "admin-uuid",
+      ipAddress: "127.0.0.1",
+    });
+
+    expect(result.id).toBe("customer-uuid");
+    expect(result.is_active).toBe(false);
+
+    expect(mockDeleteCustomer).toHaveBeenCalled();
+
+    // Verify audit log
+    expect(mockAuditLog).toHaveBeenCalledTimes(1);
+    const auditArgs = (
+      mockAuditLog.mock.calls[0] as unknown as [
+        unknown,
+        {
+          action: string;
+          entityType: string;
+          beforeState: Record<string, unknown>;
+          afterState: unknown;
+        },
+      ]
+    )[1];
+    expect(auditArgs.action).toBe("delete");
+    expect(auditArgs.entityType).toBe("customer");
+    expect(auditArgs.beforeState).toEqual({
+      id: "customer-uuid",
+      is_active: true,
+    });
+    expect(auditArgs.afterState).toBeNull();
   });
 });

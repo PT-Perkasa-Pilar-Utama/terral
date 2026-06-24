@@ -15,6 +15,13 @@
       "when": 1780386526739,
       "tag": "0001_normalize_master_data",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1782262486012,
+      "tag": "0002_huge_black_queen",
+      "breakpoints": true
     }
   ]
 }
