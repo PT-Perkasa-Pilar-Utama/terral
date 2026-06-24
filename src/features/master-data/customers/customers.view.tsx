@@ -5,8 +5,8 @@ import { useCustomersPresenter } from "./customers.presenter";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 import { PageContent } from "@/components/page-content";
-import Pagination from "@/components/work-order-list/pagination";
-import CustomerFilterBar from "./customers-impl/customer-filter-bar";
+import Pagination from "@/components/data-table/pagination";
+import MasterDataFilterBar from "@/features/master-data/components/master-data-filter-bar";
 import CustomerTable from "./customers-impl/customer-table";
 import CustomerModal from "./customers-impl/customer-modal";
 import { DeleteConfirmModal } from "@/components/delete-confirm-modal";
@@ -62,13 +62,14 @@ export default function CustomersView(): JSX.Element {
           </Button>
         </div>
 
-        <CustomerFilterBar
+        <MasterDataFilterBar
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
           onImport={handleImport}
           onExport={handleExport}
           onCreateClick={() => setModalMode("create")}
           isSubmitting={isSubmitting}
+          itemName="Pelanggan"
         />
 
         <CustomerTable

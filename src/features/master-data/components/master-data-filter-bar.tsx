@@ -6,28 +6,30 @@ import { Input } from "@/components/input";
 import Button from "@/components/button";
 import { useRef } from "react";
 
-export type CustomerFilterBarProps = {
+export type MasterDataFilterBarProps = {
   searchQuery: string;
   setSearchQuery: (val: string) => void;
-  onImport: (file: File) => void;
-  onExport: () => void;
+  onImport?: (file: File) => void;
+  onExport?: () => void;
   onCreateClick: () => void;
-  isSubmitting: boolean;
+  isSubmitting?: boolean;
+  itemName?: string;
 };
 
-export default function CustomerFilterBar({
+export default function MasterDataFilterBar({
   searchQuery,
   setSearchQuery,
   onImport,
   onExport,
   onCreateClick,
-  isSubmitting,
-}: CustomerFilterBarProps): JSX.Element {
+  isSubmitting = false,
+  itemName = "Data",
+}: MasterDataFilterBarProps): JSX.Element {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
+    if (file && onImport) {
       onImport(file);
     }
     // Reset input so the same file can be imported again
@@ -53,30 +55,36 @@ export default function CustomerFilterBar({
         </div>
 
         <div className="flex flex-col sm:flex-row items-center gap-3 w-full xl:w-auto">
-          <Button
-            variant="outline"
-            onClick={onExport}
-            disabled={isSubmitting}
-            className="w-full sm:w-auto whitespace-nowrap"
-          >
-            <Download size={16} /> Export Data Pelanggan
-          </Button>
+          {onExport && (
+            <Button
+              variant="outline"
+              onClick={onExport}
+              disabled={isSubmitting}
+              className="w-full sm:w-auto whitespace-nowrap"
+            >
+              <Download size={16} /> Export {itemName}
+            </Button>
+          )}
 
-          <input
-            type="file"
-            accept=".xlsx,.xls"
-            className="hidden"
-            ref={fileInputRef}
-            onChange={handleFileChange}
-          />
-          <Button
-            variant="outline"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={isSubmitting}
-            className="w-full sm:w-auto whitespace-nowrap"
-          >
-            <Upload size={16} /> Import Data Pelanggan
-          </Button>
+          {onImport && (
+            <>
+              <input
+                type="file"
+                accept=".xlsx,.xls"
+                className="hidden"
+                ref={fileInputRef}
+                onChange={handleFileChange}
+              />
+              <Button
+                variant="outline"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isSubmitting}
+                className="w-full sm:w-auto whitespace-nowrap"
+              >
+                <Upload size={16} /> Import {itemName}
+              </Button>
+            </>
+          )}
 
           <Button
             variant="primary"
@@ -84,7 +92,7 @@ export default function CustomerFilterBar({
             disabled={isSubmitting}
             className="w-full sm:w-auto whitespace-nowrap"
           >
-            <Plus size={16} /> Tambah Pelanggan
+            <Plus size={16} /> Tambah {itemName}
           </Button>
         </div>
       </div>
