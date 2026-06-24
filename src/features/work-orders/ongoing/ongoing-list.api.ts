@@ -64,14 +64,38 @@ export const ongoingListApi = {
     });
   },
 
-  async reprintPrimaryVoucher(id: string): Promise<ApiResult<{ print_url: string }>> {
-    return apiFetch<{ print_url: string }>(`/documents/vouchers/${id}/reprint`, {
+  async reprintPrimaryVoucher(id: string): Promise<
+    ApiResult<{
+      voucher_id: string;
+      status: "active";
+      reprint_count: number;
+      print_url: string;
+    }>
+  > {
+    return apiFetch<{
+      voucher_id: string;
+      status: "active";
+      reprint_count: number;
+      print_url: string;
+    }>(`/documents/vouchers/${id}/reprint`, {
       method: "POST",
     });
   },
 
-  async reprintAdditionalVoucher(id: string): Promise<ApiResult<{ print_url: string }>> {
-    return apiFetch<{ print_url: string }>(`/documents/additional-vouchers/${id}/reprint`, {
+  async reprintAdditionalVoucher(id: string): Promise<
+    ApiResult<{
+      voucher_id: string;
+      status: "active";
+      reprint_count: number;
+      print_url: string;
+    }>
+  > {
+    return apiFetch<{
+      voucher_id: string;
+      status: "active";
+      reprint_count: number;
+      print_url: string;
+    }>(`/documents/additional-vouchers/${id}/reprint`, {
       method: "POST",
     });
   },
