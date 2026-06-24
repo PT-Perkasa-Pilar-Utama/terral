@@ -6,8 +6,8 @@ import { FileText, Printer } from "lucide-react";
 import type { WorkOrderListItem } from "@/modules/work-orders/work-orders.schema";
 import TableActionMenu, {
   TableActionLink as DropdownLink,
-} from "@/components/work-order-list/table-action-menu";
-import type { TableActionMenuRef } from "@/components/work-order-list/table-action-menu";
+} from "@/components/data-table/table-action-menu";
+import type { TableActionMenuRef } from "@/components/data-table/table-action-menu";
 import { TableLink } from "@/components/table";
 
 export type ActionMenuProps = {

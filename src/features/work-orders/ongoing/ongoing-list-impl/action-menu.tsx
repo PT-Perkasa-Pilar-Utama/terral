@@ -9,8 +9,8 @@ import { useToast } from "@/hooks/use-toast";
 import TableActionMenu, {
   TableActionLink,
   TableActionButton,
-} from "@/components/work-order-list/table-action-menu";
-import type { TableActionMenuRef } from "@/components/work-order-list/table-action-menu";
+} from "@/components/data-table/table-action-menu";
+import type { TableActionMenuRef } from "@/components/data-table/table-action-menu";
 
 export type ActionMenuProps = {
   item: WorkOrderListItem;

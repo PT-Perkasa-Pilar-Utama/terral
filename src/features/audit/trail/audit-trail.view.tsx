@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import { ArrowUpDown, Calendar, Download } from "lucide-react";
 import type { AuditTrailViewProps } from "./audit-trail.model";
 import Button from "@/components/button";
-import Pagination from "@/components/work-order-list/pagination";
+import Pagination from "@/components/data-table/pagination";
 import { AutocompleteField } from "@/components/forms/autocomplete-field";
 
 const formatTimestamp = (iso: string): string => {

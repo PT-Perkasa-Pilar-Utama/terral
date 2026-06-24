@@ -10,7 +10,7 @@ import {
   TableLoading,
   TableEmpty,
 } from "@/components/table";
-import TableActionMenu, { TableActionButton } from "@/components/work-order-list/table-action-menu";
+import TableActionMenu, { TableActionButton } from "@/components/data-table/table-action-menu";
 import { Edit2, Trash2 } from "lucide-react";
 
 import type { CustomerRow } from "./types";
