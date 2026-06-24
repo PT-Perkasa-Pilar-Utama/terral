@@ -1,22 +1,26 @@
-url: http://localhost:3000
-name: "AC-05.01..06 — Penambahan UJ surfaces add + lookup + print"
-tags:
-  - work-orders
-  - ac-05
-  - ac-12
+appId: com.terral.app
 ---
-# AC-05.01 (Super Admin only reach), AC-05.03..05 (POST UJ Tambahan emits a
-# fresh active additional voucher), AC-05.06 / AC-12.02 (print voucher).
+- launchApp
 - openLink: "http://localhost:3000/work-orders/00000000-0000-0000-0000-000000000001/add-allowance"
 
-# Assert Page Header
+# Assert Page Header & Form Fields
 - assertVisible: "UANG JALAN TAMBAHAN"
-
-# Assert Form Fields & Placeholder
 - assertVisible: "Uang Jalan Tambahan"
 - assertVisible: "Masukkan nominal"
 
-# Assert Action Buttons
+# Assert Action Buttons (Initial Load)
 - assertVisible: "Batal"
 - assertVisible: "Simpan"
 - assertVisible: "Kirim"
+
+# AC-05.03: Simpan triggers success toast
+- tapOn: "Masukkan nominal"
+- inputText: "100000"
+- hideKeyboard
+- tapOn: "Simpan"
+- assertVisible: "Uang Jalan Tambahan berhasil disimpan"
+
+# AC-05.05: Kirim triggers success toast and AC-05.04: redirect to Ongoing
+- tapOn: "Kirim"
+- assertVisible: "Uang Jalan Tambahan berhasil dikirim"
+- assertVisible: "WORK ORDER MANAGEMENT (SPK)" # Confirms redirect to Ongoing list page
