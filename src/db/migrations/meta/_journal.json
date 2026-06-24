@@ -20,7 +20,14 @@
       "idx": 2,
       "version": "7",
       "when": 1782262486012,
-      "tag": "0002_huge_black_queen",
+      "tag": "0002_add_customer_inisial",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1782319670278,
+      "tag": "0003_add_categories_table",
       "breakpoints": true
     }
   ]

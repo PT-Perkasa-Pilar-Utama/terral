@@ -64,6 +64,25 @@ export const vehicleCategories = pgTable(
   }),
 );
 
+// CATEGORIES — UI label: "Manajemen Kategori". Generic category value lists
+// shared across master-data resources. type: supplier | customer | material |
+// vehicle | unit. customers.category / materials.category validate by
+// (type, name) at the service layer; they stay denormalized varchar, not FKs.
+export const categories = pgTable(
+  "categories",
+  {
+    id: id(),
+    type: varchar("type", { length: 20 }).notNull(),
+    name: varchar("name", { length: 50 }).notNull(),
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => ({
+    typeNameUx: uniqueIndex("ux_categories_type_name").on(t.type, t.name),
+  }),
+);
+
 // CUSTOMERS — UI label: "Pelanggan".
 export const customers = pgTable(
   "customers",
