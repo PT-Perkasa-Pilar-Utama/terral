@@ -248,6 +248,19 @@ erDiagram
 | `created_at` | timestamptz | No       |                      | `2026-01-05 08:00:00+07`               |
 | `updated_at` | timestamptz | No       |                      | `2026-01-05 08:00:00+07`               |
 
+### CATEGORIES (UI label: `"Manajemen Kategori"`)
+
+Generic category value lists shared across master-data resources. `customers.category` and `materials.category` are validated (by `name` + `type`) against this table at the service layer; they remain denormalized `varchar` columns, not FKs. Table + seed land in Sprint 3 (TL prep); read endpoint in BE-S3-15; full CRUD in Sprint 4 (BE-S4-07).
+
+| Column       | Type        | Nullable | Description                                               | Example                                |
+| ------------ | ----------- | -------- | --------------------------------------------------------- | -------------------------------------- |
+| `id`         | uuid        | No       | Primary key                                               | `c0a14e10-2c8b-4a01-9a0d-1d2f00000001` |
+| `type`       | varchar(20) | No       | `supplier` / `customer` / `material` / `vehicle` / `unit` | `customer`                             |
+| `name`       | varchar(50) | No       | Category name, unique per `type`                          | `PERUSAHAAN`                           |
+| `is_active`  | boolean     | No       | Soft-delete flag                                          | `true`                                 |
+| `created_at` | timestamptz | No       |                                                           | `2026-01-05 08:00:00+07`               |
+| `updated_at` | timestamptz | No       |                                                           | `2026-01-05 08:00:00+07`               |
+
 ### CUSTOMERS (UI label: `"Pelanggan"`)
 
 | Column       | Type         | Nullable | Description                        | Example                                |
