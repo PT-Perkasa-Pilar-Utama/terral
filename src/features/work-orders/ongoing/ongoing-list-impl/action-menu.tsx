@@ -193,25 +193,27 @@ export default function ActionMenu({
           </TableActionLink>
 
           {hasPrimaryVoucher && !isPrimaryVoucherRedeemed && (
-            <TableActionLink
-              href={`/print/vouchers/${item.primary_voucher_id}`}
-              target="_blank"
-              onClickAction={() => actionMenuRef.current?.closeMenu()}
+            <TableActionButton
+              onClickAction={handleReprintPrimary}
+              disabled={isReprinting}
+              isLoading={isReprinting}
               icon={<Printer size={14} />}
+              title={isReprinting ? "Sedang mencetak ulang voucher" : undefined}
             >
               Reprint Voucher UJ
-            </TableActionLink>
+            </TableActionButton>
           )}
 
           {hasAdditionalVoucher && (
-            <TableActionLink
-              href={`/print/additional-vouchers/${item.additional_voucher_id}`}
-              target="_blank"
-              onClickAction={() => actionMenuRef.current?.closeMenu()}
+            <TableActionButton
+              onClickAction={handleReprintAdditional}
+              disabled={isReprinting}
+              isLoading={isReprinting}
               icon={<Printer size={14} />}
+              title={isReprinting ? "Sedang mencetak ulang voucher tambahan" : undefined}
             >
               Print Voucher UJ Tambahan
-            </TableActionLink>
+            </TableActionButton>
           )}
         </>
       )}
