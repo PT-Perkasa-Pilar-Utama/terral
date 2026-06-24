@@ -71,6 +71,7 @@ export const customers = pgTable(
     id: id(),
     code: varchar("code", { length: 20 }).notNull(),
     name: varchar("name", { length: 255 }).notNull(),
+    inisial: varchar("inisial", { length: 50 }).notNull().default(""),
     category: varchar("category", { length: 50 }).notNull(),
     address: varchar("address", { length: 500 }),
     contact: varchar("contact", { length: 100 }),

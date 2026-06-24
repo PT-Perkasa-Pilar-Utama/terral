@@ -1,0 +1,172 @@
+import { db } from "@/db/client";
+import { customers } from "@/db/schema";
+import type { CustomerRow } from "@/db/schema";
+import { eq, and, or, ilike, count, desc } from "drizzle-orm";
+
+export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+export type QueryClient = typeof db | Tx;
+
+/**
+ * Find customers matching query and active status filters, paginated.
+ */
+export async function findCustomers(
+  params: {
+    q: string;
+    isActive: boolean;
+    limit: number;
+    offset: number;
+  },
+  tx?: QueryClient,
+): Promise<{ rows: CustomerRow[]; total: number }> {
+  const client = tx ?? db;
+  const conditions = [eq(customers.isActive, params.isActive)];
+
+  if (params.q) {
+    const orCond = or(
+      ilike(customers.code, `%${params.q}%`),
+      ilike(customers.name, `%${params.q}%`),
+    );
+    if (orCond) conditions.push(orCond);
+  }
+
+  const [totalRow] = await client
+    .select({ count: count() })
+    .from(customers)
+    .where(and(...conditions));
+
+  const rows = await client
+    .select()
+    .from(customers)
+    .where(and(...conditions))
+    .orderBy(customers.code)
+    .limit(params.limit)
+    .offset(params.offset);
+
+  return { rows, total: totalRow?.count ?? 0 };
+}
+
+/**
+ * Find customer by ID.
+ */
+export async function findCustomerById(
+  id: string,
+  tx?: QueryClient,
+): Promise<CustomerRow | undefined> {
+  const client = tx ?? db;
+  const [row] = await client.select().from(customers).where(eq(customers.id, id)).limit(1);
+  return row;
+}
+
+/**
+ * Find customer by Name (exact, case-insensitive).
+ */
+export async function findCustomerByName(
+  name: string,
+  tx?: QueryClient,
+): Promise<CustomerRow | undefined> {
+  const client = tx ?? db;
+  const [row] = await client.select().from(customers).where(ilike(customers.name, name)).limit(1);
+  return row;
+}
+
+/**
+ * Get next code matching CUSTXXXX.
+ */
+export async function getNextCustomerCode(tx?: QueryClient): Promise<string> {
+  const client = tx ?? db;
+  const [lastCustomer] = await client
+    .select({ code: customers.code })
+    .from(customers)
+    .where(ilike(customers.code, "CUST%"))
+    .orderBy(desc(customers.code))
+    .limit(1);
+
+  if (!lastCustomer || !lastCustomer.code) {
+    return "CUST0001";
+  }
+
+  const match = lastCustomer.code.match(/^CUST(\d{4})$/i);
+  const nextNum = match && match[1] ? parseInt(match[1], 10) + 1 : 1;
+  return `CUST${String(nextNum).padStart(4, "0")}`;
+}
+
+/**
+ * Insert a new customer inside transaction.
+ */
+export async function insertCustomer(
+  input: {
+    code: string;
+    name: string;
+    inisial: string;
+    category: string;
+    address?: string | null;
+    contact?: string | null;
+  },
+  tx: Tx,
+): Promise<CustomerRow> {
+  const [row] = await tx
+    .insert(customers)
+    .values({
+      code: input.code,
+      name: input.name,
+      inisial: input.inisial,
+      category: input.category,
+      address: input.address ?? null,
+      contact: input.contact ?? null,
+      isActive: true,
+    })
+    .returning();
+
+  if (!row) {
+    throw new Error("Failed to insert customer");
+  }
+  return row;
+}
+
+/**
+ * Update a customer inside transaction.
+ */
+export async function updateCustomer(
+  id: string,
+  patch: {
+    name?: string;
+    inisial?: string;
+    category?: string;
+    address?: string | null;
+    contact?: string | null;
+  },
+  tx: Tx,
+): Promise<CustomerRow> {
+  const [row] = await tx
+    .update(customers)
+    .set({
+      ...patch,
+      updatedAt: new Date(),
+    })
+    .where(eq(customers.id, id))
+    .returning();
+
+  if (!row) {
+    throw new Error("Failed to update customer");
+  }
+  return row;
+}
+
+/**
+ * Soft delete customer by setting isActive to false inside transaction.
+ */
+export async function deleteCustomer(id: string, tx: Tx): Promise<CustomerRow> {
+  const [row] = await tx
+    .update(customers)
+    .set({
+      isActive: false,
+      updatedAt: new Date(),
+    })
+    .where(eq(customers.id, id))
+    .returning();
+
+  if (!row) {
+    throw new Error("Failed to delete customer");
+  }
+  return row;
+}

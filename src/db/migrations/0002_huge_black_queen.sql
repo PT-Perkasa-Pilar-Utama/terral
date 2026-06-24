@@ -1,0 +1,1 @@
+ALTER TABLE "customers" ADD COLUMN "inisial" varchar(50) DEFAULT '' NOT NULL;

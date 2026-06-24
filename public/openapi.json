@@ -1150,11 +1150,17 @@
       "customerCreateSchema": {
         "type": "object",
         "properties": {
-          "code": {
-            "type": "string"
-          },
           "name": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
+          },
+          "inisial": {
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1
           },
           "address": {
             "type": "string",
@@ -1164,16 +1170,27 @@
             "type": "string",
             "nullable": true
           }
-        }
+        },
+        "required": [
+          "name",
+          "inisial",
+          "category"
+        ]
       },
       "customerPatchSchema": {
         "type": "object",
         "properties": {
-          "code": {
-            "type": "string"
-          },
           "name": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
+          },
+          "inisial": {
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1
           },
           "address": {
             "type": "string",
@@ -1218,6 +1235,12 @@
           "name": {
             "type": "string"
           },
+          "inisial": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
           "address": {
             "type": "string",
             "nullable": true
@@ -1240,6 +1263,8 @@
           "id",
           "code",
           "name",
+          "inisial",
+          "category",
           "address",
           "contact",
           "is_active",
@@ -1991,6 +2016,9 @@
           "success",
           "data"
         ]
+      },
+      "formSchema": {
+        "$ref": "#/components/schemas/customerCreateSchema"
       },
       "isoDate": {
         "type": "string"

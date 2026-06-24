@@ -1,7 +1,78 @@
-import { MOCK_RESPONSE } from "./customers-create.schema";
-import type { customersCreateResponse } from "./customers-create.schema";
+import { db } from "@/db/client";
+import { findCustomerByName, getNextCustomerCode, insertCustomer } from "../master-data.repository";
+import { ConflictError } from "@/lib/errors";
+import { auditService } from "@/modules/audit/audit.service";
+import type { customersCreateRequest } from "./customers-create.schema";
+import type { Customer } from "../master-data.schema";
 
-// Sprint-0 scaffold. Real implementation lands per docs/TASK_BREAKDOWN.md.
-export function customersCreateService(): customersCreateResponse {
-  return MOCK_RESPONSE;
+export type CustomersCreateServiceInput = {
+  payload: customersCreateRequest;
+  actorId: string;
+  ipAddress: string | null;
+};
+
+export async function customersCreateService(
+  input: CustomersCreateServiceInput,
+): Promise<Customer> {
+  const { payload, actorId, ipAddress } = input;
+
+  return await db.transaction(async (tx) => {
+    // 1. Enforce unique customer name (case-insensitive)
+    const existing = await findCustomerByName(payload.name, tx);
+    if (existing) {
+      throw new ConflictError("DUPLICATE_CUSTOMER_NAME", "Pelanggan sudah pernah ditambahkan");
+    }
+
+    // 2. Generate next customer code CUSTXXXX
+    const nextCode = await getNextCustomerCode(tx);
+
+    // 3. Insert customer inside transaction
+    const newCustomer = await insertCustomer(
+      {
+        code: nextCode,
+        name: payload.name,
+        inisial: payload.inisial,
+        category: payload.category,
+        address: payload.address ?? null,
+        contact: payload.contact ?? null,
+      },
+      tx,
+    );
+
+    const customerId = newCustomer.id ?? "";
+
+    // 4. Write to audit logs
+    await auditService.log(tx, {
+      userId: actorId,
+      module: "master_data",
+      entityType: "customer",
+      entityId: customerId,
+      action: "create",
+      beforeState: null,
+      afterState: {
+        id: customerId,
+        code: newCustomer.code,
+        name: newCustomer.name,
+        inisial: newCustomer.inisial,
+        category: newCustomer.category,
+        address: newCustomer.address,
+        contact: newCustomer.contact,
+        is_active: newCustomer.isActive,
+      },
+      ipAddress,
+    });
+
+    return {
+      id: customerId,
+      code: newCustomer.code,
+      name: newCustomer.name,
+      inisial: newCustomer.inisial,
+      category: newCustomer.category,
+      address: newCustomer.address,
+      contact: newCustomer.contact,
+      is_active: newCustomer.isActive,
+      created_at: (newCustomer.createdAt ?? new Date()).toISOString(),
+      updated_at: (newCustomer.updatedAt ?? new Date()).toISOString(),
+    };
+  });
 }

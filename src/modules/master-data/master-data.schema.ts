@@ -9,6 +9,8 @@ export const customerSchema = z.object({
   id: z.string().uuid(),
   code: z.string(),
   name: z.string(),
+  inisial: z.string(),
+  category: z.string(),
   address: z.string().nullable(),
   contact: z.string().nullable(),
   is_active: z.boolean(),
@@ -16,9 +18,13 @@ export const customerSchema = z.object({
   updated_at: isoTimestamp,
 });
 export type Customer = z.infer<typeof customerSchema>;
-export const customerCreateSchema = customerSchema
-  .pick({ code: true, name: true, address: true, contact: true })
-  .partial({ address: true, contact: true });
+export const customerCreateSchema = z.object({
+  name: z.string().min(1, "Nama Pelanggan wajib diisi"),
+  inisial: z.string().min(1, "Inisial Pelanggan wajib diisi"),
+  category: z.string().min(1, "Kategori Pelanggan wajib diisi"),
+  address: z.string().optional().nullable(),
+  contact: z.string().optional().nullable(),
+});
 export type CustomerCreate = z.infer<typeof customerCreateSchema>;
 export const customerPatchSchema = customerCreateSchema.partial();
 export type CustomerPatch = z.infer<typeof customerPatchSchema>;
