@@ -4,12 +4,15 @@ import { seedCustomers } from "./seed-data-modules/customers";
 import { seedMaterials } from "./seed-data-modules/materials";
 import { seedDrivers } from "./seed-data-modules/drivers";
 import { seedLocations } from "./seed-data-modules/locations";
+import type { CategorySeedData } from "./seed-data-modules/categories";
+import { seedCategories } from "./seed-data-modules/categories";
 
 export { seedVehicles, type VehicleSeedData };
 export { seedCustomers };
 export { seedMaterials };
 export { seedDrivers };
 export { seedLocations };
+export { seedCategories, type CategorySeedData };
 
 export const seedSuppliers = [
   {

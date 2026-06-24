@@ -4,6 +4,7 @@ export const DEV_SEED_REQUIRED_TABLES = [
   "users",
   "suppliers",
   "vehicle_categories",
+  "categories",
   "customers",
   "materials",
   "locations",
@@ -12,7 +13,7 @@ export const DEV_SEED_REQUIRED_TABLES = [
   "travel_allowance_rates",
 ] as const;
 
-export const PROD_SEED_REQUIRED_TABLES = ["users"] as const;
+export const PROD_SEED_REQUIRED_TABLES = ["users", "categories"] as const;
 
 export async function missingTables(client: SQL, tableNames: readonly string[]): Promise<string[]> {
   const missing: string[] = [];

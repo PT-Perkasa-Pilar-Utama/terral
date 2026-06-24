@@ -11,6 +11,7 @@ import { DEV_SEED_REQUIRED_TABLES, assertTablesExist } from "./db-preflight";
 import * as schema from "./schema";
 import type { VehicleSeedData } from "./seed-data";
 import {
+  seedCategories,
   seedCustomers,
   seedDrivers,
   seedLocationCodes,
@@ -71,6 +72,12 @@ await db
   .insert(schema.vehicleCategories)
   .values(VEHICLE_CATEGORIES.map((name) => ({ name })))
   .onConflictDoNothing({ target: schema.vehicleCategories.name });
+
+console.log("Seeding categories...");
+await db
+  .insert(schema.categories)
+  .values(seedCategories)
+  .onConflictDoNothing({ target: [schema.categories.type, schema.categories.name] });
 
 console.log("Seeding suppliers...");
 await db
