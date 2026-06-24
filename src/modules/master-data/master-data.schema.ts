@@ -11,8 +11,8 @@ export const customerSchema = z.object({
   name: z.string(),
   inisial: z.string(),
   category: z.string(),
-  address: z.string().nullable(),
-  contact: z.string().nullable(),
+  address: z.string().optional().nullable(),
+  contact: z.string().optional().nullable(),
   is_active: z.boolean(),
   created_at: isoTimestamp,
   updated_at: isoTimestamp,
@@ -26,7 +26,11 @@ export const customerCreateSchema = z.object({
   contact: z.string().optional().nullable(),
 });
 export type CustomerCreate = z.infer<typeof customerCreateSchema>;
-export const customerPatchSchema = customerCreateSchema.partial();
+export const customerPatchSchema = customerCreateSchema
+  .partial()
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "Payload pembaruan tidak boleh kosong",
+  });
 export type CustomerPatch = z.infer<typeof customerPatchSchema>;
 
 export const materialSchema = z.object({
