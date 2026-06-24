@@ -1265,8 +1265,6 @@
           "name",
           "inisial",
           "category",
-          "address",
-          "contact",
           "is_active",
           "created_at",
           "updated_at"
