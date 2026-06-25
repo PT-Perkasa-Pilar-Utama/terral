@@ -5,7 +5,6 @@ import {
   TableBody,
   TableRow,
   TableHead,
-  TableSortHead,
   TableCell,
   TableLoading,
   TableEmpty,
@@ -20,9 +19,6 @@ export type CustomerTableProps = {
   isLoading: boolean;
   onEditAction: (customer: CustomerRow) => void;
   onDeleteAction: (customer: CustomerRow) => void;
-  sortBy?: string;
-  sortOrder?: "asc" | "desc";
-  onSortAction?: (column: string) => void;
 };
 
 export default function CustomerTable({
@@ -30,43 +26,16 @@ export default function CustomerTable({
   isLoading,
   onEditAction,
   onDeleteAction,
-  sortBy,
-  sortOrder,
-  onSortAction,
 }: CustomerTableProps): JSX.Element {
   return (
     <div className="mb-6">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableSortHead
-              isActive={sortBy === "code"}
-              sortOrder={sortOrder}
-              onSort={() => onSortAction?.("code")}
-            >
-              Kode ID Pelanggan
-            </TableSortHead>
-            <TableSortHead
-              isActive={sortBy === "name"}
-              sortOrder={sortOrder}
-              onSort={() => onSortAction?.("name")}
-            >
-              Nama Pelanggan
-            </TableSortHead>
-            <TableSortHead
-              isActive={sortBy === "category"}
-              sortOrder={sortOrder}
-              onSort={() => onSortAction?.("category")}
-            >
-              Kategori Pelanggan
-            </TableSortHead>
-            <TableSortHead
-              isActive={sortBy === "inisial"}
-              sortOrder={sortOrder}
-              onSort={() => onSortAction?.("inisial")}
-            >
-              Inisial Pelanggan
-            </TableSortHead>
+            <TableHead>Kode ID Pelanggan</TableHead>
+            <TableHead>Nama Pelanggan</TableHead>
+            <TableHead>Kategori Pelanggan</TableHead>
+            <TableHead>Inisial Pelanggan</TableHead>
             <TableHead className="w-[80px]">Action</TableHead>
           </TableRow>
         </TableHeader>

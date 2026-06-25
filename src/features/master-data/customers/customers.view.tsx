@@ -24,9 +24,6 @@ export default function CustomersView(): JSX.Element {
     setLimit,
     searchQuery,
     setSearchQuery,
-    sortBy,
-    sortOrder,
-    handleSort,
     modalMode,
     setModalMode,
     editingCustomer,
@@ -82,9 +79,6 @@ export default function CustomersView(): JSX.Element {
           onDeleteAction={(customer) => {
             setDeletingCustomer(customer);
           }}
-          sortBy={sortBy}
-          sortOrder={sortOrder}
-          onSortAction={handleSort}
         />
 
         {totalCount > 0 && (
