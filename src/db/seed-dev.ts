@@ -66,27 +66,39 @@ await db
   ])
   .onConflictDoNothing({ target: schema.users.username });
 
-console.log("Seeding vehicle categories...");
-const VEHICLE_CATEGORIES = ["DTT GENJO", "DTT GEARBOX", "DTT BU", "DT CDD", "DT ENGKEL", "DTT"];
-await db
-  .insert(schema.vehicleCategories)
-  .values(VEHICLE_CATEGORIES.map((name) => ({ name })))
-  .onConflictDoNothing({ target: schema.vehicleCategories.name });
-
 console.log("Seeding categories...");
 await db
   .insert(schema.categories)
   .values(seedCategories)
   .onConflictDoNothing({ target: [schema.categories.type, schema.categories.name] });
 
+const seededGenericCategories = await db.select().from(schema.categories);
+const genericCategoryMap = new Map(
+  seededGenericCategories.map((c) => [`${c.type}:${c.name}`, c.id]),
+);
+function categoryId(type: string, name: string): string {
+  const cid = genericCategoryMap.get(`${type}:${name}`);
+  if (!cid) {
+    throw new Error(`Category ${type}:${name} not seeded.`);
+  }
+  return cid;
+}
+
 console.log("Seeding suppliers...");
 await db
   .insert(schema.suppliers)
-  .values(seedSuppliers)
+  .values(
+    seedSuppliers.map((s) => ({
+      code: s.code,
+      name: s.name,
+      categoryId: categoryId("supplier", s.category),
+    })),
+  )
   .onConflictDoNothing({ target: schema.suppliers.code });
 
-const seededCategories = await db.select().from(schema.vehicleCategories);
-const categoryMap = new Map(seededCategories.map((c) => [c.name, c.id]));
+const categoryMap = new Map(
+  seededGenericCategories.filter((c) => c.type === "vehicle").map((c) => [c.name, c.id]),
+);
 
 const seededSuppliers = await db.select().from(schema.suppliers);
 const supplierMap = new Map(seededSuppliers.map((s) => [s.code, s.id]));
@@ -94,12 +106,26 @@ const supplierMap = new Map(seededSuppliers.map((s) => [s.code, s.id]));
 console.log("Seeding master data...");
 await db
   .insert(schema.customers)
-  .values(seedCustomers)
+  .values(
+    seedCustomers.map((c) => ({
+      code: c.code,
+      name: c.name,
+      inisial: c.inisial,
+      categoryId: categoryId("customer", c.category),
+    })),
+  )
   .onConflictDoNothing({ target: schema.customers.code });
 
 await db
   .insert(schema.materials)
-  .values(seedMaterials)
+  .values(
+    seedMaterials.map((m) => ({
+      code: m.code,
+      name: m.name,
+      categoryId: categoryId("material", m.category),
+      defaultUnit: m.defaultUnit,
+    })),
+  )
   .onConflictDoNothing({ target: schema.materials.code });
 
 await db
