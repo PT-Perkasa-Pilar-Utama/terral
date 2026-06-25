@@ -136,3 +136,15 @@ export const travelAllowanceRateCreateSchema = z.object({
 export type TravelAllowanceRateCreate = z.infer<typeof travelAllowanceRateCreateSchema>;
 export const travelAllowanceRatePatchSchema = travelAllowanceRateCreateSchema.partial();
 export type TravelAllowanceRatePatch = z.infer<typeof travelAllowanceRatePatchSchema>;
+
+export const categorySchema = z.object({
+  id: z.string().uuid(),
+  type: z.string(),
+  name: z.string(),
+  is_active: z.boolean(),
+});
+export type Category = z.infer<typeof categorySchema>;
+export const categoriesListQuerySchema = z.object({
+  type: z.string().optional(),
+});
+export type CategoriesListQuery = z.infer<typeof categoriesListQuerySchema>;
