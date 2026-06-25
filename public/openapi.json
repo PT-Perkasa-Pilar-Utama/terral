@@ -1356,6 +1356,113 @@
           "data"
         ]
       },
+      "CustomersImportRequest": {},
+      "CustomersImportResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "imported": {
+                "type": "number"
+              },
+              "skipped": {
+                "type": "number"
+              },
+              "conflicts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "row": {
+                      "type": "number"
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "row",
+                    "key",
+                    "message"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "imported",
+              "skipped",
+              "conflicts"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "customersImportResponseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "imported": {
+                "type": "number"
+              },
+              "skipped": {
+                "type": "number"
+              },
+              "conflicts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "row": {
+                      "type": "number"
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "row",
+                    "key",
+                    "message"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "imported",
+              "skipped",
+              "conflicts"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
       "customersListQuerySchema": {
         "type": "object",
         "properties": {
@@ -2605,6 +2712,113 @@
             "required": [
               "id",
               "is_active"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "MaterialsImportRequest": {},
+      "MaterialsImportResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "imported": {
+                "type": "number"
+              },
+              "skipped": {
+                "type": "number"
+              },
+              "conflicts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "row": {
+                      "type": "number"
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "row",
+                    "key",
+                    "message"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "imported",
+              "skipped",
+              "conflicts"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "materialsImportResponseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "imported": {
+                "type": "number"
+              },
+              "skipped": {
+                "type": "number"
+              },
+              "conflicts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "row": {
+                      "type": "number"
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "row",
+                    "key",
+                    "message"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "imported",
+              "skipped",
+              "conflicts"
             ]
           }
         },
@@ -6888,6 +7102,97 @@
         }
       }
     },
+    "/v1/master-data/customers/export": {
+      "get": {
+        "operationId": "get-v1-master-data-customers-export",
+        "summary": "Pelanggan — export all active records to Excel (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/master-data/customers/import": {
+      "post": {
+        "operationId": "post-v1-master-data-customers-import",
+        "summary": "Pelanggan — import list from Excel (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomersImportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomersImportResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/master-data/customers/template": {
+      "get": {
+        "operationId": "get-v1-master-data-customers-template",
+        "summary": "Pelanggan — download Excel import template (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
     "/v1/master-data/drivers/{id}": {
       "patch": {
         "operationId": "patch-v1-master-data-drivers-{id}",
@@ -7170,6 +7475,97 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/master-data/materials/export": {
+      "get": {
+        "operationId": "get-v1-master-data-materials-export",
+        "summary": "Material — export all active records to Excel (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/master-data/materials/import": {
+      "post": {
+        "operationId": "post-v1-master-data-materials-import",
+        "summary": "Material — import list from Excel (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaterialsImportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaterialsImportResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/master-data/materials/template": {
+      "get": {
+        "operationId": "get-v1-master-data-materials-template",
+        "summary": "Material — download Excel import template (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
           "400": {
             "$ref": "#/components/responses/400"
           },

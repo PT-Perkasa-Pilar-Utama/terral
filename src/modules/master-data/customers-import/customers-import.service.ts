@@ -1,0 +1,144 @@
+import { db } from "@/db/client";
+import {
+  findCustomersByNames,
+  getNextCustomerCode,
+  insertCustomer,
+} from "../master-data.repository";
+import { parseExcel, DuplicateImportDataError, BadRequestError } from "../bulk/bulk.utils";
+import { auditService } from "@/modules/audit/audit.service";
+import { customerCreateSchema } from "../master-data.schema";
+
+export type CustomersImportServiceInput = {
+  fileBuffer: Buffer;
+  actorId: string;
+  ipAddress: string | null;
+};
+
+export async function customersImportService(
+  input: CustomersImportServiceInput,
+): Promise<{ imported: number; skipped: number; conflicts: unknown[] }> {
+  const { fileBuffer, actorId, ipAddress } = input;
+
+  // 1. Parse Excel data
+  const rawRows = await parseExcel(fileBuffer);
+  if (rawRows.length === 0) {
+    throw new BadRequestError("INVALID_FILE_FORMAT", "File import kosong atau tidak valid");
+  }
+
+  // 2. Perform validations & collect row errors/conflicts
+  const parsedRows: Array<{
+    rowNumber: number;
+    name: string;
+    inisial: string;
+    category: string;
+  }> = [];
+
+  const conflicts: Array<{ row: number; key: string; message: string }> = [];
+
+  // Track names in the uploaded file to detect duplicates within the spreadsheet itself
+  const seenNames = new Set<string>();
+
+  for (const raw of rawRows) {
+    const rowNum = Number(raw._rowNumber);
+    const name = typeof raw["Nama Pelanggan"] === "string" ? raw["Nama Pelanggan"] : "";
+    const inisial = typeof raw["Inisial"] === "string" ? raw["Inisial"] : "";
+    const category = typeof raw["Kategori"] === "string" ? raw["Kategori"] : "";
+
+    const parsed = customerCreateSchema.safeParse({ name, inisial, category });
+    if (!parsed.success) {
+      conflicts.push({
+        row: rowNum,
+        key: name || `Baris ${rowNum}`,
+        message: parsed.error.issues.map((e: { message: string }) => e.message).join(", "),
+      });
+      continue;
+    }
+
+    const normName = name.trim().toLowerCase();
+    if (seenNames.has(normName)) {
+      conflicts.push({
+        row: rowNum,
+        key: name,
+        message: "Nama Pelanggan terduplikasi di dalam file",
+      });
+      continue;
+    }
+    seenNames.add(normName);
+
+    parsedRows.push({
+      rowNumber: rowNum,
+      name: name.trim(),
+      inisial: inisial.trim(),
+      category: category.trim(),
+    });
+  }
+
+  if (conflicts.length > 0) {
+    throw new DuplicateImportDataError(conflicts);
+  }
+
+  // 3. Process database inserts inside transaction
+  return await db.transaction(async (tx) => {
+    // Check database for existing customers with matching names
+    const namesToCheck = parsedRows.map((r) => r.name);
+    const existingList = await findCustomersByNames(namesToCheck, tx);
+    const existingNames = new Set(existingList.map((c) => c.name.toLowerCase()));
+
+    const dbConflicts: Array<{ row: number; key: string; message: string }> = [];
+    for (const row of parsedRows) {
+      if (existingNames.has(row.name.toLowerCase())) {
+        dbConflicts.push({
+          row: row.rowNumber,
+          key: row.name,
+          message: "Pelanggan dengan nama tersebut sudah terdaftar di sistem",
+        });
+      }
+    }
+
+    if (dbConflicts.length > 0) {
+      throw new DuplicateImportDataError(dbConflicts);
+    }
+
+    // Insert rows
+    let imported = 0;
+    for (const row of parsedRows) {
+      const code = await getNextCustomerCode(tx);
+      const newCustomer = await insertCustomer(
+        {
+          code,
+          name: row.name,
+          inisial: row.inisial,
+          category: row.category,
+        },
+        tx,
+      );
+
+      // Audit log per customer insert in the same transaction
+      await auditService.log(tx, {
+        userId: actorId,
+        module: "master_data",
+        entityType: "customer",
+        entityId: newCustomer.id ?? "",
+        action: "create",
+        beforeState: null,
+        afterState: {
+          id: newCustomer.id,
+          code: newCustomer.code,
+          name: newCustomer.name,
+          inisial: newCustomer.inisial,
+          category: newCustomer.category,
+          is_active: newCustomer.isActive,
+        },
+        ipAddress,
+      });
+
+      imported++;
+    }
+
+    return {
+      imported,
+      skipped: 0,
+      conflicts: [],
+    };
+  });
+}

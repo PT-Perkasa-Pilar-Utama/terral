@@ -68,6 +68,34 @@ export async function findMaterialByCode(
 }
 
 /**
+ * Find active materials.
+ */
+export async function findActiveMaterials(tx?: QueryClient): Promise<MaterialRow[]> {
+  const client = tx ?? db;
+  return await client
+    .select()
+    .from(materials)
+    .where(eq(materials.isActive, true))
+    .orderBy(materials.code);
+}
+
+/**
+ * Find materials by exact codes (case-insensitive).
+ */
+export async function findMaterialsByCodes(
+  codes: string[],
+  tx?: QueryClient,
+): Promise<MaterialRow[]> {
+  if (codes.length === 0) return [];
+  const client = tx ?? db;
+  const conditions = codes.map((c) => ilike(materials.code, c));
+  return await client
+    .select()
+    .from(materials)
+    .where(or(...conditions));
+}
+
+/**
  * Insert a new material inside transaction.
  */
 export async function insertMaterial(

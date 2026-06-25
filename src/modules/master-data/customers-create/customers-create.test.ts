@@ -25,23 +25,18 @@ mock.module("@/modules/audit/audit.service", () => ({
 
 const mockDb = {
   transaction: (callback: (tx: unknown) => Promise<unknown>) => callback(mockDb),
-  select: mock((fields?: Record<string, unknown>) => {
+  select: mock(() => {
     return {
       from: () => ({
         where: () => ({
           orderBy: () => ({
             limit: (_n: number) => {
-              // If it's looking for max code (getNextCustomerCode)
-              if (fields && "code" in fields) {
-                return Promise.resolve(
-                  mockLastCustomerCode ? [{ code: mockLastCustomerCode }] : [],
-                );
-              }
-              // If it's looking for exact name (findCustomerByName)
-              return Promise.resolve(mockCustomerExists ? [{ id: "existing-id" }] : []);
+              // This limit is only called on the orderBy chain (getNextCustomerCode)
+              return Promise.resolve(mockLastCustomerCode ? [{ code: mockLastCustomerCode }] : []);
             },
           }),
           limit: (_n: number) => {
+            // This limit is called directly on the where chain (findCustomerByName)
             return Promise.resolve(mockCustomerExists ? [{ id: "existing-id" }] : []);
           },
         }),
