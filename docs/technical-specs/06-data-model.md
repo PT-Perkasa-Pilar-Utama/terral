@@ -15,8 +15,11 @@ erDiagram
     LOCATIONS ||--o{ WORK_ORDERS : "origin"
     LOCATIONS ||--o{ WORK_ORDERS : "destination"
     SUPPLIERS ||--o{ VEHICLES : "supplier_id"
-    VEHICLE_CATEGORIES ||--o{ VEHICLES : "vehicle_category_id"
-    VEHICLE_CATEGORIES ||--o{ TRAVEL_ALLOWANCE_RATES : "vehicle_category_id"
+    CATEGORIES ||--o{ VEHICLES : "vehicle_category_id"
+    CATEGORIES ||--o{ TRAVEL_ALLOWANCE_RATES : "vehicle_category_id"
+    CATEGORIES ||--o{ SUPPLIERS : "category_id"
+    CATEGORIES ||--o{ CUSTOMERS : "category_id"
+    CATEGORIES ||--o{ MATERIALS : "category_id"
     VEHICLES ||--o{ WORK_ORDERS : "vehicle_id"
     DRIVERS ||--o{ WORK_ORDERS : "driver_id"
     TRAVEL_ALLOWANCE_RATES ||--o{ WORK_ORDERS : "lookup source"
@@ -39,13 +42,14 @@ erDiagram
         uuid id PK
         string code
         string name
-        string category
+        uuid category_id FK
         boolean is_active
         timestamp created_at
         timestamp updated_at
     }
-    VEHICLE_CATEGORIES {
+    CATEGORIES {
         uuid id PK
+        string type
         string name
         boolean is_active
         timestamp created_at
@@ -55,7 +59,7 @@ erDiagram
         uuid id PK
         string code
         string name
-        string category
+        uuid category_id FK
         boolean is_active
         timestamp created_at
         timestamp updated_at
@@ -64,7 +68,7 @@ erDiagram
         uuid id PK
         string code
         string name
-        string category
+        uuid category_id FK
         string default_unit
         boolean is_active
         timestamp created_at
@@ -226,29 +230,19 @@ erDiagram
 
 ### SUPPLIERS (UI label: `"Pemasok"`)
 
-| Column       | Type         | Nullable | Description                       | Example                                |
-| ------------ | ------------ | -------- | --------------------------------- | -------------------------------------- |
-| `id`         | uuid         | No       | Primary key                       | `8c5a4e10-2c8b-4a01-9a0d-1d2f00000001` |
-| `code`       | varchar(20)  | No       | Unique supplier code (`SUPPxxxx`) | `SUPP0001`                             |
-| `name`       | varchar(255) | No       | Display name                      | `BUKIT MUTIARA INDONESIA, PT`          |
-| `category`   | varchar(50)  | No       | `PERUSAHAAN` or `PERORANGAN`      | `PERUSAHAAN`                           |
-| `is_active`  | boolean      | No       | Soft-delete flag                  | `true`                                 |
-| `created_at` | timestamptz  | No       |                                   | `2026-01-05 08:00:00+07`               |
-| `updated_at` | timestamptz  | No       |                                   | `2026-01-05 08:00:00+07`               |
-
-### VEHICLE_CATEGORIES (UI label: `"Kategori Kendaraan"`)
-
-| Column       | Type        | Nullable | Description          | Example                                |
-| ------------ | ----------- | -------- | -------------------- | -------------------------------------- |
-| `id`         | uuid        | No       | Primary key          | `9a5a4e10-2c8b-4a01-9a0d-1d2f00000001` |
-| `name`       | varchar(50) | No       | Unique category name | `DTT GENJO`                            |
-| `is_active`  | boolean     | No       | Soft-delete flag     | `true`                                 |
-| `created_at` | timestamptz | No       |                      | `2026-01-05 08:00:00+07`               |
-| `updated_at` | timestamptz | No       |                      | `2026-01-05 08:00:00+07`               |
+| Column        | Type         | Nullable | Description                                  | Example                                |
+| ------------- | ------------ | -------- | -------------------------------------------- | -------------------------------------- |
+| `id`          | uuid         | No       | Primary key                                  | `8c5a4e10-2c8b-4a01-9a0d-1d2f00000001` |
+| `code`        | varchar(20)  | No       | Unique supplier code (`SUPPxxxx`)            | `SUPP0001`                             |
+| `name`        | varchar(255) | No       | Display name                                 | `BUKIT MUTIARA INDONESIA, PT`          |
+| `category_id` | uuid FK      | No       | References `categories.id` (type=`supplier`) | `c0a14e10-...`                         |
+| `is_active`   | boolean      | No       | Soft-delete flag                             | `true`                                 |
+| `created_at`  | timestamptz  | No       |                                              | `2026-01-05 08:00:00+07`               |
+| `updated_at`  | timestamptz  | No       |                                              | `2026-01-05 08:00:00+07`               |
 
 ### CATEGORIES (UI label: `"Manajemen Kategori"`)
 
-Generic category value lists shared across master-data resources. `customers.category` and `materials.category` are validated (by `name` + `type`) against this table at the service layer; they remain denormalized `varchar` columns, not FKs. Table + seed land in Sprint 3 (TL prep); read endpoint in BE-S3-15; full CRUD in Sprint 4 (BE-S4-07).
+Generic category value lists shared across master-data resources. `suppliers`, `customers`, and `materials` reference it via a `category_id` foreign key (resolved from the category name on write, joined back to the name on read, so the HTTP contract still exposes `category` as a name string). `vehicles` and `travel_allowance_rates` reference its `type=vehicle` rows via `vehicle_category_id` — the former dedicated `vehicle_categories` table was merged into this one. Table + seed land in Sprint 3 (TL prep); read endpoint in BE-S3-15; full CRUD in Sprint 4 (BE-S4-07).
 
 | Column       | Type        | Nullable | Description                                               | Example                                |
 | ------------ | ----------- | -------- | --------------------------------------------------------- | -------------------------------------- |
@@ -261,28 +255,28 @@ Generic category value lists shared across master-data resources. `customers.cat
 
 ### CUSTOMERS (UI label: `"Pelanggan"`)
 
-| Column       | Type         | Nullable | Description                        | Example                                |
-| ------------ | ------------ | -------- | ---------------------------------- | -------------------------------------- |
-| `id`         | uuid         | No       | Primary key                        | `cd1a4e10-2c8b-4a01-9a0d-1d2f00000001` |
-| `code`       | varchar(20)  | No       | Unique customer code (`CUSTxxxx`)  | `CUST0009`                             |
-| `name`       | varchar(255) | No       | Display name, used in autocomplete | `PIONIR BETON INDUSTRI, PT`            |
-| `category`   | varchar(50)  | No       | `PERUSAHAAN` or `PERORANGAN`       | `PERUSAHAAN`                           |
-| `is_active`  | boolean      | No       | Soft-delete flag                   | `true`                                 |
-| `created_at` | timestamptz  | No       |                                    | `2026-01-05 08:00:00+07`               |
-| `updated_at` | timestamptz  | No       |                                    | `2026-01-05 08:00:00+07`               |
+| Column        | Type         | Nullable | Description                                  | Example                                |
+| ------------- | ------------ | -------- | -------------------------------------------- | -------------------------------------- |
+| `id`          | uuid         | No       | Primary key                                  | `cd1a4e10-2c8b-4a01-9a0d-1d2f00000001` |
+| `code`        | varchar(20)  | No       | Unique customer code (`CUSTxxxx`)            | `CUST0009`                             |
+| `name`        | varchar(255) | No       | Display name, used in autocomplete           | `PIONIR BETON INDUSTRI, PT`            |
+| `category_id` | uuid FK      | No       | References `categories.id` (type=`customer`) | `c0a14e10-...`                         |
+| `is_active`   | boolean      | No       | Soft-delete flag                             | `true`                                 |
+| `created_at`  | timestamptz  | No       |                                              | `2026-01-05 08:00:00+07`               |
+| `updated_at`  | timestamptz  | No       |                                              | `2026-01-05 08:00:00+07`               |
 
 ### MATERIALS (UI label: `"Material"`)
 
-| Column         | Type         | Nullable | Description                          | Example                                |
-| -------------- | ------------ | -------- | ------------------------------------ | -------------------------------------- |
-| `id`           | uuid         | No       | Primary key                          | `ab1c4e10-2c8b-4a01-9a0d-1d2f00001001` |
-| `code`         | varchar(20)  | No       | Unique material code (`[SRC]-[NNN]`) | `BMI-001`                              |
-| `name`         | varchar(255) | No       | Display name                         | `ABU BATU 0-5 MM EX BMI`               |
-| `category`     | varchar(50)  | No       | Material/service category            | `MATERIAL BATU`                        |
-| `default_unit` | varchar(10)  | No       | `ton` or `m3`                        | `ton`                                  |
-| `is_active`    | boolean      | No       |                                      | `true`                                 |
-| `created_at`   | timestamptz  | No       |                                      | `2026-01-05 08:00:00+07`               |
-| `updated_at`   | timestamptz  | No       |                                      | `2026-01-05 08:00:00+07`               |
+| Column         | Type         | Nullable | Description                                  | Example                                |
+| -------------- | ------------ | -------- | -------------------------------------------- | -------------------------------------- |
+| `id`           | uuid         | No       | Primary key                                  | `ab1c4e10-2c8b-4a01-9a0d-1d2f00001001` |
+| `code`         | varchar(20)  | No       | Unique material code (`[SRC]-[NNN]`)         | `BMI-001`                              |
+| `name`         | varchar(255) | No       | Display name                                 | `ABU BATU 0-5 MM EX BMI`               |
+| `category_id`  | uuid FK      | No       | References `categories.id` (type=`material`) | `c0a14e10-...`                         |
+| `default_unit` | varchar(10)  | No       | `ton` or `m3`                                | `ton`                                  |
+| `is_active`    | boolean      | No       |                                              | `true`                                 |
+| `created_at`   | timestamptz  | No       |                                              | `2026-01-05 08:00:00+07`               |
+| `updated_at`   | timestamptz  | No       |                                              | `2026-01-05 08:00:00+07`               |
 
 ### LOCATIONS (UI label: `"Lokasi"`)
 
@@ -310,7 +304,7 @@ Location Code Type Identifiers (middle code in the pattern `<SOURCE>-<TYPE><COUN
 | `id`                  | uuid        | No       | Primary key                                        | `e3a4e10f-2c8b-4a01-9a0d-1d2f00003001` |
 | `plate_number`        | varchar(20) | No       | Unique. UI label: `"Nopol Kendaraan"`.             | `B 9567 SYL`                           |
 | `vehicle_type`        | varchar(20) | No       | `internal` or `external`. UI: `"Jenis Kendaraan"`. | `internal`                             |
-| `vehicle_category_id` | uuid FK     | No       | References `vehicle_categories.id`.                | `9a5a4e10-...`                         |
+| `vehicle_category_id` | uuid FK     | No       | References `categories.id` (type=`vehicle`).       | `9a5a4e10-...`                         |
 | `length`              | integer     | Yes      | Vehicle length in cm                               | `640`                                  |
 | `width`               | integer     | Yes      | Vehicle width in cm                                | `235`                                  |
 | `height`              | integer     | Yes      | Vehicle height in cm                               | `170`                                  |
@@ -340,17 +334,17 @@ For internal vehicles, the physical dimensions (Length, Width, Height) in centim
 
 ### TRAVEL_ALLOWANCE_RATES (UI label: `"Uang Jalan"`)
 
-| Column                    | Type          | Nullable | Description                        | Example                                    |
-| ------------------------- | ------------- | -------- | ---------------------------------- | ------------------------------------------ |
-| `id`                      | uuid          | No       | Primary key                        | `aabbe10f-2c8b-4a01-9a0d-1d2f00005001`     |
-| `origin_location_id`      | uuid FK       | No       | References `locations.id`          | `d2a4e10f-...` (Q BUKIT MUTIARA INDONESIA) |
-| `destination_location_id` | uuid FK       | No       | References `locations.id`          | `d2a4e10f-...` (PLANT PBI JATIASIH)        |
-| `vehicle_category_id`     | uuid FK       | No       | References `vehicle_categories.id` | `9a5a4e10-...`                             |
-| `amount`                  | numeric(15,2) | No       | Travel allowance for this pair     | `750000.00`                                |
-| `currency`                | varchar(10)   | No       | Default `IDR`                      | `IDR`                                      |
-| `is_active`               | boolean       | No       |                                    | `true`                                     |
-| `created_at`              | timestamptz   | No       |                                    | `2026-01-05 08:00:00+07`                   |
-| `updated_at`              | timestamptz   | No       |                                    | `2026-01-05 08:00:00+07`                   |
+| Column                    | Type          | Nullable | Description                                 | Example                                    |
+| ------------------------- | ------------- | -------- | ------------------------------------------- | ------------------------------------------ |
+| `id`                      | uuid          | No       | Primary key                                 | `aabbe10f-2c8b-4a01-9a0d-1d2f00005001`     |
+| `origin_location_id`      | uuid FK       | No       | References `locations.id`                   | `d2a4e10f-...` (Q BUKIT MUTIARA INDONESIA) |
+| `destination_location_id` | uuid FK       | No       | References `locations.id`                   | `d2a4e10f-...` (PLANT PBI JATIASIH)        |
+| `vehicle_category_id`     | uuid FK       | No       | References `categories.id` (type=`vehicle`) | `9a5a4e10-...`                             |
+| `amount`                  | numeric(15,2) | No       | Travel allowance for this pair              | `750000.00`                                |
+| `currency`                | varchar(10)   | No       | Default `IDR`                               | `IDR`                                      |
+| `is_active`               | boolean       | No       |                                             | `true`                                     |
+| `created_at`              | timestamptz   | No       |                                             | `2026-01-05 08:00:00+07`                   |
+| `updated_at`              | timestamptz   | No       |                                             | `2026-01-05 08:00:00+07`                   |
 
 Unique constraint: `(origin_location_id, destination_location_id, vehicle_category_id)` where `is_active = true`.
 
