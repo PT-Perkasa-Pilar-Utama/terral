@@ -11,8 +11,6 @@ export const customerSchema = z.object({
   name: z.string(),
   inisial: z.string(),
   category: z.string(),
-  address: z.string().optional().nullable(),
-  contact: z.string().optional().nullable(),
   is_active: z.boolean(),
   created_at: isoTimestamp,
   updated_at: isoTimestamp,
@@ -22,8 +20,6 @@ export const customerCreateSchema = z.object({
   name: z.string().min(1, "Nama Pelanggan wajib diisi"),
   inisial: z.string().min(1, "Inisial Pelanggan wajib diisi"),
   category: z.string().min(1, "Kategori Pelanggan wajib diisi"),
-  address: z.string().optional().nullable(),
-  contact: z.string().optional().nullable(),
 });
 export type CustomerCreate = z.infer<typeof customerCreateSchema>;
 export const customerPatchSchema = customerCreateSchema

@@ -3,14 +3,7 @@ import { describe, it, expect, beforeEach, mock } from "bun:test";
 let mockCustomerExists = false;
 let mockLastCustomerCode: string | null = null;
 const mockInsertCustomer = mock(
-  (vals: {
-    code: string;
-    name: string;
-    inisial: string;
-    category: string;
-    address?: string | null;
-    contact?: string | null;
-  }) =>
+  (vals: { code: string; name: string; inisial: string; category: string }) =>
     Promise.resolve([
       {
         id: "new-customer-uuid",
@@ -18,8 +11,6 @@ const mockInsertCustomer = mock(
         name: vals.name,
         inisial: vals.inisial,
         category: vals.category,
-        address: vals.address ?? null,
-        contact: vals.contact ?? null,
         isActive: true,
         createdAt: new Date("2026-01-05T08:00:00Z"),
         updatedAt: new Date("2026-01-05T08:00:00Z"),
@@ -58,14 +49,7 @@ const mockDb = {
     };
   }),
   insert: () => ({
-    values: (vals: {
-      code: string;
-      name: string;
-      inisial: string;
-      category: string;
-      address?: string | null;
-      contact?: string | null;
-    }) => ({
+    values: (vals: { code: string; name: string; inisial: string; category: string }) => ({
       returning: () => mockInsertCustomer(vals),
     }),
   }),
@@ -89,8 +73,6 @@ describe("customersCreateService", () => {
     name: "PT Pembangunan Berkah Indonesia",
     inisial: "PBI",
     category: "Perusahaan",
-    address: "Jl. Sudirman No. 1, Jakarta",
-    contact: "Bapak Budi",
   };
 
   it("throws ConflictError if customer name already exists", async () => {

@@ -92,8 +92,6 @@ export const customers = pgTable(
     name: varchar("name", { length: 255 }).notNull(),
     inisial: varchar("inisial", { length: 50 }).notNull().default(""),
     category: varchar("category", { length: 50 }).notNull(),
-    address: varchar("address", { length: 500 }),
-    contact: varchar("contact", { length: 100 }),
     isActive: boolean("is_active").notNull().default(true),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

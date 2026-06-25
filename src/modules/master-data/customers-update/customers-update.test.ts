@@ -11,8 +11,6 @@ const mockUpdateCustomer = mock((id: string, patch: Record<string, unknown>) =>
       name: mockCustomerInDb?.name,
       inisial: mockCustomerInDb?.inisial,
       category: mockCustomerInDb?.category,
-      address: mockCustomerInDb?.address,
-      contact: mockCustomerInDb?.contact,
       isActive: true,
       createdAt: new Date("2026-01-05T08:00:00Z"),
       updatedAt: new Date("2026-01-05T08:30:00Z"),
@@ -75,8 +73,6 @@ describe("customersUpdateService", () => {
       name: "PT Pembangunan Berkah Indonesia",
       inisial: "PBI",
       category: "Perusahaan",
-      address: "Jl. Sudirman No. 1, Jakarta",
-      contact: "Bapak Budi",
       isActive: true,
       createdAt: new Date("2026-01-05T08:00:00Z"),
       updatedAt: new Date("2026-01-05T08:00:00Z"),
@@ -127,14 +123,14 @@ describe("customersUpdateService", () => {
       id: "customer-uuid",
       payload: {
         name: "PT Pembangunan Berkah Indah",
-        contact: "Ibu Sinta",
+        inisial: "PBX",
       },
       actorId: "admin-uuid",
       ipAddress: "127.0.0.1",
     });
 
     expect(result.name).toBe("PT Pembangunan Berkah Indah");
-    expect(result.contact).toBe("Ibu Sinta");
+    expect(result.inisial).toBe("PBX");
 
     expect(mockUpdateCustomer).toHaveBeenCalled();
 
@@ -156,12 +152,12 @@ describe("customersUpdateService", () => {
     expect(auditArgs.beforeState).toEqual({
       id: "customer-uuid",
       name: "PT Pembangunan Berkah Indonesia",
-      contact: "Bapak Budi",
+      inisial: "PBI",
     });
     expect(auditArgs.afterState).toEqual({
       id: "customer-uuid",
       name: "PT Pembangunan Berkah Indah",
-      contact: "Ibu Sinta",
+      inisial: "PBX",
     });
   });
 });

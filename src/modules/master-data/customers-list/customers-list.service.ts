@@ -35,8 +35,6 @@ export async function customersListService(
     name: row.name,
     inisial: row.inisial,
     category: row.category,
-    address: row.address ?? null,
-    contact: row.contact ?? null,
     is_active: row.isActive,
     created_at: (row.createdAt ?? new Date()).toISOString(),
     updated_at: (row.updatedAt ?? new Date()).toISOString(),

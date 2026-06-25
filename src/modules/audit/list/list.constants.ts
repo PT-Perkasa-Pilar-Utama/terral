@@ -52,8 +52,6 @@ export const FIELD_LABEL_MAP: Record<string, string> = {
   code: "Kode",
   name: "Nama",
   category: "Kategori",
-  address: "Alamat",
-  contact: "Kontak",
   is_active: "Status Aktif",
   isActive: "Status Aktif",
   phone: "Telepon",

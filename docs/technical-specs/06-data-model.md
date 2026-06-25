@@ -56,8 +56,6 @@ erDiagram
         string code
         string name
         string category
-        string address
-        string contact
         boolean is_active
         timestamp created_at
         timestamp updated_at
@@ -269,8 +267,6 @@ Generic category value lists shared across master-data resources. `customers.cat
 | `code`       | varchar(20)  | No       | Unique customer code (`CUSTxxxx`)  | `CUST0009`                             |
 | `name`       | varchar(255) | No       | Display name, used in autocomplete | `PIONIR BETON INDUSTRI, PT`            |
 | `category`   | varchar(50)  | No       | `PERUSAHAAN` or `PERORANGAN`       | `PERUSAHAAN`                           |
-| `address`    | varchar(500) | Yes      | Billing/contact address            | `Jl. Sudirman No. 1, Jakarta`          |
-| `contact`    | varchar(100) | Yes      | PIC phone or name                  | `Bapak Budi 0812-9000-0001`            |
 | `is_active`  | boolean      | No       | Soft-delete flag                   | `true`                                 |
 | `created_at` | timestamptz  | No       |                                    | `2026-01-05 08:00:00+07`               |
 | `updated_at` | timestamptz  | No       |                                    | `2026-01-05 08:00:00+07`               |

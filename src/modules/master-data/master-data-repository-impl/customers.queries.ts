@@ -99,8 +99,6 @@ export async function insertCustomer(
     name: string;
     inisial: string;
     category: string;
-    address?: string | null;
-    contact?: string | null;
   },
   tx: Tx,
 ): Promise<CustomerRow> {
@@ -111,8 +109,6 @@ export async function insertCustomer(
       name: input.name,
       inisial: input.inisial,
       category: input.category,
-      address: input.address ?? null,
-      contact: input.contact ?? null,
       isActive: true,
     })
     .returning();
@@ -132,8 +128,6 @@ export async function updateCustomer(
     name?: string;
     inisial?: string;
     category?: string;
-    address?: string | null;
-    contact?: string | null;
   },
   tx: Tx,
 ): Promise<CustomerRow> {

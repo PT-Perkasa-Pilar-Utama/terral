@@ -63,24 +63,6 @@ export async function customersUpdateService(
       hasChanges = true;
     }
 
-    // Check address
-    const targetAddress = payload.address === undefined ? current.address : payload.address;
-    if (payload.address !== undefined && targetAddress !== current.address) {
-      beforeState.address = current.address;
-      afterState.address = targetAddress;
-      updatePatch.address = targetAddress;
-      hasChanges = true;
-    }
-
-    // Check contact
-    const targetContact = payload.contact === undefined ? current.contact : payload.contact;
-    if (payload.contact !== undefined && targetContact !== current.contact) {
-      beforeState.contact = current.contact;
-      afterState.contact = targetContact;
-      updatePatch.contact = targetContact;
-      hasChanges = true;
-    }
-
     // 4. Return current customer directly if no changes (no-op)
     if (!hasChanges) {
       return {
@@ -89,8 +71,6 @@ export async function customersUpdateService(
         name: current.name,
         inisial: current.inisial,
         category: current.category,
-        address: current.address,
-        contact: current.contact,
         is_active: current.isActive,
         created_at: (current.createdAt ?? new Date()).toISOString(),
         updated_at: (current.updatedAt ?? new Date()).toISOString(),
@@ -118,8 +98,6 @@ export async function customersUpdateService(
       name: updated.name,
       inisial: updated.inisial,
       category: updated.category,
-      address: updated.address,
-      contact: updated.contact,
       is_active: updated.isActive,
       created_at: (updated.createdAt ?? new Date()).toISOString(),
       updated_at: (updated.updatedAt ?? new Date()).toISOString(),
