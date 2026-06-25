@@ -1161,14 +1161,6 @@
           "category": {
             "type": "string",
             "minLength": 1
-          },
-          "address": {
-            "type": "string",
-            "nullable": true
-          },
-          "contact": {
-            "type": "string",
-            "nullable": true
           }
         },
         "required": [
@@ -1191,14 +1183,6 @@
           "category": {
             "type": "string",
             "minLength": 1
-          },
-          "address": {
-            "type": "string",
-            "nullable": true
-          },
-          "contact": {
-            "type": "string",
-            "nullable": true
           }
         }
       },
@@ -1240,14 +1224,6 @@
           },
           "category": {
             "type": "string"
-          },
-          "address": {
-            "type": "string",
-            "nullable": true
-          },
-          "contact": {
-            "type": "string",
-            "nullable": true
           },
           "is_active": {
             "type": "boolean"
