@@ -155,7 +155,10 @@ export function ProcessSpkView({ workOrderId }: ProcessSpkViewProps): JSX.Elemen
               <SectionOneDataGrid
                 workOrder={workOrder}
                 onSectionOneCheckedAction={onSectionOneChecked}
-                showEditButton={mode === "edit_done" && userRole === "super_admin"}
+                showEditButton={
+                  (mode === "edit_done" && userRole === "super_admin") ||
+                  (mode === "process" && userRole === "fieldman_2" && processStep === "section_one")
+                }
                 showCheckButton={mode === "process" && processStep === "section_one"}
               />
             </AccordionSection>
