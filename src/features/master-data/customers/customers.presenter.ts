@@ -16,10 +16,6 @@ export type CustomersPresenterReturn = {
   searchQuery: string;
   setSearchQuery: (val: string) => void;
 
-  sortBy: string;
-  sortOrder: "asc" | "desc";
-  handleSort: (column: string) => void;
-
   modalMode: "create" | "edit" | null;
   setModalMode: (mode: "create" | "edit" | null) => void;
   editingCustomer: Customer | null;
@@ -56,9 +52,6 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
 
-  const [sortBy, setSortBy] = useState<string>("");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
-
   const [modalMode, setModalMode] = useState<"create" | "edit" | null>(null);
   const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
   const [deletingCustomer, setDeletingCustomer] = useState<Customer | null>(null);
@@ -83,13 +76,7 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
   // Fetch list
   const fetchList = useCallback(async () => {
     setIsLoading(true);
-    const result = await customersApi.getCustomersRaw(
-      page,
-      limit,
-      debouncedQuery,
-      sortBy,
-      sortOrder,
-    );
+    const result = await customersApi.getCustomersRaw(page, limit, debouncedQuery);
 
     if (result.ok) {
       setData(result.data.items);
@@ -98,7 +85,7 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
       toast?.error("Gagal memuat daftar pelanggan");
     }
     setIsLoading(false);
-  }, [page, limit, debouncedQuery, sortBy, sortOrder, toast]);
+  }, [page, limit, debouncedQuery, toast]);
 
   useEffect(() => {
     fetchList();
@@ -250,20 +237,6 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
     setLimit,
     searchQuery,
     setSearchQuery,
-    sortBy,
-    sortOrder,
-    handleSort: (column: string) => {
-      if (sortBy === column) {
-        if (sortOrder === "asc") setSortOrder("desc");
-        else {
-          setSortBy("");
-          setSortOrder("asc");
-        }
-      } else {
-        setSortBy(column);
-        setSortOrder("asc");
-      }
-    },
     modalMode,
     setModalMode,
     editingCustomer,
