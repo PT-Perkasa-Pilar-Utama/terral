@@ -93,6 +93,7 @@ describe("schema $inferSelect row types", () => {
       id: "s",
       code: "SUPP0001",
       name: "n",
+      inisial: "BMI",
       categoryId: "cat-uuid",
       isActive: true,
       createdAt: new Date(),

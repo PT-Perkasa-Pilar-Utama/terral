@@ -42,6 +42,7 @@ erDiagram
         uuid id PK
         string code
         string name
+        string inisial
         uuid category_id FK
         boolean is_active
         timestamp created_at
@@ -230,15 +231,16 @@ erDiagram
 
 ### SUPPLIERS (UI label: `"Pemasok"`)
 
-| Column        | Type         | Nullable | Description                                  | Example                                |
-| ------------- | ------------ | -------- | -------------------------------------------- | -------------------------------------- |
-| `id`          | uuid         | No       | Primary key                                  | `8c5a4e10-2c8b-4a01-9a0d-1d2f00000001` |
-| `code`        | varchar(20)  | No       | Unique supplier code (`SUPPxxxx`)            | `SUPP0001`                             |
-| `name`        | varchar(255) | No       | Display name                                 | `BUKIT MUTIARA INDONESIA, PT`          |
-| `category_id` | uuid FK      | No       | References `categories.id` (type=`supplier`) | `c0a14e10-...`                         |
-| `is_active`   | boolean      | No       | Soft-delete flag                             | `true`                                 |
-| `created_at`  | timestamptz  | No       |                                              | `2026-01-05 08:00:00+07`               |
-| `updated_at`  | timestamptz  | No       |                                              | `2026-01-05 08:00:00+07`               |
+| Column        | Type         | Nullable | Description                                       | Example                                |
+| ------------- | ------------ | -------- | ------------------------------------------------- | -------------------------------------- |
+| `id`          | uuid         | No       | Primary key                                       | `8c5a4e10-2c8b-4a01-9a0d-1d2f00000001` |
+| `code`        | varchar(20)  | No       | Unique supplier code (`SUPPxxxx`)                 | `SUPP0001`                             |
+| `name`        | varchar(255) | No       | Display name. Unique (`DUPLICATE_SUPPLIER_NAME`). | `BUKIT MUTIARA INDONESIA, PT`          |
+| `inisial`     | varchar(50)  | No       | Abbreviated display name used on SPK print        | `BMI`                                  |
+| `category_id` | uuid FK      | No       | References `categories.id` (type=`supplier`)      | `c0a14e10-...`                         |
+| `is_active`   | boolean      | No       | Soft-delete flag                                  | `true`                                 |
+| `created_at`  | timestamptz  | No       |                                                   | `2026-01-05 08:00:00+07`               |
+| `updated_at`  | timestamptz  | No       |                                                   | `2026-01-05 08:00:00+07`               |
 
 ### CATEGORIES (UI label: `"Manajemen Kategori"`)
 
@@ -280,15 +282,15 @@ Generic category value lists shared across master-data resources. `suppliers`, `
 
 ### LOCATIONS (UI label: `"Lokasi"`)
 
-| Column       | Type         | Nullable | Description                                 | Example                                |
-| ------------ | ------------ | -------- | ------------------------------------------- | -------------------------------------- |
-| `id`         | uuid         | No       | Primary key                                 | `d2a4e10f-2c8b-4a01-9a0d-1d2f00002001` |
-| `code`       | varchar(20)  | No       | Unique location code with type prefix       | `PBI-PL12`                             |
-| `name`       | varchar(255) | No       | Display name                                | `PLANT PBI SERPONG`                    |
-| `type`       | varchar(20)  | No       | `origin`, `destination`, or `bidirectional` | `bidirectional`                        |
-| `is_active`  | boolean      | No       |                                             | `true`                                 |
-| `created_at` | timestamptz  | No       |                                             | `2026-01-05 08:00:00+07`               |
-| `updated_at` | timestamptz  | No       |                                             | `2026-01-05 08:00:00+07`               |
+| Column       | Type         | Nullable | Description                                       | Example                                |
+| ------------ | ------------ | -------- | ------------------------------------------------- | -------------------------------------- |
+| `id`         | uuid         | No       | Primary key                                       | `d2a4e10f-2c8b-4a01-9a0d-1d2f00002001` |
+| `code`       | varchar(20)  | No       | Unique location code with type prefix             | `PBI-PL12`                             |
+| `name`       | varchar(255) | No       | Display name. Unique (`DUPLICATE_LOCATION_NAME`). | `PLANT PBI SERPONG`                    |
+| `type`       | varchar(20)  | No       | `origin`, `destination`, or `bidirectional`       | `bidirectional`                        |
+| `is_active`  | boolean      | No       |                                                   | `true`                                 |
+| `created_at` | timestamptz  | No       |                                                   | `2026-01-05 08:00:00+07`               |
+| `updated_at` | timestamptz  | No       |                                                   | `2026-01-05 08:00:00+07`               |
 
 Location Code Type Identifiers (middle code in the pattern `<SOURCE>-<TYPE><COUNTER>`):
 
@@ -320,17 +322,17 @@ For internal vehicles, the physical dimensions (Length, Width, Height) in centim
 
 ### DRIVERS (UI label: `"Sopir"`)
 
-| Column                  | Type         | Nullable | Description                         | Example                                |
-| ----------------------- | ------------ | -------- | ----------------------------------- | -------------------------------------- |
-| `id`                    | uuid         | No       | Primary key                         | `f4a4e10f-2c8b-4a01-9a0d-1d2f00004001` |
-| `code`                  | varchar(20)  | No       | Unique driver ID code (`9xxx`)      | `9001`                                 |
-| `name`                  | varchar(255) | No       | Display name. UI: `"Nama Sopir"`.   | `BABAN FIRMANSYAH`                     |
-| `id_card_number`        | varchar(30)  | Yes      | Indonesian national identity number | `3201011234567890`                     |
-| `driver_license_number` | varchar(30)  | Yes      | Driver license number               | `B-0011223344`                         |
-| `phone`                 | varchar(20)  | Yes      | Mobile phone                        | `0812-0000-0000`                       |
-| `is_active`             | boolean      | No       |                                     | `true`                                 |
-| `created_at`            | timestamptz  | No       |                                     | `2026-01-05 08:00:00+07`               |
-| `updated_at`            | timestamptz  | No       |                                     | `2026-01-05 08:00:00+07`               |
+| Column                  | Type         | Nullable | Description                                                         | Example                                |
+| ----------------------- | ------------ | -------- | ------------------------------------------------------------------- | -------------------------------------- |
+| `id`                    | uuid         | No       | Primary key                                                         | `f4a4e10f-2c8b-4a01-9a0d-1d2f00004001` |
+| `code`                  | varchar(20)  | No       | Unique driver ID code (`9xxx`)                                      | `9001`                                 |
+| `name`                  | varchar(255) | No       | Display name, unique (`DUPLICATE_DRIVER_NAME`). UI: `"Nama Sopir"`. | `BABAN FIRMANSYAH`                     |
+| `id_card_number`        | varchar(30)  | Yes      | Indonesian national identity number                                 | `3201011234567890`                     |
+| `driver_license_number` | varchar(30)  | Yes      | Driver license number                                               | `B-0011223344`                         |
+| `phone`                 | varchar(20)  | Yes      | Mobile phone                                                        | `0812-0000-0000`                       |
+| `is_active`             | boolean      | No       |                                                                     | `true`                                 |
+| `created_at`            | timestamptz  | No       |                                                                     | `2026-01-05 08:00:00+07`               |
+| `updated_at`            | timestamptz  | No       |                                                                     | `2026-01-05 08:00:00+07`               |
 
 ### TRAVEL_ALLOWANCE_RATES (UI label: `"Uang Jalan"`)
 

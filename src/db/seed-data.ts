@@ -18,26 +18,31 @@ export const seedSuppliers = [
   {
     code: "SUPP0001",
     name: "BUKIT MUTIARA INDONESIA, PT",
+    inisial: "BMI",
     category: "PERUSAHAAN",
   },
   {
     code: "SUPP0002",
     name: "MANDIRI SEJAHTERA SENTRA, PT",
+    inisial: "MSS",
     category: "PERUSAHAAN",
   },
   {
     code: "SUPP0003",
     name: "TARABATUH MANUNGGAL, PT",
+    inisial: "TTM",
     category: "PERUSAHAAN",
   },
   {
     code: "SUPP0004",
     name: "YUDI ISKANDAR, BPK",
+    inisial: "YI",
     category: "PERORANGAN",
   },
   {
     code: "SUPP0005",
     name: "BESI BAJA SUMBER REZEKI, PT",
+    inisial: "BBSR",
     category: "PERUSAHAAN",
   },
 ];

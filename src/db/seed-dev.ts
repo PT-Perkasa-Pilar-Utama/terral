@@ -91,6 +91,7 @@ await db
     seedSuppliers.map((s) => ({
       code: s.code,
       name: s.name,
+      inisial: s.inisial,
       categoryId: categoryId("supplier", s.category),
     })),
   )

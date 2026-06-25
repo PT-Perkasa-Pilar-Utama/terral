@@ -38,6 +38,7 @@ export const suppliers = pgTable(
     id: id(),
     code: varchar("code", { length: 20 }).notNull(),
     name: varchar("name", { length: 255 }).notNull(),
+    inisial: varchar("inisial", { length: 50 }).notNull().default(""),
     categoryId: uuid("category_id")
       .notNull()
       .references(() => categories.id),
@@ -124,6 +125,7 @@ export const locations = pgTable(
   },
   (t) => ({
     codeUx: uniqueIndex("ux_locations_code").on(t.code),
+    nameUx: uniqueIndex("ux_locations_name").on(t.name),
   }),
 );
 
@@ -168,6 +170,7 @@ export const drivers = pgTable(
   },
   (t) => ({
     codeUx: uniqueIndex("ux_drivers_code").on(t.code),
+    nameUx: uniqueIndex("ux_drivers_name").on(t.name),
   }),
 );
 
