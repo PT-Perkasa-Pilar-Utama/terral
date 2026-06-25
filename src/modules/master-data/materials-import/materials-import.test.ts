@@ -29,6 +29,12 @@ const mockDb = {
     return {
       from: () => ({
         where: () => ({
+          limit: (_n: number) => {
+            // This is findCategoryByTypeAndName
+            return Promise.resolve([
+              { id: "cat-uuid", type: "material", name: "Material Batu", isActive: true },
+            ]);
+          },
           then: (resolve: (val: unknown) => void) => {
             // This is findMaterialsByCodes
             return Promise.resolve(mockFindMaterialsResult).then(resolve);

@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, mock } from "bun:test";
 import { ConflictError } from "@/lib/errors";
+import { categories } from "@/db/schema";
 
 let mockMaterialExists = false;
 const mockInsertMaterial = mock(
@@ -26,9 +27,14 @@ mock.module("@/modules/audit/audit.service", () => ({
 const mockDb = {
   transaction: (callback: (tx: unknown) => Promise<unknown>) => callback(mockDb),
   select: () => ({
-    from: () => ({
+    from: (table: unknown) => ({
       where: () => ({
         limit: (_n: number) => {
+          if (table === categories) {
+            return Promise.resolve([
+              { id: "cat-uuid", type: "material", name: "Material Batu", isActive: true },
+            ]);
+          }
           return Promise.resolve(mockMaterialExists ? [{ id: "existing-id" }] : []);
         },
       }),

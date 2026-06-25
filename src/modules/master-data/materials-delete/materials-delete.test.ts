@@ -21,10 +21,12 @@ const mockDb = {
   select: mock(() => {
     return {
       from: () => ({
-        where: () => ({
-          limit: (_n: number) => {
-            return Promise.resolve(mockMaterialInDb ? [mockMaterialInDb] : []);
-          },
+        innerJoin: () => ({
+          where: () => ({
+            limit: (_n: number) => {
+              return Promise.resolve(mockMaterialInDb ? [mockMaterialInDb] : []);
+            },
+          }),
         }),
       }),
     };

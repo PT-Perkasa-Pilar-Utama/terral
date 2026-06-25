@@ -1,6 +1,11 @@
 import { db } from "@/db/client";
-import { findCustomerById, findCustomerByName, updateCustomer } from "../master-data.repository";
-import { NotFoundError, ConflictError } from "@/lib/errors";
+import {
+  findCategoryByTypeAndName,
+  findCustomerById,
+  findCustomerByName,
+  updateCustomer,
+} from "../master-data.repository";
+import { NotFoundError, ConflictError, ValidationError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
 import type { customersUpdateRequest } from "./customers-update.schema";
 import type { Customer } from "../master-data.schema";
@@ -55,11 +60,15 @@ export async function customersUpdateService(
       hasChanges = true;
     }
 
-    // Check category
+    // Check category (resolve name to id)
     if (payload.category !== undefined && payload.category !== current.category) {
+      const category = await findCategoryByTypeAndName("customer", payload.category, tx);
+      if (!category) {
+        throw new ValidationError(`Kategori Pelanggan "${payload.category}" tidak ditemukan`);
+      }
       beforeState.category = current.category;
       afterState.category = payload.category;
-      updatePatch.category = payload.category;
+      updatePatch.categoryId = category.id;
       hasChanges = true;
     }
 
@@ -97,7 +106,7 @@ export async function customersUpdateService(
       code: updated.code,
       name: updated.name,
       inisial: updated.inisial,
-      category: updated.category,
+      category: payload.category ?? current.category,
       is_active: updated.isActive,
       created_at: (updated.createdAt ?? new Date()).toISOString(),
       updated_at: (updated.updatedAt ?? new Date()).toISOString(),

@@ -30,22 +30,20 @@ const mockDb = {
   transaction: (callback: (tx: unknown) => Promise<unknown>) => callback(mockDb),
   select: mock(() => {
     selectCallCount++;
+    const limit = (_n: number) => {
+      if (selectCallCount === 1) {
+        // Fetch current material (findMaterialById, joined)
+        return Promise.resolve(mockMaterialInDb ? [mockMaterialInDb] : []);
+      }
+      // Find duplicate code check
+      if (mockMaterialExists) {
+        return Promise.resolve([{ id: "other-id", code: "SCR-DUP" }]);
+      }
+      return Promise.resolve([]);
+    };
+    const whereChain = { where: () => ({ limit }) };
     return {
-      from: () => ({
-        where: () => ({
-          limit: (_n: number) => {
-            if (selectCallCount === 1) {
-              // Fetch current material
-              return Promise.resolve(mockMaterialInDb ? [mockMaterialInDb] : []);
-            }
-            // Find duplicate code check
-            if (mockMaterialExists) {
-              return Promise.resolve([{ id: "other-id", code: "SCR-DUP" }]);
-            }
-            return Promise.resolve([]);
-          },
-        }),
-      }),
+      from: () => ({ innerJoin: () => whereChain, ...whereChain }),
     };
   }),
   update: () => ({

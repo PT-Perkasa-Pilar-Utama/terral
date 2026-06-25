@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, mock } from "bun:test";
+import { categories } from "@/db/schema";
 
 let mockCustomerExists = false;
 let mockLastCustomerCode: string | null = null;
@@ -27,7 +28,7 @@ const mockDb = {
   transaction: (callback: (tx: unknown) => Promise<unknown>) => callback(mockDb),
   select: mock(() => {
     return {
-      from: () => ({
+      from: (table: unknown) => ({
         where: () => ({
           orderBy: () => ({
             limit: (_n: number) => {
@@ -36,7 +37,12 @@ const mockDb = {
             },
           }),
           limit: (_n: number) => {
-            // This limit is called directly on the where chain (findCustomerByName)
+            // Direct where().limit(): category resolver (categories) or name check (customers)
+            if (table === categories) {
+              return Promise.resolve([
+                { id: "cat-uuid", type: "customer", name: "Perusahaan", isActive: true },
+              ]);
+            }
             return Promise.resolve(mockCustomerExists ? [{ id: "existing-id" }] : []);
           },
         }),

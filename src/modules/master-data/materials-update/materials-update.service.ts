@@ -1,6 +1,11 @@
 import { db } from "@/db/client";
-import { findMaterialById, findMaterialByCode, updateMaterial } from "../master-data.repository";
-import { NotFoundError, ConflictError } from "@/lib/errors";
+import {
+  findCategoryByTypeAndName,
+  findMaterialById,
+  findMaterialByCode,
+  updateMaterial,
+} from "../master-data.repository";
+import { NotFoundError, ConflictError, ValidationError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
 import type { materialsUpdateRequest } from "./materials-update.schema";
 import type { Material } from "../master-data.schema";
@@ -62,11 +67,15 @@ export async function materialsUpdateService(
       hasChanges = true;
     }
 
-    // Check category
+    // Check category (resolve name to id)
     if (payload.category !== undefined && payload.category !== current.category) {
+      const category = await findCategoryByTypeAndName("material", payload.category, tx);
+      if (!category) {
+        throw new ValidationError(`Kategori "${payload.category}" tidak ditemukan`);
+      }
       beforeState.category = current.category;
       afterState.category = payload.category;
-      updatePatch.category = payload.category;
+      updatePatch.categoryId = category.id;
       hasChanges = true;
     }
 
@@ -111,7 +120,7 @@ export async function materialsUpdateService(
       id: updated.id ?? "",
       code: updated.code,
       name: updated.name,
-      category: updated.category,
+      category: payload.category ?? current.category,
       default_unit: updated.defaultUnit as "ton" | "m3" | "RIT",
       is_active: updated.isActive,
       created_at: (updated.createdAt ?? new Date()).toISOString(),

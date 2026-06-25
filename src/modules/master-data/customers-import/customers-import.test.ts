@@ -40,6 +40,12 @@ const mockDb = {
               return Promise.resolve(code ? [{ code }] : []);
             },
           }),
+          limit: (_n: number) => {
+            // This is findCategoryByTypeAndName
+            return Promise.resolve([
+              { id: "cat-uuid", type: "customer", name: "Perusahaan", isActive: true },
+            ]);
+          },
           then: (resolve: (val: unknown) => void) => {
             // This is findCustomersByNames
             return Promise.resolve(mockFindCustomersResult).then(resolve);

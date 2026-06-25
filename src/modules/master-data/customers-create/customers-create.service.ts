@@ -1,6 +1,11 @@
 import { db } from "@/db/client";
-import { findCustomerByName, getNextCustomerCode, insertCustomer } from "../master-data.repository";
-import { ConflictError } from "@/lib/errors";
+import {
+  findCategoryByTypeAndName,
+  findCustomerByName,
+  getNextCustomerCode,
+  insertCustomer,
+} from "../master-data.repository";
+import { ConflictError, ValidationError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
 import type { customersCreateRequest } from "./customers-create.schema";
 import type { Customer } from "../master-data.schema";
@@ -23,16 +28,22 @@ export async function customersCreateService(
       throw new ConflictError("DUPLICATE_CUSTOMER_NAME", "Pelanggan sudah pernah ditambahkan");
     }
 
-    // 2. Generate next customer code CUSTXXXX
+    // 2. Resolve category name to its id (FK)
+    const category = await findCategoryByTypeAndName("customer", payload.category, tx);
+    if (!category || !category.id) {
+      throw new ValidationError(`Kategori Pelanggan "${payload.category}" tidak ditemukan`);
+    }
+
+    // 3. Generate next customer code CUSTXXXX
     const nextCode = await getNextCustomerCode(tx);
 
-    // 3. Insert customer inside transaction
+    // 4. Insert customer inside transaction
     const newCustomer = await insertCustomer(
       {
         code: nextCode,
         name: payload.name,
         inisial: payload.inisial,
-        category: payload.category,
+        categoryId: category.id,
       },
       tx,
     );
@@ -52,7 +63,7 @@ export async function customersCreateService(
         code: newCustomer.code,
         name: newCustomer.name,
         inisial: newCustomer.inisial,
-        category: newCustomer.category,
+        category: category.name,
         is_active: newCustomer.isActive,
       },
       ipAddress,
@@ -63,7 +74,7 @@ export async function customersCreateService(
       code: newCustomer.code,
       name: newCustomer.name,
       inisial: newCustomer.inisial,
-      category: newCustomer.category,
+      category: category.name,
       is_active: newCustomer.isActive,
       created_at: (newCustomer.createdAt ?? new Date()).toISOString(),
       updated_at: (newCustomer.updatedAt ?? new Date()).toISOString(),

@@ -2,7 +2,7 @@ import { describe, it, expect } from "bun:test";
 import {
   users,
   suppliers,
-  vehicleCategories,
+  categories,
   customers,
   materials,
   locations,
@@ -20,7 +20,7 @@ import {
 import type {
   UserRow,
   SupplierRow,
-  VehicleCategoryRow,
+  CategoryRow,
   WorkOrderRow,
   VoucherRow,
   AuditLogRow,
@@ -32,7 +32,7 @@ describe("schema metadata", () => {
     const expected: string[] = [
       "users",
       "suppliers",
-      "vehicle_categories",
+      "categories",
       "customers",
       "materials",
       "locations",
@@ -51,7 +51,7 @@ describe("schema metadata", () => {
     const actual: string[] = [
       getTableName(users),
       getTableName(suppliers),
-      getTableName(vehicleCategories),
+      getTableName(categories),
       getTableName(customers),
       getTableName(materials),
       getTableName(locations),
@@ -93,7 +93,7 @@ describe("schema $inferSelect row types", () => {
       id: "s",
       code: "SUPP0001",
       name: "n",
-      category: "PERUSAHAAN",
+      categoryId: "cat-uuid",
       isActive: true,
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -101,15 +101,16 @@ describe("schema $inferSelect row types", () => {
     expect(row.id).toBe("s");
   });
 
-  it("VehicleCategoryRow has the documented columns", () => {
-    const row: VehicleCategoryRow = {
-      id: "vc",
+  it("CategoryRow has the documented columns", () => {
+    const row: CategoryRow = {
+      id: "cat",
+      type: "vehicle",
       name: "DTT GENJO",
       isActive: true,
       createdAt: new Date(),
       updatedAt: new Date(),
     };
-    expect(row.id).toBe("vc");
+    expect(row.id).toBe("cat");
   });
 
   it("WorkOrderRow includes the optional timestamps and display number", () => {

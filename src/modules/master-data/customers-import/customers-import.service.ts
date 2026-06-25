@@ -1,5 +1,6 @@
 import { db } from "@/db/client";
 import {
+  findCategoryByTypeAndName,
   findCustomersByNames,
   getNextCustomerCode,
   insertCustomer,
@@ -85,6 +86,13 @@ export async function customersImportService(
     const existingNames = new Set(existingList.map((c) => c.name.toLowerCase()));
 
     const dbConflicts: Array<{ row: number; key: string; message: string }> = [];
+    const rowsToInsert: Array<{
+      rowNumber: number;
+      name: string;
+      inisial: string;
+      category: string;
+      categoryId: string;
+    }> = [];
     for (const row of parsedRows) {
       if (existingNames.has(row.name.toLowerCase())) {
         dbConflicts.push({
@@ -92,7 +100,18 @@ export async function customersImportService(
           key: row.name,
           message: "Pelanggan dengan nama tersebut sudah terdaftar di sistem",
         });
+        continue;
       }
+      const category = await findCategoryByTypeAndName("customer", row.category, tx);
+      if (!category || !category.id) {
+        dbConflicts.push({
+          row: row.rowNumber,
+          key: row.name,
+          message: `Kategori "${row.category}" tidak ditemukan`,
+        });
+        continue;
+      }
+      rowsToInsert.push({ ...row, categoryId: category.id });
     }
 
     if (dbConflicts.length > 0) {
@@ -101,14 +120,14 @@ export async function customersImportService(
 
     // Insert rows
     let imported = 0;
-    for (const row of parsedRows) {
+    for (const row of rowsToInsert) {
       const code = await getNextCustomerCode(tx);
       const newCustomer = await insertCustomer(
         {
           code,
           name: row.name,
           inisial: row.inisial,
-          category: row.category,
+          categoryId: row.categoryId,
         },
         tx,
       );
@@ -126,7 +145,7 @@ export async function customersImportService(
           code: newCustomer.code,
           name: newCustomer.name,
           inisial: newCustomer.inisial,
-          category: newCustomer.category,
+          category: row.category,
           is_active: newCustomer.isActive,
         },
         ipAddress,

@@ -1,10 +1,15 @@
 import { db } from "@/db/client";
-import { customers } from "@/db/schema";
+import { customers, categories } from "@/db/schema";
 import type { CustomerRow } from "@/db/schema";
-import { eq, and, or, ilike, count, desc } from "drizzle-orm";
+import { eq, and, or, ilike, count, desc, getTableColumns } from "drizzle-orm";
 
 export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 export type QueryClient = typeof db | Tx;
+
+// Read rows expose the category *name* (joined from categories) so HTTP
+// responses keep returning `category` while the table stores category_id.
+export type CustomerWithCategory = CustomerRow & { category: string };
+const customerColumnsWithCategory = { ...getTableColumns(customers), category: categories.name };
 
 /**
  * Find customers matching query and active status filters, paginated.
@@ -17,7 +22,7 @@ export async function findCustomers(
     offset: number;
   },
   tx?: QueryClient,
-): Promise<{ rows: CustomerRow[]; total: number }> {
+): Promise<{ rows: CustomerWithCategory[]; total: number }> {
   const client = tx ?? db;
   const conditions = [eq(customers.isActive, params.isActive)];
 
@@ -35,8 +40,9 @@ export async function findCustomers(
     .where(and(...conditions));
 
   const rows = await client
-    .select()
+    .select(customerColumnsWithCategory)
     .from(customers)
+    .innerJoin(categories, eq(customers.categoryId, categories.id))
     .where(and(...conditions))
     .orderBy(customers.code)
     .limit(params.limit)
@@ -51,9 +57,14 @@ export async function findCustomers(
 export async function findCustomerById(
   id: string,
   tx?: QueryClient,
-): Promise<CustomerRow | undefined> {
+): Promise<CustomerWithCategory | undefined> {
   const client = tx ?? db;
-  const [row] = await client.select().from(customers).where(eq(customers.id, id)).limit(1);
+  const [row] = await client
+    .select(customerColumnsWithCategory)
+    .from(customers)
+    .innerJoin(categories, eq(customers.categoryId, categories.id))
+    .where(eq(customers.id, id))
+    .limit(1);
   return row;
 }
 
@@ -72,11 +83,12 @@ export async function findCustomerByName(
 /**
  * Find active customers.
  */
-export async function findActiveCustomers(tx?: QueryClient): Promise<CustomerRow[]> {
+export async function findActiveCustomers(tx?: QueryClient): Promise<CustomerWithCategory[]> {
   const client = tx ?? db;
   return await client
-    .select()
+    .select(customerColumnsWithCategory)
     .from(customers)
+    .innerJoin(categories, eq(customers.categoryId, categories.id))
     .where(eq(customers.isActive, true))
     .orderBy(customers.code);
 }
@@ -126,7 +138,7 @@ export async function insertCustomer(
     code: string;
     name: string;
     inisial: string;
-    category: string;
+    categoryId: string;
   },
   tx: Tx,
 ): Promise<CustomerRow> {
@@ -136,7 +148,7 @@ export async function insertCustomer(
       code: input.code,
       name: input.name,
       inisial: input.inisial,
-      category: input.category,
+      categoryId: input.categoryId,
       isActive: true,
     })
     .returning();
@@ -155,7 +167,7 @@ export async function updateCustomer(
   patch: {
     name?: string;
     inisial?: string;
-    category?: string;
+    categoryId?: string;
   },
   tx: Tx,
 ): Promise<CustomerRow> {

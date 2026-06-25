@@ -6,6 +6,7 @@ function createDrizzleMock(resolveValue: unknown) {
   const chain = {
     from: () => chain,
     leftJoin: () => chain,
+    innerJoin: () => chain,
     where: () => chain,
     orderBy: () => chain,
     limit: () => chain,

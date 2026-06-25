@@ -236,4 +236,7 @@ export {
   deleteMaterial,
 } from "./master-data-repository-impl/materials.queries";
 
-export { findCategories } from "./master-data-repository-impl/categories.queries";
+export {
+  findCategories,
+  findCategoryByTypeAndName,
+} from "./master-data-repository-impl/categories.queries";

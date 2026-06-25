@@ -1,6 +1,10 @@
 import { db } from "@/db/client";
-import { findMaterialByCode, insertMaterial } from "../master-data.repository";
-import { ConflictError } from "@/lib/errors";
+import {
+  findCategoryByTypeAndName,
+  findMaterialByCode,
+  insertMaterial,
+} from "../master-data.repository";
+import { ConflictError, ValidationError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
 import type { materialsCreateRequest } from "./materials-create.schema";
 import type { Material } from "../master-data.schema";
@@ -24,12 +28,18 @@ export async function materialsCreateService(
       throw new ConflictError("DUPLICATE_MATERIAL_CODE", "Kode Barang dan Jasa sudah terdaftar");
     }
 
-    // 2. Insert material inside transaction
+    // 2. Resolve category name to its id (FK)
+    const category = await findCategoryByTypeAndName("material", payload.category, tx);
+    if (!category || !category.id) {
+      throw new ValidationError(`Kategori "${payload.category}" tidak ditemukan`);
+    }
+
+    // 3. Insert material inside transaction
     const newMaterial = await insertMaterial(
       {
         code: upperCode,
         name: payload.name,
-        category: payload.category,
+        categoryId: category.id,
         defaultUnit: payload.default_unit,
       },
       tx,
@@ -49,7 +59,7 @@ export async function materialsCreateService(
         id: materialId,
         code: newMaterial.code,
         name: newMaterial.name,
-        category: newMaterial.category,
+        category: category.name,
         default_unit: newMaterial.defaultUnit,
         is_active: newMaterial.isActive,
       },
@@ -60,7 +70,7 @@ export async function materialsCreateService(
       id: materialId,
       code: newMaterial.code,
       name: newMaterial.name,
-      category: newMaterial.category,
+      category: category.name,
       default_unit: newMaterial.defaultUnit as "ton" | "m3" | "RIT",
       is_active: newMaterial.isActive,
       created_at: (newMaterial.createdAt ?? new Date()).toISOString(),

@@ -1,8 +1,13 @@
 import { db } from "@/db/client";
-import { materials } from "@/db/schema";
+import { materials, categories } from "@/db/schema";
 import type { MaterialRow } from "@/db/schema";
-import { eq, and, or, ilike, count } from "drizzle-orm";
+import { eq, and, or, ilike, count, getTableColumns } from "drizzle-orm";
 import type { QueryClient, Tx } from "../master-data.repository";
+
+// Read rows expose the category *name* (joined from categories) so HTTP
+// responses keep returning `category` while the table stores category_id.
+export type MaterialWithCategory = MaterialRow & { category: string };
+const materialColumnsWithCategory = { ...getTableColumns(materials), category: categories.name };
 
 /**
  * Find materials matching query and active status filters, paginated.
@@ -15,7 +20,7 @@ export async function findMaterials(
     offset: number;
   },
   tx?: QueryClient,
-): Promise<{ rows: MaterialRow[]; total: number }> {
+): Promise<{ rows: MaterialWithCategory[]; total: number }> {
   const client = tx ?? db;
   const conditions = [eq(materials.isActive, params.isActive)];
 
@@ -33,8 +38,9 @@ export async function findMaterials(
     .where(and(...conditions));
 
   const rows = await client
-    .select()
+    .select(materialColumnsWithCategory)
     .from(materials)
+    .innerJoin(categories, eq(materials.categoryId, categories.id))
     .where(and(...conditions))
     .orderBy(materials.code)
     .limit(params.limit)
@@ -49,9 +55,14 @@ export async function findMaterials(
 export async function findMaterialById(
   id: string,
   tx?: QueryClient,
-): Promise<MaterialRow | undefined> {
+): Promise<MaterialWithCategory | undefined> {
   const client = tx ?? db;
-  const [row] = await client.select().from(materials).where(eq(materials.id, id)).limit(1);
+  const [row] = await client
+    .select(materialColumnsWithCategory)
+    .from(materials)
+    .innerJoin(categories, eq(materials.categoryId, categories.id))
+    .where(eq(materials.id, id))
+    .limit(1);
   return row;
 }
 
@@ -70,11 +81,12 @@ export async function findMaterialByCode(
 /**
  * Find active materials.
  */
-export async function findActiveMaterials(tx?: QueryClient): Promise<MaterialRow[]> {
+export async function findActiveMaterials(tx?: QueryClient): Promise<MaterialWithCategory[]> {
   const client = tx ?? db;
   return await client
-    .select()
+    .select(materialColumnsWithCategory)
     .from(materials)
+    .innerJoin(categories, eq(materials.categoryId, categories.id))
     .where(eq(materials.isActive, true))
     .orderBy(materials.code);
 }
@@ -102,7 +114,7 @@ export async function insertMaterial(
   input: {
     code: string;
     name: string;
-    category: string;
+    categoryId: string;
     defaultUnit: "ton" | "m3" | "RIT";
   },
   tx: Tx,
@@ -112,7 +124,7 @@ export async function insertMaterial(
     .values({
       code: input.code,
       name: input.name,
-      category: input.category,
+      categoryId: input.categoryId,
       defaultUnit: input.defaultUnit,
       isActive: true,
     })
@@ -132,7 +144,7 @@ export async function updateMaterial(
   patch: {
     code?: string;
     name?: string;
-    category?: string;
+    categoryId?: string;
     defaultUnit?: "ton" | "m3" | "RIT";
   },
   tx: Tx,

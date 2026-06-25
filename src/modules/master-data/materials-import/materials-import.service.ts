@@ -1,5 +1,9 @@
 import { db } from "@/db/client";
-import { findMaterialsByCodes, insertMaterial } from "../master-data.repository";
+import {
+  findCategoryByTypeAndName,
+  findMaterialsByCodes,
+  insertMaterial,
+} from "../master-data.repository";
 import { parseExcel, DuplicateImportDataError, BadRequestError } from "../bulk/bulk.utils";
 import { auditService } from "@/modules/audit/audit.service";
 import { materialCreateSchema } from "../master-data.schema";
@@ -90,6 +94,14 @@ export async function materialsImportService(
     const existingCodes = new Set(existingList.map((m) => m.code.toUpperCase()));
 
     const dbConflicts: Array<{ row: number; key: string; message: string }> = [];
+    const rowsToInsert: Array<{
+      rowNumber: number;
+      code: string;
+      name: string;
+      category: string;
+      categoryId: string;
+      defaultUnit: "ton" | "m3" | "RIT";
+    }> = [];
     for (const row of parsedRows) {
       if (existingCodes.has(row.code)) {
         dbConflicts.push({
@@ -97,7 +109,18 @@ export async function materialsImportService(
           key: row.code,
           message: "Material dengan kode tersebut sudah terdaftar di sistem",
         });
+        continue;
       }
+      const category = await findCategoryByTypeAndName("material", row.category, tx);
+      if (!category || !category.id) {
+        dbConflicts.push({
+          row: row.rowNumber,
+          key: row.code,
+          message: `Kategori "${row.category}" tidak ditemukan`,
+        });
+        continue;
+      }
+      rowsToInsert.push({ ...row, categoryId: category.id });
     }
 
     if (dbConflicts.length > 0) {
@@ -106,12 +129,12 @@ export async function materialsImportService(
 
     // Insert rows
     let imported = 0;
-    for (const row of parsedRows) {
+    for (const row of rowsToInsert) {
       const newMaterial = await insertMaterial(
         {
           code: row.code,
           name: row.name,
-          category: row.category,
+          categoryId: row.categoryId,
           defaultUnit: row.defaultUnit,
         },
         tx,
@@ -129,7 +152,7 @@ export async function materialsImportService(
           id: newMaterial.id,
           code: newMaterial.code,
           name: newMaterial.name,
-          category: newMaterial.category,
+          category: row.category,
           default_unit: newMaterial.defaultUnit,
           is_active: newMaterial.isActive,
         },

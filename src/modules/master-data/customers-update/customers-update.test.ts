@@ -30,22 +30,20 @@ const mockDb = {
   transaction: (callback: (tx: unknown) => Promise<unknown>) => callback(mockDb),
   select: mock(() => {
     selectCallCount++;
+    const limit = (_n: number) => {
+      if (selectCallCount === 1) {
+        // Fetch current customer (findCustomerById, joined)
+        return Promise.resolve(mockCustomerInDb ? [mockCustomerInDb] : []);
+      }
+      // Find duplicate name check
+      if (mockCustomerExists) {
+        return Promise.resolve([{ id: "other-id", name: "PT Duplicate" }]);
+      }
+      return Promise.resolve([]);
+    };
+    const whereChain = { where: () => ({ limit }) };
     return {
-      from: () => ({
-        where: () => ({
-          limit: (_n: number) => {
-            if (selectCallCount === 1) {
-              // Fetch current customer
-              return Promise.resolve(mockCustomerInDb ? [mockCustomerInDb] : []);
-            }
-            // Find duplicate name check
-            if (mockCustomerExists) {
-              return Promise.resolve([{ id: "other-id", name: "PT Duplicate" }]);
-            }
-            return Promise.resolve([]);
-          },
-        }),
-      }),
+      from: () => ({ innerJoin: () => whereChain, ...whereChain }),
     };
   }),
   update: () => ({

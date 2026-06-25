@@ -38,7 +38,9 @@ export const suppliers = pgTable(
     id: id(),
     code: varchar("code", { length: 20 }).notNull(),
     name: varchar("name", { length: 255 }).notNull(),
-    category: varchar("category", { length: 50 }).notNull(),
+    categoryId: uuid("category_id")
+      .notNull()
+      .references(() => categories.id),
     isActive: boolean("is_active").notNull().default(true),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -49,25 +51,10 @@ export const suppliers = pgTable(
   }),
 );
 
-// VEHICLE_CATEGORIES — UI label: "Kategori Kendaraan".
-export const vehicleCategories = pgTable(
-  "vehicle_categories",
-  {
-    id: id(),
-    name: varchar("name", { length: 50 }).notNull(),
-    isActive: boolean("is_active").notNull().default(true),
-    createdAt: createdAt(),
-    updatedAt: updatedAt(),
-  },
-  (t) => ({
-    nameUx: uniqueIndex("ux_vehicle_categories_name").on(t.name),
-  }),
-);
-
 // CATEGORIES — UI label: "Manajemen Kategori". Generic category value lists
 // shared across master-data resources. type: supplier | customer | material |
-// vehicle | unit. customers.category / materials.category validate by
-// (type, name) at the service layer; they stay denormalized varchar, not FKs.
+// vehicle | unit. suppliers / customers / materials reference it via
+// category_id; services resolve the category name to id on write.
 export const categories = pgTable(
   "categories",
   {
@@ -91,7 +78,9 @@ export const customers = pgTable(
     code: varchar("code", { length: 20 }).notNull(),
     name: varchar("name", { length: 255 }).notNull(),
     inisial: varchar("inisial", { length: 50 }).notNull().default(""),
-    category: varchar("category", { length: 50 }).notNull(),
+    categoryId: uuid("category_id")
+      .notNull()
+      .references(() => categories.id),
     isActive: boolean("is_active").notNull().default(true),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -108,7 +97,9 @@ export const materials = pgTable(
     id: id(),
     code: varchar("code", { length: 20 }).notNull(),
     name: varchar("name", { length: 255 }).notNull(),
-    category: varchar("category", { length: 50 }).notNull(),
+    categoryId: uuid("category_id")
+      .notNull()
+      .references(() => categories.id),
     defaultUnit: varchar("default_unit", { length: 10 }).notNull(),
     isActive: boolean("is_active").notNull().default(true),
     createdAt: createdAt(),
@@ -145,7 +136,7 @@ export const vehicles = pgTable(
     vehicleType: varchar("vehicle_type", { length: 20 }).$type<"internal" | "external">().notNull(),
     vehicleCategoryId: uuid("vehicle_category_id")
       .notNull()
-      .references(() => vehicleCategories.id),
+      .references(() => categories.id),
     length: integer("length"),
     width: integer("width"),
     height: integer("height"),
@@ -194,7 +185,7 @@ export const travelAllowanceRates = pgTable(
       .references(() => locations.id),
     vehicleCategoryId: uuid("vehicle_category_id")
       .notNull()
-      .references(() => vehicleCategories.id),
+      .references(() => categories.id),
     amount: numeric("amount", { precision: 15, scale: 2 }).notNull(),
     currency: varchar("currency", { length: 10 }).notNull().default("IDR"),
     isActive: boolean("is_active").notNull().default(true),

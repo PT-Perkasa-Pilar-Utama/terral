@@ -9,7 +9,7 @@ import {
   materials,
   customers,
   suppliers,
-  vehicleCategories,
+  categories,
 } from "@/db/schema";
 import { eq, and, or, desc, gte, lte, inArray, sql, ilike } from "drizzle-orm";
 import type { SQL, Column } from "drizzle-orm";
@@ -153,9 +153,9 @@ export async function resolveEntityNames(
       .from(suppliers)
       .where(inArray(suppliers.id, ids)),
     client
-      .select({ id: vehicleCategories.id, name: vehicleCategories.name })
-      .from(vehicleCategories)
-      .where(inArray(vehicleCategories.id, ids)),
+      .select({ id: categories.id, name: categories.name })
+      .from(categories)
+      .where(inArray(categories.id, ids)),
   ]);
 
   const nameMap = new Map<string, string>();
