@@ -70,6 +70,34 @@ export async function findCustomerByName(
 }
 
 /**
+ * Find active customers.
+ */
+export async function findActiveCustomers(tx?: QueryClient): Promise<CustomerRow[]> {
+  const client = tx ?? db;
+  return await client
+    .select()
+    .from(customers)
+    .where(eq(customers.isActive, true))
+    .orderBy(customers.code);
+}
+
+/**
+ * Find customers by exact names (case-insensitive).
+ */
+export async function findCustomersByNames(
+  names: string[],
+  tx?: QueryClient,
+): Promise<CustomerRow[]> {
+  if (names.length === 0) return [];
+  const client = tx ?? db;
+  const conditions = names.map((n) => ilike(customers.name, n));
+  return await client
+    .select()
+    .from(customers)
+    .where(or(...conditions));
+}
+
+/**
  * Get next code matching CUSTXXXX.
  */
 export async function getNextCustomerCode(tx?: QueryClient): Promise<string> {

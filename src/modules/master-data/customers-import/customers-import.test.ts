@@ -1,0 +1,132 @@
+/* eslint-disable unicorn/no-thenable */
+import { describe, it, expect, beforeEach, mock } from "bun:test";
+import type { CustomerRow } from "@/db/schema";
+
+let mockFindCustomersResult: CustomerRow[] = [];
+let mockLastCustomerCode: string | null = null;
+let mockGeneratedCodes: string[] = [];
+let generatedCodeIndex = 0;
+
+const mockInsertCustomer = mock(
+  (vals: { code: string; name: string; inisial: string; category: string }) =>
+    Promise.resolve([
+      {
+        id: "new-customer-uuid",
+        code: vals.code,
+        name: vals.name,
+        inisial: vals.inisial,
+        category: vals.category,
+        isActive: true,
+      },
+    ]),
+);
+
+const mockAuditLog = mock(() => Promise.resolve());
+mock.module("@/modules/audit/audit.service", () => ({
+  auditService: { log: mockAuditLog },
+}));
+
+const mockDb = {
+  transaction: (callback: (tx: unknown) => Promise<unknown>) => callback(mockDb),
+  select: mock(() => {
+    return {
+      from: () => ({
+        where: () => ({
+          orderBy: () => ({
+            limit: (_n: number) => {
+              // This is getNextCustomerCode
+              const code = mockGeneratedCodes[generatedCodeIndex] ?? mockLastCustomerCode;
+              generatedCodeIndex++;
+              return Promise.resolve(code ? [{ code }] : []);
+            },
+          }),
+          then: (resolve: (val: unknown) => void) => {
+            // This is findCustomersByNames
+            return Promise.resolve(mockFindCustomersResult).then(resolve);
+          },
+        }),
+      }),
+    };
+  }),
+  insert: () => ({
+    values: (vals: { code: string; name: string; inisial: string; category: string }) => ({
+      returning: () => mockInsertCustomer(vals),
+    }),
+  }),
+};
+
+mock.module("@/db/client", () => ({
+  db: mockDb,
+}));
+
+// Load the service AFTER mocking
+const { customersImportService } = await import("./customers-import.service");
+const { exportToExcel } = await import("../bulk/bulk.utils");
+
+describe("customersImportService", () => {
+  beforeEach(() => {
+    mockDb.select.mockClear();
+    mockInsertCustomer.mockClear();
+    mockAuditLog.mockClear();
+    mockFindCustomersResult = [];
+    mockLastCustomerCode = null;
+    mockGeneratedCodes = [];
+    generatedCodeIndex = 0;
+  });
+
+  it("successfully imports valid customers list and logs audit trail per customer", async () => {
+    mockFindCustomersResult = [];
+    mockGeneratedCodes = ["CUST0001", "CUST0002"];
+    generatedCodeIndex = 0;
+
+    const headers = ["Nama Pelanggan", "Inisial", "Kategori"];
+    const data = [
+      { "Nama Pelanggan": "PT Pionir Beton", Inisial: "PBI", Kategori: "Perusahaan" },
+      { "Nama Pelanggan": "PT Bukit Mutiara", Inisial: "BMI", Kategori: "Perusahaan" },
+    ];
+    const buffer = await exportToExcel("Sheet1", headers, data);
+
+    const result = await customersImportService({
+      fileBuffer: buffer,
+      actorId: "admin-uuid",
+      ipAddress: "127.0.0.1",
+    });
+
+    expect(result.imported).toBe(2);
+    expect(mockInsertCustomer).toHaveBeenCalledTimes(2);
+    expect(mockAuditLog).toHaveBeenCalledTimes(2);
+  });
+
+  it("throws DUPLICATE_IMPORT_DATA if sheet contains duplicate names", async () => {
+    const headers = ["Nama Pelanggan", "Inisial", "Kategori"];
+    const data = [
+      { "Nama Pelanggan": "PT Pionir Beton", Inisial: "PBI", Kategori: "Perusahaan" },
+      { "Nama Pelanggan": "PT Pionir Beton", Inisial: "PBI", Kategori: "Perusahaan" },
+    ];
+    const buffer = await exportToExcel("Sheet1", headers, data);
+
+    expect(
+      customersImportService({
+        fileBuffer: buffer,
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toHaveProperty("code", "DUPLICATE_IMPORT_DATA");
+  });
+
+  it("throws DUPLICATE_IMPORT_DATA if customer name already exists in database", async () => {
+    mockFindCustomersResult = [{ id: "cust-1", name: "PT Pionir Beton" } as unknown as CustomerRow];
+
+    const headers = ["Nama Pelanggan", "Inisial", "Kategori"];
+    const data = [{ "Nama Pelanggan": "PT Pionir Beton", Inisial: "PBI", Kategori: "Perusahaan" }];
+    const buffer = await exportToExcel("Sheet1", headers, data);
+
+    expect(
+      customersImportService({
+        fileBuffer: buffer,
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toHaveProperty("code", "DUPLICATE_IMPORT_DATA");
+  });
+});
