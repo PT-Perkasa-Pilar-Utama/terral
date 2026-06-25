@@ -9,8 +9,9 @@ export type MaterialsListParams = {
   limit?: number;
 };
 
-function parseDefaultUnit(val: string | null): "ton" | "m3" {
+function parseDefaultUnit(val: string | null): "ton" | "m3" | "RIT" {
   if (val === "m3") return "m3";
+  if (val === "RIT") return "RIT";
   return "ton";
 }
 
@@ -38,6 +39,7 @@ export async function materialsListService(
     id: row.id ?? "",
     code: row.code,
     name: row.name,
+    category: row.category,
     default_unit: parseDefaultUnit(row.defaultUnit),
     is_active: row.isActive,
     created_at: (row.createdAt ?? new Date()).toISOString(),

@@ -33,16 +33,18 @@ export const materialSchema = z.object({
   id: z.string().uuid(),
   code: z.string(),
   name: z.string(),
-  default_unit: z.enum(["ton", "m3"]),
+  category: z.string(),
+  default_unit: z.enum(["ton", "m3", "RIT"]),
   is_active: z.boolean(),
   created_at: isoTimestamp,
   updated_at: isoTimestamp,
 });
 export type Material = z.infer<typeof materialSchema>;
-export const materialCreateSchema = materialSchema.pick({
-  code: true,
-  name: true,
-  default_unit: true,
+export const materialCreateSchema = z.object({
+  code: z.string().min(1, "Kode Barang dan Jasa wajib diisi"),
+  name: z.string().min(1, "Nama Barang dan Jasa wajib diisi"),
+  category: z.string().min(1, "Kategori wajib diisi"),
+  default_unit: z.enum(["ton", "m3", "RIT"]),
 });
 export type MaterialCreate = z.infer<typeof materialCreateSchema>;
 export const materialPatchSchema = materialCreateSchema.partial();

@@ -1,6 +1,7 @@
 import { db } from "@/db/client";
 import {
   materials,
+  customers,
   locations,
   vehicles,
   drivers,
@@ -8,7 +9,7 @@ import {
   travelAllowanceRates,
 } from "@/db/schema";
 import type { users } from "@/db/schema";
-import type { MaterialRow, LocationRow, TravelAllowanceRateRow } from "@/db/schema";
+import type { CustomerRow, MaterialRow, LocationRow, TravelAllowanceRateRow } from "@/db/schema";
 import { eq, and, or, ilike, count, inArray, isNull } from "drizzle-orm";
 
 export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -44,37 +45,6 @@ function assertVehicleType(type: string): "internal" | "external" {
 }
 
 export * from "./master-data-repository-impl/customers.queries";
-
-export async function findMaterials(params: {
-  q: string;
-  isActive: boolean;
-  limit: number;
-  offset: number;
-}): Promise<{ rows: MaterialRow[]; total: number }> {
-  const conditions = [eq(materials.isActive, params.isActive)];
-  if (params.q) {
-    const orCond = or(
-      ilike(materials.code, `%${params.q}%`),
-      ilike(materials.name, `%${params.q}%`),
-    );
-    if (orCond) conditions.push(orCond);
-  }
-
-  const [totalRow] = await db
-    .select({ count: count() })
-    .from(materials)
-    .where(and(...conditions));
-
-  const rows = await db
-    .select()
-    .from(materials)
-    .where(and(...conditions))
-    .orderBy(materials.code)
-    .limit(params.limit)
-    .offset(params.offset);
-
-  return { rows, total: totalRow?.count ?? 0 };
-}
 
 export async function findLocations(params: {
   q: string;
@@ -262,3 +232,12 @@ export {
   insertUser,
   updateUser,
 } from "./master-data-repository-impl/users.queries";
+
+export {
+  findMaterials,
+  findMaterialById,
+  findMaterialByCode,
+  insertMaterial,
+  updateMaterial,
+  deleteMaterial,
+} from "./master-data-repository-impl/materials.queries";

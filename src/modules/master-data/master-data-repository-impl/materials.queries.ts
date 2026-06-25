@@ -1,0 +1,144 @@
+import { db } from "@/db/client";
+import { materials } from "@/db/schema";
+import type { MaterialRow } from "@/db/schema";
+import { eq, and, or, ilike, count } from "drizzle-orm";
+import type { QueryClient, Tx } from "../master-data.repository";
+
+/**
+ * Find materials matching query and active status filters, paginated.
+ */
+export async function findMaterials(
+  params: {
+    q: string;
+    isActive: boolean;
+    limit: number;
+    offset: number;
+  },
+  tx?: QueryClient,
+): Promise<{ rows: MaterialRow[]; total: number }> {
+  const client = tx ?? db;
+  const conditions = [eq(materials.isActive, params.isActive)];
+
+  if (params.q) {
+    const orCond = or(
+      ilike(materials.code, `%${params.q}%`),
+      ilike(materials.name, `%${params.q}%`),
+    );
+    if (orCond) conditions.push(orCond);
+  }
+
+  const [totalRow] = await client
+    .select({ count: count() })
+    .from(materials)
+    .where(and(...conditions));
+
+  const rows = await client
+    .select()
+    .from(materials)
+    .where(and(...conditions))
+    .orderBy(materials.code)
+    .limit(params.limit)
+    .offset(params.offset);
+
+  return { rows, total: totalRow?.count ?? 0 };
+}
+
+/**
+ * Find material by ID.
+ */
+export async function findMaterialById(
+  id: string,
+  tx?: QueryClient,
+): Promise<MaterialRow | undefined> {
+  const client = tx ?? db;
+  const [row] = await client.select().from(materials).where(eq(materials.id, id)).limit(1);
+  return row;
+}
+
+/**
+ * Find material by Code (exact, case-insensitive).
+ */
+export async function findMaterialByCode(
+  code: string,
+  tx?: QueryClient,
+): Promise<MaterialRow | undefined> {
+  const client = tx ?? db;
+  const [row] = await client.select().from(materials).where(ilike(materials.code, code)).limit(1);
+  return row;
+}
+
+/**
+ * Insert a new material inside transaction.
+ */
+export async function insertMaterial(
+  input: {
+    code: string;
+    name: string;
+    category: string;
+    defaultUnit: "ton" | "m3" | "RIT";
+  },
+  tx: Tx,
+): Promise<MaterialRow> {
+  const [row] = await tx
+    .insert(materials)
+    .values({
+      code: input.code,
+      name: input.name,
+      category: input.category,
+      defaultUnit: input.defaultUnit,
+      isActive: true,
+    })
+    .returning();
+
+  if (!row) {
+    throw new Error("Failed to insert material");
+  }
+  return row;
+}
+
+/**
+ * Update a material inside transaction.
+ */
+export async function updateMaterial(
+  id: string,
+  patch: {
+    code?: string;
+    name?: string;
+    category?: string;
+    defaultUnit?: "ton" | "m3" | "RIT";
+  },
+  tx: Tx,
+): Promise<MaterialRow> {
+  const [row] = await tx
+    .update(materials)
+    .set({
+      ...patch,
+      updatedAt: new Date(),
+    })
+    .where(eq(materials.id, id))
+    .returning();
+
+  if (!row) {
+    throw new Error("Failed to update material");
+  }
+  return row;
+}
+
+/**
+ * Soft delete material by setting isActive to false inside transaction.
+ */
+export async function deleteMaterial(id: string, tx: Tx): Promise<MaterialRow> {
+  const [row] = await tx
+    .update(materials)
+    .set({
+      isActive: false,
+      updatedAt: new Date(),
+    })
+    .where(eq(materials.id, id))
+    .returning();
+
+  if (!row) {
+    throw new Error("Failed to delete material");
+  }
+  return row;
+}
