@@ -1,15 +1,7 @@
 import { db } from "@/db/client";
-import {
-  materials,
-  customers,
-  locations,
-  vehicles,
-  drivers,
-  workOrders,
-  travelAllowanceRates,
-} from "@/db/schema";
+import { locations, vehicles, drivers, workOrders, travelAllowanceRates } from "@/db/schema";
 import type { users } from "@/db/schema";
-import type { CustomerRow, MaterialRow, LocationRow, TravelAllowanceRateRow } from "@/db/schema";
+import type { LocationRow, TravelAllowanceRateRow } from "@/db/schema";
 import { eq, and, or, ilike, count, inArray, isNull } from "drizzle-orm";
 
 export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
