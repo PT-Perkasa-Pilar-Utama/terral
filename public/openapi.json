@@ -2406,22 +2406,30 @@
         "type": "object",
         "properties": {
           "code": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           "name": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1
           },
           "default_unit": {
             "type": "string",
             "enum": [
               "ton",
-              "m3"
+              "m3",
+              "RIT"
             ]
           }
         },
         "required": [
           "code",
           "name",
+          "category",
           "default_unit"
         ]
       },
@@ -2429,16 +2437,23 @@
         "type": "object",
         "properties": {
           "code": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           "name": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1
           },
           "default_unit": {
             "type": "string",
             "enum": [
               "ton",
-              "m3"
+              "m3",
+              "RIT"
             ]
           }
         }
@@ -2456,11 +2471,15 @@
           "name": {
             "type": "string"
           },
+          "category": {
+            "type": "string"
+          },
           "default_unit": {
             "type": "string",
             "enum": [
               "ton",
-              "m3"
+              "m3",
+              "RIT"
             ]
           },
           "is_active": {
@@ -2477,6 +2496,7 @@
           "id",
           "code",
           "name",
+          "category",
           "default_unit",
           "is_active",
           "created_at",

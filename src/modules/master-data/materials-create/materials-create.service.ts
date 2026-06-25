@@ -1,7 +1,70 @@
-import { MOCK_RESPONSE } from "./materials-create.schema";
-import type { materialsCreateResponse } from "./materials-create.schema";
+import { db } from "@/db/client";
+import { findMaterialByCode, insertMaterial } from "../master-data.repository";
+import { ConflictError } from "@/lib/errors";
+import { auditService } from "@/modules/audit/audit.service";
+import type { materialsCreateRequest } from "./materials-create.schema";
+import type { Material } from "../master-data.schema";
 
-// Sprint-0 scaffold. Real implementation lands per docs/TASK_BREAKDOWN.md.
-export function materialsCreateService(): materialsCreateResponse {
-  return MOCK_RESPONSE;
+export type MaterialsCreateServiceInput = {
+  payload: materialsCreateRequest;
+  actorId: string;
+  ipAddress: string | null;
+};
+
+export async function materialsCreateService(
+  input: MaterialsCreateServiceInput,
+): Promise<Material> {
+  const { payload, actorId, ipAddress } = input;
+  const upperCode = payload.code.toUpperCase();
+
+  return await db.transaction(async (tx) => {
+    // 1. Enforce unique material code (case-insensitive)
+    const existing = await findMaterialByCode(upperCode, tx);
+    if (existing) {
+      throw new ConflictError("DUPLICATE_MATERIAL_CODE", "Kode Barang dan Jasa sudah terdaftar");
+    }
+
+    // 2. Insert material inside transaction
+    const newMaterial = await insertMaterial(
+      {
+        code: upperCode,
+        name: payload.name,
+        category: payload.category,
+        defaultUnit: payload.default_unit,
+      },
+      tx,
+    );
+
+    const materialId = newMaterial.id ?? "";
+
+    // 3. Write to audit logs
+    await auditService.log(tx, {
+      userId: actorId,
+      module: "master_data",
+      entityType: "material",
+      entityId: materialId,
+      action: "create",
+      beforeState: null,
+      afterState: {
+        id: materialId,
+        code: newMaterial.code,
+        name: newMaterial.name,
+        category: newMaterial.category,
+        default_unit: newMaterial.defaultUnit,
+        is_active: newMaterial.isActive,
+      },
+      ipAddress,
+    });
+
+    return {
+      id: materialId,
+      code: newMaterial.code,
+      name: newMaterial.name,
+      category: newMaterial.category,
+      default_unit: newMaterial.defaultUnit as "ton" | "m3" | "RIT",
+      is_active: newMaterial.isActive,
+      created_at: (newMaterial.createdAt ?? new Date()).toISOString(),
+      updated_at: (newMaterial.updatedAt ?? new Date()).toISOString(),
+    };
+  });
 }

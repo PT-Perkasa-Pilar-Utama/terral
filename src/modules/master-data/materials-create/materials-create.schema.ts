@@ -13,6 +13,7 @@ export type materialsCreateResponse = z.infer<typeof materialsCreateResponseSche
 export const MOCK_REQUEST: materialsCreateRequest = {
   code: "SCR-B",
   name: "Screening Item B",
+  category: "Material Batu",
   default_unit: "ton",
 };
 
@@ -22,6 +23,7 @@ export const MOCK_RESPONSE: materialsCreateResponse = {
     id: "ab1c4e10-2c8b-4a01-9a0d-1d2f00001001",
     code: "SCR-B",
     name: "Screening Item B",
+    category: "Material Batu",
     default_unit: "ton",
     is_active: true,
     created_at: "2026-01-05T08:00:00+07:00",
