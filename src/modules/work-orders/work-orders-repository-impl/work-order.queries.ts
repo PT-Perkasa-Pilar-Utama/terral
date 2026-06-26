@@ -147,6 +147,7 @@ export async function findWorkOrderDetailById(
         id: primaryVoucher.id,
         status: primaryVoucher.status,
         reprintCount: primaryVoucher.reprintCount,
+        qrToken: primaryVoucher.qrToken,
         issuedAt: primaryVoucher.issuedAt,
         redeemedAt: primaryVoucher.redeemedAt,
       },
@@ -248,6 +249,7 @@ export async function findWorkOrderDetailById(
             id: row.primaryVoucher.id,
             status: row.primaryVoucher.status ?? "active",
             reprintCount: row.primaryVoucher.reprintCount ?? 0,
+            qrToken: row.primaryVoucher.qrToken ?? "",
             issuedAt: row.primaryVoucher.issuedAt,
             redeemedAt: row.primaryVoucher.redeemedAt,
           }

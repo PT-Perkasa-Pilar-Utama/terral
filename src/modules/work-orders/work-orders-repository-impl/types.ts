@@ -52,6 +52,7 @@ export type WorkOrderDetailRepositoryRow = {
     id: string;
     status: "active" | "invalidated" | "redeemed";
     reprintCount: number;
+    qrToken: string;
     issuedAt: Date | null;
     redeemedAt: Date | null;
   } | null;
