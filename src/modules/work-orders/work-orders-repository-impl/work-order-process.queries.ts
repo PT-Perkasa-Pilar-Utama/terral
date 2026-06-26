@@ -95,3 +95,18 @@ export async function updateWorkOrderStatusToDone(
     completedAt: row.completedAt,
   };
 }
+
+/**
+ * Update a work order volume record.
+ */
+export async function updateWorkOrderVolume(
+  workOrderId: string,
+  volumeInput: Partial<typeof workOrderVolumes.$inferInsert>,
+  tx?: Tx,
+): Promise<void> {
+  const client: QueryClient = tx ?? db;
+  await client
+    .update(workOrderVolumes)
+    .set(volumeInput)
+    .where(eq(workOrderVolumes.workOrderId, workOrderId));
+}

@@ -237,7 +237,7 @@ describe("updateService validations and execution", () => {
       );
     });
 
-    it("recalculates travel allowance amount and updates active voucher amount on location change", async () => {
+    it("recalculates travel allowance amount and invalidates old voucher to create a new one on location change", async () => {
       mockState.mockWorkOrder = { ...BASE_WORK_ORDER };
       mockState.mockRates = [
         {
@@ -257,7 +257,8 @@ describe("updateService validations and execution", () => {
       });
 
       expect(mockState.updateFieldsCalled?.travelAllowanceAmount).toBe("600000.00");
-      expect(mockState.updateVoucherAmountCalled?.amount).toBe("600000.00");
+      expect(mockState.invalidateVoucherCalled).toBe("voucher-1");
+      expect(mockState.insertVoucherCalled?.amount).toBe("600000.00");
     });
 
     it("invalidates voucher if travel allowance is toggled off", async () => {
@@ -324,7 +325,74 @@ describe("updateService validations and execution", () => {
       });
 
       expect(mockState.updateFieldsCalled?.travelAllowanceAmount).toBe("500000.00");
-      expect(mockState.updateVoucherAmountCalled).toBeNull();
+    });
+
+    it("allows Super Admin to edit travel_allowance_amount directly", async () => {
+      mockState.mockWorkOrder = { ...BASE_WORK_ORDER };
+
+      await updateService({
+        workOrderId: "wo-uuid",
+        payload: { travel_allowance_amount: 450000 },
+        actorId: "actor-1",
+        actorRole: "super_admin",
+        ipAddress: "127.0.0.1",
+      });
+
+      expect(mockState.updateFieldsCalled?.travelAllowanceAmount).toBe("450000.00");
+      expect(mockState.invalidateVoucherCalled).toBe("voucher-1");
+      expect(mockState.insertVoucherCalled?.amount).toBe("450000.00");
+    });
+
+    it("regenerates voucher if driver changes on SPK edit", async () => {
+      mockState.mockWorkOrder = { ...BASE_WORK_ORDER };
+
+      await updateService({
+        workOrderId: "wo-uuid",
+        payload: { driver_id: "drv-new-uuid" },
+        actorId: "actor-1",
+        actorRole: "fieldman_1",
+        ipAddress: "127.0.0.1",
+      });
+
+      expect(mockState.invalidateVoucherCalled).toBe("voucher-1");
+      expect(mockState.insertVoucherCalled?.amount).toBe("500000.00");
+    });
+
+    it("allows Fieldman 2 to edit volume in done status", async () => {
+      mockState.mockWorkOrder = {
+        ...BASE_WORK_ORDER,
+        status: "done",
+        volume: {
+          completionDate: "2026-01-11",
+          volumeUnit: "ton",
+          density: "1.400",
+          loadingVolumeTons: "35.000",
+          unloadingVolumeTons: "38.000",
+          loadingVolumeM3: "25.000",
+          unloadingVolumeM3: "27.143",
+          volumeDifferenceTons: "3.000",
+          volumeDifferenceM3: "2.143",
+        },
+      };
+
+      const result = await updateService({
+        workOrderId: "wo-uuid",
+        payload: {
+          volume: {
+            completion_date: "2026-01-12",
+            volume_unit: "ton",
+            density: 1.5,
+            loading_volume_tons: 45,
+            unloading_volume_tons: 48,
+          },
+        },
+        actorId: "actor-2",
+        actorRole: "fieldman_2",
+        ipAddress: "127.0.0.1",
+      });
+
+      expect(result.id).toBe("wo-uuid");
+      expect(mockAuditLog).toHaveBeenCalled();
     });
   });
 

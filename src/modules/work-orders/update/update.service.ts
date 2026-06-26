@@ -1,25 +1,16 @@
 import { db } from "@/db/client";
-import {
-  ConflictError,
-  NotFoundError,
-  UnprocessableEntityError,
-  ValidationError,
-  DomainError,
-} from "@/lib/errors";
+import { NotFoundError, UnprocessableEntityError, DomainError } from "@/lib/errors";
 import { findActiveTravelAllowanceRate } from "@/modules/master-data/master-data.repository";
 import { auditService } from "@/modules/audit/audit.service";
 import { signQrToken } from "@/lib/qr";
 import {
   findWorkOrderDetailById,
-  checkDeliveryNoteNumberExists,
-  checkDeliveryOrderNumberExists,
   updateWorkOrderFields,
+  updateWorkOrderVolume,
 } from "../work-orders.repository";
-import {
-  insertVoucher,
-  updateVoucherAmount,
-  invalidateVoucher,
-} from "../work-orders-repository-impl/voucher.queries";
+import { insertVoucher, invalidateVoucher } from "../work-orders-repository-impl/voucher.queries";
+import { calculateVolumeConversion } from "../process/volume-conversion";
+import { checkDisallowedFields, validateBusinessRules } from "./update.validation";
 import type { UpdateWorkOrderRequest } from "./update.schema";
 import { EDITABLE_FIELDS } from "./update.matrix";
 
@@ -45,24 +36,7 @@ export async function updateService(
   const currentWo = await findWorkOrderDetailById(workOrderId);
   if (!currentWo) throw new NotFoundError("SPK tidak ditemukan");
 
-  const disallowedFields: string[] = [];
-  for (const key of Object.keys(payload) as Array<keyof UpdateWorkOrderRequest>) {
-    if (payload[key] !== undefined && !EDITABLE_FIELDS[currentWo.status][actorRole].has(key)) {
-      disallowedFields.push(key);
-    }
-  }
-
-  if (disallowedFields.length > 0) {
-    throw new DomainError(
-      "FORBIDDEN",
-      "Anda tidak memiliki akses untuk tindakan ini",
-      403,
-      disallowedFields.map((f) => ({
-        field: f,
-        message: `Role ${actorRole} status ${currentWo.status} tidak diizinkan mengedit field ini`,
-      })),
-    );
-  }
+  checkDisallowedFields(payload, currentWo.status, actorRole, EDITABLE_FIELDS);
 
   const primaryVoucher = currentWo.primaryVoucher;
   if (primaryVoucher?.status === "redeemed" && payload.has_travel_allowance !== undefined) {
@@ -74,7 +48,11 @@ export async function updateService(
   }
 
   const newHasTravelAllowance = payload.has_travel_allowance ?? currentWo.hasTravelAllowance;
-  let newAmount = Number(currentWo.travelAllowanceAmount);
+  let newAmount =
+    payload.travel_allowance_amount !== undefined
+      ? payload.travel_allowance_amount
+      : Number(currentWo.travelAllowanceAmount);
+
   // fieldman_2 cannot change has_travel_allowance (not in editable fields for ready_to_process),
   // so skip recalculation and preserve the approved amount.
   if (actorRole !== "fieldman_2") {
@@ -88,7 +66,7 @@ export async function updateService(
           payload.destination_location_id !== currentWo.destinationLocation.id);
       const toggledToTrue = payload.has_travel_allowance === true && !currentWo.hasTravelAllowance;
 
-      if (locChanged || toggledToTrue) {
+      if ((locChanged || toggledToTrue) && payload.travel_allowance_amount === undefined) {
         const rate = await findActiveTravelAllowanceRate(originId, destId);
         if (!rate) {
           throw new UnprocessableEntityError(
@@ -104,17 +82,6 @@ export async function updateService(
   }
 
   return await db.transaction(async (tx) => {
-    if (payload.delivery_note_number !== undefined) {
-      const noteExists = await checkDeliveryNoteNumberExists(
-        payload.delivery_note_number,
-        workOrderId,
-        tx,
-      );
-      if (noteExists) {
-        throw new ConflictError("DUPLICATE_DELIVERY_NOTE_NUMBER", "No. Surat Jalan sudah terpakai");
-      }
-    }
-
     let normalizedDo = currentWo.deliveryOrderNumber;
     if (payload.delivery_order_number !== undefined) {
       normalizedDo = payload.delivery_order_number
@@ -122,45 +89,48 @@ export async function updateService(
         : null;
     }
 
-    if (payload.delivery_order_number !== undefined && normalizedDo !== null) {
-      const orderExists = await checkDeliveryOrderNumberExists(normalizedDo, workOrderId, tx);
-      if (orderExists) {
-        throw new ConflictError("DUPLICATE_DELIVERY_ORDER_NUMBER", "No. DO sudah terpakai");
-      }
-    }
-
-    const finalOrderType = payload.order_type ?? currentWo.orderType;
     let finalMaterialId = currentWo.material?.id ?? null;
     if (payload.material_id !== undefined) {
       finalMaterialId = payload.material_id ? payload.material_id.trim() || null : null;
     }
 
-    if (finalOrderType === "trucking_material") {
-      const finalDoNumber =
-        payload.delivery_order_number !== undefined ? normalizedDo : currentWo.deliveryOrderNumber;
-      const validationDetails = [];
-      if (!finalMaterialId || finalMaterialId.trim() === "") {
-        validationDetails.push({
-          field: "material_id",
-          message: "Material harus diisi untuk jenis order Trucking & Material",
-        });
-      }
-      if (!finalDoNumber || finalDoNumber.trim() === "") {
-        validationDetails.push({
-          field: "delivery_order_number",
-          message: "No. DO harus diisi untuk jenis order Trucking & Material",
-        });
-      }
-      if (validationDetails.length > 0) {
-        throw new ValidationError("Data tidak valid", validationDetails);
-      }
-    }
+    await validateBusinessRules(workOrderId, payload, currentWo, normalizedDo, finalMaterialId, tx);
 
     if (primaryVoucher && primaryVoucher.status === "active") {
       if (!newHasTravelAllowance) {
         await invalidateVoucher(primaryVoucher.id, tx);
-      } else if (newAmount !== Number(currentWo.travelAllowanceAmount)) {
-        await updateVoucherAmount(primaryVoucher.id, newAmount.toFixed(2), tx);
+      } else {
+        const printedFieldsChanged =
+          (payload.driver_id !== undefined && payload.driver_id !== currentWo.driver.id) ||
+          (payload.vehicle_id !== undefined && payload.vehicle_id !== currentWo.vehicle.id) ||
+          (payload.destination_location_id !== undefined &&
+            payload.destination_location_id !== currentWo.destinationLocation.id) ||
+          (payload.origin_location_id !== undefined &&
+            payload.origin_location_id !== currentWo.originLocation.id) ||
+          newAmount !== Number(currentWo.travelAllowanceAmount);
+
+        if (printedFieldsChanged) {
+          await invalidateVoucher(primaryVoucher.id, tx);
+          const voucherId = crypto.randomUUID();
+          const nonceBytes = crypto.getRandomValues(new Uint8Array(16));
+          const nonce = Buffer.from(nonceBytes).toString("base64url");
+          const qrToken = await signQrToken({ voucherId, nonce });
+
+          await insertVoucher(
+            {
+              id: voucherId,
+              workOrderId,
+              type: "primary",
+              amount: newAmount.toFixed(2),
+              qrToken,
+              status: "active",
+              reprintCount: 0,
+              issuedBy: actorId,
+              issuedAt: now,
+            },
+            tx,
+          );
+        }
       }
     } else if (newHasTravelAllowance && newAmount > 0) {
       const voucherId = crypto.randomUUID();
@@ -213,6 +183,53 @@ export async function updateService(
     if (newAmount !== Number(currentWo.travelAllowanceAmount)) {
       beforeState.travel_allowance_amount = currentWo.travelAllowanceAmount;
       afterState.travel_allowance_amount = newAmount.toFixed(2);
+    }
+
+    if (payload.volume !== undefined) {
+      const curVol = currentWo.volume;
+      const newVol = payload.volume;
+      if (
+        !curVol ||
+        curVol.completionDate !== newVol.completion_date ||
+        curVol.volumeUnit !== newVol.volume_unit ||
+        Number(curVol.density) !== newVol.density ||
+        Number(curVol.loadingVolumeTons) !== newVol.loading_volume_tons ||
+        Number(curVol.unloadingVolumeTons) !== newVol.unloading_volume_tons
+      ) {
+        beforeState.volume = curVol
+          ? {
+              completion_date: curVol.completionDate,
+              volume_unit: curVol.volumeUnit,
+              density: Number(curVol.density),
+              loading_volume_tons: Number(curVol.loadingVolumeTons),
+              unloading_volume_tons: Number(curVol.unloadingVolumeTons),
+            }
+          : null;
+        afterState.volume = newVol;
+
+        const conversions = calculateVolumeConversion(
+          newVol.loading_volume_tons,
+          newVol.unloading_volume_tons,
+          newVol.density,
+        );
+
+        await updateWorkOrderVolume(
+          workOrderId,
+          {
+            completionDate: newVol.completion_date,
+            volumeUnit: newVol.volume_unit,
+            density: newVol.density.toString(),
+            loadingVolumeTons: newVol.loading_volume_tons.toString(),
+            unloadingVolumeTons: newVol.unloading_volume_tons.toString(),
+            loadingVolumeM3: conversions.loadingVolumeM3.toString(),
+            unloadingVolumeM3: conversions.unloadingVolumeM3.toString(),
+            volumeDifferenceTons: conversions.volumeDifferenceTons.toString(),
+            volumeDifferenceM3: conversions.volumeDifferenceM3.toString(),
+            updatedAt: now,
+          },
+          tx,
+        );
+      }
     }
 
     if (Object.keys(afterState).length > 0) {
