@@ -36,6 +36,17 @@ const mockSelect = mock((arg?: unknown) => {
   return createDrizzleMock(mockDetailRow ? [mockDetailRow] : []);
 });
 
+let mockRedisGetVal: string | null = null;
+const mockRedisGet = mock(() => Promise.resolve(mockRedisGetVal));
+const mockRedisSet = mock(() => Promise.resolve("OK"));
+
+mock.module("@/lib/redis", () => ({
+  redis: {
+    get: mockRedisGet,
+    set: mockRedisSet,
+  },
+}));
+
 mock.module("qrcode", () => ({
   default: {
     toString: mock((url: string) => {
@@ -114,6 +125,9 @@ describe("workOrderPrintService", () => {
     mockDetailRow = null;
     mockVoucherRow = null;
     mockUserRow = null;
+    mockRedisGetVal = null;
+    mockRedisGet.mockClear();
+    mockRedisSet.mockClear();
   });
 
   it("returns full dynamic A5 Portrait HTML on happy path (no travel allowance)", async () => {
@@ -134,9 +148,9 @@ describe("workOrderPrintService", () => {
     expect(html).toContain("TM.INT.260110-0017");
     expect(html).toContain("Dicetak oleh: Fieldman A (fieldman_a)");
 
-    // No copy badges or signatures
-    expect(html).not.toContain("SALINAN 1 - ARSIP OPERASIONAL KANTOR");
-    expect(html).not.toContain("SALINAN 2 - ARSIP DRIVER / SOPIR");
+    // Contains copy badges
+    expect(html).toContain("SALINAN 1 - ARSIP OPERASIONAL KANTOR");
+    expect(html).toContain("SALINAN 2 - ARSIP DRIVER / SOPIR");
     expect(html).not.toContain("Dibuat Oleh");
 
     // Should NOT contain the travel allowance voucher card
@@ -144,16 +158,19 @@ describe("workOrderPrintService", () => {
     expect(html).not.toContain("JANGAN SAMPAI HILANG");
   });
 
-  it("returns A5 Landscape voucher page when hasTravelAllowance is true and voucher exists", async () => {
+  it("includes voucher page on first print when hasTravelAllowance is true", async () => {
     mockDetailRow = MOCK_DB_ROW;
     mockVoucherRow = MOCK_VOUCHER_ROW;
+    mockRedisGetVal = null; // first print
 
     const html = await workOrderPrintService("work-order-uuid-1", "http://localhost:3000");
 
     expect(html).toContain("<!DOCTYPE html>");
     expect(html).toContain("TM.INT.260110-0017");
+    expect(html).toContain("SALINAN 1 - ARSIP OPERASIONAL KANTOR");
+    expect(html).toContain("SALINAN 2 - ARSIP DRIVER / SOPIR");
 
-    // Must contain Page 2: Travel Allowance Voucher
+    // Must contain Page 3: Travel Allowance Voucher
     expect(html).toContain("VOUCHER UANG JALAN");
     expect(html).toContain("Yusuf");
     expect(html).toContain("B 9898 AKK");
@@ -161,6 +178,25 @@ describe("workOrderPrintService", () => {
     expect(html).toContain("Rp. 500,000.-");
     expect(html).toContain("v1.voucher-uuid-1.sig1");
     expect(html).toContain("JANGAN SAMPAI HILANG");
+    expect(mockRedisSet).toHaveBeenCalled();
+  });
+
+  it("excludes voucher page on subsequent prints (reprints) when hasTravelAllowance is true", async () => {
+    mockDetailRow = MOCK_DB_ROW;
+    mockVoucherRow = MOCK_VOUCHER_ROW;
+    mockRedisGetVal = "1"; // reprint
+
+    const html = await workOrderPrintService("work-order-uuid-1", "http://localhost:3000");
+
+    expect(html).toContain("<!DOCTYPE html>");
+    expect(html).toContain("TM.INT.260110-0017");
+    expect(html).toContain("SALINAN 1 - ARSIP OPERASIONAL KANTOR");
+    expect(html).toContain("SALINAN 2 - ARSIP DRIVER / SOPIR");
+
+    // Should NOT contain the travel allowance voucher card
+    expect(html).not.toContain("VOUCHER UANG JALAN");
+    expect(html).not.toContain("JANGAN SAMPAI HILANG");
+    expect(mockRedisSet).not.toHaveBeenCalled();
   });
 
   it("gracefully omits/shows - for material & DO if orderType is trucking_only", async () => {
