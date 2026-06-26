@@ -25,7 +25,7 @@ function formatRupiahVoucher(amount: number): string {
 
 /**
  * Generates the A5 Portrait print-ready HTML for an SPK, and appends primary voucher in A5 Landscape if applicable.
- * Meets AC-26.01, AC-26.03, and AC-04.04.
+ * Meets AC-26.01, AC-26.02, and AC-26.03.
  */
 export async function workOrderPrintService(
   workOrderId: string,
