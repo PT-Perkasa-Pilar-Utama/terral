@@ -114,6 +114,7 @@ const MOCK_DB_ROW: WorkOrderDetailRepositoryRow = {
     id: "voucher-primary-uuid",
     status: "redeemed",
     reprintCount: 0,
+    qrToken: "voucher-1-token",
     issuedAt: new Date("2026-01-10T09:15:00Z"),
     redeemedAt: new Date("2026-01-10T10:00:00Z"),
   },

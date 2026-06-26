@@ -39,7 +39,10 @@ export async function updateService(
   checkDisallowedFields(payload, currentWo.status, actorRole, EDITABLE_FIELDS);
 
   const primaryVoucher = currentWo.primaryVoucher;
-  if (primaryVoucher?.status === "redeemed" && payload.has_travel_allowance !== undefined) {
+  if (
+    primaryVoucher?.status === "redeemed" &&
+    (payload.has_travel_allowance !== undefined || payload.travel_allowance_amount !== undefined)
+  ) {
     throw new DomainError(
       "FORBIDDEN",
       "Uang jalan dimuka tidak dapat diubah karena sudah dicairkan",
@@ -130,6 +133,21 @@ export async function updateService(
             },
             tx,
           );
+
+          await auditService.log(tx, {
+            userId: actorId,
+            module: "documents",
+            entityType: "voucher",
+            entityId: voucherId,
+            action: "regenerate_voucher",
+            beforeState: {
+              id: primaryVoucher.id,
+              status: "active",
+              qr_token: primaryVoucher.qrToken,
+            },
+            afterState: { id: voucherId, status: "active", qr_token: qrToken },
+            ipAddress,
+          });
         }
       }
     } else if (newHasTravelAllowance && newAmount > 0) {
