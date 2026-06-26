@@ -36,14 +36,17 @@ const mockSelect = mock((arg?: unknown) => {
   return createDrizzleMock(mockDetailRow ? [mockDetailRow] : []);
 });
 
-let mockRedisGetVal: string | null = null;
-const mockRedisGet = mock(() => Promise.resolve(mockRedisGetVal));
-const mockRedisSet = mock(() => Promise.resolve("OK"));
+let mockRedisSetnxVal: number = 1;
+const mockRedisSetnx = mock(() => {
+  if (mockRedisSetnxVal === -1) {
+    return Promise.reject(new Error("Redis connection failure"));
+  }
+  return Promise.resolve(mockRedisSetnxVal);
+});
 
 mock.module("@/lib/redis", () => ({
   redis: {
-    get: mockRedisGet,
-    set: mockRedisSet,
+    setnx: mockRedisSetnx,
   },
 }));
 
@@ -125,9 +128,8 @@ describe("workOrderPrintService", () => {
     mockDetailRow = null;
     mockVoucherRow = null;
     mockUserRow = null;
-    mockRedisGetVal = null;
-    mockRedisGet.mockClear();
-    mockRedisSet.mockClear();
+    mockRedisSetnxVal = 1;
+    mockRedisSetnx.mockClear();
   });
 
   it("returns full dynamic A5 Portrait HTML on happy path (no travel allowance)", async () => {
@@ -161,7 +163,7 @@ describe("workOrderPrintService", () => {
   it("includes voucher page on first print when hasTravelAllowance is true", async () => {
     mockDetailRow = MOCK_DB_ROW;
     mockVoucherRow = MOCK_VOUCHER_ROW;
-    mockRedisGetVal = null; // first print
+    mockRedisSetnxVal = 1; // setnx returns 1 (success, first print)
 
     const html = await workOrderPrintService("work-order-uuid-1", "http://localhost:3000");
 
@@ -178,13 +180,13 @@ describe("workOrderPrintService", () => {
     expect(html).toContain("Rp. 500,000.-");
     expect(html).toContain("v1.voucher-uuid-1.sig1");
     expect(html).toContain("JANGAN SAMPAI HILANG");
-    expect(mockRedisSet).toHaveBeenCalled();
+    expect(mockRedisSetnx).toHaveBeenCalled();
   });
 
   it("excludes voucher page on subsequent prints (reprints) when hasTravelAllowance is true", async () => {
     mockDetailRow = MOCK_DB_ROW;
     mockVoucherRow = MOCK_VOUCHER_ROW;
-    mockRedisGetVal = "1"; // reprint
+    mockRedisSetnxVal = 0; // setnx returns 0 (already exists, reprint)
 
     const html = await workOrderPrintService("work-order-uuid-1", "http://localhost:3000");
 
@@ -196,7 +198,25 @@ describe("workOrderPrintService", () => {
     // Should NOT contain the travel allowance voucher card
     expect(html).not.toContain("VOUCHER UANG JALAN");
     expect(html).not.toContain("JANGAN SAMPAI HILANG");
-    expect(mockRedisSet).not.toHaveBeenCalled();
+    expect(mockRedisSetnx).toHaveBeenCalled();
+  });
+
+  it("gracefully falls back to include voucher page when Redis setnx throws an error", async () => {
+    mockDetailRow = MOCK_DB_ROW;
+    mockVoucherRow = MOCK_VOUCHER_ROW;
+    mockRedisSetnxVal = -1; // throws connection error
+
+    const html = await workOrderPrintService("work-order-uuid-1", "http://localhost:3000");
+
+    expect(html).toContain("<!DOCTYPE html>");
+    expect(html).toContain("TM.INT.260110-0017");
+    expect(html).toContain("SALINAN 1 - ARSIP OPERASIONAL KANTOR");
+    expect(html).toContain("SALINAN 2 - ARSIP DRIVER / SOPIR");
+
+    // Falls back to including the voucher card
+    expect(html).toContain("VOUCHER UANG JALAN");
+    expect(html).toContain("JANGAN SAMPAI HILANG");
+    expect(mockRedisSetnx).toHaveBeenCalled();
   });
 
   it("gracefully omits/shows - for material & DO if orderType is trucking_only", async () => {

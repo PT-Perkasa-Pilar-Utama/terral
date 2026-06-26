@@ -60,8 +60,16 @@ export async function workOrderPrintService(
   // Render Page 3 (Voucher Uang Jalan) dynamically if travel allowance is enabled, exists, and not yet printed (reprinted)
   let voucherHtml = "";
   if (detail.hasTravelAllowance) {
-    const hasBeenPrinted = await redis.get(`work-order:printed:${workOrderId}`);
-    if (!hasBeenPrinted) {
+    let isSet = 0;
+    try {
+      isSet = await redis.setnx(`work-order:printed:${workOrderId}`, "1");
+    } catch {
+      // Redis unavailable: fail-safe by allowing print (treat as first print)
+      // TODO(CLEANUP): Clean up "work-order:printed:${workOrderId}" key when a work order is deleted or travel allowance is removed.
+      isSet = 1;
+    }
+
+    if (isSet === 1) {
       const latestVoucher = await findLatestVoucherForPrint(workOrderId, "primary");
       if (latestVoucher) {
         const safeDriverName = escapeHtml(driverName);
@@ -123,9 +131,6 @@ export async function workOrderPrintService(
             </div>
           </div>
         `;
-
-        // Mark as printed for 30 days
-        await redis.set(`work-order:printed:${workOrderId}`, "1", "EX", 30 * 24 * 60 * 60);
       }
     }
   }
