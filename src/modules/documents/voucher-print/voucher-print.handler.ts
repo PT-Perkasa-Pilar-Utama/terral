@@ -3,6 +3,7 @@ import { voucherPrintService } from "./voucher-print.service";
 import type { RouteContext } from "@/middleware/rbac";
 import { UnprocessableEntityError } from "@/lib/errors";
 import { jsonFromUnknown } from "@/lib/http";
+import { config } from "@/lib/config";
 
 /**
  * Handles the print-ready primary voucher document generation request.
@@ -10,7 +11,7 @@ import { jsonFromUnknown } from "@/lib/http";
  * Returns standard JSON error envelope on failure.
  */
 export async function voucherPrintHandler(
-  req: NextRequest,
+  _req: NextRequest,
   _user: unknown,
   ctx: RouteContext,
 ): Promise<Response> {
@@ -23,11 +24,7 @@ export async function voucherPrintHandler(
       throw new UnprocessableEntityError("MISSING_ID", "ID Voucher wajib diisi");
     }
 
-    const host = req.headers.get("host") || "localhost:3000";
-    const proto = req.headers.get("x-forwarded-proto") || "http";
-    const baseUrl = `${proto}://${host}`;
-
-    const html = await voucherPrintService(voucherId, baseUrl);
+    const html = await voucherPrintService(voucherId, config.APP_URL);
 
     return new Response(html, {
       status: 200,
