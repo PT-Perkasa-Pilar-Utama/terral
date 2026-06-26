@@ -1,0 +1,136 @@
+"use client";
+
+import type { JSX } from "react";
+import { useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import type { z } from "@/lib/zod";
+import { materialCreateSchema } from "@/modules/master-data/master-data.schema";
+import type { Material } from "@/modules/master-data/master-data.schema";
+import { Input } from "@/components/input";
+import { Select } from "@/components/dropdown";
+import { SideModal } from "@/components/side-modal";
+
+const formSchema = materialCreateSchema;
+export type FormData = z.infer<typeof formSchema>;
+
+export type MaterialModalProps = {
+  mode: "create" | "edit";
+  material: Material | null;
+  categories: { id: string; name: string }[];
+  isSubmitting: boolean;
+  onClose: () => void;
+  onSubmit: (data: FormData) => Promise<{ error?: { code: string; message: string } } | true>;
+};
+
+export default function MaterialModal({
+  mode,
+  material,
+  categories,
+  isSubmitting,
+  onClose,
+  onSubmit,
+}: MaterialModalProps): JSX.Element {
+  const {
+    register,
+    handleSubmit,
+    setError,
+    reset,
+    formState: { errors },
+  } = useForm<FormData>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      code: "",
+      name: "",
+      category: "",
+      default_unit: "ton",
+    },
+  });
+
+  useEffect(() => {
+    if (mode === "edit" && material) {
+      reset({
+        code: material.code,
+        name: material.name,
+        category: material.category,
+        default_unit: material.default_unit,
+      });
+    } else {
+      reset({
+        code: "",
+        name: "",
+        category: "",
+        default_unit: "ton",
+      });
+    }
+  }, [mode, material, reset]);
+
+  const onFormSubmit = async (data: FormData) => {
+    const result = await onSubmit(data);
+    if (result && typeof result === "object" && result.error) {
+      if (result.error.code === "DUPLICATE_MATERIAL_CODE" || result.error.code === "CONFLICT") {
+        setError("code", { type: "server", message: "Kode Barang/Jasa sudah digunakan" });
+      }
+    }
+  };
+
+  const unitOptions = [
+    { label: "Ton", value: "ton" },
+    { label: "M3", value: "m3" },
+    { label: "RIT", value: "RIT" },
+  ];
+
+  return (
+    <SideModal
+      isOpen={true}
+      onClose={onClose}
+      title={mode === "create" ? "Tambah Barang/Jasa Baru" : "Edit Barang/Jasa"}
+      subtitle="Silakan isi form di bawah dengan benar"
+      isSubmitting={isSubmitting}
+      submitLabel="Simpan"
+      cancelLabel="Batal"
+      formId="material-form"
+    >
+      <form id="material-form" onSubmit={handleSubmit(onFormSubmit)} className="space-y-4">
+        <Input
+          label="Kode Barang/Jasa"
+          mandatory
+          placeholder="Cth: BMI-001"
+          {...register("code")}
+          error={errors.code?.message}
+          disabled={isSubmitting || mode === "edit"}
+          className="uppercase"
+        />
+
+        <Input
+          label="Nama Barang/Jasa"
+          mandatory
+          placeholder="Ketik di sini"
+          {...register("name")}
+          error={errors.name?.message}
+          disabled={isSubmitting}
+        />
+
+        <Select
+          label="Kategori"
+          mandatory
+          placeholder="Pilih Kategori"
+          options={categories.map((c) => ({ label: c.name, value: c.id }))}
+          {...register("category")}
+          error={errors.category?.message}
+          disabled={isSubmitting}
+        />
+
+        <Select
+          label="Satuan Default"
+          mandatory
+          placeholder="Pilih Satuan"
+          options={unitOptions}
+          {...register("default_unit")}
+          error={errors.default_unit?.message}
+          disabled={isSubmitting}
+        />
+      </form>
+    </SideModal>
+  );
+}
