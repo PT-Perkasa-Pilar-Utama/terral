@@ -14,6 +14,7 @@ export const EDITABLE_FIELDS: Record<
       "driver_id",
       "delivery_note_number",
       "delivery_order_number",
+      "has_travel_allowance",
     ]),
     fieldman_2: new Set([]),
     super_admin: new Set([
@@ -29,6 +30,7 @@ export const EDITABLE_FIELDS: Record<
       "delivery_note_number",
       "delivery_order_number",
       "has_travel_allowance",
+      "travel_allowance_amount",
     ]),
   },
   ready_to_process: {
@@ -55,11 +57,12 @@ export const EDITABLE_FIELDS: Record<
       "delivery_note_number",
       "delivery_order_number",
       "has_travel_allowance",
+      "travel_allowance_amount",
     ]),
   },
   done: {
     fieldman_1: new Set([]),
-    fieldman_2: new Set([]),
+    fieldman_2: new Set(["volume"]),
     super_admin: new Set([
       "order_date",
       "order_type",
@@ -73,6 +76,8 @@ export const EDITABLE_FIELDS: Record<
       "delivery_note_number",
       "delivery_order_number",
       "has_travel_allowance",
+      "travel_allowance_amount",
+      "volume",
     ]),
   },
 };

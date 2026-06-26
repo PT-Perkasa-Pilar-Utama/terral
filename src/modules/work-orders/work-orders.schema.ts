@@ -161,6 +161,14 @@ export const workOrderPatchSchema = z
     delivery_note_number: z.string(),
     delivery_order_number: z.string().nullable(),
     has_travel_allowance: z.boolean(),
+    travel_allowance_amount: z.number().int().nonnegative(),
+    volume: z.object({
+      completion_date: z.string(),
+      volume_unit: z.enum(["ton", "m3"]),
+      density: z.number().positive(),
+      loading_volume_tons: z.number().positive(),
+      unloading_volume_tons: z.number().positive(),
+    }),
   })
   .partial();
 export type WorkOrderPatch = z.infer<typeof workOrderPatchSchema>;

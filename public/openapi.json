@@ -5759,6 +5759,47 @@
           },
           "has_travel_allowance": {
             "type": "boolean"
+          },
+          "travel_allowance_amount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "volume": {
+            "type": "object",
+            "properties": {
+              "completion_date": {
+                "type": "string"
+              },
+              "volume_unit": {
+                "type": "string",
+                "enum": [
+                  "ton",
+                  "m3"
+                ]
+              },
+              "density": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true
+              },
+              "loading_volume_tons": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true
+              },
+              "unloading_volume_tons": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true
+              }
+            },
+            "required": [
+              "completion_date",
+              "volume_unit",
+              "density",
+              "loading_volume_tons",
+              "unloading_volume_tons"
+            ]
           }
         }
       },
