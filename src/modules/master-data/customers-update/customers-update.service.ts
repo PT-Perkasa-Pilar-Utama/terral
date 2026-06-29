@@ -60,16 +60,21 @@ export async function customersUpdateService(
       hasChanges = true;
     }
 
-    // Check category (resolve name to id)
-    if (payload.category !== undefined && payload.category !== current.category) {
+    let updatedCategoryName: string | undefined;
+
+    // Check category (resolve name or id)
+    if (payload.category !== undefined) {
       const category = await findCategoryByTypeAndName("customer", payload.category, tx);
       if (!category) {
         throw new ValidationError(`Kategori Pelanggan "${payload.category}" tidak ditemukan`);
       }
-      beforeState.category = current.category;
-      afterState.category = payload.category;
-      updatePatch.categoryId = category.id;
-      hasChanges = true;
+      if (category.name !== current.category && category.id !== current.categoryId) {
+        beforeState.category = current.category;
+        afterState.category = category.name;
+        updatePatch.categoryId = category.id;
+        updatedCategoryName = category.name;
+        hasChanges = true;
+      }
     }
 
     // 4. Return current customer directly if no changes (no-op)
@@ -106,7 +111,7 @@ export async function customersUpdateService(
       code: updated.code,
       name: updated.name,
       inisial: updated.inisial,
-      category: payload.category ?? current.category,
+      category: updatedCategoryName ?? current.category,
       is_active: updated.isActive,
       created_at: (updated.createdAt ?? new Date()).toISOString(),
       updated_at: (updated.updatedAt ?? new Date()).toISOString(),
