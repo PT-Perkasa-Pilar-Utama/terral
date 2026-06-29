@@ -42,7 +42,7 @@ export default function MaterialTable({
         <TableBody>
           {isLoading && <TableLoading colSpan={5} />}
           {!isLoading && data.length === 0 && (
-            <TableEmpty colSpan={5} message="Tidak ada data barang/jasa" />
+            <TableEmpty colSpan={5} message="Tidak ada data Barang dan Jasa" />
           )}
           {!isLoading &&
             data.length > 0 &&

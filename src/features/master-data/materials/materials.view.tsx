@@ -117,7 +117,7 @@ export default function MaterialsView(): JSX.Element {
       {deletingMaterial && (
         <DeleteConfirmModal
           isOpen={!!deletingMaterial}
-          title="Hapus Barang/Jasa"
+          title="Hapus Barang dan Jasa"
           description={"Apa Anda yakin ingin menghapus ini?"}
           confirmLabel="Iya, Hapus"
           isSubmitting={isSubmitting}
