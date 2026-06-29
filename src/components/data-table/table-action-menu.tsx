@@ -43,6 +43,20 @@ const TableActionMenu = forwardRef<TableActionMenuRef, TableActionMenuProps>(
       };
     }, []);
 
+    useEffect(() => {
+      function handleScroll() {
+        setIsOpen(false);
+      }
+
+      if (isOpen) {
+        window.addEventListener("scroll", handleScroll, true);
+      }
+
+      return () => {
+        window.removeEventListener("scroll", handleScroll, true);
+      };
+    }, [isOpen]);
+
     const handleToggle = () => {
       if (!buttonRef.current) return;
       const rect = buttonRef.current.getBoundingClientRect();
