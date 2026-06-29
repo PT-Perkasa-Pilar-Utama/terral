@@ -37,6 +37,7 @@ export function EditSpkView({ workOrderId }: EditSpkViewProps): JSX.Element {
     allowanceAmount,
     isLoadingAllowance,
     canEditAllowanceAmount,
+    canEditTravelAllowanceToggle,
     onAllowanceAmountChange,
     draftLabels,
     updateLabelAction,
@@ -96,6 +97,7 @@ export function EditSpkView({ workOrderId }: EditSpkViewProps): JSX.Element {
               allowanceAmount={allowanceAmount}
               isLoadingAllowance={isLoadingAllowance}
               canEditAllowanceAmount={canEditAllowanceAmount}
+              canEditTravelAllowanceToggle={canEditTravelAllowanceToggle}
               onAllowanceAmountChangeAction={onAllowanceAmountChange}
             />
           </div>

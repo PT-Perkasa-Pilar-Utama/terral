@@ -47,6 +47,7 @@ export type EditSpkPresenterReturn = {
   allowanceAmount: number | null;
   isLoadingAllowance: boolean;
   canEditAllowanceAmount: boolean;
+  canEditTravelAllowanceToggle: boolean;
   onAllowanceAmountChange: (amount: number) => void;
   draftLabels: Record<string, string>;
   updateLabelAction: (field: string, label: string | null) => void;
@@ -161,9 +162,11 @@ export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn
     vehicleId,
   });
 
+  const canEditTravelAllowanceToggle =
+    editableFields.has("has_travel_allowance") && workOrder?.primary_voucher?.status !== "redeemed";
+
   // Super Admin can manually override the travel allowance amount
-  const canEditAllowanceAmount =
-    userRole === "super_admin" && editableFields.has("has_travel_allowance");
+  const canEditAllowanceAmount = userRole === "super_admin" && canEditTravelAllowanceToggle;
 
   // Note: If the user changes any field after a successful save, we must reset the saved state
   // so the 'Kirim' button is disabled until they save their new changes again.
@@ -249,6 +252,7 @@ export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn
     allowanceAmount,
     isLoadingAllowance,
     canEditAllowanceAmount,
+    canEditTravelAllowanceToggle,
     onAllowanceAmountChange,
     draftLabels,
     updateLabelAction,
