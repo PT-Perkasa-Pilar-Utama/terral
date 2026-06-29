@@ -148,25 +148,21 @@ export default function ActionMenu({
             Reprint SPK
           </TableActionLink>
 
-          {hasTravelAllowance &&
-            hasPrimaryVoucherWithKnownStatus &&
-            !isPrimaryVoucherRedeemed &&
-            userRole !== "fieldman_2" && (
-              <TableActionButton
-                onClickAction={handleReprintPrimary}
-                disabled={isReprintingPrimary}
-                isLoading={isReprintingPrimary}
-                icon={<Printer size={14} />}
-                title={isReprintingPrimary ? "Sedang mencetak ulang voucher" : undefined}
-              >
-                Reprint Voucher UJ
-              </TableActionButton>
-            )}
+          {hasTravelAllowance && hasPrimaryVoucherWithKnownStatus && !isPrimaryVoucherRedeemed && (
+            <TableActionButton
+              onClickAction={handleReprintPrimary}
+              disabled={isReprintingPrimary}
+              isLoading={isReprintingPrimary}
+              icon={<Printer size={14} />}
+              title={isReprintingPrimary ? "Sedang mencetak ulang voucher" : undefined}
+            >
+              Reprint Voucher UJ
+            </TableActionButton>
+          )}
 
           {hasAdditionalAllowance &&
             hasAdditionalVoucherWithKnownStatus &&
-            !isAdditionalVoucherRedeemed &&
-            userRole !== "fieldman_2" && (
+            !isAdditionalVoucherRedeemed && (
               <TableActionButton
                 onClickAction={handleReprintAdditional}
                 disabled={isReprintingAdditional}
