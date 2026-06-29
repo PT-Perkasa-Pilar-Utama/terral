@@ -153,38 +153,61 @@ export function useVolumeForm(workOrderId: string, userId: string): VolumeFormRe
           });
           break;
         }
-        case "density_tons":
+        case "density_tons": {
+          // Recalculate paired values using the last-edited source as truth
+          const lt = form.getValues("loading_volume_tons") || 0;
+          const lm = form.getValues("loading_volume_m3") || 0;
+          const ut = form.getValues("unloading_volume_tons") || 0;
+          const um = form.getValues("unloading_volume_m3") || 0;
+          const currentDensityM3 = form.getValues("density_m3") || 1;
+          const newRatio = value > 0 ? currentDensityM3 / value : 1;
+
+          if (lastEditSource.current.loading === "tons" && lt > 0) {
+            form.setValue("loading_volume_m3", roundTo(lt * newRatio, DECIMAL_PRECISION), {
+              shouldValidate: true,
+            });
+          } else if (lm > 0) {
+            form.setValue("loading_volume_tons", roundTo(lm / newRatio, DECIMAL_PRECISION), {
+              shouldValidate: true,
+            });
+          }
+
+          if (lastEditSource.current.unloading === "tons" && ut > 0) {
+            form.setValue("unloading_volume_m3", roundTo(ut * newRatio, DECIMAL_PRECISION), {
+              shouldValidate: true,
+            });
+          } else if (um > 0) {
+            form.setValue("unloading_volume_tons", roundTo(um / newRatio, DECIMAL_PRECISION), {
+              shouldValidate: true,
+            });
+          }
+          break;
+        }
         case "density_m3": {
           // Recalculate paired values using the last-edited source as truth
           const lt = form.getValues("loading_volume_tons") || 0;
           const lm = form.getValues("loading_volume_m3") || 0;
           const ut = form.getValues("unloading_volume_tons") || 0;
           const um = form.getValues("unloading_volume_m3") || 0;
-
-          if (name === "density_tons") {
-            form.setValue("density_m3", value, { shouldValidate: true });
-          } else {
-            form.setValue("density_tons", value, { shouldValidate: true });
-          }
-
-          const safeRatio = value > 0 ? value : 1;
+          const currentDensityTons = form.getValues("density_tons") || 1;
+          const newRatio = currentDensityTons > 0 ? value / currentDensityTons : 1;
 
           if (lastEditSource.current.loading === "tons" && lt > 0) {
-            form.setValue("loading_volume_m3", roundTo(lt / safeRatio, DECIMAL_PRECISION), {
+            form.setValue("loading_volume_m3", roundTo(lt * newRatio, DECIMAL_PRECISION), {
               shouldValidate: true,
             });
           } else if (lm > 0) {
-            form.setValue("loading_volume_tons", roundTo(lm * safeRatio, DECIMAL_PRECISION), {
+            form.setValue("loading_volume_tons", roundTo(lm / newRatio, DECIMAL_PRECISION), {
               shouldValidate: true,
             });
           }
 
           if (lastEditSource.current.unloading === "tons" && ut > 0) {
-            form.setValue("unloading_volume_m3", roundTo(ut / safeRatio, DECIMAL_PRECISION), {
+            form.setValue("unloading_volume_m3", roundTo(ut * newRatio, DECIMAL_PRECISION), {
               shouldValidate: true,
             });
           } else if (um > 0) {
-            form.setValue("unloading_volume_tons", roundTo(um * safeRatio, DECIMAL_PRECISION), {
+            form.setValue("unloading_volume_tons", roundTo(um / newRatio, DECIMAL_PRECISION), {
               shouldValidate: true,
             });
           }
