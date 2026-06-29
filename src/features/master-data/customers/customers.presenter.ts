@@ -116,7 +116,11 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
       return true;
     }
 
-    if (result.error.code === "VALIDATION_ERROR" || result.error.code === "CONFLICT") {
+    if (
+      result.error.code === "VALIDATION_ERROR" ||
+      result.error.code === "CONFLICT" ||
+      result.error.code === "DUPLICATE_CUSTOMER_NAME"
+    ) {
       toast?.error("Pelanggan sudah pernah ditambahkan");
       return { error: { code: result.error.code, message: "Pelanggan sudah pernah ditambahkan" } };
     } else {
@@ -207,6 +211,14 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
       if (result.error.code === "VALIDATION_ERROR") {
         const details = result.error.details?.map((d) => d.message).join(", ");
         toast?.error(`File gagal tersimpan. ${details || "Format file tidak valid"}`);
+      } else if (result.error.code === "DUPLICATE_IMPORT_DATA") {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const details = result.error.details as any[];
+        const count = details?.length || 0;
+        const rows = details?.map((d) => `baris ${d.row}`).join(", ") || "-";
+        toast?.error(
+          `File gagal tersimpan. Terdapat ${count} data duplikat. Data duplikat di ${rows}.`,
+        );
       } else {
         toast?.error("File gagal tersimpan. Terjadi kesalahan.");
       }
