@@ -16,7 +16,7 @@ import { SectionOneDataGrid } from "@/features/work-orders/process/process-spk-i
 import { SectionTwoVolumeReadOnly } from "./detail-spk-impl/section-two-volume-readonly";
 import { SectionThreeAttachmentsReadOnly } from "./detail-spk-impl/section-three-attachments-readonly";
 import { VOUCHER_STATUS_PILL_LABEL } from "@terral/shared";
-import { getWorkOrderBackRoute } from "@/features/work-orders/routing";
+import { getWorkOrderBackRoute, getSpkDisplayNumber } from "@/features/work-orders/routing";
 import { VOUCHER_STATUS_VARIANT } from "@/features/work-orders/voucher-badge";
 import { RedemptionHistoryModal } from "./detail-spk-impl/redemption-history-modal";
 
@@ -84,7 +84,7 @@ export function DetailSpkView({ workOrderId }: DetailSpkViewProps): JSX.Element 
 
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
 
-  const parentTitle = workOrder?.work_order_number ?? workOrderId;
+  const parentTitle = workOrder ? getSpkDisplayNumber(workOrder) : workOrderId;
 
   if (isLoading) {
     return (

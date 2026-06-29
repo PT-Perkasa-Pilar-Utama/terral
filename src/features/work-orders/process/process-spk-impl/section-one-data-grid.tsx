@@ -6,6 +6,7 @@ import { PencilLine, CheckCheck } from "lucide-react";
 import Button from "@/components/button";
 import { LinkButton } from "@/components/button";
 import { formatDisplayDateIndo, formatCurrency } from "@/lib/utils";
+import { getSpkDisplayNumber } from "@/features/work-orders/routing";
 
 export type SectionOneDataGridProps = {
   workOrder: WorkOrderDetail;
@@ -29,7 +30,7 @@ function formatVehicleType(type: "internal" | "external"): string {
 
 function buildGridColumns(wo: WorkOrderDetail): [GridCell[], GridCell[], GridCell[]] {
   const column1: GridCell[] = [
-    { label: "Nomor SPK", value: wo.work_order_number },
+    { label: "Nomor SPK", value: getSpkDisplayNumber(wo) },
     { label: "Tanggal Order", value: formatDisplayDateIndo(wo.order_date) },
     { label: "Jenis Order", value: formatOrderType(wo.order_type) },
     { label: "Nama Pelanggan", value: wo.customer.name },

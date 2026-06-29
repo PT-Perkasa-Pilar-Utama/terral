@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/page-header";
 import { PageContent } from "@/components/page-content";
 import Button from "@/components/button";
 import { Loader2, ChevronDown, Save, Send } from "lucide-react";
+import { getSpkDisplayNumber } from "@/features/work-orders/routing";
 
 const ReadOnlyDropdown = ({
   label,
@@ -92,7 +93,7 @@ export default function AddAllowanceView({ spkId }: { spkId: string }): JSX.Elem
   return (
     <PageContainer>
       <PageHeader
-        parentTitle={spkData.work_order_number}
+        parentTitle={getSpkDisplayNumber(spkData)}
         title="UANG JALAN TAMBAHAN"
         onBack={handleBack}
       />
