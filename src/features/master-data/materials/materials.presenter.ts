@@ -61,7 +61,7 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
     { id: "Material Batu", name: "Material Batu" },
     { id: "Material Pasir", name: "Material Pasir" },
     { id: "Material Campuran", name: "Material Campuran" },
-    { id: "Jasa Angkut", name: "Jasa Angkut" },
+    { id: "Jasa Angkut (Trucking Only)", name: "Jasa Angkut (Trucking Only)" },
   ]);
 
   const toast = useContext(ToastContext);
@@ -175,7 +175,7 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
       const url = window.URL.createObjectURL(result.data);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "template-barang-jasa.xlsx";
+      a.download = "Template Barang dan Jasa.xlsx";
       a.click();
       window.URL.revokeObjectURL(url);
     } else {

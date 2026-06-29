@@ -68,7 +68,7 @@ export default function MaterialsView(): JSX.Element {
           onExport={handleExport}
           onCreateClick={() => setModalMode("create")}
           isSubmitting={isSubmitting}
-          itemName="Barang/Jasa"
+          itemName="Barang dan Jasa"
         />
 
         <MaterialTable
@@ -118,12 +118,7 @@ export default function MaterialsView(): JSX.Element {
         <DeleteConfirmModal
           isOpen={!!deletingMaterial}
           title="Hapus Barang/Jasa"
-          description={
-            <>
-              Apa Anda yakin ingin menghapus data barang/jasa{" "}
-              <strong>{deletingMaterial.name}</strong> ini?
-            </>
-          }
+          description={"Apa Anda yakin ingin menghapus ini?"}
           confirmLabel="Iya, Hapus"
           isSubmitting={isSubmitting}
           onClose={() => setDeletingMaterial(null)}

@@ -84,7 +84,7 @@ export default function MaterialModal({
     <SideModal
       isOpen={true}
       onClose={onClose}
-      title={mode === "create" ? "Tambah Material Baru" : "Edit Material"}
+      title={mode === "create" ? "Tambah Material Baru" : "Edit Barang Jasa"}
       subtitle="Silakan isi form di bawah dengan benar"
       isSubmitting={isSubmitting}
       submitLabel="Simpan"
