@@ -32,9 +32,9 @@ export default function MaterialTable({
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Kode Barang/Jasa</TableHead>
-            <TableHead>Nama Barang/Jasa</TableHead>
-            <TableHead>Kategori</TableHead>
+            <TableHead>Kode ID Barang</TableHead>
+            <TableHead>Nama Barang dan Jasa</TableHead>
+            <TableHead>Kategori Barang Jasa</TableHead>
             <TableHead>Satuan</TableHead>
             <TableHead className="w-[80px]">Action</TableHead>
           </TableRow>
@@ -58,14 +58,14 @@ export default function MaterialTable({
                       icon={<Edit2 size={16} />}
                       onClickAction={() => onEditAction(row)}
                     >
-                      Edit Data
+                      Edit Barang Jasa
                     </TableActionButton>
                     <TableActionButton
                       icon={<Trash2 size={16} className="text-red-500" />}
                       onClickAction={() => onDeleteAction(row)}
                       className="text-red-600 hover:text-red-700 hover:bg-red-50"
                     >
-                      Hapus Data
+                      Hapus Barang Jasa
                     </TableActionButton>
                   </TableActionMenu>
                 </TableCell>

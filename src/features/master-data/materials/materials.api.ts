@@ -36,8 +36,7 @@ export const materialsApi = {
           },
         };
       }
-    } catch (err) {
-      console.error("[materialsApi] Malformed response:", err);
+    } catch {
       return {
         ok: false,
         error: {
