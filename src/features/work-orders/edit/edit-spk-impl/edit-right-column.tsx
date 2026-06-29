@@ -22,6 +22,7 @@ type EditRightColumnProps = {
   allowanceAmount: number | null;
   isLoadingAllowance: boolean;
   canEditAllowanceAmount: boolean;
+  canEditTravelAllowanceToggle: boolean;
   onAllowanceAmountChangeAction: (amount: number) => void;
 };
 
@@ -37,6 +38,7 @@ export function EditRightColumn({
   allowanceAmount,
   isLoadingAllowance,
   canEditAllowanceAmount,
+  canEditTravelAllowanceToggle,
   onAllowanceAmountChangeAction,
 }: EditRightColumnProps): JSX.Element {
   const getAllowanceDisplayValue = (): string => {
@@ -198,7 +200,7 @@ export function EditRightColumn({
 
       <EditableField
         isEditing={editingFields.has("has_travel_allowance")}
-        canEdit={editableFields.has("has_travel_allowance")}
+        canEdit={canEditTravelAllowanceToggle}
         onToggleEditAction={() => onToggleFieldAction("has_travel_allowance")}
         lockedReason="Hanya Super Admin yang dapat mengedit Uang Jalan Dimuka"
         disabledEditButton={editingFields.size > 0 && !editingFields.has("has_travel_allowance")}
