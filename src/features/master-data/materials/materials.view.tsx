@@ -54,6 +54,7 @@ export default function MaterialsView(): JSX.Element {
             variant="outline"
             onClick={handleDownloadTemplate}
             disabled={isSubmitting}
+            title={isSubmitting ? "Sedang memproses" : undefined}
             className="w-full sm:w-auto whitespace-nowrap shrink-0"
           >
             <Download size={16} /> Download Template
