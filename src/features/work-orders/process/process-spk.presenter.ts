@@ -1,18 +1,19 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { useRouter } from "next/navigation";
 import type { WorkOrderDetail } from "@/modules/work-orders/work-orders.schema";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
-import { saveDraft, clearDraft, readDraft } from "@/lib/local-draft";
+import { saveDraft, readDraft } from "@/lib/local-draft";
 import { processSpkApi } from "./process-spk.api";
 import { useVolumeForm } from "./process-spk-impl/use-volume-form";
 import type { VolumeFormReturn } from "./process-spk-impl/use-volume-form";
 import { useAttachmentUpload } from "./process-spk-impl/use-attachment-upload";
 import type { AttachmentUploadReturn } from "./process-spk-impl/use-attachment-upload";
 
-type ProcessStep = "section_one" | "section_two" | "section_three" | "all_complete";
+import { useFooterActions } from "./process-spk-impl/use-footer-actions";
+
+export type ProcessStep = "section_one" | "section_two" | "section_three" | "all_complete";
 
 export type ProcessSpkPresenterReturn = {
   workOrder: WorkOrderDetail | null;
@@ -45,7 +46,7 @@ export type ProcessSpkPresenterReturn = {
 export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenterReturn {
   const { user } = useAuth();
   const { toast } = useToast();
-  const router = useRouter();
+
   const userId = user?.id ?? "anonymous";
 
   const [workOrder, setWorkOrder] = useState<WorkOrderDetail | null>(null);
@@ -56,10 +57,6 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
   const [sectionOneExpanded, setSectionOneExpanded] = useState(true);
   const [sectionTwoExpanded, setSectionTwoExpanded] = useState(false);
   const [sectionThreeExpanded, setSectionThreeExpanded] = useState(false);
-
-  const [isSimpanDone, setIsSimpanDone] = useState(false);
-  const [isSimpanLoading, setIsSimpanLoading] = useState(false);
-  const [isKirimLoading, setIsKirimLoading] = useState(false);
 
   const volumeForm = useVolumeForm(workOrderId, userId);
   const attachmentUpload = useAttachmentUpload(workOrderId);
@@ -172,6 +169,26 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
     toast.success("Section I telah diverifikasi");
   }, [toast, sectionOneDraftKey]);
 
+  const {
+    setIsSimpanDone,
+    isSimpanEnabled,
+    isKirimEnabled,
+    isSimpanLoading,
+    isKirimLoading,
+    handleFooterSimpan,
+    handleFooterKirim,
+  } = useFooterActions({
+    mode,
+    workOrder,
+    workOrderId,
+    processStep,
+    setProcessStep,
+    volumeForm,
+    attachmentUpload,
+    sectionOneDraftKey,
+    sectionTwoDraftKey,
+  });
+
   const handleSectionTwoSave = useCallback(async () => {
     const isSaved = await volumeForm.handleSave();
     if (isSaved) {
@@ -182,102 +199,7 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
         setIsSimpanDone(true);
       }
     }
-  }, [volumeForm, mode]);
-
-  const isSimpanEnabled =
-    mode === "edit_done"
-      ? (volumeForm.form.formState.isDirty || attachmentUpload.isDirty) &&
-        !isSimpanLoading &&
-        !isSimpanDone
-      : (processStep === "section_three" || processStep === "all_complete") &&
-        attachmentUpload.allMandatoryUploaded &&
-        !isSimpanDone &&
-        !isSimpanLoading;
-
-  const isKirimEnabled = isSimpanDone && !isKirimLoading;
-
-  const handleFooterSimpan = useCallback(async () => {
-    const isValid = await volumeForm.form.trigger();
-    if (!isValid) {
-      toast.error("Lengkapi data volume sebelum menyimpan");
-      return;
-    }
-
-    setIsSimpanLoading(true);
-    try {
-      saveDraft(sectionTwoDraftKey, volumeForm.form.getValues());
-      setIsSimpanDone(true);
-      if (mode === "process") {
-        setProcessStep("all_complete");
-      }
-      toast.success(
-        mode === "edit_done" ? "Perubahan SPK berhasil disimpan" : "Lampiran SPK berhasil disimpan",
-      );
-    } finally {
-      setIsSimpanLoading(false);
-    }
-  }, [volumeForm.form, sectionTwoDraftKey, toast, mode]);
-
-  const handleFooterKirim = useCallback(async () => {
-    if (!workOrder) return;
-
-    setIsKirimLoading(true);
-
-    const formValues = volumeForm.form.getValues();
-
-    if (
-      formValues.density_tons === undefined ||
-      Number.isNaN(formValues.density_tons) ||
-      formValues.loading_volume_tons === undefined ||
-      formValues.unloading_volume_tons === undefined
-    ) {
-      toast.error("Data volume tidak lengkap");
-      setIsKirimLoading(false);
-      return;
-    }
-
-    const result =
-      mode === "edit_done"
-        ? await processSpkApi.editSubmit(workOrderId, {
-            volume: {
-              completion_date: formValues.completion_date,
-              volume_unit: formValues.volume_unit ?? "ton",
-              density: formValues.density_tons,
-              loading_volume_tons: formValues.loading_volume_tons,
-              unloading_volume_tons: formValues.unloading_volume_tons,
-            },
-          })
-        : await processSpkApi.processSubmit(workOrderId, {
-            volume: {
-              completion_date: formValues.completion_date,
-              volume_unit: formValues.volume_unit ?? "ton",
-              density: formValues.density_tons,
-              loading_volume_tons: formValues.loading_volume_tons,
-              unloading_volume_tons: formValues.unloading_volume_tons,
-            },
-          });
-
-    if (result.ok) {
-      clearDraft(sectionOneDraftKey);
-      clearDraft(sectionTwoDraftKey);
-      toast.success(
-        mode === "edit_done" ? "Perubahan SPK berhasil dikirim" : "SPK berhasil diproses",
-      );
-      router.push("/work-orders/done");
-    } else {
-      toast.error(result.error.message);
-      setIsKirimLoading(false);
-    }
-  }, [
-    workOrder,
-    workOrderId,
-    volumeForm.form,
-    sectionOneDraftKey,
-    sectionTwoDraftKey,
-    toast,
-    router,
-    mode,
-  ]);
+  }, [volumeForm, mode, setIsSimpanDone]);
 
   return {
     workOrder,
