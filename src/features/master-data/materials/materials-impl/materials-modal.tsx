@@ -65,11 +65,11 @@ export default function MaterialModal({
     }
   }, [mode, material, reset]);
 
-  const onFormSubmit = async (data: FormData) => {
+  const onFormSubmit = async (data: FormData): Promise<void> => {
     const result = await onSubmit(data);
     if (result && typeof result === "object" && result.error) {
       if (result.error.code === "DUPLICATE_MATERIAL_CODE" || result.error.code === "CONFLICT") {
-        setError("code", { type: "server", message: "Kode Barang/Jasa sudah digunakan" });
+        setError("code", { type: "server", message: "Kode ID Barang sudah tersimpan" });
       }
     }
   };
@@ -84,7 +84,7 @@ export default function MaterialModal({
     <SideModal
       isOpen={true}
       onClose={onClose}
-      title={mode === "create" ? "Tambah Barang/Jasa Baru" : "Edit Barang/Jasa"}
+      title={mode === "create" ? "Tambah Material Baru" : "Edit Material"}
       subtitle="Silakan isi form di bawah dengan benar"
       isSubmitting={isSubmitting}
       submitLabel="Simpan"
@@ -93,7 +93,7 @@ export default function MaterialModal({
     >
       <form id="material-form" onSubmit={handleSubmit(onFormSubmit)} className="space-y-4">
         <Input
-          label="Kode Barang/Jasa"
+          label="Kode ID Barang"
           mandatory
           placeholder="Cth: BMI-001"
           {...register("code")}
@@ -103,7 +103,7 @@ export default function MaterialModal({
         />
 
         <Input
-          label="Nama Barang/Jasa"
+          label="Nama Barang dan Jasa"
           mandatory
           placeholder="Ketik di sini"
           {...register("name")}
@@ -112,7 +112,7 @@ export default function MaterialModal({
         />
 
         <Select
-          label="Kategori"
+          label="Kategori Barang Jasa"
           mandatory
           placeholder="Pilih Kategori"
           options={categories.map((c) => ({ label: c.name, value: c.id }))}

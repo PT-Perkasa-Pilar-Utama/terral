@@ -110,15 +110,15 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
     setIsSubmitting(false);
 
     if (result.ok) {
-      toast?.success("Barang/Jasa baru berhasil ditambahkan");
+      toast?.success("Barang dan Jasa baru berhasil ditambahkan");
       setModalMode(null);
       await fetchList();
       return true;
     }
 
     if (result.error.code === "DUPLICATE_MATERIAL_CODE" || result.error.code === "CONFLICT") {
-      toast?.error("Kode Barang/Jasa sudah digunakan");
-      return { error: { code: result.error.code, message: "Kode Barang/Jasa sudah digunakan" } };
+      toast?.error("Kode ID Barang sudah tersimpan");
+      return { error: { code: result.error.code, message: "Kode ID Barang sudah tersimpan" } };
     } else {
       toast?.error("Gagal menambahkan barang/jasa");
       return { error: { code: "UNKNOWN", message: "Gagal menambahkan barang/jasa" } };
@@ -136,7 +136,7 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
     setIsSubmitting(false);
 
     if (result.ok) {
-      toast?.success("Data Barang/Jasa berhasil diperbaharui");
+      toast?.success("Barang dan Jasa berhasil diperbaharui");
       setModalMode(null);
       setEditingMaterial(null);
       await fetchList();
@@ -144,8 +144,8 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
     }
 
     if (result.error.code === "DUPLICATE_MATERIAL_CODE" || result.error.code === "CONFLICT") {
-      toast?.error("Kode Barang/Jasa sudah digunakan");
-      return { error: { code: result.error.code, message: "Kode Barang/Jasa sudah digunakan" } };
+      toast?.error("Kode ID Barang sudah tersimpan");
+      return { error: { code: result.error.code, message: "Kode ID Barang sudah tersimpan" } };
     }
 
     toast?.error("Gagal memperbarui data barang/jasa");
@@ -159,7 +159,7 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
     setIsSubmitting(false);
 
     if (result.ok) {
-      toast?.success("Barang/Jasa berhasil dihapus");
+      toast?.success("Barang dan Jasa berhasil dihapus");
       setDeletingMaterial(null);
       await fetchList();
       return true;
@@ -206,11 +206,11 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
     setIsSubmitting(false);
 
     if (result.ok) {
-      toast?.success("Data Barang/Jasa berhasil diimpor");
+      toast?.success("Barang dan Jasa baru berhasil ditambahkan");
       await fetchList();
     } else {
       if (result.error.code === "DUPLICATE_IMPORT_DATA") {
-        toast?.error("Gagal menyimpan file. Terdapat data duplikat.");
+        toast?.error(result.error.message);
       } else if (
         result.error.code === "INVALID_FILE_FORMAT" ||
         result.error.code === "FILE_TOO_LARGE"
