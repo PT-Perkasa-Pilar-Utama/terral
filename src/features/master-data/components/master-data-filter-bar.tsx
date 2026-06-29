@@ -14,6 +14,8 @@ export type MasterDataFilterBarProps = {
   onCreateClick: () => void;
   isSubmitting?: boolean;
   itemName?: string;
+  importLabel?: string;
+  exportLabel?: string;
 };
 
 export default function MasterDataFilterBar({
@@ -24,6 +26,8 @@ export default function MasterDataFilterBar({
   onCreateClick,
   isSubmitting = false,
   itemName = "Data",
+  importLabel,
+  exportLabel,
 }: MasterDataFilterBarProps): JSX.Element {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -62,7 +66,7 @@ export default function MasterDataFilterBar({
               disabled={isSubmitting}
               className="w-full sm:w-auto whitespace-nowrap"
             >
-              <Download size={16} /> Export {itemName}
+              <Download size={16} /> {exportLabel || `Export ${itemName}`}
             </Button>
           )}
 
@@ -81,7 +85,7 @@ export default function MasterDataFilterBar({
                 disabled={isSubmitting}
                 className="w-full sm:w-auto whitespace-nowrap"
               >
-                <Upload size={16} /> Import {itemName}
+                <Upload size={16} /> {importLabel || `Import ${itemName}`}
               </Button>
             </>
           )}
