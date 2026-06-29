@@ -212,10 +212,18 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
         const details = result.error.details?.map((d) => d.message).join(", ");
         toast?.error(`File gagal tersimpan. ${details || "Format file tidak valid"}`);
       } else if (result.error.code === "DUPLICATE_IMPORT_DATA") {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const details = result.error.details as any[];
-        const count = details?.length || 0;
-        const rows = details?.map((d) => `baris ${d.row}`).join(", ") || "-";
+        const rawDetails: unknown = result.error.details;
+        const details = Array.isArray(rawDetails)
+          ? rawDetails.filter(
+              (d): d is { row: number } =>
+                typeof d === "object" &&
+                d !== null &&
+                "row" in d &&
+                typeof (d as { row: unknown }).row === "number",
+            )
+          : [];
+        const count = details.length;
+        const rows = details.map((d) => `baris ${d.row}`).join(", ") || "-";
         toast?.error(
           `File gagal tersimpan. Terdapat ${count} data duplikat. Data duplikat di ${rows}.`,
         );
