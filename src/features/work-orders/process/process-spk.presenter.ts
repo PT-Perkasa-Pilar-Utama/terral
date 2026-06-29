@@ -178,8 +178,11 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
       setProcessStep("section_three");
       setSectionTwoExpanded(false);
       setSectionThreeExpanded(true);
+      if (mode === "edit_done") {
+        setIsSimpanDone(true);
+      }
     }
-  }, [volumeForm]);
+  }, [volumeForm, mode]);
 
   const isSimpanEnabled =
     mode === "edit_done"

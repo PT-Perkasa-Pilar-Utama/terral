@@ -161,22 +161,31 @@ export function useVolumeForm(workOrderId: string, userId: string): VolumeFormRe
           const ut = form.getValues("unloading_volume_tons") || 0;
           const um = form.getValues("unloading_volume_m3") || 0;
 
+          // Sync the two density fields so they are identical in the UI state
+          if (name === "density_tons") {
+            form.setValue("density_m3", value, { shouldValidate: true });
+          } else {
+            form.setValue("density_tons", value, { shouldValidate: true });
+          }
+
+          const safeRatio = value > 0 ? value : 1;
+
           if (lastEditSource.current.loading === "tons" && lt > 0) {
-            form.setValue("loading_volume_m3", roundTo(lt * safeRatio, DECIMAL_PRECISION), {
+            form.setValue("loading_volume_m3", roundTo(lt / safeRatio, DECIMAL_PRECISION), {
               shouldValidate: true,
             });
           } else if (lm > 0) {
-            form.setValue("loading_volume_tons", roundTo(lm / safeRatio, DECIMAL_PRECISION), {
+            form.setValue("loading_volume_tons", roundTo(lm * safeRatio, DECIMAL_PRECISION), {
               shouldValidate: true,
             });
           }
 
           if (lastEditSource.current.unloading === "tons" && ut > 0) {
-            form.setValue("unloading_volume_m3", roundTo(ut * safeRatio, DECIMAL_PRECISION), {
+            form.setValue("unloading_volume_m3", roundTo(ut / safeRatio, DECIMAL_PRECISION), {
               shouldValidate: true,
             });
           } else if (um > 0) {
-            form.setValue("unloading_volume_tons", roundTo(um / safeRatio, DECIMAL_PRECISION), {
+            form.setValue("unloading_volume_tons", roundTo(um * safeRatio, DECIMAL_PRECISION), {
               shouldValidate: true,
             });
           }
