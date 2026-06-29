@@ -238,5 +238,5 @@ export {
 
 export {
   findCategories,
-  findCategoryByTypeAndName,
+  findCategoryByTypeAndNameOrId,
 } from "./master-data-repository-impl/categories.queries";

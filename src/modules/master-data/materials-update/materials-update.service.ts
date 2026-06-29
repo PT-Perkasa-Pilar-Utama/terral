@@ -1,6 +1,6 @@
 import { db } from "@/db/client";
 import {
-  findCategoryByTypeAndName,
+  findCategoryByTypeAndNameOrId,
   findMaterialById,
   findMaterialByCode,
   updateMaterial,
@@ -69,7 +69,7 @@ export async function materialsUpdateService(
 
     // Check category (resolve name to id)
     if (payload.category !== undefined && payload.category !== current.category) {
-      const category = await findCategoryByTypeAndName("material", payload.category, tx);
+      const category = await findCategoryByTypeAndNameOrId("material", payload.category, tx);
       if (!category) {
         throw new ValidationError(`Kategori "${payload.category}" tidak ditemukan`);
       }

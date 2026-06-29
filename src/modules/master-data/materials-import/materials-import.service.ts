@@ -1,6 +1,6 @@
 import { db } from "@/db/client";
 import {
-  findCategoryByTypeAndName,
+  findCategoryByTypeAndNameOrId,
   findMaterialsByCodes,
   insertMaterial,
 } from "../master-data.repository";
@@ -111,7 +111,7 @@ export async function materialsImportService(
         });
         continue;
       }
-      const category = await findCategoryByTypeAndName("material", row.category, tx);
+      const category = await findCategoryByTypeAndNameOrId("material", row.category, tx);
       if (!category || !category.id) {
         dbConflicts.push({
           row: row.rowNumber,
