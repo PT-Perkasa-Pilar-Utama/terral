@@ -2,12 +2,11 @@
 
 import { useState, useEffect, useCallback, useContext } from "react";
 import { usersApi } from "./users.api";
-import type { UserCreate, UserPatch } from "./users.api";
-import type { UserRow } from "./users-impl/types";
+import type { User, UserCreate, UserPatch } from "@/modules/master-data/master-data.schema";
 import { ToastContext } from "@/components/toast";
 
 export type UsersPresenterReturn = {
-  data: UserRow[];
+  data: User[];
   isLoading: boolean;
   page: number;
   limit: number;
@@ -19,11 +18,11 @@ export type UsersPresenterReturn = {
 
   modalMode: "create" | "edit" | null;
   setModalMode: (mode: "create" | "edit" | null) => void;
-  editingUser: UserRow | null;
-  setEditingUser: (user: UserRow | null) => void;
+  editingUser: User | null;
+  setEditingUser: (user: User | null) => void;
 
-  deletingUser: UserRow | null;
-  setDeletingUser: (user: UserRow | null) => void;
+  deletingUser: User | null;
+  setDeletingUser: (user: User | null) => void;
 
   isSubmitting: boolean;
   handleCreate: (data: UserCreate) => Promise<{ error?: { code: string; message: string } } | true>;
@@ -36,7 +35,7 @@ export type UsersPresenterReturn = {
 const DUPLICATE_USERNAME_MESSAGE = "Username sudah dipakai";
 
 export function useUsersPresenter(): UsersPresenterReturn {
-  const [data, setData] = useState<UserRow[]>([]);
+  const [data, setData] = useState<User[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [totalCount, setTotalCount] = useState(0);
 
@@ -47,8 +46,8 @@ export function useUsersPresenter(): UsersPresenterReturn {
   const [debouncedQuery, setDebouncedQuery] = useState("");
 
   const [modalMode, setModalMode] = useState<"create" | "edit" | null>(null);
-  const [editingUser, setEditingUser] = useState<UserRow | null>(null);
-  const [deletingUser, setDeletingUser] = useState<UserRow | null>(null);
+  const [editingUser, setEditingUser] = useState<User | null>(null);
+  const [deletingUser, setDeletingUser] = useState<User | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const toast = useContext(ToastContext);

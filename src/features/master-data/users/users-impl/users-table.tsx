@@ -11,14 +11,14 @@ import {
 } from "@/components/table";
 import TableActionMenu, { TableActionButton } from "@/components/data-table/table-action-menu";
 import { Edit2, Trash2 } from "lucide-react";
-import type { UserRow } from "./types";
+import type { User } from "@/modules/master-data/master-data.schema";
 import RoleBadge from "./role-badge";
 
 export type UserTableProps = {
-  data: UserRow[];
+  data: User[];
   isLoading: boolean;
-  onEditAction: (user: UserRow) => void;
-  onDeleteAction: (user: UserRow) => void;
+  onEditAction: (user: User) => void;
+  onDeleteAction: (user: User) => void;
 };
 
 export default function UserTable({

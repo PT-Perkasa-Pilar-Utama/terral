@@ -92,7 +92,7 @@ export default function UsersView(): JSX.Element {
 
       {deletingUser && (
         <DeleteConfirmModal
-          isOpen={!!deletingUser}
+          isOpen={true}
           title="Hapus User"
           description={
             <>

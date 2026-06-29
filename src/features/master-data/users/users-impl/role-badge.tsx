@@ -1,8 +1,13 @@
 import type { JSX } from "react";
-import type { UserRole } from "./types";
-import { ROLE_LABELS } from "./types";
+import type { User } from "@/modules/master-data/master-data.schema";
 
-const ROLE_BADGE_CLASS: Record<UserRole, string> = {
+export const ROLE_LABELS: Record<User["role"], string> = {
+  fieldman_1: "Fieldman 1",
+  fieldman_2: "Fieldman 2",
+  super_admin: "Super Admin",
+};
+
+const ROLE_BADGE_CLASS: Record<User["role"], string> = {
   fieldman_1:
     "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border bg-green-100 text-green-700 border-green-200",
   fieldman_2:
@@ -11,14 +16,14 @@ const ROLE_BADGE_CLASS: Record<UserRole, string> = {
     "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border bg-blue-100 text-blue-700 border-blue-200",
 };
 
-const ROLE_DOT_CLASS: Record<UserRole, string> = {
+const ROLE_DOT_CLASS: Record<User["role"], string> = {
   fieldman_1: "w-1.5 h-1.5 rounded-full bg-green-500",
   fieldman_2: "w-1.5 h-1.5 rounded-full bg-purple-500",
   super_admin: "w-1.5 h-1.5 rounded-full bg-blue-500",
 };
 
 export type RoleBadgeProps = {
-  role: UserRole;
+  role: User["role"];
 };
 
 export default function RoleBadge({ role }: RoleBadgeProps): JSX.Element {
