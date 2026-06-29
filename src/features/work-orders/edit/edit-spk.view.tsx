@@ -6,6 +6,7 @@ import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 import { PageContent } from "@/components/page-content";
 import { useEditSpkPresenter } from "./edit-spk.presenter";
+import { getSpkDisplayNumber } from "@/features/work-orders/routing";
 import { EditLeftColumn } from "./edit-spk-impl/edit-left-column";
 import { EditRightColumn } from "./edit-spk-impl/edit-right-column";
 import { EditActionButtons } from "./edit-spk-impl/edit-action-buttons";
@@ -39,7 +40,7 @@ export function EditSpkView({ workOrderId }: EditSpkViewProps): JSX.Element {
     updateLabelAction,
   } = useEditSpkPresenter(workOrderId);
 
-  const parentTitle = workOrder?.work_order_number ?? workOrderId;
+  const parentTitle = workOrder ? getSpkDisplayNumber(workOrder) : workOrderId;
 
   if (isLoading) {
     return (

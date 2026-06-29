@@ -4,6 +4,7 @@ import type { JSX } from "react";
 import { X } from "lucide-react";
 import type { WorkOrderDetail } from "@/modules/work-orders/work-orders.schema";
 import { formatDisplayDateIndo, formatCurrency, truncateUuid, formatTime } from "@/lib/utils";
+import { getSpkDisplayNumber } from "@/features/work-orders/routing";
 import { PageHeader } from "@/components/page-header";
 import { PageContent } from "@/components/page-content";
 import {
@@ -110,7 +111,7 @@ export function RedemptionHistoryModal({
   return (
     <div className="flex-1 flex flex-col bg-gray-50 w-full animate-in fade-in duration-200">
       <PageHeader
-        parentTitle={workOrder.work_order_number || workOrder.id}
+        parentTitle={getSpkDisplayNumber(workOrder)}
         title="RIWAYAT PENCAIRAN"
         hideBackButton={true}
         rightSlot={
