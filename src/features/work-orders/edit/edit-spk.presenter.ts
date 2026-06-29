@@ -45,6 +45,8 @@ export type EditSpkPresenterReturn = {
   hasTravelAllowance: boolean;
   allowanceAmount: number | null;
   isLoadingAllowance: boolean;
+  canEditAllowanceAmount: boolean;
+  onAllowanceAmountChange: (amount: number) => void;
   draftLabels: Record<string, string>;
   updateLabelAction: (field: string, label: string | null) => void;
 };
@@ -197,6 +199,14 @@ export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasTravelAllowance, originId, destinationId, vehicleId]);
 
+  // Super Admin can manually override the travel allowance amount
+  const canEditAllowanceAmount =
+    userRole === "super_admin" && editableFields.has("has_travel_allowance");
+
+  const onAllowanceAmountChange = useCallback((amount: number) => {
+    setAllowanceAmount(amount);
+  }, []);
+
   // Note: If the user changes any field after a successful save, we must reset the saved state
   // so the 'Kirim' button is disabled until they save their new changes again.
   useEffect(() => {
@@ -227,6 +237,11 @@ export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn
     const currentValues = form.getValues();
     const patch = computePatch(originalValues, currentValues, editableFields);
 
+    // Include manual travel allowance amount override for Super Admin
+    if (canEditAllowanceAmount && allowanceAmount !== null) {
+      patch.travel_allowance_amount = allowanceAmount;
+    }
+
     const result = await editSpkApi.updateWorkOrder(workOrderId, patch);
     if (result.ok) {
       clearDraft(draftKey);
@@ -244,6 +259,8 @@ export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn
     draftKey,
     labelsDraftKey,
     editableFields,
+    canEditAllowanceAmount,
+    allowanceAmount,
     toast,
     router,
     workOrder,
@@ -273,6 +290,8 @@ export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn
     hasTravelAllowance,
     allowanceAmount,
     isLoadingAllowance,
+    canEditAllowanceAmount,
+    onAllowanceAmountChange,
     draftLabels,
     updateLabelAction,
   };

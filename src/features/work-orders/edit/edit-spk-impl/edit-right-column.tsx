@@ -21,6 +21,8 @@ type EditRightColumnProps = {
   hasTravelAllowance: boolean;
   allowanceAmount: number | null;
   isLoadingAllowance: boolean;
+  canEditAllowanceAmount: boolean;
+  onAllowanceAmountChangeAction: (amount: number) => void;
 };
 
 export function EditRightColumn({
@@ -34,6 +36,8 @@ export function EditRightColumn({
   hasTravelAllowance,
   allowanceAmount,
   isLoadingAllowance,
+  canEditAllowanceAmount,
+  onAllowanceAmountChangeAction,
 }: EditRightColumnProps): JSX.Element {
   const getAllowanceDisplayValue = (): string => {
     if (isLoadingAllowance) return "";
@@ -223,15 +227,36 @@ export function EditRightColumn({
             <span className="text-xs text-gray-400 whitespace-nowrap font-normal">(opsional)</span>
           </div>
           <div className="flex-1 min-w-0">
-            <input
-              type="text"
-              placeholder={isLoadingAllowance ? "Menghitung..." : undefined}
-              disabled
-              value={getAllowanceDisplayValue()}
-              aria-label="Nominal uang jalan"
-              readOnly
-              className="w-full border rounded px-3 py-2 text-sm placeholder-gray-400 focus:outline-none transition-colors bg-gray-100 text-gray-400 border-gray-300 cursor-not-allowed"
-            />
+            {canEditAllowanceAmount && editingFields.has("has_travel_allowance") ? (
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-500">
+                  Rp
+                </span>
+                <input
+                  type="number"
+                  min={0}
+                  step={1000}
+                  placeholder="Masukkan nominal..."
+                  value={allowanceAmount ?? ""}
+                  onChange={(e) => {
+                    const val = e.target.value === "" ? 0 : Number(e.target.value);
+                    onAllowanceAmountChangeAction(val);
+                  }}
+                  aria-label="Nominal uang jalan"
+                  className="w-full border rounded pl-9 pr-3 py-2 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors bg-white text-gray-700 border-gray-300"
+                />
+              </div>
+            ) : (
+              <input
+                type="text"
+                placeholder={isLoadingAllowance ? "Menghitung..." : undefined}
+                disabled
+                value={getAllowanceDisplayValue()}
+                aria-label="Nominal uang jalan"
+                readOnly
+                className="w-full border rounded px-3 py-2 text-sm placeholder-gray-400 focus:outline-none transition-colors bg-gray-100 text-gray-400 border-gray-300 cursor-not-allowed"
+              />
+            )}
           </div>
         </div>
       </EditableField>
