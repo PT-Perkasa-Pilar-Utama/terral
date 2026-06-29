@@ -8,18 +8,17 @@ import { z } from "@/lib/zod";
 import { Input } from "@/components/input";
 import { Select } from "@/components/dropdown";
 import { SideModal } from "@/components/side-modal";
-import type { UserRow } from "./types";
-import { ROLE_LABELS } from "./types";
-import type { UserCreate, UserPatch } from "../users.api";
+import { userSchema } from "@/modules/master-data/master-data.schema";
+import type { User, UserCreate, UserPatch } from "@/modules/master-data/master-data.schema";
+import { ROLE_LABELS } from "./role-badge";
 
-const USER_ROLES = ["fieldman_1", "fieldman_2", "super_admin"] as const;
+const USER_ROLES = userSchema.shape.role.options;
 
 const ROLE_OPTIONS = USER_ROLES.map((key) => ({
   value: key,
   label: ROLE_LABELS[key],
 }));
 
-// Create: password wajib diisi (min 8 karakter).
 const createFormSchema = z.object({
   name: z.string().min(1, "Nama wajib diisi"),
   username: z.string().min(1, "Username wajib diisi"),
@@ -27,8 +26,6 @@ const createFormSchema = z.object({
   role: z.enum(USER_ROLES, { error: "Role wajib dipilih" }),
 });
 
-// Edit: password opsional. Kosong artinya "tidak diubah", tapi jika diisi
-// tetap harus memenuhi minimal 8 karakter.
 const editFormSchema = z.object({
   name: z.string().min(1, "Nama wajib diisi"),
   username: z.string().min(1, "Username wajib diisi"),
@@ -42,7 +39,7 @@ type FormData = CreateFormData | EditFormData;
 
 export type UserModalProps = {
   mode: "create" | "edit";
-  user: UserRow | null;
+  user: User | null;
   isSubmitting: boolean;
   onClose: () => void;
   onCreate: (data: UserCreate) => Promise<{ error?: { code: string; message: string } } | true>;
@@ -90,8 +87,6 @@ export default function UserModal({
     let result: { error?: { code: string; message: string } } | true;
 
     if (mode === "create") {
-      // Saat mode create, resolver yang aktif adalah createFormSchema,
-      // sehingga `password` sudah pasti berupa string non-kosong di sini.
       const payload: UserCreate = {
         name: data.name,
         username: data.username,
@@ -100,8 +95,6 @@ export default function UserModal({
       };
       result = await onCreate(payload);
     } else {
-      // Saat edit dan password dibiarkan kosong, jangan kirim field password
-      // sama sekali supaya backend tidak mengubah password yang ada.
       const payload: UserPatch = {
         name: data.name,
         username: data.username,
