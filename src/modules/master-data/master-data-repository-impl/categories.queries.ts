@@ -1,25 +1,29 @@
 import { db } from "@/db/client";
 import { categories } from "@/db/schema";
 import type { CategoryRow } from "@/db/schema";
-import { eq, and, ilike } from "drizzle-orm";
+import { eq, and, or, ilike } from "drizzle-orm";
 import type { QueryClient } from "../master-data.repository";
 
 /**
- * Resolve a category by its type and name (exact, case-insensitive).
- * Translates the category name supplied on the HTTP boundary into the
+ * Resolve a category by its type and name or ID (exact, case-insensitive).
+ * Translates the category name or UUID supplied on the HTTP boundary into the
  * category_id foreign key used by suppliers / customers / materials.
  */
 export async function findCategoryByTypeAndName(
   type: string,
-  name: string,
+  nameOrId: string,
   tx?: QueryClient,
 ): Promise<CategoryRow | undefined> {
   const client = tx ?? db;
-  const [row] = await client
-    .select()
-    .from(categories)
-    .where(and(eq(categories.type, type), ilike(categories.name, name)))
-    .limit(1);
+  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(nameOrId);
+  const condition = isUuid
+    ? and(
+        eq(categories.type, type),
+        or(eq(categories.id, nameOrId), ilike(categories.name, nameOrId)),
+      )
+    : and(eq(categories.type, type), ilike(categories.name, nameOrId));
+
+  const [row] = await client.select().from(categories).where(condition).limit(1);
   return row;
 }
 
