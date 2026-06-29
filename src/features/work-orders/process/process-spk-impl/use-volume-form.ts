@@ -161,7 +161,6 @@ export function useVolumeForm(workOrderId: string, userId: string): VolumeFormRe
           const ut = form.getValues("unloading_volume_tons") || 0;
           const um = form.getValues("unloading_volume_m3") || 0;
 
-          // Sync the two density fields so they are identical in the UI state
           if (name === "density_tons") {
             form.setValue("density_m3", value, { shouldValidate: true });
           } else {
