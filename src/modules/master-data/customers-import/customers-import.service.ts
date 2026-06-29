@@ -1,6 +1,6 @@
 import { db } from "@/db/client";
 import {
-  findCategoryByTypeAndName,
+  findCategoryByTypeAndNameOrId,
   findCustomersByNames,
   getNextCustomerCode,
   insertCustomer,
@@ -102,7 +102,7 @@ export async function customersImportService(
         });
         continue;
       }
-      const category = await findCategoryByTypeAndName("customer", row.category, tx);
+      const category = await findCategoryByTypeAndNameOrId("customer", row.category, tx);
       if (!category || !category.id) {
         dbConflicts.push({
           row: row.rowNumber,

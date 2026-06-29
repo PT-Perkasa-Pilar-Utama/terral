@@ -1,7 +1,7 @@
 import { db } from "@/db/client";
 import { categories } from "@/db/schema";
 import type { CategoryRow } from "@/db/schema";
-import { eq, and, or, ilike } from "drizzle-orm";
+import { eq, and, ilike } from "drizzle-orm";
 import type { QueryClient } from "../master-data.repository";
 
 /**
@@ -9,7 +9,7 @@ import type { QueryClient } from "../master-data.repository";
  * Translates the category name or UUID supplied on the HTTP boundary into the
  * category_id foreign key used by suppliers / customers / materials.
  */
-export async function findCategoryByTypeAndName(
+export async function findCategoryByTypeAndNameOrId(
   type: string,
   nameOrId: string,
   tx?: QueryClient,
@@ -17,10 +17,7 @@ export async function findCategoryByTypeAndName(
   const client = tx ?? db;
   const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(nameOrId);
   const condition = isUuid
-    ? and(
-        eq(categories.type, type),
-        or(eq(categories.id, nameOrId), ilike(categories.name, nameOrId)),
-      )
+    ? and(eq(categories.type, type), eq(categories.id, nameOrId))
     : and(eq(categories.type, type), ilike(categories.name, nameOrId));
 
   const [row] = await client.select().from(categories).where(condition).limit(1);

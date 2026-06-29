@@ -30,7 +30,7 @@ const mockDb = {
       from: () => ({
         where: () => ({
           limit: (_n: number) => {
-            // This is findCategoryByTypeAndName
+            // This is findCategoryByTypeAndNameOrId
             return Promise.resolve([
               { id: "cat-uuid", type: "material", name: "Material Batu", isActive: true },
             ]);

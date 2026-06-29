@@ -41,7 +41,7 @@ const mockDb = {
             },
           }),
           limit: (_n: number) => {
-            // This is findCategoryByTypeAndName
+            // This is findCategoryByTypeAndNameOrId
             return Promise.resolve([
               { id: "cat-uuid", type: "customer", name: "Perusahaan", isActive: true },
             ]);

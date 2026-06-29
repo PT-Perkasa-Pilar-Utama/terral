@@ -1,6 +1,6 @@
 import { db } from "@/db/client";
 import {
-  findCategoryByTypeAndName,
+  findCategoryByTypeAndNameOrId,
   findCustomerById,
   findCustomerByName,
   updateCustomer,
@@ -64,7 +64,7 @@ export async function customersUpdateService(
 
     // Check category (resolve name or id)
     if (payload.category !== undefined) {
-      const category = await findCategoryByTypeAndName("customer", payload.category, tx);
+      const category = await findCategoryByTypeAndNameOrId("customer", payload.category, tx);
       if (!category) {
         throw new ValidationError(`Kategori Pelanggan "${payload.category}" tidak ditemukan`);
       }

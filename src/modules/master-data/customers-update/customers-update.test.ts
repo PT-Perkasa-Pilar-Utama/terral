@@ -1,8 +1,10 @@
 import { describe, it, expect, beforeEach, mock } from "bun:test";
-import { NotFoundError, ConflictError } from "@/lib/errors";
+import { NotFoundError, ConflictError, ValidationError } from "@/lib/errors";
+import { categories } from "@/db/schema";
 
 let mockCustomerExists = false;
 let mockCustomerInDb: Record<string, unknown> | null = null;
+let mockCategoryInDb: Record<string, unknown> | null = null;
 const mockUpdateCustomer = mock((id: string, patch: Record<string, unknown>) =>
   Promise.resolve([
     {
@@ -10,6 +12,7 @@ const mockUpdateCustomer = mock((id: string, patch: Record<string, unknown>) =>
       code: "CUST0001",
       name: mockCustomerInDb?.name,
       inisial: mockCustomerInDb?.inisial,
+      categoryId: mockCustomerInDb?.categoryId,
       category: mockCustomerInDb?.category,
       isActive: true,
       createdAt: new Date("2026-01-05T08:00:00Z"),
@@ -30,20 +33,25 @@ const mockDb = {
   transaction: (callback: (tx: unknown) => Promise<unknown>) => callback(mockDb),
   select: mock(() => {
     selectCallCount++;
-    const limit = (_n: number) => {
-      if (selectCallCount === 1) {
-        // Fetch current customer (findCustomerById, joined)
-        return Promise.resolve(mockCustomerInDb ? [mockCustomerInDb] : []);
-      }
-      // Find duplicate name check
-      if (mockCustomerExists) {
-        return Promise.resolve([{ id: "other-id", name: "PT Duplicate" }]);
-      }
-      return Promise.resolve([]);
-    };
-    const whereChain = { where: () => ({ limit }) };
     return {
-      from: () => ({ innerJoin: () => whereChain, ...whereChain }),
+      from: (table: unknown) => {
+        const limit = (_n: number) => {
+          if (table === categories) {
+            return Promise.resolve(mockCategoryInDb ? [mockCategoryInDb] : []);
+          }
+          if (selectCallCount === 1) {
+            // Fetch current customer (findCustomerById, joined)
+            return Promise.resolve(mockCustomerInDb ? [mockCustomerInDb] : []);
+          }
+          // Find duplicate name check
+          if (mockCustomerExists) {
+            return Promise.resolve([{ id: "other-id", name: "PT Duplicate" }]);
+          }
+          return Promise.resolve([]);
+        };
+        const whereChain = { where: () => ({ limit }) };
+        return { innerJoin: () => whereChain, ...whereChain };
+      },
     };
   }),
   update: () => ({
@@ -70,10 +78,17 @@ describe("customersUpdateService", () => {
       code: "CUST0001",
       name: "PT Pembangunan Berkah Indonesia",
       inisial: "PBI",
+      categoryId: "cat-uuid",
       category: "Perusahaan",
       isActive: true,
       createdAt: new Date("2026-01-05T08:00:00Z"),
       updatedAt: new Date("2026-01-05T08:00:00Z"),
+    };
+    mockCategoryInDb = {
+      id: "cat-uuid",
+      type: "customer",
+      name: "Perusahaan",
+      isActive: true,
     };
     mockUpdateCustomer.mockClear();
     mockAuditLog.mockClear();
@@ -157,5 +172,83 @@ describe("customersUpdateService", () => {
       name: "PT Pembangunan Berkah Indah",
       inisial: "PBX",
     });
+  });
+
+  it("updates category when valid UUID resolves to a different category", async () => {
+    mockCategoryInDb = {
+      id: "28da169f-c61e-4912-aa0c-25ed4f23f42f",
+      type: "customer",
+      name: "Perseorangan",
+      isActive: true,
+    };
+
+    const result = await customersUpdateService({
+      id: "customer-uuid",
+      payload: {
+        category: "28da169f-c61e-4912-aa0c-25ed4f23f42f",
+      },
+      actorId: "admin-uuid",
+      ipAddress: "127.0.0.1",
+    });
+
+    expect(result.category).toBe("Perseorangan");
+    expect(mockUpdateCustomer).toHaveBeenCalled();
+    expect(mockAuditLog).toHaveBeenCalledTimes(1);
+    const auditArgs = (
+      mockAuditLog.mock.calls[0] as unknown as [
+        unknown,
+        {
+          action: string;
+          entityType: string;
+          beforeState: Record<string, unknown>;
+          afterState: Record<string, unknown>;
+        },
+      ]
+    )[1];
+    expect(auditArgs.beforeState).toEqual({
+      id: "customer-uuid",
+      category: "Perusahaan",
+    });
+    expect(auditArgs.afterState).toEqual({
+      id: "customer-uuid",
+      category: "Perseorangan",
+    });
+  });
+
+  it("throws ValidationError if category UUID does not match any category", async () => {
+    mockCategoryInDb = null;
+
+    expect(
+      customersUpdateService({
+        id: "customer-uuid",
+        payload: {
+          category: "00000000-0000-0000-0000-000000000000",
+        },
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toThrow(ValidationError);
+  });
+
+  it("returns current customer directly as no-op if category UUID resolves to the same category", async () => {
+    mockCategoryInDb = {
+      id: "cat-uuid",
+      type: "customer",
+      name: "Perusahaan",
+      isActive: true,
+    };
+
+    const result = await customersUpdateService({
+      id: "customer-uuid",
+      payload: {
+        category: "cat-uuid",
+      },
+      actorId: "admin-uuid",
+      ipAddress: "127.0.0.1",
+    });
+
+    expect(result.category).toBe("Perusahaan");
+    expect(mockUpdateCustomer).not.toHaveBeenCalled();
+    expect(mockAuditLog).not.toHaveBeenCalled();
   });
 });

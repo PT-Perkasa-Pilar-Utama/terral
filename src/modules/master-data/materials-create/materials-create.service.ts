@@ -1,6 +1,6 @@
 import { db } from "@/db/client";
 import {
-  findCategoryByTypeAndName,
+  findCategoryByTypeAndNameOrId,
   findMaterialByCode,
   insertMaterial,
 } from "../master-data.repository";
@@ -29,7 +29,7 @@ export async function materialsCreateService(
     }
 
     // 2. Resolve category name to its id (FK)
-    const category = await findCategoryByTypeAndName("material", payload.category, tx);
+    const category = await findCategoryByTypeAndNameOrId("material", payload.category, tx);
     if (!category || !category.id) {
       throw new ValidationError(`Kategori "${payload.category}" tidak ditemukan`);
     }
