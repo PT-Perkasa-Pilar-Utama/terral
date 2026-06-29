@@ -49,10 +49,13 @@ export default function CustomerModal({
 
   useEffect(() => {
     if (mode === "edit" && customer) {
+      const categoryId = categories.find(
+        (c) => c.id === customer.category || c.name === customer.category,
+      )?.id;
       reset({
         name: customer.name,
         inisial: customer.inisial || "",
-        category: customer.category || "",
+        category: categoryId || customer.category || "",
       });
     } else {
       reset({
@@ -61,7 +64,7 @@ export default function CustomerModal({
         category: "",
       });
     }
-  }, [mode, customer, reset]);
+  }, [mode, customer, categories, reset]);
 
   const onFormSubmit = async (data: FormData) => {
     const result = await onSubmit(data);
