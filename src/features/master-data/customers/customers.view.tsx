@@ -67,6 +67,8 @@ export default function CustomersView(): JSX.Element {
           onCreateClick={() => setModalMode("create")}
           isSubmitting={isSubmitting}
           itemName="Pelanggan"
+          exportLabel="Export Data Pelanggan"
+          importLabel="Import Data Pelanggan"
         />
 
         <CustomerTable
@@ -116,12 +118,7 @@ export default function CustomersView(): JSX.Element {
         <DeleteConfirmModal
           isOpen={!!deletingCustomer}
           title="Hapus Pelanggan"
-          description={
-            <>
-              Apa Anda yakin ingin menghapus data pelanggan <strong>{deletingCustomer.name}</strong>
-              ini?
-            </>
-          }
+          description={<>Apa Anda yakin ingin menghapus data pelanggan ini?</>}
           confirmLabel="Iya, Hapus"
           isSubmitting={isSubmitting}
           onClose={() => setDeletingCustomer(null)}
