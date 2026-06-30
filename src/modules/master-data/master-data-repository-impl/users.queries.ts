@@ -43,7 +43,11 @@ export async function findUserByUsername(
   tx?: QueryClient,
 ): Promise<UserRow | undefined> {
   const client = tx ?? db;
-  const rows = await client.select().from(users).where(eq(users.username, username)).limit(1);
+  const rows = await client
+    .select()
+    .from(users)
+    .where(and(eq(users.username, username), eq(users.isActive, true)))
+    .limit(1);
   return rows[0];
 }
 

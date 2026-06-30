@@ -23,8 +23,16 @@ export async function usersDeleteService(
       throw new NotFoundError("User tidak ditemukan");
     }
 
-    // 2. Soft delete user
-    const updatedUser = await updateUser(id, { isActive: false }, tx);
+    // 2. Soft delete user and release unique username constraint
+    const deletionSuffix = `_deleted_${Date.now()}`;
+    const updatedUser = await updateUser(
+      id,
+      {
+        isActive: false,
+        username: `${before.username}${deletionSuffix}`,
+      },
+      tx,
+    );
 
     // 3. Force logout (blacklist refresh JTIs in Redis)
     const jtisKey = `auth:user:${id}:jtis`;

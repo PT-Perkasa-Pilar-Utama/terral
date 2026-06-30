@@ -107,9 +107,14 @@ describe("usersDeleteService", () => {
 
     expect(result.is_active).toBe(false);
     expect(mockUpdateUser.mock.calls).toHaveLength(1);
-    expect((mockUpdateUser.mock.calls[0] as [string, { isActive: boolean }])[1].isActive).toBe(
-      false,
-    );
+    expect(
+      (mockUpdateUser.mock.calls[0] as [string, { isActive: boolean; username: string }])[1]
+        .isActive,
+    ).toBe(false);
+    expect(
+      (mockUpdateUser.mock.calls[0] as [string, { isActive: boolean; username: string }])[1]
+        .username,
+    ).toContain("Andi12_deleted_");
 
     // Verify Redis blacklist operations
     expect(mockRedis.smembers.mock.calls).toHaveLength(1);
