@@ -230,7 +230,7 @@ export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn
     allowanceAmount,
     toast,
     router,
-    workOrder,
+    status,
   ]);
 
   const handleBack = useCallback(() => {
