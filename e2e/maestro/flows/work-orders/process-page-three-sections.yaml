@@ -1,9 +1,10 @@
 url: http://localhost:3000
-name: "AC-07.02 / AC-09.* — Proses SPK surfaces all three section endpoints"
+name: "AC-07.02 / AC-09.* / AC-07.08 — Proses SPK surfaces all three section endpoints and Edit SPK flow"
 tags:
   - work-orders
   - ac-07
   - ac-09
+  - ac-07.08
 ---
 # AC-07.02 (Section I detail load), AC-06.01 (Selesai → Ready To Process),
 # AC-09.06..09 (final Kirim), AC-09.01..02 (lampiran upload + list).
@@ -27,3 +28,18 @@ tags:
       text: "Section III — Upload lampiran"
 - assertVisible: "Section III — List lampiran"
 - assertVisible: "Section III — Upload lampiran"
+
+# AC-07.08: click "Edit SPK" → make a change → "Simpan" → "Kirim" → assert redirect to /work-orders/:id/process
+- scrollUntilVisible:
+    element:
+      text: "Edit SPK"
+- tapOn: "Edit SPK"
+- assertVisible: "EDIT SPK"
+- tapOn: "Volume"
+- inputText: "10"
+- hideKeyboard
+- tapOn: "Simpan"
+- assertVisible: "berhasil disimpan"
+- tapOn: "Kirim"
+- assertVisible:
+    text: "Proses SPK.*"
