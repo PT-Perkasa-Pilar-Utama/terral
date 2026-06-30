@@ -188,7 +188,7 @@ export default function Sidebar({ collapsed = false }: SidebarProps): React.JSX.
               collapsed={collapsed}
             />
             <SidebarLink
-              href="/master-data/travel-allowances"
+              href="/master-data/travel-allowance-rates"
               icon={Receipt}
               label="Data Uang Jalan"
               isActive={isAllowancesActive}
