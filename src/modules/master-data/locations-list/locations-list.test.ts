@@ -33,6 +33,12 @@ mock.module("@/db/client", () => ({
   },
 }));
 
+mock.module("@/lib/cache", () => ({
+  getCached: () => Promise.resolve(null),
+  setCached: () => Promise.resolve(),
+  invalidateCacheNamespace: () => Promise.resolve(),
+}));
+
 // Load the service AFTER mocking
 const { locationsListService } = await import("./locations-list.service");
 

@@ -67,7 +67,7 @@ describe("materialsCreateService", () => {
 
   const validPayload = {
     code: "scr-b",
-    name: "Screening Item B",
+    name: "screening item b",
     category: "Material Batu",
     default_unit: "ton" as const,
   };
@@ -91,7 +91,7 @@ describe("materialsCreateService", () => {
     });
 
     expect(result.code).toBe("SCR-B");
-    expect(result.name).toBe("Screening Item B");
+    expect(result.name).toBe("SCREENING ITEM B");
     expect(result.category).toBe("Material Batu");
     expect(result.default_unit).toBe("ton");
     expect(result.is_active).toBe(true);

@@ -34,11 +34,13 @@ export async function materialsCreateService(
       throw new ValidationError(`Kategori "${payload.category}" tidak ditemukan`);
     }
 
+    const upperName = payload.name.toUpperCase();
+
     // 3. Insert material inside transaction
     const newMaterial = await insertMaterial(
       {
         code: upperCode,
-        name: payload.name,
+        name: upperName,
         categoryId: category.id,
         defaultUnit: payload.default_unit,
       },

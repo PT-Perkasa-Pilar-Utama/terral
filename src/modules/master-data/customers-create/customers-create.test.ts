@@ -71,8 +71,8 @@ describe("customersCreateService", () => {
   });
 
   const validPayload = {
-    name: "PT Pembangunan Berkah Indonesia",
-    inisial: "PBI",
+    name: "pt pembangunan berkah indonesia",
+    inisial: "pbi",
     category: "Perusahaan",
   };
 
@@ -97,7 +97,7 @@ describe("customersCreateService", () => {
     });
 
     expect(result.code).toBe("CUST0043");
-    expect(result.name).toBe("PT Pembangunan Berkah Indonesia");
+    expect(result.name).toBe("PT PEMBANGUNAN BERKAH INDONESIA");
     expect(result.inisial).toBe("PBI");
     expect(result.category).toBe("Perusahaan");
     expect(result.is_active).toBe(true);
@@ -124,7 +124,7 @@ describe("customersCreateService", () => {
     expect(auditArgs.entityType).toBe("customer");
     expect(auditArgs.beforeState).toBeNull();
     expect(auditArgs.afterState?.code).toBe("CUST0043");
-    expect(auditArgs.afterState?.name).toBe("PT Pembangunan Berkah Indonesia");
+    expect(auditArgs.afterState?.name).toBe("PT PEMBANGUNAN BERKAH INDONESIA");
   });
 
   it("starts at CUST0001 if no prior customer codes exist", async () => {

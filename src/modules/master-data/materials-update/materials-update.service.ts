@@ -60,23 +60,31 @@ export async function materialsUpdateService(
     }
 
     // Check name
-    if (payload.name !== undefined && payload.name !== current.name) {
-      beforeState.name = current.name;
-      afterState.name = payload.name;
-      updatePatch.name = payload.name;
-      hasChanges = true;
+    if (payload.name !== undefined) {
+      const upperName = payload.name.toUpperCase();
+      if (upperName !== current.name) {
+        beforeState.name = current.name;
+        afterState.name = upperName;
+        updatePatch.name = upperName;
+        hasChanges = true;
+      }
     }
 
-    // Check category (resolve name to id)
-    if (payload.category !== undefined && payload.category !== current.category) {
+    let resolvedCategoryName: string | undefined;
+
+    // Check category (resolve name or id)
+    if (payload.category !== undefined) {
       const category = await findCategoryByTypeAndNameOrId("material", payload.category, tx);
       if (!category) {
         throw new ValidationError(`Kategori "${payload.category}" tidak ditemukan`);
       }
-      beforeState.category = current.category;
-      afterState.category = payload.category;
-      updatePatch.categoryId = category.id;
-      hasChanges = true;
+      if (category.name !== current.category && category.id !== current.categoryId) {
+        beforeState.category = current.category;
+        afterState.category = category.name;
+        updatePatch.categoryId = category.id;
+        resolvedCategoryName = category.name;
+        hasChanges = true;
+      }
     }
 
     // Check default unit
@@ -120,7 +128,7 @@ export async function materialsUpdateService(
       id: updated.id ?? "",
       code: updated.code,
       name: updated.name,
-      category: payload.category ?? current.category,
+      category: resolvedCategoryName ?? current.category,
       default_unit: updated.defaultUnit as "ton" | "m3" | "RIT",
       is_active: updated.isActive,
       created_at: (updated.createdAt ?? new Date()).toISOString(),

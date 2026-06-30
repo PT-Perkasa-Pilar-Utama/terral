@@ -22,8 +22,11 @@ export async function customersCreateService(
   const { payload, actorId, ipAddress } = input;
 
   return await db.transaction(async (tx) => {
+    const upperName = payload.name.toUpperCase();
+    const upperInisial = payload.inisial.toUpperCase();
+
     // 1. Enforce unique customer name (case-insensitive)
-    const existing = await findCustomerByName(payload.name, tx);
+    const existing = await findCustomerByName(upperName, tx);
     if (existing) {
       throw new ConflictError("DUPLICATE_CUSTOMER_NAME", "Pelanggan sudah pernah ditambahkan");
     }
@@ -41,8 +44,8 @@ export async function customersCreateService(
     const newCustomer = await insertCustomer(
       {
         code: nextCode,
-        name: payload.name,
-        inisial: payload.inisial,
+        name: upperName,
+        inisial: upperInisial,
         categoryId: category.id,
       },
       tx,
