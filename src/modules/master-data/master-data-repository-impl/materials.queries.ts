@@ -74,7 +74,11 @@ export async function findMaterialByCode(
   tx?: QueryClient,
 ): Promise<MaterialRow | undefined> {
   const client = tx ?? db;
-  const [row] = await client.select().from(materials).where(ilike(materials.code, code)).limit(1);
+  const [row] = await client
+    .select()
+    .from(materials)
+    .where(and(ilike(materials.code, code), eq(materials.isActive, true)))
+    .limit(1);
   return row;
 }
 
@@ -104,7 +108,7 @@ export async function findMaterialsByCodes(
   return await client
     .select()
     .from(materials)
-    .where(or(...conditions));
+    .where(and(or(...conditions), eq(materials.isActive, true)));
 }
 
 /**
