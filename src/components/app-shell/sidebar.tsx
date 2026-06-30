@@ -2,7 +2,19 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BriefcaseBusiness, ShieldCheck, BookUser } from "lucide-react";
+import {
+  BriefcaseBusiness,
+  ShieldCheck,
+  UserCog,
+  BookUser,
+  Package,
+  MapPin,
+  Receipt,
+  Truck,
+  Car,
+  IdCard,
+  SlidersHorizontal,
+} from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 
 type SidebarProps = {
@@ -54,10 +66,18 @@ export default function Sidebar({ collapsed = false }: SidebarProps): React.JSX.
   const isReadyActive = pathname === "/work-orders/ready-to-process";
   const isDoneActive = pathname === "/work-orders/done";
 
-  // Master Data logic
-  const isCustomersActive = pathname.startsWith("/master-data/customers");
-
   const isAuditActive = pathname.startsWith("/audit");
+
+  // Super Admin Master Data & User Management active states
+  const isUsersActive = pathname.startsWith("/master-data/users");
+  const isCustomersActive = pathname.startsWith("/master-data/customers");
+  const isMaterialsActive = pathname.startsWith("/master-data/materials");
+  const isLocationsActive = pathname.startsWith("/master-data/locations");
+  const isAllowancesActive = pathname.startsWith("/master-data/travel-allowances");
+  const isSuppliersActive = pathname.startsWith("/master-data/suppliers");
+  const isVehiclesActive = pathname.startsWith("/master-data/vehicles");
+  const isDriversActive = pathname.startsWith("/master-data/drivers");
+  const isCategoriesActive = pathname.startsWith("/master-data/categories");
 
   return (
     <aside
@@ -66,6 +86,7 @@ export default function Sidebar({ collapsed = false }: SidebarProps): React.JSX.
         border-r border-divider border-gray-200 bg-white shadow-sm
         transition-[width] duration-200
         ${collapsed ? "w-16" : "w-[290px]"}
+        overflow-y-auto overflow-x-hidden
       `}
     >
       <nav className="flex flex-col gap-0.5">
@@ -133,16 +154,75 @@ export default function Sidebar({ collapsed = false }: SidebarProps): React.JSX.
           collapsed={collapsed}
         />
 
-        <SidebarDivider />
-
+        {/* ── Super Admin Only Section ── */}
         {isSuperAdmin && (
-          <SidebarLink
-            href="/master-data/customers"
-            icon={BookUser}
-            label="Data Pelanggan"
-            isActive={isCustomersActive}
-            collapsed={collapsed}
-          />
+          <>
+            <SidebarDivider />
+
+            <SidebarLink
+              href="/master-data/users"
+              icon={UserCog}
+              label="User Management"
+              isActive={isUsersActive}
+              collapsed={collapsed}
+            />
+            <SidebarLink
+              href="/master-data/customers"
+              icon={BookUser}
+              label="Data Pelanggan"
+              isActive={isCustomersActive}
+              collapsed={collapsed}
+            />
+            <SidebarLink
+              href="/master-data/materials"
+              icon={Package}
+              label="Data Barang Dan Jasa"
+              isActive={isMaterialsActive}
+              collapsed={collapsed}
+            />
+            <SidebarLink
+              href="/master-data/locations"
+              icon={MapPin}
+              label="Data Lokasi"
+              isActive={isLocationsActive}
+              collapsed={collapsed}
+            />
+            <SidebarLink
+              href="/master-data/travel-allowances"
+              icon={Receipt}
+              label="Data Uang Jalan"
+              isActive={isAllowancesActive}
+              collapsed={collapsed}
+            />
+            <SidebarLink
+              href="/master-data/suppliers"
+              icon={Truck}
+              label="Data Pemasok"
+              isActive={isSuppliersActive}
+              collapsed={collapsed}
+            />
+            <SidebarLink
+              href="/master-data/vehicles"
+              icon={Car}
+              label="Data Kendaraan"
+              isActive={isVehiclesActive}
+              collapsed={collapsed}
+            />
+            <SidebarLink
+              href="/master-data/drivers"
+              icon={IdCard}
+              label="Data Sopir"
+              isActive={isDriversActive}
+              collapsed={collapsed}
+            />
+            <SidebarLink
+              href="/master-data/categories"
+              icon={SlidersHorizontal}
+              label="Manajemen Kategori"
+              isActive={isCategoriesActive}
+              collapsed={collapsed}
+            />
+          </>
         )}
       </nav>
     </aside>
