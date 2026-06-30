@@ -59,6 +59,7 @@ const ONGOING_FIELDMAN_1: ReadonlySet<EditableFieldKey> = new Set([
   "driver_id",
   "delivery_note_number",
   "delivery_order_number",
+  "has_travel_allowance",
 ]);
 
 const ONGOING_SUPER_ADMIN: ReadonlySet<EditableFieldKey> = READY_SUPER_ADMIN;
