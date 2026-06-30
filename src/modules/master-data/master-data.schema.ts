@@ -109,10 +109,10 @@ export const userSchema = z.object({
 });
 export type User = z.infer<typeof userSchema>;
 export const userCreateSchema = z.object({
-  name: z.string().min(1),
-  username: z.string().min(1),
-  password: z.string().min(8),
-  role: z.enum(["fieldman_1", "fieldman_2", "super_admin"]),
+  name: z.string().min(1, "Nama wajib diisi"),
+  username: z.string().min(1, "Username wajib diisi"),
+  password: z.string().min(8, "Password minimal 8 karakter"),
+  role: z.enum(["fieldman_1", "fieldman_2", "super_admin"], { error: "Role wajib dipilih" }),
 });
 export type UserCreate = z.infer<typeof userCreateSchema>;
 export const userPatchSchema = userCreateSchema.partial();

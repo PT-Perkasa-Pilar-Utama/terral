@@ -1,7 +1,7 @@
 "use client";
 
 import type { JSX } from "react";
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "@/lib/zod";
@@ -10,6 +10,7 @@ import { Select } from "@/components/dropdown";
 import { SideModal } from "@/components/side-modal";
 import { userSchema } from "@/modules/master-data/master-data.schema";
 import type { User, UserCreate, UserPatch } from "@/modules/master-data/master-data.schema";
+import { userCreateSchema } from "@/modules/master-data/master-data.schema";
 import { ROLE_LABELS } from "./role-badge";
 
 const USER_ROLES = userSchema.shape.role.options;
@@ -19,18 +20,10 @@ const ROLE_OPTIONS = USER_ROLES.map((key) => ({
   label: ROLE_LABELS[key],
 }));
 
-const createFormSchema = z.object({
-  name: z.string().min(1, "Nama wajib diisi"),
-  username: z.string().min(1, "Username wajib diisi"),
-  password: z.string().min(8, "Password minimal 8 karakter"),
-  role: z.enum(USER_ROLES, { error: "Role wajib dipilih" }),
-});
+const createFormSchema = userCreateSchema;
 
-const editFormSchema = z.object({
-  name: z.string().min(1, "Nama wajib diisi"),
-  username: z.string().min(1, "Username wajib diisi"),
+const editFormSchema = userCreateSchema.omit({ password: true }).extend({
   password: z.union([z.literal(""), z.string().min(8, "Password minimal 8 karakter")]).optional(),
-  role: z.enum(USER_ROLES, { error: "Role wajib dipilih" }),
 });
 
 type CreateFormData = z.infer<typeof createFormSchema>;
@@ -54,7 +47,7 @@ export default function UserModal({
   onCreate,
   onUpdate,
 }: UserModalProps): JSX.Element {
-  const schema = useMemo(() => (mode === "edit" ? editFormSchema : createFormSchema), [mode]);
+  const schema = mode === "edit" ? editFormSchema : createFormSchema;
 
   const {
     register,

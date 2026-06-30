@@ -103,7 +103,8 @@ export function useUsersPresenter(): UsersPresenterReturn {
   const handleUpdate = async (
     payload: UserPatch,
   ): Promise<{ error?: { code: string; message: string } } | true> => {
-    if (!editingUser) return true;
+    if (!editingUser)
+      return { error: { code: "INTERNAL", message: "Gagal memperbarui data user" } };
 
     setIsSubmitting(true);
     const result = await usersApi.updateUser(editingUser.id, payload);
