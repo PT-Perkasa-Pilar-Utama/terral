@@ -8,6 +8,7 @@ tags:
 ---
 # AC-07.02 (Section I detail load), AC-06.01 (Selesai → Ready To Process),
 # AC-09.06..09 (final Kirim), AC-09.01..02 (lampiran upload + list).
+# AC-07.08 (Edit SPK → Simpan → Kirim → redirect to Proses SPK).
 # Sprint-0 surfaces a sample work-order id; the real id flows in via routing.
 - openLink: "http://localhost:3000/work-orders/00000000-0000-0000-0000-000000000001/process"
 - assertVisible:
