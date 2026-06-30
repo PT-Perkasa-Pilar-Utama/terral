@@ -79,7 +79,11 @@ export async function findCustomerByName(
   tx?: QueryClient,
 ): Promise<CustomerRow | undefined> {
   const client = tx ?? db;
-  const [row] = await client.select().from(customers).where(ilike(customers.name, name)).limit(1);
+  const [row] = await client
+    .select()
+    .from(customers)
+    .where(and(ilike(customers.name, name), eq(customers.isActive, true)))
+    .limit(1);
   return row;
 }
 
@@ -109,7 +113,7 @@ export async function findCustomersByNames(
   return await client
     .select()
     .from(customers)
-    .where(or(...conditions));
+    .where(and(or(...conditions), eq(customers.isActive, true)));
 }
 
 /**
