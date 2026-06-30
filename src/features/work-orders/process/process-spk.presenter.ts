@@ -83,13 +83,22 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
           const draftSectionTwo = readDraft(sectionTwoDraftKey);
           if (!draftSectionTwo && result.data.volume) {
             const vol = result.data.volume;
-            const densityTons = vol.density || 0;
-            const densityM3 =
-              vol.loading_volume_tons && vol.loading_volume_m3
-                ? Number(
-                    (densityTons * (vol.loading_volume_m3 / vol.loading_volume_tons)).toFixed(2),
-                  )
-                : densityTons;
+            let ratio = 1;
+            if (vol.loading_volume_tons && vol.loading_volume_m3) {
+              ratio = vol.loading_volume_m3 / vol.loading_volume_tons;
+            } else if (vol.density > 0) {
+              ratio = 1 / vol.density;
+            }
+
+            let densityTons = 1;
+            let densityM3 = 1;
+            if (ratio > 1) {
+              densityTons = 1;
+              densityM3 = Number(ratio.toFixed(3));
+            } else {
+              densityTons = ratio > 0 ? Number((1 / ratio).toFixed(3)) : 1;
+              densityM3 = 1;
+            }
 
             volumeForm.form.reset({
               completion_date: vol.completion_date,
