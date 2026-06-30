@@ -1,14 +1,17 @@
 import { describe, it, expect, beforeEach, mock } from "bun:test";
-import { NotFoundError, ConflictError } from "@/lib/errors";
+import { NotFoundError, ConflictError, ValidationError } from "@/lib/errors";
+import { categories } from "@/db/schema";
 
 let mockMaterialExists = false;
 let mockMaterialInDb: Record<string, unknown> | null = null;
+let mockCategoryInDb: Record<string, unknown> | null = null;
 const mockUpdateMaterial = mock((id: string, patch: Record<string, unknown>) =>
   Promise.resolve([
     {
       id,
       code: "SCR-B",
       name: mockMaterialInDb?.name,
+      categoryId: mockMaterialInDb?.categoryId,
       category: mockMaterialInDb?.category,
       defaultUnit: mockMaterialInDb?.defaultUnit,
       isActive: true,
@@ -30,20 +33,25 @@ const mockDb = {
   transaction: (callback: (tx: unknown) => Promise<unknown>) => callback(mockDb),
   select: mock(() => {
     selectCallCount++;
-    const limit = (_n: number) => {
-      if (selectCallCount === 1) {
-        // Fetch current material (findMaterialById, joined)
-        return Promise.resolve(mockMaterialInDb ? [mockMaterialInDb] : []);
-      }
-      // Find duplicate code check
-      if (mockMaterialExists) {
-        return Promise.resolve([{ id: "other-id", code: "SCR-DUP" }]);
-      }
-      return Promise.resolve([]);
-    };
-    const whereChain = { where: () => ({ limit }) };
     return {
-      from: () => ({ innerJoin: () => whereChain, ...whereChain }),
+      from: (table: unknown) => {
+        const limit = (_n: number) => {
+          if (table === categories) {
+            return Promise.resolve(mockCategoryInDb ? [mockCategoryInDb] : []);
+          }
+          if (selectCallCount === 1) {
+            // Fetch current material (findMaterialById, joined)
+            return Promise.resolve(mockMaterialInDb ? [mockMaterialInDb] : []);
+          }
+          // Find duplicate code check
+          if (mockMaterialExists) {
+            return Promise.resolve([{ id: "other-id", code: "SCR-DUP" }]);
+          }
+          return Promise.resolve([]);
+        };
+        const whereChain = { where: () => ({ limit }) };
+        return { innerJoin: () => whereChain, ...whereChain };
+      },
     };
   }),
   update: () => ({
@@ -68,12 +76,19 @@ describe("materialsUpdateService", () => {
     mockMaterialInDb = {
       id: "material-uuid",
       code: "SCR-B",
-      name: "Screening Item B",
+      name: "SCREENING ITEM B",
+      categoryId: "cat-uuid",
       category: "Material Batu",
       defaultUnit: "ton",
       isActive: true,
       createdAt: new Date("2026-01-05T08:00:00Z"),
       updatedAt: new Date("2026-01-05T08:00:00Z"),
+    };
+    mockCategoryInDb = {
+      id: "cat-uuid",
+      type: "material",
+      name: "Material Batu",
+      isActive: true,
     };
     mockUpdateMaterial.mockClear();
     mockAuditLog.mockClear();
@@ -106,12 +121,12 @@ describe("materialsUpdateService", () => {
   it("returns current material row directly without audit if no fields are changed", async () => {
     const result = await materialsUpdateService({
       id: "material-uuid",
-      payload: { name: "Screening Item B" }, // Same name
+      payload: { name: "SCREENING ITEM B" }, // Same name
       actorId: "admin-uuid",
       ipAddress: "127.0.0.1",
     });
 
-    expect(result.name).toBe("Screening Item B");
+    expect(result.name).toBe("SCREENING ITEM B");
     expect(mockUpdateMaterial).not.toHaveBeenCalled();
     expect(mockAuditLog).not.toHaveBeenCalled();
   });
@@ -120,14 +135,14 @@ describe("materialsUpdateService", () => {
     const result = await materialsUpdateService({
       id: "material-uuid",
       payload: {
-        name: "Screening Item B Revised",
+        name: "screening item b revised",
         default_unit: "m3" as const,
       },
       actorId: "admin-uuid",
       ipAddress: "127.0.0.1",
     });
 
-    expect(result.name).toBe("Screening Item B Revised");
+    expect(result.name).toBe("SCREENING ITEM B REVISED");
     expect(result.default_unit).toBe("m3");
 
     expect(mockUpdateMaterial).toHaveBeenCalled();
@@ -149,13 +164,91 @@ describe("materialsUpdateService", () => {
     expect(auditArgs.entityType).toBe("material");
     expect(auditArgs.beforeState).toEqual({
       id: "material-uuid",
-      name: "Screening Item B",
+      name: "SCREENING ITEM B",
       default_unit: "ton",
     });
     expect(auditArgs.afterState).toEqual({
       id: "material-uuid",
-      name: "Screening Item B Revised",
+      name: "SCREENING ITEM B REVISED",
       default_unit: "m3",
     });
+  });
+
+  it("updates category when valid UUID resolves to a different category", async () => {
+    mockCategoryInDb = {
+      id: "28da169f-c61e-4912-aa0c-25ed4f23f42f",
+      type: "material",
+      name: "Material Pasir",
+      isActive: true,
+    };
+
+    const result = await materialsUpdateService({
+      id: "material-uuid",
+      payload: {
+        category: "28da169f-c61e-4912-aa0c-25ed4f23f42f",
+      },
+      actorId: "admin-uuid",
+      ipAddress: "127.0.0.1",
+    });
+
+    expect(result.category).toBe("Material Pasir");
+    expect(mockUpdateMaterial).toHaveBeenCalled();
+    expect(mockAuditLog).toHaveBeenCalledTimes(1);
+    const auditArgs = (
+      mockAuditLog.mock.calls[0] as unknown as [
+        unknown,
+        {
+          action: string;
+          entityType: string;
+          beforeState: Record<string, unknown>;
+          afterState: Record<string, unknown>;
+        },
+      ]
+    )[1];
+    expect(auditArgs.beforeState).toEqual({
+      id: "material-uuid",
+      category: "Material Batu",
+    });
+    expect(auditArgs.afterState).toEqual({
+      id: "material-uuid",
+      category: "Material Pasir",
+    });
+  });
+
+  it("throws ValidationError if category UUID does not match any category", async () => {
+    mockCategoryInDb = null;
+
+    expect(
+      materialsUpdateService({
+        id: "material-uuid",
+        payload: {
+          category: "00000000-0000-0000-0000-000000000000",
+        },
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toThrow(ValidationError);
+  });
+
+  it("returns current material directly as no-op if category UUID resolves to the same category", async () => {
+    mockCategoryInDb = {
+      id: "cat-uuid",
+      type: "material",
+      name: "Material Batu",
+      isActive: true,
+    };
+
+    const result = await materialsUpdateService({
+      id: "material-uuid",
+      payload: {
+        category: "cat-uuid",
+      },
+      actorId: "admin-uuid",
+      ipAddress: "127.0.0.1",
+    });
+
+    expect(result.category).toBe("Material Batu");
+    expect(mockUpdateMaterial).not.toHaveBeenCalled();
+    expect(mockAuditLog).not.toHaveBeenCalled();
   });
 });

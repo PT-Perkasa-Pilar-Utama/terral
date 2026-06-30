@@ -76,7 +76,7 @@ describe("customersUpdateService", () => {
     mockCustomerInDb = {
       id: "customer-uuid",
       code: "CUST0001",
-      name: "PT Pembangunan Berkah Indonesia",
+      name: "PT PEMBANGUNAN BERKAH INDONESIA",
       inisial: "PBI",
       categoryId: "cat-uuid",
       category: "Perusahaan",
@@ -121,12 +121,12 @@ describe("customersUpdateService", () => {
   it("returns current customer row directly without audit if no fields are changed", async () => {
     const result = await customersUpdateService({
       id: "customer-uuid",
-      payload: { name: "PT Pembangunan Berkah Indonesia" }, // Same name
+      payload: { name: "PT PEMBANGUNAN BERKAH INDONESIA" }, // Same name
       actorId: "admin-uuid",
       ipAddress: "127.0.0.1",
     });
 
-    expect(result.name).toBe("PT Pembangunan Berkah Indonesia");
+    expect(result.name).toBe("PT PEMBANGUNAN BERKAH INDONESIA");
     expect(mockUpdateCustomer).not.toHaveBeenCalled();
     expect(mockAuditLog).not.toHaveBeenCalled();
   });
@@ -135,14 +135,14 @@ describe("customersUpdateService", () => {
     const result = await customersUpdateService({
       id: "customer-uuid",
       payload: {
-        name: "PT Pembangunan Berkah Indah",
-        inisial: "PBX",
+        name: "pt pembangunan berkah indah",
+        inisial: "pbx",
       },
       actorId: "admin-uuid",
       ipAddress: "127.0.0.1",
     });
 
-    expect(result.name).toBe("PT Pembangunan Berkah Indah");
+    expect(result.name).toBe("PT PEMBANGUNAN BERKAH INDAH");
     expect(result.inisial).toBe("PBX");
 
     expect(mockUpdateCustomer).toHaveBeenCalled();
@@ -164,12 +164,12 @@ describe("customersUpdateService", () => {
     expect(auditArgs.entityType).toBe("customer");
     expect(auditArgs.beforeState).toEqual({
       id: "customer-uuid",
-      name: "PT Pembangunan Berkah Indonesia",
+      name: "PT PEMBANGUNAN BERKAH INDONESIA",
       inisial: "PBI",
     });
     expect(auditArgs.afterState).toEqual({
       id: "customer-uuid",
-      name: "PT Pembangunan Berkah Indah",
+      name: "PT PEMBANGUNAN BERKAH INDAH",
       inisial: "PBX",
     });
   });

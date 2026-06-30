@@ -30,6 +30,8 @@ export async function findCustomers(
     const orCond = or(
       ilike(customers.code, `%${params.q}%`),
       ilike(customers.name, `%${params.q}%`),
+      ilike(customers.inisial, `%${params.q}%`),
+      ilike(categories.name, `%${params.q}%`),
     );
     if (orCond) conditions.push(orCond);
   }
@@ -37,6 +39,7 @@ export async function findCustomers(
   const [totalRow] = await client
     .select({ count: count() })
     .from(customers)
+    .innerJoin(categories, eq(customers.categoryId, categories.id))
     .where(and(...conditions));
 
   const rows = await client

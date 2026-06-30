@@ -76,7 +76,7 @@ export async function materialsImportService(
     parsedRows.push({
       rowNumber: rowNum,
       code,
-      name: name.trim(),
+      name: name.trim().toUpperCase(),
       category: category.trim(),
       defaultUnit: defaultUnit as "ton" | "m3" | "RIT",
     });

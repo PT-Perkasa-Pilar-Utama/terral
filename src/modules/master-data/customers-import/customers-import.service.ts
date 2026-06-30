@@ -68,8 +68,8 @@ export async function customersImportService(
 
     parsedRows.push({
       rowNumber: rowNum,
-      name: name.trim(),
-      inisial: inisial.trim(),
+      name: name.trim().toUpperCase(),
+      inisial: inisial.trim().toUpperCase(),
       category: category.trim(),
     });
   }

@@ -30,10 +30,14 @@ export async function customersUpdateService(
     }
 
     // 2. Enforce unique name if changed
-    if (payload.name !== undefined && payload.name !== current.name) {
-      const existing = await findCustomerByName(payload.name, tx);
-      if (existing && existing.id !== id) {
-        throw new ConflictError("DUPLICATE_CUSTOMER_NAME", "Pelanggan sudah pernah ditambahkan");
+    let upperName: string | undefined;
+    if (payload.name !== undefined) {
+      upperName = payload.name.toUpperCase();
+      if (upperName !== current.name) {
+        const existing = await findCustomerByName(upperName, tx);
+        if (existing && existing.id !== id) {
+          throw new ConflictError("DUPLICATE_CUSTOMER_NAME", "Pelanggan sudah pernah ditambahkan");
+        }
       }
     }
 
@@ -45,19 +49,22 @@ export async function customersUpdateService(
     let hasChanges = false;
 
     // Check name
-    if (payload.name !== undefined && payload.name !== current.name) {
+    if (upperName !== undefined && upperName !== current.name) {
       beforeState.name = current.name;
-      afterState.name = payload.name;
-      updatePatch.name = payload.name;
+      afterState.name = upperName;
+      updatePatch.name = upperName;
       hasChanges = true;
     }
 
     // Check inisial
-    if (payload.inisial !== undefined && payload.inisial !== current.inisial) {
-      beforeState.inisial = current.inisial;
-      afterState.inisial = payload.inisial;
-      updatePatch.inisial = payload.inisial;
-      hasChanges = true;
+    if (payload.inisial !== undefined) {
+      const upperInisial = payload.inisial.toUpperCase();
+      if (upperInisial !== current.inisial) {
+        beforeState.inisial = current.inisial;
+        afterState.inisial = upperInisial;
+        updatePatch.inisial = upperInisial;
+        hasChanges = true;
+      }
     }
 
     let updatedCategoryName: string | undefined;
