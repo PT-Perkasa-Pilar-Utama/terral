@@ -122,7 +122,8 @@ Then Field yang BISA diedit oleh saya :
     - No. Surat Jalan (text field): Ya
     - No. DO (text field): Ya
     - Jenis Order (dropdown): TIDAK (Super Admin Only)
-    - Uang Jalan Dimuka (currency (read-only)): TIDAK (Super Admin Only)
+    - Uang Jalan Dimuka (checkbox toggle): Ya
+    - Uang Jalan Dimuka (nominal currency, read-only): TIDAK (Super Admin Only)
 ```
 
 ### AC-10.03 — Super Admin dapat mengedit seluruh field SPK yang berstatus Ongoing
