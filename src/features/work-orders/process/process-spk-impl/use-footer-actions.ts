@@ -93,6 +93,8 @@ export function useFooterActions({
     if (
       formValues.density_tons === undefined ||
       Number.isNaN(formValues.density_tons) ||
+      formValues.density_m3 === undefined ||
+      Number.isNaN(formValues.density_m3) ||
       formValues.loading_volume_tons === undefined ||
       formValues.unloading_volume_tons === undefined
     ) {
@@ -107,7 +109,10 @@ export function useFooterActions({
             volume: {
               completion_date: formValues.completion_date,
               volume_unit: formValues.volume_unit ?? "ton",
-              density: formValues.density_tons,
+              density:
+                formValues.density_m3 > 0
+                  ? formValues.density_tons / formValues.density_m3
+                  : formValues.density_tons,
               loading_volume_tons: formValues.loading_volume_tons,
               unloading_volume_tons: formValues.unloading_volume_tons,
             },
@@ -116,7 +121,10 @@ export function useFooterActions({
             volume: {
               completion_date: formValues.completion_date,
               volume_unit: formValues.volume_unit ?? "ton",
-              density: formValues.density_tons,
+              density:
+                formValues.density_m3 > 0
+                  ? formValues.density_tons / formValues.density_m3
+                  : formValues.density_tons,
               loading_volume_tons: formValues.loading_volume_tons,
               unloading_volume_tons: formValues.unloading_volume_tons,
             },
