@@ -208,7 +208,13 @@ export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn
       clearDraft(draftKey);
       clearDraft(labelsDraftKey);
       toast.success("Perubahan SPK berhasil dikirim");
-      router.push(getWorkOrderBackRoute(workOrder?.status));
+
+      if (status === "ready_to_process") {
+        router.push(`/work-orders/${workOrderId}/process`);
+      } else {
+        const backRoute = getWorkOrderBackRoute(status);
+        router.push(backRoute);
+      }
     } else {
       toast.error(result.error.message || "Gagal mengirim perubahan SPK");
     }
