@@ -168,13 +168,22 @@ export async function updateMaterial(
   return row;
 }
 
-/**
- * Soft delete material by setting isActive to false inside transaction.
- */
 export async function deleteMaterial(id: string, tx: Tx): Promise<MaterialRow> {
+  const [current] = await tx
+    .select({ code: materials.code })
+    .from(materials)
+    .where(eq(materials.id, id))
+    .limit(1);
+
+  const suffix = `_d_${Date.now().toString(36)}`;
+  const updatedCode = current
+    ? current.code.slice(0, 20 - suffix.length) + suffix
+    : `del_${id.slice(0, 10)}`;
+
   const [row] = await tx
     .update(materials)
     .set({
+      code: updatedCode,
       isActive: false,
       updatedAt: new Date(),
     })

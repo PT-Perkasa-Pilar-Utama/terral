@@ -7,6 +7,7 @@ const mockDeleteCustomer = mock((id: string) =>
     {
       id,
       isActive: false,
+      code: "CUST0001_d_jpt6x5kw",
     },
   ]),
 );
@@ -26,16 +27,14 @@ mock.module("@/lib/cache", () => ({
 const mockDb = {
   transaction: (callback: (tx: unknown) => Promise<unknown>) => callback(mockDb),
   select: mock(() => {
+    const limitFn = (_n: number) => Promise.resolve(mockCustomerInDb ? [mockCustomerInDb] : []);
+    const whereFn = () => ({ limit: limitFn });
+    const fromChain = {
+      innerJoin: () => ({ where: whereFn }),
+      where: whereFn,
+    };
     return {
-      from: () => ({
-        innerJoin: () => ({
-          where: () => ({
-            limit: (_n: number) => {
-              return Promise.resolve(mockCustomerInDb ? [mockCustomerInDb] : []);
-            },
-          }),
-        }),
-      }),
+      from: () => fromChain,
     };
   }),
   update: () => ({
@@ -109,8 +108,11 @@ describe("customersDeleteService", () => {
     expect(auditArgs.beforeState).toEqual({
       id: "customer-uuid",
       is_active: true,
+      code: "CUST0001",
     });
-    expect(auditArgs.afterState).toBeNull();
+    expect(auditArgs.afterState).toEqual({
+      code: "CUST0001_d_jpt6x5kw",
+    });
 
     expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:customers:*");
   });

@@ -24,7 +24,7 @@ export async function customersDeleteService(
     }
 
     // 2. Perform soft delete
-    await deleteCustomer(id, tx);
+    const deleted = await deleteCustomer(id, tx);
 
     // 3. Write audit log
     await auditService.log(tx, {
@@ -36,8 +36,11 @@ export async function customersDeleteService(
       beforeState: {
         id,
         is_active: customer.isActive,
+        code: customer.code,
       },
-      afterState: null,
+      afterState: {
+        code: deleted.code,
+      },
       ipAddress,
     });
 

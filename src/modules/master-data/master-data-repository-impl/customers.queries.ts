@@ -1,7 +1,7 @@
 import { db } from "@/db/client";
 import { customers, categories } from "@/db/schema";
 import type { CustomerRow } from "@/db/schema";
-import { eq, and, or, ilike, count, desc, getTableColumns } from "drizzle-orm";
+import { eq, and, or, ilike, count, desc, getTableColumns, sql } from "drizzle-orm";
 
 export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 export type QueryClient = typeof db | Tx;
@@ -124,7 +124,7 @@ export async function getNextCustomerCode(tx?: QueryClient): Promise<string> {
   const [lastCustomer] = await client
     .select({ code: customers.code })
     .from(customers)
-    .where(ilike(customers.code, "CUST%"))
+    .where(sql`${customers.code} ~ '^CUST[0-9]{4}$'`)
     .orderBy(desc(customers.code))
     .limit(1);
 
@@ -193,13 +193,22 @@ export async function updateCustomer(
   return row;
 }
 
-/**
- * Soft delete customer by setting isActive to false inside transaction.
- */
 export async function deleteCustomer(id: string, tx: Tx): Promise<CustomerRow> {
+  const [current] = await tx
+    .select({ code: customers.code })
+    .from(customers)
+    .where(eq(customers.id, id))
+    .limit(1);
+
+  const suffix = `_d_${Date.now().toString(36)}`;
+  const updatedCode = current
+    ? current.code.slice(0, 20 - suffix.length) + suffix
+    : `del_${id.slice(0, 10)}`;
+
   const [row] = await tx
     .update(customers)
     .set({
+      code: updatedCode,
       isActive: false,
       updatedAt: new Date(),
     })
