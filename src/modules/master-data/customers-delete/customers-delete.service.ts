@@ -3,6 +3,8 @@ import { findCustomerById, deleteCustomer } from "../master-data.repository";
 import { NotFoundError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
 
+import { invalidateCacheNamespace } from "@/lib/cache";
+
 export type CustomersDeleteServiceInput = {
   id: string;
   actorId: string;
@@ -14,7 +16,7 @@ export async function customersDeleteService(
 ): Promise<{ id: string; is_active: false }> {
   const { id, actorId, ipAddress } = input;
 
-  return await db.transaction(async (tx) => {
+  const result = await db.transaction(async (tx): Promise<{ id: string; is_active: false }> => {
     // 1. Fetch customer to verify existence
     const customer = await findCustomerById(id, tx);
     if (!customer) {
@@ -44,4 +46,8 @@ export async function customersDeleteService(
       is_active: false,
     };
   });
+
+  await invalidateCacheNamespace("mdcache:customers:*");
+
+  return result;
 }

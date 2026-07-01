@@ -7,6 +7,7 @@ import {
 } from "../master-data.repository";
 import { parseExcel, DuplicateImportDataError, BadRequestError } from "../bulk/bulk.utils";
 import { auditService } from "@/modules/audit/audit.service";
+import { invalidateCacheNamespace } from "@/lib/cache";
 import { customerCreateSchema } from "../master-data.schema";
 
 export type CustomersImportServiceInput = {
@@ -79,7 +80,7 @@ export async function customersImportService(
   }
 
   // 3. Process database inserts inside transaction
-  return await db.transaction(async (tx) => {
+  const result = await db.transaction(async (tx) => {
     // Check database for existing customers with matching names
     const namesToCheck = parsedRows.map((r) => r.name);
     const existingList = await findCustomersByNames(namesToCheck, tx);
@@ -160,4 +161,8 @@ export async function customersImportService(
       conflicts: [],
     };
   });
+
+  await invalidateCacheNamespace("mdcache:customers:*");
+
+  return result;
 }

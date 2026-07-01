@@ -16,6 +16,13 @@ mock.module("@/modules/audit/audit.service", () => ({
   auditService: { log: mockAuditLog },
 }));
 
+const mockInvalidateCacheNamespace = mock((_pattern: string) => Promise.resolve());
+mock.module("@/lib/cache", () => ({
+  getCached: mock(() => Promise.resolve(null)),
+  setCached: mock(() => Promise.resolve()),
+  invalidateCacheNamespace: mockInvalidateCacheNamespace,
+}));
+
 const mockDb = {
   transaction: (callback: (tx: unknown) => Promise<unknown>) => callback(mockDb),
   select: mock(() => {
@@ -58,6 +65,7 @@ describe("customersDeleteService", () => {
     };
     mockDeleteCustomer.mockClear();
     mockAuditLog.mockClear();
+    mockInvalidateCacheNamespace.mockClear();
   });
 
   it("throws NotFoundError if customer is missing", async () => {
@@ -103,5 +111,7 @@ describe("customersDeleteService", () => {
       is_active: true,
     });
     expect(auditArgs.afterState).toBeNull();
+
+    expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:customers:*");
   });
 });

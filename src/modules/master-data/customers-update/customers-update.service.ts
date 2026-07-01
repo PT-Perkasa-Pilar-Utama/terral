@@ -7,6 +7,7 @@ import {
 } from "../master-data.repository";
 import { NotFoundError, ConflictError, ValidationError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
+import { invalidateCacheNamespace } from "@/lib/cache";
 import type { customersUpdateRequest } from "./customers-update.schema";
 import type { Customer } from "../master-data.schema";
 
@@ -22,7 +23,7 @@ export async function customersUpdateService(
 ): Promise<Customer> {
   const { id, payload, actorId, ipAddress } = input;
 
-  return await db.transaction(async (tx) => {
+  const result = await db.transaction(async (tx) => {
     // 1. Load customer
     const current = await findCustomerById(id, tx);
     if (!current) {
@@ -124,4 +125,8 @@ export async function customersUpdateService(
       updated_at: (updated.updatedAt ?? new Date()).toISOString(),
     };
   });
+
+  await invalidateCacheNamespace("mdcache:customers:*");
+
+  return result;
 }

@@ -3,6 +3,8 @@ import { findMaterialById, deleteMaterial } from "../master-data.repository";
 import { NotFoundError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
 
+import { invalidateCacheNamespace } from "@/lib/cache";
+
 export type MaterialsDeleteServiceInput = {
   id: string;
   actorId: string;
@@ -14,7 +16,7 @@ export async function materialsDeleteService(
 ): Promise<{ id: string; is_active: false }> {
   const { id, actorId, ipAddress } = input;
 
-  return await db.transaction(async (tx) => {
+  const result = await db.transaction(async (tx): Promise<{ id: string; is_active: false }> => {
     // 1. Fetch material to verify existence
     const material = await findMaterialById(id, tx);
     if (!material) {
@@ -44,4 +46,8 @@ export async function materialsDeleteService(
       is_active: false,
     };
   });
+
+  await invalidateCacheNamespace("mdcache:materials:*");
+
+  return result;
 }

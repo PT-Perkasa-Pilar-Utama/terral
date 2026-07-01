@@ -24,6 +24,13 @@ mock.module("@/modules/audit/audit.service", () => ({
   auditService: { log: mockAuditLog },
 }));
 
+const mockInvalidateCacheNamespace = mock((_pattern: string) => Promise.resolve());
+mock.module("@/lib/cache", () => ({
+  getCached: mock(() => Promise.resolve(null)),
+  setCached: mock(() => Promise.resolve()),
+  invalidateCacheNamespace: mockInvalidateCacheNamespace,
+}));
+
 const mockDb = {
   transaction: (callback: (tx: unknown) => Promise<unknown>) => callback(mockDb),
   select: () => ({
@@ -63,6 +70,7 @@ describe("materialsCreateService", () => {
     mockMaterialExists = false;
     mockInsertMaterial.mockClear();
     mockAuditLog.mockClear();
+    mockInvalidateCacheNamespace.mockClear();
   });
 
   const validPayload = {
@@ -119,5 +127,7 @@ describe("materialsCreateService", () => {
     expect(auditArgs.beforeState).toBeNull();
     expect(auditArgs.afterState?.code).toBe("SCR-B");
     expect(auditArgs.afterState?.category).toBe("Material Batu");
+
+    expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:materials:*");
   });
 });
