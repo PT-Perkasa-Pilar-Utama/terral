@@ -73,10 +73,10 @@ export default function MaterialModal({
   }, [mode, material, reset]);
 
   const onFormSubmit = async (data: FormData): Promise<void> => {
-    const payload: FormData = {
-      ...data,
-      default_unit: resolveDefaultUnitForCategory(data.category),
-    };
+    const payload: FormData =
+      mode === "create"
+        ? { ...data, default_unit: resolveDefaultUnitForCategory(data.category) }
+        : data;
     const result = await onSubmit(payload);
     if (result && typeof result === "object" && result.error) {
       if (result.error.code === "DUPLICATE_MATERIAL_CODE" || result.error.code === "CONFLICT") {
