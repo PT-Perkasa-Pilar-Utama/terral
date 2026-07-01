@@ -128,7 +128,8 @@ const MOCK_DB_ROW: WorkOrderDetailRepositoryRow = {
   volume: {
     completionDate: "2026-01-11",
     volumeUnit: "ton",
-    density: "1.400",
+    densityTons: "1.400",
+    densityM3: "1.000",
     loadingVolumeTons: "35.000",
     unloadingVolumeTons: "34.000",
     loadingVolumeM3: "25.000",

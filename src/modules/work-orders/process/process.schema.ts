@@ -5,7 +5,8 @@ export const processWorkOrderRequestSchema = z.object({
   volume: z.object({
     completion_date: z.string().date(),
     volume_unit: z.enum(["ton", "m3"]),
-    density: z.number().positive(),
+    density_tons: z.number().positive(),
+    density_m3: z.number().positive(),
     loading_volume_tons: z.number().positive(),
     unloading_volume_tons: z.number().positive(),
   }),

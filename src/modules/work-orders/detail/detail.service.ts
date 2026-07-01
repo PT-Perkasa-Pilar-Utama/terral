@@ -63,7 +63,8 @@ export async function detailService(workOrderId: string): Promise<WorkOrderDetai
     ? {
         completion_date: vol.completionDate ?? "",
         volume_unit: vol.volumeUnit ?? "",
-        density: parseFloat(vol.density ?? "0"),
+        density_tons: parseFloat(vol.densityTons ?? "0"),
+        density_m3: parseFloat(vol.densityM3 ?? "0"),
         loading_volume_tons: parseFloat(vol.loadingVolumeTons ?? "0"),
         unloading_volume_tons: parseFloat(vol.unloadingVolumeTons ?? "0"),
         loading_volume_m3: parseFloat(vol.loadingVolumeM3 ?? "0"),

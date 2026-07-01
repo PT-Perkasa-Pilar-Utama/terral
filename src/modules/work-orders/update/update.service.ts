@@ -210,7 +210,8 @@ export async function updateService(
         !curVol ||
         curVol.completionDate !== newVol.completion_date ||
         curVol.volumeUnit !== newVol.volume_unit ||
-        Number(curVol.density) !== newVol.density ||
+        Number(curVol.densityTons) !== newVol.density_tons ||
+        Number(curVol.densityM3) !== newVol.density_m3 ||
         Number(curVol.loadingVolumeTons) !== newVol.loading_volume_tons ||
         Number(curVol.unloadingVolumeTons) !== newVol.unloading_volume_tons
       ) {
@@ -218,7 +219,8 @@ export async function updateService(
           ? {
               completion_date: curVol.completionDate,
               volume_unit: curVol.volumeUnit,
-              density: Number(curVol.density),
+              density_tons: Number(curVol.densityTons),
+              density_m3: Number(curVol.densityM3),
               loading_volume_tons: Number(curVol.loadingVolumeTons),
               unloading_volume_tons: Number(curVol.unloadingVolumeTons),
             }
@@ -228,7 +230,8 @@ export async function updateService(
         const conversions = calculateVolumeConversion(
           newVol.loading_volume_tons,
           newVol.unloading_volume_tons,
-          newVol.density,
+          newVol.density_tons,
+          newVol.density_m3,
         );
 
         await updateWorkOrderVolume(
@@ -236,7 +239,8 @@ export async function updateService(
           {
             completionDate: newVol.completion_date,
             volumeUnit: newVol.volume_unit,
-            density: newVol.density.toString(),
+            densityTons: newVol.density_tons.toString(),
+            densityM3: newVol.density_m3.toString(),
             loadingVolumeTons: newVol.loading_volume_tons.toString(),
             unloadingVolumeTons: newVol.unloading_volume_tons.toString(),
             loadingVolumeM3: conversions.loadingVolumeM3.toString(),

@@ -109,10 +109,8 @@ export function useFooterActions({
             volume: {
               completion_date: formValues.completion_date,
               volume_unit: formValues.volume_unit ?? "ton",
-              density:
-                formValues.density_m3 > 0
-                  ? formValues.density_tons / formValues.density_m3
-                  : formValues.density_tons,
+              density_tons: formValues.density_tons,
+              density_m3: formValues.density_m3,
               loading_volume_tons: formValues.loading_volume_tons,
               unloading_volume_tons: formValues.unloading_volume_tons,
             },
@@ -121,10 +119,8 @@ export function useFooterActions({
             volume: {
               completion_date: formValues.completion_date,
               volume_unit: formValues.volume_unit ?? "ton",
-              density:
-                formValues.density_m3 > 0
-                  ? formValues.density_tons / formValues.density_m3
-                  : formValues.density_tons,
+              density_tons: formValues.density_tons,
+              density_m3: formValues.density_m3,
               loading_volume_tons: formValues.loading_volume_tons,
               unloading_volume_tons: formValues.unloading_volume_tons,
             },

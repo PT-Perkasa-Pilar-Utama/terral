@@ -77,7 +77,8 @@ export const additionalVoucherEmbedSchema = z.object({
 export const volumeEmbedSchema = z.object({
   completion_date: isoDate,
   volume_unit: z.string(),
-  density: z.number(),
+  density_tons: z.number(),
+  density_m3: z.number(),
   loading_volume_tons: z.number(),
   unloading_volume_tons: z.number(),
   loading_volume_m3: z.number(),
@@ -165,7 +166,8 @@ export const workOrderPatchSchema = z
     volume: z.object({
       completion_date: z.string(),
       volume_unit: z.enum(["ton", "m3"]),
-      density: z.number().positive(),
+      density_tons: z.number().positive(),
+      density_m3: z.number().positive(),
       loading_volume_tons: z.number().positive(),
       unloading_volume_tons: z.number().positive(),
     }),

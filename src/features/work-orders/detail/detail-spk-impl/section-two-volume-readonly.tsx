@@ -18,24 +18,7 @@ function ReadOnlyCell({
   return <span className={`text-gray-900 tabular-nums ${className}`}>{value}</span>;
 }
 
-const DECIMAL_PRECISION = 2;
-
-function roundTo(value: number, decimals: number): number {
-  const factor = Math.pow(10, decimals);
-  return Math.round(value * factor) / factor;
-}
-
-function deriveDensityM3(volume: NonNullable<WorkOrderDetail["volume"]>): number {
-  if (volume.loading_volume_tons <= 0) return 0;
-  return roundTo(
-    volume.density * (volume.loading_volume_m3 / volume.loading_volume_tons),
-    DECIMAL_PRECISION,
-  );
-}
-
 export function SectionTwoVolumeReadOnly({ volume }: SectionTwoVolumeReadOnlyProps): JSX.Element {
-  const densityM3 = deriveDensityM3(volume);
-
   return (
     <div className="pt-4 space-y-6">
       <div className="overflow-x-auto">
@@ -59,10 +42,10 @@ export function SectionTwoVolumeReadOnly({ volume }: SectionTwoVolumeReadOnlyPro
               <tr className="divide-x divide-gray-200">
                 <td className="px-6 py-3 text-gray-600">Density</td>
                 <td className="px-6 py-3">
-                  <ReadOnlyCell value={volume.density} />
+                  <ReadOnlyCell value={volume.density_tons} />
                 </td>
                 <td className="px-6 py-3">
-                  <ReadOnlyCell value={densityM3} />
+                  <ReadOnlyCell value={volume.density_m3} />
                 </td>
               </tr>
 

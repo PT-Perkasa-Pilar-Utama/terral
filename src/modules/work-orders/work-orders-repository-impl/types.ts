@@ -66,7 +66,8 @@ export type WorkOrderDetailRepositoryRow = {
   volume: {
     completionDate: string | null;
     volumeUnit: string | null;
-    density: string | null;
+    densityTons: string | null;
+    densityM3: string | null;
     loadingVolumeTons: string | null;
     unloadingVolumeTons: string | null;
     loadingVolumeM3: string | null;

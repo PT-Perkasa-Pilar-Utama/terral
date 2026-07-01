@@ -58,7 +58,8 @@ export async function processService(
     const conversions = calculateVolumeConversion(
       volume.loading_volume_tons,
       volume.unloading_volume_tons,
-      volume.density,
+      volume.density_tons,
+      volume.density_m3,
     );
 
     // 5. Compose display number
@@ -74,7 +75,8 @@ export async function processService(
         workOrderId,
         completionDate: volume.completion_date,
         volumeUnit: volume.volume_unit,
-        density: volume.density.toString(),
+        densityTons: volume.density_tons.toString(),
+        densityM3: volume.density_m3.toString(),
         loadingVolumeTons: volume.loading_volume_tons.toString(),
         unloadingVolumeTons: volume.unloading_volume_tons.toString(),
         loadingVolumeM3: conversions.loadingVolumeM3.toString(),

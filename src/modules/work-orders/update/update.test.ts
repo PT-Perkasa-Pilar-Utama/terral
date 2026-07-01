@@ -396,7 +396,8 @@ describe("updateService validations and execution", () => {
         volume: {
           completionDate: "2026-01-11",
           volumeUnit: "ton",
-          density: "1.400",
+          densityTons: "1.400",
+          densityM3: "1.000",
           loadingVolumeTons: "35.000",
           unloadingVolumeTons: "38.000",
           loadingVolumeM3: "25.000",
@@ -412,7 +413,8 @@ describe("updateService validations and execution", () => {
           volume: {
             completion_date: "2026-01-12",
             volume_unit: "ton",
-            density: 1.5,
+            density_tons: 1.5,
+            density_m3: 1,
             loading_volume_tons: 45,
             unloading_volume_tons: 48,
           },
