@@ -70,15 +70,11 @@ export default function MaterialModal({
     if (result && typeof result === "object" && result.error) {
       if (result.error.code === "DUPLICATE_MATERIAL_CODE" || result.error.code === "CONFLICT") {
         setError("code", { type: "server", message: "Kode ID Barang sudah tersimpan" });
+      } else if (result.error.code === "DUPLICATE_MATERIAL_NAME") {
+        setError("name", { type: "server", message: "Nama Barang dan Jasa sudah tersimpan" });
       }
     }
   };
-
-  const unitOptions = [
-    { label: "Ton", value: "ton" },
-    { label: "M3", value: "m3" },
-    { label: "RIT", value: "RIT" },
-  ];
 
   return (
     <SideModal
@@ -115,19 +111,9 @@ export default function MaterialModal({
           label="Kategori Barang Jasa"
           mandatory
           placeholder="Pilih Kategori"
-          options={categories.map((c) => ({ label: c.name, value: c.id }))}
+          options={categories.map((c) => ({ label: c.name, value: c.name }))}
           {...register("category")}
           error={errors.category?.message}
-          disabled={isSubmitting}
-        />
-
-        <Select
-          label="Satuan Default"
-          mandatory
-          placeholder="Pilih Satuan"
-          options={unitOptions}
-          {...register("default_unit")}
-          error={errors.default_unit?.message}
           disabled={isSubmitting}
         />
       </form>
