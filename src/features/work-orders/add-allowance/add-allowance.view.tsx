@@ -1,7 +1,9 @@
 "use client";
 
+import { useEffect } from "react";
 import type { JSX } from "react";
 import { useAddAllowancePresenter } from "./add-allowance.presenter";
+import { useWorkOrderSidebar } from "@/contexts/work-order-sidebar-context";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 import { PageContent } from "@/components/page-content";
@@ -79,6 +81,15 @@ export default function AddAllowanceView({ spkId }: { spkId: string }): JSX.Elem
     hasTravelAllowance,
     formattedTravelAllowanceAmount,
   } = useAddAllowancePresenter(spkId);
+
+  const { setActiveStatus } = useWorkOrderSidebar();
+
+  useEffect(() => {
+    if (spkData) {
+      setActiveStatus(spkData.status);
+    }
+    return () => setActiveStatus(null);
+  }, [spkData, setActiveStatus]);
 
   if (isLoading || !spkData) {
     return (

@@ -1,7 +1,9 @@
 "use client";
 
+import { useEffect } from "react";
 import type { JSX } from "react";
 import { Loader2 } from "lucide-react";
+import { useWorkOrderSidebar } from "@/contexts/work-order-sidebar-context";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 import { PageContent } from "@/components/page-content";
@@ -42,6 +44,15 @@ export function EditSpkView({ workOrderId }: EditSpkViewProps): JSX.Element {
     draftLabels,
     updateLabelAction,
   } = useEditSpkPresenter(workOrderId);
+
+  const { setActiveStatus } = useWorkOrderSidebar();
+
+  useEffect(() => {
+    if (workOrder) {
+      setActiveStatus(workOrder.status);
+    }
+    return () => setActiveStatus(null);
+  }, [workOrder, setActiveStatus]);
 
   const parentTitle = workOrder ? getSpkDisplayNumber(workOrder) : workOrderId;
 
