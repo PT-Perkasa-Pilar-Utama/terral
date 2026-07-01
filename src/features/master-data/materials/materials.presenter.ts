@@ -119,11 +119,6 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
     if (result.error.code === "DUPLICATE_MATERIAL_CODE" || result.error.code === "CONFLICT") {
       toast?.error("Kode ID Barang sudah tersimpan");
       return { error: { code: result.error.code, message: "Kode ID Barang sudah tersimpan" } };
-    } else if (result.error.code === "DUPLICATE_MATERIAL_NAME") {
-      toast?.error("Nama Barang dan Jasa sudah tersimpan");
-      return {
-        error: { code: result.error.code, message: "Nama Barang dan Jasa sudah tersimpan" },
-      };
     } else {
       toast?.error("Gagal menambahkan barang/jasa");
       return { error: { code: "UNKNOWN", message: "Gagal menambahkan barang/jasa" } };
@@ -151,13 +146,6 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
     if (result.error.code === "DUPLICATE_MATERIAL_CODE" || result.error.code === "CONFLICT") {
       toast?.error("Kode ID Barang sudah tersimpan");
       return { error: { code: result.error.code, message: "Kode ID Barang sudah tersimpan" } };
-    }
-
-    if (result.error.code === "DUPLICATE_MATERIAL_NAME") {
-      toast?.error("Nama Barang dan Jasa sudah tersimpan");
-      return {
-        error: { code: result.error.code, message: "Nama Barang dan Jasa sudah tersimpan" },
-      };
     }
 
     toast?.error("Gagal memperbarui data barang/jasa");
