@@ -13,6 +13,13 @@ import { SideModal } from "@/components/side-modal";
 
 const formSchema = materialCreateSchema;
 export type FormData = z.infer<typeof formSchema>;
+const CATEGORY_DEFAULT_UNIT: Record<string, FormData["default_unit"]> = {
+  "Jasa Angkut (Trucking Only)": "RIT",
+};
+
+function resolveDefaultUnitForCategory(category: string): FormData["default_unit"] {
+  return CATEGORY_DEFAULT_UNIT[category] ?? "ton";
+}
 
 export type MaterialModalProps = {
   mode: "create" | "edit";
@@ -66,12 +73,14 @@ export default function MaterialModal({
   }, [mode, material, reset]);
 
   const onFormSubmit = async (data: FormData): Promise<void> => {
-    const result = await onSubmit(data);
+    const payload: FormData = {
+      ...data,
+      default_unit: resolveDefaultUnitForCategory(data.category),
+    };
+    const result = await onSubmit(payload);
     if (result && typeof result === "object" && result.error) {
       if (result.error.code === "DUPLICATE_MATERIAL_CODE" || result.error.code === "CONFLICT") {
         setError("code", { type: "server", message: "Kode ID Barang sudah tersimpan" });
-      } else if (result.error.code === "DUPLICATE_MATERIAL_NAME") {
-        setError("name", { type: "server", message: "Nama Barang dan Jasa sudah tersimpan" });
       }
     }
   };
