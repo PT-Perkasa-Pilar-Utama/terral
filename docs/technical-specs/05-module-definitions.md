@@ -462,10 +462,10 @@ The original `work_order_number` is never mutated (AC-09.09).
 ### 5.10.4 Volume Conversion (Ton vs M3)
 
 ```
-loading_volume_m3      = loading_volume_tons / density
-unloading_volume_m3    = unloading_volume_tons / density
+loading_volume_m3      = loading_volume_tons * density_m3 / density_tons
+unloading_volume_m3    = unloading_volume_tons * density_m3 / density_tons
 volume_difference_tons = loading_volume_tons - unloading_volume_tons
-volume_difference_m3   = (loading_volume_tons - unloading_volume_tons) / density
+volume_difference_m3   = (loading_volume_tons - unloading_volume_tons) * density_m3 / density_tons
 ```
 
 Derived values are computed server-side on `PATCH /work-orders/:id/process` and displayed read-only (AC-08.03, AC-08.04, AC-08.05).

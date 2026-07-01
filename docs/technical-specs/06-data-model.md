@@ -151,7 +151,8 @@ erDiagram
         uuid work_order_id FK
         date completion_date
         string volume_unit
-        numeric density
+        numeric density_tons
+        numeric density_m3
         numeric loading_volume_tons
         numeric unloading_volume_tons
         numeric loading_volume_m3
@@ -389,21 +390,22 @@ Indexes:
 
 One row per work order, written when Fieldman 2 completes Section II (AC-08.02).
 
-| Column                   | Type          | Nullable | Description                                              | Example                  |
-| ------------------------ | ------------- | -------- | -------------------------------------------------------- | ------------------------ |
-| `id`                     | uuid          | No       | Primary key                                              | `22223333-...`           |
-| `work_order_id`          | uuid FK       | No       | Unique. References `work_orders.id`.                     | `11112222-...`           |
-| `completion_date`        | date          | No       | UI label: `"Tanggal Selesai"`. AC-08.02.                 | `2026-01-11`             |
-| `volume_unit`            | varchar(10)   | No       | `ton` or `m3`. UI label: `"Unit Satuan Angkut"`.         | `ton`                    |
-| `density`                | numeric(6,3)  | No       | Material density for ton to m3 conversion. AC-08.03.     | `1.400`                  |
-| `loading_volume_tons`    | numeric(10,3) | No       | UI label: `"Volume Loading"` (Tonase column).            | `35.000`                 |
-| `unloading_volume_tons`  | numeric(10,3) | No       | UI label: `"Volume Unloading"` (Tonase column).          | `34.000`                 |
-| `loading_volume_m3`      | numeric(10,3) | No       | Computed `loading_volume_tons / density`. AC-08.03.      | `25.000`                 |
-| `unloading_volume_m3`    | numeric(10,3) | No       | Computed `unloading_volume_tons / density`. AC-08.04.    | `24.286`                 |
-| `volume_difference_tons` | numeric(10,3) | No       | `loading_volume_tons - unloading_volume_tons`. AC-08.05. | `1.000`                  |
-| `volume_difference_m3`   | numeric(10,3) | No       | `volume_difference_tons / density`. AC-08.05.            | `0.714`                  |
-| `created_at`             | timestamptz   | No       |                                                          | `2026-01-11 16:00:00+07` |
-| `updated_at`             | timestamptz   | No       |                                                          | `2026-01-11 16:00:00+07` |
+| Column                   | Type          | Nullable | Description                                                                      | Example                  |
+| ------------------------ | ------------- | -------- | -------------------------------------------------------------------------------- | ------------------------ |
+| `id`                     | uuid          | No       | Primary key                                                                      | `22223333-...`           |
+| `work_order_id`          | uuid FK       | No       | Unique. References `work_orders.id`.                                             | `11112222-...`           |
+| `completion_date`        | date          | No       | UI label: `"Tanggal Selesai"`. AC-08.02.                                         | `2026-01-11`             |
+| `volume_unit`            | varchar(10)   | No       | `ton` or `m3`. UI label: `"Unit Satuan Angkut"`.                                 | `ton`                    |
+| `density_tons`           | numeric(6,3)  | No       | Density ratio, Tonase side. UI label: `"Density"` (Tonase column). AC-08.03.     | `1.400`                  |
+| `density_m3`             | numeric(6,3)  | No       | Density ratio, Kubikasi side. UI label: `"Density"` (Kubikasi column). AC-08.03. | `1.000`                  |
+| `loading_volume_tons`    | numeric(10,3) | No       | UI label: `"Volume Loading"` (Tonase column).                                    | `35.000`                 |
+| `unloading_volume_tons`  | numeric(10,3) | No       | UI label: `"Volume Unloading"` (Tonase column).                                  | `34.000`                 |
+| `loading_volume_m3`      | numeric(10,3) | No       | Computed `loading_volume_tons * density_m3 / density_tons`. AC-08.03.            | `25.000`                 |
+| `unloading_volume_m3`    | numeric(10,3) | No       | Computed `unloading_volume_tons * density_m3 / density_tons`. AC-08.04.          | `24.286`                 |
+| `volume_difference_tons` | numeric(10,3) | No       | `loading_volume_tons - unloading_volume_tons`. AC-08.05.                         | `1.000`                  |
+| `volume_difference_m3`   | numeric(10,3) | No       | `volume_difference_tons * density_m3 / density_tons`. AC-08.05.                  | `0.714`                  |
+| `created_at`             | timestamptz   | No       |                                                                                  | `2026-01-11 16:00:00+07` |
+| `updated_at`             | timestamptz   | No       |                                                                                  | `2026-01-11 16:00:00+07` |
 
 ### WORK_ORDER_ATTACHMENTS (UI: Section III "Lampiran SPK")
 

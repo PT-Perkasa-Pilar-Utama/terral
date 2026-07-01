@@ -57,6 +57,13 @@
       "when": 1782414095136,
       "tag": "0007_add_supplier_inisial_and_name_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1782417695136,
+      "tag": "0008_split_density_into_ton_m3_ratio",
+      "breakpoints": true
     }
   ]
 }

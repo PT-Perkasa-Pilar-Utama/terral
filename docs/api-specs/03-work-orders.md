@@ -208,7 +208,8 @@ Response 200 (abbreviated):
     "volume": {
       "completion_date": "2026-01-11",
       "volume_unit": "ton",
-      "density": 1.4,
+      "density_tons": 1.4,
+      "density_m3": 1,
       "loading_volume_tons": 35,
       "unloading_volume_tons": 34,
       "loading_volume_m3": 25,
@@ -323,7 +324,8 @@ Fieldman 2 final `"Kirim"` on the `"Proses SPK"` footer. Transitions `ready_to_p
   "volume": {
     "completion_date": "2026-01-11",
     "volume_unit": "ton",
-    "density": 1.4,
+    "density_tons": 1.4,
+    "density_m3": 1,
     "loading_volume_tons": 35,
     "unloading_volume_tons": 34
   }
