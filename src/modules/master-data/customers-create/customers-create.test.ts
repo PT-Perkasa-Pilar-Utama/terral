@@ -24,6 +24,13 @@ mock.module("@/modules/audit/audit.service", () => ({
   auditService: { log: mockAuditLog },
 }));
 
+const mockInvalidateCacheNamespace = mock((_pattern: string) => Promise.resolve());
+mock.module("@/lib/cache", () => ({
+  getCached: mock(() => Promise.resolve(null)),
+  setCached: mock(() => Promise.resolve()),
+  invalidateCacheNamespace: mockInvalidateCacheNamespace,
+}));
+
 const mockDb = {
   transaction: (callback: (tx: unknown) => Promise<unknown>) => callback(mockDb),
   select: mock(() => {
@@ -68,6 +75,7 @@ describe("customersCreateService", () => {
     mockLastCustomerCode = null;
     mockInsertCustomer.mockClear();
     mockAuditLog.mockClear();
+    mockInvalidateCacheNamespace.mockClear();
   });
 
   const validPayload = {
@@ -125,6 +133,8 @@ describe("customersCreateService", () => {
     expect(auditArgs.beforeState).toBeNull();
     expect(auditArgs.afterState?.code).toBe("CUST0043");
     expect(auditArgs.afterState?.name).toBe("PT PEMBANGUNAN BERKAH INDONESIA");
+
+    expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:customers:*");
   });
 
   it("starts at CUST0001 if no prior customer codes exist", async () => {
@@ -137,5 +147,6 @@ describe("customersCreateService", () => {
     });
 
     expect(result.code).toBe("CUST0001");
+    expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:customers:*");
   });
 });

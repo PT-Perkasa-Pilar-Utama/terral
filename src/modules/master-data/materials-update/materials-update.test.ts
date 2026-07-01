@@ -27,6 +27,13 @@ mock.module("@/modules/audit/audit.service", () => ({
   auditService: { log: mockAuditLog },
 }));
 
+const mockInvalidateCacheNamespace = mock((_pattern: string) => Promise.resolve());
+mock.module("@/lib/cache", () => ({
+  getCached: mock(() => Promise.resolve(null)),
+  setCached: mock(() => Promise.resolve()),
+  invalidateCacheNamespace: mockInvalidateCacheNamespace,
+}));
+
 let selectCallCount = 0;
 
 const mockDb = {
@@ -92,6 +99,7 @@ describe("materialsUpdateService", () => {
     };
     mockUpdateMaterial.mockClear();
     mockAuditLog.mockClear();
+    mockInvalidateCacheNamespace.mockClear();
   });
 
   it("throws NotFoundError if material is missing", async () => {
@@ -129,6 +137,7 @@ describe("materialsUpdateService", () => {
     expect(result.name).toBe("SCREENING ITEM B");
     expect(mockUpdateMaterial).not.toHaveBeenCalled();
     expect(mockAuditLog).not.toHaveBeenCalled();
+    expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:materials:*");
   });
 
   it("successfully updates material and writes audit log with granular diff", async () => {
@@ -172,6 +181,8 @@ describe("materialsUpdateService", () => {
       name: "SCREENING ITEM B REVISED",
       default_unit: "m3",
     });
+
+    expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:materials:*");
   });
 
   it("updates category when valid UUID resolves to a different category", async () => {
@@ -213,6 +224,8 @@ describe("materialsUpdateService", () => {
       id: "material-uuid",
       category: "Material Pasir",
     });
+
+    expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:materials:*");
   });
 
   it("throws ValidationError if category UUID does not match any category", async () => {
@@ -250,5 +263,6 @@ describe("materialsUpdateService", () => {
     expect(result.category).toBe("Material Batu");
     expect(mockUpdateMaterial).not.toHaveBeenCalled();
     expect(mockAuditLog).not.toHaveBeenCalled();
+    expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:materials:*");
   });
 });

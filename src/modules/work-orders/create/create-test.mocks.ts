@@ -80,6 +80,8 @@ mock.module("@/lib/redis", () => ({
 export const mockSignQrToken = mock(() => Promise.resolve("mocked-qr-token"));
 mock.module("@/lib/qr", () => ({
   signQrToken: mockSignQrToken,
+  verifyQrToken: mock(async () => ({ voucherId: "voucher-uuid", nonce: "nonce" })),
+  newNonce: mock(() => "mocked-nonce"),
 }));
 
 // Mock cache invalidation

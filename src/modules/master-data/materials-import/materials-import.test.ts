@@ -23,6 +23,13 @@ mock.module("@/modules/audit/audit.service", () => ({
   auditService: { log: mockAuditLog },
 }));
 
+const mockInvalidateCacheNamespace = mock((_pattern: string) => Promise.resolve());
+mock.module("@/lib/cache", () => ({
+  getCached: mock(() => Promise.resolve(null)),
+  setCached: mock(() => Promise.resolve()),
+  invalidateCacheNamespace: mockInvalidateCacheNamespace,
+}));
+
 const mockDb = {
   transaction: (callback: (tx: unknown) => Promise<unknown>) => callback(mockDb),
   select: mock(() => {
@@ -68,6 +75,7 @@ describe("materialsImportService", () => {
     mockDb.select.mockClear();
     mockInsertMaterial.mockClear();
     mockAuditLog.mockClear();
+    mockInvalidateCacheNamespace.mockClear();
     mockFindMaterialsResult = [];
   });
 
@@ -100,6 +108,7 @@ describe("materialsImportService", () => {
     expect(result.imported).toBe(2);
     expect(mockInsertMaterial).toHaveBeenCalledTimes(2);
     expect(mockAuditLog).toHaveBeenCalledTimes(2);
+    expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:materials:*");
   });
 
   it("throws DUPLICATE_IMPORT_DATA if sheet contains duplicate codes", async () => {

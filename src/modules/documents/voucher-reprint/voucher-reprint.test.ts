@@ -7,6 +7,8 @@ mock.module("@/lib/qr", () => ({
   signQrToken: mock(async ({ voucherId, nonce }: { voucherId: string; nonce: string }) => {
     return `v1.${voucherId}.${nonce}.mocked-sig`;
   }),
+  verifyQrToken: mock(async () => ({ voucherId: "voucher-uuid", nonce: "nonce" })),
+  newNonce: mock(() => "mocked-nonce"),
 }));
 
 // ── Mock Audit Log ───────────────────────────────────────────────────

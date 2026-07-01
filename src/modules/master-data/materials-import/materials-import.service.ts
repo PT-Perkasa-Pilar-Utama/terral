@@ -4,8 +4,9 @@ import {
   findMaterialsByCodes,
   insertMaterial,
 } from "../master-data.repository";
-import { parseExcel, DuplicateImportDataError, BadRequestError } from "../bulk/bulk.utils";
+import { invalidateCacheNamespace } from "@/lib/cache";
 import { auditService } from "@/modules/audit/audit.service";
+import { parseExcel, DuplicateImportDataError, BadRequestError } from "../bulk/bulk.utils";
 import { materialCreateSchema } from "../master-data.schema";
 
 export type MaterialsImportServiceInput = {
@@ -87,7 +88,7 @@ export async function materialsImportService(
   }
 
   // 3. Process database inserts inside transaction
-  return await db.transaction(async (tx) => {
+  const result = await db.transaction(async (tx) => {
     // Check database for existing materials with matching codes
     const codesToCheck = parsedRows.map((r) => r.code);
     const existingList = await findMaterialsByCodes(codesToCheck, tx);
@@ -168,4 +169,8 @@ export async function materialsImportService(
       conflicts: [],
     };
   });
+
+  await invalidateCacheNamespace("mdcache:materials:*");
+
+  return result;
 }
