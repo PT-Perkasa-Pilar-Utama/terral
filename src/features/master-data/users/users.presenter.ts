@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useContext } from "react";
+import { useState, useEffect, useCallback, useContext, useRef } from "react";
 import { usersApi } from "./users.api";
 import type { User, UserCreate, UserPatch } from "@/modules/master-data/master-data.schema";
 import { ToastContext } from "@/components/toast";
@@ -50,6 +50,8 @@ export function useUsersPresenter(): UsersPresenterReturn {
   const [deletingUser, setDeletingUser] = useState<User | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const fetchSeqRef = useRef(0);
+
   const toast = useContext(ToastContext);
 
   useEffect(() => {
@@ -61,8 +63,13 @@ export function useUsersPresenter(): UsersPresenterReturn {
   }, [searchQuery]);
 
   const fetchList = useCallback(async () => {
+    const seq = ++fetchSeqRef.current;
     setIsLoading(true);
     const result = await usersApi.getUsers(page, limit, debouncedQuery);
+
+    if (seq !== fetchSeqRef.current) {
+      return;
+    }
 
     if (result.ok) {
       setData(result.data.items);
@@ -87,7 +94,7 @@ export function useUsersPresenter(): UsersPresenterReturn {
     if (result.ok) {
       toast?.success("User baru berhasil ditambahkan");
       setModalMode(null);
-      void fetchList();
+      await fetchList();
       return true;
     }
 
@@ -114,7 +121,7 @@ export function useUsersPresenter(): UsersPresenterReturn {
       toast?.success("Data user berhasil diubah");
       setModalMode(null);
       setEditingUser(null);
-      void fetchList();
+      await fetchList();
       return true;
     }
 
@@ -137,7 +144,7 @@ export function useUsersPresenter(): UsersPresenterReturn {
     if (result.ok) {
       toast?.success("User berhasil dihapus");
       setDeletingUser(null);
-      void fetchList();
+      await fetchList();
       return true;
     }
 
