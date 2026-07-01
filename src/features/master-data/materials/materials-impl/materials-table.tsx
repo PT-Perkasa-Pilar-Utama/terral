@@ -35,14 +35,13 @@ export default function MaterialTable({
             <TableHead>Kode ID Barang</TableHead>
             <TableHead>Nama Barang dan Jasa</TableHead>
             <TableHead>Kategori Barang Jasa</TableHead>
-            <TableHead>Satuan</TableHead>
             <TableHead className="w-[80px]">Action</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {isLoading && <TableLoading colSpan={5} />}
+          {isLoading && <TableLoading colSpan={4} />}
           {!isLoading && data.length === 0 && (
-            <TableEmpty colSpan={5} message="Tidak ada data Barang dan Jasa" />
+            <TableEmpty colSpan={4} message="Tidak ada data Barang dan Jasa" />
           )}
           {!isLoading &&
             data.length > 0 &&
@@ -51,7 +50,6 @@ export default function MaterialTable({
                 <TableCell className="font-medium text-gray-900">{row.code}</TableCell>
                 <TableCell>{row.name}</TableCell>
                 <TableCell>{row.category}</TableCell>
-                <TableCell className="uppercase">{row.default_unit}</TableCell>
                 <TableCell>
                   <TableActionMenu>
                     <TableActionButton
