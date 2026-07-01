@@ -7,6 +7,7 @@ import {
 } from "../master-data.repository";
 import { ConflictError, ValidationError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
+import { invalidateCacheNamespace } from "@/lib/cache";
 import type { customersCreateRequest } from "./customers-create.schema";
 import type { Customer } from "../master-data.schema";
 
@@ -21,7 +22,7 @@ export async function customersCreateService(
 ): Promise<Customer> {
   const { payload, actorId, ipAddress } = input;
 
-  return await db.transaction(async (tx) => {
+  const result = await db.transaction(async (tx) => {
     const upperName = payload.name.toUpperCase();
     const upperInisial = payload.inisial.toUpperCase();
 
@@ -83,4 +84,8 @@ export async function customersCreateService(
       updated_at: (newCustomer.updatedAt ?? new Date()).toISOString(),
     };
   });
+
+  await invalidateCacheNamespace("mdcache:customers:*");
+
+  return result;
 }

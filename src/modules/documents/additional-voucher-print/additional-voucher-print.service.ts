@@ -57,7 +57,7 @@ export async function additionalVoucherPrintService(
   const qrSvg = await QRCode.toString(redirectUrl, {
     type: "svg",
     margin: 1,
-    width: 180,
+    width: 130,
   });
 
   // 7. Return premium HTML print layout
@@ -82,31 +82,31 @@ export async function additionalVoucherPrintService(
       .voucher-card {
         box-sizing: border-box;
         width: 100%;
-        max-width: 480px;
+        max-width: 440px;
         background-color: #ffffff;
         border: 2px solid #cbd5e1;
-        border-radius: 12px;
-        padding: 24px;
+        border-radius: 10px;
+        padding: 14px;
         box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
         text-align: center;
       }
       .voucher-title {
-        font-size: 18px;
+        font-size: 16px;
         font-weight: 800;
         color: #c21a1a;
-        margin: 0 0 16px 0;
+        margin: 0 0 10px 0;
         letter-spacing: 0.05em;
         border-bottom: 2px dashed #e2e8f0;
-        padding-bottom: 8px;
+        padding-bottom: 6px;
       }
       .details-table {
         width: 100%;
-        margin-bottom: 16px;
+        margin-bottom: 8px;
         border-collapse: collapse;
       }
       .details-table td {
-        padding: 4px 0;
-        font-size: 13px;
+        padding: 3px 0;
+        font-size: 12px;
         vertical-align: top;
       }
       .details-table td.label {
@@ -128,40 +128,43 @@ export async function additionalVoucherPrintService(
       }
       .qr-container {
         display: inline-block;
-        padding: 8px;
+        padding: 6px;
         border: 1px dashed #cbd5e1;
-        border-radius: 8px;
+        border-radius: 6px;
         background-color: #f8fafc;
-        margin: 16px 0;
+        margin: 8px 0;
       }
       .qr-container svg {
         display: block;
       }
       .instruction-text {
-        font-size: 9px;
+        font-size: 8.5px;
         font-weight: 700;
         color: #475569;
         text-transform: uppercase;
-        margin: 2px 0;
+        margin: 1px 0;
         letter-spacing: 0.025em;
-        line-height: 1.4;
+        line-height: 1.3;
       }
       .warning-text {
-        font-size: 14px;
+        font-size: 12px;
         font-weight: 800;
         color: #c21a1a;
         text-transform: uppercase;
-        margin-top: 16px;
+        margin-top: 10px;
         letter-spacing: 0.05em;
       }
       @media print {
         @page {
           size: A5 landscape;
-          margin: 10mm;
+          margin: 5mm;
         }
         body {
           background-color: #ffffff;
           min-height: auto;
+          display: block;
+          margin: 0;
+          padding: 0;
         }
         .voucher-card {
           border: 2px solid #000000;

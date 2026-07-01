@@ -6,6 +6,7 @@ import {
 } from "../master-data.repository";
 import { ConflictError, ValidationError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
+import { invalidateCacheNamespace } from "@/lib/cache";
 import type { materialsCreateRequest } from "./materials-create.schema";
 import type { Material } from "../master-data.schema";
 
@@ -21,7 +22,7 @@ export async function materialsCreateService(
   const { payload, actorId, ipAddress } = input;
   const upperCode = payload.code.toUpperCase();
 
-  return await db.transaction(async (tx) => {
+  const result = await db.transaction(async (tx) => {
     // 1. Enforce unique material code (case-insensitive)
     const existing = await findMaterialByCode(upperCode, tx);
     if (existing) {
@@ -79,4 +80,8 @@ export async function materialsCreateService(
       updated_at: (newMaterial.updatedAt ?? new Date()).toISOString(),
     };
   });
+
+  await invalidateCacheNamespace("mdcache:materials:*");
+
+  return result;
 }
