@@ -31,28 +31,35 @@ mock.module("@/lib/cache", () => ({
   invalidateCacheNamespace: mockInvalidateCacheNamespace,
 }));
 
+let mockCapturedWhereCond: unknown = null;
+
 const mockDb = {
   transaction: (callback: (tx: unknown) => Promise<unknown>) => callback(mockDb),
   select: mock(() => {
     return {
       from: (table: unknown) => ({
-        where: () => ({
-          orderBy: () => ({
+        where: (cond: unknown) => {
+          mockCapturedWhereCond = cond;
+          return {
+            orderBy: () => ({
+              limit: (_n: number) => {
+                // This limit is only called on the orderBy chain (getNextCustomerCode)
+                return Promise.resolve(
+                  mockLastCustomerCode ? [{ code: mockLastCustomerCode }] : [],
+                );
+              },
+            }),
             limit: (_n: number) => {
-              // This limit is only called on the orderBy chain (getNextCustomerCode)
-              return Promise.resolve(mockLastCustomerCode ? [{ code: mockLastCustomerCode }] : []);
+              // Direct where().limit(): category resolver (categories) or name check (customers)
+              if (table === categories) {
+                return Promise.resolve([
+                  { id: "cat-uuid", type: "customer", name: "Perusahaan", isActive: true },
+                ]);
+              }
+              return Promise.resolve(mockCustomerExists ? [{ id: "existing-id" }] : []);
             },
-          }),
-          limit: (_n: number) => {
-            // Direct where().limit(): category resolver (categories) or name check (customers)
-            if (table === categories) {
-              return Promise.resolve([
-                { id: "cat-uuid", type: "customer", name: "Perusahaan", isActive: true },
-              ]);
-            }
-            return Promise.resolve(mockCustomerExists ? [{ id: "existing-id" }] : []);
-          },
-        }),
+          };
+        },
       }),
     };
   }),
@@ -67,6 +74,7 @@ mock.module("@/db/client", () => ({
   db: mockDb,
 }));
 
+import { getNextCustomerCode } from "../master-data-repository-impl/customers.queries";
 const { customersCreateService } = await import("./customers-create.service");
 
 describe("customersCreateService", () => {
@@ -148,5 +156,19 @@ describe("customersCreateService", () => {
 
     expect(result.code).toBe("CUST0001");
     expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:customers:*");
+  });
+
+  it("getNextCustomerCode constructs regex query to filter out soft-deleted/suffixed codes", async () => {
+    mockLastCustomerCode = "CUST0009";
+    mockCapturedWhereCond = null;
+    const code = await getNextCustomerCode();
+    expect(code).toBe("CUST0010");
+    expect(mockCapturedWhereCond).toBeDefined();
+    // Check that it contains the regex pattern
+    const sqlChunks = (mockCapturedWhereCond as { queryChunks?: unknown[] })?.queryChunks || [];
+    const sqlString = sqlChunks
+      .map((c) => (typeof c === "string" ? c : (c as { value?: string })?.value || ""))
+      .join("");
+    expect(sqlString).toContain("~ '^CUST[0-9]{4}$'");
   });
 });

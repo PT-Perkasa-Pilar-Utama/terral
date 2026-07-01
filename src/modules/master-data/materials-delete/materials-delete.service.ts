@@ -24,7 +24,7 @@ export async function materialsDeleteService(
     }
 
     // 2. Perform soft delete
-    await deleteMaterial(id, tx);
+    const deleted = await deleteMaterial(id, tx);
 
     // 3. Write audit log
     await auditService.log(tx, {
@@ -36,8 +36,11 @@ export async function materialsDeleteService(
       beforeState: {
         id,
         is_active: material.isActive,
+        code: material.code,
       },
-      afterState: null,
+      afterState: {
+        code: deleted.code,
+      },
       ipAddress,
     });
 

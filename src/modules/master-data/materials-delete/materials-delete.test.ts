@@ -7,6 +7,7 @@ const mockDeleteMaterial = mock((id: string) =>
     {
       id,
       isActive: false,
+      code: "SCR-B_d_jpt6x5kw",
     },
   ]),
 );
@@ -26,16 +27,14 @@ mock.module("@/lib/cache", () => ({
 const mockDb = {
   transaction: (callback: (tx: unknown) => Promise<unknown>) => callback(mockDb),
   select: mock(() => {
+    const limitFn = (_n: number) => Promise.resolve(mockMaterialInDb ? [mockMaterialInDb] : []);
+    const whereFn = () => ({ limit: limitFn });
+    const fromChain = {
+      innerJoin: () => ({ where: whereFn }),
+      where: whereFn,
+    };
     return {
-      from: () => ({
-        innerJoin: () => ({
-          where: () => ({
-            limit: (_n: number) => {
-              return Promise.resolve(mockMaterialInDb ? [mockMaterialInDb] : []);
-            },
-          }),
-        }),
-      }),
+      from: () => fromChain,
     };
   }),
   update: () => ({
@@ -109,8 +108,11 @@ describe("materialsDeleteService", () => {
     expect(auditArgs.beforeState).toEqual({
       id: "material-uuid",
       is_active: true,
+      code: "SCR-B",
     });
-    expect(auditArgs.afterState).toBeNull();
+    expect(auditArgs.afterState).toEqual({
+      code: "SCR-B_d_jpt6x5kw",
+    });
 
     expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:materials:*");
   });
