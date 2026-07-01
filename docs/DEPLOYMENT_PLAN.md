@@ -772,7 +772,7 @@ docker compose exec db psql -U terral_user -d terral_prod
 ### 7.2 Migration Inspection
 
 ```bash
-docker compose exec db psql -U terral_user -d terral_prod \
+docker compose exec db psql -U terral_user -d terral \
   -c "SELECT * FROM drizzle.__drizzle_migrations ORDER BY created_at;"
 ```
 
@@ -797,7 +797,7 @@ runtime image.
 ```bash
 DB_NAME=terral_dev
 
-docker compose exec -T db psql -U terral_user -d "$DB_NAME" <<'SQL'
+docker compose exec -T db psql -U terral_user -d 'terral' <<'SQL'
 DROP SCHEMA IF EXISTS public CASCADE;
 DROP SCHEMA IF EXISTS drizzle CASCADE;
 CREATE SCHEMA public;

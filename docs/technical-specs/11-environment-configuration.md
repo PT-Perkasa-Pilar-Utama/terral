@@ -11,6 +11,11 @@ PORT=3000
 # Environment identity. Drives S3 prefix, log labels, feature gating.
 APP_ENV=dev                     # one of: dev, test, prod
 
+# External base URL the app is served at. Embedded in printed voucher/SPK QR
+# redirect URLs. Must equal the nginx server_name, scheme included, no trailing
+# slash. Falls back to http://localhost:3000 when unset (local dev only).
+APP_URL=https://dev.terral.devoutsys.com
+
 # Database (points to the DB machine's Nginx proxy)
 DATABASE_URL=postgres://terral_user:<pw>@<db-host>:5432/terral
 
@@ -49,6 +54,7 @@ RATE_LIMIT_LOGIN_IP_PER_15M=10
 | Variable           | Dev                                | Test                                | Prod                         |
 | ------------------ | ---------------------------------- | ----------------------------------- | ---------------------------- |
 | `APP_ENV`          | `dev`                              | `test`                              | `prod`                       |
+| `APP_URL`          | `https://dev.terral.devoutsys.com` | `https://test.terral.devoutsys.com` | TBD                          |
 | `S3_BUCKET_PREFIX` | `dev/`                             | `test/`                             | `prod/`                      |
 | `DATABASE_URL`     | `postgres://.../terral_dev`        | `postgres://.../terral_test`        | `postgres://.../terral_prod` |
 | Public URL         | `https://dev.terral.devoutsys.com` | `https://test.terral.devoutsys.com` | TBD                          |
