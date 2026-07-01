@@ -68,6 +68,7 @@ export function useUsersPresenter(): UsersPresenterReturn {
     const result = await usersApi.getUsers(page, limit, debouncedQuery);
 
     if (seq !== fetchSeqRef.current) {
+      setIsLoading(false);
       return;
     }
 
@@ -81,8 +82,15 @@ export function useUsersPresenter(): UsersPresenterReturn {
   }, [page, limit, debouncedQuery, toast]);
 
   useEffect(() => {
-    void fetchList();
-  }, [fetchList]);
+    async function load() {
+      try {
+        await fetchList();
+      } catch {
+        toast?.error("Gagal memuat daftar user");
+      }
+    }
+    void load();
+  }, [fetchList, toast]);
 
   const handleCreate = async (
     payload: UserCreate,
