@@ -1,4 +1,4 @@
-import { describe, it, expect, afterAll } from "bun:test";
+import { describe, it, expect, afterAll, mock, beforeEach } from "bun:test";
 import { generateKeyPair, exportPKCS8, exportSPKI } from "jose";
 
 const originalEnv = { ...Bun.env };
@@ -20,6 +20,23 @@ Bun.env.S3_BUCKET_PREFIX = "dev/";
 Bun.env.S3_REGION = "ap-southeast-1";
 Bun.env.S3_ACCESS_KEY = "AKIAxxxxx";
 Bun.env.S3_SECRET_KEY = "secret";
+
+let mockActiveUser: Record<string, unknown> | null = { id: "some-id", isActive: true };
+
+const mockFindFirst = mock(() =>
+  Promise.resolve(mockActiveUser ? [{ id: "some-id", isActive: true }] : []),
+);
+mock.module("@/db/client", () => ({
+  db: {
+    select: () => ({
+      from: () => ({
+        where: () => ({
+          limit: mockFindFirst,
+        }),
+      }),
+    }),
+  },
+}));
 
 const { bearerTokenFromRequest, accessTokenFromCookie, authenticate } =
   await import("@/middleware/auth");
@@ -80,6 +97,24 @@ describe("accessTokenFromCookie", () => {
 });
 
 describe("authenticate", () => {
+  beforeEach(() => {
+    mockActiveUser = { id: "some-id", isActive: true };
+    mockFindFirst.mockClear();
+  });
+
+  it("throws UnauthorizedError when the user is deactivated/deleted", async () => {
+    mockActiveUser = null;
+    const token = await signAccessToken({
+      userId: "user-7",
+      role: "super_admin",
+      jti: "jti-auth-7",
+    });
+    const req = new Request("https://example.test", {
+      headers: { authorization: `Bearer ${token}` },
+    });
+    await expect(authenticate(req)).rejects.toBeInstanceOf(UnauthorizedError);
+  });
+
   it("returns the AuthUser when the bearer token is valid", async () => {
     const token = await signAccessToken({
       userId: "user-7",

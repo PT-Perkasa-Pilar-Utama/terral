@@ -21,6 +21,18 @@ Bun.env.S3_REGION = "ap-southeast-1";
 Bun.env.S3_ACCESS_KEY = "AKIAxxxxx";
 Bun.env.S3_SECRET_KEY = "secret";
 
+mock.module("@/db/client", () => ({
+  db: {
+    select: () => ({
+      from: () => ({
+        where: () => ({
+          limit: () => Promise.resolve([{ id: "some-user-id", isActive: true }]),
+        }),
+      }),
+    }),
+  },
+}));
+
 const { withRbac } = await import("@/middleware/rbac");
 const { signAccessToken, resetJwtKeyCache } = await import("@/lib/jwt");
 const { jsonOk } = await import("@/lib/http");

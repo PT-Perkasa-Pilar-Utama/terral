@@ -26,6 +26,15 @@ export function getAccessToken(): string | null {
   return accessToken;
 }
 
+function handleUnauthorizedResponse(response: Response): void {
+  if (response.status === 401) {
+    if (typeof window !== "undefined" && window.location.pathname !== "/login") {
+      setAccessToken(null);
+      window.location.replace("/login");
+    }
+  }
+}
+
 export type ApiSuccess<T> = { ok: true; data: T };
 export type ApiFailure = {
   ok: false;
@@ -74,6 +83,8 @@ export async function apiFetch<T>(path: string, init: FetchInit = {}): Promise<A
       status: 0,
     };
   }
+
+  handleUnauthorizedResponse(response);
 
   if (response.status === 204) {
     return { ok: true, data: undefined as T };
@@ -182,6 +193,8 @@ export async function apiFetchText(path: string, init: FetchInit = {}): Promise<
     };
   }
 
+  handleUnauthorizedResponse(response);
+
   if (response.ok) {
     const text = await response.text();
     return { ok: true, data: text };
@@ -247,6 +260,8 @@ export async function apiFetchBlob(path: string, init: FetchInit = {}): Promise<
       status: 0,
     };
   }
+
+  handleUnauthorizedResponse(response);
 
   if (response.ok) {
     const blob = await response.blob();
