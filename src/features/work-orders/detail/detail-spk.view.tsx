@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { JSX } from "react";
 import { Loader2, ArrowLeft, Circle, TicketCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -11,6 +11,7 @@ import { PageContent } from "@/components/page-content";
 import { AccordionSection } from "@/components/accordion-section";
 import { Badge } from "@/components/badge";
 import Button from "@/components/button";
+import { useWorkOrderSidebar } from "@/contexts/work-order-sidebar-context";
 import { useDetailSpkPresenter } from "./detail-spk.presenter";
 import { SectionOneDataGrid } from "@/features/work-orders/process/process-spk-impl/section-one-data-grid";
 import { SectionTwoVolumeReadOnly } from "./detail-spk-impl/section-two-volume-readonly";
@@ -81,6 +82,15 @@ export function DetailSpkView({ workOrderId }: DetailSpkViewProps): JSX.Element 
     onToggleSectionTwo,
     onToggleSectionThree,
   } = useDetailSpkPresenter(workOrderId);
+
+  const { setActiveStatus } = useWorkOrderSidebar();
+
+  useEffect(() => {
+    if (workOrder) {
+      setActiveStatus(workOrder.status);
+    }
+    return () => setActiveStatus(null);
+  }, [workOrder, setActiveStatus]);
 
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
 

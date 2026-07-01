@@ -52,19 +52,23 @@ function SidebarDivider() {
   return <div className="my-3 mx-5 border-t border-divider border-gray-200" />;
 }
 
+import { useWorkOrderSidebar } from "@/contexts/work-order-sidebar-context";
+
 export default function Sidebar({ collapsed = false }: SidebarProps): React.JSX.Element {
   const pathname = usePathname();
   const { user } = useAuth();
+  const { activeStatus } = useWorkOrderSidebar();
 
   const isSuperAdmin = user?.role === "super_admin";
 
   // Parent is active whenever any /work-orders/* route is open
   const isWorkOrderActive = pathname.startsWith("/work-orders");
 
-  // Sub-item active states — exact match so only one is highlighted at a time
-  const isOngoingActive = pathname === "/work-orders/ongoing";
-  const isReadyActive = pathname === "/work-orders/ready-to-process";
-  const isDoneActive = pathname === "/work-orders/done";
+  // Sub-item active states
+  const isOngoingActive = pathname.startsWith("/work-orders/ongoing") || activeStatus === "ongoing";
+  const isReadyActive =
+    pathname.startsWith("/work-orders/ready-to-process") || activeStatus === "ready_to_process";
+  const isDoneActive = pathname.startsWith("/work-orders/done") || activeStatus === "done";
 
   const isAuditActive = pathname.startsWith("/audit");
 

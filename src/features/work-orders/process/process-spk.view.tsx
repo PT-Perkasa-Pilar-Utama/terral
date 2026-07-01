@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { JSX } from "react";
 import { Loader2, ArrowLeft, Save, Send, TicketCheck, Circle } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -11,6 +11,7 @@ import { PageContent } from "@/components/page-content";
 import { AccordionSection } from "@/components/accordion-section";
 import { Badge } from "@/components/badge";
 import Button from "@/components/button";
+import { useWorkOrderSidebar } from "@/contexts/work-order-sidebar-context";
 import { useProcessSpkPresenter } from "./process-spk.presenter";
 import { SectionOneDataGrid } from "./process-spk-impl/section-one-data-grid";
 import { SectionTwoVolumeForm } from "./process-spk-impl/section-two-volume-form";
@@ -94,6 +95,15 @@ export function ProcessSpkView({ workOrderId }: ProcessSpkViewProps): JSX.Elemen
     mode,
     userRole,
   } = useProcessSpkPresenter(workOrderId);
+
+  const { setActiveStatus } = useWorkOrderSidebar();
+
+  useEffect(() => {
+    if (workOrder) {
+      setActiveStatus(workOrder.status);
+    }
+    return () => setActiveStatus(null);
+  }, [workOrder, setActiveStatus]);
 
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
 

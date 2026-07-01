@@ -9,6 +9,8 @@ type AppLayoutProps = {
   children: React.ReactNode;
 };
 
+import { WorkOrderSidebarProvider } from "@/contexts/work-order-sidebar-context";
+
 export default function AppLayout({ children }: AppLayoutProps): React.JSX.Element {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
@@ -16,13 +18,15 @@ export default function AppLayout({ children }: AppLayoutProps): React.JSX.Eleme
 
   return (
     <AuthGuard>
-      <div className="flex flex-col h-screen overflow-hidden bg-slate-50">
-        <TopBar sidebarOpen={!sidebarCollapsed} onMenuClick={toggleSidebar} />
-        <div className="flex flex-1 overflow-hidden">
-          <Sidebar collapsed={sidebarCollapsed} />
-          <main className="flex-1 overflow-y-auto">{children}</main>
+      <WorkOrderSidebarProvider>
+        <div className="flex flex-col h-screen overflow-hidden bg-slate-50">
+          <TopBar sidebarOpen={!sidebarCollapsed} onMenuClick={toggleSidebar} />
+          <div className="flex flex-1 overflow-hidden">
+            <Sidebar collapsed={sidebarCollapsed} />
+            <main className="flex-1 overflow-y-auto">{children}</main>
+          </div>
         </div>
-      </div>
+      </WorkOrderSidebarProvider>
     </AuthGuard>
   );
 }
