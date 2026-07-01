@@ -3158,7 +3158,12 @@
                   "m3"
                 ]
               },
-              "density": {
+              "density_tons": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true
+              },
+              "density_m3": {
                 "type": "number",
                 "minimum": 0,
                 "exclusiveMinimum": true
@@ -3177,7 +3182,8 @@
             "required": [
               "completion_date",
               "volume_unit",
-              "density",
+              "density_tons",
+              "density_m3",
               "loading_volume_tons",
               "unloading_volume_tons"
             ]
@@ -3204,7 +3210,12 @@
                   "m3"
                 ]
               },
-              "density": {
+              "density_tons": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true
+              },
+              "density_m3": {
                 "type": "number",
                 "minimum": 0,
                 "exclusiveMinimum": true
@@ -3223,7 +3234,8 @@
             "required": [
               "completion_date",
               "volume_unit",
-              "density",
+              "density_tons",
+              "density_m3",
               "loading_volume_tons",
               "unloading_volume_tons"
             ]
@@ -4164,7 +4176,8 @@
           },
           "username": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 78
           },
           "password": {
             "type": "string",
@@ -4195,7 +4208,8 @@
           },
           "username": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 78
           },
           "password": {
             "type": "string",
@@ -4914,7 +4928,10 @@
           "volume_unit": {
             "type": "string"
           },
-          "density": {
+          "density_tons": {
+            "type": "number"
+          },
+          "density_m3": {
             "type": "number"
           },
           "loading_volume_tons": {
@@ -4939,7 +4956,8 @@
         "required": [
           "completion_date",
           "volume_unit",
-          "density",
+          "density_tons",
+          "density_m3",
           "loading_volume_tons",
           "unloading_volume_tons",
           "loading_volume_m3",
@@ -5777,7 +5795,12 @@
                   "m3"
                 ]
               },
-              "density": {
+              "density_tons": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true
+              },
+              "density_m3": {
                 "type": "number",
                 "minimum": 0,
                 "exclusiveMinimum": true
@@ -5796,7 +5819,8 @@
             "required": [
               "completion_date",
               "volume_unit",
-              "density",
+              "density_tons",
+              "density_m3",
               "loading_volume_tons",
               "unloading_volume_tons"
             ]
