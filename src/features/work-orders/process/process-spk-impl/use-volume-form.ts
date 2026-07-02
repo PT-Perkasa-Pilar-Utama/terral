@@ -8,7 +8,7 @@ import { z } from "zod";
 import { saveDraft, readDraft } from "@/lib/local-draft";
 import { useToast } from "@/hooks/use-toast";
 
-const DECIMAL_PRECISION = 2;
+const DECIMAL_PRECISION = 3;
 
 const numberFieldSchema = (name: string) =>
   z
