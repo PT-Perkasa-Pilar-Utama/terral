@@ -36,25 +36,22 @@ function VoucherHeaderSlot({
   const additionalVoucher = workOrder.additional_voucher;
 
   if (!primaryVoucher && !additionalVoucher) return null;
-  const showBadge = workOrder.status !== "ongoing";
 
   return (
     <>
-      {showBadge && primaryVoucher && (
+      {primaryVoucher && (
         <Badge variant={VOUCHER_STATUS_VARIANT[primaryVoucher.status]}>
           <Circle size={8} strokeWidth={4} className="mr-1.5" />
           Voucher {VOUCHER_STATUS_PILL_LABEL[primaryVoucher.status]}
         </Badge>
       )}
-      {showBadge && additionalVoucher && (
+      {additionalVoucher && (
         <Badge variant={VOUCHER_STATUS_VARIANT[additionalVoucher.status]} className="ml-2">
           <Circle size={8} strokeWidth={4} className="mr-1.5" />
           Voucher Tambahan {VOUCHER_STATUS_PILL_LABEL[additionalVoucher.status]}
         </Badge>
       )}
-      {showBadge && (primaryVoucher || additionalVoucher) && (
-        <div className="w-px h-5 bg-gray-200 mx-2" />
-      )}
+      {(primaryVoucher || additionalVoucher) && <div className="w-px h-5 bg-gray-200 mx-2" />}
       <button
         type="button"
         onClick={onOpenHistoryAction}
