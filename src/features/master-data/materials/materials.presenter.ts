@@ -102,28 +102,9 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
     void loadCategories();
   }, []);
 
-  const NAME_ALREADY_EXISTS_MESSAGE = "Nama Barang dan Jasa sudah tersimpan";
-
-  // NOTE: this only checks `data`, i.e. the currently loaded page. It cannot
-  // see materials on other pages, so it's a best-effort FE guard, not a full
-  // substitute for a server-side uniqueness check across the whole dataset.
-  const isDuplicateName = (name: string, excludeId?: string): boolean => {
-    const normalized = name.trim().toLowerCase();
-    return data.some(
-      (material) => material.id !== excludeId && material.name.trim().toLowerCase() === normalized,
-    );
-  };
-
   const handleCreate = async (
     payload: MaterialCreate,
   ): Promise<{ error?: { code: string; message: string } } | true> => {
-    if (isDuplicateName(payload.name)) {
-      toast?.error(NAME_ALREADY_EXISTS_MESSAGE);
-      return {
-        error: { code: "DUPLICATE_MATERIAL_NAME", message: NAME_ALREADY_EXISTS_MESSAGE },
-      };
-    }
-
     setIsSubmitting(true);
     const formattedPayload = { ...payload, code: payload.code.toUpperCase() };
     const result = await materialsApi.createMaterial(formattedPayload);
@@ -136,14 +117,9 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
       return true;
     }
 
-    if (result.error.code === "DUPLICATE_MATERIAL_NAME") {
-      toast?.error(NAME_ALREADY_EXISTS_MESSAGE);
-      return { error: { code: result.error.code, message: NAME_ALREADY_EXISTS_MESSAGE } };
-    }
-
     if (result.error.code === "DUPLICATE_MATERIAL_CODE" || result.error.code === "CONFLICT") {
-      toast?.error("Kode ID Barang sudah tersimpan");
-      return { error: { code: result.error.code, message: "Kode ID Barang sudah tersimpan" } };
+      toast?.error(result.error.message);
+      return { error: { code: result.error.code, message: result.error.message } };
     } else {
       toast?.error("Gagal menambahkan barang/jasa");
       return { error: { code: "UNKNOWN", message: "Gagal menambahkan barang/jasa" } };
@@ -154,13 +130,6 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
     payload: MaterialCreate,
   ): Promise<{ error?: { code: string; message: string } } | true> => {
     if (!editingMaterial) return true;
-
-    if (isDuplicateName(payload.name, editingMaterial.id)) {
-      toast?.error(NAME_ALREADY_EXISTS_MESSAGE);
-      return {
-        error: { code: "DUPLICATE_MATERIAL_NAME", message: NAME_ALREADY_EXISTS_MESSAGE },
-      };
-    }
 
     setIsSubmitting(true);
     const formattedPayload = { ...payload, code: payload.code.toUpperCase() };
@@ -175,14 +144,9 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
       return true;
     }
 
-    if (result.error.code === "DUPLICATE_MATERIAL_NAME") {
-      toast?.error(NAME_ALREADY_EXISTS_MESSAGE);
-      return { error: { code: result.error.code, message: NAME_ALREADY_EXISTS_MESSAGE } };
-    }
-
     if (result.error.code === "DUPLICATE_MATERIAL_CODE" || result.error.code === "CONFLICT") {
-      toast?.error("Kode ID Barang sudah tersimpan");
-      return { error: { code: result.error.code, message: "Kode ID Barang sudah tersimpan" } };
+      toast?.error(result.error.message);
+      return { error: { code: result.error.code, message: result.error.message } };
     }
 
     toast?.error("Gagal memperbarui data barang/jasa");
