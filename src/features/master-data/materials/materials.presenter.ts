@@ -6,6 +6,8 @@ import { ToastContext } from "@/components/toast";
 import { downloadBlob, validateExcelFile, formatImportDuplicateError } from "./materials.helpers";
 import type { Material, MaterialCreate } from "@/modules/master-data/master-data.schema";
 
+import { useMasterDataError } from "@/hooks/use-master-data-error";
+
 export type MaterialsPresenterReturn = {
   data: Material[];
   isLoading: boolean;
@@ -97,25 +99,7 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
     void loadCategories();
   }, []);
 
-  const handleError = useCallback(
-    (error: { code: string; message?: string }, defaultMessage: string) => {
-      let message = error.message;
-      if (!message) {
-        if (error.code === "DUPLICATE_MATERIAL_CODE") {
-          message = "Kode ID Barang sudah tersimpan";
-        } else if (error.code === "DUPLICATE_MATERIAL_NAME") {
-          message = "Nama Barang dan Jasa sudah tersimpan";
-        } else if (error.code === "CONFLICT" || error.code === "VALIDATION_ERROR") {
-          message = "Barang dan jasa sudah pernah ditambahkan";
-        } else {
-          message = defaultMessage;
-        }
-      }
-      toast?.error(message);
-      return { error: { code: error.code || "UNKNOWN", message } };
-    },
-    [toast],
-  );
+  const handleError = useMasterDataError();
 
   const handleCreate = async (
     payload: MaterialCreate,
@@ -132,7 +116,10 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
       return true;
     }
 
-    return handleError(result.error, "Gagal menambahkan barang/jasa");
+    return handleError(result.error, "Gagal menambahkan barang/jasa", {
+      DUPLICATE_MATERIAL_CODE: "Kode ID Barang sudah tersimpan",
+      DUPLICATE_MATERIAL_NAME: "Nama Barang dan Jasa sudah tersimpan",
+    });
   };
 
   const handleUpdate = async (
@@ -153,7 +140,10 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
       return true;
     }
 
-    return handleError(result.error, "Gagal memperbarui data barang/jasa");
+    return handleError(result.error, "Gagal memperbarui data barang/jasa", {
+      DUPLICATE_MATERIAL_CODE: "Kode ID Barang sudah tersimpan",
+      DUPLICATE_MATERIAL_NAME: "Nama Barang dan Jasa sudah tersimpan",
+    });
   };
 
   const handleDelete = async (): Promise<boolean> => {
