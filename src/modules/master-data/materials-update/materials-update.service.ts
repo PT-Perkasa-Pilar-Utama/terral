@@ -4,6 +4,7 @@ import {
   findMaterialById,
   findMaterialByCode,
   updateMaterial,
+  findMaterialByName,
 } from "../master-data.repository";
 import { NotFoundError, ConflictError, ValidationError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
@@ -64,6 +65,13 @@ export async function materialsUpdateService(
     if (payload.name !== undefined) {
       const upperName = payload.name.toUpperCase();
       if (upperName !== current.name) {
+        const existingName = await findMaterialByName(upperName, tx);
+        if (existingName && existingName.id !== id) {
+          throw new ConflictError(
+            "DUPLICATE_MATERIAL_NAME",
+            "Nama Barang dan Jasa sudah tersimpan",
+          );
+        }
         beforeState.name = current.name;
         afterState.name = upperName;
         updatePatch.name = upperName;

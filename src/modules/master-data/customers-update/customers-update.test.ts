@@ -1,10 +1,13 @@
 import { describe, it, expect, beforeEach, mock } from "bun:test";
 import { NotFoundError, ConflictError, ValidationError } from "@/lib/errors";
 import { categories } from "@/db/schema";
+import { hasColumnInChunks } from "@/test-utils/drizzle-condition";
 
 let mockCustomerExists = false;
+let mockCustomerInitialExists = false;
 let mockCustomerInDb: Record<string, unknown> | null = null;
 let mockCategoryInDb: Record<string, unknown> | null = null;
+
 const mockUpdateCustomer = mock((id: string, patch: Record<string, unknown>) =>
   Promise.resolve([
     {
@@ -42,6 +45,7 @@ const mockDb = {
     selectCallCount++;
     return {
       from: (table: unknown) => {
+        let mockCapturedWhereCond: unknown = null;
         const limit = (_n: number) => {
           if (table === categories) {
             return Promise.resolve(mockCategoryInDb ? [mockCategoryInDb] : []);
@@ -50,13 +54,25 @@ const mockDb = {
             // Fetch current customer (findCustomerById, joined)
             return Promise.resolve(mockCustomerInDb ? [mockCustomerInDb] : []);
           }
+          if (hasColumnInChunks(mockCapturedWhereCond, "inisial")) {
+            return Promise.resolve(
+              mockCustomerInitialExists
+                ? [{ id: "other-id", name: "PT Duplicate", inisial: "PBI" }]
+                : [],
+            );
+          }
           // Find duplicate name check
           if (mockCustomerExists) {
             return Promise.resolve([{ id: "other-id", name: "PT Duplicate" }]);
           }
           return Promise.resolve([]);
         };
-        const whereChain = { where: () => ({ limit }) };
+        const whereChain = {
+          where: (cond: unknown) => {
+            mockCapturedWhereCond = cond;
+            return { limit };
+          },
+        };
         return { innerJoin: () => whereChain, ...whereChain };
       },
     };
@@ -79,6 +95,7 @@ const { customersUpdateService } = await import("./customers-update.service");
 describe("customersUpdateService", () => {
   beforeEach(() => {
     mockCustomerExists = false;
+    mockCustomerInitialExists = false;
     selectCallCount = 0;
     mockCustomerInDb = {
       id: "customer-uuid",
@@ -120,6 +137,18 @@ describe("customersUpdateService", () => {
       customersUpdateService({
         id: "customer-uuid",
         payload: { name: "PT Duplicate" },
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toThrow(ConflictError);
+  });
+
+  it("throws ConflictError if customer initial is updated to an existing one", async () => {
+    mockCustomerInitialExists = true;
+    expect(
+      customersUpdateService({
+        id: "customer-uuid",
+        payload: { inisial: "DUP" },
         actorId: "admin-uuid",
         ipAddress: "127.0.0.1",
       }),

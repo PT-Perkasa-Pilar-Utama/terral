@@ -4,6 +4,7 @@ import {
   findCustomerById,
   findCustomerByName,
   updateCustomer,
+  findCustomerByInisial,
 } from "../master-data.repository";
 import { NotFoundError, ConflictError, ValidationError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
@@ -30,27 +31,20 @@ export async function customersUpdateService(
       throw new NotFoundError("Pelanggan tidak ditemukan");
     }
 
-    // 2. Enforce unique name if changed
-    let upperName: string | undefined;
-    if (payload.name !== undefined) {
-      upperName = payload.name.toUpperCase();
-      if (upperName !== current.name) {
-        const existing = await findCustomerByName(upperName, tx);
-        if (existing && existing.id !== id) {
-          throw new ConflictError("DUPLICATE_CUSTOMER_NAME", "Pelanggan sudah pernah ditambahkan");
-        }
-      }
-    }
-
     // 3. Compute granular diff
     const beforeState: Record<string, unknown> = { id };
     const afterState: Record<string, unknown> = { id };
     const updatePatch: Record<string, unknown> = {};
 
+    const upperName = payload.name?.toUpperCase();
     let hasChanges = false;
 
     // Check name
     if (upperName !== undefined && upperName !== current.name) {
+      const existing = await findCustomerByName(upperName, tx);
+      if (existing && existing.id !== id) {
+        throw new ConflictError("DUPLICATE_CUSTOMER_NAME", "Pelanggan sudah pernah ditambahkan");
+      }
       beforeState.name = current.name;
       afterState.name = upperName;
       updatePatch.name = upperName;
@@ -61,6 +55,13 @@ export async function customersUpdateService(
     if (payload.inisial !== undefined) {
       const upperInisial = payload.inisial.toUpperCase();
       if (upperInisial !== current.inisial) {
+        const existingInitial = await findCustomerByInisial(upperInisial, tx);
+        if (existingInitial && existingInitial.id !== id) {
+          throw new ConflictError(
+            "DUPLICATE_CUSTOMER_INITIAL",
+            "Inisial Pelanggan sudah pernah ditambahkan",
+          );
+        }
         beforeState.inisial = current.inisial;
         afterState.inisial = upperInisial;
         updatePatch.inisial = upperInisial;

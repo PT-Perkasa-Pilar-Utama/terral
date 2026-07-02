@@ -1,8 +1,11 @@
 import { describe, it, expect, beforeEach, mock } from "bun:test";
 import { categories } from "@/db/schema";
+import { hasColumnInChunks } from "@/test-utils/drizzle-condition";
 
 let mockCustomerExistsByName = false;
+let mockCustomerExistsByInisial = false;
 let mockLastCustomerCode: string | null = null;
+
 const mockInsertCustomer = mock(
   (vals: { code: string; name: string; inisial: string; category: string }) =>
     Promise.resolve([
@@ -56,6 +59,9 @@ const mockDb = {
                   { id: "cat-uuid", type: "customer", name: "Perusahaan", isActive: true },
                 ]);
               }
+              if (hasColumnInChunks(mockCapturedWhereCond, "inisial")) {
+                return Promise.resolve(mockCustomerExistsByInisial ? [{ id: "existing-id" }] : []);
+              }
               return Promise.resolve(mockCustomerExistsByName ? [{ id: "existing-id" }] : []);
             },
           };
@@ -80,6 +86,7 @@ const { customersCreateService } = await import("./customers-create.service");
 describe("customersCreateService", () => {
   beforeEach(() => {
     mockCustomerExistsByName = false;
+    mockCustomerExistsByInisial = false;
     mockLastCustomerCode = null;
     mockInsertCustomer.mockClear();
     mockAuditLog.mockClear();
@@ -94,6 +101,17 @@ describe("customersCreateService", () => {
 
   it("throws ConflictError if customer name already exists", async () => {
     mockCustomerExistsByName = true;
+    expect(
+      customersCreateService({
+        payload: validPayload,
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toThrow();
+  });
+
+  it("throws ConflictError if customer initial already exists", async () => {
+    mockCustomerExistsByInisial = true;
     expect(
       customersCreateService({
         payload: validPayload,

@@ -3,6 +3,7 @@ import {
   findCategoryByTypeAndNameOrId,
   findMaterialByCode,
   insertMaterial,
+  findMaterialByName,
 } from "../master-data.repository";
 import { ConflictError, ValidationError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
@@ -20,9 +21,10 @@ export async function materialsCreateService(
   input: MaterialsCreateServiceInput,
 ): Promise<Material> {
   const { payload, actorId, ipAddress } = input;
-  const upperCode = payload.code.toUpperCase();
 
   const result = await db.transaction(async (tx) => {
+    const upperCode = payload.code.toUpperCase();
+
     // 1. Enforce unique material code (case-insensitive)
     const existing = await findMaterialByCode(upperCode, tx);
     if (existing) {
@@ -36,6 +38,12 @@ export async function materialsCreateService(
     }
 
     const upperName = payload.name.toUpperCase();
+
+    // Enforce unique material name (case-insensitive)
+    const existingName = await findMaterialByName(upperName, tx);
+    if (existingName) {
+      throw new ConflictError("DUPLICATE_MATERIAL_NAME", "Nama Barang dan Jasa sudah tersimpan");
+    }
 
     // 3. Insert material inside transaction
     const newMaterial = await insertMaterial(

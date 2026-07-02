@@ -4,6 +4,7 @@ import {
   findCustomerByName,
   getNextCustomerCode,
   insertCustomer,
+  findCustomerByInisial,
 } from "../master-data.repository";
 import { ConflictError, ValidationError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
@@ -30,6 +31,15 @@ export async function customersCreateService(
     const existing = await findCustomerByName(upperName, tx);
     if (existing) {
       throw new ConflictError("DUPLICATE_CUSTOMER_NAME", "Pelanggan sudah pernah ditambahkan");
+    }
+
+    // Enforce unique customer initial (case-insensitive)
+    const existingInitial = await findCustomerByInisial(upperInisial, tx);
+    if (existingInitial) {
+      throw new ConflictError(
+        "DUPLICATE_CUSTOMER_INITIAL",
+        "Inisial Pelanggan sudah pernah ditambahkan",
+      );
     }
 
     // 2. Resolve category name to its id (FK)
