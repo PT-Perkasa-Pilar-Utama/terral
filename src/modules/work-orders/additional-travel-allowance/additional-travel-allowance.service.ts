@@ -91,6 +91,23 @@ export async function additionalTravelAllowanceService(
       ipAddress,
     });
 
+    const previousAdditionalAmount = currentWo.additionalVoucher?.amount ?? "0.00";
+
+    await auditService.log(tx, {
+      userId: actorId,
+      module: "work_orders",
+      entityType: "work_order",
+      entityId: workOrderId,
+      action: "update",
+      beforeState: {
+        additional_travel_allowance_amount: previousAdditionalAmount,
+      },
+      afterState: {
+        additional_travel_allowance_amount: amount.toFixed(2),
+      },
+      ipAddress,
+    });
+
     const primaryAmount = Math.round(parseFloat(currentWo.travelAllowanceAmount));
     const additionalAmount = amount;
     const totalAmount = primaryAmount + additionalAmount;
