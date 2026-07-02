@@ -4,6 +4,7 @@ import type { Role } from "@terral/shared";
 import { verifyAccessToken } from "@/lib/jwt";
 import { UnauthorizedError } from "@/lib/errors";
 import { authRepository } from "@/modules/auth/auth.repository";
+import { redis } from "@/lib/redis";
 
 // AuthUser is the minimal identity attached to authenticated requests by
 // `withRbac`. Handlers receive this as their second argument.
@@ -55,6 +56,11 @@ export async function authenticate(req: NextRequest | Request): Promise<AuthUser
   try {
     claims = await verifyAccessToken(token);
   } catch {
+    throw new UnauthorizedError("Token tidak valid atau sudah kadaluarsa");
+  }
+
+  const isBlacklisted = await redis.get(`auth:blacklist:${claims.jti}`);
+  if (isBlacklisted) {
     throw new UnauthorizedError("Token tidak valid atau sudah kadaluarsa");
   }
   const activeUser = await authRepository.findActiveUserById(claims.sub);

@@ -51,6 +51,15 @@ export async function refreshService(input: RefreshServiceInput): Promise<Refres
     userUsername = user.username;
 
     accessToken = await signAccessToken({ userId, role: parsedRole, jti: accessJti });
+
+    // Track the new access token JTI in the user's JTI set
+    await redis.send("EVAL", [
+      "redis.call('sadd', KEYS[1], ARGV[1]); redis.call('expire', KEYS[1], ARGV[2]); return 1",
+      "1",
+      `auth:user:${userId}:jtis`,
+      accessJti,
+      String(7 * 24 * 3600),
+    ]);
   } catch (err) {
     if (err instanceof UnauthorizedError || err instanceof InternalError) throw err;
     throw new UnauthorizedError(REFRESH_ERROR_MESSAGE);

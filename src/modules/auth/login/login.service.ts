@@ -36,12 +36,13 @@ export async function loginService(input: LoginRequest): Promise<LoginServiceRes
     signRefreshToken({ userId, jti: refreshJti }),
   ]);
 
-  // Track refresh token JTI in a Redis set per user (for force-logout)
+  // Track refresh token JTI and access token JTI in a Redis set per user (for force-logout)
   await redis.send("EVAL", [
-    "redis.call('sadd', KEYS[1], ARGV[1]); redis.call('expire', KEYS[1], ARGV[2]); return 1",
+    "redis.call('sadd', KEYS[1], ARGV[1], ARGV[2]); redis.call('expire', KEYS[1], ARGV[3]); return 1",
     "1",
     `auth:user:${userId}:jtis`,
     refreshJti,
+    accessJti,
     String(7 * 24 * 3600),
   ]);
 

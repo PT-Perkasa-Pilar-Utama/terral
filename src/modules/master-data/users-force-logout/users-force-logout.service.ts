@@ -1,7 +1,7 @@
 import { db } from "@/db/client";
 import { findUserById } from "../master-data.repository";
 import { NotFoundError } from "@/lib/errors";
-import { redis } from "@/lib/redis";
+import { invalidateUserSessions } from "@/lib/user-session";
 import { auditService } from "@/modules/audit/audit.service";
 import type { UsersForceLogoutResponse } from "./users-force-logout.schema";
 
@@ -23,17 +23,8 @@ export async function usersForceLogoutService(
       throw new NotFoundError("User tidak ditemukan");
     }
 
-    // 2. Fetch active JTIs from Redis
-    const jtisKey = `auth:user:${id}:jtis`;
-    const jtis = await redis.smembers(jtisKey);
-    const ttl = 7 * 24 * 3600; // 7 days fallback TTL
-
-    if (jtis.length > 0) {
-      for (const jti of jtis) {
-        await redis.set(`auth:blacklist:${jti}`, "1", "EX", ttl);
-      }
-      await redis.del(jtisKey);
-    }
+    // 2. Fetch and invalidate active sessions in Redis
+    const count = await invalidateUserSessions(id);
 
     // 3. Audit log
     await auditService.log(tx, {
@@ -42,14 +33,14 @@ export async function usersForceLogoutService(
       entityType: "user",
       entityId: id,
       action: "force_logout",
-      beforeState: { user_id: id, invalidated_tokens: jtis.length },
+      beforeState: { user_id: id, invalidated_tokens: count },
       afterState: null,
       ipAddress,
     });
 
     return {
       user_id: id,
-      invalidated_tokens: jtis.length,
+      invalidated_tokens: count,
     };
   });
 }

@@ -76,14 +76,12 @@ mock.module("@/db/client", () => {
   };
 });
 
-mock.module("@/lib/redis", () => {
-  const sendMock = mock(() => Promise.resolve([]));
-  return {
-    redis: {
-      send: sendMock,
-    },
-  };
-});
+const mockRedisSend = mock((_command: string, _args: string[]) => Promise.resolve<unknown[]>([]));
+mock.module("@/lib/redis", () => ({
+  redis: {
+    send: mockRedisSend,
+  },
+}));
 
 // Reset the JWT key cache so our test keypair is used.
 const { resetJwtKeyCache } = await import("@/lib/jwt");
@@ -129,6 +127,7 @@ describe("loginService", () => {
   beforeEach(() => {
     globalThis.__useLoginMocks = true;
     mockSelect.mockClear();
+    mockRedisSend.mockClear();
     resetMockToReturn(ACTIVE_USER);
   });
 
@@ -150,6 +149,15 @@ describe("loginService", () => {
       username: "Admin1",
       role: "super_admin",
     });
+
+    expect(mockRedisSend).toHaveBeenCalled();
+    const calls = mockRedisSend.mock.calls;
+    const firstCall = calls[0];
+    expect(firstCall).toBeDefined();
+    if (firstCall) {
+      expect(firstCall[0]).toBe("EVAL");
+      expect(firstCall[1][2]).toBe(`auth:user:${ACTIVE_USER.id}:jtis`);
+    }
   });
 
   it("throws UnauthorizedError for non-existent username", async () => {

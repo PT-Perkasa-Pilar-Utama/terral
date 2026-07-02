@@ -1,7 +1,7 @@
 import { db } from "@/db/client";
 import { findUserById, updateUser } from "../master-data.repository";
 import { NotFoundError } from "@/lib/errors";
-import { redis } from "@/lib/redis";
+import { invalidateUserSessions } from "@/lib/user-session";
 import { auditService } from "@/modules/audit/audit.service";
 import type { UsersDeleteResponse } from "./users-delete.schema";
 
@@ -35,16 +35,7 @@ export async function usersDeleteService(
     );
 
     // 3. Force logout (blacklist refresh JTIs in Redis)
-    const jtisKey = `auth:user:${id}:jtis`;
-    const jtis = await redis.smembers(jtisKey);
-    const ttl = 7 * 24 * 3600; // 7 days fallback TTL
-
-    if (jtis.length > 0) {
-      for (const jti of jtis) {
-        await redis.set(`auth:blacklist:${jti}`, "1", "EX", ttl);
-      }
-      await redis.del(jtisKey);
-    }
+    const count = await invalidateUserSessions(id);
 
     // 4. Write delete audit log
     await auditService.log(tx, {
@@ -65,7 +56,7 @@ export async function usersDeleteService(
       entityType: "user",
       entityId: id,
       action: "force_logout",
-      beforeState: { user_id: id, invalidated_tokens: jtis.length },
+      beforeState: { user_id: id, invalidated_tokens: count },
       afterState: null,
       ipAddress,
     });

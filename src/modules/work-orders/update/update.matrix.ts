@@ -14,6 +14,7 @@ export const EDITABLE_FIELDS: Record<
       "driver_id",
       "delivery_note_number",
       "delivery_order_number",
+      "has_travel_allowance",
     ]),
     fieldman_2: new Set([]),
     super_admin: new Set([

@@ -20,9 +20,11 @@ Bun.env.REDIS_URL = "redis://localhost:6379/0";
 
 // ── mocks ──────────────────────────────────────────────────────────────────
 const mockRedisGet = mock(() => Promise.resolve<string | null>(null));
+const mockRedisSend = mock((_command: string, _args: string[]) => Promise.resolve<unknown[]>([]));
 mock.module("@/lib/redis", () => ({
   redis: {
     get: mockRedisGet,
+    send: mockRedisSend,
   },
 }));
 
@@ -56,6 +58,7 @@ describe("refreshService", () => {
 
   beforeEach(() => {
     mockRedisGet.mockClear();
+    mockRedisSend.mockClear();
     mockSelect.mockClear();
     mockTransaction.mockClear();
     mockInsert.mockClear();
@@ -92,6 +95,15 @@ describe("refreshService", () => {
     expect(result.access_token).toBeDefined();
     expect(result.expires_in).toBe(3600);
     expect(mockRedisGet).toHaveBeenCalledWith(`auth:blacklist:${jti}`);
+
+    expect(mockRedisSend).toHaveBeenCalled();
+    const sendCalls = mockRedisSend.mock.calls;
+    const firstCall = sendCalls[0];
+    expect(firstCall).toBeDefined();
+    if (firstCall) {
+      expect(firstCall[0]).toBe("EVAL");
+      expect(firstCall[1][2]).toBe(`auth:user:${userId}:jtis`);
+    }
   });
 
   it("still returns a token when the audit log write fails", async () => {
