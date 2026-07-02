@@ -134,19 +134,19 @@ export const seedMaterials = [
   {
     code: "BDS-001",
     name: "JASA ANGKUT BDS TBM - PBI KARAWANG",
-    category: "JASA ANGKUT",
+    category: "JASA ANGKUT (TRUCKING ONLY)",
     defaultUnit: "m3",
   },
   {
     code: "BDS-002",
     name: "JASA ANGKUT BDS TBM - PBI SERPONG",
-    category: "JASA ANGKUT",
+    category: "JASA ANGKUT (TRUCKING ONLY)",
     defaultUnit: "m3",
   },
   {
     code: "BSR-001",
     name: "JASA ANGKUT BBSR TBM - PBI SERPONG",
-    category: "JASA ANGKUT",
+    category: "JASA ANGKUT (TRUCKING ONLY)",
     defaultUnit: "m3",
   },
 ];
