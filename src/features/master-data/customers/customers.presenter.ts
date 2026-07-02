@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useContext } from "react";
 import { customersApi } from "./customers.api";
 import { ToastContext } from "@/components/toast";
 import type { Customer, CustomerCreate } from "@/modules/master-data/master-data.schema";
+import { useMasterDataError } from "@/hooks/use-master-data-error";
 
 export type CustomersPresenterReturn = {
   data: Customer[];
@@ -102,27 +103,7 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
     void loadCategories();
   }, []);
 
-  const handleError = useCallback(
-    (error: { code: string; message?: string }, defaultMessage: string) => {
-      let message = error.message;
-      if (!message) {
-        if (error.code === "DUPLICATE_CUSTOMER_INITIAL") {
-          message = "Inisial Pelanggan sudah pernah ditambahkan";
-        } else if (
-          error.code === "VALIDATION_ERROR" ||
-          error.code === "CONFLICT" ||
-          error.code === "DUPLICATE_CUSTOMER_NAME"
-        ) {
-          message = "Pelanggan sudah pernah ditambahkan";
-        } else {
-          message = defaultMessage;
-        }
-      }
-      toast?.error(message);
-      return { error: { code: error.code || "UNKNOWN", message } };
-    },
-    [toast],
-  );
+  const handleError = useMasterDataError();
 
   const handleCreate = async (
     payload: CustomerCreate,
@@ -138,7 +119,10 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
       return true;
     }
 
-    return handleError(result.error, "Gagal menambahkan pelanggan");
+    return handleError(result.error, "Gagal menambahkan pelanggan", {
+      DUPLICATE_CUSTOMER_INITIAL: "Inisial Pelanggan sudah pernah ditambahkan",
+      DUPLICATE_CUSTOMER_NAME: "Pelanggan sudah pernah ditambahkan",
+    });
   };
 
   const handleUpdate = async (
@@ -158,7 +142,10 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
       return true;
     }
 
-    return handleError(result.error, "Gagal memperbarui data pelanggan");
+    return handleError(result.error, "Gagal memperbarui data pelanggan", {
+      DUPLICATE_CUSTOMER_INITIAL: "Inisial Pelanggan sudah pernah ditambahkan",
+      DUPLICATE_CUSTOMER_NAME: "Pelanggan sudah pernah ditambahkan",
+    });
   };
 
   const handleDelete = async (): Promise<boolean> => {

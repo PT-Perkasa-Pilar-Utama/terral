@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useContext, useRef } from "react";
 import { usersApi } from "./users.api";
 import type { User, UserCreate, UserPatch } from "@/modules/master-data/master-data.schema";
 import { ToastContext } from "@/components/toast";
+import { useMasterDataError } from "@/hooks/use-master-data-error";
 
 export type UsersPresenterReturn = {
   data: User[];
@@ -84,25 +85,7 @@ export function useUsersPresenter(): UsersPresenterReturn {
     void fetchList();
   }, [fetchList]);
 
-  const handleError = useCallback(
-    (error: { code: string; message?: string }, defaultMessage: string) => {
-      let message = error.message;
-      if (!message) {
-        if (
-          error.code === "DUPLICATE_USERNAME" ||
-          error.code === "VALIDATION_ERROR" ||
-          error.code === "CONFLICT"
-        ) {
-          message = DUPLICATE_USERNAME_MESSAGE;
-        } else {
-          message = defaultMessage;
-        }
-      }
-      toast?.error(message);
-      return { error: { code: error.code || "UNKNOWN", message } };
-    },
-    [toast],
-  );
+  const handleError = useMasterDataError();
 
   const handleCreate = async (
     payload: UserCreate,
@@ -118,7 +101,9 @@ export function useUsersPresenter(): UsersPresenterReturn {
       return true;
     }
 
-    return handleError(result.error, "Gagal menambahkan user");
+    return handleError(result.error, "Gagal menambahkan user", {
+      DUPLICATE_USERNAME: DUPLICATE_USERNAME_MESSAGE,
+    });
   };
 
   const handleUpdate = async (
@@ -139,7 +124,9 @@ export function useUsersPresenter(): UsersPresenterReturn {
       return true;
     }
 
-    return handleError(result.error, "Gagal memperbarui data user");
+    return handleError(result.error, "Gagal memperbarui data user", {
+      DUPLICATE_USERNAME: DUPLICATE_USERNAME_MESSAGE,
+    });
   };
 
   const handleDelete = async (): Promise<boolean> => {
