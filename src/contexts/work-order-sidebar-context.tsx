@@ -2,10 +2,10 @@
 
 import { createContext, useContext, useState } from "react";
 import type { ReactNode, JSX } from "react";
-
+import type { WorkOrderStatus } from "@terral/shared";
 type WorkOrderSidebarContextType = {
-  activeStatus: string | null;
-  setActiveStatus: (status: string | null) => void;
+  activeStatus: WorkOrderStatus | null;
+  setActiveStatus: (status: WorkOrderStatus | null) => void;
 };
 
 export const WorkOrderSidebarContext = createContext<WorkOrderSidebarContextType>({
@@ -14,7 +14,7 @@ export const WorkOrderSidebarContext = createContext<WorkOrderSidebarContextType
 });
 
 export function WorkOrderSidebarProvider({ children }: { children: ReactNode }): JSX.Element {
-  const [activeStatus, setActiveStatus] = useState<string | null>(null);
+  const [activeStatus, setActiveStatus] = useState<WorkOrderStatus | null>(null);
 
   return (
     <WorkOrderSidebarContext.Provider value={{ activeStatus, setActiveStatus }}>
