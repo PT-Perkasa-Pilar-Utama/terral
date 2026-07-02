@@ -16,7 +16,7 @@ export const seedCategories: CategorySeedData[] = [
   { type: "material", name: "MATERIAL BATU" },
   { type: "material", name: "MATERIAL PASIR" },
   { type: "material", name: "MATERIAL CAMPURAN" },
-  { type: "material", name: "JASA ANGKUT" },
+  { type: "material", name: "JASA ANGKUT (TRUCKING ONLY)" },
   { type: "vehicle", name: "DTT GENJO" },
   { type: "vehicle", name: "DTT GEARBOX" },
   { type: "vehicle", name: "DTT BU" },
