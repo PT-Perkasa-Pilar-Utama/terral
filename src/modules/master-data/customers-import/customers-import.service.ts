@@ -35,8 +35,10 @@ export async function customersImportService(
     category: string;
   }> = [];
 
-  const validationConflicts: Array<{ row: number; key: string; message: string }> = [];
-  const duplicateConflicts: Array<{ row: number; key: string; message: string }> = [];
+  const validationConflicts: Array<{ row: number; key: string; field?: string; message: string }> =
+    [];
+  const duplicateConflicts: Array<{ row: number; key: string; field?: string; message: string }> =
+    [];
 
   // Track names in the uploaded file to detect duplicates within the spreadsheet itself
   const seenNames = new Set<string>();
@@ -62,6 +64,7 @@ export async function customersImportService(
       duplicateConflicts.push({
         row: rowNum,
         key: name,
+        field: "name",
         message: "Nama Pelanggan terduplikasi di dalam file",
       });
       continue;
@@ -86,8 +89,18 @@ export async function customersImportService(
     const existingList = await findCustomersByNames(namesToCheck, tx);
     const existingNames = new Set(existingList.map((c) => c.name.toLowerCase()));
 
-    const dbConflictsDuplicate: Array<{ row: number; key: string; message: string }> = [];
-    const dbConflictsValidation: Array<{ row: number; key: string; message: string }> = [];
+    const dbConflictsDuplicate: Array<{
+      row: number;
+      key: string;
+      field?: string;
+      message: string;
+    }> = [];
+    const dbConflictsValidation: Array<{
+      row: number;
+      key: string;
+      field?: string;
+      message: string;
+    }> = [];
     const rowsToInsert: Array<{
       rowNumber: number;
       name: string;
@@ -100,6 +113,7 @@ export async function customersImportService(
         dbConflictsDuplicate.push({
           row: row.rowNumber,
           key: row.name,
+          field: "name",
           message: "Pelanggan dengan nama tersebut sudah terdaftar di sistem",
         });
         continue;
@@ -109,6 +123,7 @@ export async function customersImportService(
         dbConflictsValidation.push({
           row: row.rowNumber,
           key: row.name,
+          field: "categoryId",
           message: `Kategori "${row.category}" tidak ditemukan`,
         });
         continue;

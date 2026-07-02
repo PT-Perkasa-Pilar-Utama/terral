@@ -36,8 +36,10 @@ export async function materialsImportService(
     defaultUnit: "ton" | "m3" | "RIT";
   }> = [];
 
-  const validationConflicts: Array<{ row: number; key: string; message: string }> = [];
-  const duplicateConflicts: Array<{ row: number; key: string; message: string }> = [];
+  const validationConflicts: Array<{ row: number; key: string; field?: string; message: string }> =
+    [];
+  const duplicateConflicts: Array<{ row: number; key: string; field?: string; message: string }> =
+    [];
 
   // Track codes and names in the uploaded file to detect duplicates within the spreadsheet itself
   const seenCodes = new Set<string>();
@@ -76,6 +78,7 @@ export async function materialsImportService(
       duplicateConflicts.push({
         row: rowNum,
         key: code,
+        field: "code",
         message: "Kode Material terduplikasi di dalam file",
       });
       continue;
@@ -85,6 +88,7 @@ export async function materialsImportService(
       duplicateConflicts.push({
         row: rowNum,
         key: name,
+        field: "name",
         message: "Nama Material terduplikasi di dalam file",
       });
       continue;
@@ -118,8 +122,18 @@ export async function materialsImportService(
     const existingCodes = new Set(existingListByCodes.map((m) => m.code.toUpperCase()));
     const existingNames = new Set(existingListByNames.map((m) => m.name.toLowerCase()));
 
-    const dbConflictsValidation: Array<{ row: number; key: string; message: string }> = [];
-    const dbConflictsDuplicate: Array<{ row: number; key: string; message: string }> = [];
+    const dbConflictsValidation: Array<{
+      row: number;
+      key: string;
+      field?: string;
+      message: string;
+    }> = [];
+    const dbConflictsDuplicate: Array<{
+      row: number;
+      key: string;
+      field?: string;
+      message: string;
+    }> = [];
     const rowsToInsert: Array<{
       rowNumber: number;
       code: string;
@@ -133,6 +147,7 @@ export async function materialsImportService(
         dbConflictsDuplicate.push({
           row: row.rowNumber,
           key: row.code,
+          field: "code",
           message: "Material dengan kode tersebut sudah terdaftar di sistem",
         });
         continue;
@@ -141,6 +156,7 @@ export async function materialsImportService(
         dbConflictsDuplicate.push({
           row: row.rowNumber,
           key: row.name,
+          field: "name",
           message: "Material dengan nama tersebut sudah terdaftar di sistem",
         });
         continue;
@@ -150,6 +166,7 @@ export async function materialsImportService(
         dbConflictsValidation.push({
           row: row.rowNumber,
           key: row.code,
+          field: "categoryId",
           message: `Kategori "${row.category}" tidak ditemukan`,
         });
         continue;

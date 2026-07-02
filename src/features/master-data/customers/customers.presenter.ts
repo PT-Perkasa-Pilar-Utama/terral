@@ -213,7 +213,7 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
         const rawDetails: unknown = result.error.details;
         const details = Array.isArray(rawDetails)
           ? rawDetails.filter(
-              (d): d is { row?: number; key?: string; message: string } =>
+              (d): d is { row?: number; key?: string; field?: string; message: string } =>
                 typeof d === "object" &&
                 d !== null &&
                 "message" in d &&
@@ -241,9 +241,9 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
           const rows = duplicates
             .map((d) => {
               let col = "";
-              if (d.key === "name" || d.key === "Nama Pelanggan") col = " (Nama Pelanggan)";
-              else if (d.key === "inisial" || d.key === "Inisial") col = " (Inisial)";
-              else if (d.key === "categoryId" || d.key === "Kategori") col = " (Kategori)";
+              if (d.field === "name") col = " (Nama Pelanggan)";
+              else if (d.field === "inisial") col = " (Inisial)";
+              else if (d.field === "categoryId") col = " (Kategori)";
               return `Baris ${d.row ?? "N/A"}${col}`;
             })
             .join(", ");

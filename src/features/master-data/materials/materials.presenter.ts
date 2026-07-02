@@ -193,7 +193,7 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
         const rawDetails: unknown = result.error.details;
         const details = Array.isArray(rawDetails)
           ? rawDetails.filter(
-              (d): d is { row?: number; key?: string; message: string } =>
+              (d): d is { row?: number; key?: string; field?: string; message: string } =>
                 typeof d === "object" &&
                 d !== null &&
                 "message" in d &&
@@ -221,12 +221,10 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
           const rows = duplicates
             .map((d) => {
               let col = "";
-              if (d.key === "code") col = " (Kode)";
-              else if (d.key === "name" || d.key === "Nama Barang/Jasa")
-                col = " (Nama Barang/Jasa)";
-              else if (d.key === "categoryId" || d.key === "Kategori") col = " (Kategori)";
-              else if (d.key === "defaultUnit" || d.key === "Satuan Standar")
-                col = " (Satuan Standar)";
+              if (d.field === "code") col = " (Kode)";
+              else if (d.field === "name") col = " (Nama Barang/Jasa)";
+              else if (d.field === "categoryId") col = " (Kategori)";
+              else if (d.field === "defaultUnit") col = " (Satuan Standar)";
               return `Baris ${d.row ?? "N/A"}${col}`;
             })
             .join(", ");
