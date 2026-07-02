@@ -8,7 +8,9 @@ export class BadRequestError extends DomainError {
 }
 
 export class InvalidImportDataError extends DomainError {
-  public constructor(conflicts: Array<{ row: number; key: string; message: string }>) {
+  public constructor(
+    conflicts: Array<{ row: number; key: string; field?: string; message: string }>,
+  ) {
     super(
       "INVALID_IMPORT_DATA",
       "Terdapat data yang tidak valid",
