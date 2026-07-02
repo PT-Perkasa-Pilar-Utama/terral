@@ -193,7 +193,7 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
         const rawDetails: unknown = result.error.details;
         const details = Array.isArray(rawDetails)
           ? rawDetails.filter(
-              (d): d is { row?: number; message: string } =>
+              (d): d is { row?: number; key?: string; message: string } =>
                 typeof d === "object" &&
                 d !== null &&
                 "message" in d &&
@@ -205,18 +205,31 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
           (d) =>
             d.message.toLowerCase().includes("terduplikasi") ||
             d.message.toLowerCase().includes("sudah tersimpan") ||
-            d.message.toLowerCase().includes("sudah ada di sistem"),
+            d.message.toLowerCase().includes("sudah ada di sistem") ||
+            d.message.toLowerCase().includes("terdaftar"),
         );
         const others = details.filter(
           (d) =>
             !d.message.toLowerCase().includes("terduplikasi") &&
             !d.message.toLowerCase().includes("sudah tersimpan") &&
-            !d.message.toLowerCase().includes("sudah ada di sistem"),
+            !d.message.toLowerCase().includes("sudah ada di sistem") &&
+            !d.message.toLowerCase().includes("terdaftar"),
         );
 
         const messages: string[] = [];
         if (duplicates.length > 0) {
-          const rows = duplicates.map((d) => `Baris ${d.row ?? "N/A"}`).join(", ");
+          const rows = duplicates
+            .map((d) => {
+              let col = "";
+              if (d.key === "code") col = " (Kode)";
+              else if (d.key === "name" || d.key === "Nama Barang/Jasa")
+                col = " (Nama Barang/Jasa)";
+              else if (d.key === "categoryId" || d.key === "Kategori") col = " (Kategori)";
+              else if (d.key === "defaultUnit" || d.key === "Satuan Standar")
+                col = " (Satuan Standar)";
+              return `Baris ${d.row ?? "N/A"}${col}`;
+            })
+            .join(", ");
           messages.push(`Terdapat ${duplicates.length} data duplikat. Data duplikat di ${rows}.`);
         }
         if (others.length > 0) {
