@@ -5,7 +5,12 @@ import {
   getNextCustomerCode,
   insertCustomer,
 } from "../master-data.repository";
-import { parseExcel, DuplicateImportDataError, BadRequestError } from "../bulk/bulk.utils";
+import {
+  parseExcel,
+  DuplicateImportDataError,
+  InvalidImportDataError,
+  BadRequestError,
+} from "../bulk/bulk.utils";
 import { auditService } from "@/modules/audit/audit.service";
 import { invalidateCacheNamespace } from "@/lib/cache";
 import { customerCreateSchema } from "../master-data.schema";
@@ -35,7 +40,8 @@ export async function customersImportService(
     category: string;
   }> = [];
 
-  const conflicts: Array<{ row: number; key: string; message: string }> = [];
+  const validationConflicts: Array<{ row: number; key: string; message: string }> = [];
+  const duplicateConflicts: Array<{ row: number; key: string; message: string }> = [];
 
   // Track names in the uploaded file to detect duplicates within the spreadsheet itself
   const seenNames = new Set<string>();
@@ -48,7 +54,7 @@ export async function customersImportService(
 
     const parsed = customerCreateSchema.safeParse({ name, inisial, category });
     if (!parsed.success) {
-      conflicts.push({
+      validationConflicts.push({
         row: rowNum,
         key: name || `Baris ${rowNum}`,
         message: parsed.error.issues.map((e: { message: string }) => e.message).join(", "),
@@ -58,7 +64,7 @@ export async function customersImportService(
 
     const normName = name.trim().toLowerCase();
     if (seenNames.has(normName)) {
-      conflicts.push({
+      duplicateConflicts.push({
         row: rowNum,
         key: name,
         message: "Nama Pelanggan terduplikasi di dalam file",
@@ -75,9 +81,8 @@ export async function customersImportService(
     });
   }
 
-  if (conflicts.length > 0) {
-    throw new DuplicateImportDataError(conflicts);
-  }
+  // We do not throw early here! We proceed to check the database for the valid rows,
+  // so we can present ALL errors (in-file and in-db) to the user at once.
 
   // 3. Process database inserts inside transaction
   const result = await db.transaction(async (tx) => {
@@ -86,7 +91,8 @@ export async function customersImportService(
     const existingList = await findCustomersByNames(namesToCheck, tx);
     const existingNames = new Set(existingList.map((c) => c.name.toLowerCase()));
 
-    const dbConflicts: Array<{ row: number; key: string; message: string }> = [];
+    const dbConflictsDuplicate: Array<{ row: number; key: string; message: string }> = [];
+    const dbConflictsValidation: Array<{ row: number; key: string; message: string }> = [];
     const rowsToInsert: Array<{
       rowNumber: number;
       name: string;
@@ -96,7 +102,7 @@ export async function customersImportService(
     }> = [];
     for (const row of parsedRows) {
       if (existingNames.has(row.name.toLowerCase())) {
-        dbConflicts.push({
+        dbConflictsDuplicate.push({
           row: row.rowNumber,
           key: row.name,
           message: "Pelanggan dengan nama tersebut sudah terdaftar di sistem",
@@ -105,18 +111,34 @@ export async function customersImportService(
       }
       const category = await findCategoryByTypeAndNameOrId("customer", row.category, tx);
       if (!category || !category.id) {
-        dbConflicts.push({
+        dbConflictsValidation.push({
           row: row.rowNumber,
           key: row.name,
           message: `Kategori "${row.category}" tidak ditemukan`,
         });
         continue;
       }
-      rowsToInsert.push({ ...row, categoryId: category.id });
+      rowsToInsert.push({
+        rowNumber: row.rowNumber,
+        name: row.name,
+        inisial: row.inisial,
+        category: row.category,
+        categoryId: category.id,
+      });
     }
 
-    if (dbConflicts.length > 0) {
-      throw new DuplicateImportDataError(dbConflicts);
+    const allValidationConflicts = [...validationConflicts, ...dbConflictsValidation].sort(
+      (a, b) => a.row - b.row,
+    );
+    const allDuplicateConflicts = [...duplicateConflicts, ...dbConflictsDuplicate].sort(
+      (a, b) => a.row - b.row,
+    );
+
+    if (allValidationConflicts.length > 0) {
+      throw new InvalidImportDataError(allValidationConflicts);
+    }
+    if (allDuplicateConflicts.length > 0) {
+      throw new DuplicateImportDataError(allDuplicateConflicts);
     }
 
     // Insert rows

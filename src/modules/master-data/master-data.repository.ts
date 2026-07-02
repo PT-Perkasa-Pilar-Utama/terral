@@ -231,6 +231,7 @@ export {
   findMaterialByCode,
   findActiveMaterials,
   findMaterialsByCodes,
+  findMaterialsByNames,
   insertMaterial,
   updateMaterial,
   deleteMaterial,

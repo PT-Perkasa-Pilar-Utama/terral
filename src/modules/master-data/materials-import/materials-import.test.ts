@@ -139,7 +139,9 @@ describe("materialsImportService", () => {
   });
 
   it("throws DUPLICATE_IMPORT_DATA if code already exists in database (case-insensitive)", async () => {
-    mockFindMaterialsResult = [{ id: "mat-1", code: "BMI-001" } as unknown as MaterialRow];
+    mockFindMaterialsResult = [
+      { id: "mat-1", code: "BMI-001", name: "Abu Batu" } as unknown as MaterialRow,
+    ];
 
     const headers = ["Kode", "Nama Barang/Jasa", "Kategori", "Satuan Standar"];
     const data = [

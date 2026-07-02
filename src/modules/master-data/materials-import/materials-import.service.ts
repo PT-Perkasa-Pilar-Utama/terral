@@ -2,11 +2,17 @@ import { db } from "@/db/client";
 import {
   findCategoryByTypeAndNameOrId,
   findMaterialsByCodes,
+  findMaterialsByNames,
   insertMaterial,
 } from "../master-data.repository";
 import { invalidateCacheNamespace } from "@/lib/cache";
 import { auditService } from "@/modules/audit/audit.service";
-import { parseExcel, DuplicateImportDataError, BadRequestError } from "../bulk/bulk.utils";
+import {
+  parseExcel,
+  DuplicateImportDataError,
+  InvalidImportDataError,
+  BadRequestError,
+} from "../bulk/bulk.utils";
 import { materialCreateSchema } from "../master-data.schema";
 
 export type MaterialsImportServiceInput = {
@@ -35,10 +41,12 @@ export async function materialsImportService(
     defaultUnit: "ton" | "m3" | "RIT";
   }> = [];
 
-  const conflicts: Array<{ row: number; key: string; message: string }> = [];
+  const validationConflicts: Array<{ row: number; key: string; message: string }> = [];
+  const duplicateConflicts: Array<{ row: number; key: string; message: string }> = [];
 
-  // Track codes in the uploaded file to detect duplicates within the spreadsheet itself
+  // Track codes and names in the uploaded file to detect duplicates within the spreadsheet itself
   const seenCodes = new Set<string>();
+  const seenNames = new Set<string>();
 
   for (const raw of rawRows) {
     const rowNum = Number(raw._rowNumber);
@@ -46,7 +54,12 @@ export async function materialsImportService(
     const code = rawCode.trim().toUpperCase();
     const name = typeof raw["Nama Barang/Jasa"] === "string" ? raw["Nama Barang/Jasa"] : "";
     const category = typeof raw["Kategori"] === "string" ? raw["Kategori"] : "";
-    const defaultUnit = typeof raw["Satuan Standar"] === "string" ? raw["Satuan Standar"] : "";
+    let defaultUnit = typeof raw["Satuan Standar"] === "string" ? raw["Satuan Standar"].trim() : "";
+
+    const lowerUnit = defaultUnit.toLowerCase();
+    if (lowerUnit === "ton") defaultUnit = "ton";
+    else if (lowerUnit === "m3") defaultUnit = "m3";
+    else if (lowerUnit === "rit") defaultUnit = "RIT";
 
     const parsed = materialCreateSchema.safeParse({
       code,
@@ -56,7 +69,7 @@ export async function materialsImportService(
     });
 
     if (!parsed.success) {
-      conflicts.push({
+      validationConflicts.push({
         row: rowNum,
         key: code || `Baris ${rowNum}`,
         message: parsed.error.issues.map((e: { message: string }) => e.message).join(", "),
@@ -65,14 +78,24 @@ export async function materialsImportService(
     }
 
     if (seenCodes.has(code)) {
-      conflicts.push({
+      duplicateConflicts.push({
         row: rowNum,
         key: code,
         message: "Kode Material terduplikasi di dalam file",
       });
       continue;
     }
+    const normName = name.trim().toLowerCase();
+    if (seenNames.has(normName)) {
+      duplicateConflicts.push({
+        row: rowNum,
+        key: name,
+        message: "Nama Material terduplikasi di dalam file",
+      });
+      continue;
+    }
     seenCodes.add(code);
+    seenNames.add(normName);
 
     parsedRows.push({
       rowNumber: rowNum,
@@ -83,18 +106,25 @@ export async function materialsImportService(
     });
   }
 
-  if (conflicts.length > 0) {
-    throw new DuplicateImportDataError(conflicts);
-  }
+  // We do not throw early here! We proceed to check the database for the valid rows,
+  // so we can present ALL errors (in-file and in-db) to the user at once.
 
   // 3. Process database inserts inside transaction
   const result = await db.transaction(async (tx) => {
-    // Check database for existing materials with matching codes
+    // Check database for existing materials with matching codes or names
     const codesToCheck = parsedRows.map((r) => r.code);
-    const existingList = await findMaterialsByCodes(codesToCheck, tx);
-    const existingCodes = new Set(existingList.map((m) => m.code.toUpperCase()));
+    const namesToCheck = parsedRows.map((r) => r.name);
 
-    const dbConflicts: Array<{ row: number; key: string; message: string }> = [];
+    const [existingListByCodes, existingListByNames] = await Promise.all([
+      findMaterialsByCodes(codesToCheck, tx),
+      findMaterialsByNames(namesToCheck, tx),
+    ]);
+
+    const existingCodes = new Set(existingListByCodes.map((m) => m.code.toUpperCase()));
+    const existingNames = new Set(existingListByNames.map((m) => m.name.toLowerCase()));
+
+    const dbConflictsValidation: Array<{ row: number; key: string; message: string }> = [];
+    const dbConflictsDuplicate: Array<{ row: number; key: string; message: string }> = [];
     const rowsToInsert: Array<{
       rowNumber: number;
       code: string;
@@ -105,27 +135,52 @@ export async function materialsImportService(
     }> = [];
     for (const row of parsedRows) {
       if (existingCodes.has(row.code)) {
-        dbConflicts.push({
+        dbConflictsDuplicate.push({
           row: row.rowNumber,
           key: row.code,
           message: "Material dengan kode tersebut sudah terdaftar di sistem",
         });
         continue;
       }
+      if (existingNames.has(row.name.toLowerCase())) {
+        dbConflictsDuplicate.push({
+          row: row.rowNumber,
+          key: row.name,
+          message: "Material dengan nama tersebut sudah terdaftar di sistem",
+        });
+        continue;
+      }
       const category = await findCategoryByTypeAndNameOrId("material", row.category, tx);
       if (!category || !category.id) {
-        dbConflicts.push({
+        dbConflictsValidation.push({
           row: row.rowNumber,
           key: row.code,
           message: `Kategori "${row.category}" tidak ditemukan`,
         });
         continue;
       }
-      rowsToInsert.push({ ...row, categoryId: category.id });
+      rowsToInsert.push({
+        rowNumber: row.rowNumber,
+        code: row.code,
+        name: row.name,
+        category: row.category,
+        categoryId: category.id,
+        defaultUnit: row.defaultUnit,
+      });
     }
 
-    if (dbConflicts.length > 0) {
-      throw new DuplicateImportDataError(dbConflicts);
+    const allValidationConflicts = [...validationConflicts, ...dbConflictsValidation].sort(
+      (a, b) => a.row - b.row,
+    );
+    const allDuplicateConflicts = [...duplicateConflicts, ...dbConflictsDuplicate].sort(
+      (a, b) => a.row - b.row,
+    );
+
+    if (allValidationConflicts.length > 0) {
+      throw new InvalidImportDataError(allValidationConflicts);
+    }
+    if (allDuplicateConflicts.length > 0) {
+      throw new DuplicateImportDataError(allDuplicateConflicts);
     }
 
     // Insert rows

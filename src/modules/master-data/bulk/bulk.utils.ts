@@ -18,6 +18,17 @@ export class DuplicateImportDataError extends DomainError {
   }
 }
 
+export class InvalidImportDataError extends DomainError {
+  public constructor(conflicts: Array<{ row: number; key: string; message: string }>) {
+    super(
+      "INVALID_IMPORT_DATA",
+      "Terdapat data yang tidak valid",
+      400,
+      conflicts as unknown as ReadonlyArray<{ field: string; message: string }>,
+    );
+  }
+}
+
 /**
  * Validates the uploaded file is a valid .xlsx or .xls spreadsheet under 5MB.
  */
