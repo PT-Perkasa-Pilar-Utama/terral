@@ -79,7 +79,7 @@ Format per entry: `### US-XX — <Title>` then `Persona`, `Action`, `Business va
 - **Persona:** Fieldman 1, Fieldman 2, Super Admin
 - **Action:** Melihat detail informasi dari SPK yang sudah dibuat dan disimpan di masing-masing status proses
 - **Business value:** Mengetahui informasi SPK yang sudah dibuat
-- **Sprint:** Sprint 3
+- **Sprint:** Sprint 4
 
 ### US-12 — Mencetak Voucher Uang Jalan Tambahan
 
@@ -185,3 +185,24 @@ Format per entry: `### US-XX — <Title>` then `Persona`, `Action`, `Business va
 - **Action:** —
 - **Business value:** —
 - **Sprint:** Sprint 3
+
+### US-27 — Enhancement : Login Akun Sebagai Officer
+
+- **Persona:** Officer
+- **Action:** —
+- **Business value:** —
+- **Sprint:** Sprint 4
+
+### US-28 — Melihat Riwayat Pencairan Voucher Uang Jalan
+
+- **Persona:** Officer
+- **Action:** —
+- **Business value:** —
+- **Sprint:** Sprint 4
+
+### US-29 — Scan Voucher Uang Jalan
+
+- **Persona:** Officer
+- **Action:** —
+- **Business value:** —
+- **Sprint:** Sprint 4

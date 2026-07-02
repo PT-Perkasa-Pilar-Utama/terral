@@ -4,14 +4,121 @@ Source of truth for Sprint 4 acceptance criteria. See [../acceptance-criteria.md
 
 ## User Stories in Scope
 
+- **US-11** Melihat Detail SPK — Fieldman 1, Fieldman 2, Super Admin
 - **US-20** Master Data Lokasi — Super Admin
 - **US-21** Master Data Uang Jalan — Super Admin
 - **US-22** Master Data Pemasok — Super Admin
 - **US-23** Master Data Kendaraan — Super Admin
 - **US-24** Master Data Supir — Super Admin
 - **US-25** Master Data Kategori — Super Admin
+- **US-27** Enhancement : Login Akun Sebagai Officer — Officer
+- **US-28** Melihat Riwayat Pencairan Voucher Uang Jalan — Officer
+- **US-29** Scan Voucher Uang Jalan — Officer
 
 ---
+
+## US-11 — Melihat Detail SPK (Fieldman 1, Fieldman 2, Super Admin)
+
+### AC-11.01 — Melihat halaman Detail SPK yang berstatus Ongoing
+
+```gherkin
+Given Saya seorang Fieldman 1/Fieldman 2/Super Admin
+  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
+When Saya klik "Detail SPK" di kolom Action dari salah satu SPK
+Then Halaman "Detail SPK" ditampilkan dengan 3 accordion list dari setiap section
+  And Section I - Detail SPK 1 terbuka dengan menampilkan informasi dari SPK yang sudah tersimpan bersifat read-only:
+  - Nomor SPK
+  - Tanggal Order
+  - Jenis Order
+  - Nama Pelanggan
+  - Nama Material
+  - Lokasi Asal
+  - Lokasi Tujuan
+  - Jenis Kendaraan
+  - Nopol Kendaraan
+  - Nama Sopir
+  - Nomor Surat Jalan
+  - Nomor DO
+  - Uang Jalan Dimuka (jika ada Uang Jalan Dimuka)
+  - Penambah Uang Jalan Dimuka (jika ada penambahan uang jalan)
+  - Total Uang Jalan
+```
+
+### AC-11.02 — Melihat halaman Detail SPK yang berstatus Ready To Process
+
+```gherkin
+Given Saya seorang Fieldman 1/Super Admin
+  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ready To Process
+When Saya klik "Detail SPK" di kolom Action dari salah satu SPK
+Then Halaman "Detail SPK" ditampilkan dengan 3 accordion list dari setiap section
+  And Section I - Detail SPK 1 terbuka dengan menampilkan informasi dari SPK yang sudah tersimpan bersifat read-only:
+  - Nomor SPK
+  - Tanggal Order
+  - Jenis Order
+  - Nama Pelanggan
+  - Nama Material
+  - Lokasi Asal
+  - Lokasi Tujuan
+  - Jenis Kendaraan
+  - Nopol Kendaraan
+  - Nama Sopir
+  - Nomor Surat Jalan
+  - Nomor DO
+  - Uang Jalan Dimuka (jika ada Uang Jalan Dimuka)
+  - Penambah Uang Jalan Dimuka (jika ada penambahan uang jalan)
+  - Total Uang Jalan
+```
+
+### AC-11.03 — Melihat halaman Detail SPK yang berstatus Done
+
+```gherkin
+Given Saya seorang Fieldman 2/Super Admin
+  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ready To Process
+When Saya klik "Detail SPK" di kolom Action dari salah satu SPK
+Then Halaman "Detail SPK" ditampilkan dengan 3 accordion list dari setiap section
+  And seluruh accordion list dari setiap section terbuka dengan menampilkan data SPK yang sudah tersimpan
+```
+
+### AC-11.04 — Melihat status voucher uang jalan di halaman detail SPK
+
+```gherkin
+Given Saya seorang Fieldman 1/Fieldman 2/Super Admin
+  And saya berada di halaman "Surat Perintah Kerja (SPK)"
+When Saya klik "Detail SPK" di kolom Action
+Then Tampil "Status" dari Voucher Uang Jalan di halaman detail SPK dalam bentuk tag/label dengan detail informasi:
+  - Terbayar
+  - Belum Terbayar
+```
+
+### AC-11.05 — Melihat status voucher uang jalan tambahan di halaman detail SPK
+
+```gherkin
+Given Saya seorang Fieldman 1/Fieldman 2/Super Admin
+  And saya berada di halaman "Surat Perintah Kerja (SPK)"
+When Saya klik "Detail SPK" di kolom Action
+Then Tampil "Status" dari Voucher Uang Jalan Tambahan di halaman detail SPK dalam bentuk tag/label dengan detail informasi:
+  - Terbayar
+  - Belum Terbayar
+```
+
+### AC-11.06 — Melihat informasi riwayat pencairan uang jalan
+
+```gherkin
+Given Saya seorang Fieldman 1/Fieldman 2/Super Admin
+  And saya berada di halaman "Detail SPK"
+When Saya klik tombol "Riwayat Pencairan"
+Then Halaman "Riwayat Pencairan" ditampilkan dengan informasi:
+  - Total Voucher, informasi total voucher uang jalan yang dicetak dari satu SPK
+  - Total Pencairan, informasi total voucher uang jalan yang dicairkan dari satu SPK
+  - Total Uang Jalan, informasi total uang jalan yang dicairkan
+  And riwayat pencairan ditampilkan dalam tabel:
+    - Jenis Voucher: Voucher UJ / Voucher UJ Tambahan
+    - No. Voucher: Nomor unik voucher
+    - Tanggal Cetak: Kapan voucher dicetak
+    - Tanggal Pencairan: Kapan voucher di-scan/dicairkan
+    - Status: Terbayar / Belum Terbayar
+    - Diterima Oleh: Nama sopir yang menerima uang
+```
 
 ## US-20 — Master Data Lokasi (Super Admin)
 
@@ -53,7 +160,19 @@ Then Modal tertutup
   And sistem menampilkan notifikasi sukses "Lokasi baru berhasil ditambahkan"
 ```
 
-### AC-20.04 — Download file template
+### AC-20.04 — Data tersimpan dengan huruf kapital
+
+```gherkin
+Given Saya seorang Super Admin
+  And sistem sudah menampilkan modal "Tambah Lokasi Baru"
+When Saya mengisi:
+  - field "Kode ID Lokasi" dengan "admx-PL01"
+  - field "Lokasi Asal dan Tujuan" dengan "PLANT Adhimix Bekasi Timur"
+  And saya klik tombol "Simpan"
+Then Data "Kode ID Lokasi" dan "Lokasi Asal dan Tujuan" akan tersimpan dengan huruf kapital
+```
+
+### AC-20.05 — Download file template
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -62,7 +181,7 @@ When Saya klik tombol "Download Template"
 Then File "Template Data Lokasi.xlsx" secara otomatis terdownload ke device yang sedang saya gunakan
 ```
 
-### AC-20.05 — Melihat windows file explorer untuk upload file data lokasi baru
+### AC-20.06 — Melihat windows file explorer untuk upload file data lokasi baru
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -71,7 +190,7 @@ When Saya klik tombol "Import Data Lokasi"
 Then Windows file explorer terbuka untuk saya dapat memilih file yang akan diupload
 ```
 
-### AC-20.06 — Menambahkan data lokasi baru dengan import file
+### AC-20.07 — Menambahkan data lokasi baru dengan import file
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -81,7 +200,7 @@ Then Sistem menampilkan notifikasi sukses "Lokasi baru berhasil ditambahkan" di 
   And data lokasi yang terdapat pada file "Data Lokasi Baru.xlsx" tersimpan dan ditampilkan di tabel daftar lokasi
 ```
 
-### AC-20.07 — Upload file data lokasi baru dengan format file selain Excel
+### AC-20.08 — Upload file data lokasi baru dengan format file selain Excel
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -90,7 +209,7 @@ When Saya pilih file "Data Lokasi Baru.docx" yang memiliki ukuran file "1 MB" un
 Then Sistem menampilkan notifikasi gagal "File harus memiliki format Excel" di halaman "Data Lokasi"
 ```
 
-### AC-20.08 — Upload file data lokasi baru dengan ukuran file lebih dari 5 MB
+### AC-20.09 — Upload file data lokasi baru dengan ukuran file lebih dari 5 MB
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -99,7 +218,7 @@ When Saya pilih file "Data Lokasi Baru.xlsx" yang memiliki ukuran file "10 MB" u
 Then Sistem menampilkan notifikasi gagal "File maksimal memiliki ukuran 5 MB" di halaman "Data Lokasi"
 ```
 
-### AC-20.09 — Validasi jika data yang diupload duplikat dengan data yang tersimpan di database
+### AC-20.10 — Validasi jika data yang diupload duplikat dengan data yang tersimpan di database
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -110,7 +229,7 @@ Then File gagal di-upload
   And sistem menampilkan notifikasi gagal "File gagal tersimpan. Terdapat [jumlah data] data duplikat. Data duplikat di [baris dan kolom]."
 ```
 
-### AC-20.10 — Menambahkan lokasi baru dengan nama lokasi yang sudah pernah ditambahkan sebelumnya
+### AC-20.11 — Menambahkan lokasi baru dengan nama lokasi yang sudah pernah ditambahkan sebelumnya
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -123,7 +242,7 @@ When Saya mengisi:
 Then Sistem menampilkan notifikasi gagal "Lokasi sudah pernah ditambahkan"
 ```
 
-### AC-20.11 — Menambahkan lokasi baru dengan Kode ID Lokasi yang sudah pernah ditambahkan sebelumnya
+### AC-20.12 — Menambahkan lokasi baru dengan Kode ID Lokasi yang sudah pernah ditambahkan sebelumnya
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -136,7 +255,7 @@ When Saya mengisi:
 Then Sistem menampilkan notifikasi gagal "Lokasi sudah pernah ditambahkan"
 ```
 
-### AC-20.12 — Melihat modal Edit Lokasi
+### AC-20.13 — Melihat modal Edit Lokasi
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -146,7 +265,7 @@ When Saya klik tombol "Edit Lokasi"
 Then Modal "Edit Lokasi" ditampilkan dengan isi setiap kolom sudah terisi dengan data dari lokasi "Plant Adhimix Bekasi Timur"
 ```
 
-### AC-20.13 — Mengubah data lokasi
+### AC-20.14 — Mengubah data lokasi
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -157,7 +276,7 @@ Then Modal tertutup
   And sistem menampilkan notifikasi sukses "Lokasi berhasil diperbaharui"
 ```
 
-### AC-20.14 — Melihat modal konfirmasi penghapusan lokasi
+### AC-20.15 — Melihat modal konfirmasi penghapusan lokasi
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -167,7 +286,7 @@ When Saya klik tombol "Hapus Lokasi"
 Then Modal konfirmasi penghapusan lokasi ditampilkan "Apa Anda yakin ingin menghapus lokasi ini?" dengan pilihan "Iya, Hapus" dan "Tidak"
 ```
 
-### AC-20.15 — Menghapus lokasi
+### AC-20.16 — Menghapus lokasi
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -177,7 +296,7 @@ Then Modal tertutup
   And sistem menampilkan notifikasi sukses "Lokasi berhasil dihapus"
 ```
 
-### AC-20.16 — Membatalkan penghapusan lokasi
+### AC-20.17 — Membatalkan penghapusan lokasi
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -187,7 +306,7 @@ Then Modal tertutup
   And sistem kembali ke halaman "Data Lokasi" dengan tidak adanya perubahan pada daftar lokasi yang ditampilkan
 ```
 
-### AC-20.17 — Export tabel data Lokasi
+### AC-20.18 — Export tabel data Lokasi
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -243,7 +362,21 @@ Then Modal tertutup
   And sistem menampilkan notifikasi sukses dengan teks "Uang Jalan berhasil ditambahkan"
 ```
 
-### AC-21.04 — Menambahkan aturan uang jalan baru dengan memasukkan lokasi asal, lokasi tujuan dan kategori kendaraan yang sama persis dengan yang sudah ditambahkan
+### AC-21.04 — Data tersimpan dengan huruf kapital
+
+```gherkin
+Given Saya seorang Super Admin
+  And sistem sudah menampilkan modal "Tambah Uang Jalan"
+When Saya mengisi:
+  - dropdown "Lokasi Asal" dengan "Q Bukit Mutiara Indonesia"
+  - dropdown "Lokasi Tujuan" dengan "Plant PBI Jatiasih"
+  - dropdown "Kategori Kendaraan" dengan "DTT GEARBOX"
+  - field "Uang Jalan" dengan "700000"
+  And saya klik "Simpan"
+Then Data yang diinputkan akan tersimpan dengan huruf kapital
+```
+
+### AC-21.05 — Menambahkan aturan uang jalan baru dengan memasukkan lokasi asal, lokasi tujuan dan kategori kendaraan yang sama persis dengan yang sudah ditambahkan
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -257,7 +390,7 @@ When Saya mengisi:
 Then Sistem menampilkan notifikasi gagal dengan teks "Aturan Uang Jalan sudah tersimpan"
 ```
 
-### AC-21.05 — Download file template uang jalan
+### AC-21.06 — Download file template uang jalan
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -266,7 +399,7 @@ When Saya klik tombol "Download Template"
 Then File "Template Uang Jalan.xlsx" secara otomatis terdownload ke device yang sedang saya gunakan
 ```
 
-### AC-21.06 — Melihat windows explorer untuk dapat upload file uang jalan
+### AC-21.07 — Melihat windows explorer untuk dapat upload file uang jalan
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -275,7 +408,7 @@ When Saya klik tombol "Import File Uang Jalan"
 Then Windows file explorer terbuka untuk saya dapat memilih file untuk diupload
 ```
 
-### AC-21.07 — Menambahkan aturan uang jalan baru dengan import file
+### AC-21.08 — Menambahkan aturan uang jalan baru dengan import file
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -285,7 +418,7 @@ Then Sistem menampilkan notifikasi sukses "Aturan Uang Jalan baru berhasil ditam
   And daftar uang jalan yang terdapat pada file "Aturan Uang Jalan.xlsx" tersimpan dan ditampilkan di tabel daftar uang jalan
 ```
 
-### AC-21.08 — Upload file aturan uang jalan baru dengan format file selain Excel
+### AC-21.09 — Upload file aturan uang jalan baru dengan format file selain Excel
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -294,7 +427,7 @@ When Saya pilih file "Aturan Uang Jalan.pdf" dengan ukuran file "1 MB" untuk diu
 Then Sistem menampilkan notifikasi gagal "File harus memiliki format Excel" di halaman "Daftar Uang Jalan"
 ```
 
-### AC-21.09 — Upload file aturan uang jalan baru dengan ukuran file lebih dari 5 MB
+### AC-21.10 — Upload file aturan uang jalan baru dengan ukuran file lebih dari 5 MB
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -303,7 +436,7 @@ When Saya pilih file "Aturan Uang Jalan.xlsx" dengan ukuran file "6 MB" untuk di
 Then Sistem menampilkan notifikasi gagal "File maksimal memiliki ukuran 5 MB"
 ```
 
-### AC-21.10 — Validasi duplikasi data dari file yang diupload dengan data yang tersimpan di database
+### AC-21.11 — Validasi duplikasi data dari file yang diupload dengan data yang tersimpan di database
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -313,7 +446,7 @@ Then File gagal di-upload
   And sistem menampilkan notifikasi gagal "File gagal tersimpan. Terdapat [jumlah data] data duplikat. Data duplikat di [baris dan kolom]."
 ```
 
-### AC-21.11 — Melihat modal Edit Uang Jalan
+### AC-21.12 — Melihat modal Edit Uang Jalan
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -323,7 +456,7 @@ When Saya klik tombol "Edit Uang Jalan"
 Then Modal "Edit Uang Jalan" ditampilkan dengan setiap kolom sudah terisi data uang jalan yang sudah diinputkan
 ```
 
-### AC-21.12 — Mengubah aturan uang jalan
+### AC-21.13 — Mengubah aturan uang jalan
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -334,7 +467,7 @@ Then Modal tertutup
   And sistem menampilkan notifikasi sukses "Uang Jalan berhasil diperbaharui"
 ```
 
-### AC-21.13 — Melihat modal konfirmasi penghapusan uang jalan
+### AC-21.14 — Melihat modal konfirmasi penghapusan uang jalan
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -344,7 +477,7 @@ When Saya klik tombol "Hapus Uang Jalan"
 Then Modal konfirmasi penghapusan uang jalan ditampilkan "Apa Anda yakin ingin menghapus aturan uang jalan ini?" dengan tombol pilihan "Iya, Hapus" dan "Batal"
 ```
 
-### AC-21.14 — Menghapus aturan uang jalan
+### AC-21.15 — Menghapus aturan uang jalan
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -354,7 +487,7 @@ Then Modal tertutup
   And sistem menampilkan notifikasi sukses "Aturan Uang Jalan berhasil dihapus"
 ```
 
-### AC-21.15 — Membatalkan penghapusan aturan uang jalan
+### AC-21.16 — Membatalkan penghapusan aturan uang jalan
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -364,7 +497,7 @@ Then Modal tertutup
   And sistem kembali ke halaman "Daftar Uang Jalan" tanpa adanya perubahan di tabel daftar uang jalan
 ```
 
-### AC-21.16 — Export tabel Uang Jalan
+### AC-21.17 — Export tabel Uang Jalan
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -417,7 +550,20 @@ Then Modal tertutup
   And sistem menampilkan notifikasi sukses dengan teks "Pemasok baru berhasil ditambahkan"
 ```
 
-### AC-22.04 — Melihat Kode ID Pemasok sudah auto-generated
+### AC-22.04 — Data tersimpan dengan huruf kapital
+
+```gherkin
+Given Saya seorang Super Admin
+  And sistem sudah menampilkan modal "Tambah Pemasok Baru"
+When Saya mengisi:
+  - field "Nama Pemasok"dengan "PT Tarabatuh Manunggal"
+  - dropdown "Kategori Pemasok" dengan "Perusahaan"
+  - field "Inisial Pemasok" dengan "TBM"
+  And saya klik "Simpan"
+Then Data yang diinputkan akan tersimpan dengan huruf kapital
+```
+
+### AC-22.05 — Melihat Kode ID Pemasok sudah auto-generated
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -429,7 +575,7 @@ When Saya mengisi:
 Then Kode ID Pemasok dapat terlihat dengan format "SUPPXXXX"
 ```
 
-### AC-22.05 — Menambahkan pemasok baru dengan nama pemasok yang sudah ditambahkan sebelumnya
+### AC-22.06 — Menambahkan pemasok baru dengan nama pemasok yang sudah ditambahkan sebelumnya
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -442,7 +588,7 @@ Then Sistem menampilkan notifikasi gagal "Nama Pemasok sudah tersimpan"
   And field "Nama Pemasok" ter-highlight
 ```
 
-### AC-22.06 — Download file template
+### AC-22.07 — Download file template
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -451,7 +597,7 @@ When Saya klik tombol "Download Template"
 Then File "Template Pemasok.xlsx" secara otomatis terdownload ke device yang sedang saya gunakan
 ```
 
-### AC-22.07 — Melihat windows file explorer untuk upload file data pemasok baru
+### AC-22.08 — Melihat windows file explorer untuk upload file data pemasok baru
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -460,7 +606,7 @@ When Saya klik tombol "Import Data Pemasok"
 Then Windows file explorer terbuka untuk saya dapat memilih file untuk diupload
 ```
 
-### AC-22.08 — Menambahkan pemasok baru dengan import file
+### AC-22.09 — Menambahkan pemasok baru dengan import file
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -470,7 +616,7 @@ Then Sistem menampilkan notifikasi sukses "Data Pemasok baru berhasil ditambahka
   And daftar pemasok yang terdapat pada file "File Data Pemasok.xlsx" tersimpan dan ditampilkan di tabel daftar pemasok
 ```
 
-### AC-22.09 — Upload file dengan format file selain Excel
+### AC-22.10 — Upload file dengan format file selain Excel
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -479,7 +625,7 @@ When Saya pilih file "Data Pemasok.pdf" dengan ukuran file "1 MB" untuk diupload
 Then Sistem menampilkan notifikasi gagal "File harus memiliki format Excel" di halaman "Data Pemasok"
 ```
 
-### AC-22.10 — Upload file dengan ukuran lebih dari 5 MB
+### AC-22.11 — Upload file dengan ukuran lebih dari 5 MB
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -488,7 +634,7 @@ When Saya pilih file "Data Pemasok.xlsx" dengan ukuran file "6 MB" untuk diuploa
 Then Sistem menampilkan notifikasi gagal "File maksimal memiliki ukuran 5 MB"
 ```
 
-### AC-22.11 — Melihat validasi dari sistem ketika file yang diupload memiliki data yang sama dengan data yang ada di database
+### AC-22.12 — Melihat validasi dari sistem ketika file yang diupload memiliki data yang sama dengan data yang ada di database
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -499,7 +645,7 @@ Then File gagal di-upload
   And sistem menampilkan notifikasi gagal "File gagal tersimpan. Terdapat [jumlah data] data duplikat. Data duplikat di [baris dan kolom]."
 ```
 
-### AC-22.12 — Melihat modal Edit Pemasok
+### AC-22.13 — Melihat modal Edit Pemasok
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -509,7 +655,7 @@ When Saya klik "Edit Pemasok"
 Then Modal "Edit Pemasok" ditampilkan dengan setiap kolom sudah terisi dengan data dari pemasok "PT Tarabatuh Manunggal" saat input pemasok baru
 ```
 
-### AC-22.13 — Mengubah data pemasok
+### AC-22.14 — Mengubah data pemasok
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -520,7 +666,7 @@ Then Modal tertutup
   And sistem menampilkan notifikasi sukses dengan teks "Data pemasok berhasil diperbaharui"
 ```
 
-### AC-22.14 — Melihat modal konfirmasi penghapusan data pemasok
+### AC-22.15 — Melihat modal konfirmasi penghapusan data pemasok
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -530,7 +676,7 @@ When Saya klik "Hapus Pemasok"
 Then Modal konfirmasi penghapusan data pemasok ditampilkan "Apa Anda yakin ingin menghapus data pemasok ini?" dengan tombol pilihan "Iya, Hapus" dan "Tidak"
 ```
 
-### AC-22.15 — Menghapus data pemasok
+### AC-22.16 — Menghapus data pemasok
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -540,7 +686,7 @@ Then Modal tertutup
   And sistem menampilkan notifikasi sukses dengan teks "Data pemasok berhasil dihapus"
 ```
 
-### AC-22.16 — Membatalkan penghapusan data pemasok
+### AC-22.17 — Membatalkan penghapusan data pemasok
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -550,7 +696,7 @@ Then Modal tertutup
   And sistem kembali ke halaman "Data Pemasok" tanpa adanya perubahan di tabel daftar pemasok
 ```
 
-### AC-22.17 — Export tabel daftar pemasok
+### AC-22.18 — Export tabel daftar pemasok
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -632,7 +778,25 @@ Then Modal tertutup
   And sistem menampilkan notifikasi sukses dengan teks "Kendaraan baru berhasil ditambahkan"
 ```
 
-### AC-23.05 — Dropdown Nama Pemasok Kendaraan menjadi disable ketika jenis kendaraan yang dipilih adalah kendaraan internal
+### AC-23.05 — Data tersimpan dengan huruf kapital
+
+```gherkin
+Given Saya seorang Super Admin
+  And sistem sudah menampilkan modal "Tambah Kendaraan Baru"
+When Saya mengisi:
+  - field "Nopol Kendaraan" dengan "B 9898 AKK"
+  - field "P (CM)" dengan "640"
+  - field "L (CM)" dengan "235"
+  - field "T (CM)" dengan "170"
+  - field "Volume (M3)" dengan "25,56"
+  - dropdown "Kategori Kendaraan" dengan "DTT BU"
+  - dropdown "Jenis Kendaraan" dengan "External"
+  - dropdown "Nama Pemasok Kendaraan" dengan "BPK Yudi Iskandar"
+  And saya klik tombol "Simpan"
+Then Data yang diinputkan akan tersimpan dengan huruf kapital
+```
+
+### AC-23.06 — Dropdown Nama Pemasok Kendaraan menjadi disable ketika jenis kendaraan yang dipilih adalah kendaraan internal
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -641,7 +805,7 @@ When Saya pilih "Internal" dari dropdown "Jenis Kendaraan"
 Then Dropdown "Nama Pemasok Kendaraan" menjadi disable (tidak bisa dipilih)
 ```
 
-### AC-23.06 — Menambah kendaraan baru dengan Nopol Kendaraan yang sudah ditambahkan
+### AC-23.07 — Menambah kendaraan baru dengan Nopol Kendaraan yang sudah ditambahkan
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -661,7 +825,7 @@ Then Sistem menampilkan notifikasi gagal "Nopol Kendaraan sudah tersimpan"
   And field "Nopol Kendaraan" ter-highlight
 ```
 
-### AC-23.07 — Download file template
+### AC-23.08 — Download file template
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -670,7 +834,7 @@ When Saya klik tombol "Download Template"
 Then File "Template Kendaraan.xlsx" secara otomatis terdownload ke device yang sedang saya gunakan
 ```
 
-### AC-23.08 — Melihat windows file explorer untuk upload file data kendaraan baru
+### AC-23.09 — Melihat windows file explorer untuk upload file data kendaraan baru
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -679,7 +843,7 @@ When Saya klik tombol "Import Data Kendaraan"
 Then Windows file explorer terbuka untuk saya dapat memilih file untuk diupload
 ```
 
-### AC-23.09 — Menambahkan kendaraan baru dengan import file
+### AC-23.10 — Menambahkan kendaraan baru dengan import file
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -689,7 +853,7 @@ Then Sistem menampilkan notifikasi sukses "Data Kendaraan baru berhasil ditambah
   And daftar kendaraan yang terdapat pada file "File Data Kendaraan.xlsx" tersimpan dan ditampilkan di tabel daftar kendaraan
 ```
 
-### AC-23.10 — Upload file dengan format file selain Excel
+### AC-23.11 — Upload file dengan format file selain Excel
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -698,7 +862,7 @@ When Saya pilih file "Data Kendaraan.pdf" dengan ukuran file "1 MB" untuk diuplo
 Then Sistem menampilkan notifikasi gagal "File harus memiliki format Excel" di halaman "Data Kendaraan"
 ```
 
-### AC-23.11 — Upload file dengan ukuran lebih dari 5 MB
+### AC-23.12 — Upload file dengan ukuran lebih dari 5 MB
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -707,7 +871,7 @@ When Saya pilih file "Data Kendaraan.xlsx" dengan ukuran file "6 MB" untuk diupl
 Then Sistem menampilkan notifikasi gagal "File maksimal memiliki ukuran 5 MB"
 ```
 
-### AC-23.12 — Melihat validasi dari sistem ketika file yang diupload memiliki data yang sama dengan data yang ada di database
+### AC-23.13 — Melihat validasi dari sistem ketika file yang diupload memiliki data yang sama dengan data yang ada di database
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -718,7 +882,7 @@ Then File gagal di-upload
   And sistem menampilkan notifikasi gagal "File gagal tersimpan. Terdapat [jumlah data] data duplikat. Data duplikat di [baris dan kolom]."
 ```
 
-### AC-23.13 — Melihat modal Edit Data Kendaraan
+### AC-23.14 — Melihat modal Edit Data Kendaraan
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -728,7 +892,7 @@ When Saya klik tombol "Edit Kendaraan"
 Then Modal "Edit Data Kendaraan" ditampilkan dengan setiap kolom dalam form sudah terisi dengan data yang diinputkan
 ```
 
-### AC-23.14 — Mengubah data kendaraan yang sudah ditambahkan
+### AC-23.15 — Mengubah data kendaraan yang sudah ditambahkan
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -739,7 +903,7 @@ Then Modal tertutup
   And sistem menampilkan notifikasi sukses dengan teks "Data Kendaraan berhasil diperbaharui"
 ```
 
-### AC-23.15 — Melihat modal penghapusan data kendaraan
+### AC-23.16 — Melihat modal penghapusan data kendaraan
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -749,7 +913,7 @@ When Saya klik tombol "Hapus Kendaraan"
 Then Modal konfirmasi penghapusan data kendaraan ditampilkan "Apa Anda yakin ingin menghapus kendaraan [plat nomor kendaraan]?" dengan pilihan tombol "Iya, Hapus" dan "Batal"
 ```
 
-### AC-23.16 — Menghapusa data kendaraan
+### AC-23.17 — Menghapusa data kendaraan
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -759,7 +923,7 @@ Then Modal tertutup
   And sistem menampilkan notifikasi sukses "Kendaraan berhasil dihapus"
 ```
 
-### AC-23.17 — Membatalkan penghapusan data kendaraan
+### AC-23.18 — Membatalkan penghapusan data kendaraan
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -769,7 +933,7 @@ Then Modal tertutup
   And sistem kembali ke halaman "Data Kendaraan" tanpa adanya perubahan pada tabel daftar kendaraan
 ```
 
-### AC-23.18 — Export tabel daftar kendaraan
+### AC-23.19 — Export tabel daftar kendaraan
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -818,7 +982,19 @@ Then Modal tertutup
   And sistem menampilkan notifikasi sukses dengan teks "Sopir baru berhasil ditambahkan"
 ```
 
-### AC-24.04 — Menambahkan data sopir baru dengan nama sopir yang sama
+### AC-24.04 — Data tersimpan dengan huruf kapital
+
+```gherkin
+Given Saya seorang Super Admin
+  And sistem sudah menampilkan modal "Tambah Sopir Baru"
+When Saya mengisi:
+  - field "Kode ID Sopir" dengan "9001"
+  - field "Nama Sopir" dengan "Yusuf"
+  And saya klik tombol "Simpan"
+Then Data yang diinputkan akan tersimpan dengan huruf kapital
+```
+
+### AC-24.05 — Menambahkan data sopir baru dengan nama sopir yang sama
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -828,7 +1004,7 @@ When Saya mengisi field "Nama Sopir" dengan "Yusuf"
 Then Sistem menampilkan notifikasi gagal "Data sopir sudah tersimpan"
 ```
 
-### AC-24.05 — Menambahkan data sopir baru dengan Kode ID Sopir yang sama dan Nama Sopir yang berbeda
+### AC-24.06 — Menambahkan data sopir baru dengan Kode ID Sopir yang sama dan Nama Sopir yang berbeda
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -838,7 +1014,7 @@ When Saya mengisi field "Kode ID Sopir" dengan "9001"
 Then Sistem menampilkan notifikasi gagal "Data sopir sudah tersimpan"
 ```
 
-### AC-24.06 — Download file template
+### AC-24.07 — Download file template
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -847,7 +1023,7 @@ When Saya klik tombol "Download Template"
 Then File "Template Sopir.xlsx" secara otomatis terdownload ke device yang sedang saya gunakan
 ```
 
-### AC-24.07 — Melihat windows file explorer untuk upload file data sopir baru
+### AC-24.08 — Melihat windows file explorer untuk upload file data sopir baru
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -856,7 +1032,7 @@ When Saya klik tombol "Import Data Sopir"
 Then Windows file explorer terbuka untuk saya dapat memilih file untuk diupload
 ```
 
-### AC-24.08 — Menambahkan sopir baru dengan import file
+### AC-24.09 — Menambahkan sopir baru dengan import file
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -866,7 +1042,7 @@ Then Sistem menampilkan notifikasi sukses "Data Sopir baru berhasil ditambahkan"
   And daftar sopir  yang terdapat pada file "File Data Sopir.xlsx" tersimpan dan ditampilkan di tabel daftar sopir
 ```
 
-### AC-24.09 — Upload file dengan format file selain Excel
+### AC-24.10 — Upload file dengan format file selain Excel
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -875,7 +1051,7 @@ When Saya pilih file "Data Sopir.pdf" dengan ukuran file "1 MB" untuk diupload
 Then Sistem menampilkan notifikasi gagal "File harus memiliki format Excel" di halaman "Data Sopir"
 ```
 
-### AC-24.10 — Upload file dengan ukuran lebih dari 5 MB
+### AC-24.11 — Upload file dengan ukuran lebih dari 5 MB
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -884,7 +1060,7 @@ When Saya pilih file "Data Sopir.xlsx" dengan ukuran file "6 MB" untuk diupload
 Then Sistem menampilkan notifikasi gagal "File maksimal memiliki ukuran 5 MB"
 ```
 
-### AC-24.11 — Melihat validasi dari sistem ketika file yang diupload memiliki data yang sama dengan data yang ada di database
+### AC-24.12 — Melihat validasi dari sistem ketika file yang diupload memiliki data yang sama dengan data yang ada di database
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -895,7 +1071,7 @@ Then File gagal di-upload
   And sistem menampilkan notifikasi gagal "File gagal tersimpan. Terdapat [jumlah data] data duplikat. Data duplikat di [baris dan kolom]."
 ```
 
-### AC-24.12 — Melihat modal Edit Data Sopir
+### AC-24.13 — Melihat modal Edit Data Sopir
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -905,7 +1081,7 @@ When Saya klik tombol "Edit Sopir"
 Then Modal "Edit Data Supir" ditampilkan dengan setiap field sudah terisi dengan data sopir yang diinputkan saat menambahkan data
 ```
 
-### AC-24.13 — Mengubah data sopir
+### AC-24.14 — Mengubah data sopir
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -916,7 +1092,7 @@ Then Modal tertutup
   And sistem menampilkan notifikasi sukses "Data sopir berhasil diperbaharui"
 ```
 
-### AC-24.14 — Melihat modal konfirmasi penghapusan data supir yang sudah ditambahkan
+### AC-24.15 — Melihat modal konfirmasi penghapusan data supir yang sudah ditambahkan
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -926,7 +1102,7 @@ When Saya klik tombol "Hapus Sopir"
 Then Modal konfirmasi penghapusan data supir ditampilkan "Apa Anda yakin ingin menghapus data sopir ini?" dengan pilihan tombol "Iya, Hapus" dan "Batal"
 ```
 
-### AC-24.15 — Menghapus data sopir yang dipilih
+### AC-24.16 — Menghapus data sopir yang dipilih
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -936,7 +1112,7 @@ Then Modal tertutup
   And sistem menampilkan notifikasi sukses "Data sopir berhasil dihapus"
 ```
 
-### AC-24.16 — Membatalkan penghapusan data sopir
+### AC-24.17 — Membatalkan penghapusan data sopir
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -946,7 +1122,7 @@ Then Modal tertutup
   And sistem kembali ke halaman "Data Sopir" dengan tidak adanya perubahan dari daftar data sopir
 ```
 
-### AC-24.17 — Export tabel daftar sopir
+### AC-24.18 — Export tabel daftar sopir
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -967,12 +1143,10 @@ Then Halaman menu "Manajemen Kategori" ditampilkan dengan isi:
   - tabel daftar kategori
   - tombol "Tambah Kategori"
   And tabel daftar supir memiliki kolom:
-  - Kategori Pemasok
-  - Kategori Pelanggan
-  - Kategori Barang dan Jasa
-  - Kategori Kendaraan
-  - Kategori Unit Jual dan Beli
-  And di tiap kolom kategori terdapat tombol "Edit" dan "Hapus"
+  - Jenis Kategori
+  - Nama Kategori
+  - Action
+  And di kolom Action memiliki tombol "Edit" dan "Hapus"
 ```
 
 ### AC-25.02 — Melihat modal Tambah Kategori Baru
@@ -982,7 +1156,7 @@ Given Saya seorang Super Admin
   And saya berada di halaman "Manajemen Kategori"
 When Saya klik tombol "Tambah Kategori"
 Then Modal "Tambah Kategori Baru" ditampilkan dengan form berisi :
-  - dropdown "Pilih Kategori"
+  - dropdown "Pilih Jenis Kategori"
   - field "Nama Kategori"
 ```
 
@@ -990,43 +1164,54 @@ Then Modal "Tambah Kategori Baru" ditampilkan dengan form berisi :
 
 ```gherkin
 Given Saya seorang Super Admin
-  And sistem sudah menampilkan modal "Tambah Sopir Baru"
-When Saya membuka dropdown "Pilih Kategori"
-Then Dropdown "Pilih Kategori" berisi daftar kategori umum dari masing-masing master data:
-  - Kategori Pemasok
-  - Kategori Pelanggan
-  - Kategori Barang dan Jasa
-  - Kategori Kendaraan
-  - Kategori Unit Jual dan Beli
+  And sistem sudah menampilkan modal "Tambah Kategori Baru"
+When Saya membuka dropdown "Pilih Jenis Kategori"
+Then Dropdown "Pilih Jenis Kategori" berisi daftar kategori umum dari masing-masing master data:
+  - Pemasok
+  - Pelanggan
+  - Barang dan Jasa
+  - Kendaraan
+  - Unit Jual dan Beli
 ```
 
 ### AC-25.04 — Menambahkan kategori baru
 
 ```gherkin
 Given Saya seorang Super Admin
-  And sistem sudah menampilkan modal "Tambah Sopir Baru"
+  And sistem sudah menampilkan modal "Tambah Kategori Baru"
 When Saya mengisi:
-  - dropdown "Pilih Kategori" dengan "Kategori Pelanggan"
+  - dropdown "Pilih Jenis Kategori" dengan "Pelanggan"
   - field "Nama Kategori" dengan "Gabungan"
   And saya klik tombol "Simpan"
 Then Modal tertutup
   And sistem menampilkan notifikasi sukses dengan teks "Kategori baru berhasil ditambahkan"
 ```
 
-### AC-25.05 — Menambahkan nama kategori baru yang sama di kategori umum
+### AC-25.05 — Data tersimpan dengan huruf kapital
 
 ```gherkin
 Given Saya seorang Super Admin
-  And sistem sudah menampilkan modal "Tambah Sopir Baru"
-  And sudah ada nama kategori "Perusahaan" di kategori pelanggan
+  And sistem sudah menampilkan modal "Tambah Kategori Baru"
 When Saya mengisi:
-  - dropdown "Pilih Kategori" dengan "Kategori Pelanggan"
+  - dropdown "Pilih Jenis Kategori" dengan "Pelanggan"
+  - field "Nama Kategori" dengan "Gabungan"
+  And saya klik tombol "Simpan"
+Then Data yang diinputkan akan tersimpan dengan huruf kapital
+```
+
+### AC-25.06 — Menambahkan nama kategori baru yang sama di jenis kategori
+
+```gherkin
+Given Saya seorang Super Admin
+  And sistem sudah menampilkan modal "Tambah Kategori Baru"
+When Saya mengisi:
+  - dropdown "Pilih Jenis Kategori" dengan "Pelanggan"
   - field "Nama Kategori" dengan "Perusahaan"
   And saya klik tombol "Simpan"
 Then Sistem menampilkan notifikasi gagal "Kategori sudah tersedia"
 ```
 
-### AC-25.06 — Download file template
+### AC-25.07 — Download file template
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -1035,7 +1220,7 @@ When Saya klik tombol "Download Template"
 Then File "Template Kategori.xlsx" secara otomatis terdownload ke device yang sedang saya gunakan
 ```
 
-### AC-25.07 — Melihat windows file explorer untuk upload file kategori baru
+### AC-25.08 — Melihat windows file explorer untuk upload file kategori baru
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -1044,7 +1229,7 @@ When Saya klik tombol "Import Kategori Baru"
 Then Windows file explorer terbuka untuk saya dapat memilih file untuk diupload
 ```
 
-### AC-25.08 — Menambahkan kategori baru dengan import file
+### AC-25.09 — Menambahkan kategori baru dengan import file
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -1054,7 +1239,7 @@ Then Sistem menampilkan notifikasi sukses "Kategori baru berhasil ditambahkan"
   And daftar kategori yang terdapat pada file "Kategori Baru.xlsx" tersimpan dan ditampilkan di tabel daftar kategori
 ```
 
-### AC-25.09 — Upload file dengan format file selain Excel
+### AC-25.10 — Upload file dengan format file selain Excel
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -1063,7 +1248,7 @@ When Saya pilih file "Data Kategori.pdf" dengan ukuran file "1 MB" untuk diuploa
 Then Sistem menampilkan notifikasi gagal "File harus memiliki format Excel" di halaman "Manajemen Kategori"
 ```
 
-### AC-25.10 — Upload file dengan ukuran lebih dari 5 MB
+### AC-25.11 — Upload file dengan ukuran lebih dari 5 MB
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -1072,7 +1257,7 @@ When Saya pilih file "Data kategori.xlsx" dengan ukuran file "6 MB" untuk diuplo
 Then Sistem menampilkan notifikasi gagal "File maksimal memiliki ukuran 5 MB"
 ```
 
-### AC-25.11 — Melihat validasi dari sistem ketika file yang diupload memiliki data yang sama dengan data yang ada di database
+### AC-25.12 — Melihat validasi dari sistem ketika file yang diupload memiliki data yang sama dengan data yang ada di database
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -1083,7 +1268,7 @@ Then File gagal di-upload
   And sistem menampilkan notifikasi gagal "File gagal tersimpan. Terdapat [jumlah data] data duplikat. Data duplikat di [baris dan kolom]."
 ```
 
-### AC-25.12 — Melihat modal Edit Kategori
+### AC-25.13 — Melihat modal Edit Kategori
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -1092,7 +1277,7 @@ When Saya klik tombol "Edit" di kolom "Kategori Pelanggan" untuk kategori "Gabun
 Then Modal "Edit Kategori" ditampilkan dengan setiap field sudah terisi dengan kategori yang diinputkan saat menambahkan data
 ```
 
-### AC-25.13 — Mengubah data kategori
+### AC-25.14 — Mengubah data kategori
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -1103,7 +1288,7 @@ Then Modal tertutup
   And sistem menampilkan notifikasi sukses "Kategori berhasil diperbaharui"
 ```
 
-### AC-25.14 — Melihat modal konfirmasi penghapusan kategori yang sudah ditambahkan
+### AC-25.15 — Melihat modal konfirmasi penghapusan kategori yang sudah ditambahkan
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -1112,7 +1297,7 @@ When Saya klik tombol "Edit" di kolom "Kategori Pelanggan" untuk kategori "Perse
 Then Modal konfirmasi penghapusan kategori ditampilkan "Apa Anda yakin ingin menghapus kategori ini?" dengan pilihan tombol "Iya, Hapus" dan "Batal"
 ```
 
-### AC-25.15 — Menghapus data kategori yang dipilih
+### AC-25.16 — Menghapus data kategori yang dipilih
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -1122,7 +1307,7 @@ Then Modal tertutup
   And sistem menampilkan notifikasi sukses "Kategori berhasil dihapus"
 ```
 
-### AC-25.16 — Membatalkan penghapusan kategori
+### AC-25.17 — Membatalkan penghapusan kategori
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -1132,11 +1317,148 @@ Then Modal tertutup
   And sistem kembali ke halaman "Manajemen Kategori" dengan tidak adanya perubahan dari daftar kategori
 ```
 
-### AC-25.17 — Export tabel daftar kategori
+### AC-25.18 — Export tabel daftar kategori
 
 ```gherkin
 Given Saya seorang Super Admin
   And saya berada di halaman "Manajemen Kategori"
 When Saya klik tombol "Export Kategori"
 Then Tabel daftar kategori terdownload secara otomatis dalam format file Excel ke device yang saya gunakan
+```
+
+## US-27 — Enhancement : Login Akun Sebagai Officer (Officer)
+
+### AC-27.01 — Login sukses sebagai Officer
+
+```gherkin
+Given Saya seorang Officer
+  And saya berada di halaman Login
+When Saya mengisi:
+  - field "Username" dengan "OfficerA"
+  - field "Password" dengan "Officer123!"
+  And saya klik tombol "Login"
+Then Sistem mengarahkan masuk ke halaman "Riwayat Pencairan"
+```
+
+## US-28 — Melihat Riwayat Pencairan Voucher Uang Jalan (Officer)
+
+### AC-28.01 — Mengakses halaman Riwayat Pencairan sebagai Officer
+
+```gherkin
+Given Saya seorang Officer
+  And saya berada di halaman Login
+When Saya mengisi:
+  - field "Username" dengan "OfficerA"
+  - field "Password" dengan "Officer123!"
+  And saya klik tombol "Login"
+Then Halaman "Riwayat Pencairan" ditampilkan dengan informasi:
+  - Total Pencairan Voucher, informasi total voucher uang jalan yang sudah dicairkan
+  - Total Uang Jalan, informasi total uang jalan yang dicairkan
+  - Tabel yang berisi daftar riwayat pencairan
+  - Tombol "Scan Voucher"
+```
+
+### AC-28.02 — Melihat format tabel riwayat pencairan
+
+```gherkin
+Given Saya seorang Officer
+  And saya berada di halaman Login
+When Saya mengisi:
+  - field "Username" dengan "OfficerA"
+  - field "Password" dengan "Officer123!"
+  And saya klik tombol "Login"
+Then Riwayat pencairan ditampilkan dalam tabel:
+    - Jenis Voucher: Voucher UJ / Voucher UJ Tambahan
+    - No. Voucher: Nomor unik voucher
+    - Tanggal Cetak: Kapan voucher dicetak
+    - Tanggal Pencairan: Kapan voucher di-scan/dicairkan
+    - Diterima Oleh: Nama sopir yang menerima uang
+    - Dicairkan Oleh: Nama user yang melakukan scan voucher uang jalan
+```
+
+## US-29 — Scan Voucher Uang Jalan (Officer)
+
+### AC-29.01 — Mengakses Scan voucher uang jalan
+
+```gherkin
+Given Saya seorang Officer
+  And saya berada di halaman Riwayat Pencairan
+When Saya klik tombol "Scan Voucher"
+Then Halaman scan ditampilkan dengan langsung terhubung dengan kamera device yang saya gunakan
+```
+
+### AC-29.02 — Melakukan scan voucher uang jalan
+
+```gherkin
+Given Saya seorang Officer
+  And saya berada di halaman untuk scanning voucher uang jalan
+  And kamera device yang saya gunakan sudah berfungsi
+When Saya scan voucher uang jalan
+Then Sistem mengarahkan ke halaman "Informasi Voucher" yang berisi informasi voucher uang jalan sesuai dengan yang ditampilkan di voucher:
+  - Nama Sopir
+  - No. Kendaraan
+  - Lokasi Asal
+  - Lokasi Tujuan
+  - Tanggal Cetak
+  - Total Uang Jalan
+```
+
+### AC-29.03 — Melihat notifikasi sukses melakukan pencairan uang jalan
+
+```gherkin
+Given Saya seorang Officer
+  And saya berada di halaman untuk scanning voucher uang jalan
+  And kamera device yang saya gunakan sudah berfungsi
+When Saya scan voucher uang jalan
+Then Sistem menampilkan notifikasi sukses "Voucher Uang Jalan berhasil dicairkan" di halaman "Informasi Voucher"
+```
+
+### AC-29.04 — Voucher Uang Jalan yang berhasil dicairkan akan masuk ke riwayat pencairan untuk seluruh role
+
+```gherkin
+Given Saya seorang Officer
+  And saya berada di halaman untuk scanning voucher uang jalan
+  And kamera device yang saya gunakan sudah berfungsi
+When Saya scan voucher uang jalan
+Then Voucher Uang Jalan yang sudah berhasil di-scan tercatat di halaman "Riwayat Pencairan"
+```
+
+### AC-29.05 — Perubahan status di halaman Detail SPK dari voucher uang jalan yang sudah berhasil dicairkan
+
+```gherkin
+Given Saya seorang Officer
+  And saya berada di halaman untuk scanning voucher uang jalan
+  And kamera device yang saya gunakan sudah berfungsi
+When Saya scan voucher uang jalan
+Then Status voucher uang jalan yang berhasil dicairkan berubah dari "Belum Terbayar" menjadi "Terbayar" di halaman Detail SPK yang terhubung dengan voucher uang jalan tersebut
+```
+
+### AC-29.06 — Voucher Uang Jalan yang sudah berhasil dicairkan tidak dapat dicairkan kembali
+
+```gherkin
+Given Saya seorang Officer
+  And saya berada di halaman untuk scanning voucher uang jalan
+  And kamera device yang saya gunakan sudah berfungsi
+When Saya scan voucher uang jalan yang sudah saya cairkan sebelumnya
+Then Sistem menampilkan pop-up notifikasi gagal dengan keterangan teks "Voucher uang jalan sudah dicairkan"
+```
+
+### AC-29.07 — Gagal mencairkan voucher uang jalan yang sudah tidak berlaku karena voucher uang jalan sudah diperbaharui
+
+```gherkin
+Given Saya seorang Officer
+  And saya berada di halaman untuk scanning voucher uang jalan
+  And kamera device yang saya gunakan sudah berfungsi
+When Saya scan voucher uang jalan yang sudah tidak berlaku
+Then Sistem menampilkan pop-up notifikasi gagal dengan keterangan teks "Voucher uang jalan tidak ditemukan"
+```
+
+### AC-29.08 — Scan sembarang QR Code di luar dari QR Code voucher uang jalan
+
+```gherkin
+Given Saya seorang Officer
+  And saya berada di halaman untuk scanning voucher uang jalan
+  And kamera device yang saya gunakan sudah berfungsi
+When Saya scan QR Code di luar dari QR Code voucher uang jalan
+Then Sistem menampilkan pop-up notifikasi gagal dengan keterangan teks "Voucher uang jalan tidak ditemukan"
 ```

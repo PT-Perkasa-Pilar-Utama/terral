@@ -6,7 +6,6 @@ Source of truth for Sprint 3 acceptance criteria. See [../acceptance-criteria.md
 
 - **US-05** Menambah Uang Jalan — Super Admin
 - **US-10** Mengedit SPK — Fieldman 1, Fieldman 2, Super Admin
-- **US-11** Melihat Detail SPK — Fieldman 1, Fieldman 2, Super Admin
 - **US-12** Mencetak Voucher Uang Jalan Tambahan — Fieldman 1, Super Admin
 - **US-17** User Management — Super Admin
 - **US-18** Master Data Pelanggan — Super Admin
@@ -122,8 +121,7 @@ Then Field yang BISA diedit oleh saya :
     - No. Surat Jalan (text field): Ya
     - No. DO (text field): Ya
     - Jenis Order (dropdown): TIDAK (Super Admin Only)
-    - Uang Jalan Dimuka (checkbox toggle): Ya
-    - Uang Jalan Dimuka (nominal currency, read-only): TIDAK (Super Admin Only)
+    - Uang Jalan Dimuka (currency (read-only)): TIDAK (Super Admin Only)
 ```
 
 ### AC-10.03 — Super Admin dapat mengedit seluruh field SPK yang berstatus Ongoing
@@ -177,7 +175,7 @@ Then Halaman Edit SPK terbuka dengan field "Uang Jalan Dimuka" menjadi read-only
 ### AC-10.07 — Fieldman 2 dapat mengedit SPK di Section II dan Section III
 
 ```gherkin
-Given Saya seorang Super Admin
+Given Saya seorang Fieldman2
   And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Done
   And saya sudah mengklik "Action" di salah satu SPK
 When Saya mengklik "Edit SPK"
@@ -284,109 +282,6 @@ Then Setiap perubahan tercatat dengan:
     - New Value: Value dari kolom setelah diubah
 ```
 
-## US-11 — Melihat Detail SPK (Fieldman 1, Fieldman 2, Super Admin)
-
-### AC-11.01 — Melihat halaman Detail SPK yang berstatus Ongoing
-
-```gherkin
-Given Saya seorang Fieldman 1/Fieldman 2/Super Admin
-  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
-When Saya klik "Detail SPK" di kolom Action dari salah satu SPK
-Then Halaman "Detail SPK" ditampilkan dengan 3 accordion list dari setiap section
-  And Section I - Detail SPK 1 terbuka dengan menampilkan informasi dari SPK yang sudah tersimpan bersifat read-only:
-  - Nomor SPK
-  - Tanggal Order
-  - Jenis Order
-  - Nama Pelanggan
-  - Nama Material
-  - Lokasi Asal
-  - Lokasi Tujuan
-  - Jenis Kendaraan
-  - Nopol Kendaraan
-  - Nama Sopir
-  - Nomor Surat Jalan
-  - Nomor DO
-  - Uang Jalan Dimuka (jika ada Uang Jalan Dimuka)
-  - Penambah Uang Jalan Dimuka (jika ada penambahan uang jalan)
-  - Total Uang Jalan
-```
-
-### AC-11.02 — Melihat halaman Detail SPK yang berstatus Ready To Process
-
-```gherkin
-Given Saya seorang Fieldman 1/Super Admin
-  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ready To Process
-When Saya klik "Detail SPK" di kolom Action dari salah satu SPK
-Then Halaman "Detail SPK" ditampilkan dengan 3 accordion list dari setiap section
-  And Section I - Detail SPK 1 terbuka dengan menampilkan informasi dari SPK yang sudah tersimpan bersifat read-only:
-  - Nomor SPK
-  - Tanggal Order
-  - Jenis Order
-  - Nama Pelanggan
-  - Nama Material
-  - Lokasi Asal
-  - Lokasi Tujuan
-  - Jenis Kendaraan
-  - Nopol Kendaraan
-  - Nama Sopir
-  - Nomor Surat Jalan
-  - Nomor DO
-  - Uang Jalan Dimuka (jika ada Uang Jalan Dimuka)
-  - Penambah Uang Jalan Dimuka (jika ada penambahan uang jalan)
-  - Total Uang Jalan
-```
-
-### AC-11.03 — Melihat halaman Detail SPK yang berstatus Done
-
-```gherkin
-Given Saya seorang Fieldman 2/Super Admin
-  And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ready To Process
-When Saya klik "Detail SPK" di kolom Action dari salah satu SPK
-Then Halaman "Detail SPK" ditampilkan dengan 3 accordion list dari setiap section
-  And seluruh accordion list dari setiap section terbuka dengan menampilkan data SPK yang sudah tersimpan
-```
-
-### AC-11.04 — Melihat status voucher uang jalan di halaman detail SPK
-
-```gherkin
-Given Saya seorang Fieldman 1/Fieldman 2/Super Admin
-  And saya berada di halaman "Surat Perintah Kerja (SPK)"
-When Saya klik "Detail SPK" di kolom Action
-Then Tampil "Status" dari Voucher Uang Jalan di halaman detail SPK dalam bentuk tag/label dengan detail informasi:
-  - Terbayar
-  - Belum Terbayar
-```
-
-### AC-11.05 — Melihat status voucher uang jalan tambahan di halaman detail SPK
-
-```gherkin
-Given Saya seorang Fieldman 1/Fieldman 2/Super Admin
-  And saya berada di halaman "Surat Perintah Kerja (SPK)"
-When Saya klik "Detail SPK" di kolom Action
-Then Tampil "Status" dari Voucher Uang Jalan Tambahan di halaman detail SPK dalam bentuk tag/label dengan detail informasi:
-  - Terbayar
-  - Belum Terbayar
-```
-
-### AC-11.06 — Melihat informasi riwayat pencairan uang jalan
-
-```gherkin
-Given Saya seorang Fieldman 1/Fieldman 2/Super Admin
-  And saya berada di halaman "Detail SPK"
-When Saya klik tombol "Riwayat Pencairan"
-Then Halaman "Riwayat Pencairan" ditampilkan dengan informasi:
-  - Total Voucher, informasi total voucher uang jalan yang dicetak dari satu SPK
-  - Total Pencairan, informasi total voucher uang jalan yang dicairkan dari satu SPK
-  - Total Uang Jalan, informasi total uang jalan yang dicairkan
-  And riwayat pencairan ditampilkan dalam tabel:
-    - Jenis Voucher: Voucher UJ / Voucher UJ Tambahan
-    - No. Voucher: Nomor unik voucher
-    - Tanggal Cetak: Kapan voucher dicetak
-    - Tanggal Pencairan: Kapan voucher di-scan/dicairkan
-    - Status: Terbayar / Belum Terbayar
-    - Diterima Oleh: Nama sopir yang menerima uang
-```
-
 ## US-12 — Mencetak Voucher Uang Jalan Tambahan (Fieldman 1, Super Admin)
 
 ### AC-12.01 — Melihat tombol Print Voucher UJ Tambahan muncul di kolom Action dari SPK
@@ -459,6 +354,7 @@ Then Halaman "Manajemen User" ditampilkan dengan isi:
   - Password
   - Role
   - Action, berisi tombol action ("Edit User", "Hapus User")
+  And tampilan password tereknripsi "*****"
 ```
 
 ### AC-17.02 — Melihat modal Tambah User
@@ -514,6 +410,7 @@ Given Saya seorang Super Admin
 When Saya klik tombol "Edit User"
 Then Modal "Edit User" ditampilkan dengan setiap kolom sama dengan yang terdapat di modal "Tambah User"
   And setiap kolom berisi data user yang sudah diinputkan
+  And kolom "Password" kosong, tidak menampilkan informasi password
 ```
 
 ### AC-17.06 — Mengubah data pengguna
@@ -555,6 +452,27 @@ Given Saya seorang Super Admin
 When Saya klik tombol "Batal"
 Then Modal tertutup
   And sistem kembali ke halaman "Manajemen User" tanpa ada perubahan pada tabel daftar pengguna
+```
+
+### AC-17.10 — Menghapus pengguna ketika pengguna masih mengakses aplikasi
+
+```gherkin
+Given Saya seorang Super Admin
+  And saya menghapus pengguna dengan username "Budi123" yang masih login di dalam sistem
+  And sistem sudah menampilkan modal konfirmasi penghapusan pengguna
+When Saya klik tombol "Iya, Hapus"
+Then Modal tertutup kembali
+  And sistem menampilkan notifikasi sukses dengan teks "User berhasil dihapus"
+```
+
+### AC-17.11 — Pengguna otomatis keluar dari aplikasi ketika akun berhasil dihapus oleh Super Admin
+
+```gherkin
+Given Saya seorang Fieldman 1/Fieldman 2
+  And saya sudah login ke dalam sistem
+When Saya sedang mengakses aplikasi
+Then Sistem secara otomatis mengarahkan saya ke halaman "Login"
+  And saya tidak dapat login ke dalam aplikasi kembali dengan username dan password saya
 ```
 
 ## US-18 — Master Data Pelanggan (Super Admin)
@@ -656,6 +574,7 @@ Given Saya seorang Super Admin
 When Saya mengisi:
   - field "Nama Pelanggan" dengan "PBI Jaya"
   - dropdown "Kategori Pelanggan" dengan "Perusahaan"
+  - field "Inisial Pelanggan" dengan "PBJ"
   And saya klik tombol "Simpan"
 Then Kolom "Kode ID Pelanggan" di tabel terisi dengan sistem auto-generated, memiliki format "CUSTXXXX"
   And format "CUSTXXXX" bersifat auto-increment
@@ -670,6 +589,7 @@ Given Saya seorang Super Admin
 When Saya mengisi:
   - field "Nama Pelanggan" dengan "PBI Jaya"
   - dropdown "Kategori Pelanggan" dengan "Perusahaan"
+  - field "Inisial Pelanggan" dengan "PBJ"
   And saya klik tombol "Simpan"
 Then Sistem menampilkan notifikasi gagal dengan teks "Pelanggan sudah pernah ditambahkan"
   And field "Nama Pelanggan" ter-highlight
@@ -744,6 +664,19 @@ Given Saya seorang Super Admin
   And saya berada di halaman "Data Pelanggan"
 When Saya klik tombol "Export Data Pelanggan"
 Then Tabel daftar pelanggan terdownload secara otomatis dalam format file Excel ke device yang saya gunakan
+```
+
+### AC-18.18 — Melihat isi dari kolom Nama Pelanggan dan Inisial terisi informasi dengan huruf kapital
+
+```gherkin
+Given Saya seorang Super Admin
+  And sistem sudah menampilkan modal "Tambah Pelanggan Baru"
+When Saya mengisi:
+  - field "Nama Pelanggan" dengan "pbi Jaya"
+  - dropdown "Kategori Pelanggan" dengan "Perusahaan"
+  - field "Inisial Pelanggan" dengan "Pbj"
+  And saya klik tombol "Simpan"
+Then Sistem secara otomatis menyimpan nama pelanggan dengan huruf kapital "PBI JAYA" dan "PBJ"
 ```
 
 ## US-19 — Master Data Barang dan Jasa (Super Admin)
@@ -955,6 +888,32 @@ Given Saya seorang Super Admin
   And saya berada di halaman "Data Barang dan Jasa"
 When Saya klik tombol "Export Data Barang dan Jasa"
 Then Tabel daftar barang dan jasa terdownload secara otomatis dalam format file Excel ke device yang saya gunakan
+```
+
+### AC-19.20 — Informasi yang dimasukkan secara otomatis tersimpan dengan huruf kapital
+
+```gherkin
+Given Saya seorang Super Admin
+  And sistem sudah menampilkan modal "Tambah Barang Jasa Baru"
+When Saya mengisi:
+  - field "Kode ID Barang" dengan "Bmi-001"
+  - field "Nama Barang dan Jasa" dengan "Abu Batu 0-5 MM EX BMI"
+  - dropdown "Kategori Barang Jasa" dengan "Material Batu"
+  And saya klik tombol "Simpan"
+Then Sistem secara otomatis menyimpan nama pelanggan dengan huruf kapital "BMI-001" dan "ABU BATU 0-5 MM EX BMI"
+```
+
+### AC-19.21 — Menambahkan barang dan jasa baru dengan Nama Barang dan Jasa yang sudah ditambahkan sebelumnya
+
+```gherkin
+Given Saya seorang Super Admin
+  And sistem sudah menampilkan modal "Tambah Barang Jasa Baru"
+When Saya mengisi:
+  - field "Kode ID Barang" dengan "BMI-002"
+  - field "Nama Barang dan Jasa" dengan "Batu 0-5 MM EX BMI"
+  - dropdown "Kategori Barang Jasa" dengan "Material Batu"
+  And saya klik tombol "Simpan"
+Then Sistem menampilkan notifikasi gagal "Nama Barang dan Jasa sudah tersimpan"
 ```
 
 ## US-26 — Enhancement : Format SPK dan Voucher Uang Jalan (Fieldman 1)
