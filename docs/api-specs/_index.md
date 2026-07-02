@@ -50,7 +50,9 @@ OK       DELETE /work-orders/:id/attachments/:attachmentId    # remove (others c
 OK       GET  /documents/work-orders/:id                        # SPK print HTML (2 copies)
 OK       GET  /documents/vouchers/:id                           # primary voucher print HTML with QR
 SCAFFOLD POST /documents/vouchers/:id/reprint                   # increment reprint_count, same QR (AC-26.02)
-OK       POST /documents/vouchers/:id/redeem                    # QR scan callback
+TODO     GET  /documents/vouchers/scan                          # Officer: resolve QR -> Informasi Voucher (AC-29.02)
+TODO     POST /documents/vouchers/:id/redeem                    # Officer scan redeem; records redeemed_by (US-29)
+TODO     GET  /documents/voucher-redemptions                    # Officer global "Riwayat Pencairan" + totals (US-28)
 SCAFFOLD GET  /documents/additional-vouchers/:id                # additional voucher print HTML with QR
 SCAFFOLD POST /documents/additional-vouchers/:id/reprint        # increment reprint_count, same QR (AC-26.02)
 ```
@@ -155,7 +157,7 @@ There is no `/send` endpoint. In `"Create SPK"`, `"Simpan"` is a client-side loc
 | [01-conventions.md](01-conventions.md)       | Base URL, envelope, pagination, status codes, error codes, localization of error messages                                                                   |
 | [02-authentication.md](02-authentication.md) | Login, refresh, logout                                                                                                                                      |
 | [03-work-orders.md](03-work-orders.md)       | SPK CRUD, transitions, `"Uang Jalan Tambahan"`                                                                                                              |
-| [04-documents.md](04-documents.md)           | Print HTML, QR reprint, QR redeem                                                                                                                           |
+| [04-documents.md](04-documents.md)           | Print HTML, QR reprint, Officer scan + redeem, global `"Riwayat Pencairan"`                                                                                 |
 | [05-audit.md](05-audit.md)                   | Edit History list and XLSX export                                                                                                                           |
 | [06-storage.md](06-storage.md)               | File upload and presigned download                                                                                                                          |
 | [07-master-data.md](07-master-data.md)       | CRUD, import/export/template, and autocomplete for customers, materials, locations, travel allowance rates, suppliers, vehicles, drivers, users, categories |

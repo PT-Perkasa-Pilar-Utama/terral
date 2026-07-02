@@ -13,7 +13,7 @@
 
 ## 1. Project Context
 
-Terral is an internal logistics app for PT Bangun Djaya Sentosa. It manages Surat Perintah Kerja (SPK) from creation by Fieldman 1, through Fieldman 2's `"Proses SPK"` flow, to a `done` state with printed vouchers and an audit trail.
+Terral is an internal logistics app for PT Bangun Djaya Sentosa. It manages Surat Perintah Kerja (SPK) from creation by Fieldman 1, through Fieldman 2's `"Proses SPK"` flow, to a `done` state with printed vouchers and an audit trail. A fourth role, Officer, redeems `"Uang Jalan"` vouchers by scanning their QR codes and reviews the `"Riwayat Pencairan"`.
 
 Stack: Next.js 16 (App Router) + Bun + TypeScript (strict) + Drizzle + PostgreSQL + Redis + AWS S3.
 
