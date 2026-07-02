@@ -129,7 +129,7 @@ export default function ActionMenu({
             Edit SPK
           </TableActionLink>
 
-          {userRole === "super_admin" && isPrimaryVoucherRedeemed && (
+          {userRole === "super_admin" && isPrimaryVoucherRedeemed && !hasAdditionalAllowance && (
             <TableActionLink
               href={`/work-orders/${item.id}/add-allowance`}
               onClickAction={() => actionMenuRef.current?.closeMenu()}
