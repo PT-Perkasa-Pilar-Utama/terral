@@ -82,6 +82,22 @@ export async function findMaterialByCode(
 }
 
 /**
+ * Find active material by Name (exact, case-insensitive).
+ */
+export async function findMaterialByName(
+  name: string,
+  tx?: QueryClient,
+): Promise<MaterialRow | undefined> {
+  const client = tx ?? db;
+  const [row] = await client
+    .select()
+    .from(materials)
+    .where(and(ilike(materials.name, name), eq(materials.isActive, true)))
+    .limit(1);
+  return row;
+}
+
+/**
  * Find active materials.
  */
 export async function findActiveMaterials(tx?: QueryClient): Promise<MaterialWithCategory[]> {

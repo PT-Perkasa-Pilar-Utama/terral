@@ -234,6 +234,7 @@ export {
   insertMaterial,
   updateMaterial,
   deleteMaterial,
+  findMaterialByName,
 } from "./master-data-repository-impl/materials.queries";
 
 export {

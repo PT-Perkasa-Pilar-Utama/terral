@@ -88,6 +88,22 @@ export async function findCustomerByName(
 }
 
 /**
+ * Find customer by Initial (exact, case-insensitive).
+ */
+export async function findCustomerByInisial(
+  inisial: string,
+  tx?: QueryClient,
+): Promise<CustomerRow | undefined> {
+  const client = tx ?? db;
+  const [row] = await client
+    .select()
+    .from(customers)
+    .where(and(ilike(customers.inisial, inisial), eq(customers.isActive, true)))
+    .limit(1);
+  return row;
+}
+
+/**
  * Find active customers.
  */
 export async function findActiveCustomers(tx?: QueryClient): Promise<CustomerWithCategory[]> {

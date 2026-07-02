@@ -1,8 +1,10 @@
 import { describe, it, expect, beforeEach, mock } from "bun:test";
 import { ConflictError } from "@/lib/errors";
 import { categories } from "@/db/schema";
+import { hasColumnInChunks } from "@/test-utils/drizzle-condition";
 
 let mockMaterialExistsByCode = false;
+let mockMaterialExistsByName = false;
 
 const mockInsertMaterial = mock(
   (vals: { code: string; name: string; category: string; defaultUnit: "ton" | "m3" | "RIT" }) =>
@@ -36,13 +38,16 @@ const mockDb = {
   transaction: (callback: (tx: unknown) => Promise<unknown>) => callback(mockDb),
   select: () => ({
     from: (table: unknown) => ({
-      where: (_cond: unknown) => {
+      where: (cond: unknown) => {
         return {
           limit: (_n: number) => {
             if (table === categories) {
               return Promise.resolve([
                 { id: "cat-uuid", type: "material", name: "Material Batu", isActive: true },
               ]);
+            }
+            if (hasColumnInChunks(cond, "name")) {
+              return Promise.resolve(mockMaterialExistsByName ? [{ id: "existing-id" }] : []);
             }
             return Promise.resolve(mockMaterialExistsByCode ? [{ id: "existing-id" }] : []);
           },
@@ -71,6 +76,7 @@ const { materialsCreateService } = await import("./materials-create.service");
 describe("materialsCreateService", () => {
   beforeEach(() => {
     mockMaterialExistsByCode = false;
+    mockMaterialExistsByName = false;
     mockInsertMaterial.mockClear();
     mockAuditLog.mockClear();
     mockInvalidateCacheNamespace.mockClear();
@@ -85,6 +91,17 @@ describe("materialsCreateService", () => {
 
   it("throws ConflictError if material code already exists", async () => {
     mockMaterialExistsByCode = true;
+    expect(
+      materialsCreateService({
+        payload: validPayload,
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toThrow(ConflictError);
+  });
+
+  it("throws ConflictError if material name already exists", async () => {
+    mockMaterialExistsByName = true;
     expect(
       materialsCreateService({
         payload: validPayload,

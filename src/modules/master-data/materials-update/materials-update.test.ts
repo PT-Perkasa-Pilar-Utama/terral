@@ -1,10 +1,13 @@
 import { describe, it, expect, beforeEach, mock } from "bun:test";
 import { NotFoundError, ConflictError, ValidationError } from "@/lib/errors";
 import { categories } from "@/db/schema";
+import { hasColumnInChunks } from "@/test-utils/drizzle-condition";
 
 let mockMaterialExists = false;
+let mockMaterialNameExists = false;
 let mockMaterialInDb: Record<string, unknown> | null = null;
 let mockCategoryInDb: Record<string, unknown> | null = null;
+
 const mockUpdateMaterial = mock((id: string, patch: Record<string, unknown>) =>
   Promise.resolve([
     {
@@ -42,6 +45,7 @@ const mockDb = {
     selectCallCount++;
     return {
       from: (table: unknown) => {
+        let mockCapturedWhereCond: unknown = null;
         const limit = (_n: number) => {
           if (table === categories) {
             return Promise.resolve(mockCategoryInDb ? [mockCategoryInDb] : []);
@@ -50,13 +54,23 @@ const mockDb = {
             // Fetch current material (findMaterialById, joined)
             return Promise.resolve(mockMaterialInDb ? [mockMaterialInDb] : []);
           }
+          if (hasColumnInChunks(mockCapturedWhereCond, "name")) {
+            return Promise.resolve(
+              mockMaterialNameExists ? [{ id: "other-id", name: "PT Duplicate" }] : [],
+            );
+          }
           // Find duplicate code check
           if (mockMaterialExists) {
             return Promise.resolve([{ id: "other-id", code: "SCR-DUP" }]);
           }
           return Promise.resolve([]);
         };
-        const whereChain = { where: () => ({ limit }) };
+        const whereChain = {
+          where: (cond: unknown) => {
+            mockCapturedWhereCond = cond;
+            return { limit };
+          },
+        };
         return { innerJoin: () => whereChain, ...whereChain };
       },
     };
@@ -79,6 +93,7 @@ const { materialsUpdateService } = await import("./materials-update.service");
 describe("materialsUpdateService", () => {
   beforeEach(() => {
     mockMaterialExists = false;
+    mockMaterialNameExists = false;
     selectCallCount = 0;
     mockMaterialInDb = {
       id: "material-uuid",
@@ -120,6 +135,18 @@ describe("materialsUpdateService", () => {
       materialsUpdateService({
         id: "material-uuid",
         payload: { code: "scr-dup" },
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toThrow(ConflictError);
+  });
+
+  it("throws ConflictError if material name is updated to an existing one", async () => {
+    mockMaterialNameExists = true;
+    expect(
+      materialsUpdateService({
+        id: "material-uuid",
+        payload: { name: "SCR Duplicate" },
         actorId: "admin-uuid",
         ipAddress: "127.0.0.1",
       }),

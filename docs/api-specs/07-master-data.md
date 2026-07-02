@@ -108,17 +108,18 @@ Path: `/master-data/customers`.
 }
 ```
 
-| Field      | Type   | Required | Notes                                          |
-| ---------- | ------ | -------- | ---------------------------------------------- |
-| `name`     | string | Yes      | Unique. Error: `DUPLICATE_CUSTOMER_NAME` 409   |
-| `inisial`  | string | Yes      | Abbreviated display name used on SPK print     |
-| `category` | string | Yes      | Value from categories resource (type=customer) |
+| Field      | Type   | Required | Notes                                                                                                          |
+| ---------- | ------ | -------- | -------------------------------------------------------------------------------------------------------------- |
+| `name`     | string | Yes      | Unique. Error: `DUPLICATE_CUSTOMER_NAME` 409                                                                   |
+| `inisial`  | string | Yes      | Abbreviated display name used on SPK print. Unique (case-insensitive). Error: `DUPLICATE_CUSTOMER_INITIAL` 409 |
+| `category` | string | Yes      | Value from categories resource (type=customer)                                                                 |
 
 Errors:
 
-| Code                      | HTTP | Condition           |
-| ------------------------- | ---- | ------------------- |
-| `DUPLICATE_CUSTOMER_NAME` | 409  | Name already exists |
+| Code                         | HTTP | Condition                                 |
+| ---------------------------- | ---- | ----------------------------------------- |
+| `DUPLICATE_CUSTOMER_NAME`    | 409  | Name already exists                       |
+| `DUPLICATE_CUSTOMER_INITIAL` | 409  | Initial already exists (case-insensitive) |
 
 ---
 
@@ -153,7 +154,7 @@ Path: `/master-data/materials`.
 | Field          | Type                   | Required | Notes                                                                                               |
 | -------------- | ---------------------- | -------- | --------------------------------------------------------------------------------------------------- |
 | `code`         | string                 | Yes      | Client-supplied. Stored as uppercase. Case-insensitive unique. Error: `DUPLICATE_MATERIAL_CODE` 409 |
-| `name`         | string                 | Yes      |                                                                                                     |
+| `name`         | string                 | Yes      | Unique (case-insensitive). Error: `DUPLICATE_MATERIAL_NAME` 409                                     |
 | `category`     | string                 | Yes      | Value from categories resource (type=material)                                                      |
 | `default_unit` | `ton` \| `m3` \| `RIT` | Yes      |                                                                                                     |
 
@@ -164,6 +165,7 @@ Errors:
 | Code                      | HTTP | Condition                              |
 | ------------------------- | ---- | -------------------------------------- |
 | `DUPLICATE_MATERIAL_CODE` | 409  | Code already exists (case-insensitive) |
+| `DUPLICATE_MATERIAL_NAME` | 409  | Name already exists (case-insensitive) |
 
 ---
 
