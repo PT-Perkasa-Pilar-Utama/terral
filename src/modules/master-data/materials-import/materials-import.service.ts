@@ -7,12 +7,7 @@ import {
 } from "../master-data.repository";
 import { invalidateCacheNamespace } from "@/lib/cache";
 import { auditService } from "@/modules/audit/audit.service";
-import {
-  parseExcel,
-  DuplicateImportDataError,
-  InvalidImportDataError,
-  BadRequestError,
-} from "../bulk/bulk.utils";
+import { parseExcel, InvalidImportDataError, BadRequestError } from "../bulk/bulk.utils";
 import { materialCreateSchema } from "../master-data.schema";
 
 export type MaterialsImportServiceInput = {
@@ -176,11 +171,11 @@ export async function materialsImportService(
       (a, b) => a.row - b.row,
     );
 
-    if (allValidationConflicts.length > 0) {
-      throw new InvalidImportDataError(allValidationConflicts);
-    }
-    if (allDuplicateConflicts.length > 0) {
-      throw new DuplicateImportDataError(allDuplicateConflicts);
+    const allConflicts = [...allValidationConflicts, ...allDuplicateConflicts].sort(
+      (a, b) => a.row - b.row,
+    );
+    if (allConflicts.length > 0) {
+      throw new InvalidImportDataError(allConflicts);
     }
 
     // Insert rows

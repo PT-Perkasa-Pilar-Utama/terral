@@ -112,11 +112,11 @@ describe("customersImportService", () => {
     expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:customers:*");
   });
 
-  it("throws DUPLICATE_IMPORT_DATA if sheet contains duplicate names", async () => {
+  it("throws INVALID_IMPORT_DATA if sheet contains duplicate names", async () => {
     const headers = ["Nama Pelanggan", "Inisial", "Kategori"];
     const data = [
       { "Nama Pelanggan": "PT Pionir Beton", Inisial: "PBI", Kategori: "Perusahaan" },
-      { "Nama Pelanggan": "PT Pionir Beton", Inisial: "PBI", Kategori: "Perusahaan" },
+      { "Nama Pelanggan": "PT Pionir Beton", Inisial: "PBI 2", Kategori: "Perusahaan" },
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
 
@@ -126,10 +126,10 @@ describe("customersImportService", () => {
         actorId: "admin-uuid",
         ipAddress: "127.0.0.1",
       }),
-    ).rejects.toHaveProperty("code", "DUPLICATE_IMPORT_DATA");
+    ).rejects.toHaveProperty("code", "INVALID_IMPORT_DATA");
   });
 
-  it("throws DUPLICATE_IMPORT_DATA if customer name already exists in database", async () => {
+  it("throws INVALID_IMPORT_DATA if customer name already exists in database", async () => {
     mockFindCustomersResult = [{ id: "cust-1", name: "PT Pionir Beton" } as unknown as CustomerRow];
 
     const headers = ["Nama Pelanggan", "Inisial", "Kategori"];
@@ -142,6 +142,52 @@ describe("customersImportService", () => {
         actorId: "admin-uuid",
         ipAddress: "127.0.0.1",
       }),
-    ).rejects.toHaveProperty("code", "DUPLICATE_IMPORT_DATA");
+    ).rejects.toHaveProperty("code", "INVALID_IMPORT_DATA");
+  });
+  it("throws INVALID_IMPORT_DATA if schema validation fails (e.g. initial too long)", async () => {
+    const headers = ["Nama Pelanggan", "Inisial", "Kategori"];
+    const data = [
+      {
+        "Nama Pelanggan": "PT Pionir Beton",
+        Inisial: "THIS_INITIAL_IS_WAY_TOO_LONG_AND_EXCEEDS_MAX_LENGTH_LIMIT",
+        Kategori: "Perusahaan",
+      },
+    ];
+    const buffer = await exportToExcel("Sheet1", headers, data);
+
+    expect(
+      customersImportService({
+        fileBuffer: buffer,
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toHaveProperty("code", "INVALID_IMPORT_DATA");
+  });
+
+  it("throws a merged INVALID_IMPORT_DATA for mixed validation and duplicate conflicts", async () => {
+    mockFindCustomersResult = [{ id: "cust-1", name: "PT Pionir Beton" } as unknown as CustomerRow];
+
+    const headers = ["Nama Pelanggan", "Inisial", "Kategori"];
+    const data = [
+      {
+        "Nama Pelanggan": "Valid Name",
+        Inisial: "THIS_INITIAL_IS_WAY_TOO_LONG_AND_EXCEEDS_MAX_LENGTH_LIMIT", // validation error
+        Kategori: "Perusahaan",
+      },
+      {
+        "Nama Pelanggan": "PT Pionir Beton", // duplicate db error
+        Inisial: "PBI",
+        Kategori: "Perusahaan",
+      },
+    ];
+    const buffer = await exportToExcel("Sheet1", headers, data);
+
+    expect(
+      customersImportService({
+        fileBuffer: buffer,
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toHaveProperty("code", "INVALID_IMPORT_DATA");
   });
 });

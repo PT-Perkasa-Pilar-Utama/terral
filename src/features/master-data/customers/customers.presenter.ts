@@ -207,19 +207,43 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
       toast?.success("Pelanggan baru berhasil ditambahkan");
       fetchList();
     } else {
-      if (result.error.code === "INVALID_IMPORT_DATA") {
+      if (result.error.code === "VALIDATION_ERROR") {
+        toast?.error(`File gagal tersimpan. ${result.error.message}`);
+      } else if (result.error.code === "INVALID_IMPORT_DATA") {
         const rawDetails: unknown = result.error.details;
         const details = Array.isArray(rawDetails)
           ? rawDetails.filter(
-              (d): d is { message: string } =>
+              (d): d is { row?: number; message: string } =>
                 typeof d === "object" &&
                 d !== null &&
                 "message" in d &&
                 typeof (d as { message: unknown }).message === "string",
             )
           : [];
-        const msg = details.map((d) => d.message).join(", ");
-        toast?.error(`File gagal tersimpan. ${msg || "Format file tidak valid"}`);
+
+        const duplicates = details.filter(
+          (d) =>
+            d.message.toLowerCase().includes("terduplikasi") ||
+            d.message.toLowerCase().includes("sudah tersimpan") ||
+            d.message.toLowerCase().includes("sudah ada di sistem"),
+        );
+        const others = details.filter(
+          (d) =>
+            !d.message.toLowerCase().includes("terduplikasi") &&
+            !d.message.toLowerCase().includes("sudah tersimpan") &&
+            !d.message.toLowerCase().includes("sudah ada di sistem"),
+        );
+
+        const messages: string[] = [];
+        if (duplicates.length > 0) {
+          const rows = duplicates.map((d) => `Baris ${d.row ?? "N/A"}`).join(", ");
+          messages.push(`Terdapat ${duplicates.length} data duplikat. Data duplikat di ${rows}.`);
+        }
+        if (others.length > 0) {
+          const otherMsg = others.map((d) => `Baris ${d.row ?? "N/A"}: ${d.message}`).join("\n");
+          messages.push(`Terdapat kesalahan format pada baris tertentu:\n${otherMsg}`);
+        }
+        toast?.error(`File gagal tersimpan. ${messages.join("\n\n") || "Format file tidak valid"}`);
       } else if (result.error.code === "DUPLICATE_IMPORT_DATA") {
         const rawDetails: unknown = result.error.details;
         const details = Array.isArray(rawDetails)
