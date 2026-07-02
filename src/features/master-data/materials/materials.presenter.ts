@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useContext } from "react";
 import { materialsApi } from "./materials.api";
 import { ToastContext } from "@/components/toast";
+import { downloadBlob, validateExcelFile, formatImportDuplicateError } from "./materials.helpers";
 import type { Material, MaterialCreate } from "@/modules/master-data/master-data.schema";
 
 export type MaterialsPresenterReturn = {
@@ -101,9 +102,28 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
     void loadCategories();
   }, []);
 
+  const NAME_ALREADY_EXISTS_MESSAGE = "Nama Barang dan Jasa sudah tersimpan";
+
+  // NOTE: this only checks `data`, i.e. the currently loaded page. It cannot
+  // see materials on other pages, so it's a best-effort FE guard, not a full
+  // substitute for a server-side uniqueness check across the whole dataset.
+  const isDuplicateName = (name: string, excludeId?: string): boolean => {
+    const normalized = name.trim().toLowerCase();
+    return data.some(
+      (material) => material.id !== excludeId && material.name.trim().toLowerCase() === normalized,
+    );
+  };
+
   const handleCreate = async (
     payload: MaterialCreate,
   ): Promise<{ error?: { code: string; message: string } } | true> => {
+    if (isDuplicateName(payload.name)) {
+      toast?.error(NAME_ALREADY_EXISTS_MESSAGE);
+      return {
+        error: { code: "DUPLICATE_MATERIAL_NAME", message: NAME_ALREADY_EXISTS_MESSAGE },
+      };
+    }
+
     setIsSubmitting(true);
     const formattedPayload = { ...payload, code: payload.code.toUpperCase() };
     const result = await materialsApi.createMaterial(formattedPayload);
@@ -114,6 +134,11 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
       setModalMode(null);
       await fetchList();
       return true;
+    }
+
+    if (result.error.code === "DUPLICATE_MATERIAL_NAME") {
+      toast?.error(NAME_ALREADY_EXISTS_MESSAGE);
+      return { error: { code: result.error.code, message: NAME_ALREADY_EXISTS_MESSAGE } };
     }
 
     if (result.error.code === "DUPLICATE_MATERIAL_CODE" || result.error.code === "CONFLICT") {
@@ -130,6 +155,13 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
   ): Promise<{ error?: { code: string; message: string } } | true> => {
     if (!editingMaterial) return true;
 
+    if (isDuplicateName(payload.name, editingMaterial.id)) {
+      toast?.error(NAME_ALREADY_EXISTS_MESSAGE);
+      return {
+        error: { code: "DUPLICATE_MATERIAL_NAME", message: NAME_ALREADY_EXISTS_MESSAGE },
+      };
+    }
+
     setIsSubmitting(true);
     const formattedPayload = { ...payload, code: payload.code.toUpperCase() };
     const result = await materialsApi.updateMaterial(editingMaterial.id, formattedPayload);
@@ -141,6 +173,11 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
       setEditingMaterial(null);
       await fetchList();
       return true;
+    }
+
+    if (result.error.code === "DUPLICATE_MATERIAL_NAME") {
+      toast?.error(NAME_ALREADY_EXISTS_MESSAGE);
+      return { error: { code: result.error.code, message: NAME_ALREADY_EXISTS_MESSAGE } };
     }
 
     if (result.error.code === "DUPLICATE_MATERIAL_CODE" || result.error.code === "CONFLICT") {
@@ -172,32 +209,16 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
   const handleDownloadTemplate = async (): Promise<void> => {
     const result = await materialsApi.downloadTemplate();
     if (result.ok) {
-      const url = window.URL.createObjectURL(result.data);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "Template Barang dan Jasa.xlsx";
-      a.click();
-      window.URL.revokeObjectURL(url);
+      downloadBlob(result.data, "Template Barang dan Jasa.xlsx");
     } else {
       toast?.error("Gagal mengunduh template");
     }
   };
 
   const handleImport = async (file: File): Promise<void> => {
-    const allowed = [
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      "application/vnd.ms-excel",
-    ];
-    const allowedExts = [".xlsx", ".xls"];
-    const ext = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
-
-    if (!allowed.includes(file.type) && !allowedExts.includes(ext)) {
-      toast?.error("File harus memiliki format Excel");
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      toast?.error("File Maksimal memiliki ukuran 5 MB");
+    const validation = validateExcelFile(file);
+    if (!validation.ok) {
+      toast?.error(validation.message);
       return;
     }
 
@@ -210,7 +231,7 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
       await fetchList();
     } else {
       if (result.error.code === "DUPLICATE_IMPORT_DATA") {
-        toast?.error(result.error.message);
+        toast?.error(formatImportDuplicateError(result.error.details));
       } else if (
         result.error.code === "INVALID_FILE_FORMAT" ||
         result.error.code === "FILE_TOO_LARGE"
@@ -225,12 +246,7 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
   const handleExport = async (): Promise<void> => {
     const result = await materialsApi.exportData();
     if (result.ok) {
-      const url = window.URL.createObjectURL(result.data);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "data-barang-jasa.xlsx";
-      a.click();
-      window.URL.revokeObjectURL(url);
+      downloadBlob(result.data, "data-barang-jasa.xlsx");
     } else {
       toast?.error("Gagal mengekspor data");
     }
