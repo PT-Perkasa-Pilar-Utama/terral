@@ -207,9 +207,19 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
       toast?.success("Pelanggan baru berhasil ditambahkan");
       fetchList();
     } else {
-      if (result.error.code === "VALIDATION_ERROR") {
-        const details = result.error.details?.map((d) => d.message).join(", ");
-        toast?.error(`File gagal tersimpan. ${details || "Format file tidak valid"}`);
+      if (result.error.code === "INVALID_IMPORT_DATA") {
+        const rawDetails: unknown = result.error.details;
+        const details = Array.isArray(rawDetails)
+          ? rawDetails.filter(
+              (d): d is { message: string } =>
+                typeof d === "object" &&
+                d !== null &&
+                "message" in d &&
+                typeof (d as { message: unknown }).message === "string",
+            )
+          : [];
+        const msg = details.map((d) => d.message).join(", ");
+        toast?.error(`File gagal tersimpan. ${msg || "Format file tidak valid"}`);
       } else if (result.error.code === "DUPLICATE_IMPORT_DATA") {
         const rawDetails: unknown = result.error.details;
         const details = Array.isArray(rawDetails)

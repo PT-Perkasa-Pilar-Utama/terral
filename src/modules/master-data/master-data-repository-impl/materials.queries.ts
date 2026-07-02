@@ -127,6 +127,22 @@ export async function findMaterialsByCodes(
 }
 
 /**
+ * Find materials by exact names (case-insensitive).
+ */
+export async function findMaterialsByNames(
+  names: string[],
+  tx?: QueryClient,
+): Promise<MaterialRow[]> {
+  if (names.length === 0) return [];
+  const client = tx ?? db;
+  const conditions = names.map((n) => ilike(materials.name, n));
+  return await client
+    .select()
+    .from(materials)
+    .where(and(or(...conditions), eq(materials.isActive, true)));
+}
+
+/**
  * Insert a new material inside transaction.
  */
 export async function insertMaterial(
