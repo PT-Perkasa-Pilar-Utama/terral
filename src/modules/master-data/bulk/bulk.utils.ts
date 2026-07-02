@@ -7,17 +7,6 @@ export class BadRequestError extends DomainError {
   }
 }
 
-export class DuplicateImportDataError extends DomainError {
-  public constructor(conflicts: Array<{ row: number; key: string; message: string }>) {
-    super(
-      "DUPLICATE_IMPORT_DATA",
-      "Terdapat data duplikat",
-      409,
-      conflicts as unknown as ReadonlyArray<{ field: string; message: string }>,
-    );
-  }
-}
-
 export class InvalidImportDataError extends DomainError {
   public constructor(conflicts: Array<{ row: number; key: string; message: string }>) {
     super(

@@ -244,22 +244,6 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
           messages.push(`Terdapat kesalahan format pada baris tertentu:\n${otherMsg}`);
         }
         toast?.error(`File gagal tersimpan. ${messages.join("\n\n") || "Format file tidak valid"}`);
-      } else if (result.error.code === "DUPLICATE_IMPORT_DATA") {
-        const rawDetails: unknown = result.error.details;
-        const details = Array.isArray(rawDetails)
-          ? rawDetails.filter(
-              (d): d is { row: number } =>
-                typeof d === "object" &&
-                d !== null &&
-                "row" in d &&
-                typeof (d as { row: unknown }).row === "number",
-            )
-          : [];
-        const count = details.length;
-        const rows = details.map((d) => `baris ${d.row}`).join(", ") || "-";
-        toast?.error(
-          `File gagal tersimpan. Terdapat ${count} data duplikat. Data duplikat di ${rows}.`,
-        );
       } else {
         const message = result.error.message || "File gagal tersimpan. Terjadi kesalahan.";
         toast?.error(message);
