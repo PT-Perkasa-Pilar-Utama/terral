@@ -82,7 +82,7 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
       setData(result.data.items);
       setTotalCount(result.data.meta.total);
     } else {
-      toast?.error("Gagal memuat daftar pelanggan");
+      toast?.error(result.error?.message || "Gagal memuat daftar pelanggan");
     }
     setIsLoading(false);
   }, [page, limit, debouncedQuery, toast]);
@@ -102,6 +102,28 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
     void loadCategories();
   }, []);
 
+  const handleError = useCallback(
+    (error: { code: string; message?: string }, defaultMessage: string) => {
+      let message = error.message;
+      if (!message) {
+        if (error.code === "DUPLICATE_CUSTOMER_INITIAL") {
+          message = "Inisial Pelanggan sudah pernah ditambahkan";
+        } else if (
+          error.code === "VALIDATION_ERROR" ||
+          error.code === "CONFLICT" ||
+          error.code === "DUPLICATE_CUSTOMER_NAME"
+        ) {
+          message = "Pelanggan sudah pernah ditambahkan";
+        } else {
+          message = defaultMessage;
+        }
+      }
+      toast?.error(message);
+      return { error: { code: error.code || "UNKNOWN", message } };
+    },
+    [toast],
+  );
+
   const handleCreate = async (
     payload: CustomerCreate,
   ): Promise<{ error?: { code: string; message: string } } | true> => {
@@ -116,17 +138,7 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
       return true;
     }
 
-    if (
-      result.error.code === "VALIDATION_ERROR" ||
-      result.error.code === "CONFLICT" ||
-      result.error.code === "DUPLICATE_CUSTOMER_NAME"
-    ) {
-      toast?.error("Pelanggan sudah pernah ditambahkan");
-      return { error: { code: result.error.code, message: "Pelanggan sudah pernah ditambahkan" } };
-    } else {
-      toast?.error("Gagal menambahkan pelanggan");
-      return { error: { code: "UNKNOWN", message: "Gagal menambahkan pelanggan" } };
-    }
+    return handleError(result.error, "Gagal menambahkan pelanggan");
   };
 
   const handleUpdate = async (
@@ -146,8 +158,7 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
       return true;
     }
 
-    toast?.error("Gagal memperbarui data pelanggan");
-    return { error: { code: "UNKNOWN", message: "Gagal memperbarui data pelanggan" } };
+    return handleError(result.error, "Gagal memperbarui data pelanggan");
   };
 
   const handleDelete = async (): Promise<boolean> => {
@@ -163,7 +174,8 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
       return true;
     }
 
-    toast?.error("Gagal menghapus pelanggan");
+    const message = result.error.message || "Gagal menghapus pelanggan";
+    toast?.error(message);
     return false;
   };
 
@@ -228,7 +240,8 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
           `File gagal tersimpan. Terdapat ${count} data duplikat. Data duplikat di ${rows}.`,
         );
       } else {
-        toast?.error("File gagal tersimpan. Terjadi kesalahan.");
+        const message = result.error.message || "File gagal tersimpan. Terjadi kesalahan.";
+        toast?.error(message);
       }
     }
   };

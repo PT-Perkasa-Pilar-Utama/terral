@@ -80,7 +80,15 @@ export default function MaterialModal({
     const result = await onSubmit(payload);
     if (result && typeof result === "object" && result.error) {
       if (result.error.code === "DUPLICATE_MATERIAL_CODE" || result.error.code === "CONFLICT") {
-        setError("code", { type: "server", message: "Kode ID Barang sudah tersimpan" });
+        setError("code", {
+          type: "server",
+          message: result.error.message || "Kode ID Barang sudah tersimpan",
+        });
+      } else if (result.error.code === "DUPLICATE_MATERIAL_NAME") {
+        setError("name", {
+          type: "server",
+          message: result.error.message || "Nama Barang dan Jasa sudah tersimpan",
+        });
       }
     }
   };
