@@ -70,7 +70,15 @@ export default function CustomerModal({
     const result = await onSubmit(data);
     if (result && typeof result === "object" && result.error) {
       if (result.error.code === "DUPLICATE_CUSTOMER_NAME" || result.error.code === "CONFLICT") {
-        setError("name", { type: "server", message: "Pelanggan sudah pernah ditambahkan" });
+        setError("name", {
+          type: "server",
+          message: result.error.message || "Pelanggan sudah pernah ditambahkan",
+        });
+      } else if (result.error.code === "DUPLICATE_CUSTOMER_INITIAL") {
+        setError("inisial", {
+          type: "server",
+          message: result.error.message || "Inisial Pelanggan sudah pernah ditambahkan",
+        });
       }
     }
   };

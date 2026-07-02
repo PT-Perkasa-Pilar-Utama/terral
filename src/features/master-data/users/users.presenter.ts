@@ -75,7 +75,7 @@ export function useUsersPresenter(): UsersPresenterReturn {
       setData(result.data.items);
       setTotalCount(result.data.meta.total);
     } else {
-      toast?.error("Gagal memuat daftar user");
+      toast?.error(result.error?.message || "Gagal memuat daftar user");
     }
     setIsLoading(false);
   }, [page, limit, debouncedQuery, toast]);
@@ -83,6 +83,26 @@ export function useUsersPresenter(): UsersPresenterReturn {
   useEffect(() => {
     void fetchList();
   }, [fetchList]);
+
+  const handleError = useCallback(
+    (error: { code: string; message?: string }, defaultMessage: string) => {
+      let message = error.message;
+      if (!message) {
+        if (
+          error.code === "DUPLICATE_USERNAME" ||
+          error.code === "VALIDATION_ERROR" ||
+          error.code === "CONFLICT"
+        ) {
+          message = DUPLICATE_USERNAME_MESSAGE;
+        } else {
+          message = defaultMessage;
+        }
+      }
+      toast?.error(message);
+      return { error: { code: error.code || "UNKNOWN", message } };
+    },
+    [toast],
+  );
 
   const handleCreate = async (
     payload: UserCreate,
@@ -98,13 +118,7 @@ export function useUsersPresenter(): UsersPresenterReturn {
       return true;
     }
 
-    if (result.error.code === "DUPLICATE_USERNAME") {
-      toast?.error(DUPLICATE_USERNAME_MESSAGE);
-      return { error: { code: result.error.code, message: DUPLICATE_USERNAME_MESSAGE } };
-    }
-
-    toast?.error("Gagal menambahkan user");
-    return { error: { code: "UNKNOWN", message: "Gagal menambahkan user" } };
+    return handleError(result.error, "Gagal menambahkan user");
   };
 
   const handleUpdate = async (
@@ -125,13 +139,7 @@ export function useUsersPresenter(): UsersPresenterReturn {
       return true;
     }
 
-    if (result.error.code === "DUPLICATE_USERNAME") {
-      toast?.error(DUPLICATE_USERNAME_MESSAGE);
-      return { error: { code: result.error.code, message: DUPLICATE_USERNAME_MESSAGE } };
-    }
-
-    toast?.error("Gagal memperbarui data user");
-    return { error: { code: "UNKNOWN", message: "Gagal memperbarui data user" } };
+    return handleError(result.error, "Gagal memperbarui data user");
   };
 
   const handleDelete = async (): Promise<boolean> => {
@@ -148,7 +156,8 @@ export function useUsersPresenter(): UsersPresenterReturn {
       return true;
     }
 
-    toast?.error("Gagal menghapus user");
+    const message = result.error.message || "Gagal menghapus user";
+    toast?.error(message);
     return false;
   };
 

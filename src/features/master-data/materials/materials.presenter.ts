@@ -58,12 +58,7 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
   const [deletingMaterial, setDeletingMaterial] = useState<Material | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const [categories, setCategories] = useState<{ id: string; name: string }[]>([
-    { id: "Material Batu", name: "Material Batu" },
-    { id: "Material Pasir", name: "Material Pasir" },
-    { id: "Material Campuran", name: "Material Campuran" },
-    { id: "Jasa Angkut (Trucking Only)", name: "Jasa Angkut (Trucking Only)" },
-  ]);
+  const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
 
   const toast = useContext(ToastContext);
 
@@ -83,7 +78,7 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
       setData(result.data.items);
       setTotalCount(result.data.meta.total);
     } else {
-      toast?.error("Gagal memuat daftar barang dan jasa");
+      toast?.error(result.error?.message || "Gagal memuat daftar barang dan jasa");
     }
     setIsLoading(false);
   }, [page, limit, debouncedQuery, toast]);
@@ -102,6 +97,26 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
     void loadCategories();
   }, []);
 
+  const handleError = useCallback(
+    (error: { code: string; message?: string }, defaultMessage: string) => {
+      let message = error.message;
+      if (!message) {
+        if (error.code === "DUPLICATE_MATERIAL_CODE") {
+          message = "Kode ID Barang sudah tersimpan";
+        } else if (error.code === "DUPLICATE_MATERIAL_NAME") {
+          message = "Nama Barang dan Jasa sudah tersimpan";
+        } else if (error.code === "CONFLICT" || error.code === "VALIDATION_ERROR") {
+          message = "Barang dan jasa sudah pernah ditambahkan";
+        } else {
+          message = defaultMessage;
+        }
+      }
+      toast?.error(message);
+      return { error: { code: error.code || "UNKNOWN", message } };
+    },
+    [toast],
+  );
+
   const handleCreate = async (
     payload: MaterialCreate,
   ): Promise<{ error?: { code: string; message: string } } | true> => {
@@ -117,13 +132,7 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
       return true;
     }
 
-    if (result.error.code === "DUPLICATE_MATERIAL_CODE" || result.error.code === "CONFLICT") {
-      toast?.error(result.error.message);
-      return { error: { code: result.error.code, message: result.error.message } };
-    } else {
-      toast?.error("Gagal menambahkan barang/jasa");
-      return { error: { code: "UNKNOWN", message: "Gagal menambahkan barang/jasa" } };
-    }
+    return handleError(result.error, "Gagal menambahkan barang/jasa");
   };
 
   const handleUpdate = async (
@@ -144,13 +153,7 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
       return true;
     }
 
-    if (result.error.code === "DUPLICATE_MATERIAL_CODE" || result.error.code === "CONFLICT") {
-      toast?.error(result.error.message);
-      return { error: { code: result.error.code, message: result.error.message } };
-    }
-
-    toast?.error("Gagal memperbarui data barang/jasa");
-    return { error: { code: "UNKNOWN", message: "Gagal memperbarui data barang/jasa" } };
+    return handleError(result.error, "Gagal memperbarui data barang/jasa");
   };
 
   const handleDelete = async (): Promise<boolean> => {
@@ -166,7 +169,8 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
       return true;
     }
 
-    toast?.error("Gagal menghapus barang/jasa");
+    const message = result.error.message || "Gagal menghapus barang/jasa";
+    toast?.error(message);
     return false;
   };
 
@@ -175,7 +179,7 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
     if (result.ok) {
       downloadBlob(result.data, "Template Barang dan Jasa.xlsx");
     } else {
-      toast?.error("Gagal mengunduh template");
+      toast?.error(result.error?.message || "Gagal mengunduh template");
     }
   };
 
@@ -202,7 +206,8 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
       ) {
         toast?.error(`File tidak valid: ${result.error.message}`);
       } else {
-        toast?.error("File gagal tersimpan. Terjadi kesalahan sistem.");
+        const message = result.error.message || "File gagal tersimpan. Terjadi kesalahan sistem.";
+        toast?.error(message);
       }
     }
   };
@@ -212,7 +217,7 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
     if (result.ok) {
       downloadBlob(result.data, "data-barang-jasa.xlsx");
     } else {
-      toast?.error("Gagal mengekspor data");
+      toast?.error(result.error?.message || "Gagal mengekspor data");
     }
   };
 
