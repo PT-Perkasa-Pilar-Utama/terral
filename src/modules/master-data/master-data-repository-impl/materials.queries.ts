@@ -28,6 +28,7 @@ export async function findMaterials(
     const orCond = or(
       ilike(materials.code, `%${params.q}%`),
       ilike(materials.name, `%${params.q}%`),
+      ilike(categories.name, `%${params.q}%`),
     );
     if (orCond) conditions.push(orCond);
   }
@@ -35,6 +36,7 @@ export async function findMaterials(
   const [totalRow] = await client
     .select({ count: count() })
     .from(materials)
+    .innerJoin(categories, eq(materials.categoryId, categories.id))
     .where(and(...conditions));
 
   const rows = await client
@@ -66,9 +68,6 @@ export async function findMaterialById(
   return row;
 }
 
-/**
- * Find material by Code (exact, case-insensitive).
- */
 export async function findMaterialByCode(
   code: string,
   tx?: QueryClient,

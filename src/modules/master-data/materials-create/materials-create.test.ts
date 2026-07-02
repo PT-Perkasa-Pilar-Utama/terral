@@ -2,7 +2,8 @@ import { describe, it, expect, beforeEach, mock } from "bun:test";
 import { ConflictError } from "@/lib/errors";
 import { categories } from "@/db/schema";
 
-let mockMaterialExists = false;
+let mockMaterialExistsByCode = false;
+
 const mockInsertMaterial = mock(
   (vals: { code: string; name: string; category: string; defaultUnit: "ton" | "m3" | "RIT" }) =>
     Promise.resolve([
@@ -35,16 +36,18 @@ const mockDb = {
   transaction: (callback: (tx: unknown) => Promise<unknown>) => callback(mockDb),
   select: () => ({
     from: (table: unknown) => ({
-      where: () => ({
-        limit: (_n: number) => {
-          if (table === categories) {
-            return Promise.resolve([
-              { id: "cat-uuid", type: "material", name: "Material Batu", isActive: true },
-            ]);
-          }
-          return Promise.resolve(mockMaterialExists ? [{ id: "existing-id" }] : []);
-        },
-      }),
+      where: (_cond: unknown) => {
+        return {
+          limit: (_n: number) => {
+            if (table === categories) {
+              return Promise.resolve([
+                { id: "cat-uuid", type: "material", name: "Material Batu", isActive: true },
+              ]);
+            }
+            return Promise.resolve(mockMaterialExistsByCode ? [{ id: "existing-id" }] : []);
+          },
+        };
+      },
     }),
   }),
   insert: () => ({
@@ -67,7 +70,7 @@ const { materialsCreateService } = await import("./materials-create.service");
 
 describe("materialsCreateService", () => {
   beforeEach(() => {
-    mockMaterialExists = false;
+    mockMaterialExistsByCode = false;
     mockInsertMaterial.mockClear();
     mockAuditLog.mockClear();
     mockInvalidateCacheNamespace.mockClear();
@@ -81,7 +84,7 @@ describe("materialsCreateService", () => {
   };
 
   it("throws ConflictError if material code already exists", async () => {
-    mockMaterialExists = true;
+    mockMaterialExistsByCode = true;
     expect(
       materialsCreateService({
         payload: validPayload,

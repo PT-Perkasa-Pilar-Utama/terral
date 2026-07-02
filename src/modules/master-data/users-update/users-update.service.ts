@@ -5,6 +5,7 @@ import { auditService } from "@/modules/audit/audit.service";
 import { roleSchema } from "@terral/shared";
 import type { UserRow } from "@/db/schema";
 import type { UsersUpdateRequest, UsersUpdateResponse } from "./users-update.schema";
+import { invalidateUserSessions } from "@/lib/user-session";
 
 export type UsersUpdateServiceInput = {
   id: string;
@@ -54,7 +55,7 @@ export async function usersUpdateService(
       afterDiff.role = payload.role;
     }
 
-    // 5. Hash password (exclude from audit logs)
+    // 5. Hash password (exclude from audit logs) and invalidate sessions
     if (payload.password !== undefined) {
       const passwordHash = await Bun.password.hash(payload.password, {
         algorithm: "bcrypt",
@@ -63,6 +64,9 @@ export async function usersUpdateService(
       updatePatch.passwordHash = passwordHash;
       // Do not add password/hash to beforeDiff/afterDiff for audit logging
       afterDiff.password_changed = true;
+
+      // Force logout (blacklist refresh JTIs in Redis)
+      await invalidateUserSessions(id);
     }
 
     // If nothing changed, return existing user mapped

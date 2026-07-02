@@ -64,6 +64,16 @@ mock.module("@/db/client", () => ({
   db: mockDb,
 }));
 
+const mockRedis = {
+  smembers: mock(() => Promise.resolve([] as string[])),
+  set: mock(() => Promise.resolve()),
+  del: mock(() => Promise.resolve()),
+};
+
+mock.module("@/lib/redis", () => ({
+  redis: mockRedis,
+}));
+
 const { usersUpdateService } = await import("./users-update.service");
 
 describe("usersUpdateService", () => {
@@ -72,6 +82,9 @@ describe("usersUpdateService", () => {
     mockUserConflict = false;
     mockUpdateUser.mockClear();
     mockAuditLog.mockClear();
+    mockRedis.smembers.mockClear();
+    mockRedis.set.mockClear();
+    mockRedis.del.mockClear();
   });
 
   it("throws NotFoundError if user does not exist", async () => {
@@ -144,5 +157,36 @@ describe("usersUpdateService", () => {
     // password and passwordHash are excluded
     expect(auditArgs.beforeState?.passwordHash).toBeUndefined();
     expect(auditArgs.afterState?.passwordHash).toBeUndefined();
+  });
+
+  it("blacklists active sessions in Redis when password is changed", async () => {
+    mockRedis.smembers.mockResolvedValueOnce(["token-jti-1", "token-jti-2"]);
+    mockRedis.set.mockClear();
+    mockRedis.del.mockClear();
+
+    await usersUpdateService({
+      id: "target-user-uuid",
+      payload: {
+        password: "NewPassword123!",
+      },
+      actorId: "admin-uuid",
+      ipAddress: "127.0.0.1",
+    });
+
+    expect(mockRedis.smembers).toHaveBeenCalledWith("auth:user:target-user-uuid:jtis");
+    expect(mockRedis.set).toHaveBeenCalledTimes(2);
+    expect(mockRedis.set.mock.calls[0] as unknown[]).toEqual([
+      "auth:blacklist:token-jti-1",
+      "1",
+      "EX",
+      7 * 24 * 3600,
+    ]);
+    expect(mockRedis.set.mock.calls[1] as unknown[]).toEqual([
+      "auth:blacklist:token-jti-2",
+      "1",
+      "EX",
+      7 * 24 * 3600,
+    ]);
+    expect(mockRedis.del).toHaveBeenCalledWith("auth:user:target-user-uuid:jtis");
   });
 });

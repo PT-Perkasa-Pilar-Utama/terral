@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, mock } from "bun:test";
 import { categories } from "@/db/schema";
 
-let mockCustomerExists = false;
+let mockCustomerExistsByName = false;
 let mockLastCustomerCode: string | null = null;
 const mockInsertCustomer = mock(
   (vals: { code: string; name: string; inisial: string; category: string }) =>
@@ -56,7 +56,7 @@ const mockDb = {
                   { id: "cat-uuid", type: "customer", name: "Perusahaan", isActive: true },
                 ]);
               }
-              return Promise.resolve(mockCustomerExists ? [{ id: "existing-id" }] : []);
+              return Promise.resolve(mockCustomerExistsByName ? [{ id: "existing-id" }] : []);
             },
           };
         },
@@ -79,7 +79,7 @@ const { customersCreateService } = await import("./customers-create.service");
 
 describe("customersCreateService", () => {
   beforeEach(() => {
-    mockCustomerExists = false;
+    mockCustomerExistsByName = false;
     mockLastCustomerCode = null;
     mockInsertCustomer.mockClear();
     mockAuditLog.mockClear();
@@ -93,7 +93,7 @@ describe("customersCreateService", () => {
   };
 
   it("throws ConflictError if customer name already exists", async () => {
-    mockCustomerExists = true;
+    mockCustomerExistsByName = true;
     expect(
       customersCreateService({
         payload: validPayload,

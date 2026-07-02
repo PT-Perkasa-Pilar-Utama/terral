@@ -1,7 +1,7 @@
 import { db } from "@/db/client";
 import { users } from "@/db/schema";
 import type { UserRow } from "@/db/schema";
-import { eq, and, or, ilike, count } from "drizzle-orm";
+import { eq, and, or, ilike, count, sql } from "drizzle-orm";
 import type { QueryClient, Tx, NewUser } from "../master-data.repository";
 
 export async function findUsers(params: {
@@ -12,7 +12,12 @@ export async function findUsers(params: {
 }): Promise<{ rows: UserRow[]; total: number }> {
   const conditions = [eq(users.isActive, params.isActive)];
   if (params.q) {
-    const orCond = or(ilike(users.name, `%${params.q}%`), ilike(users.username, `%${params.q}%`));
+    const normalizedQ = params.q.replace(/[\s-_]+/g, "").toLowerCase();
+    const orCond = or(
+      ilike(users.name, `%${params.q}%`),
+      ilike(users.username, `%${params.q}%`),
+      ilike(sql`replace(replace(${users.role}, '_', ''), ' ', '')`, `%${normalizedQ}%`),
+    );
     if (orCond) conditions.push(orCond);
   }
 

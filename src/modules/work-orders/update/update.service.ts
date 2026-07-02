@@ -30,11 +30,17 @@ export type UpdateWorkOrderServiceOutput = {
 export async function updateService(
   input: UpdateWorkOrderServiceInput,
 ): Promise<UpdateWorkOrderServiceOutput> {
-  const { workOrderId, payload, actorId, actorRole, ipAddress } = input;
+  const { workOrderId, actorId, actorRole, ipAddress } = input;
+  let { payload } = input;
   const now = new Date();
 
   const currentWo = await findWorkOrderDetailById(workOrderId);
   if (!currentWo) throw new NotFoundError("SPK tidak ditemukan");
+
+  if (actorRole === "fieldman_1") {
+    const { travel_allowance_amount: _omit, ...rest } = payload;
+    payload = rest;
+  }
 
   checkDisallowedFields(payload, currentWo.status, actorRole, EDITABLE_FIELDS);
 
