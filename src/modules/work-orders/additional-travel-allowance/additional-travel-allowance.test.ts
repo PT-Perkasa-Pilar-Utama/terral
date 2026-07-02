@@ -206,8 +206,8 @@ describe("additionalTravelAllowanceService", () => {
     const isOk = token.startsWith("v1.") || token === "mocked-qr-token";
     expect(isOk).toBe(true);
 
-    expect(mockAuditLog).toHaveBeenCalledTimes(1);
-    const auditCallArgs = mockAuditLog.mock.calls[0]![1] as {
+    expect(mockAuditLog).toHaveBeenCalledTimes(2);
+    const auditCallArgs1 = mockAuditLog.mock.calls[0]![1] as {
       userId: string;
       module: string;
       entityType: string;
@@ -216,13 +216,30 @@ describe("additionalTravelAllowanceService", () => {
       afterState: Record<string, unknown>;
       ipAddress: string;
     };
-    expect(auditCallArgs.userId).toBe("actor-uuid");
-    expect(auditCallArgs.module).toBe("work_orders");
-    expect(auditCallArgs.entityType).toBe("voucher");
-    expect(auditCallArgs.action).toBe("add_additional_allowance");
-    expect(auditCallArgs.beforeState).toBeNull();
-    expect(auditCallArgs.afterState.type).toBe("additional");
-    expect(auditCallArgs.afterState.amount).toBe("150000.00");
-    expect(auditCallArgs.ipAddress).toBe("192.168.1.1");
+    expect(auditCallArgs1.userId).toBe("actor-uuid");
+    expect(auditCallArgs1.module).toBe("work_orders");
+    expect(auditCallArgs1.entityType).toBe("voucher");
+    expect(auditCallArgs1.action).toBe("add_additional_allowance");
+    expect(auditCallArgs1.beforeState).toBeNull();
+    expect(auditCallArgs1.afterState.type).toBe("additional");
+    expect(auditCallArgs1.afterState.amount).toBe("150000.00");
+    expect(auditCallArgs1.ipAddress).toBe("192.168.1.1");
+
+    const auditCallArgs2 = mockAuditLog.mock.calls[1]![1] as {
+      userId: string;
+      module: string;
+      entityType: string;
+      action: string;
+      beforeState: Record<string, unknown>;
+      afterState: Record<string, unknown>;
+      ipAddress: string;
+    };
+    expect(auditCallArgs2.userId).toBe("actor-uuid");
+    expect(auditCallArgs2.module).toBe("work_orders");
+    expect(auditCallArgs2.entityType).toBe("work_order");
+    expect(auditCallArgs2.action).toBe("update");
+    expect(auditCallArgs2.beforeState).toEqual({ additional_travel_allowance_amount: "0.00" });
+    expect(auditCallArgs2.afterState).toEqual({ additional_travel_allowance_amount: "150000.00" });
+    expect(auditCallArgs2.ipAddress).toBe("192.168.1.1");
   });
 });
