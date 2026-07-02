@@ -5,12 +5,7 @@ import {
   getNextCustomerCode,
   insertCustomer,
 } from "../master-data.repository";
-import {
-  parseExcel,
-  DuplicateImportDataError,
-  InvalidImportDataError,
-  BadRequestError,
-} from "../bulk/bulk.utils";
+import { parseExcel, InvalidImportDataError, BadRequestError } from "../bulk/bulk.utils";
 import { auditService } from "@/modules/audit/audit.service";
 import { invalidateCacheNamespace } from "@/lib/cache";
 import { customerCreateSchema } from "../master-data.schema";
@@ -134,11 +129,11 @@ export async function customersImportService(
       (a, b) => a.row - b.row,
     );
 
-    if (allValidationConflicts.length > 0) {
-      throw new InvalidImportDataError(allValidationConflicts);
-    }
-    if (allDuplicateConflicts.length > 0) {
-      throw new DuplicateImportDataError(allDuplicateConflicts);
+    const allConflicts = [...allValidationConflicts, ...allDuplicateConflicts].sort(
+      (a, b) => a.row - b.row,
+    );
+    if (allConflicts.length > 0) {
+      throw new InvalidImportDataError(allConflicts);
     }
 
     // Insert rows
