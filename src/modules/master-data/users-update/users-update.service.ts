@@ -40,7 +40,7 @@ export async function usersUpdateService(
     // 3. Diff and validate username
     if (payload.username !== undefined && payload.username !== before.username) {
       const existing = await findUserByUsername(payload.username, tx);
-      if (existing) {
+      if (existing && existing.id !== id) {
         throw new ConflictError("DUPLICATE_USERNAME", "Username sudah digunakan");
       }
       updatePatch.username = payload.username;
