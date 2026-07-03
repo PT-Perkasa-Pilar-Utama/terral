@@ -144,6 +144,23 @@ describe("customersImportService", () => {
       }),
     ).rejects.toHaveProperty("code", "INVALID_IMPORT_DATA");
   });
+
+  it("treats names differing only by internal whitespace as duplicates", async () => {
+    const headers = ["Nama Pelanggan", "Inisial", "Kategori"];
+    const data = [
+      { "Nama Pelanggan": "PT Pionir Beton", Inisial: "PBI", Kategori: "Perusahaan" },
+      { "Nama Pelanggan": "PT Pionir   Beton", Inisial: "PBI 2", Kategori: "Perusahaan" },
+    ];
+    const buffer = await exportToExcel("Sheet1", headers, data);
+
+    const promise = customersImportService({
+      fileBuffer: buffer,
+      actorId: "admin-uuid",
+      ipAddress: "127.0.0.1",
+    });
+
+    expect(promise).rejects.toHaveProperty("code", "INVALID_IMPORT_DATA");
+  });
   it("throws INVALID_IMPORT_DATA if schema validation fails (e.g. initial too long)", async () => {
     const headers = ["Nama Pelanggan", "Inisial", "Kategori"];
     const data = [

@@ -214,6 +214,33 @@ describe("materialsImportService", () => {
     ).rejects.toHaveProperty("code", "INVALID_IMPORT_DATA");
   });
 
+  it("treats names differing only by internal whitespace as duplicates", async () => {
+    const headers = ["Kode", "Nama Barang/Jasa", "Kategori", "Satuan Standar"];
+    const data = [
+      {
+        Kode: "BMI-001",
+        "Nama Barang/Jasa": "Abu Batu",
+        Kategori: "Material Batu",
+        "Satuan Standar": "ton",
+      },
+      {
+        Kode: "BMI-002",
+        "Nama Barang/Jasa": "Abu   Batu",
+        Kategori: "Material Batu",
+        "Satuan Standar": "ton",
+      },
+    ];
+    const buffer = await exportToExcel("Sheet1", headers, data);
+
+    const promise = materialsImportService({
+      fileBuffer: buffer,
+      actorId: "admin-uuid",
+      ipAddress: "127.0.0.1",
+    });
+
+    expect(promise).rejects.toHaveProperty("code", "INVALID_IMPORT_DATA");
+  });
+
   it("throws INVALID_IMPORT_DATA if schema validation fails (e.g. code too long)", async () => {
     const headers = ["Kode", "Nama Barang/Jasa", "Kategori", "Satuan Standar"];
     const data = [
