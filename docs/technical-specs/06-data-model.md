@@ -578,7 +578,7 @@ Source of truth: AC-07.04.
 
 Source of truth: AC-10.04 (Super Admin Section I), AC-10.07 (Fieldman 2 Section II + III).
 
-- Section I (`"Detail SPK 1"`) is editable by Super Admin only; same column permissions as Section I under `ongoing` above (AC-10.04, AC-10.05).
+- Section I (`"Detail SPK 1"`) is editable by Super Admin only; same column permissions as Section I under `ongoing` above, with the exception that `has_travel_allowance`, `travel_allowance_amount`, and `additional_travel_allowance_amount` remain editable even if the vouchers have been redeemed (updates only the stored columns in the database, leaving the redeemed voucher's records untouched) (AC-10.04, AC-10.05).
 - Section II (volume fields) and Section III (attachments) are editable by both Fieldman 2 and Super Admin via per-field pencil or per-file change actions (AC-10.07).
 
 ## 6.6 Cascade and Deletion Rules
@@ -593,7 +593,7 @@ Source of truth: AC-10.04 (Super Admin Section I), AC-10.07 (Fieldman 2 Section 
 
 1. `work_order_number` is generated once at create, immutable. Daily-reset counter `work_order_daily_counters`. See [05-module-definitions.md §5.10.1](05-module-definitions.md).
 2. `display_number` set only at `done` transition. Format `<OT>.<VT>.<work_order_number>` where `OT` is `TM`/`TO` and `VT` is `INT`/`EXT` (AC-09.09). See §5.10.2.
-3. `travel_allowance_amount` is a lookup from `travel_allowance_rates` whenever `has_travel_allowance = true` and `origin_location_id` + `destination_location_id` change. If the primary voucher is already `redeemed`, the stored amount updates but no new voucher is issued (AC-10.06).
+3. `travel_allowance_amount` is a lookup from `travel_allowance_rates` whenever `has_travel_allowance = true` and `origin_location_id` + `destination_location_id` change. On `done` status, `travel_allowance_amount` and `additional_travel_allowance_amount` can be corrected by Super Admin; only the database column values are updated, and the voucher record and its redemption state are left completely untouched.
 4. Section II volume fields are computed per the formulas in §5.10.4.
 5. Four of the five attachment categories are mandatory to transition `ready_to_process -> done`. `others` is optional and accepts multiple files (AC-09.02).
 6. Voucher reprint behavior (AC-26.02): Simple reprint does NOT change the QR token — only increments `reprint_count`. QR token is refreshed (invalidate old, issue new) only when QR-relevant fields change: Nominal Uang Jalan, Nama Sopir, Nomor Kendaraan, Alamat Asal, Alamat Tujuan.

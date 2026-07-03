@@ -51,6 +51,7 @@ export type EditSpkPresenterReturn = {
   onAllowanceAmountChange: (amount: number) => void;
   draftLabels: Record<string, string>;
   updateLabelAction: (field: string, label: string | null) => void;
+  userRole: string;
 };
 
 export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn {
@@ -163,7 +164,8 @@ export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn
   });
 
   const canEditTravelAllowanceToggle =
-    editableFields.has("has_travel_allowance") && workOrder?.primary_voucher?.status !== "redeemed";
+    editableFields.has("has_travel_allowance") &&
+    (workOrder?.status === "done" || workOrder?.primary_voucher?.status !== "redeemed");
 
   // Super Admin can manually override the travel allowance amount
   const canEditAllowanceAmount = userRole === "super_admin" && canEditTravelAllowanceToggle;
@@ -262,5 +264,6 @@ export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn
     onAllowanceAmountChange,
     draftLabels,
     updateLabelAction,
+    userRole,
   };
 }

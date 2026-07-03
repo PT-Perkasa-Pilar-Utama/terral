@@ -10,7 +10,9 @@ import type { CreateWorkOrderRequest } from "@/modules/work-orders/create/create
  * Note: We cannot use the generated WorkOrderPatch directly for form state because react-hook-form
  * needs complete initial values to determine "dirty" state correctly against the server's data.
  */
-export type EditFormValues = CreateWorkOrderRequest;
+export type EditFormValues = CreateWorkOrderRequest & {
+  additional_travel_allowance_amount?: number;
+};
 
 /**
  * Note: We map the complex nested WorkOrderDetail response into a flat structure
@@ -30,6 +32,7 @@ export function buildFormDefaults(wo: WorkOrderDetail): EditFormValues {
     delivery_note_number: wo.delivery_note_number,
     delivery_order_number: wo.delivery_order_number,
     has_travel_allowance: wo.has_travel_allowance,
+    additional_travel_allowance_amount: wo.additional_travel_allowance_amount,
   };
 }
 
@@ -108,6 +111,12 @@ export function computePatch(
     current.has_travel_allowance !== original.has_travel_allowance
   ) {
     patch.has_travel_allowance = current.has_travel_allowance;
+  }
+  if (
+    current.additional_travel_allowance_amount !== undefined &&
+    current.additional_travel_allowance_amount !== original.additional_travel_allowance_amount
+  ) {
+    patch.additional_travel_allowance_amount = current.additional_travel_allowance_amount;
   }
   return patch;
 }

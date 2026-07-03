@@ -163,6 +163,7 @@ export const workOrderPatchSchema = z
     delivery_order_number: z.string().nullable(),
     has_travel_allowance: z.boolean(),
     travel_allowance_amount: z.number().int().nonnegative(),
+    additional_travel_allowance_amount: z.number().int().nonnegative(),
     volume: z.object({
       completion_date: z.string(),
       volume_unit: z.enum(["ton", "m3"]),
