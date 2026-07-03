@@ -374,6 +374,87 @@ describe("updateService validations and execution", () => {
       expect(mockState.insertVoucherCalled?.amount).toBe("450000.00");
     });
 
+    it("allows Super Admin to edit travel_allowance_amount on done status even if primary voucher is redeemed without regenerating voucher", async () => {
+      mockState.mockWorkOrder = {
+        ...BASE_WORK_ORDER,
+        status: "done",
+        primaryVoucher: {
+          id: "voucher-1",
+          status: "redeemed" as const,
+          reprintCount: 0,
+          qrToken: "voucher-1-token",
+          issuedAt: new Date(),
+          redeemedAt: new Date(),
+        },
+      };
+
+      await updateService({
+        workOrderId: "wo-uuid",
+        payload: { travel_allowance_amount: 450000 },
+        actorId: "actor-1",
+        actorRole: "super_admin",
+        ipAddress: "127.0.0.1",
+      });
+
+      expect(mockState.updateFieldsCalled?.travelAllowanceAmount).toBe("450000.00");
+      expect(mockState.invalidateVoucherCalled).toBeNull();
+      expect(mockState.insertVoucherCalled).toBeNull();
+    });
+
+    it("allows Super Admin to edit additional_travel_allowance_amount on done status when primary voucher is redeemed", async () => {
+      mockState.mockWorkOrder = {
+        ...BASE_WORK_ORDER,
+        status: "done",
+        primaryVoucher: {
+          id: "voucher-1",
+          status: "redeemed" as const,
+          reprintCount: 0,
+          qrToken: "voucher-1-token",
+          issuedAt: new Date(),
+          redeemedAt: new Date(),
+        },
+      };
+
+      await updateService({
+        workOrderId: "wo-uuid",
+        payload: { additional_travel_allowance_amount: 200000 },
+        actorId: "actor-1",
+        actorRole: "super_admin",
+        ipAddress: "127.0.0.1",
+      });
+
+      expect(mockState.insertVoucherCalled?.amount).toBe("200000.00");
+      expect(mockState.insertVoucherCalled?.type).toBe("additional");
+      expect(mockAuditLog).toHaveBeenCalled();
+    });
+
+    it("throws ConflictError when editing additional_travel_allowance_amount but primary voucher is NOT redeemed", async () => {
+      mockState.mockWorkOrder = {
+        ...BASE_WORK_ORDER,
+        status: "done",
+        primaryVoucher: {
+          id: "voucher-1",
+          status: "active" as const,
+          reprintCount: 0,
+          qrToken: "voucher-1-token",
+          issuedAt: new Date(),
+          redeemedAt: null,
+        },
+      };
+
+      await expect(
+        updateService({
+          workOrderId: "wo-uuid",
+          payload: { additional_travel_allowance_amount: 200000 },
+          actorId: "actor-1",
+          actorRole: "super_admin",
+          ipAddress: "127.0.0.1",
+        }),
+      ).rejects.toThrow(
+        new ConflictError("PRIMARY_VOUCHER_NOT_REDEEMED", "Uang jalan dimuka belum dicairkan"),
+      );
+    });
+
     it("regenerates voucher if driver changes on SPK edit", async () => {
       mockState.mockWorkOrder = { ...BASE_WORK_ORDER };
 

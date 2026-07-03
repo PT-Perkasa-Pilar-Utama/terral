@@ -24,6 +24,8 @@ type EditRightColumnProps = {
   canEditAllowanceAmount: boolean;
   canEditTravelAllowanceToggle: boolean;
   onAllowanceAmountChangeAction: (amount: number) => void;
+  status: string;
+  userRole: string;
 };
 
 export function EditRightColumn({
@@ -40,6 +42,8 @@ export function EditRightColumn({
   canEditAllowanceAmount,
   canEditTravelAllowanceToggle,
   onAllowanceAmountChangeAction,
+  status,
+  userRole,
 }: EditRightColumnProps): JSX.Element {
   const getAllowanceDisplayValue = (): string => {
     if (isLoadingAllowance) return "";
@@ -262,6 +266,35 @@ export function EditRightColumn({
           </div>
         </div>
       </EditableField>
+
+      {status === "done" && userRole === "super_admin" && (
+        <EditableField
+          isEditing={editingFields.has("additional_travel_allowance_amount")}
+          canEdit={true}
+          onToggleEditAction={() => onToggleFieldAction("additional_travel_allowance_amount")}
+          disabledEditButton={
+            editingFields.size > 0 && !editingFields.has("additional_travel_allowance_amount")
+          }
+        >
+          <Controller
+            name="additional_travel_allowance_amount"
+            control={form.control}
+            render={({ field }) => (
+              <Input
+                layout="horizontal"
+                label="Uang Jalan Tambahan"
+                type="number"
+                placeholder="Masukkan nominal..."
+                disabled={!editingFields.has("additional_travel_allowance_amount")}
+                {...field}
+                value={field.value ?? ""}
+                onChange={(e) => field.onChange(e.target.value === "" ? 0 : Number(e.target.value))}
+                error={form.formState.errors.additional_travel_allowance_amount?.message}
+              />
+            )}
+          />
+        </EditableField>
+      )}
     </div>
   );
 }

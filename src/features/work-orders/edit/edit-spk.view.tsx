@@ -43,6 +43,7 @@ export function EditSpkView({ workOrderId }: EditSpkViewProps): JSX.Element {
     onAllowanceAmountChange,
     draftLabels,
     updateLabelAction,
+    userRole,
   } = useEditSpkPresenter(workOrderId);
 
   const { setActiveStatus } = useWorkOrderSidebar();
@@ -110,6 +111,8 @@ export function EditSpkView({ workOrderId }: EditSpkViewProps): JSX.Element {
               canEditAllowanceAmount={canEditAllowanceAmount}
               canEditTravelAllowanceToggle={canEditTravelAllowanceToggle}
               onAllowanceAmountChangeAction={onAllowanceAmountChange}
+              status={workOrder.status}
+              userRole={userRole}
             />
           </div>
 

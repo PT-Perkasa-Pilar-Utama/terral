@@ -273,7 +273,7 @@ Server behavior:
 - Rejects fields outside the caller's role-and-status edit scope with `403 FORBIDDEN` and lists the disallowed fields in `details[]`. See [../technical-specs/06-data-model.md §6.5](../technical-specs/06-data-model.md).
 - Re-validates uniqueness on `delivery_note_number` and `delivery_order_number` if present.
 - If `origin_location_id` or `destination_location_id` change and `has_travel_allowance = true`, re-lookup `travel_allowance_amount` (AC-03.03 behavior).
-- If the work order's primary voucher is `status = 'redeemed'`, any attempt to change `has_travel_allowance` returns `403 FORBIDDEN`. The stored `travel_allowance_amount` may still update on a location change, but no new primary voucher is issued; Super Admin may instead issue `"Uang Jalan Tambahan"` (AC-10.06). The `has_travel_allowance` field itself is treated as read-only in the UI when the voucher is redeemed.
+- If the work order's primary voucher is `status = 'redeemed'`, any attempt to change `has_travel_allowance` or `travel_allowance_amount` returns `403 FORBIDDEN` (unless the work order's status is `done`, in which case Super Admin is permitted to edit `has_travel_allowance`, `travel_allowance_amount`, and `additional_travel_allowance_amount` directly for historical correction; this only updates the database columns and leaves the vouchers' redemption records untouched).
 - Writes audit log per changed field (AC-10.16).
 
 Response 200:

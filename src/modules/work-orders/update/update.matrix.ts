@@ -77,6 +77,7 @@ export const EDITABLE_FIELDS: Record<
       "delivery_order_number",
       "has_travel_allowance",
       "travel_allowance_amount",
+      "additional_travel_allowance_amount",
       "volume",
     ]),
   },
