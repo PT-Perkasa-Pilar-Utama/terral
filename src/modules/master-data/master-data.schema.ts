@@ -19,12 +19,16 @@ export type Customer = z.infer<typeof customerSchema>;
 export const customerCreateSchema = z.object({
   name: z
     .string()
+    .trim()
     .min(1, "Nama Pelanggan wajib diisi")
-    .max(255, "Nama Pelanggan maksimal 255 karakter"),
+    .max(255, "Nama Pelanggan maksimal 255 karakter")
+    .transform((v) => v.replace(/\s+/g, " ")),
   inisial: z
     .string()
+    .trim()
     .min(1, "Inisial Pelanggan wajib diisi")
-    .max(50, "Inisial Pelanggan maksimal 50 karakter"),
+    .max(50, "Inisial Pelanggan maksimal 50 karakter")
+    .transform((v) => v.replace(/\s+/g, " ")),
   category: z.string().min(1, "Kategori Pelanggan wajib diisi"),
 });
 export type CustomerCreate = z.infer<typeof customerCreateSchema>;
@@ -49,12 +53,16 @@ export type Material = z.infer<typeof materialSchema>;
 export const materialCreateSchema = z.object({
   code: z
     .string()
+    .trim()
     .min(1, "Kode Barang dan Jasa wajib diisi")
-    .max(20, "Kode Barang dan Jasa maksimal 20 karakter"),
+    .max(20, "Kode Barang dan Jasa maksimal 20 karakter")
+    .transform((v) => v.replace(/\s+/g, " ")),
   name: z
     .string()
+    .trim()
     .min(1, "Nama Barang dan Jasa wajib diisi")
-    .max(255, "Nama Barang dan Jasa maksimal 255 karakter"),
+    .max(255, "Nama Barang dan Jasa maksimal 255 karakter")
+    .transform((v) => v.replace(/\s+/g, " ")),
   category: z.string().min(1, "Kategori wajib diisi"),
   default_unit: z.enum(["ton", "m3", "RIT"]),
 });

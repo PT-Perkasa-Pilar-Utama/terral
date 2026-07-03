@@ -74,34 +74,37 @@ export async function materialsImportService(
       continue;
     }
 
-    if (seenCodes.has(code)) {
+    const normalizedCode = parsed.data.code.toUpperCase();
+    const normalizedName = parsed.data.name;
+
+    if (seenCodes.has(normalizedCode)) {
       duplicateConflicts.push({
         row: rowNum,
-        key: code,
+        key: normalizedCode,
         field: "code",
         message: "Kode Material terduplikasi di dalam file",
       });
       continue;
     }
-    const normName = name.trim().toLowerCase();
-    if (seenNames.has(normName)) {
+    const normNameLower = normalizedName.toLowerCase();
+    if (seenNames.has(normNameLower)) {
       duplicateConflicts.push({
         row: rowNum,
-        key: name,
+        key: normalizedName,
         field: "name",
         message: "Nama Material terduplikasi di dalam file",
       });
       continue;
     }
-    seenCodes.add(code);
-    seenNames.add(normName);
+    seenCodes.add(normalizedCode);
+    seenNames.add(normNameLower);
 
     parsedRows.push({
       rowNumber: rowNum,
-      code,
-      name: name.trim().toUpperCase(),
-      category: category.trim(),
-      defaultUnit: defaultUnit as "ton" | "m3" | "RIT",
+      code: normalizedCode,
+      name: normalizedName.toUpperCase(),
+      category: parsed.data.category,
+      defaultUnit: parsed.data.default_unit,
     });
   }
 

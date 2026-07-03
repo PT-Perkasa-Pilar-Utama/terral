@@ -59,23 +59,25 @@ export async function customersImportService(
       continue;
     }
 
-    const normName = name.trim().toLowerCase();
-    if (seenNames.has(normName)) {
+    const normalizedName = parsed.data.name;
+    const normNameLower = normalizedName.toLowerCase();
+
+    if (seenNames.has(normNameLower)) {
       duplicateConflicts.push({
         row: rowNum,
-        key: name,
+        key: normalizedName,
         field: "name",
         message: "Nama Pelanggan terduplikasi di dalam file",
       });
       continue;
     }
-    seenNames.add(normName);
+    seenNames.add(normNameLower);
 
     parsedRows.push({
       rowNumber: rowNum,
-      name: name.trim().toUpperCase(),
-      inisial: inisial.trim().toUpperCase(),
-      category: category.trim(),
+      name: normalizedName.toUpperCase(),
+      inisial: parsed.data.inisial.toUpperCase(),
+      category: parsed.data.category,
     });
   }
 
