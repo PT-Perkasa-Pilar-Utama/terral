@@ -189,4 +189,30 @@ describe("usersUpdateService", () => {
     ]);
     expect(mockRedis.del).toHaveBeenCalledWith("auth:user:target-user-uuid:jtis");
   });
+
+  it("allows updating username casing (self casing change) without conflict", async () => {
+    mockUserConflict = false; // Mock findUserByUsername returns the same user (target-user-uuid)
+
+    const result = await usersUpdateService({
+      id: "target-user-uuid",
+      payload: { username: "admin2" }, // Changed casing from Admin2 to admin2
+      actorId: "admin-uuid",
+      ipAddress: "127.0.0.1",
+    });
+
+    expect(result.username).toBe("admin2");
+  });
+
+  it("throws ConflictError if updating username to one that conflicts case-insensitively with another user", async () => {
+    mockUserConflict = true; // Mock findUserByUsername returns a different user (other-user-uuid)
+
+    expect(
+      usersUpdateService({
+        id: "target-user-uuid",
+        payload: { username: "ADMIN1" },
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toThrow();
+  });
 });

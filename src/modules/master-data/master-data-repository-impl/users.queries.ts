@@ -51,7 +51,7 @@ export async function findUserByUsername(
   const rows = await client
     .select()
     .from(users)
-    .where(and(eq(users.username, username), eq(users.isActive, true)))
+    .where(and(eq(sql`lower(${users.username})`, username.toLowerCase()), eq(users.isActive, true)))
     .limit(1);
   return rows[0];
 }

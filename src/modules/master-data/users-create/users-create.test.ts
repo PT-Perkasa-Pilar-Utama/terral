@@ -113,4 +113,18 @@ describe("usersCreateService", () => {
     expect(auditArgs.afterState?.username).toBe("fieldman12");
     expect(auditArgs.afterState?.passwordHash).toBeUndefined(); // Sensitive data excluded!
   });
+
+  it("throws ConflictError if username is already taken (case-insensitive check)", async () => {
+    mockUserExists = true;
+    expect(
+      usersCreateService({
+        payload: {
+          ...validPayload,
+          username: "FIELDMAN12", // Different casing
+        },
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toThrow();
+  });
 });
