@@ -52,6 +52,7 @@ mock.module("@/db/client", () => ({
   db: mockDb,
 }));
 
+import { usersCreateRequestSchema } from "./users-create.schema";
 const { usersCreateService } = await import("./users-create.service");
 
 describe("usersCreateService", () => {
@@ -126,5 +127,17 @@ describe("usersCreateService", () => {
         ipAddress: "127.0.0.1",
       }),
     ).rejects.toThrow();
+  });
+
+  it("fails schema validation if username contains spaces", () => {
+    const payloadWithSpace = {
+      ...validPayload,
+      username: "fieldman 12", // Contains space
+    };
+    const parsed = usersCreateRequestSchema.safeParse(payloadWithSpace);
+    expect(parsed.success).toBe(false);
+    if (!parsed.success) {
+      expect(parsed.error.issues[0]?.message).toBe("Username tidak boleh mengandung spasi");
+    }
   });
 });
