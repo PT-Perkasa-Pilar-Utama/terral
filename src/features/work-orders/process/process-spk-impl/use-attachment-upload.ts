@@ -106,6 +106,18 @@ export function useAttachmentUpload(workOrderId: string): AttachmentUploadReturn
         toast.success(`File "${file.name}" berhasil diupload`);
       } else {
         toast.error(result.error.message);
+        if (category === "others" && clientId) {
+          setUploadedFiles((prev) => {
+            const next = new Map(prev);
+            const existing = next.get("others") ?? [];
+            next.set(
+              "others",
+              existing.filter((f) => f.clientId !== clientId),
+            );
+            return next;
+          });
+          setIsDirty(true);
+        }
       }
 
       setIsUploading(false);
