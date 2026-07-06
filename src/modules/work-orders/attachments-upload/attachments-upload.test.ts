@@ -176,4 +176,27 @@ describe("attachmentsUploadService", () => {
     expect(mockInserted?.version).toBe(3);
     expect(mockUpdatedCount).toBe(1);
   });
+
+  it("increments version and invalidates old attachment of mandatory category even if the new file has a different name", async () => {
+    mockAttachments = [{ id: "old-uuid", version: 1 }];
+    const differentNameFile = new File(
+      [new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x01])],
+      "new_file_name.pdf",
+      {
+        type: "application/pdf",
+      },
+    );
+
+    const result = await attachmentsUploadService({
+      workOrderId: "wo-uuid",
+      category: "surat_jalan_perusahaan",
+      file: differentNameFile,
+      uploadedBy: "user-uuid",
+    });
+
+    expect(result.version).toBe(2);
+    expect(mockInserted?.version).toBe(2);
+    expect(mockInserted?.originalName).toBe("new_file_name.pdf");
+    expect(mockUpdatedCount).toBe(1);
+  });
 });

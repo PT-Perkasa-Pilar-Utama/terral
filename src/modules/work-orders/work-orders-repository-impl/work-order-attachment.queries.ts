@@ -78,6 +78,33 @@ export async function findCurrentAttachmentByCategoryAndName(
 }
 
 /**
+ * Find a current attachment for a work order by category.
+ */
+export async function findCurrentAttachmentByCategory(
+  workOrderId: string,
+  category: string,
+  tx?: Tx,
+): Promise<{ id: string; version: number } | null> {
+  const client: QueryClient = tx ?? db;
+  const [row] = await client
+    .select({ id: workOrderAttachments.id, version: workOrderAttachments.version })
+    .from(workOrderAttachments)
+    .where(
+      and(
+        eq(workOrderAttachments.workOrderId, workOrderId),
+        eq(workOrderAttachments.category, category),
+        eq(workOrderAttachments.isCurrent, true),
+      ),
+    )
+    .limit(1);
+  if (!row) return null;
+  return {
+    id: row.id ?? "",
+    version: row.version ?? 1,
+  };
+}
+
+/**
  * Invalidate a current attachment by ID.
  */
 export async function invalidateAttachment(attachmentId: string, tx?: Tx): Promise<void> {
