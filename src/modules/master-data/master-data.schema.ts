@@ -84,7 +84,19 @@ export const locationSchema = z.object({
   updated_at: isoTimestamp,
 });
 export type Location = z.infer<typeof locationSchema>;
-export const locationCreateSchema = locationSchema.pick({ code: true, name: true, type: true });
+export const locationCreateSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .min(1, "Kode ID Lokasi wajib diisi")
+    .max(20, "Kode ID Lokasi maksimal 20 karakter"),
+  name: z
+    .string()
+    .trim()
+    .min(1, "Lokasi Asal dan Tujuan wajib diisi")
+    .max(255, "Lokasi Asal dan Tujuan maksimal 255 karakter"),
+  type: z.enum(["origin", "destination", "bidirectional"]),
+});
 export type LocationCreate = z.infer<typeof locationCreateSchema>;
 export const locationPatchSchema = locationCreateSchema
   .partial()

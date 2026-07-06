@@ -1,7 +1,3 @@
-// Helpers used only by materials.presenter.ts. Kept local to this feature
-// (not in `lib/`) since they're not meant to be shared with other
-// master-data presenters (customers, locations, ...).
-
 const ALLOWED_EXCEL_MIME_TYPES = [
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   "application/vnd.ms-excel",
@@ -11,7 +7,7 @@ export const MAX_EXCEL_FILE_SIZE_BYTES = 5 * 1024 * 1024;
 
 export type ExcelFileValidationResult = { ok: true } | { ok: false; message: string };
 
-/** Validates an uploaded file against the materials import contract. */
+/** Validates an uploaded file against the excel import contract. */
 export function validateExcelFile(file: File): ExcelFileValidationResult {
   const ext = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
 
@@ -20,7 +16,7 @@ export function validateExcelFile(file: File): ExcelFileValidationResult {
   }
 
   if (file.size > MAX_EXCEL_FILE_SIZE_BYTES) {
-    return { ok: false, message: "File Maksimal memiliki ukuran 5 MB" };
+    return { ok: false, message: "File maksimal memiliki ukuran 5 MB" };
   }
 
   return { ok: true };

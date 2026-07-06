@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useContext } from "react";
 import { customersApi } from "./customers.api";
 import { ToastContext } from "@/components/toast";
+import { downloadBlob, validateExcelFile } from "@/lib/excel-helpers";
 import type { Customer, CustomerCreate } from "@/modules/master-data/master-data.schema";
 import { useMasterDataError } from "@/hooks/use-master-data-error";
 
@@ -169,33 +170,16 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
   const handleDownloadTemplate = async () => {
     const result = await customersApi.downloadTemplate();
     if (result.ok) {
-      const url = window.URL.createObjectURL(result.data);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "template-pelanggan.xlsx";
-      a.click();
-      window.URL.revokeObjectURL(url);
+      downloadBlob(result.data, "template-pelanggan.xlsx");
     } else {
       toast?.error("Gagal mengunduh template");
     }
   };
 
   const handleImport = async (file: File) => {
-    // Frontend validation: file size must not exceed 5 MB
-    const allowed = [
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      "application/vnd.ms-excel",
-    ];
-    const allowedExts = [".xlsx", ".xls"];
-    const ext = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
-
-    if (!allowed.includes(file.type) && !allowedExts.includes(ext)) {
-      toast?.error("File harus memiliki format Excel");
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      toast?.error("File Maksimal memiliki ukuran 5 MB");
+    const validation = validateExcelFile(file);
+    if (!validation.ok) {
+      toast?.error(validation.message);
       return;
     }
 
@@ -264,12 +248,7 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
   const handleExport = async () => {
     const result = await customersApi.exportData();
     if (result.ok) {
-      const url = window.URL.createObjectURL(result.data);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "data-pelanggan.xlsx";
-      a.click();
-      window.URL.revokeObjectURL(url);
+      downloadBlob(result.data, "data-pelanggan.xlsx");
     } else {
       toast?.error("Gagal mengekspor data");
     }
