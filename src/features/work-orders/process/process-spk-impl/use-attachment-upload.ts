@@ -63,6 +63,20 @@ export function useAttachmentUpload(workOrderId: string): AttachmentUploadReturn
       uploadLock.current = true;
       setIsUploading(true);
 
+      if (category === "others" && clientId) {
+        const existing = uploadedFiles.get("others") ?? [];
+        const match = existing.find((f) => f.clientId === clientId);
+        if (match) {
+          const deleteResult = await processSpkApi.deleteAttachment(workOrderId, match.id);
+          if (!deleteResult.ok) {
+            toast.error("Gagal mengganti berkas lama");
+            setIsUploading(false);
+            uploadLock.current = false;
+            return;
+          }
+        }
+      }
+
       const result = await processSpkApi.uploadAttachment(workOrderId, category, file);
 
       if (result.ok) {
@@ -97,7 +111,7 @@ export function useAttachmentUpload(workOrderId: string): AttachmentUploadReturn
       setIsUploading(false);
       uploadLock.current = false;
     },
-    [workOrderId, toast],
+    [workOrderId, toast, uploadedFiles],
   );
 
   const handleDeleteOthersFile = useCallback(
