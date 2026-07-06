@@ -31,7 +31,15 @@ export async function findWorkOrderAttachments(
       ),
     );
 
-  return rows.map((row) => ({
+  const categoryOrder: Record<string, number> = {
+    surat_jalan_perusahaan: 1,
+    surat_jalan_asal: 2,
+    surat_penjualan_asal: 3,
+    surat_penerimaan_tujuan: 4,
+    others: 5,
+  };
+
+  const mapped = rows.map((row) => ({
     id: row.id ?? "",
     category: (row.category ?? "others") as
       | "surat_jalan_perusahaan"
@@ -46,6 +54,19 @@ export async function findWorkOrderAttachments(
     version: row.version ?? 1,
     uploadedAt: row.uploadedAt,
   }));
+
+  mapped.sort((a, b) => {
+    const orderA = categoryOrder[a.category] ?? 99;
+    const orderB = categoryOrder[b.category] ?? 99;
+    if (orderA !== orderB) {
+      return orderA - orderB;
+    }
+    const timeA = a.uploadedAt ? a.uploadedAt.getTime() : 0;
+    const timeB = b.uploadedAt ? b.uploadedAt.getTime() : 0;
+    return timeA - timeB;
+  });
+
+  return mapped;
 }
 
 /**
