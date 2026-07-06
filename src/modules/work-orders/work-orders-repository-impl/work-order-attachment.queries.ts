@@ -49,53 +49,27 @@ export async function findWorkOrderAttachments(
 }
 
 /**
- * Find a current attachment for a work order by category and original name.
- */
-export async function findCurrentAttachmentByCategoryAndName(
-  workOrderId: string,
-  category: string,
-  originalName: string,
-  tx?: Tx,
-): Promise<{ id: string; version: number } | null> {
-  const client: QueryClient = tx ?? db;
-  const [row] = await client
-    .select({ id: workOrderAttachments.id, version: workOrderAttachments.version })
-    .from(workOrderAttachments)
-    .where(
-      and(
-        eq(workOrderAttachments.workOrderId, workOrderId),
-        eq(workOrderAttachments.category, category),
-        eq(workOrderAttachments.originalName, originalName),
-        eq(workOrderAttachments.isCurrent, true),
-      ),
-    )
-    .limit(1);
-  if (!row) return null;
-  return {
-    id: row.id ?? "",
-    version: row.version ?? 1,
-  };
-}
-
-/**
- * Find a current attachment for a work order by category.
+ * Find a current attachment for a work order by category and optional original name.
  */
 export async function findCurrentAttachmentByCategory(
   workOrderId: string,
   category: string,
+  originalName?: string,
   tx?: Tx,
 ): Promise<{ id: string; version: number } | null> {
   const client: QueryClient = tx ?? db;
+  const conditions = [
+    eq(workOrderAttachments.workOrderId, workOrderId),
+    eq(workOrderAttachments.category, category),
+    eq(workOrderAttachments.isCurrent, true),
+  ];
+  if (originalName !== undefined) {
+    conditions.push(eq(workOrderAttachments.originalName, originalName));
+  }
   const [row] = await client
     .select({ id: workOrderAttachments.id, version: workOrderAttachments.version })
     .from(workOrderAttachments)
-    .where(
-      and(
-        eq(workOrderAttachments.workOrderId, workOrderId),
-        eq(workOrderAttachments.category, category),
-        eq(workOrderAttachments.isCurrent, true),
-      ),
-    )
+    .where(and(...conditions))
     .limit(1);
   if (!row) return null;
   return {
