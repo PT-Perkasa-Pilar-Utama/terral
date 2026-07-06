@@ -249,7 +249,7 @@ export function EditRightColumn({
                     onAllowanceAmountChangeAction(val);
                   }}
                   aria-label="Nominal uang jalan"
-                  className="w-full border rounded pl-9 pr-3 py-2 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors bg-white text-gray-700 border-gray-300"
+                  className="w-full border rounded pl-9 pr-3 py-2 text-sm placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-blue-400 focus:border-blue-400 transition-colors bg-white text-gray-700 border-gray-300"
                 />
               </div>
             ) : (
