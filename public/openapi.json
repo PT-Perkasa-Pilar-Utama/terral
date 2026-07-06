@@ -1226,11 +1226,13 @@
         "properties": {
           "name": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 255
           },
           "inisial": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 50
           },
           "category": {
             "type": "string",
@@ -1248,11 +1250,13 @@
         "properties": {
           "name": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 255
           },
           "inisial": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 50
           },
           "category": {
             "type": "string",
@@ -2585,11 +2589,13 @@
         "properties": {
           "code": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 20
           },
           "name": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 255
           },
           "category": {
             "type": "string",
@@ -2616,11 +2622,13 @@
         "properties": {
           "code": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 20
           },
           "name": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 255
           },
           "category": {
             "type": "string",
@@ -4177,7 +4185,8 @@
           "username": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 78
+            "maxLength": 78,
+            "pattern": "^\\S+$"
           },
           "password": {
             "type": "string",
@@ -4209,7 +4218,8 @@
           "username": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 78
+            "maxLength": 78,
+            "pattern": "^\\S+$"
           },
           "password": {
             "type": "string",
@@ -5779,6 +5789,10 @@
             "type": "boolean"
           },
           "travel_allowance_amount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "additional_travel_allowance_amount": {
             "type": "integer",
             "minimum": 0
           },
