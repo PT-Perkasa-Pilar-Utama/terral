@@ -1,6 +1,13 @@
-import { describe, it, expect, beforeEach } from "bun:test";
+import { describe, it, expect, beforeEach, mock } from "bun:test";
 import { NextRequest } from "next/server";
 import { mockState, mockSelect } from "./voucher-print.test-helpers";
+
+// Explicitly re-register mock module to override other tests' global mocks
+mock.module("@/db/client", () => ({
+  db: {
+    select: mockSelect,
+  },
+}));
 
 // ── dynamic imports after mocks ────────────────────────────────────────
 const { voucherPrintHandler } = await import("./voucher-print.handler");

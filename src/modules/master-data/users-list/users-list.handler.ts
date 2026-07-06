@@ -1,7 +1,34 @@
 import type { NextRequest } from "next/server";
-import { NextResponse } from "next/server";
 import { usersListService } from "./users-list.service";
+import { usersListQuerySchema } from "./users-list.schema";
+import { jsonFromUnknown, jsonError, jsonOk } from "@/lib/http";
 
-export function usersListHandler(_req: NextRequest): Response {
-  return NextResponse.json(usersListService());
+export async function usersListHandler(req: NextRequest): Promise<Response> {
+  try {
+    const { searchParams } = new URL(req.url);
+    const parsed = usersListQuerySchema.safeParse(Object.fromEntries(searchParams));
+
+    if (!parsed.success) {
+      const fieldErrors = parsed.error.flatten().fieldErrors;
+      const details: Array<{ field: string; message: string }> = [];
+      for (const [field, messages] of Object.entries(fieldErrors)) {
+        if (messages && messages.length > 0) {
+          details.push({ field, message: messages[0] ?? "" });
+        }
+      }
+      return jsonError("VALIDATION_ERROR", "Data tidak valid", 400, details);
+    }
+
+    const { q, is_active, page, limit } = parsed.data;
+
+    const result = await usersListService({
+      q,
+      isActive: is_active,
+      page,
+      limit,
+    });
+    return jsonOk(result.data, 200, result.meta);
+  } catch (err) {
+    return jsonFromUnknown(err);
+  }
 }

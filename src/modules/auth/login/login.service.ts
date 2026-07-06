@@ -2,6 +2,7 @@ import { authRepository } from "../auth.repository";
 import { signAccessToken, signRefreshToken } from "@/lib/jwt";
 import { UnauthorizedError, InternalError } from "@/lib/errors";
 import { roleSchema } from "@terral/shared";
+import { redis } from "@/lib/redis";
 import type { LoginRequest, LoginServiceResult } from "./login.schema";
 
 const AUTH_ERROR_MESSAGE = "Username atau Password Anda Salah";
@@ -33,6 +34,16 @@ export async function loginService(input: LoginRequest): Promise<LoginServiceRes
   const [accessToken, refreshToken] = await Promise.all([
     signAccessToken({ userId, role: parsedRole, jti: accessJti }),
     signRefreshToken({ userId, jti: refreshJti }),
+  ]);
+
+  // Track refresh token JTI and access token JTI in a Redis set per user (for force-logout)
+  await redis.send("EVAL", [
+    "redis.call('sadd', KEYS[1], ARGV[1], ARGV[2]); redis.call('expire', KEYS[1], ARGV[3]); return 1",
+    "1",
+    `auth:user:${userId}:jtis`,
+    refreshJti,
+    accessJti,
+    String(7 * 24 * 3600),
   ]);
 
   return {

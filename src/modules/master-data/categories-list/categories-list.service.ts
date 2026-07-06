@@ -1,0 +1,20 @@
+import { findCategories } from "../master-data.repository";
+import type { Category } from "../master-data.schema";
+
+export type CategoriesListParams = {
+  type?: string | undefined;
+};
+
+export async function categoriesListService(params: CategoriesListParams): Promise<Category[]> {
+  const rows = await findCategories({
+    type: params.type,
+    isActive: true,
+  });
+
+  return rows.map((row) => ({
+    id: row.id ?? "",
+    type: row.type,
+    name: row.name,
+    is_active: row.isActive,
+  }));
+}

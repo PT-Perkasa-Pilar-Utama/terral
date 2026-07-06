@@ -375,7 +375,6 @@ Each work order holds at most one active primary voucher (`type = primary`) and 
 ```mermaid
 stateDiagram-v2
     [*] --> active : Voucher issued (QR token generated)
-    active --> invalidated : Reprint (old token superseded; same row keeps reprint_count + 1 and a new token)
     active --> redeemed : Client scans QR (POST /documents/vouchers/:id/redeem)
     redeemed --> [*]
 ```
@@ -383,7 +382,7 @@ stateDiagram-v2
 Rules:
 
 - QR tokens are single-use, signed with HMAC-SHA256 over `voucher.id + nonce`, scoped by server secret (`QR_HMAC_SECRET`).
-- Reprint is allowed only while the voucher is `active`. It swaps the token and increments `reprint_count`.
+- Reprint (POST /documents/vouchers/:id/reprint) is allowed only while the voucher is `active`. **Per AC-26.02, simple reprint does NOT change the QR token — only increments `reprint_count`.** QR token is refreshed only when QR-relevant fields change (Nominal Uang Jalan, Nama Sopir, Nomor Kendaraan, Alamat Asal, Alamat Tujuan).
 - Redeeming is allowed only while the voucher is `active`. An already-redeemed voucher cannot be reprinted; the `"Reprint Voucher UJ"` menu item disappears.
 - Primary and additional vouchers redeem independently (AC-12.05).
 
@@ -463,10 +462,10 @@ The original `work_order_number` is never mutated (AC-09.09).
 ### 5.10.4 Volume Conversion (Ton vs M3)
 
 ```
-loading_volume_m3      = loading_volume_tons / density
-unloading_volume_m3    = unloading_volume_tons / density
+loading_volume_m3      = loading_volume_tons * density_m3 / density_tons
+unloading_volume_m3    = unloading_volume_tons * density_m3 / density_tons
 volume_difference_tons = loading_volume_tons - unloading_volume_tons
-volume_difference_m3   = (loading_volume_tons - unloading_volume_tons) / density
+volume_difference_m3   = (loading_volume_tons - unloading_volume_tons) * density_m3 / density_tons
 ```
 
 Derived values are computed server-side on `PATCH /work-orders/:id/process` and displayed read-only (AC-08.03, AC-08.04, AC-08.05).

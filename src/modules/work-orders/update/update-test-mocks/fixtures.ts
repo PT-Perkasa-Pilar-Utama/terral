@@ -25,6 +25,7 @@ export const BASE_WORK_ORDER: MockWorkOrderDetail = {
     id: "voucher-1",
     status: "active",
     reprintCount: 0,
+    qrToken: "voucher-1-token",
     issuedAt: new Date(),
     redeemedAt: null,
   },

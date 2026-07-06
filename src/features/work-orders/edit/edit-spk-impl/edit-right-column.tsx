@@ -21,6 +21,11 @@ type EditRightColumnProps = {
   hasTravelAllowance: boolean;
   allowanceAmount: number | null;
   isLoadingAllowance: boolean;
+  canEditAllowanceAmount: boolean;
+  canEditTravelAllowanceToggle: boolean;
+  onAllowanceAmountChangeAction: (amount: number) => void;
+  status: string;
+  userRole: string;
 };
 
 export function EditRightColumn({
@@ -34,6 +39,11 @@ export function EditRightColumn({
   hasTravelAllowance,
   allowanceAmount,
   isLoadingAllowance,
+  canEditAllowanceAmount,
+  canEditTravelAllowanceToggle,
+  onAllowanceAmountChangeAction,
+  status,
+  userRole,
 }: EditRightColumnProps): JSX.Element {
   const getAllowanceDisplayValue = (): string => {
     if (isLoadingAllowance) return "";
@@ -194,9 +204,9 @@ export function EditRightColumn({
 
       <EditableField
         isEditing={editingFields.has("has_travel_allowance")}
-        canEdit={editableFields.has("has_travel_allowance")}
+        canEdit={canEditTravelAllowanceToggle}
         onToggleEditAction={() => onToggleFieldAction("has_travel_allowance")}
-        lockedReason="Hanya Super Admin yang dapat mengedit Uang Jalan Dimuka"
+        lockedReason="Hanya Super Admin dan Fieldman 1 yang dapat mengedit Uang Jalan Dimuka"
         disabledEditButton={editingFields.size > 0 && !editingFields.has("has_travel_allowance")}
       >
         <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 w-full">
@@ -223,18 +233,68 @@ export function EditRightColumn({
             <span className="text-xs text-gray-400 whitespace-nowrap font-normal">(opsional)</span>
           </div>
           <div className="flex-1 min-w-0">
-            <input
-              type="text"
-              placeholder={isLoadingAllowance ? "Menghitung..." : undefined}
-              disabled
-              value={getAllowanceDisplayValue()}
-              aria-label="Nominal uang jalan"
-              readOnly
-              className="w-full border rounded px-3 py-2 text-sm placeholder-gray-400 focus:outline-none transition-colors bg-gray-100 text-gray-400 border-gray-300 cursor-not-allowed"
-            />
+            {canEditAllowanceAmount && editingFields.has("has_travel_allowance") ? (
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-500">
+                  Rp
+                </span>
+                <input
+                  type="number"
+                  min={0}
+                  step={1000}
+                  placeholder="Masukkan nominal..."
+                  value={allowanceAmount ?? ""}
+                  onChange={(e) => {
+                    const val = e.target.value === "" ? 0 : Number(e.target.value);
+                    onAllowanceAmountChangeAction(val);
+                  }}
+                  aria-label="Nominal uang jalan"
+                  className="w-full border rounded pl-9 pr-3 py-2 text-sm placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-blue-400 focus:border-blue-400 transition-colors bg-white text-gray-700 border-gray-300"
+                />
+              </div>
+            ) : (
+              <input
+                type="text"
+                placeholder={isLoadingAllowance ? "Menghitung..." : undefined}
+                disabled
+                value={getAllowanceDisplayValue()}
+                aria-label="Nominal uang jalan"
+                readOnly
+                className="w-full border rounded px-3 py-2 text-sm placeholder-gray-400 focus:outline-none transition-colors bg-gray-100 text-gray-400 border-gray-300 cursor-not-allowed"
+              />
+            )}
           </div>
         </div>
       </EditableField>
+
+      {status === "done" && userRole === "super_admin" && (
+        <EditableField
+          isEditing={editingFields.has("additional_travel_allowance_amount")}
+          canEdit={true}
+          onToggleEditAction={() => onToggleFieldAction("additional_travel_allowance_amount")}
+          disabledEditButton={
+            editingFields.size > 0 && !editingFields.has("additional_travel_allowance_amount")
+          }
+        >
+          <Controller
+            name="additional_travel_allowance_amount"
+            control={form.control}
+            render={({ field }) => (
+              <Input
+                layout="horizontal"
+                label="Uang Jalan Tambahan"
+                type="number"
+                placeholder="Masukkan nominal..."
+                disabled={!editingFields.has("additional_travel_allowance_amount")}
+                {...field}
+                value={field.value ?? ""}
+                onChange={(e) => field.onChange(e.target.value === "" ? 0 : Number(e.target.value))}
+                error={form.formState.errors.additional_travel_allowance_amount?.message}
+              />
+            )}
+          />
+        </EditableField>
+      )}
     </div>
   );
 }

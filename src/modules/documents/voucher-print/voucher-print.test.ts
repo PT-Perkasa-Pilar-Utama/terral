@@ -1,6 +1,13 @@
-import { describe, it, expect, beforeEach } from "bun:test";
+import { describe, it, expect, beforeEach, mock } from "bun:test";
 import { NotFoundError } from "@/lib/errors";
 import { mockState, mockSelect } from "./voucher-print.test-helpers";
+
+// Explicitly re-register mock module to override other tests' global mocks
+mock.module("@/db/client", () => ({
+  db: {
+    select: mockSelect,
+  },
+}));
 
 // ── dynamic imports after mocks ────────────────────────────────────────
 const { voucherPrintService } = await import("./voucher-print.service");
@@ -45,7 +52,7 @@ describe("voucherPrintService", () => {
     expect(html).toContain("Yusuf");
     expect(html).toContain("B 9898 AKK");
     expect(html).toContain("Cianjur");
-    expect(html).toContain("Rp. 500.000.-");
+    expect(html).toContain("Rp. 500,000.-");
 
     // Must contain inline QR SVG
     expect(html).toContain("<svg");

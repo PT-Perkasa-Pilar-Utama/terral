@@ -31,7 +31,15 @@ export async function findWorkOrderAttachments(
       ),
     );
 
-  return rows.map((row) => ({
+  const categoryOrder: Record<string, number> = {
+    surat_jalan_perusahaan: 1,
+    surat_jalan_asal: 2,
+    surat_penjualan_asal: 3,
+    surat_penerimaan_tujuan: 4,
+    others: 5,
+  };
+
+  const mapped = rows.map((row) => ({
     id: row.id ?? "",
     category: (row.category ?? "others") as
       | "surat_jalan_perusahaan"
@@ -46,29 +54,43 @@ export async function findWorkOrderAttachments(
     version: row.version ?? 1,
     uploadedAt: row.uploadedAt,
   }));
+
+  mapped.sort((a, b) => {
+    const orderA = categoryOrder[a.category] ?? 99;
+    const orderB = categoryOrder[b.category] ?? 99;
+    if (orderA !== orderB) {
+      return orderA - orderB;
+    }
+    const timeA = a.uploadedAt ? a.uploadedAt.getTime() : 0;
+    const timeB = b.uploadedAt ? b.uploadedAt.getTime() : 0;
+    return timeA - timeB;
+  });
+
+  return mapped;
 }
 
 /**
- * Find a current attachment for a work order by category and original name.
+ * Find a current attachment for a work order by category and optional original name.
  */
-export async function findCurrentAttachmentByCategoryAndName(
+export async function findCurrentAttachmentByCategory(
   workOrderId: string,
   category: string,
-  originalName: string,
+  originalName?: string,
   tx?: Tx,
 ): Promise<{ id: string; version: number } | null> {
   const client: QueryClient = tx ?? db;
+  const conditions = [
+    eq(workOrderAttachments.workOrderId, workOrderId),
+    eq(workOrderAttachments.category, category),
+    eq(workOrderAttachments.isCurrent, true),
+  ];
+  if (originalName !== undefined) {
+    conditions.push(eq(workOrderAttachments.originalName, originalName));
+  }
   const [row] = await client
     .select({ id: workOrderAttachments.id, version: workOrderAttachments.version })
     .from(workOrderAttachments)
-    .where(
-      and(
-        eq(workOrderAttachments.workOrderId, workOrderId),
-        eq(workOrderAttachments.category, category),
-        eq(workOrderAttachments.originalName, originalName),
-        eq(workOrderAttachments.isCurrent, true),
-      ),
-    )
+    .where(and(...conditions))
     .limit(1);
   if (!row) return null;
   return {

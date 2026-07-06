@@ -28,7 +28,8 @@
         "properties": {
           "amount": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "exclusiveMinimum": true
           }
         },
         "required": [
@@ -40,7 +41,8 @@
         "properties": {
           "amount": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "exclusiveMinimum": true
           }
         },
         "required": [
@@ -74,13 +76,21 @@
           },
           "issued_at": {
             "$ref": "#/components/schemas/isoTimestamp"
+          },
+          "redeemed_at": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/isoTimestamp"
+              }
+            ]
           }
         },
         "required": [
           "id",
           "status",
           "amount",
-          "issued_at"
+          "issued_at",
+          "redeemed_at"
         ]
       },
       "AdditionalVoucherPrintResponse": {
@@ -941,6 +951,80 @@
           "meta"
         ]
       },
+      "categoriesListQuerySchema": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          }
+        }
+      },
+      "categoriesListResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/categorySchema"
+            }
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "categoriesListResponseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/categorySchema"
+            }
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "categorySchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "name",
+          "is_active"
+        ]
+      },
       "CheckDuplicateRequest": {
         "type": "object",
         "properties": {
@@ -1140,38 +1224,43 @@
       "customerCreateSchema": {
         "type": "object",
         "properties": {
-          "code": {
-            "type": "string"
-          },
           "name": {
-            "type": "string"
-          },
-          "address": {
             "type": "string",
-            "nullable": true
+            "minLength": 1,
+            "maxLength": 255
           },
-          "contact": {
+          "inisial": {
             "type": "string",
-            "nullable": true
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1
           }
-        }
+        },
+        "required": [
+          "name",
+          "inisial",
+          "category"
+        ]
       },
       "customerPatchSchema": {
         "type": "object",
         "properties": {
-          "code": {
-            "type": "string"
-          },
           "name": {
-            "type": "string"
-          },
-          "address": {
             "type": "string",
-            "nullable": true
+            "minLength": 1,
+            "maxLength": 255
           },
-          "contact": {
+          "inisial": {
             "type": "string",
-            "nullable": true
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1
           }
         }
       },
@@ -1208,13 +1297,11 @@
           "name": {
             "type": "string"
           },
-          "address": {
-            "type": "string",
-            "nullable": true
+          "inisial": {
+            "type": "string"
           },
-          "contact": {
-            "type": "string",
-            "nullable": true
+          "category": {
+            "type": "string"
           },
           "is_active": {
             "type": "boolean"
@@ -1230,8 +1317,8 @@
           "id",
           "code",
           "name",
-          "address",
-          "contact",
+          "inisial",
+          "category",
           "is_active",
           "created_at",
           "updated_at"
@@ -1339,6 +1426,113 @@
             "required": [
               "id",
               "is_active"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "CustomersImportRequest": {},
+      "CustomersImportResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "imported": {
+                "type": "number"
+              },
+              "skipped": {
+                "type": "number"
+              },
+              "conflicts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "row": {
+                      "type": "number"
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "row",
+                    "key",
+                    "message"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "imported",
+              "skipped",
+              "conflicts"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "customersImportResponseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "imported": {
+                "type": "number"
+              },
+              "skipped": {
+                "type": "number"
+              },
+              "conflicts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "row": {
+                      "type": "number"
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "row",
+                    "key",
+                    "message"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "imported",
+              "skipped",
+              "conflicts"
             ]
           }
         },
@@ -2394,22 +2588,32 @@
         "type": "object",
         "properties": {
           "code": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
           },
           "name": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1
           },
           "default_unit": {
             "type": "string",
             "enum": [
               "ton",
-              "m3"
+              "m3",
+              "RIT"
             ]
           }
         },
         "required": [
           "code",
           "name",
+          "category",
           "default_unit"
         ]
       },
@@ -2417,16 +2621,25 @@
         "type": "object",
         "properties": {
           "code": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
           },
           "name": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1
           },
           "default_unit": {
             "type": "string",
             "enum": [
               "ton",
-              "m3"
+              "m3",
+              "RIT"
             ]
           }
         }
@@ -2444,11 +2657,15 @@
           "name": {
             "type": "string"
           },
+          "category": {
+            "type": "string"
+          },
           "default_unit": {
             "type": "string",
             "enum": [
               "ton",
-              "m3"
+              "m3",
+              "RIT"
             ]
           },
           "is_active": {
@@ -2465,6 +2682,7 @@
           "id",
           "code",
           "name",
+          "category",
           "default_unit",
           "is_active",
           "created_at",
@@ -2573,6 +2791,113 @@
             "required": [
               "id",
               "is_active"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "MaterialsImportRequest": {},
+      "MaterialsImportResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "imported": {
+                "type": "number"
+              },
+              "skipped": {
+                "type": "number"
+              },
+              "conflicts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "row": {
+                      "type": "number"
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "row",
+                    "key",
+                    "message"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "imported",
+              "skipped",
+              "conflicts"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "materialsImportResponseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "imported": {
+                "type": "number"
+              },
+              "skipped": {
+                "type": "number"
+              },
+              "conflicts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "row": {
+                      "type": "number"
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "row",
+                    "key",
+                    "message"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "imported",
+              "skipped",
+              "conflicts"
             ]
           }
         },
@@ -2762,6 +3087,18 @@
       "numericString": {
         "type": "string"
       },
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
       "pathParamsSchema": {
         "type": "object",
         "properties": {
@@ -2829,7 +3166,12 @@
                   "m3"
                 ]
               },
-              "density": {
+              "density_tons": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true
+              },
+              "density_m3": {
                 "type": "number",
                 "minimum": 0,
                 "exclusiveMinimum": true
@@ -2848,7 +3190,8 @@
             "required": [
               "completion_date",
               "volume_unit",
-              "density",
+              "density_tons",
+              "density_m3",
               "loading_volume_tons",
               "unloading_volume_tons"
             ]
@@ -2875,7 +3218,12 @@
                   "m3"
                 ]
               },
-              "density": {
+              "density_tons": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true
+              },
+              "density_m3": {
                 "type": "number",
                 "minimum": 0,
                 "exclusiveMinimum": true
@@ -2894,7 +3242,8 @@
             "required": [
               "completion_date",
               "volume_unit",
-              "density",
+              "density_tons",
+              "density_m3",
               "loading_volume_tons",
               "unloading_volume_tons"
             ]
@@ -3835,7 +4184,9 @@
           },
           "username": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 78,
+            "pattern": "^\\S+$"
           },
           "password": {
             "type": "string",
@@ -3866,7 +4217,9 @@
           },
           "username": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 78,
+            "pattern": "^\\S+$"
           },
           "password": {
             "type": "string",
@@ -4086,6 +4439,24 @@
           "success",
           "data"
         ]
+      },
+      "usersListQuerySchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "default": ""
+          },
+          "is_active": {
+            "type": "string"
+          },
+          "page": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "string"
+          }
+        }
       },
       "UsersListResponse": {
         "type": "object",
@@ -4567,7 +4938,10 @@
           "volume_unit": {
             "type": "string"
           },
-          "density": {
+          "density_tons": {
+            "type": "number"
+          },
+          "density_m3": {
             "type": "number"
           },
           "loading_volume_tons": {
@@ -4592,7 +4966,8 @@
         "required": [
           "completion_date",
           "volume_unit",
-          "density",
+          "density_tons",
+          "density_m3",
           "loading_volume_tons",
           "unloading_volume_tons",
           "loading_volume_m3",
@@ -4703,6 +5078,62 @@
         "required": [
           "success",
           "data"
+        ]
+      },
+      "voucherRedemptionSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "primary",
+              "additional"
+            ]
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reprint_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "issued_at": {
+            "$ref": "#/components/schemas/isoTimestamp"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "invalidated",
+              "redeemed"
+            ]
+          },
+          "redeemed_at": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/isoTimestamp"
+              }
+            ]
+          },
+          "redeemed_by_name": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "amount",
+          "reprint_count",
+          "issued_at",
+          "status",
+          "redeemed_at",
+          "redeemed_by_name"
         ]
       },
       "VoucherReprintResponse": {
@@ -4950,6 +5381,24 @@
               "$ref": "#/components/schemas/attachmentEmbedSchema"
             }
           },
+          "voucher_redemptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/voucherRedemptionSchema"
+            }
+          },
+          "total_vouchers_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "total_redemptions_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "total_redeemed_amount": {
+            "type": "integer",
+            "minimum": 0
+          },
           "created_at": {
             "$ref": "#/components/schemas/isoTimestamp"
           },
@@ -4992,6 +5441,10 @@
           "additional_voucher",
           "volume",
           "attachments",
+          "voucher_redemptions",
+          "total_vouchers_count",
+          "total_redemptions_count",
+          "total_redeemed_amount",
           "created_at",
           "updated_at",
           "completed_at"
@@ -5334,6 +5787,57 @@
           },
           "has_travel_allowance": {
             "type": "boolean"
+          },
+          "travel_allowance_amount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "additional_travel_allowance_amount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "volume": {
+            "type": "object",
+            "properties": {
+              "completion_date": {
+                "type": "string"
+              },
+              "volume_unit": {
+                "type": "string",
+                "enum": [
+                  "ton",
+                  "m3"
+                ]
+              },
+              "density_tons": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true
+              },
+              "density_m3": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true
+              },
+              "loading_volume_tons": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true
+              },
+              "unloading_volume_tons": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true
+              }
+            },
+            "required": [
+              "completion_date",
+              "volume_unit",
+              "density_tons",
+              "density_m3",
+              "loading_volume_tons",
+              "unloading_volume_tons"
+            ]
           }
         }
       },
@@ -6126,6 +6630,40 @@
         }
       }
     },
+    "/v1/master-data/categories": {
+      "get": {
+        "operationId": "get-v1-master-data-categories",
+        "summary": "Manajemen Kategori — list categories filtered by type",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/categoriesListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
     "/v1/master-data/customers": {
       "get": {
         "operationId": "get-v1-master-data-customers",
@@ -6176,7 +6714,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/customersCreateRequestSchema"
+                "$ref": "#/components/schemas/customersCreateRequest"
               }
             }
           }
@@ -6748,6 +7286,97 @@
         }
       }
     },
+    "/v1/master-data/customers/export": {
+      "get": {
+        "operationId": "get-v1-master-data-customers-export",
+        "summary": "Pelanggan — export all active records to Excel (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/master-data/customers/import": {
+      "post": {
+        "operationId": "post-v1-master-data-customers-import",
+        "summary": "Pelanggan — import list from Excel (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomersImportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomersImportResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/master-data/customers/template": {
+      "get": {
+        "operationId": "get-v1-master-data-customers-template",
+        "summary": "Pelanggan — download Excel import template (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
     "/v1/master-data/drivers/{id}": {
       "patch": {
         "operationId": "patch-v1-master-data-drivers-{id}",
@@ -7030,6 +7659,97 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/master-data/materials/export": {
+      "get": {
+        "operationId": "get-v1-master-data-materials-export",
+        "summary": "Material — export all active records to Excel (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/master-data/materials/import": {
+      "post": {
+        "operationId": "post-v1-master-data-materials-import",
+        "summary": "Material — import list from Excel (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaterialsImportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaterialsImportResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/master-data/materials/template": {
+      "get": {
+        "operationId": "get-v1-master-data-materials-template",
+        "summary": "Material — download Excel import template (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
           "400": {
             "$ref": "#/components/responses/400"
           },

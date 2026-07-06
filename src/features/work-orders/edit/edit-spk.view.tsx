@@ -1,11 +1,14 @@
 "use client";
 
+import { useEffect } from "react";
 import type { JSX } from "react";
 import { Loader2 } from "lucide-react";
+import { useWorkOrderSidebar } from "@/contexts/work-order-sidebar-context";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 import { PageContent } from "@/components/page-content";
 import { useEditSpkPresenter } from "./edit-spk.presenter";
+import { getSpkDisplayNumber } from "@/features/work-orders/routing";
 import { EditLeftColumn } from "./edit-spk-impl/edit-left-column";
 import { EditRightColumn } from "./edit-spk-impl/edit-right-column";
 import { EditActionButtons } from "./edit-spk-impl/edit-action-buttons";
@@ -35,11 +38,24 @@ export function EditSpkView({ workOrderId }: EditSpkViewProps): JSX.Element {
     hasTravelAllowance,
     allowanceAmount,
     isLoadingAllowance,
+    canEditAllowanceAmount,
+    canEditTravelAllowanceToggle,
+    onAllowanceAmountChange,
     draftLabels,
     updateLabelAction,
+    userRole,
   } = useEditSpkPresenter(workOrderId);
 
-  const parentTitle = workOrder?.work_order_number ?? workOrderId;
+  const { setActiveStatus } = useWorkOrderSidebar();
+
+  useEffect(() => {
+    if (workOrder) {
+      setActiveStatus(workOrder.status);
+    }
+    return () => setActiveStatus(null);
+  }, [workOrder, setActiveStatus]);
+
+  const parentTitle = workOrder ? getSpkDisplayNumber(workOrder) : workOrderId;
 
   if (isLoading) {
     return (
@@ -92,6 +108,11 @@ export function EditSpkView({ workOrderId }: EditSpkViewProps): JSX.Element {
               hasTravelAllowance={hasTravelAllowance}
               allowanceAmount={allowanceAmount}
               isLoadingAllowance={isLoadingAllowance}
+              canEditAllowanceAmount={canEditAllowanceAmount}
+              canEditTravelAllowanceToggle={canEditTravelAllowanceToggle}
+              onAllowanceAmountChangeAction={onAllowanceAmountChange}
+              status={workOrder.status}
+              userRole={userRole}
             />
           </div>
 

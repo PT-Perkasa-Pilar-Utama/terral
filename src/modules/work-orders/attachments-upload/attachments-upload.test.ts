@@ -1,7 +1,7 @@
 import { describe, it, expect, mock, beforeEach } from "bun:test";
 import { NotFoundError } from "@/lib/errors";
 
-let mockAttachments: { id: string; version: number }[] = [];
+let mockAttachments: { id: string; version: number; originalName?: string }[] = [];
 let mockInserted: {
   category: string;
   originalName: string;
@@ -32,6 +32,7 @@ function getTableName(table: unknown): string {
 }
 
 mock.module("@/db/client", () => {
+  let lastQueryConditions: unknown = null;
   const selectMock = (_fields: unknown) => {
     return {
       from: (table: unknown) => {
@@ -39,7 +40,10 @@ mock.module("@/db/client", () => {
         const chainMock: Record<string, unknown> = {
           innerJoin: () => chainMock,
           leftJoin: () => chainMock,
-          where: () => chainMock,
+          where: (cond: unknown) => {
+            lastQueryConditions = cond;
+            return chainMock;
+          },
           limit: () => chainMock,
           // eslint-disable-next-line unicorn/no-thenable
           then: (resolve: (val: unknown) => void) => {
@@ -64,7 +68,31 @@ mock.module("@/db/client", () => {
               );
             }
             if (tableName === "work_order_attachments") {
-              return resolve(mockAttachments);
+              const values: unknown[] = [];
+              const traverse = (item: unknown) => {
+                if (!item || typeof item !== "object") return;
+                const obj = item as Record<string, unknown>;
+                if (Array.isArray(obj.queryChunks)) {
+                  for (const child of obj.queryChunks) {
+                    traverse(child);
+                  }
+                } else if (obj.value !== undefined && !Array.isArray(obj.value)) {
+                  values.push(obj.value);
+                } else if (obj.left || obj.right) {
+                  traverse(obj.left);
+                  traverse(obj.right);
+                }
+              };
+              traverse(lastQueryConditions);
+
+              const originalNameParam = values[3];
+              let filtered = mockAttachments;
+              if (originalNameParam !== undefined) {
+                filtered = mockAttachments.filter(
+                  (att) => !originalNameParam || att.originalName === originalNameParam,
+                );
+              }
+              return resolve(filtered);
             }
             return resolve([]);
           },
@@ -175,5 +203,51 @@ describe("attachmentsUploadService", () => {
     expect(result.version).toBe(3);
     expect(mockInserted?.version).toBe(3);
     expect(mockUpdatedCount).toBe(1);
+  });
+
+  it("increments version and invalidates old attachment of mandatory category even if the new file has a different name", async () => {
+    mockAttachments = [{ id: "old-uuid", version: 1 }];
+    const differentNameFile = new File(
+      [new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x01])],
+      "new_file_name.pdf",
+      {
+        type: "application/pdf",
+      },
+    );
+
+    const result = await attachmentsUploadService({
+      workOrderId: "wo-uuid",
+      category: "surat_jalan_perusahaan",
+      file: differentNameFile,
+      uploadedBy: "user-uuid",
+    });
+
+    expect(result.version).toBe(2);
+    expect(mockInserted?.version).toBe(2);
+    expect(mockInserted?.originalName).toBe("new_file_name.pdf");
+    expect(mockUpdatedCount).toBe(1);
+  });
+
+  it("does not invalidate existing others attachments if uploading a new others attachment with a different name", async () => {
+    mockAttachments = [{ id: "old-uuid", version: 1, originalName: "old_others.pdf" }];
+    const differentNameFile = new File(
+      [new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x01])],
+      "new_others.pdf",
+      {
+        type: "application/pdf",
+      },
+    );
+
+    const result = await attachmentsUploadService({
+      workOrderId: "wo-uuid",
+      category: "others",
+      file: differentNameFile,
+      uploadedBy: "user-uuid",
+    });
+
+    expect(result.version).toBe(1);
+    expect(mockInserted?.version).toBe(1);
+    expect(mockInserted?.originalName).toBe("new_others.pdf");
+    expect(mockUpdatedCount).toBe(0); // Should NOT invalidate!
   });
 });

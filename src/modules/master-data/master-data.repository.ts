@@ -1,15 +1,12 @@
 import { db } from "@/db/client";
-import {
-  customers,
-  materials,
-  locations,
-  vehicles,
-  drivers,
-  workOrders,
-  travelAllowanceRates,
-} from "@/db/schema";
-import type { CustomerRow, MaterialRow, LocationRow, TravelAllowanceRateRow } from "@/db/schema";
+import { locations, vehicles, drivers, workOrders, travelAllowanceRates } from "@/db/schema";
+import type { users } from "@/db/schema";
+import type { LocationRow, TravelAllowanceRateRow } from "@/db/schema";
 import { eq, and, or, ilike, count, inArray, isNull } from "drizzle-orm";
+
+export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+export type QueryClient = typeof db | Tx;
+export type NewUser = typeof users.$inferInsert;
 
 export type VehicleSelectRow = {
   id: string | null;
@@ -39,67 +36,7 @@ function assertVehicleType(type: string): "internal" | "external" {
   return "internal";
 }
 
-export async function findCustomers(params: {
-  q: string;
-  isActive: boolean;
-  limit: number;
-  offset: number;
-}): Promise<{ rows: CustomerRow[]; total: number }> {
-  const conditions = [eq(customers.isActive, params.isActive)];
-  if (params.q) {
-    const orCond = or(
-      ilike(customers.code, `%${params.q}%`),
-      ilike(customers.name, `%${params.q}%`),
-    );
-    if (orCond) conditions.push(orCond);
-  }
-
-  const [totalRow] = await db
-    .select({ count: count() })
-    .from(customers)
-    .where(and(...conditions));
-
-  const rows = await db
-    .select()
-    .from(customers)
-    .where(and(...conditions))
-    .orderBy(customers.code)
-    .limit(params.limit)
-    .offset(params.offset);
-
-  return { rows, total: totalRow?.count ?? 0 };
-}
-
-export async function findMaterials(params: {
-  q: string;
-  isActive: boolean;
-  limit: number;
-  offset: number;
-}): Promise<{ rows: MaterialRow[]; total: number }> {
-  const conditions = [eq(materials.isActive, params.isActive)];
-  if (params.q) {
-    const orCond = or(
-      ilike(materials.code, `%${params.q}%`),
-      ilike(materials.name, `%${params.q}%`),
-    );
-    if (orCond) conditions.push(orCond);
-  }
-
-  const [totalRow] = await db
-    .select({ count: count() })
-    .from(materials)
-    .where(and(...conditions));
-
-  const rows = await db
-    .select()
-    .from(materials)
-    .where(and(...conditions))
-    .orderBy(materials.code)
-    .limit(params.limit)
-    .offset(params.offset);
-
-  return { rows, total: totalRow?.count ?? 0 };
-}
+export * from "./master-data-repository-impl/customers.queries";
 
 export async function findLocations(params: {
   q: string;
@@ -279,3 +216,29 @@ export async function findVehicleCategoryByPlateNumber(
     .limit(1);
   return vehicle?.vehicleCategoryId ?? null;
 }
+
+export {
+  findUsers,
+  findUserById,
+  findUserByUsername,
+  insertUser,
+  updateUser,
+} from "./master-data-repository-impl/users.queries";
+
+export {
+  findMaterials,
+  findMaterialById,
+  findMaterialByCode,
+  findActiveMaterials,
+  findMaterialsByCodes,
+  findMaterialsByNames,
+  insertMaterial,
+  updateMaterial,
+  deleteMaterial,
+  findMaterialByName,
+} from "./master-data-repository-impl/materials.queries";
+
+export {
+  findCategories,
+  findCategoryByTypeAndNameOrId,
+} from "./master-data-repository-impl/categories.queries";

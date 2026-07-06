@@ -20,6 +20,7 @@ import {
 import type { EditFormValues } from "./edit-spk-impl/edit-form-helpers";
 import { getWorkOrderBackRoute } from "@/features/work-orders/routing";
 import { createWorkOrderRequestSchema } from "@/modules/work-orders/create/create.schema";
+import { useAllowanceAmount } from "./edit-spk-impl/use-allowance-amount";
 
 // Note: We re-export EditFormValues here so that view and column components
 // can import it directly from the presenter barrel, keeping imports clean.
@@ -45,8 +46,12 @@ export type EditSpkPresenterReturn = {
   hasTravelAllowance: boolean;
   allowanceAmount: number | null;
   isLoadingAllowance: boolean;
+  canEditAllowanceAmount: boolean;
+  canEditTravelAllowanceToggle: boolean;
+  onAllowanceAmountChange: (amount: number) => void;
   draftLabels: Record<string, string>;
   updateLabelAction: (field: string, label: string | null) => void;
+  userRole: string;
 };
 
 export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn {
@@ -79,9 +84,6 @@ export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn
     return readDraft<Record<string, string>>(labelsDraftKey) ?? {};
   });
 
-  const [allowanceAmount, setAllowanceAmount] = useState<number | null>(null);
-  const [isLoadingAllowance, setIsLoadingAllowance] = useState(false);
-
   const status = workOrder?.status ?? "ongoing";
   const editableFields = useMemo(() => getEditableFields(userRole, status), [userRole, status]);
 
@@ -109,10 +111,6 @@ export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn
         const serverLabels = buildLabelsFromDetail(wo);
         const storedLabels = readDraft<Record<string, string>>(labelsDraftKey);
         setDraftLabels({ ...serverLabels, ...storedLabels });
-
-        if (wo.has_travel_allowance) {
-          setAllowanceAmount(wo.travel_allowance_amount);
-        }
       } else {
         setLoadError(result.error.message);
         toast.error(result.error.message);
@@ -156,46 +154,21 @@ export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn
   const orderType = form.watch("order_type");
   const isTruckingOnly = orderType === "trucking_only";
 
-  // Note: We must re-calculate travel allowance dynamically whenever origin or destination
-  // changes because the rate is tied strictly to the route pairing.
-  useEffect(() => {
-    async function fetchAllowance(): Promise<void> {
-      if (!hasTravelAllowance || !originId || !destinationId || !vehicleId) {
-        if (!hasTravelAllowance) setAllowanceAmount(null);
-        return;
-      }
+  const { allowanceAmount, isLoadingAllowance, onAllowanceAmountChange } = useAllowanceAmount({
+    workOrder,
+    originalValues,
+    hasTravelAllowance,
+    originId,
+    destinationId,
+    vehicleId,
+  });
 
-      // Note: If the user hasn't changed the route or vehicle from the original data,
-      // and the SPK already has travel allowance, we should use the existing amount
-      // instead of re-fetching. This prevents overriding the saved value on mount
-      // if the master data rate has changed or is no longer available.
-      if (
-        workOrder &&
-        originalValues &&
-        originalValues.has_travel_allowance &&
-        originId === originalValues.origin_location_id &&
-        destinationId === originalValues.destination_location_id &&
-        vehicleId === originalValues.vehicle_id
-      ) {
-        setAllowanceAmount(workOrder.travel_allowance_amount);
-        return;
-      }
+  const canEditTravelAllowanceToggle =
+    editableFields.has("has_travel_allowance") &&
+    (workOrder?.status === "done" || workOrder?.primary_voucher?.status !== "redeemed");
 
-      setIsLoadingAllowance(true);
-      setAllowanceAmount(null);
-
-      const res = await editSpkApi.lookupTravelAllowance(originId, destinationId, vehicleId);
-      if (res.ok) {
-        setAllowanceAmount(res.data.amount);
-      } else {
-        toast.error("Uang Jalan tidak ditemukan untuk rute ini");
-      }
-      setIsLoadingAllowance(false);
-    }
-
-    fetchAllowance();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasTravelAllowance, originId, destinationId, vehicleId]);
+  // Super Admin can manually override the travel allowance amount
+  const canEditAllowanceAmount = userRole === "super_admin" && canEditTravelAllowanceToggle;
 
   // Note: If the user changes any field after a successful save, we must reset the saved state
   // so the 'Kirim' button is disabled until they save their new changes again.
@@ -227,18 +200,40 @@ export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn
     const currentValues = form.getValues();
     const patch = computePatch(originalValues, currentValues, editableFields);
 
+    // Include manual travel allowance amount override for Super Admin
+    if (canEditAllowanceAmount && allowanceAmount !== null) {
+      patch.travel_allowance_amount = allowanceAmount;
+    }
+
     const result = await editSpkApi.updateWorkOrder(workOrderId, patch);
     if (result.ok) {
       clearDraft(draftKey);
       clearDraft(labelsDraftKey);
       toast.success("Perubahan SPK berhasil dikirim");
-      // redirect back to Proses SPK page
-      router.push(`/work-orders/${workOrderId}/process`);
+
+      if (status === "ready_to_process") {
+        router.push(`/work-orders/${workOrderId}/process`);
+      } else {
+        const backRoute = getWorkOrderBackRoute(status);
+        router.push(backRoute);
+      }
     } else {
       toast.error(result.error.message || "Gagal mengirim perubahan SPK");
     }
     setIsSubmitting(false);
-  }, [originalValues, form, workOrderId, draftKey, labelsDraftKey, editableFields, toast, router]);
+  }, [
+    originalValues,
+    form,
+    workOrderId,
+    draftKey,
+    labelsDraftKey,
+    editableFields,
+    canEditAllowanceAmount,
+    allowanceAmount,
+    toast,
+    router,
+    status,
+  ]);
 
   const handleBack = useCallback(() => {
     router.push(getWorkOrderBackRoute(workOrder?.status));
@@ -264,7 +259,11 @@ export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn
     hasTravelAllowance,
     allowanceAmount,
     isLoadingAllowance,
+    canEditAllowanceAmount,
+    canEditTravelAllowanceToggle,
+    onAllowanceAmountChange,
     draftLabels,
     updateLabelAction,
+    userRole,
   };
 }

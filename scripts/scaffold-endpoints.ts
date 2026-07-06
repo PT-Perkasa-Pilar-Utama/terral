@@ -478,7 +478,8 @@ export type SubmitWorkOrderResponse = z.infer<typeof submitWorkOrderResponseSche
   volume: z.object({
     completion_date: z.string(),
     volume_unit: z.enum(["ton", "m3"]),
-    density: z.number(),
+    density_tons: z.number(),
+    density_m3: z.number(),
     loading_volume_tons: z.number(),
     unloading_volume_tons: z.number(),
   }),
@@ -492,7 +493,8 @@ export type ProcessWorkOrderResponse = z.infer<typeof processWorkOrderResponseSc
         volume: {
           completion_date: "2026-01-11",
           volume_unit: "ton",
-          density: 1.4,
+          density_tons: 1.4,
+          density_m3: 1,
           loading_volume_tons: 35,
           unloading_volume_tons: 34,
         },

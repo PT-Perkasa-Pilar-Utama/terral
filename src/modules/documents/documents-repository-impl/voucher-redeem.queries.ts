@@ -23,6 +23,7 @@ export async function findVoucherById(
       amount: vouchers.amount,
       qrToken: vouchers.qrToken,
       status: vouchers.status,
+      reprintCount: vouchers.reprintCount,
     })
     .from(vouchers)
     .where(eq(vouchers.id, voucherId))
@@ -52,6 +53,7 @@ export async function findVoucherById(
     amount: row.amount,
     qrToken: row.qrToken,
     status,
+    reprintCount: row.reprintCount ?? 0,
   };
 }
 
@@ -114,6 +116,7 @@ export async function findVoucherByIdLocked(
       amount: vouchers.amount,
       qrToken: vouchers.qrToken,
       status: vouchers.status,
+      reprintCount: vouchers.reprintCount,
     })
     .from(vouchers)
     .where(eq(vouchers.id, voucherId))
@@ -143,5 +146,18 @@ export async function findVoucherByIdLocked(
     amount: row.amount,
     qrToken: row.qrToken,
     status,
+    reprintCount: row.reprintCount,
   };
+}
+
+/**
+ * Fetches the full voucher row by ID.
+ */
+export async function findVoucherRowById(
+  tx: Tx | undefined,
+  voucherId: string,
+): Promise<typeof vouchers.$inferSelect | undefined> {
+  const executor: QueryClient = tx ?? db;
+  const [row] = await executor.select().from(vouchers).where(eq(vouchers.id, voucherId)).limit(1);
+  return row;
 }

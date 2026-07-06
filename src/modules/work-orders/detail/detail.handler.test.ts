@@ -21,31 +21,41 @@ function getTableName(table: unknown): string {
 // ── mock repository layer ──────────────────────────────────────────────
 let mockDbResult: Record<string, unknown>[] = [];
 let mockAttachmentsResult: Record<string, unknown>[] = [];
+let mockRedemptionsResult: Record<string, unknown>[] = [];
+let mockVouchersListResult: Record<string, unknown>[] = [];
 
 mock.module("@/db/client", () => {
   const selectMock = (_fields: unknown) => {
-    return {
+    const chainMock: Record<string, unknown> = {
       from: (table: unknown) => {
         const tableName = getTableName(table);
-        const chainMock: Record<string, unknown> = {
-          innerJoin: () => chainMock,
-          leftJoin: () => chainMock,
-          where: () => chainMock,
-          limit: () => chainMock,
-          // eslint-disable-next-line unicorn/no-thenable
-          then: (resolve: (val: unknown) => void) => {
-            if (tableName === "work_orders") {
-              return resolve(mockDbResult);
-            }
-            if (tableName === "work_order_attachments") {
-              return resolve(mockAttachmentsResult);
-            }
-            return resolve([]);
-          },
-        };
+        chainMock._tableName = tableName;
         return chainMock;
       },
+      innerJoin: () => chainMock,
+      leftJoin: () => chainMock,
+      where: () => chainMock,
+      limit: () => chainMock,
+      orderBy: () => chainMock,
+      // eslint-disable-next-line unicorn/no-thenable
+      then: (resolve: (val: unknown) => void) => {
+        const tableName = chainMock._tableName;
+        if (tableName === "work_orders") {
+          return resolve(mockDbResult);
+        }
+        if (tableName === "work_order_attachments") {
+          return resolve(mockAttachmentsResult);
+        }
+        if (tableName === "voucher_redemptions") {
+          return resolve(mockRedemptionsResult);
+        }
+        if (tableName === "vouchers") {
+          return resolve(mockVouchersListResult);
+        }
+        return resolve([]);
+      },
     };
+    return chainMock;
   };
 
   return {
@@ -104,6 +114,7 @@ const MOCK_DB_ROW: WorkOrderDetailRepositoryRow = {
     id: "voucher-primary-uuid",
     status: "redeemed",
     reprintCount: 0,
+    qrToken: "voucher-1-token",
     issuedAt: new Date("2026-01-10T09:15:00Z"),
     redeemedAt: new Date("2026-01-10T10:00:00Z"),
   },
@@ -112,11 +123,13 @@ const MOCK_DB_ROW: WorkOrderDetailRepositoryRow = {
     status: "active",
     amount: "100000.00",
     issuedAt: new Date("2026-01-10T12:30:00Z"),
+    redeemedAt: null,
   },
   volume: {
     completionDate: "2026-01-11",
     volumeUnit: "ton",
-    density: "1.400",
+    densityTons: "1.400",
+    densityM3: "1.000",
     loadingVolumeTons: "35.000",
     unloadingVolumeTons: "34.000",
     loadingVolumeM3: "25.000",
@@ -142,6 +155,8 @@ describe("detailHandler HTTP integration", () => {
   beforeEach(() => {
     mockDbResult = [];
     mockAttachmentsResult = [];
+    mockRedemptionsResult = [];
+    mockVouchersListResult = [];
   });
 
   it("returns 200 OK and correct envelope structure on happy path", async () => {

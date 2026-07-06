@@ -40,10 +40,60 @@ const ACTIVE_USER = {
   updatedAt: new Date(),
 };
 
+function getUsernameFromWhere(cond: unknown): string | null {
+  if (!cond || typeof cond !== "object") return null;
+  const visited = new Set();
+  let usernameVal: string | null = null;
+
+  function walk(current: unknown): void {
+    if (!current || typeof current !== "object") return;
+    if (visited.has(current)) return;
+    visited.add(current);
+
+    const obj = current as Record<string, unknown>;
+    const chunks = obj.queryChunks;
+    if (Array.isArray(chunks)) {
+      let hasUsernameColumn = false;
+      let paramValue: string | null = null;
+      for (const chunk of chunks) {
+        if (chunk && typeof chunk === "object") {
+          const chunkObj = chunk as Record<string, unknown>;
+          if (chunkObj.name === "username" && chunkObj.table) {
+            hasUsernameColumn = true;
+          }
+          if (
+            "value" in chunkObj &&
+            (typeof chunkObj.value === "string" || typeof chunkObj.value === "number")
+          ) {
+            paramValue = chunkObj.value as string;
+          }
+        }
+      }
+      if (hasUsernameColumn && paramValue !== null) {
+        usernameVal = paramValue;
+        return;
+      }
+
+      for (const chunk of chunks) {
+        walk(chunk);
+      }
+    }
+  }
+
+  walk(cond);
+  return usernameVal;
+}
+
 const mockSelect = mock(() => ({
   from: mock(() => ({
-    where: mock(() => ({
-      limit: mock(() => Promise.resolve([ACTIVE_USER])),
+    where: mock((cond: unknown) => ({
+      limit: mock(() => {
+        const usernameParam = getUsernameFromWhere(cond);
+        if (usernameParam !== null && usernameParam !== ACTIVE_USER.username) {
+          return Promise.resolve([]);
+        }
+        return Promise.resolve([ACTIVE_USER]);
+      }),
     })),
   })),
 }));
@@ -76,6 +126,13 @@ mock.module("@/db/client", () => {
   };
 });
 
+const mockRedisSend = mock((_command: string, _args: string[]) => Promise.resolve<unknown[]>([]));
+mock.module("@/lib/redis", () => ({
+  redis: {
+    send: mockRedisSend,
+  },
+}));
+
 // Reset the JWT key cache so our test keypair is used.
 const { resetJwtKeyCache } = await import("@/lib/jwt");
 resetJwtKeyCache();
@@ -94,8 +151,20 @@ afterAll(() => {
 function resetMockToReturn(user: unknown): void {
   mockSelect.mockReturnValue({
     from: mock(() => ({
-      where: mock(() => ({
-        limit: mock(() => Promise.resolve(user !== undefined ? [user] : [])),
+      where: mock((cond: unknown) => ({
+        limit: mock(() => {
+          const usernameParam = getUsernameFromWhere(cond);
+          if (
+            usernameParam !== null &&
+            user &&
+            typeof user === "object" &&
+            "username" in user &&
+            usernameParam !== user.username
+          ) {
+            return Promise.resolve([]);
+          }
+          return Promise.resolve(user !== undefined ? [user] : []);
+        }),
       })),
     })),
   });
@@ -120,6 +189,7 @@ describe("loginService", () => {
   beforeEach(() => {
     globalThis.__useLoginMocks = true;
     mockSelect.mockClear();
+    mockRedisSend.mockClear();
     resetMockToReturn(ACTIVE_USER);
   });
 
@@ -141,6 +211,15 @@ describe("loginService", () => {
       username: "Admin1",
       role: "super_admin",
     });
+
+    expect(mockRedisSend).toHaveBeenCalled();
+    const calls = mockRedisSend.mock.calls;
+    const firstCall = calls[0];
+    expect(firstCall).toBeDefined();
+    if (firstCall) {
+      expect(firstCall[0]).toBe("EVAL");
+      expect(firstCall[1][2]).toBe(`auth:user:${ACTIVE_USER.id}:jtis`);
+    }
   });
 
   it("throws UnauthorizedError for non-existent username", async () => {
@@ -190,6 +269,16 @@ describe("loginService", () => {
     resetMockToReturn(ACTIVE_USER);
     await expect(loginService({ username: "Admin1", password: "wrong" })).rejects.toMatchObject({
       message: "Username atau Password Anda Salah",
+    });
+  });
+
+  it("throws UnauthorizedError for case-mismatched username (login is case-sensitive)", async () => {
+    await expect(
+      loginService({ username: "admin1", password: "Admin123!" }), // "admin1" instead of "Admin1"
+    ).rejects.toMatchObject({
+      code: "UNAUTHORIZED",
+      message: "Username atau Password Anda Salah",
+      status: 401,
     });
   });
 

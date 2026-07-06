@@ -2,31 +2,95 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BriefcaseBusiness, ShieldCheck } from "lucide-react";
+import {
+  BriefcaseBusiness,
+  ShieldCheck,
+  UserCog,
+  BookUser,
+  Package,
+  MapPin,
+  Receipt,
+  Truck,
+  Car,
+  IdCard,
+  SlidersHorizontal,
+} from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
 
 type SidebarProps = {
   collapsed?: boolean;
 };
 
+function SidebarLink({
+  href,
+  icon: Icon,
+  label,
+  isActive,
+  collapsed,
+}: {
+  href: string;
+  icon: React.ElementType;
+  label: string;
+  isActive: boolean;
+  collapsed: boolean;
+}) {
+  return (
+    <Link
+      href={href}
+      className={`
+        flex items-center gap-3 mx-2 px-4 py-3 rounded-md transition-colors
+        ${isActive ? "bg-red-50 text-red-600 font-semibold" : "text-slate-700 hover:bg-slate-50 font-medium"}
+      `}
+    >
+      <Icon className={`w-5 h-5 flex-shrink-0 ${isActive ? "text-red-600" : "text-slate-400"}`} />
+      {!collapsed && <span className="text-sm whitespace-nowrap">{label}</span>}
+    </Link>
+  );
+}
+
+function SidebarDivider() {
+  return <div className="my-3 mx-5 border-t border-divider border-gray-200" />;
+}
+
+import { useWorkOrderSidebar } from "@/contexts/work-order-sidebar-context";
+
 export default function Sidebar({ collapsed = false }: SidebarProps): React.JSX.Element {
   const pathname = usePathname();
+  const { user } = useAuth();
+  const { activeStatus } = useWorkOrderSidebar();
+
+  const isSuperAdmin = user?.role === "super_admin";
 
   // Parent is active whenever any /work-orders/* route is open
   const isWorkOrderActive = pathname.startsWith("/work-orders");
 
-  // Sub-item active states — exact match so only one is highlighted at a time
-  const isOngoingActive = pathname === "/work-orders/ongoing";
-  const isReadyActive = pathname === "/work-orders/ready-to-process";
-  const isDoneActive = pathname === "/work-orders/done";
+  // Sub-item active states
+  const isOngoingActive = pathname.startsWith("/work-orders/ongoing") || activeStatus === "ongoing";
+  const isReadyActive =
+    pathname.startsWith("/work-orders/ready-to-process") || activeStatus === "ready_to_process";
+  const isDoneActive = pathname.startsWith("/work-orders/done") || activeStatus === "done";
+
   const isAuditActive = pathname.startsWith("/audit");
+
+  // Super Admin Master Data & User Management active states
+  const isUsersActive = pathname.startsWith("/master-data/users");
+  const isCustomersActive = pathname.startsWith("/master-data/customers");
+  const isMaterialsActive = pathname.startsWith("/master-data/materials");
+  const isLocationsActive = pathname.startsWith("/master-data/locations");
+  const isAllowancesActive = pathname.startsWith("/master-data/travel-allowance-rates");
+  const isSuppliersActive = pathname.startsWith("/master-data/suppliers");
+  const isVehiclesActive = pathname.startsWith("/master-data/vehicles");
+  const isDriversActive = pathname.startsWith("/master-data/drivers");
+  const isCategoriesActive = pathname.startsWith("/master-data/categories");
 
   return (
     <aside
       className={`
-        flex-shrink-0 flex flex-col h-full py-3
-        border-r border-[var(--color-divider,#e2e8f0)] bg-white shadow-sm
+        flex-shrink-0 flex flex-col h-full py-3 
+        border-r border-divider border-gray-200 bg-white shadow-sm
         transition-[width] duration-200
         ${collapsed ? "w-16" : "w-[290px]"}
+        overflow-y-auto overflow-x-hidden
       `}
     >
       <nav className="flex flex-col gap-0.5">
@@ -83,26 +147,87 @@ export default function Sidebar({ collapsed = false }: SidebarProps): React.JSX.
           </ul>
         )}
 
-        {/* ── Divider ── */}
-        <div className="my-3 mx-5 border-t border-[var(--color-divider,#e2e8f0)]" />
+        <SidebarDivider />
 
         {/* ── Audit Trail ── */}
-        <Link
+        <SidebarLink
           href="/audit"
-          className={`
-            flex items-center gap-3 mx-2 px-4 py-3 rounded-md
-            ${
-              isAuditActive
-                ? "bg-red-50 text-red-600 font-semibold"
-                : "text-slate-700 hover:bg-slate-50"
-            }
-          `}
-        >
-          <ShieldCheck
-            className={`w-5 h-5 flex-shrink-0 ${isAuditActive ? "text-red-600" : "text-slate-400"}`}
-          />
-          {!collapsed && <span className="text-sm whitespace-nowrap">Audit Trail</span>}
-        </Link>
+          icon={ShieldCheck}
+          label="Audit Trail"
+          isActive={isAuditActive}
+          collapsed={collapsed}
+        />
+
+        {/* ── Super Admin Only Section ── */}
+        {isSuperAdmin && (
+          <>
+            <SidebarDivider />
+
+            <SidebarLink
+              href="/master-data/users"
+              icon={UserCog}
+              label="User Management"
+              isActive={isUsersActive}
+              collapsed={collapsed}
+            />
+            <SidebarLink
+              href="/master-data/customers"
+              icon={BookUser}
+              label="Data Pelanggan"
+              isActive={isCustomersActive}
+              collapsed={collapsed}
+            />
+            <SidebarLink
+              href="/master-data/materials"
+              icon={Package}
+              label="Data Barang Dan Jasa"
+              isActive={isMaterialsActive}
+              collapsed={collapsed}
+            />
+            <SidebarLink
+              href="/master-data/locations"
+              icon={MapPin}
+              label="Data Lokasi"
+              isActive={isLocationsActive}
+              collapsed={collapsed}
+            />
+            <SidebarLink
+              href="/master-data/travel-allowance-rates"
+              icon={Receipt}
+              label="Data Uang Jalan"
+              isActive={isAllowancesActive}
+              collapsed={collapsed}
+            />
+            <SidebarLink
+              href="/master-data/suppliers"
+              icon={Truck}
+              label="Data Pemasok"
+              isActive={isSuppliersActive}
+              collapsed={collapsed}
+            />
+            <SidebarLink
+              href="/master-data/vehicles"
+              icon={Car}
+              label="Data Kendaraan"
+              isActive={isVehiclesActive}
+              collapsed={collapsed}
+            />
+            <SidebarLink
+              href="/master-data/drivers"
+              icon={IdCard}
+              label="Data Sopir"
+              isActive={isDriversActive}
+              collapsed={collapsed}
+            />
+            <SidebarLink
+              href="/master-data/categories"
+              icon={SlidersHorizontal}
+              label="Manajemen Kategori"
+              isActive={isCategoriesActive}
+              collapsed={collapsed}
+            />
+          </>
+        )}
       </nav>
     </aside>
   );

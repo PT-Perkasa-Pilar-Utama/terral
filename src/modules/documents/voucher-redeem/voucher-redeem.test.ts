@@ -45,6 +45,8 @@ const mockVerifyQrToken = mock((token: string) => {
 });
 mock.module("@/lib/qr", () => ({
   verifyQrToken: mockVerifyQrToken,
+  signQrToken: mock(async () => "mocked-token"),
+  newNonce: mock(() => "mocked-nonce"),
 }));
 
 // ── mock db/client (Drizzle mock builder) ──────────────────────────────

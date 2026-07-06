@@ -156,7 +156,7 @@ Two-column grid.
 
 **Initial state (form incomplete):**
 
-- Kembali, Simpan (inactive/gray), Kirim (inactive), Cetak (inactive)
+- Batal, Simpan (inactive/gray), Kirim (inactive), Cetak (inactive)
 - Simpan turns **active (blue)** once all mandatory fields are filled
 
 **On Simpan — success:**
@@ -393,3 +393,9 @@ Files:
 ---
 
 **Bottom-right:** "Kembali" button (outlined, navigates back to list)
+
+---
+
+## Role Access Restrictions
+
+> **Note:** Fieldman 1 role tidak memiliki akses ke menu **Manajemen User**. Menu ini hanya tersedia untuk **Super Admin**. Fieldman 1 hanya dapat mengelola data SPK dan tidak memiliki hak akses untuk menambah, mengedit, atau menghapus akun pengguna lainnya.

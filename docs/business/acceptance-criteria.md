@@ -12,8 +12,8 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 | :------- | :----------------------------------------------------- | :------- |
 | Sprint 1 | US-01, US-02, US-03, US-04, US-13, US-15, US-16        | 57       |
 | Sprint 2 | US-06, US-07, US-08, US-09, US-14                      | 39       |
-| Sprint 3 | US-05, US-10, US-11, US-12, US-17, US-26               | 46       |
-| Sprint 4 | US-18, US-19, US-20, US-21, US-22, US-23, US-24, US-25 | 138      |
+| Sprint 3 | US-05, US-10, US-11, US-12, US-17, US-18, US-19, US-26 | 82       |
+| Sprint 4 | US-20, US-21, US-22, US-23, US-24, US-25               | 102      |
 
 ## Sprint 1
 
@@ -223,18 +223,6 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-17.08 — Menghapus pengguna dari sistem
 - AC-17.09 — Membatalkan penghapusan pengguna dari sistem
 
-### US-26 — Enhancement : Format SPK dan Voucher Uang Jalan (Fieldman 1)
-
-- AC-26.01 — Melihat format Voucher Uang Jalan yang akan dicetak
-- AC-26.02 — Mencetak kembali voucher uang jalan
-- AC-26.03 — Melihat format SPK yang akan dicetak
-
-## Sprint 4
-
-**Goal:** Super Admin manages every master-data entity end-to-end.
-
-[Full bodies →](acceptance-criteria-breakdown/acceptance-criteria-sprint-4.md)
-
 ### US-18 — Master Data Pelanggan (Super Admin)
 
 - AC-18.01 — Mengakses menu Data Pelanggan
@@ -276,6 +264,18 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-19.17 — Menghapus data barang dan jasa
 - AC-19.18 — Batal menghapus data barang dan jasa
 - AC-19.19 — Export tabel data Barang dan Jasa
+
+### US-26 — Enhancement : Format SPK dan Voucher Uang Jalan (Fieldman 1)
+
+- AC-26.01 — Melihat format Voucher Uang Jalan yang akan dicetak
+- AC-26.02 — Mencetak kembali voucher uang jalan
+- AC-26.03 — Melihat format SPK yang akan dicetak
+
+## Sprint 4
+
+**Goal:** Super Admin manages every master-data entity end-to-end.
+
+[Full bodies →](acceptance-criteria-breakdown/acceptance-criteria-sprint-4.md)
 
 ### US-20 — Master Data Lokasi (Super Admin)
 

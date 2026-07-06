@@ -2,15 +2,15 @@
 
 import type { JSX } from "react";
 import { useState, useRef } from "react";
-import { Edit2, Printer, FileText, CheckSquare } from "lucide-react";
+import { Edit2, Printer, FileText, CheckSquare, Banknote } from "lucide-react";
 import { ongoingListApi } from "../ongoing-list.api";
 import type { WorkOrderListItem } from "@/modules/work-orders/work-orders.schema";
 import { useToast } from "@/hooks/use-toast";
 import TableActionMenu, {
   TableActionLink,
   TableActionButton,
-} from "@/components/work-order-list/table-action-menu";
-import type { TableActionMenuRef } from "@/components/work-order-list/table-action-menu";
+} from "@/components/data-table/table-action-menu";
+import type { TableActionMenuRef } from "@/components/data-table/table-action-menu";
 
 export type ActionMenuProps = {
   item: WorkOrderListItem;
@@ -24,13 +24,24 @@ export default function ActionMenu({
   onRefetchAction,
 }: ActionMenuProps): JSX.Element {
   const isFieldman2 = userRole === "fieldman_2";
-  const [isReprinting, setIsReprinting] = useState(false);
+
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isReprintingPrimary, setIsReprintingPrimary] = useState(false);
+  const [isReprintingAdditional, setIsReprintingAdditional] = useState(false);
+
   const actionMenuRef = useRef<TableActionMenuRef>(null);
   const { toast } = useToast();
 
   const hasTravelAllowance = item.travel_allowance_amount > 0;
   const hasAdditionalAllowance = item.additional_travel_allowance_amount > 0;
+
+  const isPrimaryVoucherRedeemed = item.primary_voucher_status === "redeemed";
+  const hasPrimaryVoucherWithKnownStatus =
+    item.primary_voucher_id !== null && item.primary_voucher_status !== null;
+
+  const isAdditionalVoucherRedeemed = item.additional_voucher_status === "redeemed";
+  const hasAdditionalVoucherWithKnownStatus =
+    item.additional_voucher_id !== null && item.additional_voucher_status !== null;
 
   const handleSubmit = async (): Promise<void> => {
     setIsSubmitting(true);
@@ -47,36 +58,30 @@ export default function ActionMenu({
   };
 
   const handleReprintPrimary = async (): Promise<void> => {
-    if (!item.primary_voucher_id) {
-      toast.error("ID Voucher tidak ditemukan");
-      return;
-    }
-
-    setIsReprinting(true);
+    if (!item.primary_voucher_id) return;
+    setIsReprintingPrimary(true);
     const res = await ongoingListApi.reprintPrimaryVoucher(item.primary_voucher_id);
-    setIsReprinting(false);
+    setIsReprintingPrimary(false);
 
     if (res.ok) {
       actionMenuRef.current?.closeMenu();
       window.open(res.data.print_url, "_blank");
+      toast.success("Voucher berhasil dicetak ulang");
     } else {
       toast.error(res.error.message || "Gagal mencetak ulang voucher");
     }
   };
 
   const handleReprintAdditional = async (): Promise<void> => {
-    if (!item.additional_voucher_id) {
-      toast.error("ID Voucher Tambahan tidak ditemukan");
-      return;
-    }
-
-    setIsReprinting(true);
+    if (!item.additional_voucher_id) return;
+    setIsReprintingAdditional(true);
     const res = await ongoingListApi.reprintAdditionalVoucher(item.additional_voucher_id);
-    setIsReprinting(false);
+    setIsReprintingAdditional(false);
 
     if (res.ok) {
       actionMenuRef.current?.closeMenu();
       window.open(res.data.print_url, "_blank");
+      toast.success("Voucher tambahan berhasil dicetak ulang");
     } else {
       toast.error(res.error.message || "Gagal mencetak ulang voucher tambahan");
     }
@@ -124,6 +129,16 @@ export default function ActionMenu({
             Edit SPK
           </TableActionLink>
 
+          {userRole === "super_admin" && isPrimaryVoucherRedeemed && !hasAdditionalAllowance && (
+            <TableActionLink
+              href={`/work-orders/${item.id}/add-allowance`}
+              onClickAction={() => actionMenuRef.current?.closeMenu()}
+              icon={<Banknote size={14} />}
+            >
+              Penambah UJ
+            </TableActionLink>
+          )}
+
           <TableActionLink
             href={`/print/work-orders/${item.id}`}
             target="_blank"
@@ -133,29 +148,33 @@ export default function ActionMenu({
             Reprint SPK
           </TableActionLink>
 
-          {hasTravelAllowance && (
+          {hasTravelAllowance && hasPrimaryVoucherWithKnownStatus && !isPrimaryVoucherRedeemed && (
             <TableActionButton
               onClickAction={handleReprintPrimary}
-              disabled={isReprinting}
-              isLoading={isReprinting}
+              disabled={isReprintingPrimary}
+              isLoading={isReprintingPrimary}
               icon={<Printer size={14} />}
-              title={isReprinting ? "Sedang mencetak ulang voucher" : undefined}
+              title={isReprintingPrimary ? "Sedang mencetak ulang voucher" : undefined}
             >
               Reprint Voucher UJ
             </TableActionButton>
           )}
 
-          {hasAdditionalAllowance && (
-            <TableActionButton
-              onClickAction={handleReprintAdditional}
-              disabled={isReprinting}
-              isLoading={isReprinting}
-              icon={<Printer size={14} />}
-              title={isReprinting ? "Sedang mencetak ulang voucher tambahan" : undefined}
-            >
-              Print Voucher UJ Tambahan
-            </TableActionButton>
-          )}
+          {hasAdditionalAllowance &&
+            hasAdditionalVoucherWithKnownStatus &&
+            !isAdditionalVoucherRedeemed && (
+              <TableActionButton
+                onClickAction={handleReprintAdditional}
+                disabled={isReprintingAdditional}
+                isLoading={isReprintingAdditional}
+                icon={<Printer size={14} />}
+                title={
+                  isReprintingAdditional ? "Sedang mencetak ulang voucher tambahan" : undefined
+                }
+              >
+                Print Voucher UJ Tambahan
+              </TableActionButton>
+            )}
         </>
       )}
     </TableActionMenu>

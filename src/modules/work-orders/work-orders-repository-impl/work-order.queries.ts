@@ -147,6 +147,7 @@ export async function findWorkOrderDetailById(
         id: primaryVoucher.id,
         status: primaryVoucher.status,
         reprintCount: primaryVoucher.reprintCount,
+        qrToken: primaryVoucher.qrToken,
         issuedAt: primaryVoucher.issuedAt,
         redeemedAt: primaryVoucher.redeemedAt,
       },
@@ -155,11 +156,13 @@ export async function findWorkOrderDetailById(
         status: additionalVoucher.status,
         amount: additionalVoucher.amount,
         issuedAt: additionalVoucher.issuedAt,
+        redeemedAt: additionalVoucher.redeemedAt,
       },
       volume: {
         completionDate: workOrderVolumes.completionDate,
         volumeUnit: workOrderVolumes.volumeUnit,
-        density: workOrderVolumes.density,
+        densityTons: workOrderVolumes.densityTons,
+        densityM3: workOrderVolumes.densityM3,
         loadingVolumeTons: workOrderVolumes.loadingVolumeTons,
         unloadingVolumeTons: workOrderVolumes.unloadingVolumeTons,
         loadingVolumeM3: workOrderVolumes.loadingVolumeM3,
@@ -247,6 +250,7 @@ export async function findWorkOrderDetailById(
             id: row.primaryVoucher.id,
             status: row.primaryVoucher.status ?? "active",
             reprintCount: row.primaryVoucher.reprintCount ?? 0,
+            qrToken: row.primaryVoucher.qrToken ?? "",
             issuedAt: row.primaryVoucher.issuedAt,
             redeemedAt: row.primaryVoucher.redeemedAt,
           }
@@ -258,6 +262,7 @@ export async function findWorkOrderDetailById(
             status: row.additionalVoucher.status ?? "active",
             amount: row.additionalVoucher.amount,
             issuedAt: row.additionalVoucher.issuedAt,
+            redeemedAt: row.additionalVoucher.redeemedAt,
           }
         : null,
     volume:
@@ -265,7 +270,8 @@ export async function findWorkOrderDetailById(
         ? {
             completionDate: row.volume.completionDate,
             volumeUnit: row.volume.volumeUnit,
-            density: row.volume.density,
+            densityTons: row.volume.densityTons,
+            densityM3: row.volume.densityM3,
             loadingVolumeTons: row.volume.loadingVolumeTons,
             unloadingVolumeTons: row.volume.unloadingVolumeTons,
             loadingVolumeM3: row.volume.loadingVolumeM3,

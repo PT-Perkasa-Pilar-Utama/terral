@@ -208,7 +208,8 @@ Response 200 (abbreviated):
     "volume": {
       "completion_date": "2026-01-11",
       "volume_unit": "ton",
-      "density": 1.4,
+      "density_tons": 1.4,
+      "density_m3": 1,
       "loading_volume_tons": 35,
       "unloading_volume_tons": 34,
       "loading_volume_m3": 25,
@@ -227,6 +228,31 @@ Response 200 (abbreviated):
         "uploaded_at": "2026-01-11T16:15:00+07:00"
       }
     ],
+    "voucher_redemptions": [
+      {
+        "id": "uuid",
+        "type": "primary",
+        "amount": 500000,
+        "reprint_count": 0,
+        "issued_at": "2026-01-10T09:15:00+07:00",
+        "status": "redeemed",
+        "redeemed_at": "2026-01-10T10:00:00+07:00",
+        "redeemed_by_name": "Dedi"
+      },
+      {
+        "id": "uuid",
+        "type": "additional",
+        "amount": 100000,
+        "reprint_count": 0,
+        "issued_at": "2026-01-10T12:30:00+07:00",
+        "status": "active",
+        "redeemed_at": null,
+        "redeemed_by_name": null
+      }
+    ],
+    "total_vouchers_count": 2,
+    "total_redemptions_count": 1,
+    "total_redeemed_amount": 500000,
     "created_at": "2026-01-10T09:15:00+07:00",
     "updated_at": "2026-01-11T16:20:00+07:00",
     "completed_at": "2026-01-11T16:20:00+07:00"
@@ -247,8 +273,8 @@ Server behavior:
 - Rejects fields outside the caller's role-and-status edit scope with `403 FORBIDDEN` and lists the disallowed fields in `details[]`. See [../technical-specs/06-data-model.md §6.5](../technical-specs/06-data-model.md).
 - Re-validates uniqueness on `delivery_note_number` and `delivery_order_number` if present.
 - If `origin_location_id` or `destination_location_id` change and `has_travel_allowance = true`, re-lookup `travel_allowance_amount` (AC-03.03 behavior).
-- If the work order's primary voucher is `status = 'redeemed'`, any attempt to change `has_travel_allowance` is rejected with `403 FORBIDDEN`. The stored `travel_allowance_amount` may still update on a location change, but no new primary voucher is issued; Super Admin may instead issue `"Uang Jalan Tambahan"` (AC-10.06).
-- Writes audit log per changed field.
+- If the work order's primary voucher is `status = 'redeemed'`, any attempt to change `has_travel_allowance` or `travel_allowance_amount` returns `403 FORBIDDEN` (unless the work order's status is `done`, in which case Super Admin is permitted to edit `has_travel_allowance`, `travel_allowance_amount`, and `additional_travel_allowance_amount` directly for historical correction; this only updates the database columns and leaves the vouchers' redemption records untouched).
+- Writes audit log per changed field (AC-10.16).
 
 Response 200:
 
@@ -298,7 +324,8 @@ Fieldman 2 final `"Kirim"` on the `"Proses SPK"` footer. Transitions `ready_to_p
   "volume": {
     "completion_date": "2026-01-11",
     "volume_unit": "ton",
-    "density": 1.4,
+    "density_tons": 1.4,
+    "density_m3": 1,
     "loading_volume_tons": 35,
     "unloading_volume_tons": 34
   }

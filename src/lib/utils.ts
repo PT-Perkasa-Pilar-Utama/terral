@@ -41,3 +41,17 @@ export function formatDisplayDateIndo(isoStr: string | null): string {
 
   return `${dd} ${mm} ${yyyy}`;
 }
+
+export function formatCurrency(amount: number): string {
+  return `Rp ${amount.toLocaleString("id-ID")}`;
+}
+
+export function truncateUuid(uuid: string, length = 18): string {
+  return uuid.slice(0, length).toUpperCase();
+}
+
+export function formatTime(isoStr: string | null): string {
+  if (!isoStr) return "";
+  const d = new Date(isoStr);
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}

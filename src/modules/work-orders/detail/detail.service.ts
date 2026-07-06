@@ -1,4 +1,8 @@
-import { findWorkOrderDetailById, findWorkOrderAttachments } from "../work-orders.repository";
+import {
+  findWorkOrderDetailById,
+  findWorkOrderAttachments,
+  findVoucherRedemptionsByWorkOrderId,
+} from "../work-orders.repository";
 import { NotFoundError } from "@/lib/errors";
 import { presignedGetUrl } from "@/lib/s3";
 import type { WorkOrderDetail } from "../work-orders.schema";
@@ -50,6 +54,7 @@ export async function detailService(workOrderId: string): Promise<WorkOrderDetai
         status: additionalV.status, // already pre-narrowed by repository shape (F2 compliant)
         amount: Math.round(parseFloat(additionalV.amount ?? "0")),
         issued_at: additionalV.issuedAt ? additionalV.issuedAt.toISOString() : "",
+        redeemed_at: toIsoString(additionalV.redeemedAt),
       }
     : null;
 
@@ -58,7 +63,8 @@ export async function detailService(workOrderId: string): Promise<WorkOrderDetai
     ? {
         completion_date: vol.completionDate ?? "",
         volume_unit: vol.volumeUnit ?? "",
-        density: parseFloat(vol.density ?? "0"),
+        density_tons: parseFloat(vol.densityTons ?? "0"),
+        density_m3: parseFloat(vol.densityM3 ?? "0"),
         loading_volume_tons: parseFloat(vol.loadingVolumeTons ?? "0"),
         unloading_volume_tons: parseFloat(vol.unloadingVolumeTons ?? "0"),
         loading_volume_m3: parseFloat(vol.loadingVolumeM3 ?? "0"),
@@ -75,6 +81,30 @@ export async function detailService(workOrderId: string): Promise<WorkOrderDetai
         name: row.material.name,
       }
     : null;
+
+  const redemptions = await findVoucherRedemptionsByWorkOrderId(workOrderId);
+
+  // total_vouchers_count: sum of reprint_count + 1 for each voucher (active, invalidated, redeemed)
+  let totalVouchersCount = 0;
+  for (const r of redemptions) {
+    totalVouchersCount += r.reprintCount + 1;
+  }
+
+  const totalRedemptionsCount = redemptions.filter((r) => r.status === "redeemed").length;
+  const totalRedeemedAmount = redemptions
+    .filter((r) => r.status === "redeemed")
+    .reduce((sum, r) => sum + Math.round(parseFloat(r.amount)), 0);
+
+  const mappedRedemptions = redemptions.map((r) => ({
+    id: r.id,
+    type: r.type,
+    amount: Math.round(parseFloat(r.amount)),
+    reprint_count: r.reprintCount,
+    issued_at: r.issuedAt.toISOString(),
+    status: r.status,
+    redeemed_at: toIsoString(r.redeemedAt),
+    redeemed_by_name: r.redeemedByName,
+  }));
 
   return {
     id: row.id,
@@ -119,5 +149,9 @@ export async function detailService(workOrderId: string): Promise<WorkOrderDetai
     additional_voucher: additionalVoucherData,
     volume: volumeData,
     attachments: mappedAttachments,
+    voucher_redemptions: mappedRedemptions,
+    total_vouchers_count: totalVouchersCount,
+    total_redemptions_count: totalRedemptionsCount,
+    total_redeemed_amount: totalRedeemedAmount,
   };
 }

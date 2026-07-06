@@ -2,8 +2,8 @@
 
 import type { JSX } from "react";
 import { useReadyListPresenter } from "./ready-list.presenter";
-import FilterBar from "@/components/work-order-list/filter-bar";
-import Pagination from "@/components/work-order-list/pagination";
+import FilterBar from "@/features/work-orders/components/work-order-filter-bar";
+import Pagination from "@/components/data-table/pagination";
 import ListTable from "./ready-impl/list-table";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";

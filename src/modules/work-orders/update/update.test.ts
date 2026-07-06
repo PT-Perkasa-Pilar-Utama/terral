@@ -113,6 +113,57 @@ describe("updateService validations and execution", () => {
       expect(result.id).toBe("wo-uuid");
       expect(mockState.updateFieldsCalled).not.toBeNull();
     });
+
+    it("allows Super Admin to edit Section I fields when status is done", async () => {
+      mockState.mockWorkOrder = { ...BASE_WORK_ORDER, status: "done" };
+
+      const result = await updateService({
+        workOrderId: "wo-uuid",
+        payload: {
+          order_date: "2026-01-12",
+          delivery_note_number: "2600099",
+        },
+        actorId: "actor-1",
+        actorRole: "super_admin",
+        ipAddress: "127.0.0.1",
+      });
+
+      expect(result.id).toBe("wo-uuid");
+      expect(mockState.updateFieldsCalled?.orderDate).toBe("2026-01-12");
+      expect(mockState.updateFieldsCalled?.deliveryNoteNumber).toBe("2600099");
+    });
+
+    it("rejects Fieldman 1 trying to edit Section I fields when status is done", async () => {
+      mockState.mockWorkOrder = { ...BASE_WORK_ORDER, status: "done" };
+
+      await expect(
+        updateService({
+          workOrderId: "wo-uuid",
+          payload: { order_date: "2026-01-12" },
+          actorId: "actor-1",
+          actorRole: "fieldman_1",
+          ipAddress: "127.0.0.1",
+        }),
+      ).rejects.toThrow(
+        new DomainError("FORBIDDEN", "Anda tidak memiliki akses untuk tindakan ini", 403),
+      );
+    });
+
+    it("rejects Fieldman 2 trying to edit Section I fields when status is done", async () => {
+      mockState.mockWorkOrder = { ...BASE_WORK_ORDER, status: "done" };
+
+      await expect(
+        updateService({
+          workOrderId: "wo-uuid",
+          payload: { order_date: "2026-01-12" },
+          actorId: "actor-1",
+          actorRole: "fieldman_2",
+          ipAddress: "127.0.0.1",
+        }),
+      ).rejects.toThrow(
+        new DomainError("FORBIDDEN", "Anda tidak memiliki akses untuk tindakan ini", 403),
+      );
+    });
   });
 
   describe("Business validation constraints", () => {
@@ -186,7 +237,7 @@ describe("updateService validations and execution", () => {
       );
     });
 
-    it("recalculates travel allowance amount and updates active voucher amount on location change", async () => {
+    it("recalculates travel allowance amount and invalidates old voucher to create a new one on location change", async () => {
       mockState.mockWorkOrder = { ...BASE_WORK_ORDER };
       mockState.mockRates = [
         {
@@ -206,7 +257,8 @@ describe("updateService validations and execution", () => {
       });
 
       expect(mockState.updateFieldsCalled?.travelAllowanceAmount).toBe("600000.00");
-      expect(mockState.updateVoucherAmountCalled?.amount).toBe("600000.00");
+      expect(mockState.invalidateVoucherCalled).toBe("voucher-1");
+      expect(mockState.insertVoucherCalled?.amount).toBe("600000.00");
     });
 
     it("invalidates voucher if travel allowance is toggled off", async () => {
@@ -231,6 +283,7 @@ describe("updateService validations and execution", () => {
           id: "voucher-1",
           status: "redeemed" as const,
           reprintCount: 0,
+          qrToken: "voucher-1-token",
           issuedAt: new Date(),
           redeemedAt: new Date(),
         },
@@ -240,6 +293,36 @@ describe("updateService validations and execution", () => {
         updateService({
           workOrderId: "wo-uuid",
           payload: { has_travel_allowance: false },
+          actorId: "actor-1",
+          actorRole: "super_admin",
+          ipAddress: "127.0.0.1",
+        }),
+      ).rejects.toThrow(
+        new DomainError(
+          "FORBIDDEN",
+          "Uang jalan dimuka tidak dapat diubah karena sudah dicairkan",
+          403,
+        ),
+      );
+    });
+
+    it("rejects travel_allowance_amount change when primary voucher is redeemed", async () => {
+      mockState.mockWorkOrder = {
+        ...BASE_WORK_ORDER,
+        primaryVoucher: {
+          id: "voucher-1",
+          status: "redeemed" as const,
+          reprintCount: 0,
+          qrToken: "voucher-1-token",
+          issuedAt: new Date(),
+          redeemedAt: new Date(),
+        },
+      };
+
+      await expect(
+        updateService({
+          workOrderId: "wo-uuid",
+          payload: { travel_allowance_amount: 600000 },
           actorId: "actor-1",
           actorRole: "super_admin",
           ipAddress: "127.0.0.1",
@@ -273,7 +356,157 @@ describe("updateService validations and execution", () => {
       });
 
       expect(mockState.updateFieldsCalled?.travelAllowanceAmount).toBe("500000.00");
-      expect(mockState.updateVoucherAmountCalled).toBeNull();
+    });
+
+    it("allows Super Admin to edit travel_allowance_amount directly", async () => {
+      mockState.mockWorkOrder = { ...BASE_WORK_ORDER };
+
+      await updateService({
+        workOrderId: "wo-uuid",
+        payload: { travel_allowance_amount: 450000 },
+        actorId: "actor-1",
+        actorRole: "super_admin",
+        ipAddress: "127.0.0.1",
+      });
+
+      expect(mockState.updateFieldsCalled?.travelAllowanceAmount).toBe("450000.00");
+      expect(mockState.invalidateVoucherCalled).toBe("voucher-1");
+      expect(mockState.insertVoucherCalled?.amount).toBe("450000.00");
+    });
+
+    it("allows Super Admin to edit travel_allowance_amount on done status even if primary voucher is redeemed without regenerating voucher", async () => {
+      mockState.mockWorkOrder = {
+        ...BASE_WORK_ORDER,
+        status: "done",
+        primaryVoucher: {
+          id: "voucher-1",
+          status: "redeemed" as const,
+          reprintCount: 0,
+          qrToken: "voucher-1-token",
+          issuedAt: new Date(),
+          redeemedAt: new Date(),
+        },
+      };
+
+      await updateService({
+        workOrderId: "wo-uuid",
+        payload: { travel_allowance_amount: 450000 },
+        actorId: "actor-1",
+        actorRole: "super_admin",
+        ipAddress: "127.0.0.1",
+      });
+
+      expect(mockState.updateFieldsCalled?.travelAllowanceAmount).toBe("450000.00");
+      expect(mockState.invalidateVoucherCalled).toBeNull();
+      expect(mockState.insertVoucherCalled).toBeNull();
+    });
+
+    it("allows Super Admin to edit additional_travel_allowance_amount on done status when primary voucher is redeemed", async () => {
+      mockState.mockWorkOrder = {
+        ...BASE_WORK_ORDER,
+        status: "done",
+        primaryVoucher: {
+          id: "voucher-1",
+          status: "redeemed" as const,
+          reprintCount: 0,
+          qrToken: "voucher-1-token",
+          issuedAt: new Date(),
+          redeemedAt: new Date(),
+        },
+      };
+
+      await updateService({
+        workOrderId: "wo-uuid",
+        payload: { additional_travel_allowance_amount: 200000 },
+        actorId: "actor-1",
+        actorRole: "super_admin",
+        ipAddress: "127.0.0.1",
+      });
+
+      expect(mockState.insertVoucherCalled?.amount).toBe("200000.00");
+      expect(mockState.insertVoucherCalled?.type).toBe("additional");
+      expect(mockAuditLog).toHaveBeenCalled();
+    });
+
+    it("throws ConflictError when editing additional_travel_allowance_amount but primary voucher is NOT redeemed", async () => {
+      mockState.mockWorkOrder = {
+        ...BASE_WORK_ORDER,
+        status: "done",
+        primaryVoucher: {
+          id: "voucher-1",
+          status: "active" as const,
+          reprintCount: 0,
+          qrToken: "voucher-1-token",
+          issuedAt: new Date(),
+          redeemedAt: null,
+        },
+      };
+
+      await expect(
+        updateService({
+          workOrderId: "wo-uuid",
+          payload: { additional_travel_allowance_amount: 200000 },
+          actorId: "actor-1",
+          actorRole: "super_admin",
+          ipAddress: "127.0.0.1",
+        }),
+      ).rejects.toThrow(
+        new ConflictError("PRIMARY_VOUCHER_NOT_REDEEMED", "Uang jalan dimuka belum dicairkan"),
+      );
+    });
+
+    it("regenerates voucher if driver changes on SPK edit", async () => {
+      mockState.mockWorkOrder = { ...BASE_WORK_ORDER };
+
+      await updateService({
+        workOrderId: "wo-uuid",
+        payload: { driver_id: "drv-new-uuid" },
+        actorId: "actor-1",
+        actorRole: "fieldman_1",
+        ipAddress: "127.0.0.1",
+      });
+
+      expect(mockState.invalidateVoucherCalled).toBe("voucher-1");
+      expect(mockState.insertVoucherCalled?.amount).toBe("500000.00");
+    });
+
+    it("allows Fieldman 2 to edit volume in done status", async () => {
+      mockState.mockWorkOrder = {
+        ...BASE_WORK_ORDER,
+        status: "done",
+        volume: {
+          completionDate: "2026-01-11",
+          volumeUnit: "ton",
+          densityTons: "1.400",
+          densityM3: "1.000",
+          loadingVolumeTons: "35.000",
+          unloadingVolumeTons: "38.000",
+          loadingVolumeM3: "25.000",
+          unloadingVolumeM3: "27.143",
+          volumeDifferenceTons: "3.000",
+          volumeDifferenceM3: "2.143",
+        },
+      };
+
+      const result = await updateService({
+        workOrderId: "wo-uuid",
+        payload: {
+          volume: {
+            completion_date: "2026-01-12",
+            volume_unit: "ton",
+            density_tons: 1.5,
+            density_m3: 1,
+            loading_volume_tons: 45,
+            unloading_volume_tons: 48,
+          },
+        },
+        actorId: "actor-2",
+        actorRole: "fieldman_2",
+        ipAddress: "127.0.0.1",
+      });
+
+      expect(result.id).toBe("wo-uuid");
+      expect(mockAuditLog).toHaveBeenCalled();
     });
   });
 
@@ -306,6 +539,47 @@ describe("updateService validations and execution", () => {
       expect(auditPayload.action).toBe("update");
       expect(auditPayload.beforeState).toEqual({ delivery_note_number: "2600018" });
       expect(auditPayload.afterState).toEqual({ delivery_note_number: "2600099" });
+      expect(auditPayload.ipAddress).toBe("192.168.1.5");
+    });
+
+    it("logs regenerate_voucher audit log inside transaction when active voucher is rotated on edit", async () => {
+      mockState.mockWorkOrder = { ...BASE_WORK_ORDER };
+
+      await updateService({
+        workOrderId: "wo-uuid",
+        payload: { driver_id: "drv-new-uuid" },
+        actorId: "actor-1",
+        actorRole: "fieldman_1",
+        ipAddress: "192.168.1.5",
+      });
+
+      // There should be 2 audit log calls:
+      // 1. work_order update
+      // 2. regenerate_voucher update
+      expect(mockAuditLog).toHaveBeenCalled();
+      const calls = mockAuditLog.mock.calls;
+      expect(calls.length).toBe(2);
+
+      const voucherRegenCall = calls.find((call) => {
+        const payload = call?.[1] as Record<string, unknown>;
+        return payload?.action === "regenerate_voucher";
+      });
+
+      expect(voucherRegenCall).toBeDefined();
+      const auditPayload = voucherRegenCall?.[1] as Record<string, unknown>;
+      expect(auditPayload.userId).toBe("actor-1");
+      expect(auditPayload.module).toBe("documents");
+      expect(auditPayload.entityType).toBe("voucher");
+      expect(auditPayload.beforeState).toEqual({
+        id: "voucher-1",
+        status: "active",
+        qr_token: "voucher-1-token",
+      });
+      expect(auditPayload.afterState).toEqual({
+        id: expect.any(String),
+        status: "active",
+        qr_token: "mocked-qr-token",
+      });
       expect(auditPayload.ipAddress).toBe("192.168.1.5");
     });
   });

@@ -1,8 +1,9 @@
 import { apiFetch, apiFetchText } from "@/lib/api-client";
 import type { ApiResult } from "@/lib/api-client";
 import type { WorkOrderListItem } from "@/modules/work-orders/work-orders.schema";
-import type { VoucherReprintResponse } from "@/modules/documents/voucher-reprint/voucher-reprint.schema";
 import type { SubmitWorkOrderResponse } from "@/modules/work-orders/submit/submit.schema";
+import type { VoucherReprintResponse } from "@/modules/documents/voucher-reprint/voucher-reprint.schema";
+import type { AdditionalVoucherReprintResponse } from "@/modules/documents/additional-voucher-reprint/additional-voucher-reprint.schema";
 
 export type OngoingListMeta = {
   page: number;
@@ -65,19 +66,17 @@ export const ongoingListApi = {
     });
   },
 
-  async reprintPrimaryVoucher(
-    voucherId: string,
-  ): Promise<ApiResult<VoucherReprintResponse["data"]>> {
-    return apiFetch<VoucherReprintResponse["data"]>(`/documents/vouchers/${voucherId}/reprint`, {
+  async reprintPrimaryVoucher(id: string): Promise<ApiResult<VoucherReprintResponse["data"]>> {
+    return apiFetch<VoucherReprintResponse["data"]>(`/documents/vouchers/${id}/reprint`, {
       method: "POST",
     });
   },
 
   async reprintAdditionalVoucher(
-    voucherId: string,
-  ): Promise<ApiResult<VoucherReprintResponse["data"]>> {
-    return apiFetch<VoucherReprintResponse["data"]>(
-      `/documents/additional-vouchers/${voucherId}/reprint`,
+    id: string,
+  ): Promise<ApiResult<AdditionalVoucherReprintResponse["data"]>> {
+    return apiFetch<AdditionalVoucherReprintResponse["data"]>(
+      `/documents/additional-vouchers/${id}/reprint`,
       {
         method: "POST",
       },

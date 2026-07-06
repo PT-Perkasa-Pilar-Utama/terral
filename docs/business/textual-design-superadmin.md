@@ -244,3 +244,538 @@ Identical structure to other Edit SPK forms — two-column, all fields pre-fille
 | SPK    | Update | TO.INT.25TH0-1234 | Jenis Kendaraan | Internal  | Eksternal | Yanto | Wed, 06 Dec 2025 | 192.168.0.10 |
 
 No action column. Read-only view. No pagination visible in this state.
+
+---
+
+## User Management Page (Super Admin only)
+
+**Pre-condition:** User clicks "User Management" from the sidebar.
+
+**Page title:** "USER MANAGEMENT"
+
+**Description:** "Halaman ini memungkinkan Anda untuk memantau perubahan data sistem, termasuk informasi tentang perubahan yang terjadi."
+
+---
+
+### Filter & Action Bar
+
+**Search input:** placeholder "Search here"
+
+**Button (right-aligned):** "+ Tambah User"
+
+---
+
+### Table
+
+**Columns:** Nama | Username | Password | Role | Action
+
+Password ditampilkan tersembunyi sebagai `***` (tidak pernah ditampilkan dalam bentuk plaintext).
+
+Role ditampilkan sebagai badge berwarna:
+
+- Fieldman 1 — hijau
+- Fieldman 2 — ungu
+- Superadmin — biru
+
+**Example rows:**
+
+| Nama            | Username   | Password | Role       | Action |
+| --------------- | ---------- | -------- | ---------- | ------ |
+| Wawan Frimawan  | wa.one     | `***`    | Fieldman 1 | `···`  |
+| Tugimin Saputro | two.giemin | `***`    | Fieldman 2 | `···`  |
+| Superadmin      | admin      | `***`    | Superadmin | `···`  |
+
+**Action dropdown (`···`):**
+
+- Update
+- Delete
+
+---
+
+## Tambah Baru Side Panel (Super Admin)
+
+**Pre-condition:** User clicks "Tambah User" button.
+
+**Panel type:** Side drawer dari kanan (popside), lebar 500px.
+
+**Panel title:** "TAMBAH BARU"
+
+**Description:** "Please fill out form below correctly"
+
+---
+
+### Form
+
+**Nama** — text input, placeholder "Type here", mandatory
+
+**Username** — text input, placeholder "Type here", mandatory
+
+**Password** — text input, placeholder "Type here", mandatory
+
+**Role** — dropdown, placeholder "Select role", mandatory, options:
+
+- "Fieldman 1"
+- "Fieldman 2"
+- "Superadmin"
+
+---
+
+### Buttons
+
+- Cancel (outlined)
+- **Simpan (blue)**
+
+---
+
+### Notifications
+
+**On Simpan — success:**
+
+- Green banner full-width di bagian atas konten: _"User berhasil ditambahkan"_
+- Panel closes
+- Table refreshes with new user row
+
+---
+
+## Update Data Side Panel (Super Admin)
+
+**Pre-condition:** User clicks "Update" from `···` action dropdown on any table row.
+
+**Panel type:** Side drawer dari kanan (popside), lebar 500px.
+
+**Panel title:** "UPDATE DATA"
+
+**Description:** "Please fill out form below correctly"
+
+---
+
+### Form
+
+**Nama** — text input, pre-filled with existing data, editable
+
+**Username** — text input, pre-filled with existing data, editable
+
+**Password** — text input, empty by default, editable
+
+**Role** — dropdown, pre-filled with current role, editable, options:
+
+- "Fieldman 1"
+- "Fieldman 2"
+- "Superadmin"
+
+---
+
+### Buttons
+
+- Cancel (outlined)
+- **Simpan (blue)**
+
+---
+
+### Notifications
+
+**On Simpan — success:**
+
+- Green banner full-width di bagian atas konten: _"User berhasil diperbarui"_
+- Panel closes
+- Table refreshes with updated data
+
+---
+
+## Hapus Pengguna Confirmation Modal (Super Admin)
+
+**Pre-condition:** User clicks "Delete" from `···` action dropdown.
+
+**Modal title:** "Hapus pengguna" dengan icon trash (red)
+
+**Description:** "Apa Anda yakin ingin menghapus **[username]** ini?"
+
+Username ditampilkan dalam **bold** di dalam kalimat konfirmasi.
+
+---
+
+### Buttons
+
+- Batal (outlined)
+- **Ya, hapus (red, active)**
+
+---
+
+### Notifications
+
+**On Ya, hapus — success:**
+
+- Green banner full-width di bagian atas konten: _"User berhasil dihapus"_
+- Modal closes
+- Table refreshes — row dihapus
+
+**On Batal:**
+
+- Modal closes
+- Tidak ada perubahan data
+
+---
+
+## Data Pelanggan Page (Super Admin only)
+
+**Pre-condition:** User clicks "Data Pelanggan" from the sidebar.
+
+**Page title:** "DATA PELANGGAN"
+
+**Description:** "Halaman ini memungkinkan Anda untuk memantau perubahan data pelanggan secara menyeluruh."
+
+**Header button (top-right):** "Download Template" dengan icon download
+
+---
+
+### Filter & Action Bar
+
+**Search input:** placeholder "Search here"
+
+**Buttons (right-aligned, kiri ke kanan):** Export Data | Import Data | + Tambah Pelanggan
+
+---
+
+### Table
+
+**Columns (all sortable, ↑↓ icon):** Kode ID Pelanggan | Nama Pelanggan | Kategori Pelanggan | Inisial Pelanggan | Action
+
+**Example rows:**
+
+| Kode ID Pelanggan | Nama Pelanggan                    | Kategori Pelanggan | Inisial Pelanggan | Action |
+| ----------------- | --------------------------------- | ------------------ | ----------------- | ------ |
+| CUST0001          | ADHIMIX RMC INDONESIA, PT         | PERUSAHAAN         | ARI               | `···`  |
+| CUST0002          | BANGKIT JAYA SAMPURNA, PT         | PERUSAHAAN         | BJS               | `···`  |
+| CUST0003          | BANGUN RANCANG INDONESIA KITA, PT | PERUSAHAAN         | BRIK              | `···`  |
+| CUST0004          | BRANTAS ABIPRAYA, PT              | PERUSAHAAN         | ABIP              | `···`  |
+| CUST0005          | FARIKA BETON, PT                  | PERUSAHAAN         | FRKA              | `···`  |
+| CUST0006          | HAKAASTON, PT                     | PERUSAHAAN         | HAKA              | `···`  |
+| CUST0007          | MANDIRI SEJAHTERA SENTRA, PT      | PERUSAHAAN         | MSS               | `···`  |
+| CUST0008          | NINDYA BETON, PT                  | PERUSAHAAN         | NDYA              | `···`  |
+| CUST0009          | PIONIR BETON INDUSTRI, PT         | PERUSAHAAN         | PION              | `···`  |
+| CUST0010          | RIFKI SUHENDAR, BPK               | PERORANGAN         | RSU               | `···`  |
+
+**Action dropdown (`···`):**
+
+- Update
+- Delete
+
+---
+
+## Tambah Baru Side Panel — Data Pelanggan
+
+**Pre-condition:** User clicks "+ Tambah Pelanggan" button.
+
+**Panel type:** Side drawer dari kanan (popside), lebar 500px.
+
+**Panel title:** "TAMBAH BARU"
+
+**Description:** "Please fill out form below correctly"
+
+---
+
+### Form
+
+**Nama Pelanggan** — text input, placeholder "Type here", mandatory
+
+**Kategori Pelanggan** — dropdown, placeholder "Select", mandatory
+
+**Inisial Pelanggan** — text input, placeholder "Type here", mandatory
+
+---
+
+### Buttons
+
+- Cancel (outlined)
+- **Simpan (blue)**
+
+---
+
+### Notifications
+
+**On Simpan — success:**
+
+- Green banner full-width di bagian atas konten: _"Data pelanggan berhasil ditambahkan"_
+- Panel closes
+- Table refreshes with new row
+
+**On Simpan — failure (duplicate):**
+
+- Red banner di dalam panel: _"Pelanggan sudah pernah ditambahkan"_
+- Field Nama Pelanggan outlined red
+- Panel stays open for correction
+
+---
+
+## Update Data Side Panel — Data Pelanggan
+
+**Pre-condition:** User clicks "Update" from `···` action dropdown.
+
+**Panel type:** Side drawer dari kanan (popside), lebar 500px.
+
+**Panel title:** "UPDATE DATA"
+
+**Description:** "Please fill out form below correctly"
+
+---
+
+### Form
+
+**Nama Pelanggan** — text input, pre-filled with existing data, editable
+
+**Kategori Pelanggan** — dropdown, pre-filled with existing value, editable
+
+**Inisial Pelanggan** — text input, pre-filled with existing data, editable
+
+---
+
+### Buttons
+
+- Cancel (outlined)
+- **Simpan (blue)**
+
+---
+
+### Notifications
+
+**On Simpan — success:**
+
+- Green banner full-width di bagian atas konten: _"Data pelanggan berhasil diperbarui"_
+- Panel closes
+- Table refreshes with updated row
+
+---
+
+## Hapus Pelanggan Confirmation Modal
+
+**Pre-condition:** User clicks "Delete" from `···` action dropdown.
+
+**Modal title:** "Hapus pengguna" dengan icon trash (red)
+
+**Description:** "Apa Anda yakin ingin menghapus **[nama pelanggan]** ini?"
+
+Nama pelanggan ditampilkan dalam **bold** di dalam kalimat konfirmasi.
+
+---
+
+### Buttons
+
+- Batal (outlined)
+- **Ya, hapus (red, active)**
+
+---
+
+### Notifications
+
+**On Ya, hapus — success:**
+
+- Green banner full-width di bagian atas konten: _"Data pelanggan berhasil dihapus"_
+- Modal closes
+- Table refreshes — row dihapus
+
+**On Batal:**
+
+- Modal closes
+- Tidak ada perubahan data
+
+---
+
+## Import Data — Data Pelanggan
+
+**Pre-condition:** User clicks "Import Data" button. File picker terbuka.
+
+File yang diterima: format Excel (.xlsx). Setelah file dipilih, sistem memproses dan menampilkan notifikasi di banner atas.
+
+### Import Notifications
+
+**Format salah:**
+
+- Red banner: _"File harus memiliki format Excel"_
+
+**Ukuran file melebihi batas:**
+
+- Red banner: _"File maksimal memiliki ukuran 5 MB"_
+
+**Data duplikat ditemukan:**
+
+- Red banner: _"File gagal tersimpan. Terdapat [N] data duplikat. Data duplikat di [daftar nomor baris]"_
+
+---
+
+## Data Barang Dan Jasa Page (Super Admin only)
+
+**Pre-condition:** User clicks "Data Barang Dan Jasa" from the sidebar.
+
+**Page title:** "DATA BARANG DAN JASA"
+
+**Description:** "Halaman ini memungkinkan Anda untuk memantau perubahan data barang dan jasa secara menyeluruh."
+
+**Header button (top-right):** "Download Template" dengan icon download
+
+---
+
+### Filter & Action Bar
+
+**Search input:** placeholder "Search here"
+
+**Buttons (right-aligned, kiri ke kanan):** Export Data | Import Data | + Tambah Barang dan Jasa
+
+---
+
+### Table
+
+**Columns (all sortable, ↑↓ icon):** Kode ID Barang | Nama Barang Dan Jasa | Kategori Barang Dan Jasa | Action
+
+**Example rows:**
+
+| Kode ID Barang | Nama Barang Dan Jasa               | Kategori Barang Dan Jasa | Action |
+| -------------- | ---------------------------------- | ------------------------ | ------ |
+| BMI-001        | ABU BATU 0-5 MM EX BMI             | MATERIAL BATU            | `···`  |
+| TBM-001        | BASE COURSE 0-50 MM EX TBM         | MATERIAL BATU            | `···`  |
+| BMI-002        | BASE COURSE A 0-30 MM EX BMI       | MATERIAL CAMPURAN        | `···`  |
+| BMI-003        | BASE COURSE B 0-50 MM EX BMI       | MATERIAL CAMPURAN        | `···`  |
+| BMI-004        | BATU MAKADAM JUMBO 0-300 MM EX BMI | MATERIAL BATU            | `···`  |
+| CLG-001        | PASIR AYAK EX CILEGON              | MATERIAL PASIR           | `···`  |
+| BMI-005        | PASIR AYAK EX BMI                  | MATERIAL PASIR           | `···`  |
+| BMI-006        | PASIR CUCI EX BMI                  | MATERIAL PASIR           | `···`  |
+| CLG-002        | PASIR CUCI EX CILEGON              | MATERIAL PASIR           | `···`  |
+| BMI-007        | BATU SCREENING 5-12 MM EX BMI      | MATERIAL BATU            | `···`  |
+
+**Action dropdown (`···`):**
+
+- Update
+- Delete
+
+---
+
+## Tambah Baru Side Panel — Data Barang Dan Jasa
+
+**Pre-condition:** User clicks "+ Tambah Barang dan Jasa" button.
+
+**Panel type:** Side drawer dari kanan (popside), lebar 500px.
+
+**Panel title:** "TAMBAH BARU"
+
+**Description:** "Please fill out form below correctly"
+
+---
+
+### Form
+
+**Kode ID Barang Dan Jasa** — text input, placeholder "Type here", mandatory
+
+**Nama Barang Dan Jasa** — text input, placeholder "Type here", mandatory
+
+**Kategori Barang Dan Jasa** — dropdown, placeholder "Select", mandatory
+
+---
+
+### Buttons
+
+- Cancel (outlined)
+- **Simpan (blue)**
+
+---
+
+### Notifications
+
+**On Simpan — success:**
+
+- Green banner full-width di bagian atas konten: _"Data barang dan jasa berhasil ditambahkan"_
+- Panel closes
+- Table refreshes with new row
+
+---
+
+## Update Data Side Panel — Data Barang Dan Jasa
+
+**Pre-condition:** User clicks "Update" from `···` action dropdown.
+
+**Panel type:** Side drawer dari kanan (popside), lebar 500px.
+
+**Panel title:** "UPDATE DATA"
+
+**Description:** "Please fill out form below correctly"
+
+---
+
+### Form
+
+**Kode ID Barang Dan Jasa** — text input, pre-filled with existing data, editable
+
+**Nama Barang Dan Jasa** — text input, pre-filled with existing data, editable
+
+**Kategori Barang Dan Jasa** — dropdown, pre-filled with existing value, editable
+
+---
+
+### Buttons
+
+- Cancel (outlined)
+- **Simpan (blue)**
+
+---
+
+### Notifications
+
+**On Simpan — success:**
+
+- Green banner full-width di bagian atas konten: _"Data barang dan jasa berhasil diperbarui"_
+- Panel closes
+- Table refreshes with updated row
+
+---
+
+## Hapus Data Barang Dan Jasa Confirmation Modal
+
+**Pre-condition:** User clicks "Delete" from `···` action dropdown.
+
+**Modal title:** "Hapus pengguna" dengan icon trash (red)
+
+**Description:** "Apa Anda yakin ingin menghapus **[nama barang]** ini?"
+
+Nama barang ditampilkan dalam **bold** di dalam kalimat konfirmasi.
+
+---
+
+### Buttons
+
+- Batal (outlined)
+- **Ya, hapus (red, active)**
+
+---
+
+### Notifications
+
+**On Ya, hapus — success:**
+
+- Green banner full-width di bagian atas konten: _"Data barang dan jasa berhasil dihapus"_
+- Modal closes
+- Table refreshes — row dihapus
+
+**On Batal:**
+
+- Modal closes
+- Tidak ada perubahan data
+
+---
+
+## Import Data — Data Barang Dan Jasa
+
+**Pre-condition:** User clicks "Import Data" button. File picker terbuka.
+
+File yang diterima: format Excel (.xlsx). Setelah file dipilih, sistem memproses dan menampilkan notifikasi di banner atas.
+
+### Import Notifications
+
+**Format salah:**
+
+- Red banner: _"File harus memiliki format Excel"_
+
+**Ukuran file melebihi batas:**
+
+- Red banner: _"File maksimal memiliki ukuran 5 MB"_
+
+**Data duplikat ditemukan:**
+
+- Red banner: _"File gagal tersimpan. Terdapat [N] data duplikat. Data duplikat di [daftar nomor baris]"_

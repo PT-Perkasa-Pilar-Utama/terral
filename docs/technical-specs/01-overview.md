@@ -38,7 +38,7 @@ Phase 1 in-scope items grouped by the module that owns them. Out-of-scope items 
 ### Documents
 
 - Print HTML for SPK (2 copies per AC-04.01) and voucher (1 copy, with QR).
-- Reprint voucher generates a new QR and invalidates the previous QR.
+- Reprint voucher increments `reprint_count` and keeps same QR (AC-26.02). QR is only refreshed when QR-relevant fields change (Nominal UJ, Nama Sopir, Nomor Kendaraan, Alamat Asal, Alamat Tujuan).
 - QR redeem callback moves the voucher to `redeemed` and hides the reprint action.
 - Print HTML for `"Uang Jalan Tambahan"` voucher is independent of the primary voucher.
 

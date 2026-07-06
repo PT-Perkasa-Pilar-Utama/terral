@@ -1,7 +1,8 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import type { JSX } from "react";
-import { Loader2, ArrowLeft, Circle } from "lucide-react";
+import { Loader2, ArrowLeft, Circle, TicketCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import type { WorkOrderDetail } from "@/modules/work-orders/work-orders.schema";
 import { PageContainer } from "@/components/page-container";
@@ -9,40 +10,58 @@ import { PageHeader } from "@/components/page-header";
 import { PageContent } from "@/components/page-content";
 import { AccordionSection } from "@/components/accordion-section";
 import { Badge } from "@/components/badge";
-import type { BadgeVariant } from "@/components/badge";
 import Button from "@/components/button";
+import { useWorkOrderSidebar } from "@/contexts/work-order-sidebar-context";
 import { useDetailSpkPresenter } from "./detail-spk.presenter";
 import { SectionOneDataGrid } from "@/features/work-orders/process/process-spk-impl/section-one-data-grid";
-import type { VoucherStatus } from "@terral/shared";
-import { getWorkOrderBackRoute } from "@/features/work-orders/routing";
+import { SectionTwoVolumeReadOnly } from "./detail-spk-impl/section-two-volume-readonly";
+import { SectionThreeAttachmentsReadOnly } from "./detail-spk-impl/section-three-attachments-readonly";
+import { VOUCHER_STATUS_PILL_LABEL } from "@terral/shared";
+import { getWorkOrderBackRoute, getSpkDisplayNumber } from "@/features/work-orders/routing";
+import { VOUCHER_STATUS_VARIANT } from "@/features/work-orders/voucher-badge";
+import { RedemptionHistoryModal } from "./detail-spk-impl/redemption-history-modal";
 
 export type DetailSpkViewProps = {
   workOrderId: string;
 };
 
-type VoucherStatusConfig = {
-  label: string;
-  variant: BadgeVariant;
-};
+function VoucherHeaderSlot({
+  workOrder,
+  onOpenHistoryAction,
+}: {
+  workOrder: WorkOrderDetail;
+  onOpenHistoryAction: () => void;
+}): JSX.Element | null {
+  const primaryVoucher = workOrder.primary_voucher;
+  const additionalVoucher = workOrder.additional_voucher;
 
-const VOUCHER_STATUS_MAP: Record<VoucherStatus, VoucherStatusConfig> = {
-  redeemed: { label: "Voucher Ditukarkan", variant: "success" },
-  active: { label: "Voucher Aktif", variant: "info" },
-  invalidated: { label: "Voucher Dibatalkan", variant: "warning" },
-};
-
-function VoucherHeaderSlot({ workOrder }: { workOrder: WorkOrderDetail }): JSX.Element | null {
-  const voucher = workOrder.primary_voucher;
-  if (!voucher) return null;
-
-  const config = VOUCHER_STATUS_MAP[voucher.status];
+  if (!primaryVoucher && !additionalVoucher) return null;
 
   return (
     <>
-      <Badge variant={config.variant}>
-        <Circle size={8} strokeWidth={4} className="mr-1.5" />
-        {config.label}
-      </Badge>
+      {primaryVoucher && (
+        <Badge variant={VOUCHER_STATUS_VARIANT[primaryVoucher.status]}>
+          <Circle size={8} strokeWidth={4} className="mr-1.5" />
+          Voucher {VOUCHER_STATUS_PILL_LABEL[primaryVoucher.status]}
+        </Badge>
+      )}
+      {additionalVoucher && (
+        <Badge variant={VOUCHER_STATUS_VARIANT[additionalVoucher.status]} className="ml-2">
+          <Circle size={8} strokeWidth={4} className="mr-1.5" />
+          Voucher Tambahan {VOUCHER_STATUS_PILL_LABEL[additionalVoucher.status]}
+        </Badge>
+      )}
+      {(primaryVoucher || additionalVoucher) && <div className="w-px h-5 bg-gray-200 mx-2" />}
+      <button
+        type="button"
+        onClick={onOpenHistoryAction}
+        className="flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 transition-colors cursor-pointer"
+        aria-label="Riwayat Pencairan"
+        title="Riwayat Pencairan"
+      >
+        <TicketCheck size={18} />
+        Riwayat Pencairan
+      </button>
     </>
   );
 }
@@ -61,7 +80,18 @@ export function DetailSpkView({ workOrderId }: DetailSpkViewProps): JSX.Element 
     onToggleSectionThree,
   } = useDetailSpkPresenter(workOrderId);
 
-  const parentTitle = workOrder?.work_order_number ?? workOrderId;
+  const { setActiveStatus } = useWorkOrderSidebar();
+
+  useEffect(() => {
+    if (workOrder) {
+      setActiveStatus(workOrder.status);
+    }
+    return () => setActiveStatus(null);
+  }, [workOrder, setActiveStatus]);
+
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+
+  const parentTitle = workOrder ? getSpkDisplayNumber(workOrder) : workOrderId;
 
   if (isLoading) {
     return (
@@ -87,67 +117,84 @@ export function DetailSpkView({ workOrderId }: DetailSpkViewProps): JSX.Element 
     );
   }
 
-  const isOngoing = workOrder.status === "ongoing" || workOrder.status === "ready_to_process";
+  const isLocked = workOrder.status !== "done";
 
   return (
     <PageContainer>
-      <PageHeader
-        parentTitle={parentTitle}
-        title="VIEW SPK"
-        rightSlot={<VoucherHeaderSlot workOrder={workOrder} />}
-      />
-
-      <PageContent>
-        <div className="space-y-4">
-          <AccordionSection
-            title="Section I — Detail SPK"
-            expanded={isSectionOneExpanded}
-            locked={false}
-            onToggleAction={onToggleSectionOne}
-          >
-            <SectionOneDataGrid
+      <div className={isHistoryOpen ? "hidden" : "contents"}>
+        <PageHeader
+          parentTitle={parentTitle}
+          title="VIEW SPK"
+          rightSlot={
+            <VoucherHeaderSlot
               workOrder={workOrder}
-              isSectionOneChecked={true}
-              onSectionOneCheckedAction={() => {}}
+              onOpenHistoryAction={() => setIsHistoryOpen(true)}
             />
-          </AccordionSection>
+          }
+        />
 
-          <AccordionSection
-            title="Section II — Detail Volume"
-            expanded={isSectionTwoExpanded}
-            locked={isOngoing}
-            onToggleAction={onToggleSectionTwo}
-          >
-            <div className="bg-white p-8 flex items-center justify-center text-gray-500 text-sm">
-              Data belum tersedia
-            </div>
-          </AccordionSection>
+        <PageContent>
+          <div className="space-y-4">
+            <AccordionSection
+              title="Section I — Detail SPK"
+              expanded={isSectionOneExpanded}
+              locked={false}
+              onToggleAction={onToggleSectionOne}
+            >
+              <SectionOneDataGrid workOrder={workOrder} onSectionOneCheckedAction={() => {}} />
+            </AccordionSection>
 
-          <AccordionSection
-            title="Section III — Detail Lampiran"
-            expanded={isSectionThreeExpanded}
-            locked={isOngoing}
-            onToggleAction={onToggleSectionThree}
-          >
-            <div className="bg-white p-8 flex items-center justify-center text-gray-500 text-sm">
-              Data belum tersedia
-            </div>
-          </AccordionSection>
-        </div>
+            <AccordionSection
+              title="Section II — Detail Volume"
+              expanded={isSectionTwoExpanded}
+              locked={isLocked}
+              onToggleAction={onToggleSectionTwo}
+            >
+              {workOrder.status === "done" && workOrder.volume ? (
+                <SectionTwoVolumeReadOnly volume={workOrder.volume} />
+              ) : (
+                <div className="bg-white p-8 flex items-center justify-center text-gray-500 text-sm">
+                  Data belum tersedia
+                </div>
+              )}
+            </AccordionSection>
 
-        <div className="flex flex-wrap items-center justify-end gap-2.5 my-6 mx-4">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              router.push(getWorkOrderBackRoute(workOrder?.status));
-            }}
-          >
-            <ArrowLeft size={14} />
-            Kembali
-          </Button>
-        </div>
-      </PageContent>
+            <AccordionSection
+              title="Section III — Detail Lampiran"
+              expanded={isSectionThreeExpanded}
+              locked={isLocked}
+              onToggleAction={onToggleSectionThree}
+            >
+              {workOrder.status === "done" ? (
+                <SectionThreeAttachmentsReadOnly attachments={workOrder.attachments} />
+              ) : (
+                <div className="bg-white p-8 flex items-center justify-center text-gray-500 text-sm">
+                  Data belum tersedia
+                </div>
+              )}
+            </AccordionSection>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-end gap-2.5 my-6 mx-4">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                router.push(getWorkOrderBackRoute(workOrder?.status));
+              }}
+            >
+              <ArrowLeft size={14} />
+              Kembali
+            </Button>
+          </div>
+        </PageContent>
+      </div>
+
+      <RedemptionHistoryModal
+        workOrder={workOrder}
+        open={isHistoryOpen}
+        onCloseAction={() => setIsHistoryOpen(false)}
+      />
     </PageContainer>
   );
 }

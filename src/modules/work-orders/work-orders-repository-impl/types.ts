@@ -52,6 +52,7 @@ export type WorkOrderDetailRepositoryRow = {
     id: string;
     status: "active" | "invalidated" | "redeemed";
     reprintCount: number;
+    qrToken: string;
     issuedAt: Date | null;
     redeemedAt: Date | null;
   } | null;
@@ -60,11 +61,13 @@ export type WorkOrderDetailRepositoryRow = {
     status: "active" | "invalidated" | "redeemed";
     amount: string | null;
     issuedAt: Date | null;
+    redeemedAt: Date | null;
   } | null;
   volume: {
     completionDate: string | null;
     volumeUnit: string | null;
-    density: string | null;
+    densityTons: string | null;
+    densityM3: string | null;
     loadingVolumeTons: string | null;
     unloadingVolumeTons: string | null;
     loadingVolumeM3: string | null;
@@ -88,4 +91,15 @@ export type WorkOrderAttachmentRepositoryRow = {
   sizeBytes: number;
   version: number;
   uploadedAt: Date | null;
+};
+
+export type VoucherRedemptionRepositoryRow = {
+  id: string;
+  type: "primary" | "additional";
+  amount: string;
+  reprintCount: number;
+  issuedAt: Date;
+  status: "active" | "invalidated" | "redeemed";
+  redeemedAt: Date | null;
+  redeemedByName: string | null;
 };

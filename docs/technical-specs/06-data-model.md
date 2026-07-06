@@ -15,8 +15,11 @@ erDiagram
     LOCATIONS ||--o{ WORK_ORDERS : "origin"
     LOCATIONS ||--o{ WORK_ORDERS : "destination"
     SUPPLIERS ||--o{ VEHICLES : "supplier_id"
-    VEHICLE_CATEGORIES ||--o{ VEHICLES : "vehicle_category_id"
-    VEHICLE_CATEGORIES ||--o{ TRAVEL_ALLOWANCE_RATES : "vehicle_category_id"
+    CATEGORIES ||--o{ VEHICLES : "vehicle_category_id"
+    CATEGORIES ||--o{ TRAVEL_ALLOWANCE_RATES : "vehicle_category_id"
+    CATEGORIES ||--o{ SUPPLIERS : "category_id"
+    CATEGORIES ||--o{ CUSTOMERS : "category_id"
+    CATEGORIES ||--o{ MATERIALS : "category_id"
     VEHICLES ||--o{ WORK_ORDERS : "vehicle_id"
     DRIVERS ||--o{ WORK_ORDERS : "driver_id"
     TRAVEL_ALLOWANCE_RATES ||--o{ WORK_ORDERS : "lookup source"
@@ -39,13 +42,15 @@ erDiagram
         uuid id PK
         string code
         string name
-        string category
+        string inisial
+        uuid category_id FK
         boolean is_active
         timestamp created_at
         timestamp updated_at
     }
-    VEHICLE_CATEGORIES {
+    CATEGORIES {
         uuid id PK
+        string type
         string name
         boolean is_active
         timestamp created_at
@@ -55,9 +60,7 @@ erDiagram
         uuid id PK
         string code
         string name
-        string category
-        string address
-        string contact
+        uuid category_id FK
         boolean is_active
         timestamp created_at
         timestamp updated_at
@@ -66,7 +69,7 @@ erDiagram
         uuid id PK
         string code
         string name
-        string category
+        uuid category_id FK
         string default_unit
         boolean is_active
         timestamp created_at
@@ -148,7 +151,8 @@ erDiagram
         uuid work_order_id FK
         date completion_date
         string volume_unit
-        numeric density
+        numeric density_tons
+        numeric density_m3
         numeric loading_volume_tons
         numeric unloading_volume_tons
         numeric loading_volume_m3
@@ -228,64 +232,66 @@ erDiagram
 
 ### SUPPLIERS (UI label: `"Pemasok"`)
 
-| Column       | Type         | Nullable | Description                       | Example                                |
-| ------------ | ------------ | -------- | --------------------------------- | -------------------------------------- |
-| `id`         | uuid         | No       | Primary key                       | `8c5a4e10-2c8b-4a01-9a0d-1d2f00000001` |
-| `code`       | varchar(20)  | No       | Unique supplier code (`SUPPxxxx`) | `SUPP0001`                             |
-| `name`       | varchar(255) | No       | Display name                      | `BUKIT MUTIARA INDONESIA, PT`          |
-| `category`   | varchar(50)  | No       | `PERUSAHAAN` or `PERORANGAN`      | `PERUSAHAAN`                           |
-| `is_active`  | boolean      | No       | Soft-delete flag                  | `true`                                 |
-| `created_at` | timestamptz  | No       |                                   | `2026-01-05 08:00:00+07`               |
-| `updated_at` | timestamptz  | No       |                                   | `2026-01-05 08:00:00+07`               |
+| Column        | Type         | Nullable | Description                                       | Example                                |
+| ------------- | ------------ | -------- | ------------------------------------------------- | -------------------------------------- |
+| `id`          | uuid         | No       | Primary key                                       | `8c5a4e10-2c8b-4a01-9a0d-1d2f00000001` |
+| `code`        | varchar(20)  | No       | Unique supplier code (`SUPPxxxx`)                 | `SUPP0001`                             |
+| `name`        | varchar(255) | No       | Display name. Unique (`DUPLICATE_SUPPLIER_NAME`). | `BUKIT MUTIARA INDONESIA, PT`          |
+| `inisial`     | varchar(50)  | No       | Abbreviated display name used on SPK print        | `BMI`                                  |
+| `category_id` | uuid FK      | No       | References `categories.id` (type=`supplier`)      | `c0a14e10-...`                         |
+| `is_active`   | boolean      | No       | Soft-delete flag                                  | `true`                                 |
+| `created_at`  | timestamptz  | No       |                                                   | `2026-01-05 08:00:00+07`               |
+| `updated_at`  | timestamptz  | No       |                                                   | `2026-01-05 08:00:00+07`               |
 
-### VEHICLE_CATEGORIES (UI label: `"Kategori Kendaraan"`)
+### CATEGORIES (UI label: `"Manajemen Kategori"`)
 
-| Column       | Type        | Nullable | Description          | Example                                |
-| ------------ | ----------- | -------- | -------------------- | -------------------------------------- |
-| `id`         | uuid        | No       | Primary key          | `9a5a4e10-2c8b-4a01-9a0d-1d2f00000001` |
-| `name`       | varchar(50) | No       | Unique category name | `DTT GENJO`                            |
-| `is_active`  | boolean     | No       | Soft-delete flag     | `true`                                 |
-| `created_at` | timestamptz | No       |                      | `2026-01-05 08:00:00+07`               |
-| `updated_at` | timestamptz | No       |                      | `2026-01-05 08:00:00+07`               |
+Generic category value lists shared across master-data resources. `suppliers`, `customers`, and `materials` reference it via a `category_id` foreign key (resolved from the category name on write, joined back to the name on read, so the HTTP contract still exposes `category` as a name string). `vehicles` and `travel_allowance_rates` reference its `type=vehicle` rows via `vehicle_category_id` — the former dedicated `vehicle_categories` table was merged into this one. Table + seed land in Sprint 3 (TL prep); read endpoint in BE-S3-15; full CRUD in Sprint 4 (BE-S4-07).
+
+| Column       | Type        | Nullable | Description                                               | Example                                |
+| ------------ | ----------- | -------- | --------------------------------------------------------- | -------------------------------------- |
+| `id`         | uuid        | No       | Primary key                                               | `c0a14e10-2c8b-4a01-9a0d-1d2f00000001` |
+| `type`       | varchar(20) | No       | `supplier` / `customer` / `material` / `vehicle` / `unit` | `customer`                             |
+| `name`       | varchar(50) | No       | Category name, unique per `type`                          | `PERUSAHAAN`                           |
+| `is_active`  | boolean     | No       | Soft-delete flag                                          | `true`                                 |
+| `created_at` | timestamptz | No       |                                                           | `2026-01-05 08:00:00+07`               |
+| `updated_at` | timestamptz | No       |                                                           | `2026-01-05 08:00:00+07`               |
 
 ### CUSTOMERS (UI label: `"Pelanggan"`)
 
-| Column       | Type         | Nullable | Description                        | Example                                |
-| ------------ | ------------ | -------- | ---------------------------------- | -------------------------------------- |
-| `id`         | uuid         | No       | Primary key                        | `cd1a4e10-2c8b-4a01-9a0d-1d2f00000001` |
-| `code`       | varchar(20)  | No       | Unique customer code (`CUSTxxxx`)  | `CUST0009`                             |
-| `name`       | varchar(255) | No       | Display name, used in autocomplete | `PIONIR BETON INDUSTRI, PT`            |
-| `category`   | varchar(50)  | No       | `PERUSAHAAN` or `PERORANGAN`       | `PERUSAHAAN`                           |
-| `address`    | varchar(500) | Yes      | Billing/contact address            | `Jl. Sudirman No. 1, Jakarta`          |
-| `contact`    | varchar(100) | Yes      | PIC phone or name                  | `Bapak Budi 0812-9000-0001`            |
-| `is_active`  | boolean      | No       | Soft-delete flag                   | `true`                                 |
-| `created_at` | timestamptz  | No       |                                    | `2026-01-05 08:00:00+07`               |
-| `updated_at` | timestamptz  | No       |                                    | `2026-01-05 08:00:00+07`               |
+| Column        | Type         | Nullable | Description                                  | Example                                |
+| ------------- | ------------ | -------- | -------------------------------------------- | -------------------------------------- |
+| `id`          | uuid         | No       | Primary key                                  | `cd1a4e10-2c8b-4a01-9a0d-1d2f00000001` |
+| `code`        | varchar(20)  | No       | Unique customer code (`CUSTxxxx`)            | `CUST0009`                             |
+| `name`        | varchar(255) | No       | Display name, used in autocomplete           | `PIONIR BETON INDUSTRI, PT`            |
+| `category_id` | uuid FK      | No       | References `categories.id` (type=`customer`) | `c0a14e10-...`                         |
+| `is_active`   | boolean      | No       | Soft-delete flag                             | `true`                                 |
+| `created_at`  | timestamptz  | No       |                                              | `2026-01-05 08:00:00+07`               |
+| `updated_at`  | timestamptz  | No       |                                              | `2026-01-05 08:00:00+07`               |
 
 ### MATERIALS (UI label: `"Material"`)
 
-| Column         | Type         | Nullable | Description                          | Example                                |
-| -------------- | ------------ | -------- | ------------------------------------ | -------------------------------------- |
-| `id`           | uuid         | No       | Primary key                          | `ab1c4e10-2c8b-4a01-9a0d-1d2f00001001` |
-| `code`         | varchar(20)  | No       | Unique material code (`[SRC]-[NNN]`) | `BMI-001`                              |
-| `name`         | varchar(255) | No       | Display name                         | `ABU BATU 0-5 MM EX BMI`               |
-| `category`     | varchar(50)  | No       | Material/service category            | `MATERIAL BATU`                        |
-| `default_unit` | varchar(10)  | No       | `ton` or `m3`                        | `ton`                                  |
-| `is_active`    | boolean      | No       |                                      | `true`                                 |
-| `created_at`   | timestamptz  | No       |                                      | `2026-01-05 08:00:00+07`               |
-| `updated_at`   | timestamptz  | No       |                                      | `2026-01-05 08:00:00+07`               |
+| Column         | Type         | Nullable | Description                                  | Example                                |
+| -------------- | ------------ | -------- | -------------------------------------------- | -------------------------------------- |
+| `id`           | uuid         | No       | Primary key                                  | `ab1c4e10-2c8b-4a01-9a0d-1d2f00001001` |
+| `code`         | varchar(20)  | No       | Unique material code (`[SRC]-[NNN]`)         | `BMI-001`                              |
+| `name`         | varchar(255) | No       | Display name                                 | `ABU BATU 0-5 MM EX BMI`               |
+| `category_id`  | uuid FK      | No       | References `categories.id` (type=`material`) | `c0a14e10-...`                         |
+| `default_unit` | varchar(10)  | No       | `ton` or `m3`                                | `ton`                                  |
+| `is_active`    | boolean      | No       |                                              | `true`                                 |
+| `created_at`   | timestamptz  | No       |                                              | `2026-01-05 08:00:00+07`               |
+| `updated_at`   | timestamptz  | No       |                                              | `2026-01-05 08:00:00+07`               |
 
 ### LOCATIONS (UI label: `"Lokasi"`)
 
-| Column       | Type         | Nullable | Description                                 | Example                                |
-| ------------ | ------------ | -------- | ------------------------------------------- | -------------------------------------- |
-| `id`         | uuid         | No       | Primary key                                 | `d2a4e10f-2c8b-4a01-9a0d-1d2f00002001` |
-| `code`       | varchar(20)  | No       | Unique location code with type prefix       | `PBI-PL12`                             |
-| `name`       | varchar(255) | No       | Display name                                | `PLANT PBI SERPONG`                    |
-| `type`       | varchar(20)  | No       | `origin`, `destination`, or `bidirectional` | `bidirectional`                        |
-| `is_active`  | boolean      | No       |                                             | `true`                                 |
-| `created_at` | timestamptz  | No       |                                             | `2026-01-05 08:00:00+07`               |
-| `updated_at` | timestamptz  | No       |                                             | `2026-01-05 08:00:00+07`               |
+| Column       | Type         | Nullable | Description                                       | Example                                |
+| ------------ | ------------ | -------- | ------------------------------------------------- | -------------------------------------- |
+| `id`         | uuid         | No       | Primary key                                       | `d2a4e10f-2c8b-4a01-9a0d-1d2f00002001` |
+| `code`       | varchar(20)  | No       | Unique location code with type prefix             | `PBI-PL12`                             |
+| `name`       | varchar(255) | No       | Display name. Unique (`DUPLICATE_LOCATION_NAME`). | `PLANT PBI SERPONG`                    |
+| `type`       | varchar(20)  | No       | `origin`, `destination`, or `bidirectional`       | `bidirectional`                        |
+| `is_active`  | boolean      | No       |                                                   | `true`                                 |
+| `created_at` | timestamptz  | No       |                                                   | `2026-01-05 08:00:00+07`               |
+| `updated_at` | timestamptz  | No       |                                                   | `2026-01-05 08:00:00+07`               |
 
 Location Code Type Identifiers (middle code in the pattern `<SOURCE>-<TYPE><COUNTER>`):
 
@@ -301,7 +307,7 @@ Location Code Type Identifiers (middle code in the pattern `<SOURCE>-<TYPE><COUN
 | `id`                  | uuid        | No       | Primary key                                        | `e3a4e10f-2c8b-4a01-9a0d-1d2f00003001` |
 | `plate_number`        | varchar(20) | No       | Unique. UI label: `"Nopol Kendaraan"`.             | `B 9567 SYL`                           |
 | `vehicle_type`        | varchar(20) | No       | `internal` or `external`. UI: `"Jenis Kendaraan"`. | `internal`                             |
-| `vehicle_category_id` | uuid FK     | No       | References `vehicle_categories.id`.                | `9a5a4e10-...`                         |
+| `vehicle_category_id` | uuid FK     | No       | References `categories.id` (type=`vehicle`).       | `9a5a4e10-...`                         |
 | `length`              | integer     | Yes      | Vehicle length in cm                               | `640`                                  |
 | `width`               | integer     | Yes      | Vehicle width in cm                                | `235`                                  |
 | `height`              | integer     | Yes      | Vehicle height in cm                               | `170`                                  |
@@ -317,31 +323,31 @@ For internal vehicles, the physical dimensions (Length, Width, Height) in centim
 
 ### DRIVERS (UI label: `"Sopir"`)
 
-| Column                  | Type         | Nullable | Description                         | Example                                |
-| ----------------------- | ------------ | -------- | ----------------------------------- | -------------------------------------- |
-| `id`                    | uuid         | No       | Primary key                         | `f4a4e10f-2c8b-4a01-9a0d-1d2f00004001` |
-| `code`                  | varchar(20)  | No       | Unique driver ID code (`9xxx`)      | `9001`                                 |
-| `name`                  | varchar(255) | No       | Display name. UI: `"Nama Sopir"`.   | `BABAN FIRMANSYAH`                     |
-| `id_card_number`        | varchar(30)  | Yes      | Indonesian national identity number | `3201011234567890`                     |
-| `driver_license_number` | varchar(30)  | Yes      | Driver license number               | `B-0011223344`                         |
-| `phone`                 | varchar(20)  | Yes      | Mobile phone                        | `0812-0000-0000`                       |
-| `is_active`             | boolean      | No       |                                     | `true`                                 |
-| `created_at`            | timestamptz  | No       |                                     | `2026-01-05 08:00:00+07`               |
-| `updated_at`            | timestamptz  | No       |                                     | `2026-01-05 08:00:00+07`               |
+| Column                  | Type         | Nullable | Description                                                         | Example                                |
+| ----------------------- | ------------ | -------- | ------------------------------------------------------------------- | -------------------------------------- |
+| `id`                    | uuid         | No       | Primary key                                                         | `f4a4e10f-2c8b-4a01-9a0d-1d2f00004001` |
+| `code`                  | varchar(20)  | No       | Unique driver ID code (`9xxx`)                                      | `9001`                                 |
+| `name`                  | varchar(255) | No       | Display name, unique (`DUPLICATE_DRIVER_NAME`). UI: `"Nama Sopir"`. | `BABAN FIRMANSYAH`                     |
+| `id_card_number`        | varchar(30)  | Yes      | Indonesian national identity number                                 | `3201011234567890`                     |
+| `driver_license_number` | varchar(30)  | Yes      | Driver license number                                               | `B-0011223344`                         |
+| `phone`                 | varchar(20)  | Yes      | Mobile phone                                                        | `0812-0000-0000`                       |
+| `is_active`             | boolean      | No       |                                                                     | `true`                                 |
+| `created_at`            | timestamptz  | No       |                                                                     | `2026-01-05 08:00:00+07`               |
+| `updated_at`            | timestamptz  | No       |                                                                     | `2026-01-05 08:00:00+07`               |
 
 ### TRAVEL_ALLOWANCE_RATES (UI label: `"Uang Jalan"`)
 
-| Column                    | Type          | Nullable | Description                        | Example                                    |
-| ------------------------- | ------------- | -------- | ---------------------------------- | ------------------------------------------ |
-| `id`                      | uuid          | No       | Primary key                        | `aabbe10f-2c8b-4a01-9a0d-1d2f00005001`     |
-| `origin_location_id`      | uuid FK       | No       | References `locations.id`          | `d2a4e10f-...` (Q BUKIT MUTIARA INDONESIA) |
-| `destination_location_id` | uuid FK       | No       | References `locations.id`          | `d2a4e10f-...` (PLANT PBI JATIASIH)        |
-| `vehicle_category_id`     | uuid FK       | No       | References `vehicle_categories.id` | `9a5a4e10-...`                             |
-| `amount`                  | numeric(15,2) | No       | Travel allowance for this pair     | `750000.00`                                |
-| `currency`                | varchar(10)   | No       | Default `IDR`                      | `IDR`                                      |
-| `is_active`               | boolean       | No       |                                    | `true`                                     |
-| `created_at`              | timestamptz   | No       |                                    | `2026-01-05 08:00:00+07`                   |
-| `updated_at`              | timestamptz   | No       |                                    | `2026-01-05 08:00:00+07`                   |
+| Column                    | Type          | Nullable | Description                                 | Example                                    |
+| ------------------------- | ------------- | -------- | ------------------------------------------- | ------------------------------------------ |
+| `id`                      | uuid          | No       | Primary key                                 | `aabbe10f-2c8b-4a01-9a0d-1d2f00005001`     |
+| `origin_location_id`      | uuid FK       | No       | References `locations.id`                   | `d2a4e10f-...` (Q BUKIT MUTIARA INDONESIA) |
+| `destination_location_id` | uuid FK       | No       | References `locations.id`                   | `d2a4e10f-...` (PLANT PBI JATIASIH)        |
+| `vehicle_category_id`     | uuid FK       | No       | References `categories.id` (type=`vehicle`) | `9a5a4e10-...`                             |
+| `amount`                  | numeric(15,2) | No       | Travel allowance for this pair              | `750000.00`                                |
+| `currency`                | varchar(10)   | No       | Default `IDR`                               | `IDR`                                      |
+| `is_active`               | boolean       | No       |                                             | `true`                                     |
+| `created_at`              | timestamptz   | No       |                                             | `2026-01-05 08:00:00+07`                   |
+| `updated_at`              | timestamptz   | No       |                                             | `2026-01-05 08:00:00+07`                   |
 
 Unique constraint: `(origin_location_id, destination_location_id, vehicle_category_id)` where `is_active = true`.
 
@@ -384,21 +390,22 @@ Indexes:
 
 One row per work order, written when Fieldman 2 completes Section II (AC-08.02).
 
-| Column                   | Type          | Nullable | Description                                              | Example                  |
-| ------------------------ | ------------- | -------- | -------------------------------------------------------- | ------------------------ |
-| `id`                     | uuid          | No       | Primary key                                              | `22223333-...`           |
-| `work_order_id`          | uuid FK       | No       | Unique. References `work_orders.id`.                     | `11112222-...`           |
-| `completion_date`        | date          | No       | UI label: `"Tanggal Selesai"`. AC-08.02.                 | `2026-01-11`             |
-| `volume_unit`            | varchar(10)   | No       | `ton` or `m3`. UI label: `"Unit Satuan Angkut"`.         | `ton`                    |
-| `density`                | numeric(6,3)  | No       | Material density for ton to m3 conversion. AC-08.03.     | `1.400`                  |
-| `loading_volume_tons`    | numeric(10,3) | No       | UI label: `"Volume Loading"` (Tonase column).            | `35.000`                 |
-| `unloading_volume_tons`  | numeric(10,3) | No       | UI label: `"Volume Unloading"` (Tonase column).          | `34.000`                 |
-| `loading_volume_m3`      | numeric(10,3) | No       | Computed `loading_volume_tons / density`. AC-08.03.      | `25.000`                 |
-| `unloading_volume_m3`    | numeric(10,3) | No       | Computed `unloading_volume_tons / density`. AC-08.04.    | `24.286`                 |
-| `volume_difference_tons` | numeric(10,3) | No       | `loading_volume_tons - unloading_volume_tons`. AC-08.05. | `1.000`                  |
-| `volume_difference_m3`   | numeric(10,3) | No       | `volume_difference_tons / density`. AC-08.05.            | `0.714`                  |
-| `created_at`             | timestamptz   | No       |                                                          | `2026-01-11 16:00:00+07` |
-| `updated_at`             | timestamptz   | No       |                                                          | `2026-01-11 16:00:00+07` |
+| Column                   | Type          | Nullable | Description                                                                      | Example                  |
+| ------------------------ | ------------- | -------- | -------------------------------------------------------------------------------- | ------------------------ |
+| `id`                     | uuid          | No       | Primary key                                                                      | `22223333-...`           |
+| `work_order_id`          | uuid FK       | No       | Unique. References `work_orders.id`.                                             | `11112222-...`           |
+| `completion_date`        | date          | No       | UI label: `"Tanggal Selesai"`. AC-08.02.                                         | `2026-01-11`             |
+| `volume_unit`            | varchar(10)   | No       | `ton` or `m3`. UI label: `"Unit Satuan Angkut"`.                                 | `ton`                    |
+| `density_tons`           | numeric(6,3)  | No       | Density ratio, Tonase side. UI label: `"Density"` (Tonase column). AC-08.03.     | `1.400`                  |
+| `density_m3`             | numeric(6,3)  | No       | Density ratio, Kubikasi side. UI label: `"Density"` (Kubikasi column). AC-08.03. | `1.000`                  |
+| `loading_volume_tons`    | numeric(10,3) | No       | UI label: `"Volume Loading"` (Tonase column).                                    | `35.000`                 |
+| `unloading_volume_tons`  | numeric(10,3) | No       | UI label: `"Volume Unloading"` (Tonase column).                                  | `34.000`                 |
+| `loading_volume_m3`      | numeric(10,3) | No       | Computed `loading_volume_tons * density_m3 / density_tons`. AC-08.03.            | `25.000`                 |
+| `unloading_volume_m3`    | numeric(10,3) | No       | Computed `unloading_volume_tons * density_m3 / density_tons`. AC-08.04.          | `24.286`                 |
+| `volume_difference_tons` | numeric(10,3) | No       | `loading_volume_tons - unloading_volume_tons`. AC-08.05.                         | `1.000`                  |
+| `volume_difference_m3`   | numeric(10,3) | No       | `volume_difference_tons * density_m3 / density_tons`. AC-08.05.                  | `0.714`                  |
+| `created_at`             | timestamptz   | No       |                                                                                  | `2026-01-11 16:00:00+07` |
+| `updated_at`             | timestamptz   | No       |                                                                                  | `2026-01-11 16:00:00+07` |
 
 ### WORK_ORDER_ATTACHMENTS (UI: Section III "Lampiran SPK")
 
@@ -430,19 +437,19 @@ Indexes: `ix_work_order_attachments_current` on `(work_order_id, category, is_cu
 
 ### VOUCHERS (UI label: `"Voucher Uang Jalan"`)
 
-| Column           | Type          | Nullable | Description                                                                                                | Example                  |
-| ---------------- | ------------- | -------- | ---------------------------------------------------------------------------------------------------------- | ------------------------ |
-| `id`             | uuid          | No       | Primary key                                                                                                | `44445555-...`           |
-| `work_order_id`  | uuid FK       | No       | References `work_orders.id`                                                                                | `11112222-...`           |
-| `type`           | varchar(20)   | No       | `primary` (`"Uang Jalan Dimuka"`) or `additional` (`"Uang Jalan Tambahan"`). AC-04.02, AC-05.\*, AC-12.01. | `primary`                |
-| `amount`         | numeric(15,2) | No       | Voucher face value                                                                                         | `500000.00`              |
-| `qr_token`       | varchar(255)  | No       | Signed HMAC token embedded in the QR image                                                                 | `v1.eyJ2...`             |
-| `status`         | varchar(20)   | No       | `active`, `invalidated` (superseded by reprint), `redeemed`                                                | `active`                 |
-| `reprint_count`  | int           | No       | Increments on every reprint. AC for reprint implicit from business rule.                                   | `0`                      |
-| `issued_by`      | uuid FK       | No       | Issuer (Fieldman 1 for `primary`; Super Admin for `additional`). AC-05.01.                                 | `8b3d1a24-...`           |
-| `issued_at`      | timestamptz   | No       |                                                                                                            | `2026-01-10 09:15:00+07` |
-| `invalidated_at` | timestamptz   | Yes      | Set when a reprint supersedes this token                                                                   | `null`                   |
-| `redeemed_at`    | timestamptz   | Yes      | Set on redemption                                                                                          | `null`                   |
+| Column           | Type          | Nullable | Description                                                                                                                   | Example                  |
+| ---------------- | ------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| `id`             | uuid          | No       | Primary key                                                                                                                   | `44445555-...`           |
+| `work_order_id`  | uuid FK       | No       | References `work_orders.id`                                                                                                   | `11112222-...`           |
+| `type`           | varchar(20)   | No       | `primary` (`"Uang Jalan Dimuka"`) or `additional` (`"Uang Jalan Tambahan"`). AC-04.02, AC-05.\*, AC-12.01.                    | `primary`                |
+| `amount`         | numeric(15,2) | No       | Voucher face value                                                                                                            | `500000.00`              |
+| `qr_token`       | varchar(255)  | No       | Signed HMAC token embedded in the QR image                                                                                    | `v1.eyJ2...`             |
+| `status`         | varchar(20)   | No       | `active`, `invalidated` (superseded when QR-relevant fields changed), `redeemed`                                              | `active`                 |
+| `reprint_count`  | int           | No       | Increments on every reprint (simple reprint just increments count; QR only changes when QR-relevant fields change). AC-26.02. | `0`                      |
+| `issued_by`      | uuid FK       | No       | Issuer (Fieldman 1 for `primary`; Super Admin for `additional`). AC-05.01.                                                    | `8b3d1a24-...`           |
+| `issued_at`      | timestamptz   | No       |                                                                                                                               | `2026-01-10 09:15:00+07` |
+| `invalidated_at` | timestamptz   | Yes      | Set when QR-relevant fields change and QR token is refreshed. Simple reprint does NOT set this. See AC-26.02.                 | `null`                   |
+| `redeemed_at`    | timestamptz   | Yes      | Set on redemption                                                                                                             | `null`                   |
 
 Unique constraint: `ux_vouchers_active_per_type` on `(work_order_id, type)` where `status = 'active'`. At most one active voucher of each type per work order.
 
@@ -571,7 +578,7 @@ Source of truth: AC-07.04.
 
 Source of truth: AC-10.04 (Super Admin Section I), AC-10.07 (Fieldman 2 Section II + III).
 
-- Section I (`"Detail SPK 1"`) is editable by Super Admin only; same column permissions as Section I under `ongoing` above (AC-10.04, AC-10.05).
+- Section I (`"Detail SPK 1"`) is editable by Super Admin only; same column permissions as Section I under `ongoing` above, with the exception that `has_travel_allowance`, `travel_allowance_amount`, and `additional_travel_allowance_amount` remain editable even if the vouchers have been redeemed (updates only the stored columns in the database, leaving the redeemed voucher's records untouched) (AC-10.04, AC-10.05).
 - Section II (volume fields) and Section III (attachments) are editable by both Fieldman 2 and Super Admin via per-field pencil or per-file change actions (AC-10.07).
 
 ## 6.6 Cascade and Deletion Rules
@@ -586,7 +593,7 @@ Source of truth: AC-10.04 (Super Admin Section I), AC-10.07 (Fieldman 2 Section 
 
 1. `work_order_number` is generated once at create, immutable. Daily-reset counter `work_order_daily_counters`. See [05-module-definitions.md §5.10.1](05-module-definitions.md).
 2. `display_number` set only at `done` transition. Format `<OT>.<VT>.<work_order_number>` where `OT` is `TM`/`TO` and `VT` is `INT`/`EXT` (AC-09.09). See §5.10.2.
-3. `travel_allowance_amount` is a lookup from `travel_allowance_rates` whenever `has_travel_allowance = true` and `origin_location_id` + `destination_location_id` change. If the primary voucher is already `redeemed`, the stored amount updates but no new voucher is issued (AC-10.06).
+3. `travel_allowance_amount` is a lookup from `travel_allowance_rates` whenever `has_travel_allowance = true` and `origin_location_id` + `destination_location_id` change. On `done` status, `travel_allowance_amount` and `additional_travel_allowance_amount` can be corrected by Super Admin; only the database column values are updated, and the voucher record and its redemption state are left completely untouched.
 4. Section II volume fields are computed per the formulas in §5.10.4.
 5. Four of the five attachment categories are mandatory to transition `ready_to_process -> done`. `others` is optional and accepts multiple files (AC-09.02).
-6. Voucher reprint invalidates the prior token: a `VOUCHERS` row with `status = active` transitions to `status = invalidated` (with `invalidated_at` set) and a new active row is issued with `reprint_count = prev + 1`. The old QR will fail at the redeem endpoint (instruction.md item 5).
+6. Voucher reprint behavior (AC-26.02): Simple reprint does NOT change the QR token — only increments `reprint_count`. QR token is refreshed (invalidate old, issue new) only when QR-relevant fields change: Nominal Uang Jalan, Nama Sopir, Nomor Kendaraan, Alamat Asal, Alamat Tujuan.

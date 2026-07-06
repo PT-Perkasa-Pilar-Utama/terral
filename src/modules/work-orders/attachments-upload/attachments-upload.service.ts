@@ -1,7 +1,7 @@
 import { db } from "@/db/client";
 import {
   insertAttachment,
-  findCurrentAttachmentByCategoryAndName,
+  findCurrentAttachmentByCategory,
   invalidateAttachment,
   findWorkOrderDetailById,
 } from "../work-orders.repository";
@@ -43,12 +43,10 @@ export async function attachmentsUploadService(
   });
 
   return await db.transaction(async (tx) => {
-    const current = await findCurrentAttachmentByCategoryAndName(
-      workOrderId,
-      category,
-      file.name,
-      tx,
-    );
+    const current =
+      category === "others"
+        ? await findCurrentAttachmentByCategory(workOrderId, category, file.name, tx)
+        : await findCurrentAttachmentByCategory(workOrderId, category, undefined, tx);
 
     let version = 1;
     if (current) {

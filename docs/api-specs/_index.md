@@ -2,7 +2,7 @@
 
 ## Terral: Logistic Mine App
 
-**Version:** 1.1.0 | **Base URL:** `/api/v1`
+**Version:** 2.0.0 | **Base URL:** `/api/v1`
 
 ---
 
@@ -49,10 +49,10 @@ OK       DELETE /work-orders/:id/attachments/:attachmentId    # remove (others c
 ```
 OK       GET  /documents/work-orders/:id                        # SPK print HTML (2 copies)
 OK       GET  /documents/vouchers/:id                           # primary voucher print HTML with QR
-SCAFFOLD POST /documents/vouchers/:id/reprint                   # invalidate old QR, issue new
+SCAFFOLD POST /documents/vouchers/:id/reprint                   # increment reprint_count, same QR (AC-26.02)
 OK       POST /documents/vouchers/:id/redeem                    # QR scan callback
 SCAFFOLD GET  /documents/additional-vouchers/:id                # additional voucher print HTML with QR
-SCAFFOLD POST /documents/additional-vouchers/:id/reprint        # invalidate old additional QR, issue new
+SCAFFOLD POST /documents/additional-vouchers/:id/reprint        # increment reprint_count, same QR (AC-26.02)
 ```
 
 ### Audit

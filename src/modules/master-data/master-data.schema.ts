@@ -9,34 +9,62 @@ export const customerSchema = z.object({
   id: z.string().uuid(),
   code: z.string(),
   name: z.string(),
-  address: z.string().nullable(),
-  contact: z.string().nullable(),
+  inisial: z.string(),
+  category: z.string(),
   is_active: z.boolean(),
   created_at: isoTimestamp,
   updated_at: isoTimestamp,
 });
 export type Customer = z.infer<typeof customerSchema>;
-export const customerCreateSchema = customerSchema
-  .pick({ code: true, name: true, address: true, contact: true })
-  .partial({ address: true, contact: true });
+export const customerCreateSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, "Nama Pelanggan wajib diisi")
+    .max(255, "Nama Pelanggan maksimal 255 karakter")
+    .transform((v) => v.replace(/\s+/g, " ")),
+  inisial: z
+    .string()
+    .trim()
+    .min(1, "Inisial Pelanggan wajib diisi")
+    .max(50, "Inisial Pelanggan maksimal 50 karakter")
+    .transform((v) => v.replace(/\s+/g, " ")),
+  category: z.string().min(1, "Kategori Pelanggan wajib diisi"),
+});
 export type CustomerCreate = z.infer<typeof customerCreateSchema>;
-export const customerPatchSchema = customerCreateSchema.partial();
+export const customerPatchSchema = customerCreateSchema
+  .partial()
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "Payload pembaruan tidak boleh kosong",
+  });
 export type CustomerPatch = z.infer<typeof customerPatchSchema>;
 
 export const materialSchema = z.object({
   id: z.string().uuid(),
   code: z.string(),
   name: z.string(),
-  default_unit: z.enum(["ton", "m3"]),
+  category: z.string(),
+  default_unit: z.enum(["ton", "m3", "RIT"]),
   is_active: z.boolean(),
   created_at: isoTimestamp,
   updated_at: isoTimestamp,
 });
 export type Material = z.infer<typeof materialSchema>;
-export const materialCreateSchema = materialSchema.pick({
-  code: true,
-  name: true,
-  default_unit: true,
+export const materialCreateSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .min(1, "Kode Barang dan Jasa wajib diisi")
+    .max(20, "Kode Barang dan Jasa maksimal 20 karakter")
+    .transform((v) => v.replace(/\s+/g, " ")),
+  name: z
+    .string()
+    .trim()
+    .min(1, "Nama Barang dan Jasa wajib diisi")
+    .max(255, "Nama Barang dan Jasa maksimal 255 karakter")
+    .transform((v) => v.replace(/\s+/g, " ")),
+  category: z.string().min(1, "Kategori wajib diisi"),
+  default_unit: z.enum(["ton", "m3", "RIT"]),
 });
 export type MaterialCreate = z.infer<typeof materialCreateSchema>;
 export const materialPatchSchema = materialCreateSchema.partial();
@@ -101,10 +129,14 @@ export const userSchema = z.object({
 });
 export type User = z.infer<typeof userSchema>;
 export const userCreateSchema = z.object({
-  name: z.string().min(1),
-  username: z.string().min(1),
-  password: z.string().min(8),
-  role: z.enum(["fieldman_1", "fieldman_2", "super_admin"]),
+  name: z.string().min(1, "Nama wajib diisi"),
+  username: z
+    .string()
+    .min(1, "Username wajib diisi")
+    .max(78, "Username terlalu panjang")
+    .regex(/^\S+$/, "Username tidak boleh mengandung spasi"),
+  password: z.string().min(8, "Password minimal 8 karakter"),
+  role: z.enum(["fieldman_1", "fieldman_2", "super_admin"], { error: "Role wajib dipilih" }),
 });
 export type UserCreate = z.infer<typeof userCreateSchema>;
 export const userPatchSchema = userCreateSchema.partial();
@@ -128,3 +160,15 @@ export const travelAllowanceRateCreateSchema = z.object({
 export type TravelAllowanceRateCreate = z.infer<typeof travelAllowanceRateCreateSchema>;
 export const travelAllowanceRatePatchSchema = travelAllowanceRateCreateSchema.partial();
 export type TravelAllowanceRatePatch = z.infer<typeof travelAllowanceRatePatchSchema>;
+
+export const categorySchema = z.object({
+  id: z.string().uuid(),
+  type: z.string(),
+  name: z.string(),
+  is_active: z.boolean(),
+});
+export type Category = z.infer<typeof categorySchema>;
+export const categoriesListQuerySchema = z.object({
+  type: z.string().optional(),
+});
+export type CategoriesListQuery = z.infer<typeof categoriesListQuerySchema>;

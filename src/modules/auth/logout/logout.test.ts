@@ -24,6 +24,7 @@ const mockInsert = mock(() => ({
 mock.module("@/lib/redis", () => ({
   redis: {
     set: mockRedisSet,
+    srem: () => Promise.resolve(1),
   },
 }));
 

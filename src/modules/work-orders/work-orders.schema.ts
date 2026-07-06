@@ -71,12 +71,14 @@ export const additionalVoucherEmbedSchema = z.object({
   status: z.enum(["active", "invalidated", "redeemed"]),
   amount: z.number().int().nonnegative(),
   issued_at: isoTimestamp,
+  redeemed_at: isoTimestamp.nullable(),
 });
 
 export const volumeEmbedSchema = z.object({
   completion_date: isoDate,
   volume_unit: z.string(),
-  density: z.number(),
+  density_tons: z.number(),
+  density_m3: z.number(),
   loading_volume_tons: z.number(),
   unloading_volume_tons: z.number(),
   loading_volume_m3: z.number(),
@@ -98,6 +100,17 @@ export const attachmentEmbedSchema = z.object({
   version: z.number().int().positive(),
   uploaded_at: isoTimestamp,
   download_url: z.string(),
+});
+
+export const voucherRedemptionSchema = z.object({
+  id: z.string().uuid(),
+  type: z.enum(["primary", "additional"]),
+  amount: z.number().int().nonnegative(),
+  reprint_count: z.number().int().nonnegative(),
+  issued_at: isoTimestamp,
+  status: z.enum(["active", "invalidated", "redeemed"]),
+  redeemed_at: isoTimestamp.nullable(),
+  redeemed_by_name: z.string().nullable(),
 });
 
 export const workOrderDetailSchema = z.object({
@@ -124,6 +137,10 @@ export const workOrderDetailSchema = z.object({
   additional_voucher: additionalVoucherEmbedSchema.nullable(),
   volume: volumeEmbedSchema.nullable(),
   attachments: z.array(attachmentEmbedSchema),
+  voucher_redemptions: z.array(voucherRedemptionSchema),
+  total_vouchers_count: z.number().int().nonnegative(),
+  total_redemptions_count: z.number().int().nonnegative(),
+  total_redeemed_amount: z.number().int().nonnegative(),
   created_at: isoTimestamp,
   updated_at: isoTimestamp.nullable(),
   completed_at: isoTimestamp.nullable(),
@@ -145,6 +162,16 @@ export const workOrderPatchSchema = z
     delivery_note_number: z.string(),
     delivery_order_number: z.string().nullable(),
     has_travel_allowance: z.boolean(),
+    travel_allowance_amount: z.number().int().nonnegative(),
+    additional_travel_allowance_amount: z.number().int().nonnegative(),
+    volume: z.object({
+      completion_date: z.string(),
+      volume_unit: z.enum(["ton", "m3"]),
+      density_tons: z.number().positive(),
+      density_m3: z.number().positive(),
+      loading_volume_tons: z.number().positive(),
+      unloading_volume_tons: z.number().positive(),
+    }),
   })
   .partial();
 export type WorkOrderPatch = z.infer<typeof workOrderPatchSchema>;

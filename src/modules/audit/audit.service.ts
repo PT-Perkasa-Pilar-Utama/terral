@@ -16,6 +16,7 @@ export type AuditLogInput = {
     | "process"
     | "reprint_voucher"
     | "redeem_voucher"
+    | "regenerate_voucher"
     | "add_additional_allowance"
     | "audit_export"
     | "import"

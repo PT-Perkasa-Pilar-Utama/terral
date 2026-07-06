@@ -2,8 +2,8 @@
 
 ## Terral: Logistic Mine App
 
-**Version:** 2.0.0  
-**Date:** 2026-05-13  
+**Version:** 3.0.0  
+**Date:** 2026-06-22  
 **Author:** Tech Lead  
 **Status:** Living Document
 
@@ -167,7 +167,7 @@ Schema table: `vouchers`. `type` values: `primary`, `additional`.
 
 ### QR Token
 
-Signed HMAC-SHA256 embedded in the QR image. One active token per voucher. Reprint invalidates the old.
+Signed HMAC-SHA256 embedded in the QR image. One active token per voucher. Per AC-26.02, reprint does NOT invalidate the QR token — the same QR is reused unless QR-relevant fields change (Nominal Uang Jalan, Nama Sopir, Nomor Kendaraan, Alamat Asal, Alamat Tujuan).
 
 ### Redeem (Pencairan)
 
@@ -251,11 +251,11 @@ The project methodology. Four sprints. Tasks pre-assigned by the Tech Lead at sp
 
 ### Voucher Status
 
-| Value         | Meaning                                                         |
-| ------------- | --------------------------------------------------------------- |
-| `active`      | QR token valid. Can be reprinted (invalidates the old token).   |
-| `invalidated` | Historical record; superseded by a reprint. Cannot be redeemed. |
-| `redeemed`    | Client scanned and redeemed. Cannot be reprinted.               |
+| Value         | Meaning                                                                                                                                                           |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `active`      | QR token valid. Can be reprinted (keeps same QR per AC-26.02; QR only refreshes when QR-relevant fields change).                                                  |
+| `invalidated` | Historical record; QR token superseded when QR-relevant fields changed (Nominal UJ, Nama Sopir, Nomor Kendaraan, Alamat Asal, Alamat Tujuan). Cannot be redeemed. |
+| `redeemed`    | Client scanned and redeemed. Cannot be reprinted.                                                                                                                 |
 
 ### Location Type
 

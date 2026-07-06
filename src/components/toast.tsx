@@ -27,11 +27,12 @@ function NotificationItem({
   onDismiss: () => void;
 }): JSX.Element {
   useEffect(() => {
+    const duration = notification.type === "error" ? 10000 : 4000;
     const timer = setTimeout(() => {
       onDismiss();
-    }, 4000);
+    }, duration);
     return () => clearTimeout(timer);
-  }, [onDismiss]);
+  }, [onDismiss, notification.type]);
 
   return (
     <div

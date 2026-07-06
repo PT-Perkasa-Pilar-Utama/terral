@@ -2,7 +2,7 @@
 
 All master-data endpoints back the `"Create SPK"` autocomplete flow and the Sprint 4 management pages. `GET` is available to every authenticated role unless noted. Write access (`POST` / `PATCH` / `DELETE`) is `super_admin` only.
 
-> **Implementation status.** Only the entity **list** endpoints (customers, materials, locations, vehicles, drivers) and `GET /travel-allowance-rates/lookup` are real. Every `POST` / `PATCH` / `DELETE`, the `travel-allowance-rates` list, all `users` endpoints, and all `suppliers` / `categories` endpoints are Sprint-0 scaffolds. The richer schemas below (auto-generated codes, category fields, import/export) are the Sprint 4 build target — not yet running. See the status tracker in [\_index.md](_index.md).
+> **Implementation status.** Only the entity **list** endpoints (customers, materials, locations, vehicles, drivers) and `GET /travel-allowance-rates/lookup` are real. Every `POST` / `PATCH` / `DELETE`, the `travel-allowance-rates` list, all `users` endpoints, all `suppliers` endpoints, and the `categories` write endpoints are Sprint-0 scaffolds (the `categories` table and seed ship in Sprint 3 (TL prep) and the read-only `GET …?type=` list in BE-S3-15, to feed the customer and material pickers). The richer schemas below (auto-generated codes, category fields, import/export) are the Sprint 4 build target — not yet running. See the status tracker in [\_index.md](_index.md).
 
 ## Generic Shape
 
@@ -108,17 +108,18 @@ Path: `/master-data/customers`.
 }
 ```
 
-| Field      | Type   | Required | Notes                                          |
-| ---------- | ------ | -------- | ---------------------------------------------- |
-| `name`     | string | Yes      | Unique. Error: `DUPLICATE_CUSTOMER_NAME` 409   |
-| `inisial`  | string | Yes      | Abbreviated display name used on SPK print     |
-| `category` | string | Yes      | Value from categories resource (type=customer) |
+| Field      | Type   | Required | Notes                                                                                                          |
+| ---------- | ------ | -------- | -------------------------------------------------------------------------------------------------------------- |
+| `name`     | string | Yes      | Unique. Error: `DUPLICATE_CUSTOMER_NAME` 409                                                                   |
+| `inisial`  | string | Yes      | Abbreviated display name used on SPK print. Unique (case-insensitive). Error: `DUPLICATE_CUSTOMER_INITIAL` 409 |
+| `category` | string | Yes      | Value from categories resource (type=customer)                                                                 |
 
 Errors:
 
-| Code                      | HTTP | Condition           |
-| ------------------------- | ---- | ------------------- |
-| `DUPLICATE_CUSTOMER_NAME` | 409  | Name already exists |
+| Code                         | HTTP | Condition                                 |
+| ---------------------------- | ---- | ----------------------------------------- |
+| `DUPLICATE_CUSTOMER_NAME`    | 409  | Name already exists                       |
+| `DUPLICATE_CUSTOMER_INITIAL` | 409  | Initial already exists (case-insensitive) |
 
 ---
 
@@ -153,7 +154,7 @@ Path: `/master-data/materials`.
 | Field          | Type                   | Required | Notes                                                                                               |
 | -------------- | ---------------------- | -------- | --------------------------------------------------------------------------------------------------- |
 | `code`         | string                 | Yes      | Client-supplied. Stored as uppercase. Case-insensitive unique. Error: `DUPLICATE_MATERIAL_CODE` 409 |
-| `name`         | string                 | Yes      |                                                                                                     |
+| `name`         | string                 | Yes      | Unique (case-insensitive). Error: `DUPLICATE_MATERIAL_NAME` 409                                     |
 | `category`     | string                 | Yes      | Value from categories resource (type=material)                                                      |
 | `default_unit` | `ton` \| `m3` \| `RIT` | Yes      |                                                                                                     |
 
@@ -164,6 +165,7 @@ Errors:
 | Code                      | HTTP | Condition                              |
 | ------------------------- | ---- | -------------------------------------- |
 | `DUPLICATE_MATERIAL_CODE` | 409  | Code already exists (case-insensitive) |
+| `DUPLICATE_MATERIAL_NAME` | 409  | Name already exists (case-insensitive) |
 
 ---
 
@@ -487,7 +489,7 @@ Server behavior: blacklist each active refresh-token `jti` in Redis and write an
 
 ## Categories / Kategori (UI label: `"Manajemen Kategori"`)
 
-Path: `/master-data/categories`. New in Sprint 4 (US-25). Manages the category value lists used across other master-data resources.
+Path: `/master-data/categories`. The table and seed land in Sprint 3 (TL prep) and the read-only `GET` list in BE-S3-15, to feed the customer and material category pickers; full CRUD (POST/PATCH/DELETE) is the Sprint 4 build (US-25, BE-S4-07). Manages the category value lists used across other master-data resources.
 
 ```json
 {

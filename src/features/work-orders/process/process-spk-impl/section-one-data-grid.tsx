@@ -5,12 +5,14 @@ import type { WorkOrderDetail } from "@/modules/work-orders/work-orders.schema";
 import { PencilLine, CheckCheck } from "lucide-react";
 import Button from "@/components/button";
 import { LinkButton } from "@/components/button";
-import { formatDisplayDateIndo } from "@/lib/utils";
+import { formatDisplayDateIndo, formatCurrency } from "@/lib/utils";
+import { getSpkDisplayNumber } from "@/features/work-orders/routing";
 
 export type SectionOneDataGridProps = {
   workOrder: WorkOrderDetail;
-  isSectionOneChecked: boolean;
   onSectionOneCheckedAction: () => void;
+  showEditButton?: boolean;
+  showCheckButton?: boolean;
 };
 
 type GridCell = {
@@ -26,13 +28,9 @@ function formatVehicleType(type: "internal" | "external"): string {
   return type === "internal" ? "Internal" : "External";
 }
 
-function formatCurrency(amount: number): string {
-  return `Rp ${amount.toLocaleString("id-ID")}`;
-}
-
 function buildGridColumns(wo: WorkOrderDetail): [GridCell[], GridCell[], GridCell[]] {
   const column1: GridCell[] = [
-    { label: "Nomor SPK", value: wo.work_order_number },
+    { label: "Nomor SPK", value: getSpkDisplayNumber(wo) },
     { label: "Tanggal Order", value: formatDisplayDateIndo(wo.order_date) },
     { label: "Jenis Order", value: formatOrderType(wo.order_type) },
     { label: "Nama Pelanggan", value: wo.customer.name },
@@ -51,13 +49,15 @@ function buildGridColumns(wo: WorkOrderDetail): [GridCell[], GridCell[], GridCel
     ? formatCurrency(wo.travel_allowance_amount)
     : "Rp 0";
 
+  const additionalAllowanceValue = formatCurrency(wo.additional_travel_allowance_amount);
+
   const column3: GridCell[] = [
     { label: "Nomor Surat Jalan", value: wo.delivery_note_number },
     { label: "Nomor DO", value: wo.delivery_order_number ?? "-" },
     { label: "Uang Jalan dimuka", value: travelAllowanceValue },
     {
       label: "Penambahan Uang Jalan dimuka",
-      value: formatCurrency(wo.additional_travel_allowance_amount),
+      value: additionalAllowanceValue,
     },
     { label: "Total Uang Jalan dimuka", value: formatCurrency(wo.total_travel_allowance_amount) },
   ];
@@ -67,8 +67,9 @@ function buildGridColumns(wo: WorkOrderDetail): [GridCell[], GridCell[], GridCel
 
 export function SectionOneDataGrid({
   workOrder,
-  isSectionOneChecked,
   onSectionOneCheckedAction,
+  showEditButton = false,
+  showCheckButton = false,
 }: SectionOneDataGridProps): JSX.Element {
   const [col1, col2, col3] = buildGridColumns(workOrder);
 
@@ -99,17 +100,21 @@ export function SectionOneDataGrid({
         ))}
       </div>
 
-      {!isSectionOneChecked && (
+      {(showEditButton || showCheckButton) && (
         <div className="flex flex-wrap items-center justify-end gap-2.5 px-6">
-          <LinkButton variant="outline" href={`/work-orders/${workOrder.id}/edit`}>
-            <PencilLine size={14} />
-            Edit SPK
-          </LinkButton>
+          {showEditButton && (
+            <LinkButton variant="outline" href={`/work-orders/${workOrder.id}/edit`}>
+              <PencilLine size={14} />
+              Edit SPK
+            </LinkButton>
+          )}
 
-          <Button type="button" variant="primary" onClick={onSectionOneCheckedAction}>
-            <CheckCheck size={14} />
-            Section I Checked
-          </Button>
+          {showCheckButton && (
+            <Button type="button" variant="primary" onClick={onSectionOneCheckedAction}>
+              <CheckCheck size={14} />
+              Section I Checked
+            </Button>
+          )}
         </div>
       )}
     </div>

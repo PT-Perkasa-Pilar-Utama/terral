@@ -12,7 +12,7 @@ export * from "./audit";
 import type {
   users,
   suppliers,
-  vehicleCategories,
+  categories,
   customers,
   materials,
   locations,
@@ -31,7 +31,7 @@ import type { auditLogs } from "./audit";
 
 export type UserRow = typeof users.$inferSelect;
 export type SupplierRow = typeof suppliers.$inferSelect;
-export type VehicleCategoryRow = typeof vehicleCategories.$inferSelect;
+export type CategoryRow = typeof categories.$inferSelect;
 export type CustomerRow = typeof customers.$inferSelect;
 export type MaterialRow = typeof materials.$inferSelect;
 export type LocationRow = typeof locations.$inferSelect;

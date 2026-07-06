@@ -1,6 +1,8 @@
 import { db } from "@/db/client";
-import { vouchers, workOrders, drivers, vehicles, locations } from "@/db/schema";
+import { vouchers, workOrders, drivers, vehicles, locations, users } from "@/db/schema";
 import { eq, and, desc } from "drizzle-orm";
+
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 export const VOUCHER_TYPE_PRIMARY = "primary" as const;
 export const VOUCHER_TYPE_ADDITIONAL = "additional" as const;
@@ -38,6 +40,7 @@ export type VoucherPrintRow = {
   amount: string;
   qrToken: string;
   status: VoucherStatus;
+  reprintCount: number;
 };
 
 export type WorkOrderPrintJoinRow = {
@@ -59,6 +62,7 @@ export async function findVoucherForPrint(voucherId: string): Promise<VoucherPri
       amount: vouchers.amount,
       qrToken: vouchers.qrToken,
       status: vouchers.status,
+      reprintCount: vouchers.reprintCount,
     })
     .from(vouchers)
     .where(and(eq(vouchers.id, voucherId), eq(vouchers.type, VOUCHER_TYPE_PRIMARY)))
@@ -87,6 +91,55 @@ export async function findVoucherForPrint(voucherId: string): Promise<VoucherPri
     amount: row.amount,
     qrToken: row.qrToken,
     status: row.status,
+    reprintCount: row.reprintCount ?? 0,
+  };
+}
+
+/**
+ * Fetches the requested additional voucher by ID.
+ * Restricted to type = "additional" per 04-documents.md spec.
+ */
+export async function findAdditionalVoucherForPrint(
+  voucherId: string,
+): Promise<VoucherPrintRow | undefined> {
+  const [row] = await db
+    .select({
+      id: vouchers.id,
+      workOrderId: vouchers.workOrderId,
+      type: vouchers.type,
+      amount: vouchers.amount,
+      qrToken: vouchers.qrToken,
+      status: vouchers.status,
+      reprintCount: vouchers.reprintCount,
+    })
+    .from(vouchers)
+    .where(and(eq(vouchers.id, voucherId), eq(vouchers.type, VOUCHER_TYPE_ADDITIONAL)))
+    .limit(1);
+
+  if (
+    !row ||
+    !row.id ||
+    !row.workOrderId ||
+    !row.type ||
+    !row.amount ||
+    !row.qrToken ||
+    !row.status
+  ) {
+    return undefined;
+  }
+
+  if (!isVoucherType(row.type) || !isVoucherStatus(row.status)) {
+    return undefined;
+  }
+
+  return {
+    id: row.id,
+    workOrderId: row.workOrderId,
+    type: row.type,
+    amount: row.amount,
+    qrToken: row.qrToken,
+    status: row.status,
+    reprintCount: row.reprintCount ?? 0,
   };
 }
 
@@ -105,6 +158,7 @@ export async function findLatestVoucherForPrint(
       amount: vouchers.amount,
       qrToken: vouchers.qrToken,
       status: vouchers.status,
+      reprintCount: vouchers.reprintCount,
     })
     .from(vouchers)
     .where(and(eq(vouchers.workOrderId, workOrderId), eq(vouchers.type, type)))
@@ -134,6 +188,7 @@ export async function findLatestVoucherForPrint(
     amount: row.amount,
     qrToken: row.qrToken,
     status: row.status,
+    reprintCount: row.reprintCount ?? 0,
   };
 }
 
@@ -164,5 +219,46 @@ export async function findWorkOrderPrintDetails(
     driverName: row.driverName,
     vehiclePlate: row.vehiclePlate,
     destinationName: row.destinationName,
+  };
+}
+
+/**
+ * Updates a voucher's reprint count.
+ */
+export async function incrementVoucherReprintCount(
+  tx: Tx,
+  voucherId: string,
+  newCount: number,
+): Promise<void> {
+  await tx
+    .update(vouchers)
+    .set({
+      reprintCount: newCount,
+    })
+    .where(eq(vouchers.id, voucherId));
+}
+
+/**
+ * Fetches user name and username for the "Dicetak oleh" print field.
+ */
+export async function findPrinterUserInfo(
+  userId: string,
+): Promise<{ name: string; username: string } | undefined> {
+  const [row] = await db
+    .select({
+      name: users.name,
+      username: users.username,
+    })
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
+
+  if (!row || !row.name || !row.username) {
+    return undefined;
+  }
+
+  return {
+    name: row.name,
+    username: row.username,
   };
 }
