@@ -239,7 +239,7 @@ Response 200 (abbreviated):
         "status": "redeemed",
         "redeemed_at": "2026-01-10T10:00:00+07:00",
         "received_by_name": "Dadan Mukthar",
-        "redeemed_by_name": "Officer A"
+        "redeemed_by_name": "Kasir A"
       },
       {
         "id": "uuid",
@@ -266,7 +266,7 @@ Response 200 (abbreviated):
 
 `volume` and `attachments` are null or empty until Fieldman 2 fills Section II and III. Category labels for the UI come from the mapping in [../technical-specs/06-data-model.md §`WORK_ORDER_ATTACHMENTS`](../technical-specs/06-data-model.md).
 
-`voucher_redemptions` plus the `total_*` fields back the per-SPK `"Riwayat Pencairan"` panel opened from Detail SPK (AC-11.06). Each row maps to a table column: `type` -> `"Jenis Voucher"` (`"Voucher UJ"` / `"Voucher UJ Tambahan"`), `voucher_number` -> `"No. Voucher"`, `issued_at` -> `"Tanggal Cetak"`, `redeemed_at` -> `"Tanggal Pencairan"`, `status` -> `"Terbayar"`/`"Belum Terbayar"`, `received_by_name` -> `"Diterima Oleh"` (driver), `redeemed_by_name` -> `"Dicairkan Oleh"` (the Officer who scanned). Voucher status pills follow AC-11.04/AC-11.05. The same shape is served, unscoped to a single SPK, by `GET /documents/voucher-redemptions` for the Officer global `"Riwayat Pencairan"` (US-28); see [04-documents.md](04-documents.md).
+`voucher_redemptions` plus the `total_*` fields back the per-SPK `"Riwayat Pencairan"` panel opened from Detail SPK (AC-11.06). Each row maps to a table column: `type` -> `"Jenis Voucher"` (`"Voucher UJ"` / `"Voucher UJ Tambahan"`), `voucher_number` -> `"No. Voucher"`, `issued_at` -> `"Tanggal Cetak"`, `redeemed_at` -> `"Tanggal Pencairan"`, `status` -> `"Terbayar"`/`"Belum Terbayar"`, `received_by_name` -> `"Diterima Oleh"` (driver), `redeemed_by_name` -> `"Dicairkan Oleh"` (the Kasir who redeemed). Voucher status pills follow AC-11.04/AC-11.05. The same shape is served, unscoped to a single SPK, by `GET /documents/voucher-redemptions` for the Kasir global `"Riwayat Pencairan"` (US-28); see [04-documents.md](04-documents.md).
 
 ## PATCH /work-orders/:id
 

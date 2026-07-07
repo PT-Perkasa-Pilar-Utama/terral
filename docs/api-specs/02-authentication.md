@@ -16,7 +16,7 @@ Log in with username and password. Returns a short-lived access token and sets `
 | `username` | string | Yes      |
 | `password` | string | Yes      |
 
-The `user.role` in the response is one of `fieldman_1`, `fieldman_2`, `super_admin`, `officer`. Post-login landing is `/work-orders/ongoing` for the first three; an `officer` lands on `"Riwayat Pencairan"` (AC-27.01).
+The `user.role` in the response is one of `fieldman_1`, `fieldman_2`, `super_admin`, `cashier` (UI label `"Kasir"`). Post-login landing is `/work-orders/ongoing` for the first three; a `cashier` lands on `"Pencairan Uang Jalan"` — one page combining the scan-voucher section and the `"Riwayat Pencairan"` section (AC-27.01). On mobile the scan section is the landing page and `"Riwayat Pencairan"` is a separate page (AC-27.02).
 
 Response 200:
 

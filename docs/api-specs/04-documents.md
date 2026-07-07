@@ -138,13 +138,13 @@ Errors:
 
 ## GET /documents/vouchers/scan
 
-Resolve a scanned QR token to the `"Informasi Voucher"` payload the Officer sees before confirming redemption (AC-29.02). The QR embeds this URL; the Officer's in-app scanner opens it:
+Resolve a scanned QR token to the `"Informasi Voucher"` payload the Kasir sees before confirming redemption (AC-29.02). The QR embeds this URL; the Kasir's in-app scanner opens it:
 
 ```
 https://<host>/api/v1/documents/vouchers/scan?t=<qr_token>
 ```
 
-- Access: `officer`
+- Access: `cashier`
 - Query param: `t` is the QR token (HMAC-signed).
 
 Response 200:
@@ -166,23 +166,25 @@ Response 200:
 }
 ```
 
-`printed_at` is `"Tanggal Cetak"`, `amount` is `"Total Uang Jalan"`. This is a read-only lookup; it does NOT change voucher state. A valid, still-`active` voucher must resolve here before `POST .../redeem` is called.
+`printed_at` is `"Tanggal Cetak"`, `amount` is `"Total Uang Jalan"`. This is step one of a two-step flow: scanning only reads the voucher and returns its info; the Kasir then presses `"Bayar"` (`POST .../redeem`) to actually redeem. It does NOT change voucher state. On a successful read the client shows the notification `"VOUCHER UANG JALAN BERHASIL DI SCAN"` (AC-29.03).
+
+An already-`redeemed` voucher still resolves `200` here (not an error) with `status = "redeemed"`, so the client can render the `"Informasi Voucher"` with a disabled `"Bayar"` button (AC-29.10) and the fail pop-up `"VOUCHER UANG JALAN SUDAH DICAIRKAN"` (AC-29.09). Only a still-`active` voucher enables `"Bayar"`.
 
 Errors:
 
 | Code        | HTTP | Condition                                                                                                                                           |
 | ----------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `NOT_FOUND` | 404  | Token not found, `invalidated` (stale after QR refresh, AC-29.07), or not a voucher QR (AC-29.08). UI copy: `"Voucher uang jalan tidak ditemukan"`. |
+| `NOT_FOUND` | 404  | Token not found, `invalidated` (stale after QR refresh, AC-29.12), or not a voucher QR (AC-29.13). UI copy: `"VOUCHER UANG JALAN TIDAK DITEMUKAN"`. |
 
 ## POST /documents/vouchers/:id/redeem
 
-Redeem a voucher. Triggered by the Officer confirming a scanned voucher in-app (US-29). Records the redeeming Officer and flips the linked SPK's voucher status to `"Terbayar"` (AC-29.03, AC-29.05).
+Redeem a voucher. Triggered by the Kasir pressing `"Bayar"` on a scanned voucher in-app (US-29, AC-29.04). Records the redeeming Kasir and flips the linked SPK's voucher status to `"Terbayar"` (AC-29.05, AC-29.07). Pressing `"Kembali"` instead cancels without a call and clears the `"Informasi Voucher"` (AC-29.11).
 
 ```
 POST /api/v1/documents/vouchers/<voucher_id>/redeem?t=<qr_token>
 ```
 
-- Access: `officer`
+- Access: `cashier`
 - Path param: `id` is the voucher id resolved by the scan lookup.
 - Query param: `t` is the QR token.
 
@@ -195,32 +197,32 @@ Response 200:
 }
 ```
 
-Success toast copy (AC-29.03): `"Voucher Uang Jalan berhasil dicairkan"`.
+Success toast copy (AC-29.05): `"VOUCHER UANG JALAN BERHASIL DICAIRKAN"`. After success the `"Informasi Voucher"` area is cleared back to empty (AC-29.04).
 
 Server behavior (single transaction):
 
-1. Load the voucher. If `status = 'redeemed'`, return `409 ALREADY_REDEEMED` (AC-29.06). UI copy: `"Voucher uang jalan sudah dicairkan"`.
-2. If `status = 'invalidated'` (a fresher QR was issued via a QR-relevant field change), return `409 QR_INVALIDATED` (AC-29.07). UI copy: `"Voucher uang jalan tidak ditemukan"`.
+1. Load the voucher. If `status = 'redeemed'`, return `409 ALREADY_REDEEMED` (AC-29.09). UI copy: `"VOUCHER UANG JALAN SUDAH DICAIRKAN"`.
+2. If `status = 'invalidated'` (a fresher QR was issued via a QR-relevant field change), return `409 QR_INVALIDATED` (AC-29.12). UI copy: `"VOUCHER UANG JALAN TIDAK DITEMUKAN"`.
 3. Verify `t` matches the stored `qr_token` (HMAC compare). On mismatch, return `409 QR_INVALIDATED`.
 4. Set `status = 'redeemed'`, `redeemed_at = now()`.
-5. Insert `voucher_redemptions` with `qr_token_used = t`, `source_ip = req.ip`, `redeemed_by = <officer user id>`.
+5. Insert `voucher_redemptions` with `qr_token_used = t`, `source_ip = req.ip`, `redeemed_by = <cashier user id>`.
 6. Audit log entry with `action = redeem_voucher`.
 
-The redemption becomes visible in every role's `"Riwayat Pencairan"` — the Officer global list (`GET /documents/voucher-redemptions`) and the per-SPK panel in `GET /work-orders/:id` (AC-29.04) — and the Detail SPK voucher pill changes `"Belum Terbayar" -> "Terbayar"` (AC-29.05).
+The redemption becomes visible in every role's `"Riwayat Pencairan"` — the Kasir global list (`GET /documents/voucher-redemptions`) and the per-SPK panel in `GET /work-orders/:id` (AC-29.06) — and the Detail SPK voucher pill changes `"Belum Terbayar" -> "Terbayar"` (AC-29.07).
 
 Errors:
 
 | Code               | HTTP | Condition                                                    | UI copy                                |
 | ------------------ | ---- | ------------------------------------------------------------ | -------------------------------------- |
-| `ALREADY_REDEEMED` | 409  | Voucher already redeemed (AC-29.06)                          | `"Voucher uang jalan sudah dicairkan"` |
-| `QR_INVALIDATED`   | 409  | Stale token (QR refreshed) or signature mismatch (AC-29.07)  | `"Voucher uang jalan tidak ditemukan"` |
-| `NOT_FOUND`        | 404  | Voucher id / token not found, or not a voucher QR (AC-29.08) | `"Voucher uang jalan tidak ditemukan"` |
+| `ALREADY_REDEEMED` | 409  | Voucher already redeemed (AC-29.09)                          | `"VOUCHER UANG JALAN SUDAH DICAIRKAN"` |
+| `QR_INVALIDATED`   | 409  | Stale token (QR refreshed) or signature mismatch (AC-29.12)  | `"VOUCHER UANG JALAN TIDAK DITEMUKAN"` |
+| `NOT_FOUND`        | 404  | Voucher id / token not found, or not a voucher QR (AC-29.13) | `"VOUCHER UANG JALAN TIDAK DITEMUKAN"` |
 
 ## GET /documents/voucher-redemptions
 
-Global `"Riwayat Pencairan"` for the Officer: all voucher redemptions across every SPK, with roll-up totals (US-28, AC-28.01, AC-28.02). This is the Officer's post-login landing data.
+Global `"Riwayat Pencairan"` for the Kasir: all voucher redemptions across every SPK, with roll-up totals (US-28, AC-28.01, AC-28.03). Feeds the `"Riwayat Pencairan"` section of the Kasir's post-login `"Pencairan Uang Jalan"` landing page.
 
-- Access: `officer`
+- Access: `cashier`
 - Query params (all optional): `q` (voucher number / driver search), `date_from`, `date_to`, standard pagination.
 
 Response 200:
@@ -243,11 +245,11 @@ Response 200:
         "status": "redeemed",
         "redeemed_at": "2026-01-10T10:00:00+07:00",
         "received_by_name": "Dadan Mukthar",
-        "redeemed_by_name": "Officer A"
+        "redeemed_by_name": "Kasir A"
       }
     ]
   }
 }
 ```
 
-`totals.total_redemptions_count` is `"Total Pencairan Voucher"` and `totals.total_redeemed_amount` is `"Total Uang Jalan"` (AC-28.01). Table columns map exactly as in the per-SPK panel documented in [03-work-orders.md](03-work-orders.md) `GET /work-orders/:id`, including `"Diterima Oleh"` (`received_by_name`) and `"Dicairkan Oleh"` (`redeemed_by_name`) (AC-28.02).
+`totals.total_redemptions_count` is `"Total Pencairan Voucher"` and `totals.total_redeemed_amount` is `"Total Uang Jalan"` (AC-28.01). Table columns map exactly as in the per-SPK panel documented in [03-work-orders.md](03-work-orders.md) `GET /work-orders/:id`, including `"Diterima Oleh"` (`received_by_name`) and `"Dicairkan Oleh"` (`redeemed_by_name`) (AC-28.03).
