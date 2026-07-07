@@ -13,7 +13,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 | Sprint 1 | US-01, US-02, US-03, US-04, US-13, US-15, US-16                      | 57       |
 | Sprint 2 | US-06, US-07, US-08, US-09, US-14                                    | 39       |
 | Sprint 3 | US-05, US-10, US-12, US-17, US-18, US-19, US-26                      | 81       |
-| Sprint 4 | US-11, US-20, US-21, US-22, US-23, US-24, US-25, US-27, US-28, US-29 | 125      |
+| Sprint 4 | US-11, US-20, US-21, US-22, US-23, US-24, US-25, US-27, US-28, US-29 | 134      |
 
 ## Sprint 1
 
@@ -408,22 +408,31 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-25.17 — Membatalkan penghapusan kategori
 - AC-25.18 — Export tabel daftar kategori
 
-### US-27 — Enhancement : Login Akun Sebagai Officer (Officer)
+### US-27 — Enhancement : Login Akun Sebagai Kasir (Kasir)
 
-- AC-27.01 — Login sukses sebagai Officer
+- AC-27.01 — Login sukses sebagai Kasir
+- AC-27.02 — Login sukses sebagai Kasir dalam tampilan mobile
 
-### US-28 — Melihat Riwayat Pencairan Voucher Uang Jalan (Officer)
+### US-28 — Melihat Riwayat Pencairan Voucher Uang Jalan (Kasir)
 
-- AC-28.01 — Mengakses halaman Riwayat Pencairan sebagai Officer
-- AC-28.02 — Melihat format tabel riwayat pencairan
+- AC-28.01 — Mengakses halaman Pencairan Uang Jalan
+- AC-28.02 — Melihat section scan voucher uang jalan
+- AC-28.03 — Melihat format tabel riwayat pencairan
+- AC-28.04 — Mengakses halaman Riwayat Pencairan sebagai Kasir dalam tampilan mobile
 
-### US-29 — Scan Voucher Uang Jalan (Officer)
+### US-29 — Scan Voucher Uang Jalan (Kasir)
 
 - AC-29.01 — Mengakses Scan voucher uang jalan
 - AC-29.02 — Melakukan scan voucher uang jalan
-- AC-29.03 — Melihat notifikasi sukses melakukan pencairan uang jalan
-- AC-29.04 — Voucher Uang Jalan yang berhasil dicairkan akan masuk ke riwayat pencairan untuk seluruh role
-- AC-29.05 — Perubahan status di halaman Detail SPK dari voucher uang jalan yang sudah berhasil dicairkan
-- AC-29.06 — Voucher Uang Jalan yang sudah berhasil dicairkan tidak dapat dicairkan kembali
-- AC-29.07 — Gagal mencairkan voucher uang jalan yang sudah tidak berlaku karena voucher uang jalan sudah diperbaharui
-- AC-29.08 — Scan sembarang QR Code di luar dari QR Code voucher uang jalan
+- AC-29.03 — Melihat notifikasi sukses ketika sistem berhasil membaca QR Code voucher uang jalan
+- AC-29.04 — Menyetujui pencairan voucher uang jalan
+- AC-29.05 — Melihat notifikasi sukses melakukan pencairan uang jalan
+- AC-29.06 — Voucher Uang Jalan yang berhasil dicairkan akan masuk ke riwayat pencairan untuk seluruh role
+- AC-29.07 — Perubahan status di halaman Detail SPK dari voucher uang jalan yang sudah berhasil dicairkan
+- AC-29.08 — Informasi voucher uang jalan diperbaharui setiap scan voucher uang jalan
+- AC-29.09 — Melihat notifikasi gagal ketika melakukan scan kembali voucher Uang Jalan yang sudah pernah dicairkan
+- AC-29.10 — Melihat informasi voucher uang jalan dari voucher yang sudah dicairkan
+- AC-29.11 — Membatalkan pencairan voucher uang jalan
+- AC-29.12 — Gagal mencairkan voucher uang jalan yang sudah tidak berlaku karena voucher uang jalan sudah diperbaharui
+- AC-29.13 — Scan sembarang QR Code di luar dari QR Code voucher uang jalan
+- AC-29.14 — Melakukan scan voucher uang jalan dengan alat atau sistem di luar dari milik BDS

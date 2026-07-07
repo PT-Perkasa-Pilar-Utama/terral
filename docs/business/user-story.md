@@ -186,23 +186,23 @@ Format per entry: `### US-XX — <Title>` then `Persona`, `Action`, `Business va
 - **Business value:** —
 - **Sprint:** Sprint 3
 
-### US-27 — Enhancement : Login Akun Sebagai Officer
+### US-27 — Enhancement : Login Akun Sebagai Kasir
 
-- **Persona:** Officer
+- **Persona:** Kasir
 - **Action:** —
 - **Business value:** —
 - **Sprint:** Sprint 4
 
 ### US-28 — Melihat Riwayat Pencairan Voucher Uang Jalan
 
-- **Persona:** Officer
+- **Persona:** Kasir
 - **Action:** —
 - **Business value:** —
 - **Sprint:** Sprint 4
 
 ### US-29 — Scan Voucher Uang Jalan
 
-- **Persona:** Officer
+- **Persona:** Kasir
 - **Action:** —
 - **Business value:** —
 - **Sprint:** Sprint 4

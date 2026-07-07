@@ -11,9 +11,9 @@ Source of truth for Sprint 4 acceptance criteria. See [../acceptance-criteria.md
 - **US-23** Master Data Kendaraan — Super Admin
 - **US-24** Master Data Supir — Super Admin
 - **US-25** Master Data Kategori — Super Admin
-- **US-27** Enhancement : Login Akun Sebagai Officer — Officer
-- **US-28** Melihat Riwayat Pencairan Voucher Uang Jalan — Officer
-- **US-29** Scan Voucher Uang Jalan — Officer
+- **US-27** Enhancement : Login Akun Sebagai Kasir — Kasir
+- **US-28** Melihat Riwayat Pencairan Voucher Uang Jalan — Kasir
+- **US-29** Scan Voucher Uang Jalan — Kasir
 
 ---
 
@@ -1326,46 +1326,77 @@ When Saya klik tombol "Export Kategori"
 Then Tabel daftar kategori terdownload secara otomatis dalam format file Excel ke device yang saya gunakan
 ```
 
-## US-27 — Enhancement : Login Akun Sebagai Officer (Officer)
+## US-27 — Enhancement : Login Akun Sebagai Kasir (Kasir)
 
-### AC-27.01 — Login sukses sebagai Officer
+### AC-27.01 — Login sukses sebagai Kasir
 
 ```gherkin
-Given Saya seorang Officer
+Given Saya seorang Kasir
   And saya berada di halaman Login
 When Saya mengisi:
-  - field "Username" dengan "OfficerA"
-  - field "Password" dengan "Officer123!"
+  - field "Username" dengan "KasirA"
+  - field "Password" dengan "Kasir123!!"
   And saya klik tombol "Login"
-Then Sistem mengarahkan masuk ke halaman "Riwayat Pencairan"
+Then Sistem mengarahkan masuk ke halaman "Pencairan Uang Jalan" yang berisi halaman scan voucher dan riwayat pencairan dalam satu halaman yang sama
 ```
 
-## US-28 — Melihat Riwayat Pencairan Voucher Uang Jalan (Officer)
-
-### AC-28.01 — Mengakses halaman Riwayat Pencairan sebagai Officer
+### AC-27.02 — Login sukses sebagai Kasir dalam tampilan mobile
 
 ```gherkin
-Given Saya seorang Officer
+Given Saya seorang Kasir
   And saya berada di halaman Login
 When Saya mengisi:
-  - field "Username" dengan "OfficerA"
-  - field "Password" dengan "Officer123!"
+  - field "Username" dengan "KasirA"
+  - field "Password" dengan "Kasir123!!"
   And saya klik tombol "Login"
-Then Halaman "Riwayat Pencairan" ditampilkan dengan informasi:
+Then Sistem mengarahkan masuk ke halaman "Pencairan Uang Jalan" yang berisi halaman scan voucher
+  And riwayat pencairan berada di halaman terpisah
+```
+
+## US-28 — Melihat Riwayat Pencairan Voucher Uang Jalan (Kasir)
+
+### AC-28.01 — Mengakses halaman Pencairan Uang Jalan
+
+```gherkin
+Given Saya seorang Kasir
+  And saya berada di halaman Login
+When Saya mengisi:
+  - field "Username" dengan "KasirA"
+  - field "Password" dengan "Kasir123!!"
+  And saya klik tombol "Login"
+Then Halaman "Pencairan Uang Jalan" ditampilkan dengan terbagi ke dalam dua section informasi terpisah:
+  - section scan voucher uang jalan
+  - section riwayat pencairan
+  And section riwayat pencairan berisi informasi:
   - Total Pencairan Voucher, informasi total voucher uang jalan yang sudah dicairkan
   - Total Uang Jalan, informasi total uang jalan yang dicairkan
   - Tabel yang berisi daftar riwayat pencairan
   - Tombol "Scan Voucher"
 ```
 
-### AC-28.02 — Melihat format tabel riwayat pencairan
+### AC-28.02 — Melihat section scan voucher uang jalan
 
 ```gherkin
-Given Saya seorang Officer
+Given Saya seorang Kasir
   And saya berada di halaman Login
 When Saya mengisi:
-  - field "Username" dengan "OfficerA"
-  - field "Password" dengan "Officer123!"
+  - field "Username" dengan "KasirA"
+  - field "Password" dengan "Kasir123!!"
+  And saya klik tombol "Login"
+Then Section scan voucher uang jalan menampilkan:
+  - area kamera yang sudah aktif dan terhubung dengan device yang digunakan
+  - area informasi voucher uang jalan yang masih kosong ketika voucher belum di-scan
+  - terdapat tombol "Bayar"
+```
+
+### AC-28.03 — Melihat format tabel riwayat pencairan
+
+```gherkin
+Given Saya seorang Kasir
+  And saya berada di halaman Login
+When Saya mengisi:
+  - field "Username" dengan "KasirA"
+  - field "Password" dengan "Kasir123!!"
   And saya klik tombol "Login"
 Then Riwayat pencairan ditampilkan dalam tabel:
     - Jenis Voucher: Voucher UJ / Voucher UJ Tambahan
@@ -1376,89 +1407,167 @@ Then Riwayat pencairan ditampilkan dalam tabel:
     - Dicairkan Oleh: Nama user yang melakukan scan voucher uang jalan
 ```
 
-## US-29 — Scan Voucher Uang Jalan (Officer)
+### AC-28.04 — Mengakses halaman Riwayat Pencairan sebagai Kasir dalam tampilan mobile
+
+```gherkin
+Given Saya seorang Kasir
+  And saya berada di halaman "Pencairan Uang Jalan"
+When Saya klik tombol "Riwayat Pencairan"
+Then Halaman "Riwayat Pencairan" ditampilkan dengan informasi yang sama seperti yang tersedia dalam tampilan web desktop
+```
+
+## US-29 — Scan Voucher Uang Jalan (Kasir)
 
 ### AC-29.01 — Mengakses Scan voucher uang jalan
 
 ```gherkin
-Given Saya seorang Officer
-  And saya berada di halaman Riwayat Pencairan
-When Saya klik tombol "Scan Voucher"
+Given Saya seorang Kasir
+  And saya berada di halaman Login
+When Saya mengisi:
+  - field "Username" dengan "KasirA"
+  - field "Password" dengan "Kasir123!!"
+  And saya klik tombol "Login"
 Then Halaman scan ditampilkan dengan langsung terhubung dengan kamera device yang saya gunakan
 ```
 
 ### AC-29.02 — Melakukan scan voucher uang jalan
 
 ```gherkin
-Given Saya seorang Officer
+Given Saya seorang Kasir
   And saya berada di halaman untuk scanning voucher uang jalan
   And kamera device yang saya gunakan sudah berfungsi
 When Saya scan voucher uang jalan
-Then Sistem mengarahkan ke halaman "Informasi Voucher" yang berisi informasi voucher uang jalan sesuai dengan yang ditampilkan di voucher:
+Then Sistem menampilkan Informasi Voucher yang berisi informasi voucher uang jalan sesuai dengan yang ditampilkan di voucher:
   - Nama Sopir
   - No. Kendaraan
-  - Lokasi Asal
   - Lokasi Tujuan
   - Tanggal Cetak
   - Total Uang Jalan
 ```
 
-### AC-29.03 — Melihat notifikasi sukses melakukan pencairan uang jalan
+### AC-29.03 — Melihat notifikasi sukses ketika sistem berhasil membaca QR Code voucher uang jalan
 
 ```gherkin
-Given Saya seorang Officer
+Given Saya seorang Kasir
   And saya berada di halaman untuk scanning voucher uang jalan
   And kamera device yang saya gunakan sudah berfungsi
 When Saya scan voucher uang jalan
-Then Sistem menampilkan notifikasi sukses "Voucher Uang Jalan berhasil dicairkan" di halaman "Informasi Voucher"
+Then Sistem menampilkan notifikasi sukses "VOUCHER UANG JALAN BERHASIL DI SCAN"
 ```
 
-### AC-29.04 — Voucher Uang Jalan yang berhasil dicairkan akan masuk ke riwayat pencairan untuk seluruh role
+### AC-29.04 — Menyetujui pencairan voucher uang jalan
 
 ```gherkin
-Given Saya seorang Officer
-  And saya berada di halaman untuk scanning voucher uang jalan
-  And kamera device yang saya gunakan sudah berfungsi
-When Saya scan voucher uang jalan
+Given Saya seorang Kasir
+  And saya sudah berhasil scan voucher uang jalan
+  And sistem sudah menampilkan informasi voucher
+When Saya klik tombol "Bayar"
+Then Halaman "Informasi Voucher" diperbaharui menjadi kembali kosong
+```
+
+### AC-29.05 — Melihat notifikasi sukses melakukan pencairan uang jalan
+
+```gherkin
+Given Saya seorang Kasir
+  And saya sudah berhasil scan voucher uang jalan
+  And sistem sudah menampilkan informasi voucher
+When Saya klik tombol "Bayar"
+Then Sistem menampilkan notifikasi sukses "VOUCHER UANG JALAN BERHASIL DICAIRKAN"
+```
+
+### AC-29.06 — Voucher Uang Jalan yang berhasil dicairkan akan masuk ke riwayat pencairan untuk seluruh role
+
+```gherkin
+Given Saya seorang Kasir
+  And saya sudah berhasil scan voucher uang jalan
+  And sistem sudah menampilkan informasi voucher
+When Saya klik tombol "Bayar"
 Then Voucher Uang Jalan yang sudah berhasil di-scan tercatat di halaman "Riwayat Pencairan"
 ```
 
-### AC-29.05 — Perubahan status di halaman Detail SPK dari voucher uang jalan yang sudah berhasil dicairkan
+### AC-29.07 — Perubahan status di halaman Detail SPK dari voucher uang jalan yang sudah berhasil dicairkan
 
 ```gherkin
-Given Saya seorang Officer
-  And saya berada di halaman untuk scanning voucher uang jalan
-  And kamera device yang saya gunakan sudah berfungsi
-When Saya scan voucher uang jalan
+Given Saya seorang Kasir
+  And saya sudah berhasil scan voucher uang jalan
+  And sistem sudah menampilkan informasi voucher
+When Saya klik tombol "Bayar"
 Then Status voucher uang jalan yang berhasil dicairkan berubah dari "Belum Terbayar" menjadi "Terbayar" di halaman Detail SPK yang terhubung dengan voucher uang jalan tersebut
 ```
 
-### AC-29.06 — Voucher Uang Jalan yang sudah berhasil dicairkan tidak dapat dicairkan kembali
+### AC-29.08 — Informasi voucher uang jalan diperbaharui setiap scan voucher uang jalan
 
 ```gherkin
-Given Saya seorang Officer
+Given Saya seorang Kasir
+  And saya sudah berhasil scan dan mencairkan voucher uang jalan
+  And sistem masih menampilkan informasi voucher yang tadi dicairkan
+When Saya scan voucher uang jalan valid yang berbeda
+Then Sistem menampilkan informasi voucher uang jalan yang saya scan
+```
+
+### AC-29.09 — Melihat notifikasi gagal ketika melakukan scan kembali voucher Uang Jalan yang sudah pernah dicairkan
+
+```gherkin
+Given Saya seorang Kasir
   And saya berada di halaman untuk scanning voucher uang jalan
   And kamera device yang saya gunakan sudah berfungsi
 When Saya scan voucher uang jalan yang sudah saya cairkan sebelumnya
-Then Sistem menampilkan pop-up notifikasi gagal dengan keterangan teks "Voucher uang jalan sudah dicairkan"
+Then Sistem menampilkan pop-up notifikasi gagal dengan keterangan teks "VOUCHER UANG JALAN SUDAH DICAIRKAN"
 ```
 
-### AC-29.07 — Gagal mencairkan voucher uang jalan yang sudah tidak berlaku karena voucher uang jalan sudah diperbaharui
+### AC-29.10 — Melihat informasi voucher uang jalan dari voucher yang sudah dicairkan
 
 ```gherkin
-Given Saya seorang Officer
+Given Saya seorang Kasir
+  And saya berada di halaman untuk scanning voucher uang jalan
+  And kamera device yang saya gunakan sudah berfungsi
+When Saya scan voucher uang jalan yang sudah saya cairkan sebelumnya
+Then Sistem mengarahkan ke halaman "Informasi Voucher" yang berisi informasi voucher uang jalan sesuai dengan yang ditampilkan di voucher:
+  - Nama Sopir
+  - No. Kendaraan
+  - Lokasi Tujuan
+  - Tanggal Cetak
+  - Total Uang Jalan
+  And terdapat tombol "Bayar" (disabled)
+```
+
+### AC-29.11 — Membatalkan pencairan voucher uang jalan
+
+```gherkin
+Given Saya seorang Kasir
+  And saya sudah berhasil scan voucher uang jalan
+  And sistem sudah menampilkan informasi voucher
+When Saya klik tombol "Kembali"
+Then Halaman "Informasi Voucher" diperbaharui menjadi kembali kosong
+```
+
+### AC-29.12 — Gagal mencairkan voucher uang jalan yang sudah tidak berlaku karena voucher uang jalan sudah diperbaharui
+
+```gherkin
+Given Saya seorang Kasir
   And saya berada di halaman untuk scanning voucher uang jalan
   And kamera device yang saya gunakan sudah berfungsi
 When Saya scan voucher uang jalan yang sudah tidak berlaku
-Then Sistem menampilkan pop-up notifikasi gagal dengan keterangan teks "Voucher uang jalan tidak ditemukan"
+Then Sistem menampilkan pop-up notifikasi gagal dengan keterangan teks "VOUCHER UANG JALAN TIDAK DITEMUKAN"
 ```
 
-### AC-29.08 — Scan sembarang QR Code di luar dari QR Code voucher uang jalan
+### AC-29.13 — Scan sembarang QR Code di luar dari QR Code voucher uang jalan
 
 ```gherkin
-Given Saya seorang Officer
+Given Saya seorang Kasir
   And saya berada di halaman untuk scanning voucher uang jalan
   And kamera device yang saya gunakan sudah berfungsi
 When Saya scan QR Code di luar dari QR Code voucher uang jalan
-Then Sistem menampilkan pop-up notifikasi gagal dengan keterangan teks "Voucher uang jalan tidak ditemukan"
+Then Sistem menampilkan pop-up notifikasi gagal dengan keterangan teks "VOUCHER UANG JALAN TIDAK DITEMUKAN"
+```
+
+### AC-29.14 — Melakukan scan voucher uang jalan dengan alat atau sistem di luar dari milik BDS
+
+```gherkin
+Given Saya seorang Kasir
+  And saya berada di luar sistem scan BDS
+  And saya saya sudah membuka alat scan lain di luar dari sistem BDS
+When Saya scan voucher uang jalan
+Then Voucher uang jalan tidak dapat dibaca di luar dari sistem scan BDS
+  And voucher uang jalan yang belum dicairkan tetap memiliki status "Belum Terbayar" di sistem
 ```
