@@ -295,6 +295,20 @@ When Saya klik file "Surat Jalan Perusahaan.pdf" yang memiliki ukuran "3 Mb"
 Then Tombol "Select File" di field upload file "Surat Jalan Perusahaan" berubah menjadi "Change File"
 ```
 
+### AC-09.04 — Beberapa kategori tidak dapat menampung multiple files
+
+```gherkin
+Given Saya seorang Fieldman 2
+  And saya sudah klik "Select File" di field upload file untuk "Surat Jalan Perusahaan"
+When Saya klik file "Surat Jalan Perusahaan.pdf" yang memiliki ukuran "3 Mb"
+Then Tombol "Select File" di field upload file "Surat Jalan Perusahaan" berubah menjadi "Change File"
+  And saya hanya bisa mengganti file, bukan menambahkan file baru di kategori:
+  - Surat Jalan Perusahaan
+  - Surat Jalan Asal (Quarry)
+  - Surat Penjualan Asal (Quarry)
+  - Surat Penerimaan Tujuan (Pelanggan)
+```
+
 ### AC-09.05 — Kategori Lain-Lain dapat menampung multiple files
 
 ```gherkin

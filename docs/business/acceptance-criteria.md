@@ -11,7 +11,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 | Sprint   | User Stories                                                         | AC Count |
 | :------- | :------------------------------------------------------------------- | :------- |
 | Sprint 1 | US-01, US-02, US-03, US-04, US-13, US-15, US-16                      | 57       |
-| Sprint 2 | US-06, US-07, US-08, US-09, US-14                                    | 39       |
+| Sprint 2 | US-06, US-07, US-08, US-09, US-14                                    | 40       |
 | Sprint 3 | US-05, US-10, US-12, US-17, US-18, US-19, US-26                      | 81       |
 | Sprint 4 | US-11, US-20, US-21, US-22, US-23, US-24, US-25, US-27, US-28, US-29 | 134      |
 
@@ -140,6 +140,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-09.01 — Melihat windows file explorer terbuka untuk upload file lampiran
 - AC-09.02 — Upload lampiran untuk setiap kategori
 - AC-09.03 — Tombol Select File berubah menjadi Change File ketika berhasil upload file lampiran SPK
+- AC-09.04 — Beberapa kategori tidak dapat menampung multiple files
 - AC-09.05 — Kategori Lain-Lain dapat menampung multiple files
 - AC-09.06 — Upload lampiran SPK dengan format file selain pdf
 - AC-09.07 — Upload file lampiran SPK dengan ukuran file melebihi 5 MB
