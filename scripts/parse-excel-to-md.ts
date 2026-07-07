@@ -19,25 +19,31 @@ const OUT_DIR = "docs/business";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-interface UserStory {
+type UserStory = {
   id: string;
   title: string;
   persona: string;
   action: string;
   businessValue: string;
   sprint: string;
-}
+};
 
-interface AcceptanceCriteria {
+type AcceptanceCriteria = {
   id: string;
   usId: string;
   scenario: string;
   given: string;
   when: string;
-  then: string;
-}
+  thenText: string;
+};
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
+
+function sheetRows(wb: XLSX.WorkBook, name: string): unknown[][] {
+  const ws = wb.Sheets[name];
+  if (!ws) throw new Error(`Missing sheet: ${name}`);
+  return XLSX.utils.sheet_to_json<unknown[]>(ws, { header: 1, defval: "" });
+}
 
 function str(v: unknown): string {
   if (v === null || v === undefined) return "";
@@ -147,8 +153,7 @@ function formatGherkin(given: string, when: string, then: string): string {
 // ─── Readers ─────────────────────────────────────────────────────────────────
 
 function readUserStories(wb: XLSX.WorkBook): UserStory[] {
-  const ws = wb.Sheets["User Story"];
-  const rows = XLSX.utils.sheet_to_json<unknown[]>(ws, { header: 1, defval: "" }) as unknown[][];
+  const rows = sheetRows(wb, "User Story");
 
   return rows
     .slice(1) // skip header row
@@ -164,8 +169,7 @@ function readUserStories(wb: XLSX.WorkBook): UserStory[] {
 }
 
 function readAcceptanceCriteria(wb: XLSX.WorkBook): AcceptanceCriteria[] {
-  const ws = wb.Sheets["Acceptance Criteria"];
-  const rows = XLSX.utils.sheet_to_json<unknown[]>(ws, { header: 1, defval: "" }) as unknown[][];
+  const rows = sheetRows(wb, "Acceptance Criteria");
 
   return rows
     .slice(1)
@@ -176,13 +180,12 @@ function readAcceptanceCriteria(wb: XLSX.WorkBook): AcceptanceCriteria[] {
       scenario: str(r[2]),
       given: str(r[3]),
       when: str(r[4]),
-      then: str(r[5]),
+      thenText: str(r[5]),
     }));
 }
 
 function readProductOverview(wb: XLSX.WorkBook): Record<string, string> {
-  const ws = wb.Sheets["Product Overview"];
-  const rows = XLSX.utils.sheet_to_json<unknown[]>(ws, { header: 1, defval: "" }) as unknown[][];
+  const rows = sheetRows(wb, "Product Overview");
 
   const out: Record<string, string> = {};
   for (const row of rows) {
@@ -320,7 +323,6 @@ function generateSprintFile(
   stories: UserStory[],
   criteria: AcceptanceCriteria[],
 ): string {
-  const sprintNum = sprint.replace("Sprint ", "");
   const byUs = new Map<string, AcceptanceCriteria[]>();
   for (const ac of criteria) {
     const list = byUs.get(ac.usId) ?? [];
@@ -347,7 +349,7 @@ function generateSprintFile(
     const acs = byUs.get(us.id) ?? [];
     for (const ac of acs) {
       lines.push(`### ${ac.id} — ${ac.scenario}`, "");
-      lines.push(formatGherkin(ac.given, ac.when, ac.then));
+      lines.push(formatGherkin(ac.given, ac.when, ac.thenText));
       lines.push("");
     }
   }
