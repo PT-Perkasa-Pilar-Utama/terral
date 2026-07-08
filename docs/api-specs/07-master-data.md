@@ -19,6 +19,7 @@ List or autocomplete.
 | `is_active` | string | `true`  | `"false"` returns inactive rows; any other value (or omitted) means active. |
 | `page`      | int    | `1`     | Min `1`.                                                                    |
 | `limit`     | int    | `20`    | Min `1`.                                                                    |
+| `sort`      | string | `asc`   | Master data default sorting is Ascending (A-Z) by natural key / name.       |
 
 Resource-specific query parameters are documented per subsection.
 
@@ -34,7 +35,7 @@ Response 200: standard collection envelope (`data` array + `meta` with `page`, `
 
 ### DELETE /master-data/\<resource\>/:id
 
-Soft delete; sets `is_active = false`. Historical work orders keep referencing the row.
+Soft delete; sets `is_active = false`. Historical work orders keep referencing the row. Note: Master data allows recreation of soft-deleted items. Creating a new record with the same natural key as a soft-deleted record will create a new duplicate row (the `UNIQUE` constraint must be partial: `WHERE is_active = true`).
 
 - Access: `super_admin`.
 - Response 200:
@@ -60,10 +61,12 @@ Upload an Excel file to bulk-create rows.
 
 - Access: `super_admin`.
 - Content-Type: `multipart/form-data`. Field name: `file`.
-- Validation:
+- Validation (All-or-Nothing):
   - File extension must be `.xlsx` or `.xls`. Error: `INVALID_FILE_FORMAT` 400.
   - File size ≤ 5 MB. Error: `FILE_TOO_LARGE` 400.
-  - Rows already present in the database (matched by natural key) are reported as conflicts. Error: `DUPLICATE_IMPORT_DATA` 409, body includes `conflicts` array.
+  - If the file is empty (only headers), fail the entire import.
+  - If ANY row fails validation (missing mandatory field, max length exceeded, foreign key not found in DB), fail the ENTIRE import with clear row-level errors.
+  - Rows already present in the database (matched by natural key, exactly matching including spaces) will fail the ENTIRE import. Error: `DUPLICATE_IMPORT_DATA` 409.
 - Response 201:
 
 ```json

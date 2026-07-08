@@ -27,8 +27,8 @@ No. SPK values are **blue clickable links** (same as Fieldman 2).
 
 Same structure as Fieldman 2's View SPK (Ongoing), with one difference:
 
-- **No "Voucher Redeemed" badge** — absent since SPK is still Ongoing
-- **Top-right:** "Redeem History" button only (no green badge)
+- **No Voucher Status badge** — absent since SPK is still Ongoing
+- **Top-right:** "Riwayat Pencairan" button only (no green badge)
 
 Section II and III remain collapsed. Kembali button only. Read-only.
 
@@ -142,7 +142,7 @@ No. SPK values are blue clickable links.
 
 Identical to Fieldman 1's View SPK (Ready To Process):
 
-- **Top-right:** "Voucher Redeemed" badge (green pill) + "Redeem History" button
+- **Top-right:** Voucher Status badge (e.g., "Terbayar" green pill) + "Riwayat Pencairan" button
 - Section I expanded, Sections II and III collapsed
 - Read-only, Kembali button only
 
@@ -171,7 +171,7 @@ Identical to Fieldman 2's View SPK (Done) — all three sections expanded, fully
 
 **Breadcrumb:** ← 260110-0017 / PROSES SPK _(note: breadcrumb shows PROSES SPK, not EDIT SPK)_
 
-**Top-right:** "Voucher Redeemed" badge + "Redeem History" button
+**Top-right:** Voucher Status badge (e.g., "Terbayar" green pill) + "Riwayat Pencairan" button
 
 All three sections expanded simultaneously.
 
@@ -779,3 +779,255 @@ File yang diterima: format Excel (.xlsx). Setelah file dipilih, sistem memproses
 **Data duplikat ditemukan:**
 
 - Red banner: _"File gagal tersimpan. Terdapat [N] data duplikat. Data duplikat di [daftar nomor baris]"_
+
+---
+
+## Riwayat Pencairan Modal
+
+**Pre-condition:** User clicks "Riwayat Pencairan" button from View SPK page.
+
+**Modal title:** "RIWAYAT PENCAIRAN"
+
+**Top Summary:**
+
+- Total Voucher: [jumlah voucher dicetak]
+- Total Pencairan: [jumlah voucher dicairkan]
+- Total Uang Jalan: Rp [total uang jalan dicairkan]
+
+**Table Columns:**
+Jenis Voucher | No. Voucher | Tanggal Cetak | Tanggal Pencairan | Status | Diterima Oleh
+
+**Example rows:**
+
+| Jenis Voucher       | No. Voucher | Tanggal Cetak       | Tanggal Pencairan   | Status         | Diterima Oleh |
+| ------------------- | ----------- | ------------------- | ------------------- | -------------- | ------------- |
+| Voucher UJ          | UJ-001      | 10 Jan 2026 - 10:12 | 11 Jan 2026 - 11:12 | Terbayar       | Yusuf         |
+| Voucher UJ Tambahan | UJ-002      | 11 Jan 2026 - 10:10 | -                   | Belum Terbayar | -             |
+
+---
+
+## Aturan Umum Master Data
+
+> **Pengecekan Duplikat:** Seluruh pengecekan data duplikat pada Master Data (baik saat penambahan data baru maupun saat Import) bersifat **exact match**, yang artinya _spasi_ juga diperhitungkan dan termasuk dalam pengecekan duplikasi.
+
+---
+
+## Data Lokasi Page (Super Admin)
+
+**Pre-condition:** User clicks "Data Lokasi" from the sidebar.
+
+**Page title:** "DATA LOKASI"
+
+**Header button (top-right):** "Download Template" with download icon
+
+### Filter & Action Bar
+
+**Filter/Action Bar:** Search bar (by Nama/Kode) | Export Data Lokasi | Import Data Lokasi | + Tambah Lokasi
+
+### Table
+
+_(Default sort: Ascending)_
+**Columns:** Kode ID Lokasi | Lokasi Asal dan Tujuan | Action
+
+**Example row:**
+| Kode ID Lokasi | Lokasi Asal dan Tujuan | Action |
+| --- | --- | --- |
+| ADMX-PL01 | PLANT ADHIMIX BEKASI TIMUR | `···` |
+
+**Action dropdown (`···`):**
+
+- Edit Lokasi
+- Hapus Lokasi
+
+### Modals & Panels
+
+- **Add New Side Modal ("Tambah Lokasi Baru"):** _(Note: FE enforces max length limits pada input teks sesuai atribut BE)._ Fields for "Kode ID Lokasi" (manual free text) and "Lokasi Asal dan Tujuan". Default Tipe Lokasi is `bidirectional`. Stored in uppercase. All fields mandatory. Max length: Nama 100, Kode 20. Validates duplicates. Notification success: "Lokasi baru berhasil ditambahkan". Duplicate error: "Lokasi sudah pernah ditambahkan".
+- **Update Side Modal ("Edit Lokasi"):** Pre-filled with existing data. Notification success: "Lokasi berhasil diperbaharui".
+- **Delete Confirmation:** "Apa Anda yakin ingin menghapus lokasi ini?" with "Iya, Hapus" and "Batal". Notification success: "Lokasi berhasil dihapus". (Supports soft-delete: Menambahkan kembali data yang sama setelah dihapus akan membuat baris data baru, bukan me-restore data lama).
+- **Import:** Select Excel file (max 5 MB). Validations:
+  - File > 5MB: "File maksimal memiliki ukuran 5 MB"
+  - Not Excel: "File harus memiliki format Excel"
+  - Empty/headers only: "File gagal tersimpan. File Import Kosong atau Tidak Valid"
+  - Duplicate: "File gagal tersimpan. Terdapat [jumlah data] data duplikat. Data duplikat di [baris dan kolom]."
+  - Row-level validations: Jika ada baris dengan field wajib yang kosong, max length terlampaui, atau foreign key tidak match dengan DB (contoh: kategori tidak ada), maka gagalkan seluruh file import dengan error yang jelas per baris.
+  - (Duplicate checked by: Kode ID Lokasi atau Nama Lokasi). Notification success: "Data Lokasi baru berhasil ditambahkan".
+
+---
+
+## Daftar Uang Jalan Page (Super Admin)
+
+**Pre-condition:** User clicks "Daftar Uang Jalan" from the sidebar.
+
+**Page title:** "DATA UANG JALAN"
+
+**Header button (top-right):** "Download Template" with download icon
+
+### Filter & Action Bar
+
+**Filter/Action Bar:** Search bar (by Nama/Kode) | Export Uang Jalan | Import File Uang Jalan | + Tambah Uang Jalan
+
+### Table
+
+_(Default sort: Ascending)_
+**Columns:** Lokasi Asal | Lokasi Tujuan | Kategori Kendaraan | Uang Jalan | Action
+
+**Example row:**
+| Lokasi Asal | Lokasi Tujuan | Kategori Kendaraan | Uang Jalan | Action |
+| --- | --- | --- | --- | --- |
+| Q Bukit Mutiara Indonesia | Plant PBI Jatiasih | DTT GEARBOX | 700000 | `···` |
+
+**Action dropdown (`···`):**
+
+- Edit Uang Jalan
+- Hapus Uang Jalan
+
+### Modals & Panels
+
+- **Add New Side Modal ("Tambah Uang Jalan"):** _(Note: FE enforces max length limits pada input teks sesuai atribut BE)._ Autocomplete fields for "Lokasi Asal" (filtered to origin/bidirectional) and "Lokasi Tujuan" (filtered to destination/bidirectional), Dropdown for "Kategori Kendaraan" (fetched from master kategori type Kendaraan), Number field for "Uang Jalan". All fields mandatory. Origin and Destination must not be the same. Validation error: "Lokasi Asal dan Lokasi Tujuan tidak boleh sama". Notification success: "Uang Jalan berhasil ditambahkan". Duplicate error: "Aturan Uang Jalan sudah tersimpan".
+- **Update Side Modal ("Edit Uang Jalan"):** Pre-filled with existing data. Notification success: "Uang Jalan berhasil diperbaharui".
+- **Delete Confirmation:** "Apa Anda yakin ingin menghapus aturan uang jalan ini?" with "Iya, Hapus" and "Batal". Notification success: "Aturan Uang Jalan berhasil dihapus". (Supports soft-delete: Menambahkan kembali data yang sama setelah dihapus akan membuat baris data baru, bukan me-restore data lama).
+- **Import:** Select Excel file (max 5 MB). Similar validations to Lokasi. (Duplicate checked by: combo Lokasi Asal, Lokasi Tujuan, dan Kategori Kendaraan). Notification success: "Data Uang Jalan baru berhasil ditambahkan".
+
+---
+
+## Data Pemasok Page (Super Admin)
+
+**Pre-condition:** User clicks "Data Pemasok" from the sidebar.
+
+**Page title:** "DATA PEMASOK"
+
+**Header button (top-right):** "Download Template" with download icon
+
+### Filter & Action Bar
+
+**Filter/Action Bar:** Search bar (by Nama/Kode) | Export Data Pemasok | Import Data Pemasok | + Tambah Pemasok
+
+### Table
+
+_(Default sort: Ascending)_
+**Columns:** Kode ID Pemasok | Nama Pemasok | Kategori Pemasok | Inisial Pemasok | Action
+
+**Example row:**
+| Kode ID Pemasok | Nama Pemasok | Kategori Pemasok | Inisial Pemasok | Action |
+| --- | --- | --- | --- | --- |
+| SUPP0001 | PT TARABATUH MANUNGGAL | Perusahaan | TBM | `···` |
+
+**Action dropdown (`···`):**
+
+- Edit Pemasok
+- Hapus Pemasok
+
+### Modals & Panels
+
+- **Add New Side Modal ("Tambah Pemasok Baru"):** _(Note: FE enforces max length limits pada input teks sesuai atribut BE)._ Field for "Nama Pemasok" (Max length 100), Dropdown for "Kategori Pemasok" (fetched from master kategori type Pemasok), Field for "Inisial Pemasok". Kode ID Pemasok is auto-generated (e.g. SUPPXXXX). Notification success: "Pemasok baru berhasil ditambahkan". Validates duplicate name ("Nama Pemasok sudah tersimpan") or initials ("Inisial Pemasok sudah tersimpan").
+- **Update Side Modal ("Edit Pemasok"):** Pre-filled with existing data. Notification success: "Data pemasok berhasil diperbaharui".
+- **Delete Confirmation:** "Apa Anda yakin ingin menghapus data pemasok ini?" with "Iya, Hapus" and "Batal". Notification success: "Data pemasok berhasil dihapus". (Supports soft-delete: Menambahkan kembali data yang sama setelah dihapus akan membuat baris data baru, bukan me-restore data lama).
+- **Import:** Select Excel file (max 5 MB). Similar validations to Lokasi. (Duplicate checked by: Nama Pemasok atau Inisial Pemasok). Notification success: "Data Pemasok baru berhasil ditambahkan".
+
+---
+
+## Data Kendaraan Page (Super Admin)
+
+**Pre-condition:** User clicks "Data Kendaraan" from the sidebar.
+
+**Page title:** "DATA KENDARAAN"
+
+**Header button (top-right):** "Download Template" with download icon
+
+### Filter & Action Bar
+
+**Filter/Action Bar:** Search bar (by Nama/Kode) | Export Data Kendaraan | Import Data Kendaraan | + Tambah Kendaraan
+
+### Table
+
+_(Default sort: Ascending)_
+**Columns:** Nopol Kendaraan | P (CM) | L (CM) | T (CM) | Volume (M3) | Kategori Kendaraan | Jenis Kendaraan | Nama Pemasok Kendaraan | Action
+
+**Example row:**
+| Nopol Kendaraan | P (CM) | L (CM) | T (CM) | Volume (M3) | Kategori Kendaraan | Jenis Kendaraan | Nama Pemasok Kendaraan | Action |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| B 9898 AKK | 640 | 235 | 170 | 25,56 | DTT BU | External | BPK Yudi Iskandar | `···` |
+
+**Action dropdown (`···`):**
+
+- Edit Kendaraan
+- Hapus Kendaraan
+
+### Modals & Panels
+
+- **Add New Side Modal ("Tambah Kendaraan Baru"):** _(Note: FE enforces max length limits pada input teks sesuai atribut BE)._ Fields for Nopol Kendaraan (Max length 50. **Aturan Nopol:** Output/display Nopol di FE maupun yang disimpan di DB selalu diformat dengan spasi, misal "B 1234 CD", dan pengecekan duplikat membaca spasi tersebut), P (CM), L (CM), T (CM), Volume (M3) (Manual calculation/input). Dropdown for "Kategori Kendaraan" (fetched from master kategori type Kendaraan). Dropdown for Jenis Kendaraan (Internal/External). Dropdown for Nama Pemasok Kendaraan. **Aturan Jenis Kendaraan:** Di FE ketika milih Internal, field nama pemasok disabled dan tidak bisa diedit. Di BE juga dicek pastikan ketika edit data internal, supplier id diset `null`. Note: P, L, T, and Volume are optional, all other fields are mandatory. Notification success: "Kendaraan baru berhasil ditambahkan". Duplicate error: "Nopol Kendaraan sudah tersimpan".
+- **Update Side Modal ("Edit Data Kendaraan"):** Pre-filled with existing data. Menerapkan **Aturan Jenis Kendaraan** yang sama (Internal = Pemasok disabled di FE, divalidasi `null` di BE). Notification success: "Data Kendaraan berhasil diperbaharui".
+- **Delete Confirmation:** "Apa Anda yakin ingin menghapus kendaraan [plat nomor kendaraan]?" with "Iya, Hapus" and "Batal". Notification success: "Kendaraan berhasil dihapus". (Supports soft-delete: Menambahkan kembali data yang sama setelah dihapus akan membuat baris data baru, bukan me-restore data lama).
+- **Import:** Select Excel file (max 5 MB). Similar validations to Lokasi. (Duplicate checked by: Nopol Kendaraan). Notification success: "Data Kendaraan baru berhasil ditambahkan".
+
+---
+
+## Data Sopir Page (Super Admin)
+
+**Pre-condition:** User clicks "Data Sopir" from the sidebar.
+
+**Page title:** "DATA SOPIR"
+
+**Header button (top-right):** "Download Template" with download icon
+
+### Filter & Action Bar
+
+**Filter/Action Bar:** Search bar (by Nama/Kode) | Export Data Sopir | Import Data Sopir | + Tambah Sopir
+
+### Table
+
+_(Default sort: Ascending)_
+**Columns:** Kode ID Sopir | Nama Sopir | Action
+
+**Example row:**
+| Kode ID Sopir | Nama Sopir | Action |
+| --- | --- | --- |
+| 9001 | Yusuf | `···` |
+
+**Action dropdown (`···`):**
+
+- Edit Sopir
+- Hapus Sopir
+
+### Modals & Panels
+
+- **Add New Side Modal ("Tambah Sopir Baru"):** _(Note: FE enforces max length limits pada input teks sesuai atribut BE)._ Fields for "Kode ID Sopir" (manual free text, Max length 20) and "Nama Sopir" (Max length 100). All fields mandatory. Stored in uppercase. Notification success: "Sopir baru berhasil ditambahkan". Duplicate error: "Data sopir sudah tersimpan".
+- **Update Side Modal ("Edit Data Supir"):** Pre-filled with existing data. Notification success: "Data sopir berhasil diperbaharui".
+- **Delete Confirmation:** "Apa Anda yakin ingin menghapus data sopir ini?" with "Iya, Hapus" and "Batal". Notification success: "Data sopir berhasil dihapus". (Supports soft-delete: Menambahkan kembali data yang sama setelah dihapus akan membuat baris data baru, bukan me-restore data lama).
+- **Import:** Select Excel file (max 5 MB). Similar validations to Lokasi. (Duplicate checked by: Kode ID Sopir atau Nama Sopir). Notification success: "Data Sopir baru berhasil ditambahkan".
+
+---
+
+## Manajemen Kategori Page (Super Admin)
+
+**Pre-condition:** User clicks "Manajemen Kategori" from the sidebar.
+
+**Page title:** "MANAJEMEN KATEGORI"
+
+**Header button (top-right):** "Download Template" with download icon
+
+### Filter & Action Bar
+
+**Filter/Action Bar:** Search bar (by Nama/Kode) | Export Kategori | Import Kategori Baru | + Tambah Kategori
+
+### Table
+
+_(Default sort: Ascending)_
+**Columns:** Jenis Kategori | Nama Kategori | Action
+
+**Example row:**
+| Jenis Kategori | Nama Kategori | Action |
+| --- | --- | --- |
+| PEMASOK | PERORANGAN | `···` |
+
+**Action dropdown (`···`):**
+
+- Edit Kategori
+- Hapus Kategori
+
+### Modals & Panels
+
+- **Add New Side Modal ("Tambah Kategori Baru"):** _(Note: FE enforces max length limits pada input teks sesuai atribut BE)._ Dropdown for "Pilih Jenis Kategori" (Pemasok, Pelanggan, Barang dan Jasa, Kendaraan, Unit Jual dan Beli). Field for "Nama Kategori" (Max length 100). All fields mandatory. Notification success: "Kategori baru berhasil ditambahkan". Duplicate error: "Kategori sudah tersedia".
+- **Update Side Modal ("Edit Kategori"):** Pre-filled with existing data. Notification success: "Kategori berhasil diperbaharui".
+- **Delete Confirmation:** "Apa Anda yakin ingin menghapus kategori ini?" with "Iya, Hapus" and "Batal". Notification success: "Kategori berhasil dihapus". (Supports soft-delete: Menambahkan kembali data yang sama setelah dihapus akan membuat baris data baru, bukan me-restore data lama).
+- **Import:** Select Excel file (max 5 MB). Similar validations to Lokasi. (Duplicate checked by: Nama Kategori). Notification success: "Kategori baru berhasil ditambahkan".

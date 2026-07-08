@@ -33,6 +33,12 @@ mock.module("@/db/client", () => ({
   },
 }));
 
+mock.module("@/lib/redis", () => ({
+  redis: {
+    get: () => Promise.resolve<string | null>(null),
+  },
+}));
+
 const { withRbac } = await import("@/middleware/rbac");
 const { signAccessToken, resetJwtKeyCache } = await import("@/lib/jwt");
 const { jsonOk } = await import("@/lib/http");
