@@ -34,33 +34,17 @@ type RedemptionRow = {
 };
 
 function buildRedemptionRows(wo: WorkOrderDetail): RedemptionRow[] {
-  const rows: RedemptionRow[] = [];
-
-  if (wo.primary_voucher) {
-    rows.push({
-      voucherType: "Voucher UJ",
-      voucherId: wo.primary_voucher.id,
-      issuedAt: wo.primary_voucher.issued_at,
-      redeemedAt: wo.primary_voucher.redeemed_at,
-      status: wo.primary_voucher.status,
-      amount: wo.travel_allowance_amount,
-      receivedBy: wo.primary_voucher.status === "redeemed" ? wo.driver.name : null,
-    });
-  }
-
-  if (wo.additional_voucher) {
-    rows.push({
-      voucherType: "Voucher UJ Tambahan",
-      voucherId: wo.additional_voucher.id,
-      issuedAt: wo.additional_voucher.issued_at,
-      redeemedAt: wo.additional_voucher.redeemed_at,
-      status: wo.additional_voucher.status,
-      amount: wo.additional_voucher.amount,
-      receivedBy: wo.additional_voucher.status === "redeemed" ? wo.driver.name : null,
-    });
-  }
-
-  return rows;
+  return wo.voucher_redemptions
+    .map((vr) => ({
+      voucherType: vr.type === "primary" ? "Voucher UJ" : "Voucher UJ Tambahan",
+      voucherId: vr.id,
+      issuedAt: vr.issued_at,
+      redeemedAt: vr.redeemed_at,
+      status: vr.status,
+      amount: vr.amount,
+      receivedBy: vr.status === "redeemed" ? wo.driver.name : null,
+    }))
+    .sort((a, b) => new Date(a.issuedAt).getTime() - new Date(b.issuedAt).getTime());
 }
 type TotalCardColor = "blue" | "green" | "purple";
 
