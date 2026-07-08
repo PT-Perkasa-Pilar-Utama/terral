@@ -16,6 +16,7 @@ export type MasterDataFilterBarProps = {
   itemName?: string;
   importLabel?: string;
   exportLabel?: string;
+  searchPlaceholder?: string;
 };
 
 export default function MasterDataFilterBar({
@@ -28,6 +29,7 @@ export default function MasterDataFilterBar({
   itemName = "Data",
   importLabel,
   exportLabel,
+  searchPlaceholder = "Cari di sini...",
 }: MasterDataFilterBarProps): JSX.Element {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -45,13 +47,13 @@ export default function MasterDataFilterBar({
   return (
     <div className="px-4 sm:px-6 flex flex-col gap-4 mb-6">
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-        <div className="relative w-full sm:w-72">
+        <div className="relative w-full sm:w-96">
           <Search
             size={16}
             className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 z-10"
           />
           <Input
-            placeholder="Cari di sini..."
+            placeholder={searchPlaceholder}
             className="pl-9 w-full"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
