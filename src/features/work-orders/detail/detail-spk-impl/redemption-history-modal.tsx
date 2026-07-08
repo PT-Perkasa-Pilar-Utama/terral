@@ -31,6 +31,7 @@ type RedemptionRow = {
   status: "active" | "invalidated" | "redeemed";
   amount: number;
   receivedBy: string | null;
+  redeemedBy: string | null;
 };
 
 function buildRedemptionRows(wo: WorkOrderDetail): RedemptionRow[] {
@@ -43,6 +44,7 @@ function buildRedemptionRows(wo: WorkOrderDetail): RedemptionRow[] {
       status: vr.status,
       amount: vr.amount,
       receivedBy: vr.status === "redeemed" ? wo.driver.name : null,
+      redeemedBy: vr.redeemed_by_name,
     }))
     .sort((a, b) => new Date(a.issuedAt).getTime() - new Date(b.issuedAt).getTime());
 }
@@ -133,11 +135,12 @@ export function RedemptionHistoryModal({
                 <TableHead>Tanggal Pencairan</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Diterima Oleh</TableHead>
+                <TableHead>Dicairkan Oleh</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {rows.length === 0 ? (
-                <TableEmpty colSpan={6} message="Belum ada data voucher" />
+                <TableEmpty colSpan={7} message="Belum ada data voucher" />
               ) : (
                 rows.map((row) => (
                   <TableRow key={row.voucherId}>
@@ -169,6 +172,7 @@ export function RedemptionHistoryModal({
                       </div>
                     </TableCell>
                     <TableCell>{row.receivedBy ?? "-"}</TableCell>
+                    <TableCell>{row.redeemedBy ?? "-"}</TableCell>
                   </TableRow>
                 ))
               )}
