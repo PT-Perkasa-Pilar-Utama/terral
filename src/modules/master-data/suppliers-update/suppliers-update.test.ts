@@ -1,24 +1,25 @@
-/* eslint-disable */
 import { describe, it, expect, beforeEach, mock } from "bun:test";
 import { suppliers, categories } from "@/db/schema";
-import { hasColumnInChunks } from "@/test-utils/drizzle-condition";
 
 let mockSupplierExistsByName = false;
-let mockSupplierRecord: any = null;
+let mockSupplierExistsByInisial = false;
+let mockCategoryExists = true;
+let mockSupplierRecord: Record<string, unknown> | null = null;
 
-const mockUpdateSupplier = mock((id: string, patch: any) =>
-  Promise.resolve([
-    {
-      id,
-      code: "SUPP0001",
-      name: patch.name ?? "PT TARABATUH MANUNGGAL",
-      inisial: patch.inisial ?? "TTM",
-      categoryId: patch.categoryId ?? "cat-uuid",
-      isActive: true,
-      createdAt: new Date("2026-01-05T08:00:00Z"),
-      updatedAt: new Date("2026-01-05T08:30:00Z"),
-    },
-  ]),
+const mockUpdateSupplier = mock(
+  (id: string, patch: { name?: string; inisial?: string; categoryId?: string }) =>
+    Promise.resolve([
+      {
+        id,
+        code: "SUPP0001",
+        name: patch.name ?? "PT TARABATUH MANUNGGAL",
+        inisial: patch.inisial ?? "TTM",
+        categoryId: patch.categoryId ?? "cat-uuid",
+        isActive: true,
+        createdAt: new Date("2026-01-05T08:00:00Z"),
+        updatedAt: new Date("2026-01-05T08:30:00Z"),
+      },
+    ]),
 );
 
 const mockAuditLog = mock(() => Promise.resolve());
@@ -45,18 +46,21 @@ const mockDb = {
             },
           }),
         }),
-        where: (cond: unknown) => {
+        where: () => {
           return {
             limit: (_n: number) => {
               if (table === categories) {
-                return Promise.resolve([
-                  { id: "cat-uuid", type: "supplier", name: "Perusahaan", isActive: true },
-                ]);
+                return Promise.resolve(
+                  mockCategoryExists
+                    ? [{ id: "cat-uuid", type: "supplier", name: "Perusahaan", isActive: true }]
+                    : [],
+                );
               }
               if (table === suppliers) {
-                return Promise.resolve(
-                  mockSupplierExistsByName ? [{ id: "existing-other-id" }] : [],
-                );
+                if (mockSupplierExistsByName || mockSupplierExistsByInisial) {
+                  return Promise.resolve([{ id: "existing-other-id" }]);
+                }
+                return Promise.resolve([]);
               }
               return Promise.resolve([]);
             },
@@ -66,7 +70,7 @@ const mockDb = {
     };
   }),
   update: () => ({
-    set: (patch: any) => ({
+    set: (patch: { name?: string; inisial?: string; categoryId?: string }) => ({
       where: () => ({
         returning: () => mockUpdateSupplier("supp-uuid", patch),
       }),
@@ -83,6 +87,8 @@ const { suppliersUpdateService } = await import("./suppliers-update.service");
 describe("suppliersUpdateService", () => {
   beforeEach(() => {
     mockSupplierExistsByName = false;
+    mockSupplierExistsByInisial = false;
+    mockCategoryExists = true;
     mockSupplierRecord = {
       id: "supp-uuid",
       code: "SUPP0001",
@@ -108,6 +114,42 @@ describe("suppliersUpdateService", () => {
       suppliersUpdateService({
         id: "non-existent-uuid",
         payload: patchPayload,
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toThrow();
+  });
+
+  it("throws ConflictError if name is already used by another supplier", async () => {
+    mockSupplierExistsByName = true;
+    expect(
+      suppliersUpdateService({
+        id: "supp-uuid",
+        payload: { name: "Duplicate Name" },
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toThrow();
+  });
+
+  it("throws ConflictError if initial is already used by another supplier", async () => {
+    mockSupplierExistsByInisial = true;
+    expect(
+      suppliersUpdateService({
+        id: "supp-uuid",
+        payload: { inisial: "TTM" },
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toThrow();
+  });
+
+  it("throws ValidationError if category does not exist", async () => {
+    mockCategoryExists = false;
+    expect(
+      suppliersUpdateService({
+        id: "supp-uuid",
+        payload: { category: "Invalid Category" },
         actorId: "admin-uuid",
         ipAddress: "127.0.0.1",
       }),

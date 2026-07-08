@@ -18,7 +18,12 @@ export async function findDrivers(
   const conditions = [eq(drivers.isActive, params.isActive)];
 
   if (params.q) {
-    const orCond = or(ilike(drivers.code, `%${params.q}%`), ilike(drivers.name, `%${params.q}%`));
+    const orCond = or(
+      ilike(drivers.code, `%${params.q}%`),
+      ilike(drivers.name, `%${params.q}%`),
+      ilike(drivers.idCardNumber, `%${params.q}%`),
+      ilike(drivers.driverLicenseNumber, `%${params.q}%`),
+    );
     if (orCond) conditions.push(orCond);
   }
 

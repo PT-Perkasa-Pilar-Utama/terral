@@ -2,6 +2,8 @@ import { describe, it, expect, beforeEach, mock } from "bun:test";
 import { categories } from "@/db/schema";
 
 let mockSupplierExistsByName = false;
+let mockSupplierExistsByInisial = false;
+let mockCategoryExists = true;
 let mockLastSupplierCode: string | null = null;
 
 const mockInsertSupplier = mock(
@@ -48,11 +50,16 @@ const mockDb = {
             }),
             limit: (_n: number) => {
               if (table === categories) {
-                return Promise.resolve([
-                  { id: "cat-uuid", type: "supplier", name: "Perusahaan", isActive: true },
-                ]);
+                return Promise.resolve(
+                  mockCategoryExists
+                    ? [{ id: "cat-uuid", type: "supplier", name: "Perusahaan", isActive: true }]
+                    : [],
+                );
               }
-              return Promise.resolve(mockSupplierExistsByName ? [{ id: "existing-id" }] : []);
+              if (mockSupplierExistsByName || mockSupplierExistsByInisial) {
+                return Promise.resolve([{ id: "existing-id" }]);
+              }
+              return Promise.resolve([]);
             },
           };
         },
@@ -75,6 +82,8 @@ const { suppliersCreateService } = await import("./suppliers-create.service");
 describe("suppliersCreateService", () => {
   beforeEach(() => {
     mockSupplierExistsByName = false;
+    mockSupplierExistsByInisial = false;
+    mockCategoryExists = true;
     mockLastSupplierCode = null;
     mockInsertSupplier.mockClear();
     mockAuditLog.mockClear();
@@ -89,6 +98,28 @@ describe("suppliersCreateService", () => {
 
   it("throws ConflictError if supplier name already exists", async () => {
     mockSupplierExistsByName = true;
+    expect(
+      suppliersCreateService({
+        payload: validPayload,
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toThrow();
+  });
+
+  it("throws ConflictError if supplier initial already exists", async () => {
+    mockSupplierExistsByInisial = true;
+    expect(
+      suppliersCreateService({
+        payload: validPayload,
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toThrow();
+  });
+
+  it("throws ValidationError if category does not exist", async () => {
+    mockCategoryExists = false;
     expect(
       suppliersCreateService({
         payload: validPayload,

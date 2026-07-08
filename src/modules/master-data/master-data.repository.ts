@@ -264,6 +264,7 @@ export {
   findSuppliers,
   findSupplierById,
   findSupplierByName,
+  findSupplierByInisial,
   getNextSupplierCode,
   insertSupplier,
   updateSupplier,

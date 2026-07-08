@@ -2,6 +2,7 @@ import { db } from "@/db/client";
 import {
   findSupplierById,
   findSupplierByName,
+  findSupplierByInisial,
   findCategoryByTypeAndNameOrId,
   updateSupplier,
 } from "../master-data.repository";
@@ -46,7 +47,12 @@ export async function suppliersUpdateService(
     }
 
     if (payload.inisial !== undefined) {
-      patch.inisial = payload.inisial.toUpperCase();
+      const upperInisial = payload.inisial.toUpperCase();
+      const existing = await findSupplierByInisial(upperInisial, tx);
+      if (existing && existing.id !== id) {
+        throw new ConflictError("DUPLICATE_SUPPLIER_INITIAL", "Inisial Pemasok sudah tersimpan");
+      }
+      patch.inisial = upperInisial;
     }
 
     let categoryName = current.category;

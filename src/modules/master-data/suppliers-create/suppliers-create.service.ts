@@ -2,6 +2,7 @@ import { db } from "@/db/client";
 import {
   findCategoryByTypeAndNameOrId,
   findSupplierByName,
+  findSupplierByInisial,
   getNextSupplierCode,
   insertSupplier,
 } from "../master-data.repository";
@@ -30,6 +31,11 @@ export async function suppliersCreateService(
     const existing = await findSupplierByName(upperName, tx);
     if (existing) {
       throw new ConflictError("DUPLICATE_SUPPLIER_NAME", "Pemasok sudah pernah ditambahkan");
+    }
+
+    const existingByInisial = await findSupplierByInisial(upperInisial, tx);
+    if (existingByInisial) {
+      throw new ConflictError("DUPLICATE_SUPPLIER_INITIAL", "Inisial Pemasok sudah tersimpan");
     }
 
     // 2. Resolve category name to its id (FK)

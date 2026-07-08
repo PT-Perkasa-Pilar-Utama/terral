@@ -74,6 +74,19 @@ export async function findSupplierByName(
   return row;
 }
 
+export async function findSupplierByInisial(
+  inisial: string,
+  tx?: QueryClient,
+): Promise<SupplierRow | undefined> {
+  const client = tx ?? db;
+  const [row] = await client
+    .select()
+    .from(suppliers)
+    .where(and(ilike(suppliers.inisial, inisial), eq(suppliers.isActive, true)))
+    .limit(1);
+  return row;
+}
+
 export async function getNextSupplierCode(tx?: QueryClient): Promise<string> {
   const client = tx ?? db;
   const [lastSupplier] = await client
