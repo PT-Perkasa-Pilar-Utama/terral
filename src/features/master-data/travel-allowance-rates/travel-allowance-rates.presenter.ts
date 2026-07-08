@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useContext } from "react";
 import { travelAllowanceRatesApi } from "./travel-allowance-rates.api";
 import { ToastContext } from "@/components/toast";
-import { downloadBlob, validateExcelFile } from "@/lib/excel-helpers";
+import { downloadBlob, validateExcelFile, formatImportValidationError } from "@/lib/excel-helpers";
 import type {
   TravelAllowanceRate,
   TravelAllowanceRateCreate,
@@ -191,51 +191,8 @@ export function useTravelAllowanceRatesPresenter(): TravelAllowanceRatesPresente
           toast?.error(`File gagal tersimpan. ${result.error.message}`);
         }
       } else if (result.error.code === "INVALID_IMPORT_DATA") {
-        const rawDetails: unknown = result.error.details;
-        const details = Array.isArray(rawDetails)
-          ? rawDetails.filter(
-              (d): d is { row?: number; key?: string; field?: string; message: string } =>
-                typeof d === "object" &&
-                d !== null &&
-                "message" in d &&
-                typeof (d as { message: unknown }).message === "string",
-            )
-          : [];
-
-        const duplicates = details.filter(
-          (d) =>
-            d.message.toLowerCase().includes("terduplikasi") ||
-            d.message.toLowerCase().includes("sudah tersimpan") ||
-            d.message.toLowerCase().includes("sudah ada di sistem") ||
-            d.message.toLowerCase().includes("terdaftar"),
-        );
-        const others = details.filter(
-          (d) =>
-            !d.message.toLowerCase().includes("terduplikasi") &&
-            !d.message.toLowerCase().includes("sudah tersimpan") &&
-            !d.message.toLowerCase().includes("sudah ada di sistem") &&
-            !d.message.toLowerCase().includes("terdaftar"),
-        );
-
-        const messages: string[] = [];
-        if (duplicates.length > 0) {
-          const rows = duplicates
-            .map((d) => {
-              return `Baris ${d.row ?? "N/A"}`;
-            })
-            .join(", ");
-          messages.push(`Terdapat ${duplicates.length} data duplikat. Data duplikat di ${rows}.`);
-        }
-        if (others.length > 0) {
-          const otherMsg = others.map((d) => `Baris ${d.row ?? "N/A"}: ${d.message}`).join("\n");
-          messages.push(`Terdapat kesalahan format pada baris tertentu:\n${otherMsg}`);
-        }
-
-        if (duplicates.length === 0 && others.length === 0) {
-          toast?.error("File gagal tersimpan. File Import Kosong atau Tidak Valid");
-        } else {
-          toast?.error(`File gagal tersimpan. ${messages.join("\n\n")}`);
-        }
+        const message = formatImportValidationError(result.error.details);
+        toast?.error(message);
       } else if (
         result.error.code === "INVALID_FILE_FORMAT" ||
         result.error.code === "FILE_TOO_LARGE"
