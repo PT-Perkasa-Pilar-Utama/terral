@@ -32,16 +32,53 @@ export function downloadBlob(blob: Blob, filename: string): void {
   window.URL.revokeObjectURL(url);
 }
 
-export function formatImportDuplicateError(details: unknown): string {
-  const rows = Array.isArray(details)
-    ? details.filter(
-        (d): d is { row: number } =>
+export function formatImportValidationError(
+  rawDetails: unknown,
+  fieldLabels?: Record<string, string>,
+): string {
+  const details = Array.isArray(rawDetails)
+    ? rawDetails.filter(
+        (d): d is { row?: number; key?: string; field?: string; message: string } =>
           typeof d === "object" &&
           d !== null &&
-          "row" in d &&
-          typeof (d as { row: unknown }).row === "number",
+          "message" in d &&
+          typeof (d as { message: unknown }).message === "string",
       )
     : [];
-  const locations = rows.map((d) => `Baris ${d.row}`).join(", ") || "-";
-  return `File gagal tersimpan. Terdapat ${rows.length} data duplikat. Data duplikat di ${locations}.`;
+
+  const duplicates = details.filter(
+    (d) =>
+      d.message.toLowerCase().includes("terduplikasi") ||
+      d.message.toLowerCase().includes("sudah tersimpan") ||
+      d.message.toLowerCase().includes("sudah ada di sistem") ||
+      d.message.toLowerCase().includes("terdaftar"),
+  );
+  const others = details.filter(
+    (d) =>
+      !d.message.toLowerCase().includes("terduplikasi") &&
+      !d.message.toLowerCase().includes("sudah tersimpan") &&
+      !d.message.toLowerCase().includes("sudah ada di sistem") &&
+      !d.message.toLowerCase().includes("terdaftar"),
+  );
+
+  const messages: string[] = [];
+  if (duplicates.length > 0) {
+    const rows = duplicates
+      .map((d) => {
+        const col = d.field && fieldLabels?.[d.field] ? ` (${fieldLabels[d.field]})` : "";
+        return `Baris ${d.row ?? "N/A"}${col}`;
+      })
+      .join(", ");
+    messages.push(`Terdapat ${duplicates.length} data duplikat. Data duplikat di ${rows}.`);
+  }
+  if (others.length > 0) {
+    const otherMsg = others.map((d) => `Baris ${d.row ?? "N/A"}: ${d.message}`).join("\n");
+    messages.push(`Terdapat kesalahan format pada baris tertentu:\n${otherMsg}`);
+  }
+
+  if (duplicates.length === 0 && others.length === 0) {
+    return "File gagal tersimpan. File Import Kosong atau Tidak Valid";
+  }
+
+  return `File gagal tersimpan. ${messages.join("\n\n")}`;
 }

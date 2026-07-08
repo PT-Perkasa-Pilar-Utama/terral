@@ -27,9 +27,12 @@ const formSchema = z
         "Uang Jalan harus berupa angka positif",
       ),
   })
-  .refine((data) => data.origin_location_id !== data.destination_location_id, {
-    message: "Lokasi Asal dan Lokasi Tujuan harus berbeda",
-    path: ["destination_location_id"],
+  .superRefine((data, ctx) => {
+    if (data.origin_location_id === data.destination_location_id) {
+      const message = "Lokasi Asal dan Lokasi Tujuan harus berbeda";
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message, path: ["origin_location_id"] });
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message, path: ["destination_location_id"] });
+    }
   });
 export type FormData = z.infer<typeof formSchema>;
 
