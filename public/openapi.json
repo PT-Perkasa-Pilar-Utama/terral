@@ -1828,8 +1828,15 @@
       "driverCreateSchema": {
         "type": "object",
         "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^9\\d{3}$"
+          },
           "name": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
           },
           "id_card_number": {
             "type": "string",
@@ -1843,13 +1850,24 @@
             "type": "string",
             "nullable": true
           }
-        }
+        },
+        "required": [
+          "code",
+          "name"
+        ]
       },
       "driverPatchSchema": {
         "type": "object",
         "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^9\\d{3}$"
+          },
           "name": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
           },
           "id_card_number": {
             "type": "string",
@@ -1888,6 +1906,9 @@
             "type": "string",
             "format": "uuid"
           },
+          "code": {
+            "type": "string"
+          },
           "name": {
             "type": "string"
           },
@@ -1915,6 +1936,7 @@
         },
         "required": [
           "id",
+          "code",
           "name",
           "id_card_number",
           "driver_license_number",
@@ -2048,6 +2070,9 @@
             "type": "string"
           },
           "limit": {
+            "type": "string"
+          },
+          "exclude_ongoing": {
             "type": "string"
           }
         }
@@ -3715,6 +3740,239 @@
       "submitWorkOrderResponseSchema": {
         "type": "object"
       },
+      "supplierCreateSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "inisial": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "name",
+          "inisial",
+          "category"
+        ]
+      },
+      "supplierPatchSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "inisial": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "supplierSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "inisial": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "$ref": "#/components/schemas/isoTimestamp"
+          },
+          "updated_at": {
+            "$ref": "#/components/schemas/isoTimestamp"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "inisial",
+          "category",
+          "is_active",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "suppliersCreateRequest": {},
+      "suppliersCreateRequestSchema": {
+        "$ref": "#/components/schemas/supplierCreateSchema"
+      },
+      "suppliersCreateResponse": {},
+      "suppliersCreateResponseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/supplierSchema"
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "suppliersDeleteResponse": {},
+      "suppliersDeleteResponseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "is_active": {
+                "type": "boolean",
+                "enum": [
+                  false
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "is_active"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "suppliersListQuerySchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "default": ""
+          },
+          "is_active": {
+            "type": "string",
+            "default": "true"
+          },
+          "page": {
+            "type": "string",
+            "default": "1"
+          },
+          "limit": {
+            "type": "string",
+            "default": "20"
+          }
+        },
+        "required": [
+          "q",
+          "is_active",
+          "page",
+          "limit"
+        ]
+      },
+      "suppliersListResponse": {},
+      "suppliersListResponseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/supplierSchema"
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "page": {
+                "type": "number"
+              },
+              "limit": {
+                "type": "number"
+              },
+              "total": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "page",
+              "limit",
+              "total"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ]
+      },
+      "suppliersUpdateRequest": {},
+      "suppliersUpdateRequestSchema": {
+        "$ref": "#/components/schemas/supplierPatchSchema"
+      },
+      "suppliersUpdateResponse": {},
+      "suppliersUpdateResponseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/supplierSchema"
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
       "travelAllowanceRateCreateSchema": {
         "type": "object",
         "properties": {
@@ -3725,6 +3983,10 @@
           "destination_location_id": {
             "type": "string",
             "format": "uuid"
+          },
+          "vehicle_category": {
+            "type": "string",
+            "minLength": 1
           },
           "amount": {
             "type": "integer",
@@ -3738,6 +4000,7 @@
         "required": [
           "origin_location_id",
           "destination_location_id",
+          "vehicle_category",
           "amount",
           "currency"
         ]
@@ -3752,6 +4015,10 @@
           "destination_location_id": {
             "type": "string",
             "format": "uuid"
+          },
+          "vehicle_category": {
+            "type": "string",
+            "minLength": 1
           },
           "amount": {
             "type": "integer",
@@ -3810,6 +4077,9 @@
               "name"
             ]
           },
+          "vehicle_category": {
+            "type": "string"
+          },
           "amount": {
             "$ref": "#/components/schemas/numericString"
           },
@@ -3824,6 +4094,7 @@
           "id",
           "origin_location",
           "destination_location",
+          "vehicle_category",
           "amount",
           "currency",
           "is_active"
@@ -4586,7 +4857,9 @@
         "type": "object",
         "properties": {
           "plate_number": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
           },
           "vehicle_type": {
             "type": "string",
@@ -4594,18 +4867,52 @@
               "internal",
               "external"
             ]
+          },
+          "vehicle_category": {
+            "type": "string",
+            "minLength": 1
+          },
+          "length_cm": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "nullable": true
+          },
+          "width_cm": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "nullable": true
+          },
+          "height_cm": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "nullable": true
+          },
+          "supplier_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
           },
           "capacity": {
             "type": "string",
             "nullable": true
           }
-        }
+        },
+        "required": [
+          "plate_number",
+          "vehicle_type",
+          "vehicle_category"
+        ]
       },
       "vehiclePatchSchema": {
         "type": "object",
         "properties": {
           "plate_number": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
           },
           "vehicle_type": {
             "type": "string",
@@ -4613,6 +4920,33 @@
               "internal",
               "external"
             ]
+          },
+          "vehicle_category": {
+            "type": "string",
+            "minLength": 1
+          },
+          "length_cm": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "nullable": true
+          },
+          "width_cm": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "nullable": true
+          },
+          "height_cm": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "nullable": true
+          },
+          "supplier_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
           },
           "capacity": {
             "type": "string",
@@ -4653,6 +4987,34 @@
               "external"
             ]
           },
+          "vehicle_category": {
+            "type": "string"
+          },
+          "length_cm": {
+            "type": "integer",
+            "nullable": true
+          },
+          "width_cm": {
+            "type": "integer",
+            "nullable": true
+          },
+          "height_cm": {
+            "type": "integer",
+            "nullable": true
+          },
+          "volume_m3": {
+            "type": "number",
+            "nullable": true
+          },
+          "supplier_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "supplier_name": {
+            "type": "string",
+            "nullable": true
+          },
           "capacity": {
             "type": "string",
             "nullable": true
@@ -4671,6 +5033,7 @@
           "id",
           "plate_number",
           "vehicle_type",
+          "vehicle_category",
           "capacity",
           "is_active",
           "created_at",
@@ -4801,6 +5164,9 @@
             "type": "string"
           },
           "limit": {
+            "type": "string"
+          },
+          "exclude_ongoing": {
             "type": "string"
           }
         }
@@ -6964,6 +7330,81 @@
         }
       }
     },
+    "/v1/master-data/suppliers": {
+      "get": {
+        "operationId": "get-v1-master-data-suppliers",
+        "summary": "Pemasok — autocomplete + list",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/suppliersListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      },
+      "post": {
+        "operationId": "post-v1-master-data-suppliers",
+        "summary": "Pemasok — create (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/suppliersCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/suppliersCreateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
     "/v1/master-data/travel-allowance-rates": {
       "get": {
         "operationId": "get-v1-master-data-travel-allowance-rates",
@@ -7750,6 +8191,103 @@
           }
         ],
         "responses": {
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/master-data/suppliers/{id}": {
+      "patch": {
+        "operationId": "patch-v1-master-data-suppliers-{id}",
+        "summary": "Pemasok — update (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "number"
+            },
+            "example": 123,
+            "description": "Path parameter: id"
+          }
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/suppliersUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/suppliersUpdateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "delete-v1-master-data-suppliers-{id}",
+        "summary": "Pemasok — soft delete (is_active = false)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "number"
+            },
+            "example": 123,
+            "description": "Path parameter: id"
+          }
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/suppliersDeleteResponse"
+                }
+              }
+            }
+          },
           "400": {
             "$ref": "#/components/responses/400"
           },

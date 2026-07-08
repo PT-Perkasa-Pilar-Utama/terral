@@ -1,0 +1,171 @@
+import { db } from "@/db/client";
+import { suppliers, categories } from "@/db/schema";
+import type { SupplierRow } from "@/db/schema";
+import { eq, and, or, ilike, count, desc, getTableColumns, sql } from "drizzle-orm";
+import type { QueryClient, Tx } from "../master-data.repository";
+
+export type SupplierWithCategory = SupplierRow & { category: string };
+const supplierColumnsWithCategory = { ...getTableColumns(suppliers), category: categories.name };
+
+export async function findSuppliers(
+  params: {
+    q: string;
+    isActive: boolean;
+    limit: number;
+    offset: number;
+  },
+  tx?: QueryClient,
+): Promise<{ rows: SupplierWithCategory[]; total: number }> {
+  const client = tx ?? db;
+  const conditions = [eq(suppliers.isActive, params.isActive)];
+
+  if (params.q) {
+    const orCond = or(
+      ilike(suppliers.code, `%${params.q}%`),
+      ilike(suppliers.name, `%${params.q}%`),
+      ilike(suppliers.inisial, `%${params.q}%`),
+      ilike(categories.name, `%${params.q}%`),
+    );
+    if (orCond) conditions.push(orCond);
+  }
+
+  const [totalRow] = await client
+    .select({ count: count() })
+    .from(suppliers)
+    .innerJoin(categories, eq(suppliers.categoryId, categories.id))
+    .where(and(...conditions));
+
+  const rows = await client
+    .select(supplierColumnsWithCategory)
+    .from(suppliers)
+    .innerJoin(categories, eq(suppliers.categoryId, categories.id))
+    .where(and(...conditions))
+    .orderBy(suppliers.code)
+    .limit(params.limit)
+    .offset(params.offset);
+
+  return { rows, total: totalRow?.count ?? 0 };
+}
+
+export async function findSupplierById(
+  id: string,
+  tx?: QueryClient,
+): Promise<SupplierWithCategory | undefined> {
+  const client = tx ?? db;
+  const [row] = await client
+    .select(supplierColumnsWithCategory)
+    .from(suppliers)
+    .innerJoin(categories, eq(suppliers.categoryId, categories.id))
+    .where(eq(suppliers.id, id))
+    .limit(1);
+  return row;
+}
+
+export async function findSupplierByName(
+  name: string,
+  tx?: QueryClient,
+): Promise<SupplierRow | undefined> {
+  const client = tx ?? db;
+  const [row] = await client
+    .select()
+    .from(suppliers)
+    .where(and(ilike(suppliers.name, name), eq(suppliers.isActive, true)))
+    .limit(1);
+  return row;
+}
+
+export async function getNextSupplierCode(tx?: QueryClient): Promise<string> {
+  const client = tx ?? db;
+  const [lastSupplier] = await client
+    .select({ code: suppliers.code })
+    .from(suppliers)
+    .where(sql`${suppliers.code} ~ '^SUPP[0-9]{4}$'`)
+    .orderBy(desc(suppliers.code))
+    .limit(1);
+
+  if (!lastSupplier || !lastSupplier.code) {
+    return "SUPP0001";
+  }
+
+  const match = lastSupplier.code.match(/^SUPP(\d{4})$/i);
+  const nextNum = match && match[1] ? parseInt(match[1], 10) + 1 : 1;
+  return `SUPP${String(nextNum).padStart(4, "0")}`;
+}
+
+export async function insertSupplier(
+  input: {
+    code: string;
+    name: string;
+    inisial: string;
+    categoryId: string;
+  },
+  tx: Tx,
+): Promise<SupplierRow> {
+  const [row] = await tx
+    .insert(suppliers)
+    .values({
+      code: input.code,
+      name: input.name,
+      inisial: input.inisial,
+      categoryId: input.categoryId,
+      isActive: true,
+    })
+    .returning();
+
+  if (!row) {
+    throw new Error("Failed to insert supplier");
+  }
+  return row;
+}
+
+export async function updateSupplier(
+  id: string,
+  patch: {
+    name?: string;
+    inisial?: string;
+    categoryId?: string;
+  },
+  tx: Tx,
+): Promise<SupplierRow> {
+  const [row] = await tx
+    .update(suppliers)
+    .set({
+      ...patch,
+      updatedAt: new Date(),
+    })
+    .where(eq(suppliers.id, id))
+    .returning();
+
+  if (!row) {
+    throw new Error("Failed to update supplier");
+  }
+  return row;
+}
+
+export async function deleteSupplier(id: string, tx: Tx): Promise<SupplierRow> {
+  const [current] = await tx
+    .select({ code: suppliers.code })
+    .from(suppliers)
+    .where(eq(suppliers.id, id))
+    .limit(1);
+
+  const suffix = `_d_${Date.now().toString(36)}`;
+  const updatedCode = current
+    ? current.code.slice(0, 20 - suffix.length) + suffix
+    : `del_${id.slice(0, 10)}`;
+
+  const [row] = await tx
+    .update(suppliers)
+    .set({
+      code: updatedCode,
+      isActive: false,
+      updatedAt: new Date(),
+    })
+    .where(eq(suppliers.id, id))
+    .returning();
+
+  if (!row) {
+    throw new Error("Failed to delete supplier");
+  }
+  return row;
+}

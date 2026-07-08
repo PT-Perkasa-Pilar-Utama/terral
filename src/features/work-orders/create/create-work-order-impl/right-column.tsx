@@ -58,6 +58,7 @@ export function RightColumn({
             label="Nopol Kendaraan"
             placeholder="Ketik no. polisi kendaraan..."
             resource="vehicles"
+            filter={{ exclude_ongoing: "true" }}
             displayKey="plate_number"
             value={field.value ?? ""}
             initialLabel={draftLabels.vehicle_id}
@@ -81,6 +82,7 @@ export function RightColumn({
             label="Nama Sopir"
             placeholder="Ketik nama sopir..."
             resource="drivers"
+            filter={{ exclude_ongoing: "true" }}
             value={field.value ?? ""}
             initialLabel={draftLabels.driver_id}
             onChange={(id, row) => {

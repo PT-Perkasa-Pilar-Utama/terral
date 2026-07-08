@@ -242,3 +242,49 @@ export {
   findCategories,
   findCategoryByTypeAndNameOrId,
 } from "./master-data-repository-impl/categories.queries";
+
+export {
+  findLocationById,
+  findLocationByCode,
+  findLocationByName,
+  insertLocation,
+  updateLocation,
+  deleteLocation,
+} from "./master-data-repository-impl/locations.queries";
+
+export {
+  findTravelAllowanceRateById,
+  findActiveTravelAllowanceRateByTripleKey,
+  insertTravelAllowanceRate,
+  updateTravelAllowanceRate,
+  deleteTravelAllowanceRate,
+} from "./master-data-repository-impl/travel-allowance-rates.queries";
+
+export {
+  findSuppliers,
+  findSupplierById,
+  findSupplierByName,
+  getNextSupplierCode,
+  insertSupplier,
+  updateSupplier,
+  deleteSupplier,
+} from "./master-data-repository-impl/suppliers.queries";
+
+export {
+  findVehicles,
+  findVehicleById,
+  findVehicleByPlate,
+  insertVehicle,
+  updateVehicle,
+  deleteVehicle,
+} from "./master-data-repository-impl/vehicles.queries";
+
+export {
+  findDrivers,
+  findDriverById,
+  findDriverByCode,
+  findDriverByName,
+  insertDriver,
+  updateDriver,
+  deleteDriver,
+} from "./master-data-repository-impl/drivers.queries";

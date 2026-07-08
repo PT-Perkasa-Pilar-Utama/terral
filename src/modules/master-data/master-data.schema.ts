@@ -89,21 +89,42 @@ export const vehicleSchema = z.object({
   id: z.string().uuid(),
   plate_number: z.string(),
   vehicle_type: z.enum(["internal", "external"]),
+  vehicle_category: z.string(),
+  length_cm: z.number().int().nullable().optional(),
+  width_cm: z.number().int().nullable().optional(),
+  height_cm: z.number().int().nullable().optional(),
+  volume_m3: z.number().nullable().optional(),
+  supplier_id: z.string().uuid().nullable().optional(),
+  supplier_name: z.string().nullable().optional(),
   capacity: z.string().nullable(),
   is_active: z.boolean(),
   created_at: isoTimestamp,
   updated_at: isoTimestamp,
 });
 export type Vehicle = z.infer<typeof vehicleSchema>;
-export const vehicleCreateSchema = vehicleSchema
-  .pick({ plate_number: true, vehicle_type: true, capacity: true })
-  .partial({ capacity: true });
+
+export const vehicleCreateSchema = z.object({
+  plate_number: z
+    .string()
+    .trim()
+    .min(1, "Nomor plat wajib diisi")
+    .max(20, "Nomor plat maksimal 20 karakter")
+    .transform((v) => v.replace(/\s+/g, " ").toUpperCase()),
+  vehicle_type: z.enum(["internal", "external"], { error: "Tipe kendaraan wajib dipilih" }),
+  vehicle_category: z.string().min(1, "Kategori kendaraan wajib diisi"),
+  length_cm: z.number().int().positive().nullable().optional(),
+  width_cm: z.number().int().positive().nullable().optional(),
+  height_cm: z.number().int().positive().nullable().optional(),
+  supplier_id: z.string().uuid().nullable().optional(),
+  capacity: z.string().nullable().optional(),
+});
 export type VehicleCreate = z.infer<typeof vehicleCreateSchema>;
 export const vehiclePatchSchema = vehicleCreateSchema.partial();
 export type VehiclePatch = z.infer<typeof vehiclePatchSchema>;
 
 export const driverSchema = z.object({
   id: z.string().uuid(),
+  code: z.string(),
   name: z.string(),
   id_card_number: z.string().nullable(),
   driver_license_number: z.string().nullable(),
@@ -113,9 +134,23 @@ export const driverSchema = z.object({
   updated_at: isoTimestamp,
 });
 export type Driver = z.infer<typeof driverSchema>;
-export const driverCreateSchema = driverSchema
-  .pick({ name: true, id_card_number: true, driver_license_number: true, phone: true })
-  .partial({ id_card_number: true, driver_license_number: true, phone: true });
+
+export const driverCreateSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .min(1, "Kode sopir wajib diisi")
+    .regex(/^9\d{3}$/, "Kode sopir harus berformat 9XXX"),
+  name: z
+    .string()
+    .trim()
+    .min(1, "Nama sopir wajib diisi")
+    .max(255, "Nama sopir maksimal 255 karakter")
+    .transform((v) => v.replace(/\s+/g, " ")),
+  id_card_number: z.string().nullable().optional(),
+  driver_license_number: z.string().nullable().optional(),
+  phone: z.string().nullable().optional(),
+});
 export type DriverCreate = z.infer<typeof driverCreateSchema>;
 export const driverPatchSchema = driverCreateSchema.partial();
 export type DriverPatch = z.infer<typeof driverPatchSchema>;
@@ -146,20 +181,54 @@ export const travelAllowanceRateSchema = z.object({
   id: z.string().uuid(),
   origin_location: z.object({ id: z.string().uuid(), code: z.string(), name: z.string() }),
   destination_location: z.object({ id: z.string().uuid(), code: z.string(), name: z.string() }),
+  vehicle_category: z.string(),
   amount: numericString,
   currency: z.string(),
   is_active: z.boolean(),
 });
 export type TravelAllowanceRate = z.infer<typeof travelAllowanceRateSchema>;
+
 export const travelAllowanceRateCreateSchema = z.object({
   origin_location_id: z.string().uuid(),
   destination_location_id: z.string().uuid(),
+  vehicle_category: z.string().min(1, "Kategori kendaraan wajib diisi"),
   amount: z.number().int().nonnegative(),
   currency: z.string().default("IDR"),
 });
 export type TravelAllowanceRateCreate = z.infer<typeof travelAllowanceRateCreateSchema>;
 export const travelAllowanceRatePatchSchema = travelAllowanceRateCreateSchema.partial();
 export type TravelAllowanceRatePatch = z.infer<typeof travelAllowanceRatePatchSchema>;
+
+export const supplierSchema = z.object({
+  id: z.string().uuid(),
+  code: z.string(),
+  name: z.string(),
+  inisial: z.string(),
+  category: z.string(),
+  is_active: z.boolean(),
+  created_at: isoTimestamp,
+  updated_at: isoTimestamp,
+});
+export type Supplier = z.infer<typeof supplierSchema>;
+
+export const supplierCreateSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, "Nama pemasok wajib diisi")
+    .max(255, "Nama pemasok maksimal 255 karakter")
+    .transform((v) => v.replace(/\s+/g, " ")),
+  inisial: z
+    .string()
+    .trim()
+    .min(1, "Inisial pemasok wajib diisi")
+    .max(50, "Inisial pemasok maksimal 50 karakter")
+    .transform((v) => v.replace(/\s+/g, " ")),
+  category: z.string().min(1, "Kategori pemasok wajib diisi"),
+});
+export type SupplierCreate = z.infer<typeof supplierCreateSchema>;
+export const supplierPatchSchema = supplierCreateSchema.partial();
+export type SupplierPatch = z.infer<typeof supplierPatchSchema>;
 
 export const categorySchema = z.object({
   id: z.string().uuid(),

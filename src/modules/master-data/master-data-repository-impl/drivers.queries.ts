@@ -1,0 +1,182 @@
+import { db } from "@/db/client";
+import { drivers, workOrders } from "@/db/schema";
+import type { DriverRow } from "@/db/schema";
+import { eq, and, or, ilike, count, getTableColumns, isNull } from "drizzle-orm";
+import type { QueryClient, Tx } from "../master-data.repository";
+
+export async function findDrivers(
+  params: {
+    q: string;
+    isActive: boolean;
+    limit: number;
+    offset: number;
+    excludeOngoing?: boolean;
+  },
+  tx?: QueryClient,
+): Promise<{ rows: DriverRow[]; total: number }> {
+  const client = tx ?? db;
+  const conditions = [eq(drivers.isActive, params.isActive)];
+
+  if (params.q) {
+    const orCond = or(ilike(drivers.code, `%${params.q}%`), ilike(drivers.name, `%${params.q}%`));
+    if (orCond) conditions.push(orCond);
+  }
+
+  if (params.excludeOngoing) {
+    const [totalRow] = await client
+      .select({ count: count() })
+      .from(drivers)
+      .leftJoin(
+        workOrders,
+        and(eq(workOrders.driverId, drivers.id), eq(workOrders.status, "ongoing")),
+      )
+      .where(and(...conditions, isNull(workOrders.id)));
+
+    const rows = await client
+      .select({ ...getTableColumns(drivers) })
+      .from(drivers)
+      .leftJoin(
+        workOrders,
+        and(eq(workOrders.driverId, drivers.id), eq(workOrders.status, "ongoing")),
+      )
+      .where(and(...conditions, isNull(workOrders.id)))
+      .orderBy(drivers.name)
+      .limit(params.limit)
+      .offset(params.offset);
+
+    return { rows, total: totalRow?.count ?? 0 };
+  } else {
+    const [totalRow] = await client
+      .select({ count: count() })
+      .from(drivers)
+      .where(and(...conditions));
+
+    const rows = await client
+      .select()
+      .from(drivers)
+      .where(and(...conditions))
+      .orderBy(drivers.name)
+      .limit(params.limit)
+      .offset(params.offset);
+
+    return { rows, total: totalRow?.count ?? 0 };
+  }
+}
+
+export async function findDriverById(id: string, tx?: QueryClient): Promise<DriverRow | undefined> {
+  const client = tx ?? db;
+  const [row] = await client.select().from(drivers).where(eq(drivers.id, id)).limit(1);
+  return row;
+}
+
+export async function findDriverByCode(
+  code: string,
+  tx?: QueryClient,
+): Promise<DriverRow | undefined> {
+  const client = tx ?? db;
+  const [row] = await client
+    .select()
+    .from(drivers)
+    .where(and(eq(drivers.code, code), eq(drivers.isActive, true)))
+    .limit(1);
+  return row;
+}
+
+export async function findDriverByName(
+  name: string,
+  tx?: QueryClient,
+): Promise<DriverRow | undefined> {
+  const client = tx ?? db;
+  const [row] = await client
+    .select()
+    .from(drivers)
+    .where(and(ilike(drivers.name, name), eq(drivers.isActive, true)))
+    .limit(1);
+  return row;
+}
+
+export async function insertDriver(
+  input: {
+    code: string;
+    name: string;
+    idCardNumber?: string | null;
+    driverLicenseNumber?: string | null;
+    phone?: string | null;
+  },
+  tx: Tx,
+): Promise<DriverRow> {
+  const [row] = await tx
+    .insert(drivers)
+    .values({
+      code: input.code,
+      name: input.name,
+      idCardNumber: input.idCardNumber || null,
+      driverLicenseNumber: input.driverLicenseNumber || null,
+      phone: input.phone || null,
+      isActive: true,
+    })
+    .returning();
+
+  if (!row) {
+    throw new Error("Failed to insert driver");
+  }
+  return row;
+}
+
+export async function updateDriver(
+  id: string,
+  patch: {
+    code?: string;
+    name?: string;
+    idCardNumber?: string | null;
+    driverLicenseNumber?: string | null;
+    phone?: string | null;
+  },
+  tx: Tx,
+): Promise<DriverRow> {
+  const [row] = await tx
+    .update(drivers)
+    .set({
+      ...patch,
+      updatedAt: new Date(),
+    })
+    .where(eq(drivers.id, id))
+    .returning();
+
+  if (!row) {
+    throw new Error("Failed to update driver");
+  }
+  return row;
+}
+
+export async function deleteDriver(id: string, tx: Tx): Promise<DriverRow> {
+  const [current] = await tx
+    .select({ code: drivers.code, name: drivers.name })
+    .from(drivers)
+    .where(eq(drivers.id, id))
+    .limit(1);
+
+  const suffix = `_d_${Date.now().toString(36)}`;
+  const updatedCode = current
+    ? current.code.slice(0, 20 - suffix.length) + suffix
+    : `del_${id.slice(0, 10)}`;
+  const updatedName = current
+    ? current.name.slice(0, 255 - suffix.length) + suffix
+    : `del_${id.slice(0, 10)}`;
+
+  const [row] = await tx
+    .update(drivers)
+    .set({
+      code: updatedCode,
+      name: updatedName,
+      isActive: false,
+      updatedAt: new Date(),
+    })
+    .where(eq(drivers.id, id))
+    .returning();
+
+  if (!row) {
+    throw new Error("Failed to delete driver");
+  }
+  return row;
+}
