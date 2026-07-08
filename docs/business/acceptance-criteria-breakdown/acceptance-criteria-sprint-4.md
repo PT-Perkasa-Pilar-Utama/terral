@@ -315,6 +315,16 @@ When Saya klik tombol "Export Data Lokasi"
 Then Tabel daftar lokasi terdownload secara otomatis dalam format file Excel ke device yang saya gunakan
 ```
 
+### AC-20.19 — Gagal upload file template karena file kosong dan/atau tidak sesuai
+
+```gherkin
+Given Saya seorang Super Admin
+  And windows file explorer sudah ditampilkan
+When Saya pilih file "Data Lokasi Baru.xlsx" dengan isi kosong
+Then File gagal di-upload
+  And sistem menampilkan notifikasi gagal "File gagal tersimpan. File Import Kosong atau Tidak Valid"
+```
+
 ## US-21 — Master Data Uang Jalan (Super Admin)
 
 ### AC-21.01 — Mengakses menu Daftar Uang Jalan
@@ -341,8 +351,8 @@ Given Saya seorang Super Admin
   And saya berada di halaman "Daftar Uang Jalan"
 When Saya klik tombol "Tambah Uang Jalan"
 Then Modal "Tambah Uang Jalan" ditampilkan dengan form berisi:
-  - dropdown "Lokasi Asal"
-  - dropdown "Lokasi Tujuan"
+  - Field Autocomplete "Lokasi Asal"
+  - Field Autocomplete "Lokasi Tujuan"
   - dropdown "Kategori Kendaraan"
   - field "Uang Jalan"
 ```
@@ -504,6 +514,31 @@ Given Saya seorang Super Admin
   And saya berada di halaman "Daftar Uang Jalan"
 When Saya klik tombol "Export Uang Jalan"
 Then Tabel daftar lokasi terdownload secara otomatis dalam format file Excel ke device yang saya gunakan
+```
+
+### AC-21.18 — Gagal upload file template karena file kosong dan/atau tidak sesuai
+
+```gherkin
+Given Saya seorang Super Admin
+  And windows file explorer sudah ditampilkan
+When Saya pilih file "Aturan Uang Jalan.xlsx" dengan isi kosong
+Then File gagal di-upload
+  And sistem menampilkan notifikasi gagal "File gagal tersimpan. File Import Kosong atau Tidak Valid"
+```
+
+### AC-21.19 — Menginputkan lokasi asal dan lokasi tujuan dengan nama lokasi yang sama
+
+```gherkin
+Given Saya seorang Super Admin
+  And sistem sudah menampilkan modal "Tambah Uang Jalan"
+When Saya mengisi:
+  - dropdown "Lokasi Asal" dengan "Plant PBI Jatiasih"
+  - dropdown "Lokasi Tujuan" dengan "Plant PBI Jatiasih"
+  - dropdown "Kategori Kendaraan" dengan "DTT GEARBOX"
+  - field "Uang Jalan" dengan "700000"
+  And saya klik "Simpan"
+Then Sistem menampilkan notifikasi gagal "Lokasi Asal dan Lokasi Tujuan harus berbeda"
+  And field "Lokasi Asal" dan "Lokasi Tujuan" ter-highlight
 ```
 
 ## US-22 — Master Data Pemasok (Super Admin)
@@ -703,6 +738,31 @@ Given Saya seorang Super Admin
   And saya berada di halaman "Data Pemasok"
 When Saya klik tombol "Export Data Pemasok"
 Then Tabel daftar pemasok terdownload secara otomatis dalam format file Excel ke device yang saya gunakan
+```
+
+### AC-22.19 — Gagal upload file template karena file kosong dan/atau tidak sesuai
+
+```gherkin
+Given Saya seorang Super Admin
+  And windows file explorer sudah ditampilkan
+When Saya pilih file "Pemasok baru.xlsx" dengan isi kosong
+Then File gagal di-upload
+  And sistem menampilkan notifikasi gagal "File gagal tersimpan. File Import Kosong atau Tidak Valid"
+```
+
+### AC-22.20 — Menambahkan pemasok baru dengan Insial Pemasok yang sama
+
+```gherkin
+Given Saya seorang Super Admin
+  And sistem sudah menampilkan modal "Tambah Pemasok Baru"
+  And inisial pemasok "TBM" sudah tersimpan untuk nama pemasok "PT Tarabatuh Manunggal"
+When Saya mengisi:
+  - field "Nama Pemasok" dengan "PT Tunggal Bulan Mandiri"
+  - dropdown "Kategori Pemasok" dengan "Perusahaan"
+  - field "Inisial Pemasok" dengan "TBM"
+  And saya klik "Simpan"
+Then Sistem menampilkan notifikasi gagal "Inisial Pemasok sudah tersimpan"
+  And field "Inisial Pemasok" ter-highlight
 ```
 
 ## US-23 — Master Data Kendaraan (Super Admin)
@@ -942,6 +1002,16 @@ When Saya klik tombol "Export Data Kendaraan"
 Then Tabel daftar kendaraan terdownload secara otomatis dalam format file Excel ke device yang saya gunakan
 ```
 
+### AC-23.20 — Gagal upload file template karena file kosong dan/atau tidak sesuai
+
+```gherkin
+Given Saya seorang Super Admin
+  And windows file explorer sudah ditampilkan
+When Saya pilih file "Kendaraan Baru.xlsx" dengan isi kosong
+Then File gagal di-upload
+  And sistem menampilkan notifikasi gagal "File gagal tersimpan. File Import Kosong atau Tidak Valid"
+```
+
 ## US-24 — Master Data Supir (Super Admin)
 
 ### AC-24.01 — Mengakses menu Data Sopir
@@ -1129,6 +1199,16 @@ Given Saya seorang Super Admin
   And saya berada di halaman "Data Sopir"
 When Saya klik tombol "Export Data Sopir"
 Then Tabel daftar sopir terdownload secara otomatis dalam format file Excel ke device yang saya gunakan
+```
+
+### AC-24.19 — Gagal upload file template karena file kosong dan/atau tidak sesuai
+
+```gherkin
+Given Saya seorang Super Admin
+  And windows file explorer sudah ditampilkan
+When Saya pilih file "Data Sopir Baru.xlsx" dengan isi kosong
+Then File gagal di-upload
+  And sistem menampilkan notifikasi gagal "File gagal tersimpan. File Import Kosong atau Tidak Valid"
 ```
 
 ## US-25 — Master Data Kategori (Super Admin)
@@ -1324,6 +1404,16 @@ Given Saya seorang Super Admin
   And saya berada di halaman "Manajemen Kategori"
 When Saya klik tombol "Export Kategori"
 Then Tabel daftar kategori terdownload secara otomatis dalam format file Excel ke device yang saya gunakan
+```
+
+### AC-25.19 — Gagal upload file template karena file kosong dan/atau tidak sesuai
+
+```gherkin
+Given Saya seorang Super Admin
+  And windows file explorer sudah ditampilkan
+When Saya pilih file "Kategori Baru.xlsx" dengan isi kosong
+Then File gagal di-upload
+  And sistem menampilkan notifikasi gagal "File gagal tersimpan. File Import Kosong atau Tidak Valid"
 ```
 
 ## US-27 — Enhancement : Login Akun Sebagai Kasir (Kasir)
@@ -1570,4 +1660,37 @@ Given Saya seorang Kasir
 When Saya scan voucher uang jalan
 Then Voucher uang jalan tidak dapat dibaca di luar dari sistem scan BDS
   And voucher uang jalan yang belum dicairkan tetap memiliki status "Belum Terbayar" di sistem
+```
+
+### AC-29.15 — Melihat konfirmasi perizinan kamera ketika pertama kali mengakses sistem
+
+```gherkin
+Given Saya seorang Kasir
+  And saya berada di halaman Login
+When Saya mengisi:
+  - field "Username" dengan "KasirA"
+  - field "Password" dengan "Kasir123!!"
+  And saya klik tombol "Login"
+Then Sistem device yang saya gunakan menampilkan konfirmasi perizinan kamera
+```
+
+### AC-29.16 — Memberikan akses izin kamera
+
+```gherkin
+Given Saya seorang Kasir
+  And sistem sudah menampilkan konfirmasi perizinan kamera
+When Saya klik tombol "Izinkan"
+Then Kamera menjadi terhubung dan aktif siap untuk digunakan
+```
+
+### AC-29.17 — Melihat notifikasi ketika device yang digunakan tidak memiliki kamera
+
+```gherkin
+Given Saya seorang Kasir
+  And saya berada di halaman Login
+When Saya mengisi:
+  - field "Username" dengan "KasirA"
+  - field "Password" dengan "Kasir123!!"
+  And saya klik tombol "Login"
+Then Sistem menampilkan notifikasi "Kamera tidak terdeteksi"
 ```

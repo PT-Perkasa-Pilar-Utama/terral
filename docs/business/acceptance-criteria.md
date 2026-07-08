@@ -13,7 +13,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 | Sprint 1 | US-01, US-02, US-03, US-04, US-13, US-15, US-16                      | 57       |
 | Sprint 2 | US-06, US-07, US-08, US-09, US-14                                    | 40       |
 | Sprint 3 | US-05, US-10, US-12, US-17, US-18, US-19, US-26                      | 81       |
-| Sprint 4 | US-11, US-20, US-21, US-22, US-23, US-24, US-25, US-27, US-28, US-29 | 134      |
+| Sprint 4 | US-11, US-20, US-21, US-22, US-23, US-24, US-25, US-27, US-28, US-29 | 144      |
 
 ## Sprint 1
 
@@ -303,6 +303,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-20.16 — Menghapus lokasi
 - AC-20.17 — Membatalkan penghapusan lokasi
 - AC-20.18 — Export tabel data Lokasi
+- AC-20.19 — Gagal upload file template karena file kosong dan/atau tidak sesuai
 
 ### US-21 — Master Data Uang Jalan (Super Admin)
 
@@ -323,6 +324,8 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-21.15 — Menghapus aturan uang jalan
 - AC-21.16 — Membatalkan penghapusan aturan uang jalan
 - AC-21.17 — Export tabel Uang Jalan
+- AC-21.18 — Gagal upload file template karena file kosong dan/atau tidak sesuai
+- AC-21.19 — Menginputkan lokasi asal dan lokasi tujuan dengan nama lokasi yang sama
 
 ### US-22 — Master Data Pemasok (Super Admin)
 
@@ -344,6 +347,8 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-22.16 — Menghapus data pemasok
 - AC-22.17 — Membatalkan penghapusan data pemasok
 - AC-22.18 — Export tabel daftar pemasok
+- AC-22.19 — Gagal upload file template karena file kosong dan/atau tidak sesuai
+- AC-22.20 — Menambahkan pemasok baru dengan Insial Pemasok yang sama
 
 ### US-23 — Master Data Kendaraan (Super Admin)
 
@@ -366,6 +371,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-23.17 — Menghapusa data kendaraan
 - AC-23.18 — Membatalkan penghapusan data kendaraan
 - AC-23.19 — Export tabel daftar kendaraan
+- AC-23.20 — Gagal upload file template karena file kosong dan/atau tidak sesuai
 
 ### US-24 — Master Data Supir (Super Admin)
 
@@ -387,6 +393,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-24.16 — Menghapus data sopir yang dipilih
 - AC-24.17 — Membatalkan penghapusan data sopir
 - AC-24.18 — Export tabel daftar sopir
+- AC-24.19 — Gagal upload file template karena file kosong dan/atau tidak sesuai
 
 ### US-25 — Master Data Kategori (Super Admin)
 
@@ -408,6 +415,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-25.16 — Menghapus data kategori yang dipilih
 - AC-25.17 — Membatalkan penghapusan kategori
 - AC-25.18 — Export tabel daftar kategori
+- AC-25.19 — Gagal upload file template karena file kosong dan/atau tidak sesuai
 
 ### US-27 — Enhancement : Login Akun Sebagai Kasir (Kasir)
 
@@ -437,3 +445,6 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-29.12 — Gagal mencairkan voucher uang jalan yang sudah tidak berlaku karena voucher uang jalan sudah diperbaharui
 - AC-29.13 — Scan sembarang QR Code di luar dari QR Code voucher uang jalan
 - AC-29.14 — Melakukan scan voucher uang jalan dengan alat atau sistem di luar dari milik BDS
+- AC-29.15 — Melihat konfirmasi perizinan kamera ketika pertama kali mengakses sistem
+- AC-29.16 — Memberikan akses izin kamera
+- AC-29.17 — Melihat notifikasi ketika device yang digunakan tidak memiliki kamera

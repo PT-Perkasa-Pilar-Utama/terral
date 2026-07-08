@@ -75,9 +75,12 @@ Voucher scanning is done **via a web browser** using the device camera (Mobile P
 
 1. **Camera Area** — the camera viewport that is immediately active and connected to the device in use. Displays a live feed from the camera for QR Code scanning.
 
+   **Camera initial state (AC-29.15 & AC-29.16):**
+   - **First time access** → Native device system prompts for camera permission. If granted, camera becomes active and ready to use.
+
    **Camera error states:**
    - **User denies camera permission** → display message: **"Izinkan akses kamera untuk melakukan scan voucher"** with a retry button
-   - **Device has no camera** → display message: **"Perangkat Anda tidak memiliki kamera"**
+   - **Device has no camera** → display notification: **"Kamera tidak terdeteksi"**
 
 2. **Voucher Information Area** — the information panel below the camera. Conditions:
 
