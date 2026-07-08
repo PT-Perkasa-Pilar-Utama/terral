@@ -6,6 +6,7 @@ import {
   BriefcaseBusiness,
   ShieldCheck,
   UserCog,
+  Database,
   BookUser,
   Package,
   MapPin,
@@ -49,7 +50,7 @@ function SidebarLink({
 }
 
 function SidebarDivider() {
-  return <div className="my-3 mx-5 border-t border-divider border-gray-200" />;
+  return <div className="my-1 mx-5 border-t border-divider border-gray-200" />;
 }
 
 import { useWorkOrderSidebar } from "@/contexts/work-order-sidebar-context";
@@ -61,10 +62,8 @@ export default function Sidebar({ collapsed = false }: SidebarProps): React.JSX.
 
   const isSuperAdmin = user?.role === "super_admin";
 
-  // Parent is active whenever any /work-orders/* route is open
   const isWorkOrderActive = pathname.startsWith("/work-orders");
 
-  // Sub-item active states
   const isOngoingActive = pathname.startsWith("/work-orders/ongoing") || activeStatus === "ongoing";
   const isReadyActive =
     pathname.startsWith("/work-orders/ready-to-process") || activeStatus === "ready_to_process";
@@ -72,7 +71,6 @@ export default function Sidebar({ collapsed = false }: SidebarProps): React.JSX.
 
   const isAuditActive = pathname.startsWith("/audit");
 
-  // Super Admin Master Data & User Management active states
   const isUsersActive = pathname.startsWith("/master-data/users");
   const isCustomersActive = pathname.startsWith("/master-data/customers");
   const isMaterialsActive = pathname.startsWith("/master-data/materials");
@@ -83,21 +81,32 @@ export default function Sidebar({ collapsed = false }: SidebarProps): React.JSX.
   const isDriversActive = pathname.startsWith("/master-data/drivers");
   const isCategoriesActive = pathname.startsWith("/master-data/categories");
 
+  const isMasterDataActive =
+    isCustomersActive ||
+    isMaterialsActive ||
+    isLocationsActive ||
+    isAllowancesActive ||
+    isSuppliersActive ||
+    isVehiclesActive ||
+    isDriversActive ||
+    isCategoriesActive;
+
   return (
     <aside
       className={`
         flex-shrink-0 flex flex-col h-full py-3 
         border-r border-divider border-gray-200 bg-white shadow-sm
         transition-[width] duration-200
-        ${collapsed ? "w-16" : "w-[290px]"}
+        ${collapsed ? "w-16" : "w-[250px]"}
         overflow-y-auto overflow-x-hidden
+        [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]
       `}
     >
       <nav className="flex flex-col gap-0.5">
-        {/* ── Work Order (SPK) — parent ── */}
-        <div
+        <Link
+          href="/work-orders/ongoing"
           className={`
-            flex items-center gap-3 mx-2 px-4 py-3 rounded-md
+            flex items-center gap-3 mx-2 px-4 py-3 rounded-md transition-colors
             ${isWorkOrderActive ? "bg-red-50 text-red-600" : "text-slate-700 hover:bg-slate-50"}
           `}
         >
@@ -111,9 +120,8 @@ export default function Sidebar({ collapsed = false }: SidebarProps): React.JSX.
               Work Order (SPK)
             </span>
           )}
-        </div>
+        </Link>
 
-        {/* ── Sub-items ── */}
         {!collapsed && (
           <ul className="flex flex-col mt-1 mb-1 ml-[52px] gap-3">
             {(
@@ -128,7 +136,6 @@ export default function Sidebar({ collapsed = false }: SidebarProps): React.JSX.
               ] as const
             ).map(({ href, label, active }) => (
               <li key={href} className="flex items-center gap-2 text-sm">
-                {/* Bullet dot — red when active, slate otherwise */}
                 <span
                   className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
                     active ? "bg-red-500" : "bg-slate-400"
@@ -149,7 +156,6 @@ export default function Sidebar({ collapsed = false }: SidebarProps): React.JSX.
 
         <SidebarDivider />
 
-        {/* ── Audit Trail ── */}
         <SidebarLink
           href="/audit"
           icon={ShieldCheck}
@@ -158,7 +164,6 @@ export default function Sidebar({ collapsed = false }: SidebarProps): React.JSX.
           collapsed={collapsed}
         />
 
-        {/* ── Super Admin Only Section ── */}
         {isSuperAdmin && (
           <>
             <SidebarDivider />
@@ -166,66 +171,103 @@ export default function Sidebar({ collapsed = false }: SidebarProps): React.JSX.
             <SidebarLink
               href="/master-data/users"
               icon={UserCog}
-              label="User Management"
+              label="Manajemen User"
               isActive={isUsersActive}
               collapsed={collapsed}
             />
-            <SidebarLink
+
+            <SidebarDivider />
+
+            <Link
               href="/master-data/customers"
-              icon={BookUser}
-              label="Data Pelanggan"
-              isActive={isCustomersActive}
-              collapsed={collapsed}
-            />
-            <SidebarLink
-              href="/master-data/materials"
-              icon={Package}
-              label="Data Barang Dan Jasa"
-              isActive={isMaterialsActive}
-              collapsed={collapsed}
-            />
-            <SidebarLink
-              href="/master-data/locations"
-              icon={MapPin}
-              label="Data Lokasi"
-              isActive={isLocationsActive}
-              collapsed={collapsed}
-            />
-            <SidebarLink
-              href="/master-data/travel-allowance-rates"
-              icon={Receipt}
-              label="Data Uang Jalan"
-              isActive={isAllowancesActive}
-              collapsed={collapsed}
-            />
-            <SidebarLink
-              href="/master-data/suppliers"
-              icon={Truck}
-              label="Data Pemasok"
-              isActive={isSuppliersActive}
-              collapsed={collapsed}
-            />
-            <SidebarLink
-              href="/master-data/vehicles"
-              icon={Car}
-              label="Data Kendaraan"
-              isActive={isVehiclesActive}
-              collapsed={collapsed}
-            />
-            <SidebarLink
-              href="/master-data/drivers"
-              icon={IdCard}
-              label="Data Sopir"
-              isActive={isDriversActive}
-              collapsed={collapsed}
-            />
-            <SidebarLink
-              href="/master-data/categories"
-              icon={SlidersHorizontal}
-              label="Manajemen Kategori"
-              isActive={isCategoriesActive}
-              collapsed={collapsed}
-            />
+              className={`
+                flex items-center gap-3 mx-2 px-4 py-3 rounded-md transition-colors
+                ${isMasterDataActive ? "bg-red-50 text-red-600" : "text-slate-700 hover:bg-slate-50"}
+              `}
+            >
+              <Database
+                className={`w-5 h-5 flex-shrink-0 ${isMasterDataActive ? "text-red-600" : "text-slate-400"}`}
+              />
+              {!collapsed && (
+                <span
+                  className={`text-sm whitespace-nowrap ${isMasterDataActive ? "font-semibold" : "font-medium"}`}
+                >
+                  Master Data
+                </span>
+              )}
+            </Link>
+
+            {!collapsed && (
+              <ul className="flex flex-col mt-1 mb-1 ml-[42px] gap-1.5">
+                {(
+                  [
+                    {
+                      href: "/master-data/customers",
+                      label: "Data Pelanggan",
+                      active: isCustomersActive,
+                      icon: BookUser,
+                    },
+                    {
+                      href: "/master-data/materials",
+                      label: "Data Barang Dan Jasa",
+                      active: isMaterialsActive,
+                      icon: Package,
+                    },
+                    {
+                      href: "/master-data/locations",
+                      label: "Data Lokasi",
+                      active: isLocationsActive,
+                      icon: MapPin,
+                    },
+                    {
+                      href: "/master-data/travel-allowance-rates",
+                      label: "Data Uang Jalan",
+                      active: isAllowancesActive,
+                      icon: Receipt,
+                    },
+                    {
+                      href: "/master-data/suppliers",
+                      label: "Data Pemasok",
+                      active: isSuppliersActive,
+                      icon: Truck,
+                    },
+                    {
+                      href: "/master-data/vehicles",
+                      label: "Data Kendaraan",
+                      active: isVehiclesActive,
+                      icon: Car,
+                    },
+                    {
+                      href: "/master-data/drivers",
+                      label: "Data Sopir",
+                      active: isDriversActive,
+                      icon: IdCard,
+                    },
+                    {
+                      href: "/master-data/categories",
+                      label: "Manajemen Kategori",
+                      active: isCategoriesActive,
+                      icon: SlidersHorizontal,
+                    },
+                  ] as const
+                ).map(({ href, label, active, icon: Icon }) => (
+                  <li key={href} className="flex items-center text-sm">
+                    <Link
+                      href={href}
+                      className={`
+                        flex items-center gap-2 w-full py-1.5 transition-colors
+                        ${active ? "text-red-600 font-bold" : "text-slate-500 hover:text-slate-900"}
+                      `}
+                    >
+                      <Icon
+                        className={`w-4 h-4 flex-shrink-0 ${active ? "text-red-600" : "text-slate-400"}`}
+                      />
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
           </>
         )}
       </nav>

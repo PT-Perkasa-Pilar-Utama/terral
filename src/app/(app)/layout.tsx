@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import TopBar from "@/components/app-shell/topbar";
 import Sidebar from "@/components/app-shell/sidebar";
 import { AuthGuard } from "@/components/auth/auth-guard";
@@ -13,6 +13,20 @@ import { WorkOrderSidebarProvider } from "@/contexts/work-order-sidebar-context"
 
 export default function AppLayout({ children }: AppLayoutProps): React.JSX.Element {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 768) {
+        setSidebarCollapsed(true);
+      } else {
+        setSidebarCollapsed(false);
+      }
+    };
+
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   const toggleSidebar = (): void => setSidebarCollapsed((prev) => !prev);
 
