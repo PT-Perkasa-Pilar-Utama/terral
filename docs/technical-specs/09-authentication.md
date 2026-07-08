@@ -77,4 +77,4 @@ export const POST = withRbac(["fieldman_1", "super_admin"], createWorkOrderHandl
 
 ## 9.6 Post-Login Landing Page
 
-Fieldman 1, Fieldman 2, and Super Admin land on `/work-orders/ongoing` after a successful login (AC-15.01). The `officer` role lands on `"Riwayat Pencairan"` instead (AC-27.01).
+Fieldman 1, Fieldman 2, and Super Admin land on `/work-orders/ongoing` after a successful login (AC-15.01). The `cashier` role lands on `"Pencairan Uang Jalan"` instead (AC-27.01).

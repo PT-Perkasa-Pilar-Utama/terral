@@ -225,7 +225,7 @@ erDiagram
 | `name`          | varchar(255) | No       | Display name in UI                                                  | `Asep Suraep`                          |
 | `username`      | varchar(100) | No       | Unique login handle. UI label: `"Username"`.                        | `asep.suraep`                          |
 | `password_hash` | varchar(255) | No       | bcrypt hash via `Bun.password`. Never returned in any API response. | `$2b$12$...`                           |
-| `role`          | varchar(50)  | No       | One of: `fieldman_1`, `fieldman_2`, `super_admin`, `officer`        | `fieldman_1`                           |
+| `role`          | varchar(50)  | No       | One of: `fieldman_1`, `fieldman_2`, `super_admin`, `cashier`        | `fieldman_1`                           |
 | `is_active`     | boolean      | No       | Soft-delete flag. `false` blocks login.                             | `true`                                 |
 | `created_at`    | timestamptz  | No       | Record creation time                                                | `2026-01-05 08:00:00+07`               |
 | `updated_at`    | timestamptz  | No       | Last update time                                                    | `2026-01-05 08:00:00+07`               |
@@ -455,7 +455,7 @@ Unique constraint: `ux_vouchers_active_per_type` on `(work_order_id, type)` wher
 
 ### VOUCHER_REDEMPTIONS
 
-Append-only. Backs both `"Riwayat Pencairan"` views: per-SPK from Detail SPK (AC-11.06, AC-12.03, AC-12.05) and the Officer global list with totals (AC-28.01, AC-28.02). `"Diterima Oleh"` (driver name) is derived by joining `work_order_id` to the SPK's `driver`; `"Dicairkan Oleh"` is `redeemed_by` -> `users.name`.
+Append-only. Backs both `"Riwayat Pencairan"` views: per-SPK from Detail SPK (AC-11.06, AC-12.03, AC-12.05) and the Cashier global list with totals (AC-28.01, AC-28.02). `"Diterima Oleh"` (driver name) is derived by joining `work_order_id` to the SPK's `driver`; `"Dicairkan Oleh"` is `redeemed_by` -> `users.name`.
 
 | Column          | Type         | Nullable | Description                                                                                                                | Example                  |
 | --------------- | ------------ | -------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
@@ -463,7 +463,7 @@ Append-only. Backs both `"Riwayat Pencairan"` views: per-SPK from Detail SPK (AC
 | `voucher_id`    | uuid FK      | No       | References `vouchers.id`                                                                                                   | `44445555-...`           |
 | `work_order_id` | uuid FK      | No       | Denormalized for fast per-SPK lookups                                                                                      | `11112222-...`           |
 | `qr_token_used` | varchar(255) | No       | The exact token that was redeemed                                                                                          | `v1.eyJ2...`             |
-| `redeemed_by`   | uuid FK      | Yes      | References `users.id` — the `officer` who scanned and redeemed (US-29). Null only for legacy anonymous QR-scan redemptions | `77778888-...`           |
+| `redeemed_by`   | uuid FK      | Yes      | References `users.id` — the `cashier` who scanned and redeemed (US-29). Null only for legacy anonymous QR-scan redemptions | `77778888-...`           |
 | `redeemed_at`   | timestamptz  | No       |                                                                                                                            | `2026-01-10 10:00:00+07` |
 | `source_ip`     | varchar(45)  | Yes      | Redemption origin IP (v4 or v6)                                                                                            | `203.0.113.42`           |
 
@@ -497,12 +497,12 @@ Postgres fallback for the Redis-based daily counter.
 
 ## 6.3 Role Definitions
 
-| Role code     | UI label        | Default landing page   | Sidebar                                    |
-| ------------- | --------------- | ---------------------- | ------------------------------------------ |
-| `fieldman_1`  | `"Fieldman 1"`  | `/work-orders/ongoing` | Work Order (SPK)                           |
-| `fieldman_2`  | `"Fieldman 2"`  | `/work-orders/ongoing` | Work Order (SPK)                           |
-| `super_admin` | `"Super Admin"` | `/work-orders/ongoing` | Work Order (SPK), Audit Trail, Master Data |
-| `officer`     | `"Officer"`     | `"Riwayat Pencairan"`  | Riwayat Pencairan (AC-27.01)               |
+| Role code     | UI label        | Default landing page     | Sidebar                                    |
+| ------------- | --------------- | ------------------------ | ------------------------------------------ |
+| `fieldman_1`  | `"Fieldman 1"`  | `/work-orders/ongoing`   | Work Order (SPK)                           |
+| `fieldman_2`  | `"Fieldman 2"`  | `/work-orders/ongoing`   | Work Order (SPK)                           |
+| `super_admin` | `"Super Admin"` | `/work-orders/ongoing`   | Work Order (SPK), Audit Trail, Master Data |
+| `cashier`     | `"Kasir"`       | `"Pencairan Uang Jalan"` | Pencairan Uang Jalan (AC-27.01)            |
 
 ## 6.4 Action Permission Matrix (AC-referenced)
 
@@ -527,9 +527,9 @@ Every row cites the Acceptance Criterion that authorizes it.
 | View Audit Trail                                          | No         | No         | Yes         | AC-14.01                                                   |
 | Manage master data                                        | No         | No         | Yes         | US-17, US-18, US-19, US-20, US-21, US-22, US-23 (Sprint 4) |
 
-Officer actions are scoped to voucher redemption only — Officer has no row in the work-order or master-data actions above (all `No`).
+Cashier actions are scoped to voucher redemption only — Cashier has no row in the work-order or master-data actions above (all `No`).
 
-| Officer action                                       | Officer | AC reference                 |
+| Cashier action                                       | Cashier | AC reference                 |
 | ---------------------------------------------------- | ------- | ---------------------------- |
 | Scan voucher QR (resolve to `"Informasi Voucher"`)   | Yes     | AC-29.01, AC-29.02           |
 | Redeem voucher (records `redeemed_by`)               | Yes     | AC-29.03 to AC-29.08         |

@@ -179,19 +179,19 @@ UI labels for voucher status. `"Terbayar"` = `status = 'redeemed'`. `"Belum Terb
 
 ### Riwayat Pencairan
 
-`"Redemption History"`. Two views over `voucher_redemptions`: a per-SPK panel opened from Detail SPK (AC-11.06) and the Officer global list with roll-up totals (`GET /documents/voucher-redemptions`, US-28). The Officer's post-login landing page.
+`"Redemption History"`. Two views over `voucher_redemptions`: a per-SPK panel opened from Detail SPK (AC-11.06) and the Cashier global list with roll-up totals (`GET /documents/voucher-redemptions`, US-28). The Cashier's post-login landing page.
 
 ### Scan Voucher
 
-Officer action that opens the device camera to read a voucher QR (AC-29.01). On decode, the scan lookup resolves the token to `"Informasi Voucher"`.
+Cashier action that opens the device camera to read a voucher QR (AC-29.01). On decode, the scan lookup resolves the token to `"Informasi Voucher"`.
 
 ### Informasi Voucher
 
-The read-only voucher summary the Officer sees after scanning, before confirming redemption: Nama Sopir, No. Kendaraan, Lokasi Asal, Lokasi Tujuan, Tanggal Cetak, Total Uang Jalan (AC-29.02). Served by `GET /documents/vouchers/scan`.
+The read-only voucher summary the Cashier sees after scanning, before confirming redemption: Nama Sopir, No. Kendaraan, Lokasi Asal, Lokasi Tujuan, Tanggal Cetak, Total Uang Jalan (AC-29.02). Served by `GET /documents/vouchers/scan`.
 
 ### Dicairkan Oleh / Diterima Oleh
 
-Redemption-history columns. `"Dicairkan Oleh"` = the Officer who scanned/redeemed (`voucher_redemptions.redeemed_by -> users.name`). `"Diterima Oleh"` = the driver who received the cash (the SPK's `driver.name`).
+Redemption-history columns. `"Dicairkan Oleh"` = the Cashier who scanned/redeemed (`voucher_redemptions.redeemed_by -> users.name`). `"Diterima Oleh"` = the driver who received the cash (the SPK's `driver.name`).
 
 ## 4. Roles and Access
 
@@ -200,9 +200,9 @@ Redemption-history columns. `"Dicairkan Oleh"` = the Officer who scanned/redeeme
 | `"Fieldman 1"`  | `fieldman_1`  | `role`    |
 | `"Fieldman 2"`  | `fieldman_2`  | `role`    |
 | `"Super Admin"` | `super_admin` | `role`    |
-| `"Officer"`     | `officer`     | `role`    |
+| `"Kasir"`       | `cashier`     | `role`    |
 
-`"Officer"` is a voucher-redemption-only role: it scans voucher QR codes to redeem `"Uang Jalan"` and views `"Riwayat Pencairan"`. It has no access to SPK or master data. Lands on `"Riwayat Pencairan"` after login (AC-27.01).
+`"Kasir"` is a voucher-redemption-only role: it scans voucher QR codes to redeem `"Uang Jalan"` and views `"Riwayat Pencairan"`. It has no access to SPK or master data. Lands on `"Pencairan Uang Jalan"` after login (AC-27.01).
 
 ### RBAC
 
