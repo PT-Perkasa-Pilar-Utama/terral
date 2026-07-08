@@ -18,13 +18,12 @@ export default function TopBar({ sidebarOpen, onMenuClick }: TopBarProps): React
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[var(--color-divider,#e2e8f0)] bg-white px-6">
-      {/* ── Left: collapse + logo ── */}
       <div className="flex items-center gap-4">
         <button
           type="button"
           onClick={onMenuClick}
           aria-label={sidebarOpen ? "Tutup sidebar" : "Buka sidebar"}
-          className="text-slate-400 hover:text-slate-600 transition-colors"
+          className="text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
         >
           <CollapseIcon className="w-5 h-5" />
         </button>
@@ -39,9 +38,7 @@ export default function TopBar({ sidebarOpen, onMenuClick }: TopBarProps): React
         />
       </div>
 
-      {/* ── Right: bell + avatar ── */}
       <div className="flex items-center gap-5">
-        {/* Bell with notification dot */}
         <button
           type="button"
           aria-label="Notifikasi"
@@ -51,7 +48,6 @@ export default function TopBar({ sidebarOpen, onMenuClick }: TopBarProps): React
           <span className="absolute -top-0.5 -right-0.5 block h-2 w-2 rounded-full bg-red-600 ring-2 ring-white" />
         </button>
 
-        {/* Avatar button + dropdown */}
         <div className="relative">
           <button
             type="button"
