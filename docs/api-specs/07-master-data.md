@@ -194,11 +194,11 @@ Path: `/master-data/locations`.
 { "code": "PBI-PL01", "name": "PLANT PBI SERPONG", "type": "bidirectional" }
 ```
 
-| Field  | Type                                         | Required |
-| ------ | -------------------------------------------- | -------- |
-| `code` | string                                       | Yes      |
-| `name` | string                                       | Yes      |
-| `type` | `origin` \| `destination` \| `bidirectional` | Yes      |
+| Field  | Type                                         | Required                         |
+| ------ | -------------------------------------------- | -------------------------------- |
+| `code` | string                                       | Yes                              |
+| `name` | string                                       | Yes                              |
+| `type` | `origin` \| `destination` \| `bidirectional` | No (Defaults to `bidirectional`) |
 
 Both `name` and `code` are independently unique (AC-20.10, AC-20.11). The same error code is returned for either.
 
