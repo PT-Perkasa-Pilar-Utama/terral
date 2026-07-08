@@ -140,6 +140,19 @@ describe("travelAllowanceRatesCreateService", () => {
     ).rejects.toThrow();
   });
 
+  it("throws ValidationError if origin and destination locations are identical", async () => {
+    expect(
+      travelAllowanceRatesCreateService({
+        payload: {
+          ...validPayload,
+          destination_location_id: "origin-uuid",
+        },
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toThrow();
+  });
+
   it("throws ConflictError if active rate for combination already exists", async () => {
     // Make first select for location pass, then rate fail
     let callCount = 0;

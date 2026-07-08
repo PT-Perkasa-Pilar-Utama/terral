@@ -1,25 +1,33 @@
-/* eslint-disable */
 import { describe, it, expect, beforeEach, mock } from "bun:test";
 import { travelAllowanceRates, locations, categories } from "@/db/schema";
-import { hasColumnInChunks } from "@/test-utils/drizzle-condition";
 
 let mockRateExists = false;
-let mockRateRecord: any = null;
+let mockRateRecord: Record<string, unknown> | null = null;
 
-const mockUpdateRate = mock((id: string, patch: any) =>
-  Promise.resolve([
-    {
-      id,
-      originLocationId: patch.originLocationId ?? "origin-uuid",
-      destinationLocationId: patch.destinationLocationId ?? "dest-uuid",
-      vehicleCategoryId: patch.vehicleCategoryId ?? "cat-uuid",
-      amount: patch.amount ? Number(patch.amount).toFixed(2) : "500000.00",
-      currency: patch.currency ?? "IDR",
-      isActive: true,
-      createdAt: new Date("2026-01-05T08:00:00Z"),
-      updatedAt: new Date("2026-01-05T08:30:00Z"),
+const mockUpdateRate = mock(
+  (
+    id: string,
+    patch: {
+      originLocationId?: string;
+      destinationLocationId?: string;
+      vehicleCategoryId?: string;
+      amount?: string;
+      currency?: string;
     },
-  ]),
+  ) =>
+    Promise.resolve([
+      {
+        id,
+        originLocationId: patch.originLocationId ?? "origin-uuid",
+        destinationLocationId: patch.destinationLocationId ?? "dest-uuid",
+        vehicleCategoryId: patch.vehicleCategoryId ?? "cat-uuid",
+        amount: patch.amount ? Number(patch.amount).toFixed(2) : "500000.00",
+        currency: patch.currency ?? "IDR",
+        isActive: true,
+        createdAt: new Date("2026-01-05T08:00:00Z"),
+        updatedAt: new Date("2026-01-05T08:30:00Z"),
+      },
+    ]),
 );
 
 const mockAuditLog = mock(() => Promise.resolve());
@@ -51,7 +59,7 @@ const mockDb = {
               }),
             }),
           }),
-          where: (cond: unknown) => {
+          where: () => {
             return {
               limit: (_n: number) => {
                 if (table === locations) {
@@ -74,7 +82,13 @@ const mockDb = {
     };
   }),
   update: () => ({
-    set: (patch: any) => ({
+    set: (patch: {
+      originLocationId?: string;
+      destinationLocationId?: string;
+      vehicleCategoryId?: string;
+      amount?: string;
+      currency?: string;
+    }) => ({
       where: () => ({
         returning: () => mockUpdateRate("rate-uuid", patch),
       }),
@@ -121,6 +135,20 @@ describe("travelAllowanceRatesUpdateService", () => {
       travelAllowanceRatesUpdateService({
         id: "non-existent-uuid",
         payload: patchPayload,
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toThrow();
+  });
+
+  it("throws ValidationError if origin and destination locations are updated to be identical", async () => {
+    expect(
+      travelAllowanceRatesUpdateService({
+        id: "rate-uuid",
+        payload: {
+          origin_location_id: "loc-uuid",
+          destination_location_id: "loc-uuid",
+        },
         actorId: "admin-uuid",
         ipAddress: "127.0.0.1",
       }),

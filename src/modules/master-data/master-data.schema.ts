@@ -67,7 +67,11 @@ export const materialCreateSchema = z.object({
   default_unit: z.enum(["ton", "m3", "RIT"]),
 });
 export type MaterialCreate = z.infer<typeof materialCreateSchema>;
-export const materialPatchSchema = materialCreateSchema.partial();
+export const materialPatchSchema = materialCreateSchema
+  .partial()
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "Payload pembaruan tidak boleh kosong",
+  });
 export type MaterialPatch = z.infer<typeof materialPatchSchema>;
 
 export const locationSchema = z.object({
@@ -82,7 +86,11 @@ export const locationSchema = z.object({
 export type Location = z.infer<typeof locationSchema>;
 export const locationCreateSchema = locationSchema.pick({ code: true, name: true, type: true });
 export type LocationCreate = z.infer<typeof locationCreateSchema>;
-export const locationPatchSchema = locationCreateSchema.partial();
+export const locationPatchSchema = locationCreateSchema
+  .partial()
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "Payload pembaruan tidak boleh kosong",
+  });
 export type LocationPatch = z.infer<typeof locationPatchSchema>;
 
 export const vehicleSchema = z.object({
@@ -119,7 +127,11 @@ export const vehicleCreateSchema = z.object({
   capacity: z.string().nullable().optional(),
 });
 export type VehicleCreate = z.infer<typeof vehicleCreateSchema>;
-export const vehiclePatchSchema = vehicleCreateSchema.partial();
+export const vehiclePatchSchema = vehicleCreateSchema
+  .partial()
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "Payload pembaruan tidak boleh kosong",
+  });
 export type VehiclePatch = z.infer<typeof vehiclePatchSchema>;
 
 export const driverSchema = z.object({
@@ -152,7 +164,11 @@ export const driverCreateSchema = z.object({
   phone: z.string().nullable().optional(),
 });
 export type DriverCreate = z.infer<typeof driverCreateSchema>;
-export const driverPatchSchema = driverCreateSchema.partial();
+export const driverPatchSchema = driverCreateSchema
+  .partial()
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "Payload pembaruan tidak boleh kosong",
+  });
 export type DriverPatch = z.infer<typeof driverPatchSchema>;
 
 export const userSchema = z.object({
@@ -196,7 +212,11 @@ export const travelAllowanceRateCreateSchema = z.object({
   currency: z.string().default("IDR"),
 });
 export type TravelAllowanceRateCreate = z.infer<typeof travelAllowanceRateCreateSchema>;
-export const travelAllowanceRatePatchSchema = travelAllowanceRateCreateSchema.partial();
+export const travelAllowanceRatePatchSchema = travelAllowanceRateCreateSchema
+  .partial()
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "Payload pembaruan tidak boleh kosong",
+  });
 export type TravelAllowanceRatePatch = z.infer<typeof travelAllowanceRatePatchSchema>;
 
 export const supplierSchema = z.object({
@@ -227,7 +247,11 @@ export const supplierCreateSchema = z.object({
   category: z.string().min(1, "Kategori pemasok wajib diisi"),
 });
 export type SupplierCreate = z.infer<typeof supplierCreateSchema>;
-export const supplierPatchSchema = supplierCreateSchema.partial();
+export const supplierPatchSchema = supplierCreateSchema
+  .partial()
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "Payload pembaruan tidak boleh kosong",
+  });
 export type SupplierPatch = z.infer<typeof supplierPatchSchema>;
 
 export const categorySchema = z.object({

@@ -39,6 +39,10 @@ export async function travelAllowanceRatesCreateService(
       );
     }
 
+    if (payload.origin_location_id === payload.destination_location_id) {
+      throw new ValidationError("Lokasi Asal dan Lokasi Tujuan harus berbeda");
+    }
+
     // 2. Resolve vehicle category name to categoryId
     const category = await findCategoryByTypeAndNameOrId("vehicle", payload.vehicle_category, tx);
     if (!category || !category.id) {

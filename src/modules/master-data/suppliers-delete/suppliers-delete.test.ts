@@ -1,8 +1,6 @@
-/* eslint-disable */
 import { describe, it, expect, beforeEach, mock } from "bun:test";
-import { suppliers } from "@/db/schema";
 
-let mockSupplierRecord: any = null;
+let mockSupplierRecord: Record<string, unknown> | null = null;
 
 const mockDeleteSupplier = mock((id: string) =>
   Promise.resolve([
@@ -34,7 +32,7 @@ const mockDb = {
   transaction: (callback: (tx: unknown) => Promise<unknown>) => callback(mockDb),
   select: mock(() => {
     return {
-      from: (table: unknown) => ({
+      from: () => ({
         innerJoin: () => ({
           where: () => ({
             limit: () => {
@@ -42,14 +40,14 @@ const mockDb = {
             },
           }),
         }),
-        where: (cond: unknown) => ({
+        where: () => ({
           limit: () => Promise.resolve(mockSupplierRecord ? [mockSupplierRecord] : []),
         }),
       }),
     };
   }),
   update: () => ({
-    set: (patch: any) => ({
+    set: (_patch: { code?: string; isActive?: boolean; updatedAt?: Date }) => ({
       where: () => ({
         returning: () => mockDeleteSupplier("supp-uuid"),
       }),

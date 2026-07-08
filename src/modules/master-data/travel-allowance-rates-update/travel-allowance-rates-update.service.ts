@@ -67,6 +67,10 @@ export async function travelAllowanceRatesUpdateService(
       };
     }
 
+    if (origin.id === destination.id) {
+      throw new ValidationError("Lokasi Asal dan Lokasi Tujuan harus berbeda");
+    }
+
     let vehicleCategoryName = current.vehicle_category;
     if (payload.vehicle_category !== undefined) {
       const category = await findCategoryByTypeAndNameOrId("vehicle", payload.vehicle_category, tx);
