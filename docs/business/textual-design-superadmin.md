@@ -822,7 +822,7 @@ Jenis Voucher | No. Voucher | Tanggal Cetak | Tanggal Pencairan | Status | Diter
 
 ### Filter & Action Bar
 
-**Filter/Action Bar:** Search bar (by Nama/Kode) | Export Data Lokasi | Import Data Lokasi | + Tambah Lokasi
+**Filter/Action Bar:** Search bar (placeholder "Cari Kode atau Nama Lokasi...") | Export Data Lokasi | Import Data Lokasi | + Tambah Lokasi
 
 ### Table
 
@@ -864,7 +864,7 @@ _(Default sort: Ascending)_
 
 ### Filter & Action Bar
 
-**Filter/Action Bar:** Search bar (by Nama/Kode) | Export Uang Jalan | Import File Uang Jalan | + Tambah Uang Jalan
+**Filter/Action Bar:** Search bar (placeholder "Cari Lokasi Asal, Lokasi Tujuan, atau Kategori Kendaraan...") | Export Uang Jalan | Import File Uang Jalan | + Tambah Uang Jalan
 
 ### Table
 
@@ -900,7 +900,7 @@ _(Default sort: Ascending)_
 
 ### Filter & Action Bar
 
-**Filter/Action Bar:** Search bar (by Nama/Kode) | Export Data Pemasok | Import Data Pemasok | + Tambah Pemasok
+**Filter/Action Bar:** Search bar (placeholder "Cari Kode, Nama, atau Inisial...") | Export Data Pemasok | Import Data Pemasok | + Tambah Pemasok
 
 ### Table
 
@@ -936,7 +936,7 @@ _(Default sort: Ascending)_
 
 ### Filter & Action Bar
 
-**Filter/Action Bar:** Search bar (by Nama/Kode) | Export Data Kendaraan | Import Data Kendaraan | + Tambah Kendaraan
+**Filter/Action Bar:** Search bar (placeholder "Cari Nopol, Kategori Kendaraan, atau Nama Pemasok...") | Export Data Kendaraan | Import Data Kendaraan | + Tambah Kendaraan
 
 ### Table
 
@@ -972,7 +972,7 @@ _(Default sort: Ascending)_
 
 ### Filter & Action Bar
 
-**Filter/Action Bar:** Search bar (by Nama/Kode) | Export Data Sopir | Import Data Sopir | + Tambah Sopir
+**Filter/Action Bar:** Search bar (placeholder "Cari Kode ID atau Nama Sopir...") | Export Data Sopir | Import Data Sopir | + Tambah Sopir
 
 ### Table
 
@@ -1008,7 +1008,7 @@ _(Default sort: Ascending)_
 
 ### Filter & Action Bar
 
-**Filter/Action Bar:** Search bar (by Nama/Kode) | Export Kategori | Import Kategori Baru | + Tambah Kategori
+**Filter/Action Bar:** Search bar (placeholder "Cari Nama Kategori...") | Export Kategori | Import Kategori Baru | + Tambah Kategori
 
 ### Table
 

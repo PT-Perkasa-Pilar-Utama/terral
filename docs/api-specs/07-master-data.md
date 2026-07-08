@@ -13,13 +13,13 @@ List or autocomplete.
 - Access: All authenticated roles.
 - Query parameters:
 
-| Param       | Type   | Default | Description                                                                 |
-| ----------- | ------ | ------- | --------------------------------------------------------------------------- |
-| `q`         | string | `""`    | Partial, case-insensitive match on `code` / `name`. Drives autocomplete.    |
-| `is_active` | string | `true`  | `"false"` returns inactive rows; any other value (or omitted) means active. |
-| `page`      | int    | `1`     | Min `1`.                                                                    |
-| `limit`     | int    | `20`    | Min `1`.                                                                    |
-| `sort`      | string | `asc`   | Master data default sorting is Ascending (A-Z) by natural key / name.       |
+| Param       | Type   | Default | Description                                                                                           |
+| ----------- | ------ | ------- | ----------------------------------------------------------------------------------------------------- |
+| `q`         | string | `""`    | Partial, case-insensitive match. Searchable fields vary by resource (see below). Drives autocomplete. |
+| `is_active` | string | `true`  | `"false"` returns inactive rows; any other value (or omitted) means active.                           |
+| `page`      | int    | `1`     | Min `1`.                                                                                              |
+| `limit`     | int    | `20`    | Min `1`.                                                                                              |
+| `sort`      | string | `asc`   | Master data default sorting is Ascending (A-Z) by natural key / name.                                 |
 
 Resource-specific query parameters are documented per subsection.
 
@@ -213,6 +213,8 @@ Errors:
 
 In addition to the generic params:
 
+- `q`: Searches `code` and `name`.
+
 | Param  | Type   | Description                                                                                                             |
 | ------ | ------ | ----------------------------------------------------------------------------------------------------------------------- |
 | `type` | string | `origin`, `destination`, or `bidirectional`. Omit to return all types. Drives the asal/tujuan autocompletes (AC-02.04). |
@@ -256,9 +258,14 @@ Path: `/master-data/suppliers`. New in Sprint 4 (US-22).
 
 Errors:
 
-| Code                      | HTTP | Condition           |
-| ------------------------- | ---- | ------------------- |
-| `DUPLICATE_SUPPLIER_NAME` | 409  | Name already exists |
+| Code                         | HTTP | Condition              |
+| ---------------------------- | ---- | ---------------------- |
+| `DUPLICATE_SUPPLIER_NAME`    | 409  | Name already exists    |
+| `DUPLICATE_SUPPLIER_INITIAL` | 409  | Initial already exists |
+
+### GET /master-data/suppliers query parameters
+
+- `q`: Searches `code`, `name`, and `inisial`.
 
 ---
 
@@ -317,6 +324,10 @@ Errors:
 | `DUPLICATE_VEHICLE_PLATE` | 409  | Plate number already registered                |
 | `MISSING_SUPPLIER`        | 422  | `vehicle_type = external` but no `supplier_id` |
 
+### GET /master-data/vehicles query parameters
+
+- `q`: Searches `plate_number`, `vehicle_category`, and `supplier_name`.
+
 ---
 
 ## Drivers / Sopir (UI label: `"Sopir"`)
@@ -368,6 +379,10 @@ Errors:
 | `DUPLICATE_DRIVER_CODE` | 409  | Code already exists |
 | `DUPLICATE_DRIVER_NAME` | 409  | Name already exists |
 
+### GET /master-data/drivers query parameters
+
+- `q`: Searches `code`, `name`, `id_card_number`, and `driver_license_number`.
+
 ---
 
 ## Travel Allowance Rates (UI label: `"Uang Jalan"`)
@@ -412,9 +427,13 @@ The triple `(origin, destination, vehicle_category)` must be unique where `is_ac
 
 Errors:
 
-| Code                              | HTTP | Condition                                            |
-| --------------------------------- | ---- | ---------------------------------------------------- |
-| `DUPLICATE_TRAVEL_ALLOWANCE_RULE` | 409  | Active rule for this route + category already exists |
+| Code                              | HTTP | Condition                                                            |
+| --------------------------------- | ---- | -------------------------------------------------------------------- |
+| `DUPLICATE_TRAVEL_ALLOWANCE_RULE` | 409  | Origin, destination, and vehicle category combination already exists |
+
+### GET /master-data/travel-allowance-rates query parameters
+
+- `q`: Searches `origin_location.name`, `destination_location.name`, and `vehicle_category`.
 
 ### GET /master-data/travel-allowance-rates/lookup
 
@@ -516,6 +535,8 @@ Path: `/master-data/categories`. The table and seed land in Sprint 3 (TL prep) a
 ### GET /master-data/categories query parameters
 
 In addition to the generic params:
+
+- `q`: Searches all fields (`name`).
 
 | Param  | Type   | Description                                |
 | ------ | ------ | ------------------------------------------ |
