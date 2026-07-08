@@ -17,6 +17,7 @@ export type TravelAllowanceRatesCreateResponse = z.infer<
 export const MOCK_REQUEST: TravelAllowanceRatesCreateRequest = {
   origin_location_id: "d2a4e10f-2c8b-4a01-9a0d-1d2f00002001",
   destination_location_id: "d2a4e10f-2c8b-4a01-9a0d-1d2f00002002",
+  vehicle_category: "DTT BU",
   amount: 500000,
   currency: "IDR",
 };
@@ -35,6 +36,7 @@ export const MOCK_RESPONSE: TravelAllowanceRatesCreateResponse = {
       code: "CIAW",
       name: "Ciawi",
     },
+    vehicle_category: "DTT BU",
     amount: "500000.00",
     currency: "IDR",
     is_active: true,

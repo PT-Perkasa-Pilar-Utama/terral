@@ -1,4 +1,4 @@
-import { findAvailableVehicles } from "../master-data.repository";
+import { findVehicles } from "../master-data.repository";
 import { getCached, setCached } from "@/lib/cache";
 import type { vehiclesListResponse } from "./vehicles-list.schema";
 
@@ -7,12 +7,8 @@ export type VehiclesListParams = {
   isActive?: boolean;
   page?: number;
   limit?: number;
+  exclude_ongoing?: boolean;
 };
-
-function parseVehicleType(val: string | null): "internal" | "external" {
-  if (val === "external") return "external";
-  return "internal";
-}
 
 export async function vehiclesListService(
   params: VehiclesListParams = {},
@@ -21,24 +17,33 @@ export async function vehiclesListService(
   const isActive = params.isActive !== false;
   const page = Math.max(1, params.page ?? 1);
   const limit = Math.max(1, Math.min(100, params.limit ?? 20));
+  const excludeOngoing = !!params.exclude_ongoing;
   const offset = (page - 1) * limit;
 
-  const cacheKey = `mdcache:vehicles:${q}:${isActive}:${page}:${limit}`;
+  const cacheKey = `mdcache:vehicles:${q}:${isActive}:${page}:${limit}:${excludeOngoing}`;
   const cached = await getCached<vehiclesListResponse>(cacheKey);
   if (cached) return cached;
 
-  const { rows, total } = await findAvailableVehicles({
+  const { rows, total } = await findVehicles({
     q,
     isActive,
     limit,
     offset,
+    excludeOngoing,
   });
 
   const data = rows.map((row) => ({
     id: row.id ?? "",
     plate_number: row.plateNumber ?? "",
-    vehicle_type: parseVehicleType(row.vehicleType),
-    capacity: row.capacity ?? null,
+    vehicle_type: row.vehicleType as "internal" | "external",
+    vehicle_category: row.category,
+    length_cm: row.length,
+    width_cm: row.width,
+    height_cm: row.height,
+    volume_m3: row.volume ? parseFloat(row.volume) : null,
+    supplier_id: row.supplierId,
+    supplier_name: row.supplierName,
+    capacity: row.capacity,
     is_active: row.isActive ?? false,
     created_at: (row.createdAt ?? new Date()).toISOString(),
     updated_at: (row.updatedAt ?? new Date()).toISOString(),

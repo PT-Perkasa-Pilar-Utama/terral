@@ -5,6 +5,7 @@ import { describe, it, expect, beforeEach, mock } from "bun:test";
 function createDrizzleMock(resolveValue: unknown) {
   const chain = {
     from: () => chain,
+    innerJoin: () => chain,
     leftJoin: () => chain,
     where: () => chain,
     orderBy: () => chain,
@@ -33,6 +34,12 @@ mock.module("@/db/client", () => ({
   },
 }));
 
+mock.module("@/lib/cache", () => ({
+  getCached: mock(() => Promise.resolve(null)),
+  setCached: mock(() => Promise.resolve()),
+  invalidateCacheNamespace: mock(() => Promise.resolve()),
+}));
+
 // Load the service AFTER mocking
 const { vehiclesListService } = await import("./vehicles-list.service");
 
@@ -47,6 +54,13 @@ describe("vehiclesListService", () => {
     id: "e3a4e10f-2c8b-4a01-9a0d-1d2f00003001",
     plateNumber: "B 9898 AKK",
     vehicleType: "internal",
+    category: "DTT BU",
+    length: 640,
+    width: 235,
+    height: 170,
+    volume: "25.568",
+    supplierId: null,
+    supplierName: null,
     capacity: "12 ton",
     isActive: true,
     createdAt: new Date("2026-01-05T08:00:00+07:00"),
@@ -70,6 +84,13 @@ describe("vehiclesListService", () => {
       id: MOCK_DB_ROW.id,
       plate_number: MOCK_DB_ROW.plateNumber,
       vehicle_type: "internal",
+      vehicle_category: "DTT BU",
+      length_cm: 640,
+      width_cm: 235,
+      height_cm: 170,
+      volume_m3: 25.568,
+      supplier_id: null,
+      supplier_name: null,
       capacity: MOCK_DB_ROW.capacity,
       is_active: MOCK_DB_ROW.isActive,
       created_at: MOCK_DB_ROW.createdAt.toISOString(),

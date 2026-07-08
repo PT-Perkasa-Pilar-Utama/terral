@@ -25,6 +25,7 @@ export const MOCK_RESPONSE: TravelAllowanceRatesListResponse = {
         code: "CIAW",
         name: "Ciawi",
       },
+      vehicle_category: "DTT BU",
       amount: "500000.00",
       currency: "IDR",
       is_active: true,

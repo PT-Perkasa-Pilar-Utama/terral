@@ -86,6 +86,7 @@ export function EditRightColumn({
         isEditing={editingFields.has("vehicle_id")}
         canEdit={editableFields.has("vehicle_id")}
         onToggleEditAction={() => onToggleFieldAction("vehicle_id")}
+        lockedReason="Hanya Super Admin yang dapat mengedit Nopol Kendaraan"
         disabledEditButton={editingFields.size > 0 && !editingFields.has("vehicle_id")}
       >
         <Controller
@@ -97,6 +98,7 @@ export function EditRightColumn({
               label="Nopol Kendaraan"
               placeholder="Ketik no. polisi kendaraan..."
               resource="vehicles"
+              filter={{ exclude_ongoing: "true" }}
               displayKey="plate_number"
               value={field.value ?? ""}
               initialLabel={draftLabels.vehicle_id}
@@ -129,6 +131,7 @@ export function EditRightColumn({
               label="Nama Sopir"
               placeholder="Ketik nama sopir..."
               resource="drivers"
+              filter={{ exclude_ongoing: "true" }}
               value={field.value ?? ""}
               initialLabel={draftLabels.driver_id}
               disabled={!editingFields.has("driver_id")}
