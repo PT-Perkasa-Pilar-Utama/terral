@@ -241,6 +241,11 @@ export {
 export {
   findCategories,
   findCategoryByTypeAndNameOrId,
+  findCategoryById,
+  findCategoryByTypeAndName,
+  insertCategory,
+  updateCategory,
+  deleteCategory,
 } from "./master-data-repository-impl/categories.queries";
 
 export {

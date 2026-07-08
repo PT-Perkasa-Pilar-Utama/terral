@@ -37,7 +37,7 @@ describe("categoriesListService", () => {
 
   const MOCK_CATEGORY_ROW = {
     id: "f9b8c7d6-e5f4-3a2b-1c0d-9e8f7a6b5c4d",
-    type: "customer",
+    type: "customer" as const,
     name: "Perusahaan",
     isActive: true,
     createdAt: new Date("2026-01-05T08:00:00+07:00"),

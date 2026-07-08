@@ -13,7 +13,7 @@ export async function categoriesListService(params: CategoriesListParams): Promi
 
   return rows.map((row) => ({
     id: row.id ?? "",
-    type: row.type,
+    type: row.type as "customer" | "material" | "supplier" | "unit" | "vehicle",
     name: row.name,
     is_active: row.isActive,
   }));
