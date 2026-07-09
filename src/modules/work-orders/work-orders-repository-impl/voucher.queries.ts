@@ -1,6 +1,6 @@
 import { eq, desc } from "drizzle-orm";
 import { db } from "@/db/client";
-import { vouchers, voucherRedemptions as vr, users } from "@/db/schema";
+import { vouchers, voucherRedemptions as vr, users, workOrders, drivers } from "@/db/schema";
 import type { VoucherRow } from "@/db/schema";
 import { UnprocessableEntityError } from "@/lib/errors";
 import type { Tx, QueryClient, NewVoucher, VoucherRedemptionRepositoryRow } from "./types";
@@ -74,10 +74,14 @@ export async function findVoucherRedemptionsByWorkOrderId(
       status: vouchers.status,
       redeemedAt: vr.redeemedAt,
       redeemedByName: users.name,
+      workOrderNumber: workOrders.workOrderNumber,
+      receivedByName: drivers.name,
     })
     .from(vouchers)
     .leftJoin(vr, eq(vr.voucherId, vouchers.id))
     .leftJoin(users, eq(vr.redeemedBy, users.id))
+    .innerJoin(workOrders, eq(vouchers.workOrderId, workOrders.id))
+    .innerJoin(drivers, eq(workOrders.driverId, drivers.id))
     .where(eq(vouchers.workOrderId, workOrderId))
     .orderBy(desc(vouchers.issuedAt));
 
@@ -94,6 +98,8 @@ export async function findVoucherRedemptionsByWorkOrderId(
       status: r.status,
       redeemedAt: r.redeemedAt,
       redeemedByName: r.redeemedByName,
+      workOrderNumber: r.workOrderNumber ?? "",
+      receivedByName: r.receivedByName ?? "",
     };
   });
 }

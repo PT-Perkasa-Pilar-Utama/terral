@@ -5683,6 +5683,9 @@
               "additional"
             ]
           },
+          "voucher_number": {
+            "type": "string"
+          },
           "amount": {
             "type": "integer",
             "minimum": 0
@@ -5709,6 +5712,9 @@
               }
             ]
           },
+          "received_by_name": {
+            "type": "string"
+          },
           "redeemed_by_name": {
             "type": "string",
             "nullable": true
@@ -5717,11 +5723,13 @@
         "required": [
           "id",
           "type",
+          "voucher_number",
           "amount",
           "reprint_count",
           "issued_at",
           "status",
           "redeemed_at",
+          "received_by_name",
           "redeemed_by_name"
         ]
       },
