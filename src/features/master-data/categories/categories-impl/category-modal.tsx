@@ -12,7 +12,6 @@ import { SideModal } from "@/components/side-modal";
 
 import type { Category } from "@/modules/master-data/master-data.schema";
 import { CATEGORY_TYPES } from "./types";
-import type { CategoryTypeEnum } from "./types";
 
 const formSchema = categoryCreateSchema;
 export type FormData = z.infer<typeof formSchema>;
@@ -45,7 +44,6 @@ export default function CategoryModal({
   } = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      type: "" as unknown as CategoryTypeEnum,
       name: "",
     },
   });
@@ -58,7 +56,6 @@ export default function CategoryModal({
       });
     } else {
       reset({
-        type: "" as unknown as CategoryTypeEnum,
         name: "",
       });
     }
@@ -90,6 +87,7 @@ export default function CategoryModal({
           mandatory
           placeholder="Pilih Jenis Kategori"
           options={CATEGORY_TYPES}
+          defaultValue=""
           {...register("type")}
           error={errors.type?.message}
           disabled={isSubmitting}
