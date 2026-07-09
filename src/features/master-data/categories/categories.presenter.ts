@@ -1,0 +1,240 @@
+"use client";
+
+import { useState, useEffect, useCallback, useContext } from "react";
+import { categoriesApi } from "./categories.api";
+import { ToastContext } from "@/components/toast";
+import { downloadBlob, validateExcelFile, formatImportValidationError } from "@/lib/excel-helpers";
+import type { Category, CategoryCreate } from "@/modules/master-data/master-data.schema";
+import { useMasterDataError } from "@/hooks/use-master-data-error";
+import type { CategoryTypeEnum } from "./categories-impl/types";
+
+export type CategoriesPresenterReturn = {
+  data: Category[];
+  isLoading: boolean;
+  activeTab: CategoryTypeEnum | "";
+  setActiveTab: (tab: CategoryTypeEnum | "") => void;
+  page: number;
+  limit: number;
+  totalCount: number;
+  setPage: (page: number) => void;
+  setLimit: (limit: number) => void;
+  searchQuery: string;
+  setSearchQuery: (val: string) => void;
+
+  modalMode: "create" | "edit" | null;
+  setModalMode: (mode: "create" | "edit" | null) => void;
+  editingCategory: Category | null;
+  setEditingCategory: (category: Category | null) => void;
+
+  deletingCategory: Category | null;
+  setDeletingCategory: (category: Category | null) => void;
+
+  isSubmitting: boolean;
+  handleCreate: (
+    data: CategoryCreate,
+  ) => Promise<{ error?: { code: string; message: string } } | true>;
+  handleUpdate: (
+    data: CategoryCreate,
+  ) => Promise<{ error?: { code: string; message: string } } | true>;
+  handleDelete: () => Promise<boolean>;
+
+  handleDownloadTemplate: () => Promise<void>;
+  handleImport: (file: File) => Promise<void>;
+  handleExport: () => Promise<void>;
+
+  refetch: () => void;
+};
+
+export function useCategoriesPresenter(): CategoriesPresenterReturn {
+  const [data, setData] = useState<Category[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [totalCount, setTotalCount] = useState(0);
+
+  const [activeTab, setActiveTab] = useState<CategoryTypeEnum | "">("");
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
+
+  const [modalMode, setModalMode] = useState<"create" | "edit" | null>(null);
+  const [editingCategory, setEditingCategory] = useState<Category | null>(null);
+  const [deletingCategory, setDeletingCategory] = useState<Category | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const toast = useContext(ToastContext);
+
+  // Search debounce
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedQuery(searchQuery);
+      setPage(1);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  // Reset page when tab changes
+  useEffect(() => {
+    setPage(1);
+  }, [activeTab]);
+
+  // Fetch list
+  const fetchList = useCallback(async () => {
+    setIsLoading(true);
+    const result = await categoriesApi.list({
+      page,
+      limit,
+      ...(debouncedQuery ? { q: debouncedQuery } : {}),
+      ...(activeTab !== "" ? { type: activeTab } : {}),
+    });
+
+    if (result.ok) {
+      setData(result.data.data);
+      setTotalCount(result.data.meta.total);
+    } else {
+      toast?.error(result.error?.message || "Gagal memuat daftar kategori");
+    }
+    setIsLoading(false);
+  }, [activeTab, page, limit, debouncedQuery, toast]);
+
+  useEffect(() => {
+    fetchList();
+  }, [fetchList]);
+
+  const handleError = useMasterDataError();
+
+  const handleCreate = async (
+    payload: CategoryCreate,
+  ): Promise<{ error?: { code: string; message: string } } | true> => {
+    setIsSubmitting(true);
+    const result = await categoriesApi.create(payload);
+    setIsSubmitting(false);
+
+    if (result.ok) {
+      toast?.success("Kategori baru berhasil ditambahkan");
+      setModalMode(null);
+      fetchList();
+      return true;
+    }
+
+    return handleError(result.error, "Gagal menambahkan kategori", {
+      DUPLICATE_CATEGORY_NAME: "Kategori sudah tersedia",
+    });
+  };
+
+  const handleUpdate = async (
+    payload: CategoryCreate,
+  ): Promise<{ error?: { code: string; message: string } } | true> => {
+    if (!editingCategory) return true;
+
+    setIsSubmitting(true);
+    const result = await categoriesApi.update(editingCategory.id, payload);
+    setIsSubmitting(false);
+
+    if (result.ok) {
+      toast?.success("Kategori berhasil diperbaharui");
+      setModalMode(null);
+      setEditingCategory(null);
+      fetchList();
+      return true;
+    }
+
+    return handleError(result.error, "Gagal memperbarui data kategori", {
+      DUPLICATE_CATEGORY_NAME: "Kategori sudah tersedia",
+    });
+  };
+
+  const handleDelete = async (): Promise<boolean> => {
+    if (!deletingCategory) return false;
+    setIsSubmitting(true);
+    const result = await categoriesApi.delete(deletingCategory.id);
+    setIsSubmitting(false);
+
+    if (result.ok) {
+      toast?.success("Kategori berhasil dihapus");
+      setDeletingCategory(null);
+      fetchList();
+      return true;
+    }
+
+    const message = result.error.message || "Gagal menghapus kategori";
+    toast?.error(message);
+    return false;
+  };
+
+  const handleDownloadTemplate = async () => {
+    const result = await categoriesApi.downloadTemplate();
+    if (result.ok) {
+      downloadBlob(result.data, "Template Kategori.xlsx");
+    } else {
+      toast?.error("Gagal mengunduh template");
+    }
+  };
+
+  const handleImport = async (file: File) => {
+    const validation = validateExcelFile(file);
+    if (!validation.ok) {
+      toast?.error(validation.message);
+      return;
+    }
+
+    setIsSubmitting(true);
+    const result = await categoriesApi.import(file);
+    setIsSubmitting(false);
+
+    if (result.ok) {
+      toast?.success("Kategori baru berhasil ditambahkan");
+      fetchList();
+    } else {
+      if (result.error.code === "VALIDATION_ERROR") {
+        toast?.error(`File gagal tersimpan. ${result.error.message}`);
+      } else if (result.error.code === "INVALID_IMPORT_DATA") {
+        const message = formatImportValidationError(result.error.details, {
+          name: "Nama Kategori",
+          type: "Jenis Kategori",
+        });
+        toast?.error(message);
+      } else {
+        const message = result.error.message || "File gagal tersimpan. Terjadi kesalahan.";
+        toast?.error(message);
+      }
+    }
+  };
+
+  const handleExport = async () => {
+    const result = await categoriesApi.export(activeTab !== "" ? { type: activeTab } : {});
+    if (result.ok) {
+      downloadBlob(result.data, "Kategori.xlsx");
+    } else {
+      toast?.error("Gagal mengekspor data");
+    }
+  };
+
+  return {
+    data,
+    isLoading,
+    activeTab,
+    setActiveTab,
+    page,
+    limit,
+    totalCount,
+    setPage,
+    setLimit,
+    searchQuery,
+    setSearchQuery,
+    modalMode,
+    setModalMode,
+    editingCategory,
+    setEditingCategory,
+    deletingCategory,
+    setDeletingCategory,
+    isSubmitting,
+    handleCreate,
+    handleUpdate,
+    handleDelete,
+    handleDownloadTemplate,
+    handleImport,
+    handleExport,
+    refetch: fetchList,
+  };
+}

@@ -2402,6 +2402,9 @@
           "data"
         ]
       },
+      "formSchema": {
+        "$ref": "#/components/schemas/categoryCreateSchema"
+      },
       "isoDate": {
         "type": "string"
       },
