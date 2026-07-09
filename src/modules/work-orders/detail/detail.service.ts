@@ -95,16 +95,34 @@ export async function detailService(workOrderId: string): Promise<WorkOrderDetai
     .filter((r) => r.status === "redeemed")
     .reduce((sum, r) => sum + Math.round(parseFloat(r.amount)), 0);
 
-  const mappedRedemptions = redemptions.map((r) => ({
-    id: r.id,
-    type: r.type,
-    amount: Math.round(parseFloat(r.amount)),
-    reprint_count: r.reprintCount,
-    issued_at: r.issuedAt.toISOString(),
-    status: r.status,
-    redeemed_at: toIsoString(r.redeemedAt),
-    redeemed_by_name: r.redeemedByName,
-  }));
+  const mappedRedemptions = (() => {
+    const additionalVouchersAsc = [...redemptions]
+      .filter((r) => r.type === "additional")
+      .sort((a, b) => a.issuedAt.getTime() - b.issuedAt.getTime());
+
+    return redemptions.map((r) => {
+      let voucherNumber = `V-${r.workOrderNumber}`;
+      if (r.type === "additional") {
+        const idx = additionalVouchersAsc.findIndex((v) => v.id === r.id);
+        if (idx !== -1) {
+          voucherNumber = `V-${r.workOrderNumber}-T${idx + 1}`;
+        }
+      }
+
+      return {
+        id: r.id,
+        type: r.type,
+        voucher_number: voucherNumber,
+        amount: Math.round(parseFloat(r.amount)),
+        reprint_count: r.reprintCount,
+        issued_at: r.issuedAt.toISOString(),
+        status: r.status,
+        redeemed_at: toIsoString(r.redeemedAt),
+        received_by_name: r.receivedByName,
+        redeemed_by_name: r.redeemedByName,
+      };
+    });
+  })();
 
   return {
     id: row.id,

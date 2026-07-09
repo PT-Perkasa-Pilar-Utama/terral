@@ -181,6 +181,8 @@ describe("detailService", () => {
         status: "redeemed",
         redeemedAt: new Date("2026-01-10T10:00:00Z"),
         redeemedByName: "Dedi",
+        workOrderNumber: "260110-0017",
+        receivedByName: "Yusuf",
       },
       {
         id: "voucher-additional-uuid",
@@ -191,6 +193,8 @@ describe("detailService", () => {
         status: "active",
         redeemedAt: null,
         redeemedByName: null,
+        workOrderNumber: "260110-0017",
+        receivedByName: "Yusuf",
       },
     ];
     mockVouchersListResult = [
@@ -302,21 +306,25 @@ describe("detailService", () => {
         {
           id: "voucher-primary-uuid",
           type: "primary",
+          voucher_number: "V-260110-0017",
           amount: 500000,
           reprint_count: 0,
           issued_at: new Date("2026-01-10T09:15:00Z").toISOString(),
           status: "redeemed",
           redeemed_at: new Date("2026-01-10T10:00:00Z").toISOString(),
+          received_by_name: "Yusuf",
           redeemed_by_name: "Dedi",
         },
         {
           id: "voucher-additional-uuid",
           type: "additional",
+          voucher_number: "V-260110-0017-T1",
           amount: 100000,
           reprint_count: 1,
           issued_at: new Date("2026-01-10T12:30:00Z").toISOString(),
           status: "active",
           redeemed_at: null,
+          received_by_name: "Yusuf",
           redeemed_by_name: null,
         },
       ],

@@ -105,11 +105,13 @@ export const attachmentEmbedSchema = z.object({
 export const voucherRedemptionSchema = z.object({
   id: z.string().uuid(),
   type: z.enum(["primary", "additional"]),
+  voucher_number: z.string(),
   amount: z.number().int().nonnegative(),
   reprint_count: z.number().int().nonnegative(),
   issued_at: isoTimestamp,
   status: z.enum(["active", "invalidated", "redeemed"]),
   redeemed_at: isoTimestamp.nullable(),
+  received_by_name: z.string(),
   redeemed_by_name: z.string().nullable(),
 });
 
