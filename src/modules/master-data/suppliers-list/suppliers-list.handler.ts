@@ -20,7 +20,7 @@ export async function suppliersListHandler(req: NextRequest): Promise<Response> 
 
     const result = await suppliersListService(parsed.data);
 
-    return jsonOk(result);
+    return jsonOk(result.data, 200, result.meta);
   } catch (err) {
     return jsonFromUnknown(err);
   }

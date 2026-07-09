@@ -120,7 +120,6 @@ export default function LocationsView(): JSX.Element {
           title="Hapus Lokasi"
           description={<>Apa Anda yakin ingin menghapus lokasi ini?</>}
           confirmLabel="Iya, Hapus"
-          cancelLabel="Tidak"
           isSubmitting={isSubmitting}
           onClose={() => setDeletingLocation(null)}
           onConfirm={handleDelete}
