@@ -301,6 +301,7 @@ Path: `/master-data/vehicles`.
   "length_cm": 640,
   "width_cm": 235,
   "height_cm": 170,
+  "volume_m3": 25.56,
   "supplier_id": "uuid"
 }
 ```
@@ -313,9 +314,10 @@ Path: `/master-data/vehicles`.
 | `length_cm`        | int                      | No              |                                                                                  |
 | `width_cm`         | int                      | No              |                                                                                  |
 | `height_cm`        | int                      | No              |                                                                                  |
+| `volume_m3`        | number                   | No              | Manually entered, not derived from dimensions (AC-23.02, AC-23.04)               |
 | `supplier_id`      | uuid                     | When `external` | Must be omitted or null for `internal` (AC-23.05). Error: `MISSING_SUPPLIER` 422 |
 
-`volume_m3` is computed server-side from `(length_cm × width_cm × height_cm) / 1_000_000`. Autocomplete filters out vehicles on an `ongoing` work order; reverses at `ready_to_process` (AC-06.03).
+Autocomplete filters out vehicles on an `ongoing` work order; reverses at `ready_to_process` (AC-06.03).
 
 Errors:
 

@@ -152,7 +152,7 @@ describe("vehiclesCreateService", () => {
     });
 
     expect(result.plate_number).toBe("B 9898 AKK");
-    expect(result.volume_m3).toBe(25.568); // (640*235*170)/1,000,000 = 25.568 -> formatted to 3 decimal places -> 25.568 -> parsed to float 25.568
+    expect(result.volume_m3).toBe(25.568);
     expect(mockInsertVehicle.mock.calls).toHaveLength(1);
     expect(mockAuditLog.mock.calls).toHaveLength(1);
   });

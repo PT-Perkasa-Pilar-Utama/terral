@@ -2414,10 +2414,14 @@
         "type": "object",
         "properties": {
           "code": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
           },
           "name": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
           },
           "type": {
             "type": "string",
@@ -2438,10 +2442,14 @@
         "type": "object",
         "properties": {
           "code": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
           },
           "name": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
           },
           "type": {
             "type": "string",
@@ -5093,6 +5101,12 @@
             "exclusiveMinimum": true,
             "nullable": true
           },
+          "volume_m3": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "nullable": true
+          },
           "supplier_id": {
             "type": "string",
             "format": "uuid",
@@ -5142,6 +5156,12 @@
           },
           "height_cm": {
             "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "nullable": true
+          },
+          "volume_m3": {
+            "type": "number",
             "minimum": 0,
             "exclusiveMinimum": true,
             "nullable": true
