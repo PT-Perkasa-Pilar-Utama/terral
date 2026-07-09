@@ -60,12 +60,11 @@ export async function vehiclesCreateService(input: VehiclesCreateServiceInput): 
       }
     }
 
-    // 4. Calculate volume server-side
+    // 4. Handle volume
     let volume: string | null = null;
-    const { length_cm, width_cm, height_cm } = payload;
-    if (length_cm && width_cm && height_cm) {
-      const volVal = (length_cm * width_cm * height_cm) / 1000000;
-      volume = volVal.toFixed(3);
+    const { length_cm, width_cm, height_cm, volume_m3 } = payload;
+    if (volume_m3 !== undefined && volume_m3 !== null) {
+      volume = volume_m3.toFixed(3);
     }
 
     // 5. Insert vehicle
