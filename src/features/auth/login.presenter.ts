@@ -16,7 +16,7 @@ type LoginUser = {
   id: string;
   name: string;
   username: string;
-  role: "fieldman_1" | "fieldman_2" | "super_admin";
+  role: "fieldman_1" | "fieldman_2" | "super_admin" | "cashier";
 };
 
 export type LoginPresenter = {
@@ -47,7 +47,11 @@ export function useLoginPresenter(): LoginPresenter {
   useEffect(() => {
     if (isLoading) return;
     if (user === null) return;
-    router.replace("/work-orders/ongoing");
+    if (user.role === "cashier") {
+      router.replace("/voucher-redemption");
+    } else {
+      router.replace("/work-orders/ongoing");
+    }
   }, [isLoading, user, router]);
 
   const togglePasswordVisibility = (): void => setShowPassword((prev) => !prev);

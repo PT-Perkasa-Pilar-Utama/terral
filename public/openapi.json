@@ -4677,7 +4677,8 @@
             "enum": [
               "fieldman_1",
               "fieldman_2",
-              "super_admin"
+              "super_admin",
+              "cashier"
             ]
           }
         },
@@ -4710,7 +4711,8 @@
             "enum": [
               "fieldman_1",
               "fieldman_2",
-              "super_admin"
+              "super_admin",
+              "cashier"
             ]
           }
         }
@@ -4733,7 +4735,8 @@
             "enum": [
               "fieldman_1",
               "fieldman_2",
-              "super_admin"
+              "super_admin",
+              "cashier"
             ]
           },
           "is_active": {

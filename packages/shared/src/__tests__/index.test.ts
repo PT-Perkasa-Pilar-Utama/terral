@@ -20,10 +20,11 @@ import {
 } from "../index";
 
 describe("role enum", () => {
-  it("accepts the three documented roles", () => {
+  it("accepts the four documented roles", () => {
     expect(roleSchema.parse("fieldman_1")).toBe("fieldman_1");
     expect(roleSchema.parse("fieldman_2")).toBe("fieldman_2");
     expect(roleSchema.parse("super_admin")).toBe("super_admin");
+    expect(roleSchema.parse("cashier")).toBe("cashier");
   });
 
   it("rejects unknown roles", () => {

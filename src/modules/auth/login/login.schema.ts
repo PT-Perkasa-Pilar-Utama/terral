@@ -15,7 +15,7 @@ export const loginResponseSchema = successEnvelope(
       id: z.string().uuid(),
       name: z.string(),
       username: z.string(),
-      role: z.enum(["fieldman_1", "fieldman_2", "super_admin"]),
+      role: z.enum(["fieldman_1", "fieldman_2", "super_admin", "cashier"]),
     }),
   }),
 );
@@ -31,7 +31,7 @@ export type LoginServiceResult = {
     id: string;
     name: string;
     username: string;
-    role: "fieldman_1" | "fieldman_2" | "super_admin";
+    role: "fieldman_1" | "fieldman_2" | "super_admin" | "cashier";
   };
 };
 
