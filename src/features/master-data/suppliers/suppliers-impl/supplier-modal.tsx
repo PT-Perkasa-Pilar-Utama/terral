@@ -16,6 +16,7 @@ const formSchema = supplierCreateSchema;
 export type FormData = z.infer<typeof formSchema>;
 
 export type SupplierModalProps = {
+  isOpen: boolean;
   mode: "create" | "edit";
   supplier: Supplier | null;
   categories: { id: string; name: string }[];
@@ -25,6 +26,7 @@ export type SupplierModalProps = {
 };
 
 export default function SupplierModal({
+  isOpen,
   mode,
   supplier,
   categories,
@@ -82,7 +84,7 @@ export default function SupplierModal({
 
   return (
     <SideModal
-      isOpen={true}
+      isOpen={isOpen}
       onClose={onClose}
       title={mode === "create" ? "Tambah Pemasok Baru" : "Edit Pemasok"}
       subtitle="Silakan isi form di bawah dengan benar"

@@ -94,25 +94,24 @@ export default function MaterialsView(): JSX.Element {
         )}
       </PageContent>
 
-      {modalMode && (
-        <MaterialModal
-          mode={modalMode}
-          material={editingMaterial}
-          categories={categories}
-          isSubmitting={isSubmitting}
-          onClose={() => {
-            setModalMode(null);
-            setEditingMaterial(null);
-          }}
-          onSubmit={(formData) => {
-            if (modalMode === "create") {
-              return handleCreate(formData);
-            } else {
-              return handleUpdate(formData);
-            }
-          }}
-        />
-      )}
+      <MaterialModal
+        mode={modalMode || "create"}
+        isOpen={!!modalMode}
+        material={editingMaterial}
+        categories={categories}
+        isSubmitting={isSubmitting}
+        onClose={() => {
+          setModalMode(null);
+          setEditingMaterial(null);
+        }}
+        onSubmit={(formData) => {
+          if (modalMode === "create") {
+            return handleCreate(formData);
+          } else {
+            return handleUpdate(formData);
+          }
+        }}
+      />
 
       {deletingMaterial && (
         <DeleteConfirmModal

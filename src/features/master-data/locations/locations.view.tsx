@@ -94,25 +94,24 @@ export default function LocationsView(): JSX.Element {
         )}
       </PageContent>
 
-      {modalMode && (
-        <LocationModal
-          mode={modalMode}
-          location={editingLocation}
-          isSubmitting={isSubmitting}
-          onClose={() => {
-            setModalMode(null);
-            setEditingLocation(null);
-          }}
-          onSubmit={(formData) => {
-            const payload = { ...formData, type: "bidirectional" as const };
-            if (modalMode === "create") {
-              return handleCreate(payload);
-            } else {
-              return handleUpdate(payload);
-            }
-          }}
-        />
-      )}
+      <LocationModal
+        mode={modalMode || "create"}
+        isOpen={!!modalMode}
+        location={editingLocation}
+        isSubmitting={isSubmitting}
+        onClose={() => {
+          setModalMode(null);
+          setEditingLocation(null);
+        }}
+        onSubmit={(formData) => {
+          const payload = { ...formData, type: "bidirectional" as const };
+          if (modalMode === "create") {
+            return handleCreate(payload);
+          } else {
+            return handleUpdate(payload);
+          }
+        }}
+      />
 
       {deletingLocation && (
         <DeleteConfirmModal

@@ -94,25 +94,24 @@ export function VehiclesView(): JSX.Element {
         )}
       </PageContent>
 
-      {modalMode && (
-        <VehicleModal
-          mode={modalMode}
-          vehicle={editingVehicle}
-          categories={categories}
-          isSubmitting={isSubmitting}
-          onClose={() => {
-            setModalMode(null);
-            setEditingVehicle(null);
-          }}
-          onSubmit={(formData) => {
-            if (modalMode === "create") {
-              return handleCreate(formData);
-            } else {
-              return handleUpdate(formData);
-            }
-          }}
-        />
-      )}
+      <VehicleModal
+        mode={modalMode || "create"}
+        isOpen={!!modalMode}
+        vehicle={editingVehicle}
+        categories={categories}
+        isSubmitting={isSubmitting}
+        onClose={() => {
+          setModalMode(null);
+          setEditingVehicle(null);
+        }}
+        onSubmit={(formData) => {
+          if (modalMode === "create") {
+            return handleCreate(formData);
+          } else {
+            return handleUpdate(formData);
+          }
+        }}
+      />
 
       {deletingVehicle && (
         <DeleteConfirmModal

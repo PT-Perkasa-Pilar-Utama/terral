@@ -31,6 +31,7 @@ type EditFormData = z.infer<typeof editFormSchema>;
 type FormData = CreateFormData | EditFormData;
 
 export type UserModalProps = {
+  isOpen: boolean;
   mode: "create" | "edit";
   user: User | null;
   isSubmitting: boolean;
@@ -40,6 +41,7 @@ export type UserModalProps = {
 };
 
 export default function UserModal({
+  isOpen,
   mode,
   user,
   isSubmitting,
@@ -106,7 +108,7 @@ export default function UserModal({
 
   return (
     <SideModal
-      isOpen={true}
+      isOpen={isOpen}
       onClose={onClose}
       title={mode === "create" ? "Tambah User" : "Edit User"}
       subtitle="Silakan isi form di bawah dengan benar"

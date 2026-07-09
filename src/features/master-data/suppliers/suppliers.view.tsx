@@ -94,25 +94,24 @@ export default function SuppliersView(): JSX.Element {
         )}
       </PageContent>
 
-      {modalMode && (
-        <SupplierModal
-          mode={modalMode}
-          supplier={editingSupplier}
-          categories={categories}
-          isSubmitting={isSubmitting}
-          onClose={() => {
-            setModalMode(null);
-            setEditingSupplier(null);
-          }}
-          onSubmit={(formData) => {
-            if (modalMode === "create") {
-              return handleCreate(formData);
-            } else {
-              return handleUpdate(formData);
-            }
-          }}
-        />
-      )}
+      <SupplierModal
+        mode={modalMode || "create"}
+        isOpen={!!modalMode}
+        supplier={editingSupplier}
+        categories={categories}
+        isSubmitting={isSubmitting}
+        onClose={() => {
+          setModalMode(null);
+          setEditingSupplier(null);
+        }}
+        onSubmit={(formData) => {
+          if (modalMode === "create") {
+            return handleCreate(formData);
+          } else {
+            return handleUpdate(formData);
+          }
+        }}
+      />
 
       {deletingSupplier && (
         <DeleteConfirmModal

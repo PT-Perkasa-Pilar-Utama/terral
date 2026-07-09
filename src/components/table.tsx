@@ -1,5 +1,5 @@
 import type { JSX, ReactNode, ThHTMLAttributes, TdHTMLAttributes, ComponentProps } from "react";
-import { Loader2, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
+import { Loader2, ArrowUpDown, ArrowUp, ArrowDown, Inbox } from "lucide-react";
 import Link from "next/link";
 
 export function Table({
@@ -104,14 +104,22 @@ export function TableLoading({ colSpan }: { colSpan: number }): JSX.Element {
 export function TableEmpty({
   colSpan,
   message = "Data tidak ditemukan",
+  subMessage = "Tidak ada data yang tersedia untuk ditampilkan saat ini.",
 }: {
   colSpan: number;
   message?: string;
+  subMessage?: string;
 }): JSX.Element {
   return (
     <tr>
-      <td colSpan={colSpan} className="p-8 text-center text-gray-500">
-        {message}
+      <td colSpan={colSpan} className="p-8 text-center">
+        <div className="flex flex-col items-center justify-center space-y-1">
+          <div className="flex items-center justify-center w-16 h-16 rounded-full bg-gray-50 border border-gray-100">
+            <Inbox className="w-12 h-12 text-gray-400" strokeWidth={1.5} />
+          </div>
+          <div className="text-gray-700 font-medium text-base">{message}</div>
+          {subMessage && <div className="text-sm text-gray-500 max-w-sm">{subMessage}</div>}
+        </div>
       </td>
     </tr>
   );

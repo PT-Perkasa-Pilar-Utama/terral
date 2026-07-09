@@ -96,31 +96,30 @@ export default function TravelAllowanceRatesView(): JSX.Element {
         )}
       </PageContent>
 
-      {modalMode && (
-        <TravelAllowanceRateModal
-          mode={modalMode}
-          rate={editingRate}
-          isSubmitting={isSubmitting}
-          onClose={() => {
-            setModalMode(null);
-            setEditingRate(null);
-          }}
-          onSubmit={(formData) => {
-            const payload = {
-              origin_location_id: formData.origin_location_id,
-              destination_location_id: formData.destination_location_id,
-              vehicle_category: formData.vehicle_category,
-              amount: Number(formData.amount),
-              currency: "IDR",
-            };
-            if (modalMode === "create") {
-              return handleCreate(payload);
-            } else {
-              return handleUpdate(payload);
-            }
-          }}
-        />
-      )}
+      <TravelAllowanceRateModal
+        mode={modalMode || "create"}
+        isOpen={!!modalMode}
+        rate={editingRate}
+        isSubmitting={isSubmitting}
+        onClose={() => {
+          setModalMode(null);
+          setEditingRate(null);
+        }}
+        onSubmit={(formData) => {
+          const payload = {
+            origin_location_id: formData.origin_location_id,
+            destination_location_id: formData.destination_location_id,
+            vehicle_category: formData.vehicle_category,
+            amount: Number(formData.amount),
+            currency: "IDR",
+          };
+          if (modalMode === "create") {
+            return handleCreate(payload);
+          } else {
+            return handleUpdate(payload);
+          }
+        }}
+      />
 
       {deletingRate && (
         <DeleteConfirmModal

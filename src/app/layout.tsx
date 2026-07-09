@@ -7,6 +7,10 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Terral",
   description: "Logistic Mine Application for PT Bangun Djaya Sentosa",
+  icons: {
+    icon: "/favicon-192x192.png",
+    apple: "/favicon-192x192.png",
+  },
 };
 
 export const dynamic = "force-dynamic";

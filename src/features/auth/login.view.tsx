@@ -4,15 +4,8 @@ import { User, Key, Eye, EyeOff, ArrowRight } from "lucide-react";
 import { useLoginPresenter } from "./login.presenter";
 
 export default function LoginView(): React.JSX.Element {
-  const {
-    form,
-    showPassword,
-    isLoading,
-    isSubmitting,
-    globalError,
-    togglePasswordVisibility,
-    onSubmit,
-  } = useLoginPresenter();
+  const { form, showPassword, isLoading, isSubmitting, togglePasswordVisibility, onSubmit } =
+    useLoginPresenter();
 
   const {
     register,
@@ -34,21 +27,21 @@ export default function LoginView(): React.JSX.Element {
         {/* Row 1 */}
         <div className="border-b border-r border-gray-200" />
         <div className="border-b border-r border-gray-200" />
-        <div className="border-b border-gray-200" />
+        <div className="border-b border-gray-200 bg-gray-100" />
         {/* Row 2 */}
-        <div className="border-b border-r border-gray-200" />
+        <div className="border-b border-r border-gray-200 bg-gray-100" />
         <div className="border-b border-r border-gray-200" />
         <div className="border-b border-gray-200" />
         {/* Row 3 (Tengah - di belakang form) */}
         <div className="border-b border-r border-gray-200" />
-        <div className="border-b border-r border-gray-200" />
+        <div className="border-b border-r border-gray-200 bg-gray-100" />
         <div className="border-b border-gray-200" />
         {/* Row 4 */}
         <div className="border-b border-r border-gray-200" />
         <div className="border-b border-r border-gray-200" />
-        <div className="border-b border-gray-200" />
+        <div className="border-b border-gray-200 bg-gray-100" />
         {/* Row 5 (Paling bawah - tanpa border bottom) */}
-        <div className="border-r border-gray-200" />
+        <div className="border-r border-gray-200 bg-gray-100" />
         <div className="border-r border-gray-200" />
         <div className="" />
       </div>
@@ -59,13 +52,6 @@ export default function LoginView(): React.JSX.Element {
           {/* Heading */}
           <h1 className="text-[28px] font-bold text-red-600 tracking-tight mb-1">Welcome back,</h1>
           <p className="text-slate-500 text-sm mb-8">Please enter your detail to login.</p>
-
-          {/* Global Error */}
-          {globalError && (
-            <div className="mb-6 p-3 bg-red-50 text-red-600 text-sm font-medium rounded border border-red-200 text-center">
-              {globalError}
-            </div>
-          )}
 
           <form action="#" method="POST" onSubmit={onSubmit} className="space-y-5">
             {/* Username */}

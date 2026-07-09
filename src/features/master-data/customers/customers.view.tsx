@@ -94,25 +94,24 @@ export default function CustomersView(): JSX.Element {
         )}
       </PageContent>
 
-      {modalMode && (
-        <CustomerModal
-          mode={modalMode}
-          customer={editingCustomer}
-          categories={categories}
-          isSubmitting={isSubmitting}
-          onClose={() => {
-            setModalMode(null);
-            setEditingCustomer(null);
-          }}
-          onSubmit={(formData) => {
-            if (modalMode === "create") {
-              return handleCreate(formData);
-            } else {
-              return handleUpdate(formData);
-            }
-          }}
-        />
-      )}
+      <CustomerModal
+        mode={modalMode || "create"}
+        isOpen={!!modalMode}
+        customer={editingCustomer}
+        categories={categories}
+        isSubmitting={isSubmitting}
+        onClose={() => {
+          setModalMode(null);
+          setEditingCustomer(null);
+        }}
+        onSubmit={(formData) => {
+          if (modalMode === "create") {
+            return handleCreate(formData);
+          } else {
+            return handleUpdate(formData);
+          }
+        }}
+      />
 
       {deletingCustomer && (
         <DeleteConfirmModal

@@ -24,7 +24,6 @@ export type LoginPresenter = {
   showPassword: boolean;
   isLoading: boolean;
   isSubmitting: boolean;
-  globalError: string | null;
   togglePasswordVisibility: () => void;
   onSubmit: (e?: BaseSyntheticEvent) => Promise<void>;
 };
@@ -37,7 +36,6 @@ export function useLoginPresenter(): LoginPresenter {
 
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  const [globalError, setGlobalError] = useState<string | null>(null);
 
   const form = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
@@ -58,7 +56,6 @@ export function useLoginPresenter(): LoginPresenter {
 
   const onSubmit = async (data: LoginInput): Promise<void> => {
     setIsSubmitting(true);
-    setGlobalError(null);
 
     try {
       const res = await apiFetch<{
@@ -75,11 +72,9 @@ export function useLoginPresenter(): LoginPresenter {
         login(res.data.access_token, res.data.user);
       } else {
         toast.error("Username atau Password Anda Salah");
-        setGlobalError("Username atau Password Anda Salah");
       }
     } catch {
       toast.error("Username atau Password Anda Salah");
-      setGlobalError("Username atau Password Anda Salah");
     } finally {
       setIsSubmitting(false);
     }
@@ -90,7 +85,6 @@ export function useLoginPresenter(): LoginPresenter {
     showPassword,
     isLoading,
     isSubmitting,
-    globalError,
     togglePasswordVisibility,
     onSubmit: form.handleSubmit(onSubmit),
   };

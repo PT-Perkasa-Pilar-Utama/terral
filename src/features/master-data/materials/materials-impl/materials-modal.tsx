@@ -22,6 +22,7 @@ function resolveDefaultUnitForCategory(category: string): FormData["default_unit
 }
 
 export type MaterialModalProps = {
+  isOpen: boolean;
   mode: "create" | "edit";
   material: Material | null;
   categories: { id: string; name: string }[];
@@ -31,6 +32,7 @@ export type MaterialModalProps = {
 };
 
 export default function MaterialModal({
+  isOpen,
   mode,
   material,
   categories,
@@ -89,7 +91,7 @@ export default function MaterialModal({
 
   return (
     <SideModal
-      isOpen={true}
+      isOpen={isOpen}
       onClose={onClose}
       title={mode === "create" ? "Tambah Material Baru" : "Edit Barang Jasa"}
       subtitle="Silakan isi form di bawah dengan benar"

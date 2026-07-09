@@ -18,6 +18,7 @@ const formSchema = vehicleCreateSchema;
 export type FormData = z.infer<typeof formSchema>;
 
 export type VehicleModalProps = {
+  isOpen: boolean;
   mode: "create" | "edit";
   vehicle: Vehicle | null;
   categories: { id: string; name: string }[];
@@ -27,6 +28,7 @@ export type VehicleModalProps = {
 };
 
 export default function VehicleModal({
+  isOpen,
   mode,
   vehicle,
   categories,
@@ -119,7 +121,7 @@ export default function VehicleModal({
 
   return (
     <SideModal
-      isOpen={true}
+      isOpen={isOpen}
       onClose={onClose}
       title={mode === "create" ? "Tambah Kendaraan Baru" : "Edit Kendaraan"}
       subtitle="Silakan isi form di bawah dengan benar"
