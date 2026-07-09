@@ -1,0 +1,226 @@
+"use client";
+
+import { useState, useEffect, useCallback, useContext } from "react";
+import { driversApi } from "./drivers.api";
+import { ToastContext } from "@/components/toast";
+import { downloadBlob, validateExcelFile, formatImportValidationError } from "@/lib/excel-helpers";
+import type { Driver, DriverCreate } from "@/modules/master-data/master-data.schema";
+import { useMasterDataError } from "@/hooks/use-master-data-error";
+
+export type DriversPresenterReturn = {
+  data: Driver[];
+  isLoading: boolean;
+  page: number;
+  limit: number;
+  totalCount: number;
+  setPage: (page: number) => void;
+  setLimit: (limit: number) => void;
+  searchQuery: string;
+  setSearchQuery: (val: string) => void;
+
+  modalMode: "create" | "edit" | null;
+  setModalMode: (mode: "create" | "edit" | null) => void;
+  editingDriver: Driver | null;
+  setEditingDriver: (driver: Driver | null) => void;
+
+  deletingDriver: Driver | null;
+  setDeletingDriver: (driver: Driver | null) => void;
+
+  isSubmitting: boolean;
+  handleCreate: (
+    data: DriverCreate,
+  ) => Promise<{ error?: { code: string; message: string } } | true>;
+  handleUpdate: (
+    data: DriverCreate,
+  ) => Promise<{ error?: { code: string; message: string } } | true>;
+  handleDelete: () => Promise<boolean>;
+
+  handleDownloadTemplate: () => Promise<void>;
+  handleImport: (file: File) => Promise<void>;
+  handleExport: () => Promise<void>;
+
+  refetch: () => void;
+};
+
+export function useDriversPresenter(): DriversPresenterReturn {
+  const [data, setData] = useState<Driver[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [totalCount, setTotalCount] = useState(0);
+
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
+
+  const [modalMode, setModalMode] = useState<"create" | "edit" | null>(null);
+  const [editingDriver, setEditingDriver] = useState<Driver | null>(null);
+  const [deletingDriver, setDeletingDriver] = useState<Driver | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const toast = useContext(ToastContext);
+
+  // Search debounce
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedQuery(searchQuery);
+      setPage(1);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  // Fetch list
+  const fetchList = useCallback(async () => {
+    setIsLoading(true);
+    const result = await driversApi.getDriversRaw(page, limit, debouncedQuery);
+
+    if (result.ok) {
+      setData(result.data.items);
+      setTotalCount(result.data.meta.total);
+    } else {
+      toast?.error(result.error?.message || "Gagal memuat daftar sopir");
+    }
+    setIsLoading(false);
+  }, [page, limit, debouncedQuery, toast]);
+
+  useEffect(() => {
+    fetchList();
+  }, [fetchList]);
+
+  const handleError = useMasterDataError();
+
+  const handleCreate = async (
+    payload: DriverCreate,
+  ): Promise<{ error?: { code: string; message: string } } | true> => {
+    setIsSubmitting(true);
+    const result = await driversApi.createDriver(payload);
+    setIsSubmitting(false);
+
+    if (result.ok) {
+      toast?.success("Sopir baru berhasil ditambahkan");
+      setModalMode(null);
+      fetchList();
+      return true;
+    }
+
+    return handleError(result.error, "Gagal menambahkan sopir", {
+      DUPLICATE_DRIVER_CODE: "Data sopir sudah tersimpan",
+      DUPLICATE_DRIVER_NAME: "Data sopir sudah tersimpan",
+    });
+  };
+
+  const handleUpdate = async (
+    payload: DriverCreate,
+  ): Promise<{ error?: { code: string; message: string } } | true> => {
+    if (!editingDriver) return true;
+
+    setIsSubmitting(true);
+    const result = await driversApi.updateDriver(editingDriver.id, payload);
+    setIsSubmitting(false);
+
+    if (result.ok) {
+      toast?.success("Data sopir berhasil diperbaharui");
+      setModalMode(null);
+      setEditingDriver(null);
+      fetchList();
+      return true;
+    }
+
+    return handleError(result.error, "Gagal memperbarui data sopir", {
+      DUPLICATE_DRIVER_CODE: "Data sopir sudah tersimpan",
+      DUPLICATE_DRIVER_NAME: "Data sopir sudah tersimpan",
+    });
+  };
+
+  const handleDelete = async (): Promise<boolean> => {
+    if (!deletingDriver) return false;
+    setIsSubmitting(true);
+    const result = await driversApi.deleteDriver(deletingDriver.id);
+    setIsSubmitting(false);
+
+    if (result.ok) {
+      toast?.success("Data sopir berhasil dihapus");
+      setDeletingDriver(null);
+      fetchList();
+      return true;
+    }
+
+    const message = result.error.message || "Gagal menghapus sopir";
+    toast?.error(message);
+    return false;
+  };
+
+  const handleDownloadTemplate = async () => {
+    const result = await driversApi.downloadTemplate();
+    if (result.ok) {
+      downloadBlob(result.data, "Template Sopir.xlsx");
+    } else {
+      toast?.error("Gagal mengunduh template");
+    }
+  };
+
+  const handleImport = async (file: File) => {
+    const validation = validateExcelFile(file);
+    if (!validation.ok) {
+      toast?.error(validation.message);
+      return;
+    }
+
+    setIsSubmitting(true);
+    const result = await driversApi.importFile(file);
+    setIsSubmitting(false);
+
+    if (result.ok) {
+      toast?.success("Data Sopir baru berhasil ditambahkan");
+      fetchList();
+    } else {
+      if (result.error.code === "VALIDATION_ERROR") {
+        toast?.error(`File gagal tersimpan. ${result.error.message}`);
+      } else if (result.error.code === "INVALID_IMPORT_DATA") {
+        const message = formatImportValidationError(result.error.details, {
+          code: "Kode ID Sopir",
+          name: "Nama Sopir",
+        });
+        toast?.error(message);
+      } else {
+        const message = result.error.message || "File gagal tersimpan. Terjadi kesalahan.";
+        toast?.error(message);
+      }
+    }
+  };
+
+  const handleExport = async () => {
+    const result = await driversApi.exportData();
+    if (result.ok) {
+      downloadBlob(result.data, "Data Sopir.xlsx");
+    } else {
+      toast?.error("Gagal mengekspor data");
+    }
+  };
+
+  return {
+    data,
+    isLoading,
+    page,
+    limit,
+    totalCount,
+    setPage,
+    setLimit,
+    searchQuery,
+    setSearchQuery,
+    modalMode,
+    setModalMode,
+    editingDriver,
+    setEditingDriver,
+    deletingDriver,
+    setDeletingDriver,
+    isSubmitting,
+    handleCreate,
+    handleUpdate,
+    handleDelete,
+    handleDownloadTemplate,
+    handleImport,
+    handleExport,
+    refetch: fetchList,
+  };
+}

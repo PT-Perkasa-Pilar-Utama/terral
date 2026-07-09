@@ -45,7 +45,7 @@ export async function findDrivers(
         and(eq(workOrders.driverId, drivers.id), eq(workOrders.status, "ongoing")),
       )
       .where(and(...conditions, isNull(workOrders.id)))
-      .orderBy(drivers.name)
+      .orderBy(drivers.code)
       .limit(params.limit)
       .offset(params.offset);
 
@@ -60,7 +60,7 @@ export async function findDrivers(
       .select()
       .from(drivers)
       .where(and(...conditions))
-      .orderBy(drivers.name)
+      .orderBy(drivers.code)
       .limit(params.limit)
       .offset(params.offset);
 
