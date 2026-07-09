@@ -1,4 +1,6 @@
+import CategoriesView from "@/features/master-data/categories/categories.view";
 import type { Metadata } from "next";
+import { ErrorBoundary } from "@/components/app-shell/error-boundary";
 
 export const metadata: Metadata = {
   title: "Daftar Kategori | Terral",
@@ -6,5 +8,9 @@ export const metadata: Metadata = {
 };
 
 export default function Page(): React.JSX.Element {
-  return <></>;
+  return (
+    <ErrorBoundary>
+      <CategoriesView />
+    </ErrorBoundary>
+  );
 }

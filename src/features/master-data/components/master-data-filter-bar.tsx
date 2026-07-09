@@ -17,6 +17,7 @@ export type MasterDataFilterBarProps = {
   importLabel?: string;
   exportLabel?: string;
   searchPlaceholder?: string;
+  customFilter?: React.ReactNode;
 };
 
 export default function MasterDataFilterBar({
@@ -30,6 +31,7 @@ export default function MasterDataFilterBar({
   importLabel,
   exportLabel,
   searchPlaceholder = "Cari di sini...",
+  customFilter,
 }: MasterDataFilterBarProps): JSX.Element {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -47,17 +49,20 @@ export default function MasterDataFilterBar({
   return (
     <div className="px-4 sm:px-6 flex flex-col gap-4 mb-6">
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-        <div className="relative w-full sm:w-96">
-          <Search
-            size={16}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 z-10"
-          />
-          <Input
-            placeholder={searchPlaceholder}
-            className="pl-9 w-full"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
+        <div className="flex flex-col sm:flex-row gap-4 w-full xl:w-auto flex-1">
+          <div className="relative w-full sm:max-w-96">
+            <Search
+              size={16}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 z-10"
+            />
+            <Input
+              placeholder={searchPlaceholder}
+              className="pl-9 w-full"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+          {customFilter && <div className="w-full sm:w-64">{customFilter}</div>}
         </div>
 
         <div className="flex flex-col sm:flex-row items-center gap-3 w-full xl:w-auto">
