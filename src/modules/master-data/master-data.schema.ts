@@ -249,13 +249,13 @@ export const supplierCreateSchema = z.object({
     .trim()
     .min(1, "Nama pemasok wajib diisi")
     .max(255, "Nama pemasok maksimal 255 karakter")
-    .transform((v) => v.replace(/\s+/g, " ")),
+    .transform((v) => v.replace(/\s+/g, " ").toUpperCase()),
   inisial: z
     .string()
     .trim()
     .min(1, "Inisial pemasok wajib diisi")
     .max(50, "Inisial pemasok maksimal 50 karakter")
-    .transform((v) => v.replace(/\s+/g, " ")),
+    .transform((v) => v.replace(/\s+/g, " ").toUpperCase()),
   category: z.string().min(1, "Kategori pemasok wajib diisi"),
 });
 export type SupplierCreate = z.infer<typeof supplierCreateSchema>;
