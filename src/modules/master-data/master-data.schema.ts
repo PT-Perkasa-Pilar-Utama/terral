@@ -135,6 +135,7 @@ export const vehicleCreateSchema = z.object({
   length_cm: z.number().int().positive().nullable().optional(),
   width_cm: z.number().int().positive().nullable().optional(),
   height_cm: z.number().int().positive().nullable().optional(),
+  volume_m3: z.number().positive().nullable().optional(),
   supplier_id: z.string().uuid().nullable().optional(),
   capacity: z.string().nullable().optional(),
 });
