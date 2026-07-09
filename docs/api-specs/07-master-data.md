@@ -350,7 +350,7 @@ Path: `/master-data/drivers`.
 }
 ```
 
-`code` is client-supplied in format `9XXX` (AC-24.05). Must be unique.
+`code` is client-supplied, free-form (no fixed format). Must be unique.
 
 ### POST /master-data/drivers
 
@@ -364,13 +364,13 @@ Path: `/master-data/drivers`.
 }
 ```
 
-| Field                   | Type   | Required | Notes                                                     |
-| ----------------------- | ------ | -------- | --------------------------------------------------------- |
-| `code`                  | string | Yes      | Format `9XXX`. Unique. Error: `DUPLICATE_DRIVER_CODE` 409 |
-| `name`                  | string | Yes      | Unique. Error: `DUPLICATE_DRIVER_NAME` 409                |
-| `id_card_number`        | string | No       |                                                           |
-| `driver_license_number` | string | No       |                                                           |
-| `phone`                 | string | No       |                                                           |
+| Field                   | Type   | Required | Notes                                                 |
+| ----------------------- | ------ | -------- | ----------------------------------------------------- |
+| `code`                  | string | Yes      | Free-form. Unique. Error: `DUPLICATE_DRIVER_CODE` 409 |
+| `name`                  | string | Yes      | Unique. Error: `DUPLICATE_DRIVER_NAME` 409            |
+| `id_card_number`        | string | No       |                                                       |
+| `driver_license_number` | string | No       |                                                       |
+| `phone`                 | string | No       |                                                       |
 
 Availability mirrors vehicles (AC-06.02).
 
