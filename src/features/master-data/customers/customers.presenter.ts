@@ -59,10 +59,7 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
   const [deletingCustomer, setDeletingCustomer] = useState<Customer | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const [categories, setCategories] = useState<{ id: string; name: string }[]>([
-    { id: "Perusahaan", name: "Perusahaan" },
-    { id: "Perseorangan", name: "Perseorangan" },
-  ]);
+  const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
 
   const toast = useContext(ToastContext);
 

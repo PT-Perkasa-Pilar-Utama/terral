@@ -59,13 +59,7 @@ export function useVehiclesPresenter(): VehiclesPresenterReturn {
   const [deletingVehicle, setDeletingVehicle] = useState<Vehicle | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const [categories, setCategories] = useState<{ id: string; name: string }[]>([
-    { id: "DTT BU", name: "DTT BU" },
-    { id: "DTT CDD", name: "DTT CDD" },
-    { id: "DTT GENJO", name: "DTT GENJO" },
-    { id: "DTT GEARBOX", name: "DTT GEARBOX" },
-    { id: "DTT ENGKEL", name: "DTT ENGKEL" },
-  ]);
+  const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
 
   const toast = useContext(ToastContext);
 
