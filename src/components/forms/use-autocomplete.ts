@@ -42,7 +42,7 @@ export function useAutocomplete<TRow = unknown>({
       try {
         if (fetcher) {
           const rows = await fetcher(query, controller.signal);
-          setItems(rows);
+          setItems(rows || []);
           return;
         }
 
