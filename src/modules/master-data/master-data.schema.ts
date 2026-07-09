@@ -129,7 +129,15 @@ export const vehicleCreateSchema = z.object({
     .trim()
     .min(1, "Nomor plat wajib diisi")
     .max(20, "Nomor plat maksimal 20 karakter")
-    .transform((v) => v.replace(/\s+/g, " ").toUpperCase()),
+    .transform((v) => {
+      const cleanPlate = v.replace(/\s+/g, "").toUpperCase();
+      const match = cleanPlate.match(/^([A-Z]{1,2})(\d{1,4})([A-Z]{0,3})$/);
+      if (match) {
+        const [, prefix, numbers, suffix] = match;
+        return suffix ? `${prefix} ${numbers} ${suffix}` : `${prefix} ${numbers}`;
+      }
+      return cleanPlate;
+    }),
   vehicle_type: z.enum(["internal", "external"], { error: "Tipe kendaraan wajib dipilih" }),
   vehicle_category: z.string().min(1, "Kategori kendaraan wajib diisi"),
   length_cm: z.number().int().positive().nullable().optional(),

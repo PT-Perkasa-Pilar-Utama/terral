@@ -138,13 +138,14 @@ describe("vehiclesCreateService", () => {
     ).rejects.toThrow();
   });
 
-  it("successfully creates vehicle, calculates volume, and logs audit", async () => {
+  it("successfully creates vehicle and logs audit", async () => {
     const result = await vehiclesCreateService({
       payload: {
         ...validPayload,
         length_cm: 640,
         width_cm: 235,
         height_cm: 170,
+        volume_m3: 25.568,
       },
       actorId: "admin-uuid",
       ipAddress: "127.0.0.1",

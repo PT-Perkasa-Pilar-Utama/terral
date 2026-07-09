@@ -95,16 +95,6 @@ export default function VehicleModal({
   }, [mode, vehicle, categories, reset]);
 
   const onFormSubmit = async (data: FormData) => {
-    // Transform plate_number to uppercase and auto-format (e.g., S1233S -> S 1233 S)
-    const cleanPlate = data.plate_number.replace(/\s+/g, "").toUpperCase();
-    const match = cleanPlate.match(/^([A-Z]{1,2})(\d{1,4})([A-Z]{0,3})$/);
-    if (match) {
-      const [, prefix, numbers, suffix] = match;
-      data.plate_number = suffix ? `${prefix} ${numbers} ${suffix}` : `${prefix} ${numbers}`;
-    } else {
-      data.plate_number = data.plate_number.toUpperCase().trim();
-    }
-
     // Client-side validation for external supplier
     if (data.vehicle_type === "external" && !data.supplier_id) {
       setError("supplier_id", {

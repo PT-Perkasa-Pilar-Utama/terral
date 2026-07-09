@@ -81,19 +81,8 @@ export async function vehiclesUpdateService(input: VehiclesUpdateServiceInput): 
     if (payload.width_cm !== undefined) patch.width = payload.width_cm;
     if (payload.height_cm !== undefined) patch.height = payload.height_cm;
 
-    const finalLength = patch.length !== undefined ? patch.length : current.length;
-    const finalWidth = patch.width !== undefined ? patch.width : current.width;
-    const finalHeight = patch.height !== undefined ? patch.height : current.height;
-
-    if (finalLength && finalWidth && finalHeight) {
-      const volVal = (finalLength * finalWidth * finalHeight) / 1000000;
-      patch.volume = volVal.toFixed(3);
-    } else if (
-      payload.length_cm === null ||
-      payload.width_cm === null ||
-      payload.height_cm === null
-    ) {
-      patch.volume = null;
+    if (payload.volume_m3 !== undefined) {
+      patch.volume = payload.volume_m3 === null ? null : payload.volume_m3.toFixed(3);
     }
 
     let finalSupplierName = current.supplierName;
