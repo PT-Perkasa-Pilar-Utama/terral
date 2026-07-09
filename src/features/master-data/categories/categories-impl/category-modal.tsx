@@ -21,7 +21,7 @@ export type CategoryModalProps = {
   isOpen: boolean;
   mode: "create" | "edit";
   category: Category | null;
-  defaultCategoryType: CategoryTypeEnum;
+
   isSubmitting: boolean;
   onClose: () => void;
   onSubmit: (data: FormData) => Promise<{ error?: { code: string; message: string } } | true>;
@@ -31,7 +31,7 @@ export default function CategoryModal({
   isOpen,
   mode,
   category,
-  defaultCategoryType,
+
   isSubmitting,
   onClose,
   onSubmit,
@@ -45,7 +45,7 @@ export default function CategoryModal({
   } = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      type: defaultCategoryType,
+      type: "" as unknown as CategoryTypeEnum,
       name: "",
     },
   });
@@ -58,11 +58,11 @@ export default function CategoryModal({
       });
     } else {
       reset({
-        type: defaultCategoryType,
+        type: "" as unknown as CategoryTypeEnum,
         name: "",
       });
     }
-  }, [mode, category, defaultCategoryType, reset]);
+  }, [mode, category, reset]);
 
   const onFormSubmit = async (data: FormData) => {
     const result = await onSubmit(data);

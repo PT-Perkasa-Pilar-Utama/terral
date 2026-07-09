@@ -6,6 +6,7 @@ import { ToastContext } from "@/components/toast";
 import { downloadBlob, validateExcelFile, formatImportValidationError } from "@/lib/excel-helpers";
 import type { Category, CategoryCreate } from "@/modules/master-data/master-data.schema";
 import { useMasterDataError } from "@/hooks/use-master-data-error";
+import { CATEGORY_TYPE_LABELS } from "./categories-impl/types";
 import type { CategoryTypeEnum } from "./categories-impl/types";
 
 export type CategoriesPresenterReturn = {
@@ -81,16 +82,27 @@ export function useCategoriesPresenter(): CategoriesPresenterReturn {
   // Fetch list
   const fetchList = useCallback(async () => {
     setIsLoading(true);
-    const result = await categoriesApi.list({
-      page,
-      limit,
-      ...(debouncedQuery ? { q: debouncedQuery } : {}),
-      ...(activeTab !== "" ? { type: activeTab } : {}),
-    });
+    const result = await categoriesApi.list(activeTab !== "" ? { type: activeTab } : undefined);
 
     if (result.ok) {
-      setData(result.data.data);
-      setTotalCount(result.data.meta.total);
+      let filteredData = result.data.data;
+
+      if (debouncedQuery) {
+        const queryLower = debouncedQuery.toLowerCase();
+        filteredData = filteredData.filter(
+          (c) =>
+            c.name.toLowerCase().includes(queryLower) ||
+            (CATEGORY_TYPE_LABELS[c.type] &&
+              CATEGORY_TYPE_LABELS[c.type].toLowerCase().includes(queryLower)),
+        );
+      }
+
+      const total = filteredData.length;
+      const startIndex = (page - 1) * limit;
+      const paginatedData = filteredData.slice(startIndex, startIndex + limit);
+
+      setData(paginatedData);
+      setTotalCount(total);
     } else {
       toast?.error(result.error?.message || "Gagal memuat daftar kategori");
     }
@@ -202,7 +214,7 @@ export function useCategoriesPresenter(): CategoriesPresenterReturn {
   };
 
   const handleExport = async () => {
-    const result = await categoriesApi.export(activeTab !== "" ? { type: activeTab } : {});
+    const result = await categoriesApi.export();
     if (result.ok) {
       downloadBlob(result.data, "Kategori.xlsx");
     } else {
