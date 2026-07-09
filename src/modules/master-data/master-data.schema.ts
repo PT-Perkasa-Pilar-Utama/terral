@@ -192,7 +192,7 @@ export const userSchema = z.object({
   id: z.string().uuid(),
   name: z.string(),
   username: z.string(),
-  role: z.enum(["fieldman_1", "fieldman_2", "super_admin"]),
+  role: z.enum(["fieldman_1", "fieldman_2", "super_admin", "cashier"]),
   is_active: z.boolean(),
 });
 export type User = z.infer<typeof userSchema>;
@@ -204,7 +204,7 @@ export const userCreateSchema = z.object({
     .max(78, "Username terlalu panjang")
     .regex(/^\S+$/, "Username tidak boleh mengandung spasi"),
   password: z.string().min(8, "Password minimal 8 karakter"),
-  role: z.enum(["fieldman_1", "fieldman_2", "super_admin"], { error: "Role wajib dipilih" }),
+  role: z.enum(["fieldman_1", "fieldman_2", "super_admin", "cashier"], { error: "Role wajib dipilih" }),
 });
 export type UserCreate = z.infer<typeof userCreateSchema>;
 export const userPatchSchema = userCreateSchema.partial();

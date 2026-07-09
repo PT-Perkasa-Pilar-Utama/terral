@@ -40,6 +40,10 @@ const fieldmanPasswordHash = await Bun.password.hash("Fieldman123!", {
   algorithm: "bcrypt",
   cost: 12,
 });
+const cashierPasswordHash = await Bun.password.hash("Kasir123!", {
+  algorithm: "bcrypt",
+  cost: 12,
+});
 
 console.log("Seeding users...");
 await db
@@ -62,6 +66,12 @@ await db
       username: "Fieldman2",
       passwordHash: fieldmanPasswordHash,
       role: "fieldman_2",
+    },
+    {
+      name: "Kasir Satu",
+      username: "Kasir1",
+      passwordHash: cashierPasswordHash,
+      role: "cashier",
     },
   ])
   .onConflictDoNothing({ target: schema.users.username });
