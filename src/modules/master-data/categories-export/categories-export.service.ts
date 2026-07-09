@@ -11,15 +11,15 @@ export type CategoriesExportServiceInput = {
 function getCategoryTypeLabel(type: string): string {
   switch (type) {
     case "customer":
-      return "Kategori Pelanggan";
+      return "PELANGGAN";
     case "supplier":
-      return "Kategori Pemasok";
+      return "PEMASOK";
     case "material":
-      return "Kategori Barang dan Jasa";
+      return "BARANG DAN JASA";
     case "vehicle":
-      return "Kategori Kendaraan";
+      return "KENDARAAN";
     case "unit":
-      return "Kategori Unit Jual dan Beli";
+      return "UNIT JUAL DAN BELI";
     default:
       return type;
   }
