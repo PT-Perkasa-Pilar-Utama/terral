@@ -44,7 +44,13 @@ function SidebarLink({
       `}
     >
       <Icon className={`w-5 h-5 flex-shrink-0 ${isActive ? "text-red-600" : "text-slate-400"}`} />
-      {!collapsed && <span className="text-sm whitespace-nowrap">{label}</span>}
+      <span
+        className={`text-sm whitespace-nowrap transition-all duration-200 overflow-hidden ${
+          collapsed ? "opacity-0 w-0" : "opacity-100 w-full"
+        }`}
+      >
+        {label}
+      </span>
     </Link>
   );
 }
@@ -95,9 +101,9 @@ export default function Sidebar({ collapsed = false }: SidebarProps): React.JSX.
     <aside
       className={`
         flex-shrink-0 flex flex-col h-full py-3 
-        border-r border-divider border-gray-200 bg-white shadow-sm
-        transition-[width] duration-200
-        ${collapsed ? "w-16" : "w-[250px]"}
+        border-divider border-gray-200 bg-white shadow-sm
+        transition-all duration-200
+        ${collapsed ? "w-0 sm:w-16 border-r-0 sm:border-r opacity-0 sm:opacity-100" : "w-[250px] border-r opacity-100"}
         overflow-y-auto overflow-x-hidden
         [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]
       `}
@@ -113,46 +119,50 @@ export default function Sidebar({ collapsed = false }: SidebarProps): React.JSX.
           <BriefcaseBusiness
             className={`w-5 h-5 flex-shrink-0 ${isWorkOrderActive ? "text-red-600" : "text-slate-400"}`}
           />
-          {!collapsed && (
-            <span
-              className={`text-sm whitespace-nowrap ${isWorkOrderActive ? "font-semibold" : "font-medium"}`}
-            >
-              Work Order (SPK)
-            </span>
-          )}
+          <span
+            className={`text-sm whitespace-nowrap transition-all duration-200 overflow-hidden ${
+              isWorkOrderActive ? "font-semibold" : "font-medium"
+            } ${collapsed ? "opacity-0 w-0" : "opacity-100 w-full"}`}
+          >
+            Work Order (SPK)
+          </span>
         </Link>
 
-        {!collapsed && (
-          <ul className="flex flex-col mt-1 mb-1 ml-[52px] gap-3">
-            {(
-              [
-                { href: "/work-orders/ongoing", label: "Ongoing", active: isOngoingActive },
-                {
-                  href: "/work-orders/ready-to-process",
-                  label: "Ready To Process",
-                  active: isReadyActive,
-                },
-                { href: "/work-orders/done", label: "Done", active: isDoneActive },
-              ] as const
-            ).map(({ href, label, active }) => (
-              <li key={href} className="flex items-center gap-2 text-sm">
-                <span
-                  className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
-                    active ? "bg-red-500" : "bg-slate-400"
-                  }`}
-                />
-                <Link
-                  href={href}
-                  className={
-                    active ? "text-red-600 font-bold" : "text-slate-500 hover:text-slate-900"
-                  }
-                >
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
+        <ul
+          className={`flex flex-col ml-[52px] transition-all duration-200 overflow-hidden ${
+            collapsed ? "max-h-0 opacity-0 my-0 gap-0" : "max-h-[200px] opacity-100 mt-1 mb-1 gap-3"
+          }`}
+        >
+          {(
+            [
+              { href: "/work-orders/ongoing", label: "Ongoing", active: isOngoingActive },
+              {
+                href: "/work-orders/ready-to-process",
+                label: "Ready To Process",
+                active: isReadyActive,
+              },
+              { href: "/work-orders/done", label: "Done", active: isDoneActive },
+            ] as const
+          ).map(({ href, label, active }) => (
+            <li key={href} className="flex items-center gap-2 text-sm">
+              <span
+                className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
+                  active ? "bg-red-500" : "bg-slate-400"
+                }`}
+              />
+              <Link
+                href={href}
+                className={
+                  active
+                    ? "text-red-600 font-bold whitespace-nowrap"
+                    : "text-slate-500 hover:text-slate-900 whitespace-nowrap"
+                }
+              >
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
 
         <SidebarDivider />
 
@@ -188,86 +198,90 @@ export default function Sidebar({ collapsed = false }: SidebarProps): React.JSX.
               <Database
                 className={`w-5 h-5 flex-shrink-0 ${isMasterDataActive ? "text-red-600" : "text-slate-400"}`}
               />
-              {!collapsed && (
-                <span
-                  className={`text-sm whitespace-nowrap ${isMasterDataActive ? "font-semibold" : "font-medium"}`}
-                >
-                  Master Data
-                </span>
-              )}
+              <span
+                className={`text-sm whitespace-nowrap transition-all duration-200 overflow-hidden ${
+                  isMasterDataActive ? "font-semibold" : "font-medium"
+                } ${collapsed ? "opacity-0 w-0" : "opacity-100 w-full"}`}
+              >
+                Master Data
+              </span>
             </Link>
 
-            {!collapsed && (
-              <ul className="flex flex-col mt-1 mb-1 ml-[42px] gap-1.5">
-                {(
-                  [
-                    {
-                      href: "/master-data/customers",
-                      label: "Data Pelanggan",
-                      active: isCustomersActive,
-                      icon: BookUser,
-                    },
-                    {
-                      href: "/master-data/materials",
-                      label: "Data Barang Dan Jasa",
-                      active: isMaterialsActive,
-                      icon: Package,
-                    },
-                    {
-                      href: "/master-data/locations",
-                      label: "Data Lokasi",
-                      active: isLocationsActive,
-                      icon: MapPin,
-                    },
-                    {
-                      href: "/master-data/travel-allowance-rates",
-                      label: "Data Uang Jalan",
-                      active: isAllowancesActive,
-                      icon: Receipt,
-                    },
-                    {
-                      href: "/master-data/suppliers",
-                      label: "Data Pemasok",
-                      active: isSuppliersActive,
-                      icon: Truck,
-                    },
-                    {
-                      href: "/master-data/vehicles",
-                      label: "Data Kendaraan",
-                      active: isVehiclesActive,
-                      icon: Car,
-                    },
-                    {
-                      href: "/master-data/drivers",
-                      label: "Data Sopir",
-                      active: isDriversActive,
-                      icon: IdCard,
-                    },
-                    {
-                      href: "/master-data/categories",
-                      label: "Manajemen Kategori",
-                      active: isCategoriesActive,
-                      icon: SlidersHorizontal,
-                    },
-                  ] as const
-                ).map(({ href, label, active, icon: Icon }) => (
-                  <li key={href} className="flex items-center text-sm">
-                    <Link
-                      href={href}
-                      className={`
-                        flex items-center gap-2 w-full py-1.5 transition-colors
-                        ${active ? "text-red-600 font-bold" : "text-slate-500 hover:text-slate-900"}
-                      `}
-                    >
-                      <Icon
-                        className={`w-4 h-4 flex-shrink-0 ${active ? "text-red-600" : "text-slate-400"}`}
-                      />
-                      {label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <ul
+              className={`flex flex-col ml-[42px] transition-all duration-200 overflow-hidden ${
+                collapsed
+                  ? "max-h-0 opacity-0 my-0 gap-0"
+                  : "max-h-[500px] opacity-100 mt-1 mb-1 gap-1.5"
+              }`}
+            >
+              {(
+                [
+                  {
+                    href: "/master-data/customers",
+                    label: "Data Pelanggan",
+                    active: isCustomersActive,
+                    icon: BookUser,
+                  },
+                  {
+                    href: "/master-data/materials",
+                    label: "Data Barang Dan Jasa",
+                    active: isMaterialsActive,
+                    icon: Package,
+                  },
+                  {
+                    href: "/master-data/locations",
+                    label: "Data Lokasi",
+                    active: isLocationsActive,
+                    icon: MapPin,
+                  },
+                  {
+                    href: "/master-data/travel-allowance-rates",
+                    label: "Data Uang Jalan",
+                    active: isAllowancesActive,
+                    icon: Receipt,
+                  },
+                  {
+                    href: "/master-data/suppliers",
+                    label: "Data Pemasok",
+                    active: isSuppliersActive,
+                    icon: Truck,
+                  },
+                  {
+                    href: "/master-data/vehicles",
+                    label: "Data Kendaraan",
+                    active: isVehiclesActive,
+                    icon: Car,
+                  },
+                  {
+                    href: "/master-data/drivers",
+                    label: "Data Sopir",
+                    active: isDriversActive,
+                    icon: IdCard,
+                  },
+                  {
+                    href: "/master-data/categories",
+                    label: "Manajemen Kategori",
+                    active: isCategoriesActive,
+                    icon: SlidersHorizontal,
+                  },
+                ] as const
+              ).map(({ href, label, active, icon: Icon }) => (
+                <li key={href} className="flex items-center text-sm">
+                  <Link
+                    href={href}
+                    className={`
+                      flex items-center gap-2 w-full py-1.5 transition-colors whitespace-nowrap
+                      ${active ? "text-red-600 font-bold" : "text-slate-500 hover:text-slate-900"}
+                    `}
+                  >
+                    <Icon
+                      className={`w-4 h-4 flex-shrink-0 ${active ? "text-red-600" : "text-slate-400"}`}
+                    />
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </>
         )}
       </nav>

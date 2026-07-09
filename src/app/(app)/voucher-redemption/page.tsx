@@ -1,7 +1,14 @@
 import { PlaceholderPage } from "@/components/app-shell/placeholder-page";
+import type { Metadata } from "next";
 import { ErrorBoundary } from "@/components/app-shell/error-boundary";
 
 // Pencairan Uang Jalan — Halaman Utama Kasir (Scan + Desktop History)
+
+export const metadata: Metadata = {
+  title: "Penukaran Voucher | Terral",
+  description: "Halaman penukaran voucher",
+};
+
 export default function Page(): React.JSX.Element {
   return (
     <ErrorBoundary>

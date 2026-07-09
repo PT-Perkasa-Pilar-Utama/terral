@@ -83,7 +83,7 @@ export function ToastProvider({ children }: { children: ReactNode }): JSX.Elemen
     <ToastContext.Provider value={contextValue}>
       {children}
 
-      <div className="fixed top-16.5 right-8 z-99999 flex flex-col gap-2 pointer-events-none items-end max-w-sm w-full px-4 sm:px-0">
+      <div className="fixed top-17.5 right-8 z-99999 flex flex-col gap-2 pointer-events-none items-end max-w-sm w-full px-4 sm:px-0">
         {toasts.map((t) => (
           <NotificationItem key={t.id} notification={t} onDismiss={() => removeToast(t.id)} />
         ))}

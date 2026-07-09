@@ -15,6 +15,7 @@ const formSchema = driverCreateSchema;
 export type FormData = z.infer<typeof formSchema>;
 
 export type DriverModalProps = {
+  isOpen: boolean;
   mode: "create" | "edit";
   driver: Driver | null;
   isSubmitting: boolean;
@@ -23,6 +24,7 @@ export type DriverModalProps = {
 };
 
 export default function DriverModal({
+  isOpen,
   mode,
   driver,
   isSubmitting,
@@ -71,7 +73,7 @@ export default function DriverModal({
 
   return (
     <SideModal
-      isOpen={!!mode}
+      isOpen={isOpen}
       onClose={onClose}
       title={mode === "create" ? "Tambah Sopir Baru" : "Edit Data Sopir"}
       subtitle="Silakan isi form di bawah dengan benar"

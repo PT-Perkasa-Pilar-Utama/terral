@@ -76,19 +76,18 @@ export default function UsersView(): JSX.Element {
         )}
       </PageContent>
 
-      {modalMode && (
-        <UserModal
-          mode={modalMode}
-          user={editingUser}
-          isSubmitting={isSubmitting}
-          onClose={() => {
-            setModalMode(null);
-            setEditingUser(null);
-          }}
-          onCreate={handleCreate}
-          onUpdate={handleUpdate}
-        />
-      )}
+      <UserModal
+        mode={modalMode || "create"}
+        isOpen={!!modalMode}
+        user={editingUser}
+        isSubmitting={isSubmitting}
+        onClose={() => {
+          setModalMode(null);
+          setEditingUser(null);
+        }}
+        onCreate={handleCreate}
+        onUpdate={handleUpdate}
+      />
 
       {deletingUser && (
         <DeleteConfirmModal

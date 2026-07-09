@@ -3,6 +3,7 @@
 import { LogOut, User } from "lucide-react";
 
 type AvatarDropdownProps = {
+  isOpen?: boolean;
   initials: string;
   userName: string;
   userRole: string;
@@ -20,6 +21,7 @@ type AvatarDropdownProps = {
  * The click-outside overlay is rendered by topbar.tsx.
  */
 export default function AvatarDropdown({
+  isOpen = true,
   initials,
   userName,
   userRole,
@@ -29,7 +31,11 @@ export default function AvatarDropdown({
     <div
       role="menu"
       aria-label="User menu"
-      className="absolute right-0 top-12 mt-1 w-56 rounded-md border border-[var(--color-divider,#e2e8f0)] bg-white shadow-lg z-50 overflow-hidden"
+      className={`absolute right-0 top-13 mt-1 w-56 rounded-md border border-[var(--color-divider,#e2e8f0)] bg-white shadow-lg z-50 overflow-hidden transform transition-all duration-200 origin-top-right ${
+        isOpen
+          ? "scale-100 opacity-100 pointer-events-auto"
+          : "scale-95 opacity-0 pointer-events-none"
+      }`}
     >
       {/* ── Header: avatar + name + role ── */}
       <div className="flex items-center gap-3 px-4 py-4">

@@ -37,6 +37,7 @@ const formSchema = z
 export type FormData = z.infer<typeof formSchema>;
 
 export type TravelAllowanceRateModalProps = {
+  isOpen: boolean;
   mode: "create" | "edit";
   rate: TravelAllowanceRate | null;
   isSubmitting: boolean;
@@ -45,6 +46,7 @@ export type TravelAllowanceRateModalProps = {
 };
 
 export default function TravelAllowanceRateModal({
+  isOpen,
   mode,
   rate,
   isSubmitting,
@@ -124,7 +126,7 @@ export default function TravelAllowanceRateModal({
 
   return (
     <SideModal
-      isOpen={true}
+      isOpen={isOpen}
       onClose={onClose}
       title={mode === "create" ? "Tambah Uang Jalan" : "Edit Uang Jalan"}
       subtitle="Silakan isi form di bawah dengan benar"

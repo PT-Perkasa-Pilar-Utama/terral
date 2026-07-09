@@ -17,6 +17,7 @@ const formSchema = z.object({
 export type FormData = z.infer<typeof formSchema>;
 
 export type LocationModalProps = {
+  isOpen: boolean;
   mode: "create" | "edit";
   location: Location | null;
   isSubmitting: boolean;
@@ -25,6 +26,7 @@ export type LocationModalProps = {
 };
 
 export default function LocationModal({
+  isOpen,
   mode,
   location,
   isSubmitting,
@@ -72,7 +74,7 @@ export default function LocationModal({
 
   return (
     <SideModal
-      isOpen={true}
+      isOpen={isOpen}
       onClose={onClose}
       title={mode === "create" ? "Tambah Lokasi Baru" : "Edit Lokasi"}
       subtitle="Silakan isi form di bawah dengan benar"

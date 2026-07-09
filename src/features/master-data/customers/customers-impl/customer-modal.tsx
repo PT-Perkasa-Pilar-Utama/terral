@@ -16,6 +16,7 @@ const formSchema = customerCreateSchema;
 export type FormData = z.infer<typeof formSchema>;
 
 export type CustomerModalProps = {
+  isOpen: boolean;
   mode: "create" | "edit";
   customer: CustomerRow | null;
   categories: { id: string; name: string }[];
@@ -25,6 +26,7 @@ export type CustomerModalProps = {
 };
 
 export default function CustomerModal({
+  isOpen,
   mode,
   customer,
   categories,
@@ -82,7 +84,7 @@ export default function CustomerModal({
 
   return (
     <SideModal
-      isOpen={true}
+      isOpen={isOpen}
       onClose={onClose}
       title={mode === "create" ? "Tambah Pelanggan Baru" : "Edit Pelanggan"}
       subtitle="Silakan isi form di bawah dengan benar"

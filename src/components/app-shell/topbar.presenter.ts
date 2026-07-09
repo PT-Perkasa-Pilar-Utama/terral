@@ -4,6 +4,9 @@ import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 
 type TopbarPresenter = {
+  notifOpen: boolean;
+  toggleNotif: () => void;
+  closeNotif: () => void;
   dropdownOpen: boolean;
   toggleDropdown: () => void;
   closeDropdown: () => void;
@@ -15,10 +18,20 @@ type TopbarPresenter = {
 
 export function useTopbarPresenter(): TopbarPresenter {
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
   const { user, logout } = useAuth();
 
-  const toggleDropdown = (): void => setDropdownOpen((prev) => !prev);
+  const toggleDropdown = (): void => {
+    setDropdownOpen((prev) => !prev);
+    if (notifOpen) setNotifOpen(false);
+  };
   const closeDropdown = (): void => setDropdownOpen(false);
+
+  const toggleNotif = (): void => {
+    setNotifOpen((prev) => !prev);
+    if (dropdownOpen) setDropdownOpen(false);
+  };
+  const closeNotif = (): void => setNotifOpen(false);
 
   const handleLogout = async (): Promise<void> => {
     closeDropdown();
@@ -36,6 +49,9 @@ export function useTopbarPresenter(): TopbarPresenter {
     .slice(0, 2);
 
   return {
+    notifOpen,
+    toggleNotif,
+    closeNotif,
     dropdownOpen,
     toggleDropdown,
     closeDropdown,

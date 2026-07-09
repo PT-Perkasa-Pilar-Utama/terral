@@ -93,24 +93,23 @@ export function DriversView(): JSX.Element {
         )}
       </PageContent>
 
-      {modalMode && (
-        <DriverModal
-          mode={modalMode}
-          driver={editingDriver}
-          isSubmitting={isSubmitting}
-          onClose={() => {
-            setModalMode(null);
-            setEditingDriver(null);
-          }}
-          onSubmit={(formData) => {
-            if (modalMode === "create") {
-              return handleCreate(formData);
-            } else {
-              return handleUpdate(formData);
-            }
-          }}
-        />
-      )}
+      <DriverModal
+        mode={modalMode || "create"}
+        isOpen={!!modalMode}
+        driver={editingDriver}
+        isSubmitting={isSubmitting}
+        onClose={() => {
+          setModalMode(null);
+          setEditingDriver(null);
+        }}
+        onSubmit={(formData) => {
+          if (modalMode === "create") {
+            return handleCreate(formData);
+          } else {
+            return handleUpdate(formData);
+          }
+        }}
+      />
 
       {deletingDriver && (
         <DeleteConfirmModal
