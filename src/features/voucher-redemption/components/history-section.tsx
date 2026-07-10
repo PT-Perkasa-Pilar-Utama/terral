@@ -1,7 +1,10 @@
 "use client";
 
-import { AlertCircle, Loader2, Search } from "lucide-react";
-import { useVoucherHistoryPresenter, type VoucherRedemptionRow } from "./voucher-history.presenter";
+import { AlertCircle, Loader2, QrCode, Search } from "lucide-react";
+import type { JSX } from "react";
+import Link from "next/link";
+import { useVoucherHistoryPresenter } from './voucher-history.presenter';
+import type { VoucherRedemptionRow } from './voucher-history.presenter';
 
 const currencyFormatter = new Intl.NumberFormat("id-ID", {
   style: "currency",
@@ -35,19 +38,35 @@ const VOUCHER_TYPE_LABEL: Record<VoucherRedemptionRow["type"], string> = {
   additional: "Voucher UJ Tambahan",
 };
 
-export function HistorySection() {
+type HistorySectionProps = {
+  // AC-28.01: the "Riwayat Pencairan" section carries a "Scan Voucher"
+  // button back to the scan page. Shown lg:hidden — on desktop both
+  // sections are already visible side by side, so it's mobile-only.
+  isMobileMode?: boolean;
+};
+
+export function HistorySection({ isMobileMode }: HistorySectionProps): JSX.Element {
   const { items, totals, isLoading, error, search, handleSearchChange, refetch } =
     useVoucherHistoryPresenter();
 
   return (
     <div className="flex flex-col h-full bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
       {/* Header */}
-      <div className="p-5 border-b border-gray-200">
-        <h2 className="text-base font-bold text-blue-800">RIWAYAT PENCAIRAN</h2>
-        <p className="text-sm text-slate-500 mt-1">
-          Semua pencairan uang jalan yang pernah kamu lakukan ada di sini. Cek atau lihat kembali
-          kode voucher yang sudah kamu klaim kapan saja.
-        </p>
+      <div className="p-5 border-b border-gray-200 flex items-start justify-between gap-3">
+        <div>
+          <h2 className="text-base font-bold text-blue-800">RIWAYAT PENCAIRAN</h2>
+          <p className="text-sm text-slate-500 mt-1">
+            Semua pencairan uang jalan yang pernah kamu lakukan ada di sini. Cek atau lihat kembali
+            kode voucher yang sudah kamu klaim kapan saja.
+          </p>
+        </div>
+        {isMobileMode && (
+          <Link href="/voucher-redemption" className="shrink-0 lg:hidden">
+            <button className="flex items-center justify-center gap-2 py-2 px-3 bg-white border border-gray-300 text-slate-700 rounded-md font-medium text-xs whitespace-nowrap hover:bg-slate-50 transition-colors">
+              <QrCode size={14} /> Scan Voucher
+            </button>
+          </Link>
+        )}
       </div>
 
       {/* Summary Cards — AC-28.01: Total Pencairan Voucher + Total Uang Jalan */}
@@ -85,53 +104,87 @@ export function HistorySection() {
       </div>
 
       {/* Body: loading / error / empty / table */}
-      {isLoading ? (
-        <div className="flex-1 flex flex-col items-center justify-center gap-2 py-16 text-slate-400">
-          <Loader2 size={24} className="animate-spin" />
-          <span className="text-sm">Memuat riwayat pencairan...</span>
-        </div>
-      ) : error ? (
-        <div className="flex-1 flex flex-col items-center justify-center gap-3 py-16 text-slate-500">
-          <AlertCircle size={24} className="text-red-500" />
-          <span className="text-sm">{error}</span>
-          <button
-            onClick={refetch}
-            className="text-xs font-medium text-blue-600 hover:text-blue-700 border border-blue-200 rounded-md px-3 py-1.5"
-          >
-            Coba Lagi
-          </button>
-        </div>
-      ) : items.length === 0 ? (
-        <div className="flex-1 flex flex-col items-center justify-center gap-1 py-16 text-slate-400">
-          <span className="text-sm font-medium">Belum ada riwayat pencairan</span>
-          {search && <span className="text-xs">Coba kata kunci pencarian lain</span>}
-        </div>
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm text-left">
-            <thead className="text-xs text-gray-500 bg-gray-50 border-b border-gray-200">
-              <tr>
-                <th className="px-4 py-3 font-semibold whitespace-nowrap">Jenis Voucher</th>
-                <th className="px-4 py-3 font-semibold whitespace-nowrap">Nomor Voucher</th>
-                <th className="px-4 py-3 font-semibold whitespace-nowrap">Tanggal Cetak</th>
-                <th className="px-4 py-3 font-semibold whitespace-nowrap">Tanggal Pencairan</th>
-                <th className="px-4 py-3 font-semibold whitespace-nowrap">Diterima Oleh</th>
-                <th className="px-4 py-3 font-semibold whitespace-nowrap">Dicairkan Oleh</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200">
-              {items.map((row) => (
-                <TableRow key={row.id} row={row} />
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <HistoryBody
+        isLoading={isLoading}
+        error={error}
+        items={items}
+        search={search}
+        refetch={refetch}
+      />
     </div>
   );
 }
 
-function TableRow({ row }: { row: VoucherRedemptionRow }) {
+type HistoryBodyProps = {
+  isLoading: boolean;
+  error: string | null;
+  items: VoucherRedemptionRow[];
+  search: string;
+  refetch: () => void;
+};
+
+function HistoryBody({ isLoading, error, items, search, refetch }: HistoryBodyProps): JSX.Element {
+  if (isLoading) {
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center gap-2 py-16 text-slate-400">
+        <Loader2 size={24} className="animate-spin" />
+        <span className="text-sm">Memuat riwayat pencairan...</span>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center gap-3 py-16 text-slate-500">
+        <AlertCircle size={24} className="text-red-500" />
+        <span className="text-sm">{error}</span>
+        <button
+          onClick={refetch}
+          className="text-xs font-medium text-blue-600 hover:text-blue-700 border border-blue-200 rounded-md px-3 py-1.5"
+        >
+          Coba Lagi
+        </button>
+      </div>
+    );
+  }
+
+  if (items.length === 0) {
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center gap-1 py-16 text-slate-400">
+        <span className="text-sm font-medium">Belum ada riwayat pencairan</span>
+        {search && <span className="text-xs">Coba kata kunci pencarian lain</span>}
+      </div>
+    );
+  }
+
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm text-left">
+        <thead className="text-xs text-gray-500 bg-gray-50 border-b border-gray-200">
+          <tr>
+            <th className="px-4 py-3 font-semibold whitespace-nowrap">Jenis Voucher</th>
+            <th className="px-4 py-3 font-semibold whitespace-nowrap">Nomor Voucher</th>
+            <th className="px-4 py-3 font-semibold whitespace-nowrap">Tanggal Cetak</th>
+            <th className="px-4 py-3 font-semibold whitespace-nowrap">Tanggal Pencairan</th>
+            <th className="px-4 py-3 font-semibold whitespace-nowrap">Diterima Oleh</th>
+            <th className="px-4 py-3 font-semibold whitespace-nowrap">Dicairkan Oleh</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-gray-200">
+          {items.map((row) => (
+            <TableRow key={row.id} row={row} />
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+type TableRowProps = {
+  row: VoucherRedemptionRow;
+};
+
+function TableRow({ row }: TableRowProps): JSX.Element {
   return (
     <tr className="hover:bg-slate-50 transition-colors text-slate-600">
       <td className="px-4 py-3 whitespace-nowrap">{VOUCHER_TYPE_LABEL[row.type]}</td>

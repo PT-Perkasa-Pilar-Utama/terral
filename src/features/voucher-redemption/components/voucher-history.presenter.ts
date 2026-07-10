@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { voucherRedemptionApi } from "../voucher-redemption.api";
+import { voucherRedemptionApi } from '../voucher-redemption.api';
+import type { VoucherHistoryResponseData } from '../voucher-redemption.api';
 
 export type VoucherRedemptionRow = {
   id: string;
@@ -27,9 +28,12 @@ const EMPTY_TOTALS: VoucherHistoryTotals = {
 
 // Maps 1:1 to the GET /documents/voucher-redemptions contract in
 // api-specs/04-documents.md.
-function mapResponse(data: any): { items: VoucherRedemptionRow[]; totals: VoucherHistoryTotals } {
+function mapResponse(data: VoucherHistoryResponseData): {
+  items: VoucherRedemptionRow[];
+  totals: VoucherHistoryTotals;
+} {
   return {
-    items: (data?.items ?? []).map((row: any) => ({
+    items: (data.items ?? []).map((row) => ({
       id: row.id,
       workOrderId: row.work_order_id,
       type: row.type,
@@ -41,13 +45,21 @@ function mapResponse(data: any): { items: VoucherRedemptionRow[]; totals: Vouche
       redeemedByName: row.redeemed_by_name ?? "-",
     })),
     totals: {
-      totalRedemptionsCount: data?.totals?.total_redemptions_count ?? 0,
-      totalRedeemedAmount: data?.totals?.total_redeemed_amount ?? 0,
+      totalRedemptionsCount: data.totals?.total_redemptions_count ?? 0,
+      totalRedeemedAmount: data.totals?.total_redeemed_amount ?? 0,
     },
   };
 }
 
-export function useVoucherHistoryPresenter() {
+export function useVoucherHistoryPresenter(): {
+  items: VoucherRedemptionRow[];
+  totals: VoucherHistoryTotals;
+  isLoading: boolean;
+  error: string | null;
+  search: string;
+  handleSearchChange: (value: string) => void;
+  refetch: () => void;
+} {
   const [items, setItems] = useState<VoucherRedemptionRow[]>([]);
   const [totals, setTotals] = useState<VoucherHistoryTotals>(EMPTY_TOTALS);
   const [isLoading, setIsLoading] = useState(true);
@@ -66,7 +78,11 @@ export function useVoucherHistoryPresenter() {
       });
 
       if (!res.ok) {
-        setError(res.error?.message || "Gagal memuat riwayat pencairan");
+        setError(res.error.message || "Gagal memuat riwayat pencairan");
+        return;
+      }
+      if (!res.data) {
+        setError("Gagal memuat riwayat pencairan");
         return;
       }
 
