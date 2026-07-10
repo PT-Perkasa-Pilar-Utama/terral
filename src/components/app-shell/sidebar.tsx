@@ -125,17 +125,19 @@ export default function Sidebar({ collapsed = false }: SidebarProps): React.JSX.
               ))}
             </ul>
 
-            <SidebarDivider />
-
-            <SidebarLink
-              href="/audit"
-              icon={ShieldCheck}
-              label="Audit Trail"
-              isActive={isAuditActive}
-              collapsed={collapsed}
-            />
-
-            {isSuperAdmin && <AdminMenu collapsed={collapsed} />}
+            {isSuperAdmin && (
+              <>
+                <SidebarDivider />
+                <SidebarLink
+                  href="/audit"
+                  icon={ShieldCheck}
+                  label="Audit Trail"
+                  isActive={isAuditActive}
+                  collapsed={collapsed}
+                />
+                <AdminMenu collapsed={collapsed} />
+              </>
+            )}
           </>
         )}
       </nav>

@@ -8,7 +8,7 @@ import {
   workOrderVolumes,
 } from "@/db/schema";
 import { eq, and, or, ilike, count, desc, asc, gte, lte, sql, ne } from "drizzle-orm";
-import { alias } from "drizzle-orm/pg-core";
+
 import type { Tx, QueryClient } from "./types";
 
 export type FindWorkOrdersParams = {
@@ -106,8 +106,30 @@ export async function findWorkOrders(
     orderByClause = sortDirection(workOrders.createdAt);
   }
 
-  const primaryVouchers = alias(vouchers, "primary_vouchers");
-  const additionalVouchers = alias(vouchers, "additional_vouchers");
+  const primaryVouchers = client
+    .selectDistinctOn([vouchers.workOrderId], {
+      id: vouchers.id,
+      workOrderId: vouchers.workOrderId,
+      type: vouchers.type,
+      status: vouchers.status,
+    })
+    .from(vouchers)
+    .where(and(eq(vouchers.type, "primary"), ne(vouchers.status, "invalidated")))
+    .orderBy(vouchers.workOrderId, desc(vouchers.issuedAt))
+    .as("primary_vouchers");
+
+  const additionalVouchers = client
+    .selectDistinctOn([vouchers.workOrderId], {
+      id: vouchers.id,
+      workOrderId: vouchers.workOrderId,
+      type: vouchers.type,
+      status: vouchers.status,
+      amount: vouchers.amount,
+    })
+    .from(vouchers)
+    .where(and(eq(vouchers.type, "additional"), ne(vouchers.status, "invalidated")))
+    .orderBy(vouchers.workOrderId, desc(vouchers.issuedAt))
+    .as("additional_vouchers");
 
   return await client
     .select({
@@ -145,22 +167,8 @@ export async function findWorkOrders(
     .innerJoin(vehicles, eq(workOrders.vehicleId, vehicles.id))
     .leftJoin(materials, eq(workOrders.materialId, materials.id))
     .leftJoin(workOrderVolumes, eq(workOrders.id, workOrderVolumes.workOrderId))
-    .leftJoin(
-      primaryVouchers,
-      and(
-        eq(workOrders.id, primaryVouchers.workOrderId),
-        eq(primaryVouchers.type, "primary"),
-        ne(primaryVouchers.status, "invalidated"),
-      ),
-    )
-    .leftJoin(
-      additionalVouchers,
-      and(
-        eq(workOrders.id, additionalVouchers.workOrderId),
-        eq(additionalVouchers.type, "additional"),
-        ne(additionalVouchers.status, "invalidated"),
-      ),
-    )
+    .leftJoin(primaryVouchers, eq(workOrders.id, primaryVouchers.workOrderId))
+    .leftJoin(additionalVouchers, eq(workOrders.id, additionalVouchers.workOrderId))
     .where(whereClause)
     .orderBy(orderByClause)
     .limit(params.limit)

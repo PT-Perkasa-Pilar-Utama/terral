@@ -27,7 +27,7 @@ export function TableHeader({ children }: { children: ReactNode }): JSX.Element 
 }
 
 export function TableBody({ children }: { children: ReactNode }): JSX.Element {
-  return <tbody className="divide-y divide-gray-200">{children}</tbody>;
+  return <tbody>{children}</tbody>;
 }
 
 export function TableRow({
@@ -37,7 +37,13 @@ export function TableRow({
   children: ReactNode;
   className?: string;
 }): JSX.Element {
-  return <tr className={`hover:bg-gray-100 transition-colors ${className}`}>{children}</tr>;
+  return (
+    <tr
+      className={`border-b border-gray-200 last:border-b-0 hover:bg-gray-100 transition-colors ${className}`}
+    >
+      {children}
+    </tr>
+  );
 }
 
 export function TableHead({

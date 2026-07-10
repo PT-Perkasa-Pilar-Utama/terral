@@ -1,9 +1,23 @@
 import type { JSX } from "react";
-import { ArrowUpDown, Calendar, Download } from "lucide-react";
+import { Download } from "lucide-react";
 import type { AuditTrailViewProps } from "./audit-trail.model";
 import Button from "@/components/button";
 import Pagination from "@/components/data-table/pagination";
 import { AutocompleteField } from "@/components/forms/autocomplete-field";
+import { Input } from "@/components/input";
+import { PageContainer } from "@/components/page-container";
+import { PageHeader } from "@/components/page-header";
+import { PageContent } from "@/components/page-content";
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableCell,
+  TableSortHead,
+  TableLoading,
+  TableEmpty,
+} from "@/components/table";
 
 const formatTimestamp = (iso: string): string => {
   const date = new Date(iso);
@@ -16,18 +30,6 @@ const formatTimestamp = (iso: string): string => {
   });
 };
 
-const SortableHeader = ({ label, onClick }: { label: string; onClick: () => void }) => (
-  <th
-    className="px-4 py-3 cursor-pointer hover:bg-gray-100 whitespace-nowrap font-semibold text-gray-600 group"
-    onClick={onClick}
-  >
-    <div className="flex items-center gap-1.5">
-      {label}
-      <ArrowUpDown className="w-3 h-3 text-gray-400 group-hover:text-gray-700 transition-colors" />
-    </div>
-  </th>
-);
-
 export function AuditTrailView({
   logs,
   isLoading,
@@ -36,6 +38,7 @@ export function AuditTrailView({
   exportError,
   filters,
   meta,
+  sort,
   onFilterChange,
   onExportExcel,
   onSort,
@@ -43,123 +46,142 @@ export function AuditTrailView({
   onLimitChange,
   searchRecordOptions,
 }: AuditTrailViewProps): JSX.Element {
-  const renderTableBody = () => {
+  const renderTableBody = (): JSX.Element | JSX.Element[] => {
     if (isLoading) {
-      return (
-        <tr>
-          <td colSpan={6} className="px-6 py-8 text-center text-gray-500">
-            Memuat data audit...
-          </td>
-        </tr>
-      );
+      return <TableLoading colSpan={6} />;
     }
 
     if (error !== null) {
-      return (
-        <tr>
-          <td colSpan={6} className="px-6 py-8 text-center text-red-500">
-            {error}
-          </td>
-        </tr>
-      );
+      return <TableEmpty colSpan={6} message={error} />;
     }
 
     if (logs.length === 0) {
-      return (
-        <tr>
-          <td colSpan={6} className="px-6 py-8 text-center text-gray-500">
-            Data audit tidak ditemukan
-          </td>
-        </tr>
-      );
+      return <TableEmpty colSpan={6} message="Data audit tidak ditemukan" />;
     }
 
     return logs.map((log) => (
-      <tr
-        key={log.id}
-        className="bg-white border-b border-gray-100 hover:bg-gray-50 transition-colors"
-      >
-        <td className="px-4 py-3 font-mono text-xs">{log.record_label}</td>
-        <td className="px-4 py-3">{log.user?.name ?? "—"}</td>
-        <td className="px-4 py-3">{log.field_label}</td>
-        <td className="px-4 py-3">{log.old_value}</td>
-        <td className="px-4 py-3">{log.new_value}</td>
-        <td className="px-4 py-3 whitespace-nowrap">{formatTimestamp(log.created_at)}</td>
-      </tr>
+      <TableRow key={log.id}>
+        <TableCell className="font-mono text-xs">{log.record_label}</TableCell>
+        <TableCell>{log.user?.name ?? "—"}</TableCell>
+        <TableCell>{log.field_label}</TableCell>
+        <TableCell>{log.old_value}</TableCell>
+        <TableCell>{log.new_value}</TableCell>
+        <TableCell className="whitespace-nowrap">{formatTimestamp(log.created_at)}</TableCell>
+      </TableRow>
     ));
   };
 
   return (
-    <div className="bg-white min-h-screen">
-      {/* Header */}
-      <div className="px-6 py-4 border-b border-gray-200">
-        <h1 className="text-xl font-bold text-red-600 uppercase tracking-wide">AUDIT TRAIL</h1>
-      </div>
+    <PageContainer>
+      <PageHeader parentTitle="AUDIT TRAIL" title="RIWAYAT PERUBAHAN DATA" hideBackButton={true} />
 
-      <div className="px-6 py-4 space-y-4">
-        <p className="text-sm text-gray-500">
-          Lacak riwayat perubahan data di seluruh sistem. Lihat siapa yang mengubah record, kapan
-          perubahan terjadi, dan informasi apa saja yang diperbarui.
-        </p>
-
+      <PageContent description="Lacak riwayat perubahan data di seluruh sistem. Lihat siapa yang mengubah record, kapan perubahan terjadi, dan informasi apa saja yang diperbarui.">
         {/* Filter Bar */}
-        <div className="flex items-stretch border border-gray-300 text-sm">
-          <div className="flex items-center border-r border-gray-300 w-56 shrink-0 px-3">
-            <AutocompleteField
-              variant="bare"
-              placeholder="Record ID"
-              value={filters.record_id}
-              onChange={(id: string | null) => onFilterChange("record_id", id ?? "")}
-              fetcher={searchRecordOptions}
-            />
+        <div className="px-4 sm:px-6 flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-4">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 flex-wrap flex-1">
+            {/* Record ID Autocomplete */}
+            <div className="relative w-full sm:w-72">
+              <AutocompleteField
+                placeholder="Record ID"
+                value={filters.record_id}
+                onChange={(id: string | null) => onFilterChange("record_id", id ?? "")}
+                fetcher={searchRecordOptions}
+              />
+            </div>
+
+            {/* Date Range */}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 bg-gray-50 w-full lg:w-auto">
+              <span className="font-medium text-sm text-gray-600 mr-1">Rentang Tanggal:</span>
+              <div className="flex items-center gap-2 w-full sm:w-auto">
+                <div className="flex-1 sm:w-36">
+                  <Input
+                    type="date"
+                    value={filters.date_from}
+                    onChange={(e) => onFilterChange("date_from", e.target.value)}
+                    className="text-sm w-full"
+                    aria-label="Tanggal dari"
+                  />
+                </div>
+                <span className="text-gray-400 shrink-0">-</span>
+                <div className="flex-1 sm:w-36">
+                  <Input
+                    type="date"
+                    value={filters.date_to}
+                    onChange={(e) => onFilterChange("date_to", e.target.value)}
+                    className="text-sm w-full"
+                    aria-label="Tanggal sampai"
+                  />
+                </div>
+              </div>
+            </div>
           </div>
 
-          {/* Date Range */}
-          <div className="flex items-center gap-2 px-3 py-2.5 border-r border-gray-300 min-w-[320px] shrink-0">
-            <Calendar className="w-4 h-4 text-gray-400 shrink-0" />
-            <input
-              type="date"
-              className="outline-none bg-transparent text-sm text-gray-700"
-              value={filters.date_from}
-              onChange={(e) => onFilterChange("date_from", e.target.value)}
-              aria-label="Tanggal dari"
-            />
-            <span className="text-gray-400 text-xs">–</span>
-            <input
-              type="date"
-              className="outline-none bg-transparent text-sm text-gray-700"
-              value={filters.date_to}
-              onChange={(e) => onFilterChange("date_to", e.target.value)}
-              aria-label="Tanggal sampai"
-            />
-          </div>
-
-          <div className="flex-1" />
-
-          <div className="flex flex-col items-end justify-center px-4 py-2 border-l border-gray-200 gap-1">
-            <Button type="button" variant="primary" onClick={onExportExcel} disabled={isExporting}>
-              <Download className="w-4 h-4" />
+          <div className="flex flex-col w-full xl:w-auto gap-1">
+            <Button
+              type="button"
+              variant="primary"
+              onClick={onExportExcel}
+              disabled={isExporting}
+              className="w-full xl:w-auto py-2"
+            >
+              <Download size={16} className="mr-2" />
               {isExporting ? "Exporting..." : "Export Excel"}
             </Button>
-            {exportError !== null && <p className="text-xs text-red-500">{exportError}</p>}
+            {exportError !== null && (
+              <p className="text-xs text-red-500 text-right">{exportError}</p>
+            )}
           </div>
         </div>
 
-        <div className="overflow-x-auto border-t border-gray-200">
-          <table className="w-full text-sm text-left text-gray-700">
-            <thead className="text-xs bg-gray-50 border-b border-gray-200">
-              <tr>
-                <SortableHeader label="Record ID" onClick={() => onSort("record_label")} />
-                <SortableHeader label="User" onClick={() => onSort("user.name")} />
-                <SortableHeader label="Field Changed" onClick={() => onSort("field_label")} />
-                <SortableHeader label="Old Value" onClick={() => onSort("old_value")} />
-                <SortableHeader label="New Value" onClick={() => onSort("new_value")} />
-                <SortableHeader label="Timeline" onClick={() => onSort("created_at")} />
-              </tr>
-            </thead>
-            <tbody>{renderTableBody()}</tbody>
-          </table>
-        </div>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableSortHead
+                isActive={sort.column === "record_label"}
+                sortOrder={sort.direction}
+                onSort={() => onSort("record_label")}
+              >
+                Record ID
+              </TableSortHead>
+              <TableSortHead
+                isActive={sort.column === "user.name"}
+                sortOrder={sort.direction}
+                onSort={() => onSort("user.name")}
+              >
+                User
+              </TableSortHead>
+              <TableSortHead
+                isActive={sort.column === "field_label"}
+                sortOrder={sort.direction}
+                onSort={() => onSort("field_label")}
+              >
+                Field Changed
+              </TableSortHead>
+              <TableSortHead
+                isActive={sort.column === "old_value"}
+                sortOrder={sort.direction}
+                onSort={() => onSort("old_value")}
+              >
+                Old Value
+              </TableSortHead>
+              <TableSortHead
+                isActive={sort.column === "new_value"}
+                sortOrder={sort.direction}
+                onSort={() => onSort("new_value")}
+              >
+                New Value
+              </TableSortHead>
+              <TableSortHead
+                isActive={sort.column === "created_at"}
+                sortOrder={sort.direction}
+                onSort={() => onSort("created_at")}
+              >
+                Timeline
+              </TableSortHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>{renderTableBody()}</TableBody>
+        </Table>
 
         {logs.length > 0 && (
           <div className="pb-4 pt-4 border-t border-gray-200">
@@ -172,7 +194,7 @@ export function AuditTrailView({
             />
           </div>
         )}
-      </div>
-    </div>
+      </PageContent>
+    </PageContainer>
   );
 }
