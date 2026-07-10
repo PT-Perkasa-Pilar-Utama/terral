@@ -9,15 +9,16 @@ import { useRef } from "react";
 export type MasterDataFilterBarProps = {
   searchQuery: string;
   setSearchQuery: (val: string) => void;
-  onImport?: (file: File) => void;
-  onExport?: () => void;
+  onImport?: ((file: File) => void) | undefined;
+  onExport?: (() => void) | undefined;
   onCreateClick: () => void;
-  isSubmitting?: boolean;
-  itemName?: string;
-  importLabel?: string;
-  exportLabel?: string;
-  searchPlaceholder?: string;
-  customFilter?: React.ReactNode;
+  isSubmitting?: boolean | undefined;
+  itemName?: string | undefined;
+  importLabel?: string | undefined;
+  exportLabel?: string | undefined;
+  searchPlaceholder?: string | undefined;
+  customFilter?: React.ReactNode | undefined;
+  onDownloadTemplate?: (() => void) | undefined;
 };
 
 export default function MasterDataFilterBar({
@@ -32,6 +33,7 @@ export default function MasterDataFilterBar({
   exportLabel,
   searchPlaceholder = "Cari di sini...",
   customFilter,
+  onDownloadTemplate,
 }: MasterDataFilterBarProps): JSX.Element {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -66,6 +68,18 @@ export default function MasterDataFilterBar({
         </div>
 
         <div className="flex flex-col sm:flex-row items-center gap-3 w-full xl:w-auto">
+          {onDownloadTemplate && (
+            <Button
+              variant="outline"
+              onClick={onDownloadTemplate}
+              disabled={isSubmitting}
+              title={isSubmitting ? "Sedang memproses" : undefined}
+              className="w-full sm:w-auto whitespace-nowrap"
+            >
+              <Download size={16} /> Download Template
+            </Button>
+          )}
+
           {onExport && (
             <Button
               variant="outline"

@@ -2,16 +2,10 @@
 
 import type { JSX } from "react";
 import { useTravelAllowanceRatesPresenter } from "./travel-allowance-rates.presenter";
-import { PageContainer } from "@/components/page-container";
-import { PageHeader } from "@/components/page-header";
-import { PageContent } from "@/components/page-content";
-import Pagination from "@/components/data-table/pagination";
-import MasterDataFilterBar from "@/features/master-data/components/master-data-filter-bar";
+import MasterDataPageTemplate from "@/features/master-data/components/master-data-page";
 import TravelAllowanceRateTable from "./travel-allowance-rates-impl/travel-allowance-rate-table";
 import TravelAllowanceRateModal from "./travel-allowance-rates-impl/travel-allowance-rate-modal";
 import { DeleteConfirmModal } from "@/components/delete-confirm-modal";
-import { Download } from "lucide-react";
-import Button from "@/components/button";
 
 export default function TravelAllowanceRatesView(): JSX.Element {
   const {
@@ -40,39 +34,27 @@ export default function TravelAllowanceRatesView(): JSX.Element {
   } = useTravelAllowanceRatesPresenter();
 
   return (
-    <PageContainer>
-      <PageHeader parentTitle="MASTER DATA" title="DATA UANG JALAN" hideBackButton />
-
-      <PageContent>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 px-4 sm:px-6 mb-6">
-          <p className="text-sm text-gray-500">
-            Halaman ini memungkinkan Anda untuk memantau perubahan data uang jalan secara
-            menyeluruh.
-          </p>
-          <Button
-            variant="outline"
-            onClick={handleDownloadTemplate}
-            disabled={isSubmitting}
-            title={isSubmitting ? "Sedang memproses" : undefined}
-            className="w-full sm:w-auto whitespace-nowrap shrink-0"
-          >
-            <Download size={16} /> Download Template
-          </Button>
-        </div>
-
-        <MasterDataFilterBar
-          searchQuery={searchQuery}
-          setSearchQuery={setSearchQuery}
-          onImport={handleImport}
-          onExport={handleExport}
-          onCreateClick={() => setModalMode("create")}
-          isSubmitting={isSubmitting}
-          itemName="Uang Jalan"
-          exportLabel="Export Uang Jalan"
-          importLabel="Import File Uang Jalan"
-          searchPlaceholder="Cari Lokasi Asal, Tujuan, atau Kategori Kendaraan..."
-        />
-
+    <>
+      <MasterDataPageTemplate
+        title="DATA UANG JALAN"
+        description="Halaman ini memungkinkan Anda untuk memantau perubahan data uang jalan secara menyeluruh."
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+        onImport={handleImport}
+        onExport={handleExport}
+        onDownloadTemplate={handleDownloadTemplate}
+        onCreateClick={() => setModalMode("create")}
+        isSubmitting={isSubmitting}
+        itemName="Uang Jalan"
+        exportLabel="Export Uang Jalan"
+        importLabel="Import File Uang Jalan"
+        searchPlaceholder="Cari Lokasi Asal, Tujuan, atau Kategori Kendaraan..."
+        totalCount={totalCount}
+        page={page}
+        limit={limit}
+        setPage={setPage}
+        setLimit={setLimit}
+      >
         <TravelAllowanceRateTable
           data={data}
           isLoading={isLoading}
@@ -84,17 +66,7 @@ export default function TravelAllowanceRatesView(): JSX.Element {
             setDeletingRate(rate);
           }}
         />
-
-        {totalCount > 0 && (
-          <Pagination
-            page={page}
-            limit={limit}
-            totalCount={totalCount}
-            onPageChange={setPage}
-            onLimitChange={setLimit}
-          />
-        )}
-      </PageContent>
+      </MasterDataPageTemplate>
 
       <TravelAllowanceRateModal
         mode={modalMode || "create"}
@@ -133,6 +105,6 @@ export default function TravelAllowanceRatesView(): JSX.Element {
           onConfirm={handleDelete}
         />
       )}
-    </PageContainer>
+    </>
   );
 }

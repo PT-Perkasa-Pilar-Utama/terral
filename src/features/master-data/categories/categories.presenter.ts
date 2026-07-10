@@ -7,13 +7,9 @@ import { downloadBlob, validateExcelFile, formatImportValidationError } from "@/
 import type { Category, CategoryCreate } from "@/modules/master-data/master-data.schema";
 import { useMasterDataError } from "@/hooks/use-master-data-error";
 import { CATEGORY_TYPE_LABELS } from "./categories-impl/types";
-import type { CategoryTypeEnum } from "./categories-impl/types";
-
 export type CategoriesPresenterReturn = {
   data: Category[];
   isLoading: boolean;
-  activeTab: CategoryTypeEnum | "";
-  setActiveTab: (tab: CategoryTypeEnum | "") => void;
   page: number;
   limit: number;
   totalCount: number;
@@ -51,7 +47,6 @@ export function useCategoriesPresenter(): CategoriesPresenterReturn {
   const [isLoading, setIsLoading] = useState(true);
   const [totalCount, setTotalCount] = useState(0);
 
-  const [activeTab, setActiveTab] = useState<CategoryTypeEnum | "">("");
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
 
@@ -74,15 +69,10 @@ export function useCategoriesPresenter(): CategoriesPresenterReturn {
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  // Reset page when tab changes
-  useEffect(() => {
-    setPage(1);
-  }, [activeTab]);
-
   // Fetch list
   const fetchList = useCallback(async () => {
     setIsLoading(true);
-    const result = await categoriesApi.list(activeTab !== "" ? { type: activeTab } : undefined);
+    const result = await categoriesApi.list();
 
     if (result.ok) {
       let filteredData = result.data.data;
@@ -107,7 +97,7 @@ export function useCategoriesPresenter(): CategoriesPresenterReturn {
       toast?.error(result.error?.message || "Gagal memuat daftar kategori");
     }
     setIsLoading(false);
-  }, [activeTab, page, limit, debouncedQuery, toast]);
+  }, [page, limit, debouncedQuery, toast]);
 
   useEffect(() => {
     fetchList();
@@ -225,8 +215,6 @@ export function useCategoriesPresenter(): CategoriesPresenterReturn {
   return {
     data,
     isLoading,
-    activeTab,
-    setActiveTab,
     page,
     limit,
     totalCount,

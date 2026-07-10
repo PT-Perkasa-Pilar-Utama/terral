@@ -2,16 +2,10 @@
 
 import type { JSX } from "react";
 import { useCustomersPresenter } from "./customers.presenter";
-import { PageContainer } from "@/components/page-container";
-import { PageHeader } from "@/components/page-header";
-import { PageContent } from "@/components/page-content";
-import Pagination from "@/components/data-table/pagination";
-import MasterDataFilterBar from "@/features/master-data/components/master-data-filter-bar";
+import MasterDataPageTemplate from "@/features/master-data/components/master-data-page";
 import CustomerTable from "./customers-impl/customer-table";
 import CustomerModal from "./customers-impl/customer-modal";
 import { DeleteConfirmModal } from "@/components/delete-confirm-modal";
-import { Download } from "lucide-react";
-import Button from "@/components/button";
 
 export default function CustomersView(): JSX.Element {
   const {
@@ -41,36 +35,26 @@ export default function CustomersView(): JSX.Element {
   } = useCustomersPresenter();
 
   return (
-    <PageContainer>
-      <PageHeader parentTitle="MASTER DATA" title="DATA PELANGGAN" hideBackButton />
-
-      <PageContent>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 px-4 sm:px-6 mb-6">
-          <p className="text-sm text-gray-500">
-            Halaman ini memungkinkan Anda untuk memantau perubahan data pelanggan secara menyeluruh.
-          </p>
-          <Button
-            variant="outline"
-            onClick={handleDownloadTemplate}
-            disabled={isSubmitting}
-            className="w-full sm:w-auto whitespace-nowrap shrink-0"
-          >
-            <Download size={16} /> Download Template
-          </Button>
-        </div>
-
-        <MasterDataFilterBar
-          searchQuery={searchQuery}
-          setSearchQuery={setSearchQuery}
-          onImport={handleImport}
-          onExport={handleExport}
-          onCreateClick={() => setModalMode("create")}
-          isSubmitting={isSubmitting}
-          itemName="Pelanggan"
-          exportLabel="Export Data Pelanggan"
-          importLabel="Import Data Pelanggan"
-        />
-
+    <>
+      <MasterDataPageTemplate
+        title="DATA PELANGGAN"
+        description="Halaman ini memungkinkan Anda untuk memantau perubahan data pelanggan secara menyeluruh."
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+        onImport={handleImport}
+        onExport={handleExport}
+        onDownloadTemplate={handleDownloadTemplate}
+        onCreateClick={() => setModalMode("create")}
+        isSubmitting={isSubmitting}
+        itemName="Pelanggan"
+        exportLabel="Export Data Pelanggan"
+        importLabel="Import Data Pelanggan"
+        totalCount={totalCount}
+        page={page}
+        limit={limit}
+        setPage={setPage}
+        setLimit={setLimit}
+      >
         <CustomerTable
           data={data}
           isLoading={isLoading}
@@ -82,17 +66,7 @@ export default function CustomersView(): JSX.Element {
             setDeletingCustomer(customer);
           }}
         />
-
-        {totalCount > 0 && (
-          <Pagination
-            page={page}
-            limit={limit}
-            totalCount={totalCount}
-            onPageChange={setPage}
-            onLimitChange={setLimit}
-          />
-        )}
-      </PageContent>
+      </MasterDataPageTemplate>
 
       <CustomerModal
         mode={modalMode || "create"}
@@ -124,6 +98,6 @@ export default function CustomersView(): JSX.Element {
           onConfirm={handleDelete}
         />
       )}
-    </PageContainer>
+    </>
   );
 }

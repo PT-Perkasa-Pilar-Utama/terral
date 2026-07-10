@@ -12,8 +12,6 @@ import { SideModal } from "@/components/side-modal";
 
 import type { Category } from "@/modules/master-data/master-data.schema";
 import { CATEGORY_TYPES } from "./types";
-import type { CategoryTypeEnum } from "./types";
-
 const formSchema = categoryCreateSchema;
 export type FormData = z.infer<typeof formSchema>;
 
@@ -21,7 +19,6 @@ export type CategoryModalProps = {
   isOpen: boolean;
   mode: "create" | "edit";
   category: Category | null;
-  defaultCategoryType?: CategoryTypeEnum | "";
 
   isSubmitting: boolean;
   onClose: () => void;
@@ -32,7 +29,6 @@ export default function CategoryModal({
   isOpen,
   mode,
   category,
-  defaultCategoryType,
 
   isSubmitting,
   onClose,
@@ -47,6 +43,7 @@ export default function CategoryModal({
   } = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      type: "" as never,
       name: "",
     },
   });
@@ -59,11 +56,11 @@ export default function CategoryModal({
       });
     } else {
       reset({
-        ...(defaultCategoryType ? { type: defaultCategoryType } : {}),
+        type: "" as never,
         name: "",
       });
     }
-  }, [mode, category, defaultCategoryType, reset]);
+  }, [mode, category, reset]);
 
   const onFormSubmit = async (data: FormData) => {
     const result = await onSubmit(data);
