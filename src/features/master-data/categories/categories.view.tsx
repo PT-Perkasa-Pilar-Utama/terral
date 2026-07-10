@@ -109,6 +109,7 @@ export default function CategoriesView(): JSX.Element {
         mode={modalMode || "create"}
         isOpen={!!modalMode}
         category={editingCategory}
+        defaultCategoryType={activeTab}
         isSubmitting={isSubmitting}
         onClose={() => {
           setModalMode(null);
