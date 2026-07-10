@@ -11,12 +11,13 @@ import type { LoginInput } from "./login.schema";
 import { apiFetch } from "@/lib/api-client";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
+import type { Role } from "@terral/shared";
 
 type LoginUser = {
   id: string;
   name: string;
   username: string;
-  role: "fieldman_1" | "fieldman_2" | "super_admin" | "cashier";
+  role: Role;
 };
 
 export type LoginPresenter = {
