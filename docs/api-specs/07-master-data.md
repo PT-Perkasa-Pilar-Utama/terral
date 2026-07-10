@@ -526,13 +526,13 @@ Path: `/master-data/categories`. The table and seed land in Sprint 3 (TL prep) a
 
 `type` values and their UI labels (AC-25.01):
 
-| `type`     | UI column label             |
-| ---------- | --------------------------- |
-| `customer` | Kategori Pelanggan          |
-| `supplier` | Kategori Pemasok            |
-| `material` | Kategori Barang dan Jasa    |
-| `vehicle`  | Kategori Kendaraan          |
-| `unit`     | Kategori Unit Jual dan Beli |
+| `type`     | UI column label    |
+| ---------- | ------------------ |
+| `customer` | PELANGGAN          |
+| `supplier` | PEMASOK            |
+| `material` | BARANG DAN JASA    |
+| `vehicle`  | KENDARAAN          |
+| `unit`     | UNIT JUAL DAN BELI |
 
 ### GET /master-data/categories query parameters
 
