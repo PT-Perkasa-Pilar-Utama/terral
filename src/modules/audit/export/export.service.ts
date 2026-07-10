@@ -148,7 +148,7 @@ export async function exportService(
         Kolom: field ? (FIELD_LABEL_MAP[field] ?? field) : "-",
         "Nilai Lama": field ? oldFormatted : "-",
         "Nilai Baru": field ? newFormatted : "-",
-        "Alamat IP": row.ipAddress ?? "-",
+        "Alamat IP": row.ipAddress,
       };
 
       if (include_raw) {
