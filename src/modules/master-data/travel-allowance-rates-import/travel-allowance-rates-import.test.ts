@@ -1,12 +1,12 @@
 import { describe, it, expect, beforeEach, mock } from "bun:test";
-import { locations, categories } from "@/db/schema";
+import { locations, categories, travelAllowanceRates } from "@/db/schema";
 
-let mockLocResult: Array<{ id: string; name: string }> = [];
-let mockCatResult: Array<{ id: string; name: string }> = [];
-let mockExistingRate: unknown = null;
+let mockFindLocationResult: unknown = null;
+let mockFindCategoryResult: unknown = null;
+let mockFindRateResult: unknown = null;
 
 const mockInsertRate = mock(
-  (_vals?: {
+  (vals: {
     originLocationId: string;
     destinationLocationId: string;
     vehicleCategoryId: string;
@@ -15,8 +15,11 @@ const mockInsertRate = mock(
   }) =>
     Promise.resolve({
       id: "new-rate-uuid",
-      amount: "500000.00",
-      currency: "IDR",
+      originLocationId: vals.originLocationId,
+      destinationLocationId: vals.destinationLocationId,
+      vehicleCategoryId: vals.vehicleCategoryId,
+      amount: vals.amount,
+      currency: vals.currency,
       isActive: true,
     }),
 );
@@ -38,19 +41,20 @@ const mockDb = {
   select: mock((_fields?: unknown) => {
     return {
       from: (table: unknown) => ({
-        where: (_condition: unknown) => {
+        where: () => {
           let res: unknown[] = [];
           if (table === locations) {
-            res = mockLocResult;
+            res = mockFindLocationResult ? [mockFindLocationResult] : [];
           } else if (table === categories) {
-            res = mockCatResult;
-          } else if (mockExistingRate) {
-            res = [mockExistingRate];
+            res = mockFindCategoryResult ? [mockFindCategoryResult] : [];
+          } else if (table === travelAllowanceRates) {
+            res = mockFindRateResult ? [mockFindRateResult] : [];
           }
           const p = Promise.resolve(res);
-          return Object.assign(p, {
-            limit: () => p,
+          const mockQuery = Object.assign(p, {
+            limit: () => mockQuery,
           });
+          return mockQuery;
         },
       }),
     };
@@ -82,44 +86,24 @@ describe("travelAllowanceRatesImportService", () => {
     mockInsertRate.mockClear();
     mockAuditLog.mockClear();
     mockInvalidateCacheNamespace.mockClear();
-    mockLocResult = [];
-    mockCatResult = [];
-    mockExistingRate = null;
+    mockFindLocationResult = null;
+    mockFindCategoryResult = null;
+    mockFindRateResult = null;
   });
 
-  it("successfully imports rates", async () => {
-    mockLocResult = [{ id: "loc-1", name: "CIANJUR" }];
-    mockCatResult = [{ id: "cat-1", name: "DTT BU" }];
+  it("successfully imports travel allowance rates", async () => {
+    mockFindLocationResult = { id: "loc-1", name: "Cianjur", isActive: true };
+    mockFindCategoryResult = { id: "cat-1", name: "Tronton", type: "vehicle", isActive: true };
 
     const headers = ["Nama Asal", "Nama Tujuan", "Kategori Kendaraan", "Nominal Uang Jalan"];
     const data = [
       {
         "Nama Asal": "Cianjur",
         "Nama Tujuan": "Ciawi",
-        "Kategori Kendaraan": "DTT BU",
-        "Nominal Uang Jalan": "500000",
+        "Kategori Kendaraan": "Tronton",
+        "Nominal Uang Jalan": "150000",
       },
     ];
-    // For mock response of second location select:
-    mockDb.select = mock((_fields?: unknown) => {
-      return {
-        from: (table: unknown) => ({
-          where: (_condition: unknown) => {
-            let res: unknown[] = [];
-            if (table === locations) {
-              res = [{ id: "loc-1", name: "CIANJUR" }];
-            } else if (table === categories) {
-              res = [{ id: "cat-1", name: "DTT BU" }];
-            }
-            const p = Promise.resolve(res);
-            return Object.assign(p, {
-              limit: () => p,
-            });
-          },
-        }),
-      };
-    });
-
     const buffer = await exportToExcel("Sheet1", headers, data);
 
     const result = await travelAllowanceRatesImportService({
@@ -127,10 +111,90 @@ describe("travelAllowanceRatesImportService", () => {
       actorId: "admin-uuid",
       ipAddress: "127.0.0.1",
     });
-
     expect(result.imported).toBe(1);
     expect(mockInsertRate).toHaveBeenCalledTimes(1);
     expect(mockAuditLog).toHaveBeenCalledTimes(1);
     expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:travel-allowance-rates:*");
+  });
+
+  it("throws BadRequestError on empty file", async () => {
+    const buffer = await exportToExcel("Sheet1", [], []);
+    expect(
+      travelAllowanceRatesImportService({
+        fileBuffer: buffer,
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toHaveProperty("code", "INVALID_FILE_FORMAT");
+  });
+
+  it("throws InvalidImportDataError when origin equals destination", async () => {
+    const headers = ["Nama Asal", "Nama Tujuan", "Kategori Kendaraan", "Nominal Uang Jalan"];
+    const data = [
+      {
+        "Nama Asal": "Ciawi",
+        "Nama Tujuan": "Ciawi",
+        "Kategori Kendaraan": "Tronton",
+        "Nominal Uang Jalan": "150000",
+      },
+    ];
+    const buffer = await exportToExcel("Sheet1", headers, data);
+    expect(
+      travelAllowanceRatesImportService({
+        fileBuffer: buffer,
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toHaveProperty("code", "INVALID_IMPORT_DATA");
+  });
+
+  it("throws InvalidImportDataError when locations are not found", async () => {
+    mockFindLocationResult = null; // locations not found
+    const headers = ["Nama Asal", "Nama Tujuan", "Kategori Kendaraan", "Nominal Uang Jalan"];
+    const data = [
+      {
+        "Nama Asal": "Cianjur",
+        "Nama Tujuan": "Ciawi",
+        "Kategori Kendaraan": "Tronton",
+        "Nominal Uang Jalan": "150000",
+      },
+    ];
+    const buffer = await exportToExcel("Sheet1", headers, data);
+    expect(
+      travelAllowanceRatesImportService({
+        fileBuffer: buffer,
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toHaveProperty("code", "INVALID_IMPORT_DATA");
+  });
+
+  it("throws InvalidImportDataError on DB duplicate active triple key", async () => {
+    mockFindLocationResult = { id: "loc-1", name: "Cianjur", isActive: true };
+    mockFindCategoryResult = { id: "cat-1", name: "Tronton", type: "vehicle", isActive: true };
+    mockFindRateResult = {
+      id: "rate-1",
+      originLocationId: "loc-1",
+      destinationLocationId: "loc-1",
+      vehicleCategoryId: "cat-1",
+    };
+
+    const headers = ["Nama Asal", "Nama Tujuan", "Kategori Kendaraan", "Nominal Uang Jalan"];
+    const data = [
+      {
+        "Nama Asal": "Cianjur",
+        "Nama Tujuan": "Ciawi",
+        "Kategori Kendaraan": "Tronton",
+        "Nominal Uang Jalan": "150000",
+      },
+    ];
+    const buffer = await exportToExcel("Sheet1", headers, data);
+    expect(
+      travelAllowanceRatesImportService({
+        fileBuffer: buffer,
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toHaveProperty("code", "INVALID_IMPORT_DATA");
   });
 });

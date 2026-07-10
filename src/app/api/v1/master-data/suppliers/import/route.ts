@@ -4,6 +4,8 @@ import { suppliersImportHandler } from "@/modules/master-data/suppliers-import/s
 /**
  * Pemasok — import list from Excel (Super Admin only)
  * @tag master-data
+ * @body SuppliersImportRequest
+ * @response SuppliersImportResponse
  * @auth bearer
  * @openapi
  */

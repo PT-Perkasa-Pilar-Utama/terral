@@ -4,6 +4,8 @@ import { vehiclesExportHandler } from "@/modules/master-data/vehicles-export/veh
 /**
  * Kendaraan — export active vehicles to Excel (Super Admin only)
  * @tag master-data
+ * @body VehiclesExportRequest
+ * @response VehiclesExportResponse
  * @auth bearer
  * @openapi
  */

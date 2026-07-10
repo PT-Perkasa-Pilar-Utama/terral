@@ -6,7 +6,12 @@ import {
   getNextSupplierCode,
   insertSupplier,
 } from "../master-data.repository";
-import { parseExcel, InvalidImportDataError, BadRequestError } from "../bulk/bulk.utils";
+import {
+  parseExcel,
+  InvalidImportDataError,
+  BadRequestError,
+  mergeAndSortConflicts,
+} from "../bulk/bulk.utils";
 import { auditService } from "@/modules/audit/audit.service";
 import { invalidateCacheNamespace } from "@/lib/cache";
 import { supplierCreateSchema } from "../master-data.schema";
@@ -173,15 +178,9 @@ export async function suppliersImportService(
       }
     }
 
-    const allValidationConflicts = [...validationConflicts, ...dbConflictsValidation].sort(
-      (a, b) => a.row - b.row,
-    );
-    const allDuplicateConflicts = [...duplicateConflicts, ...dbConflictsDuplicate].sort(
-      (a, b) => a.row - b.row,
-    );
-
-    const allConflicts = [...allValidationConflicts, ...allDuplicateConflicts].sort(
-      (a, b) => a.row - b.row,
+    const allConflicts = mergeAndSortConflicts(
+      [...validationConflicts, ...dbConflictsValidation],
+      [...duplicateConflicts, ...dbConflictsDuplicate],
     );
     if (allConflicts.length > 0) {
       throw new InvalidImportDataError(allConflicts);

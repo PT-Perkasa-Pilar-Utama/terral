@@ -2226,8 +2226,126 @@
           "data"
         ]
       },
-      "DriversImportRequest": {},
-      "DriversImportResponse": {},
+      "driversExportRequestSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "DriversExportResponse": {},
+      "driversExportResponseSchema": {},
+      "DriversImportRequest": {
+        "type": "object",
+        "properties": {}
+      },
+      "driversImportRequestSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "DriversImportResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "imported": {
+                "type": "number"
+              },
+              "skipped": {
+                "type": "number"
+              },
+              "conflicts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "row": {
+                      "type": "number"
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "row",
+                    "key",
+                    "message"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "imported",
+              "skipped",
+              "conflicts"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "driversImportResponseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "imported": {
+                "type": "number"
+              },
+              "skipped": {
+                "type": "number"
+              },
+              "conflicts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "row": {
+                      "type": "number"
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "row",
+                    "key",
+                    "message"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "imported",
+              "skipped",
+              "conflicts"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
       "driversListQuerySchema": {
         "type": "object",
         "properties": {
@@ -2331,6 +2449,12 @@
           "meta"
         ]
       },
+      "driversTemplateRequestSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "DriversTemplateResponse": {},
+      "driversTemplateResponseSchema": {},
       "driversUpdateRequest": {
         "$ref": "#/components/schemas/driverPatchSchema"
       },
@@ -2600,6 +2724,126 @@
           "data"
         ]
       },
+      "locationsExportRequestSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "LocationsExportResponse": {},
+      "locationsExportResponseSchema": {},
+      "LocationsImportRequest": {
+        "type": "object",
+        "properties": {}
+      },
+      "locationsImportRequestSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "LocationsImportResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "imported": {
+                "type": "number"
+              },
+              "skipped": {
+                "type": "number"
+              },
+              "conflicts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "row": {
+                      "type": "number"
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "row",
+                    "key",
+                    "message"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "imported",
+              "skipped",
+              "conflicts"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "locationsImportResponseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "imported": {
+                "type": "number"
+              },
+              "skipped": {
+                "type": "number"
+              },
+              "conflicts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "row": {
+                      "type": "number"
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "row",
+                    "key",
+                    "message"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "imported",
+              "skipped",
+              "conflicts"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
       "locationsListQuerySchema": {
         "type": "object",
         "properties": {
@@ -2704,6 +2948,12 @@
           "meta"
         ]
       },
+      "locationsTemplateRequestSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "LocationsTemplateResponse": {},
+      "locationsTemplateResponseSchema": {},
       "locationsUpdateRequest": {
         "$ref": "#/components/schemas/locationPatchSchema"
       },
@@ -4064,6 +4314,126 @@
           "data"
         ]
       },
+      "suppliersExportRequestSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "SuppliersExportResponse": {},
+      "suppliersExportResponseSchema": {},
+      "SuppliersImportRequest": {
+        "type": "object",
+        "properties": {}
+      },
+      "suppliersImportRequestSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "SuppliersImportResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "imported": {
+                "type": "number"
+              },
+              "skipped": {
+                "type": "number"
+              },
+              "conflicts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "row": {
+                      "type": "number"
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "row",
+                    "key",
+                    "message"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "imported",
+              "skipped",
+              "conflicts"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "suppliersImportResponseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "imported": {
+                "type": "number"
+              },
+              "skipped": {
+                "type": "number"
+              },
+              "conflicts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "row": {
+                      "type": "number"
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "row",
+                    "key",
+                    "message"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "imported",
+              "skipped",
+              "conflicts"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
       "suppliersListQuerySchema": {
         "type": "object",
         "properties": {
@@ -4133,6 +4503,12 @@
           "meta"
         ]
       },
+      "suppliersTemplateRequestSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "SuppliersTemplateResponse": {},
+      "suppliersTemplateResponseSchema": {},
       "suppliersUpdateRequest": {},
       "suppliersUpdateRequestSchema": {
         "$ref": "#/components/schemas/supplierPatchSchema"
@@ -4393,6 +4769,126 @@
           "data"
         ]
       },
+      "travelAllowanceRatesExportRequestSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "TravelAllowanceRatesExportResponse": {},
+      "travelAllowanceRatesExportResponseSchema": {},
+      "TravelAllowanceRatesImportRequest": {
+        "type": "object",
+        "properties": {}
+      },
+      "travelAllowanceRatesImportRequestSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "TravelAllowanceRatesImportResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "imported": {
+                "type": "number"
+              },
+              "skipped": {
+                "type": "number"
+              },
+              "conflicts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "row": {
+                      "type": "number"
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "row",
+                    "key",
+                    "message"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "imported",
+              "skipped",
+              "conflicts"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "travelAllowanceRatesImportResponseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "imported": {
+                "type": "number"
+              },
+              "skipped": {
+                "type": "number"
+              },
+              "conflicts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "row": {
+                      "type": "number"
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "row",
+                    "key",
+                    "message"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "imported",
+              "skipped",
+              "conflicts"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
       "TravelAllowanceRatesListResponse": {
         "type": "object",
         "properties": {
@@ -4563,6 +5059,12 @@
           "data"
         ]
       },
+      "travelAllowanceRatesTemplateRequestSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "TravelAllowanceRatesTemplateResponse": {},
+      "travelAllowanceRatesTemplateResponseSchema": {},
       "TravelAllowanceRatesUpdateRequest": {
         "$ref": "#/components/schemas/travelAllowanceRatePatchSchema"
       },
@@ -5348,8 +5850,126 @@
           "data"
         ]
       },
-      "VehiclesImportRequest": {},
-      "VehiclesImportResponse": {},
+      "vehiclesExportRequestSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "VehiclesExportResponse": {},
+      "vehiclesExportResponseSchema": {},
+      "VehiclesImportRequest": {
+        "type": "object",
+        "properties": {}
+      },
+      "vehiclesImportRequestSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "VehiclesImportResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "imported": {
+                "type": "number"
+              },
+              "skipped": {
+                "type": "number"
+              },
+              "conflicts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "row": {
+                      "type": "number"
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "row",
+                    "key",
+                    "message"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "imported",
+              "skipped",
+              "conflicts"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "vehiclesImportResponseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "imported": {
+                "type": "number"
+              },
+              "skipped": {
+                "type": "number"
+              },
+              "conflicts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "row": {
+                      "type": "number"
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "row",
+                    "key",
+                    "message"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "imported",
+              "skipped",
+              "conflicts"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
       "vehiclesListQuerySchema": {
         "type": "object",
         "properties": {
@@ -5453,6 +6073,12 @@
           "meta"
         ]
       },
+      "vehiclesTemplateRequestSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "VehiclesTemplateResponse": {},
+      "vehiclesTemplateResponseSchema": {},
       "vehiclesUpdateRequest": {
         "$ref": "#/components/schemas/vehiclePatchSchema"
       },
@@ -8367,6 +8993,16 @@
           }
         ],
         "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DriversExportResponse"
+                }
+              }
+            }
+          },
           "400": {
             "$ref": "#/components/responses/400"
           },
@@ -8434,6 +9070,16 @@
           }
         ],
         "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DriversTemplateResponse"
+                }
+              }
+            }
+          },
           "400": {
             "$ref": "#/components/responses/400"
           },
@@ -8555,6 +9201,16 @@
           }
         ],
         "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationsExportResponse"
+                }
+              }
+            }
+          },
           "400": {
             "$ref": "#/components/responses/400"
           },
@@ -8578,7 +9234,26 @@
             "BearerAuth": []
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocationsImportRequest"
+              }
+            }
+          }
+        },
         "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationsImportResponse"
+                }
+              }
+            }
+          },
           "400": {
             "$ref": "#/components/responses/400"
           },
@@ -8603,6 +9278,16 @@
           }
         ],
         "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationsTemplateResponse"
+                }
+              }
+            }
+          },
           "400": {
             "$ref": "#/components/responses/400"
           },
@@ -8912,6 +9597,16 @@
           }
         ],
         "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuppliersExportResponse"
+                }
+              }
+            }
+          },
           "400": {
             "$ref": "#/components/responses/400"
           },
@@ -8935,7 +9630,26 @@
             "BearerAuth": []
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuppliersImportRequest"
+              }
+            }
+          }
+        },
         "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuppliersImportResponse"
+                }
+              }
+            }
+          },
           "400": {
             "$ref": "#/components/responses/400"
           },
@@ -8960,6 +9674,16 @@
           }
         ],
         "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuppliersTemplateResponse"
+                }
+              }
+            }
+          },
           "400": {
             "$ref": "#/components/responses/400"
           },
@@ -9081,6 +9805,16 @@
           }
         ],
         "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TravelAllowanceRatesExportResponse"
+                }
+              }
+            }
+          },
           "400": {
             "$ref": "#/components/responses/400"
           },
@@ -9104,7 +9838,26 @@
             "BearerAuth": []
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TravelAllowanceRatesImportRequest"
+              }
+            }
+          }
+        },
         "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TravelAllowanceRatesImportResponse"
+                }
+              }
+            }
+          },
           "400": {
             "$ref": "#/components/responses/400"
           },
@@ -9163,6 +9916,16 @@
           }
         ],
         "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TravelAllowanceRatesTemplateResponse"
+                }
+              }
+            }
+          },
           "400": {
             "$ref": "#/components/responses/400"
           },
@@ -9381,6 +10144,16 @@
           }
         ],
         "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehiclesExportResponse"
+                }
+              }
+            }
+          },
           "400": {
             "$ref": "#/components/responses/400"
           },
@@ -9448,6 +10221,16 @@
           }
         ],
         "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehiclesTemplateResponse"
+                }
+              }
+            }
+          },
           "400": {
             "$ref": "#/components/responses/400"
           },

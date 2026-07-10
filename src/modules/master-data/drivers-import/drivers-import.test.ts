@@ -79,4 +79,63 @@ describe("driversImportService", () => {
     expect(mockAuditLog).toHaveBeenCalledTimes(1);
     expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:drivers:*");
   });
+
+  it("throws BadRequestError on empty file", async () => {
+    const buffer = await exportToExcel("Sheet1", [], []);
+    expect(
+      driversImportService({
+        fileBuffer: buffer,
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toHaveProperty("code", "INVALID_FILE_FORMAT");
+  });
+
+  it("throws InvalidImportDataError on schema validation failure", async () => {
+    const headers = ["Kode Sopir", "Nama Sopir"];
+    const data = [
+      {
+        "Kode Sopir": "",
+        "Nama Sopir": "",
+      },
+    ];
+    const buffer = await exportToExcel("Sheet1", headers, data);
+    expect(
+      driversImportService({
+        fileBuffer: buffer,
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toHaveProperty("code", "INVALID_IMPORT_DATA");
+  });
+
+  it("throws InvalidImportDataError on in-file duplicate", async () => {
+    const headers = ["Kode Sopir", "Nama Sopir"];
+    const data = [
+      { "Kode Sopir": "D1", "Nama Sopir": "Driver One" },
+      { "Kode Sopir": "D1", "Nama Sopir": "Driver Two" },
+    ];
+    const buffer = await exportToExcel("Sheet1", headers, data);
+    expect(
+      driversImportService({
+        fileBuffer: buffer,
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toHaveProperty("code", "INVALID_IMPORT_DATA");
+  });
+
+  it("throws InvalidImportDataError on DB duplicate", async () => {
+    mockFindDriverResult = { id: "existing-uuid", code: "D1", name: "Driver One" };
+    const headers = ["Kode Sopir", "Nama Sopir"];
+    const data = [{ "Kode Sopir": "D1", "Nama Sopir": "Driver One" }];
+    const buffer = await exportToExcel("Sheet1", headers, data);
+    expect(
+      driversImportService({
+        fileBuffer: buffer,
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toHaveProperty("code", "INVALID_IMPORT_DATA");
+  });
 });

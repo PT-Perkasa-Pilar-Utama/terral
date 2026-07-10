@@ -4,6 +4,8 @@ import { suppliersTemplateHandler } from "@/modules/master-data/suppliers-templa
 /**
  * Pemasok — download Excel template (Super Admin only)
  * @tag master-data
+ * @body SuppliersTemplateRequest
+ * @response SuppliersTemplateResponse
  * @auth bearer
  * @openapi
  */

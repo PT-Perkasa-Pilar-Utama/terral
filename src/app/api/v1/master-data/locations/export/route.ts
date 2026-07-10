@@ -4,6 +4,8 @@ import { locationsExportHandler } from "@/modules/master-data/locations-export/l
 /**
  * Lokasi — export active locations to Excel (Super Admin only)
  * @tag master-data
+ * @body LocationsExportRequest
+ * @response LocationsExportResponse
  * @auth bearer
  * @openapi
  */

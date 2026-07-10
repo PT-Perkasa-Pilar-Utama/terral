@@ -150,3 +150,32 @@ export async function deleteTravelAllowanceRate(
   }
   return row;
 }
+
+export async function findActiveTravelAllowanceRatesWithRelations(tx?: QueryClient): Promise<
+  Array<{
+    id: string | null;
+    amount: string;
+    origin_name: string | null;
+    destination_name: string | null;
+    vehicle_category: string;
+  }>
+> {
+  const client = tx ?? db;
+  return await client
+    .select({
+      id: travelAllowanceRates.id,
+      amount: travelAllowanceRates.amount,
+      origin_name: originLocations.name,
+      destination_name: destinationLocations.name,
+      vehicle_category: categories.name,
+    })
+    .from(travelAllowanceRates)
+    .innerJoin(originLocations, eq(travelAllowanceRates.originLocationId, originLocations.id))
+    .innerJoin(
+      destinationLocations,
+      eq(travelAllowanceRates.destinationLocationId, destinationLocations.id),
+    )
+    .innerJoin(categories, eq(travelAllowanceRates.vehicleCategoryId, categories.id))
+    .where(eq(travelAllowanceRates.isActive, true))
+    .orderBy(originLocations.name, destinationLocations.name);
+}

@@ -2,10 +2,15 @@ import { db } from "@/db/client";
 import {
   findCategoryByTypeAndNameOrId,
   findSupplierByName,
-  findVehicleByPlate,
+  findVehicleByPlateIncludingInactive,
   insertVehicle,
 } from "../master-data.repository";
-import { parseExcel, InvalidImportDataError, BadRequestError } from "../bulk/bulk.utils";
+import {
+  parseExcel,
+  InvalidImportDataError,
+  BadRequestError,
+  mergeAndSortConflicts,
+} from "../bulk/bulk.utils";
 import { auditService } from "@/modules/audit/audit.service";
 import { invalidateCacheNamespace } from "@/lib/cache";
 import { vehicleCreateSchema } from "../master-data.schema";
@@ -177,8 +182,8 @@ export async function vehiclesImportService(
     const suppliersCache = new Map<string, { id: string; name: string }>(); // Name -> {id, name}
 
     for (const row of parsedRows) {
-      // Enforce unique plate number in database
-      const existing = await findVehicleByPlate(row.plateNumber, tx);
+      // Enforce unique plate number in database (including inactive rows to prevent unique index constraint violation)
+      const existing = await findVehicleByPlateIncludingInactive(row.plateNumber, tx);
       if (existing) {
         dbConflictsDuplicate.push({
           row: row.rowNumber,
@@ -249,15 +254,9 @@ export async function vehiclesImportService(
       });
     }
 
-    const allValidationConflicts = [...validationConflicts, ...dbConflictsValidation].sort(
-      (a, b) => a.row - b.row,
-    );
-    const allDuplicateConflicts = [...duplicateConflicts, ...dbConflictsDuplicate].sort(
-      (a, b) => a.row - b.row,
-    );
-
-    const allConflicts = [...allValidationConflicts, ...allDuplicateConflicts].sort(
-      (a, b) => a.row - b.row,
+    const allConflicts = mergeAndSortConflicts(
+      [...validationConflicts, ...dbConflictsValidation],
+      [...duplicateConflicts, ...dbConflictsDuplicate],
     );
     if (allConflicts.length > 0) {
       throw new InvalidImportDataError(allConflicts);
@@ -297,7 +296,7 @@ export async function vehiclesImportService(
         action: "create",
         beforeState: null,
         afterState: {
-          id: newVehicle.id,
+          id: newVehicle.id ?? "",
           plate_number: newVehicle.plateNumber,
           vehicle_type: newVehicle.vehicleType,
           vehicle_category: row.vehicleCategoryName,

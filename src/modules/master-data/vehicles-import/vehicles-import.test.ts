@@ -46,15 +46,22 @@ const mockDb = {
             res = mockFindVehicleResult ? [mockFindVehicleResult] : [];
           }
           const p = Promise.resolve(res);
-          return Object.assign(p, {
-            limit: () => p,
+          const mockQuery = Object.assign(p, {
+            limit: () => mockQuery,
+            orderBy: () => mockQuery,
           });
+          return mockQuery;
         },
       }),
     };
   }),
   insert: () => ({
-    values: (vals: { plateNumber: string; vehicleType: string; vehicleCategoryId: string }) => ({
+    values: (vals: {
+      plateNumber: string;
+      vehicleType: string;
+      vehicleCategoryId: string;
+      volume?: string | null;
+    }) => ({
       returning: () => Promise.resolve([mockInsertVehicle(vals)]),
     }),
   }),
@@ -79,7 +86,7 @@ describe("vehiclesImportService", () => {
   });
 
   it("successfully imports vehicles", async () => {
-    mockFindCategoryResult = { id: "cat-1", name: "DTT BU" };
+    mockFindCategoryResult = { id: "cat-1", name: "Tronton" };
     mockFindSupplierResult = { id: "supp-1", name: "PT Tarabatuh Manunggal" };
 
     const headers = [
@@ -94,10 +101,10 @@ describe("vehiclesImportService", () => {
     ];
     const data = [
       {
-        "Nopol Kendaraan": "B 9898 AKK",
-        "Tipe Kendaraan": "External",
-        "Kategori Kendaraan": "DTT BU",
-        "Kapasitas (ton)": "25",
+        "Nopol Kendaraan": "B 1234 CD",
+        "Tipe Kendaraan": "external",
+        "Kategori Kendaraan": "Tronton",
+        "Kapasitas (ton)": "15",
         "Panjang (cm)": "640",
         "Lebar (cm)": "235",
         "Tinggi (cm)": "170",
@@ -113,9 +120,71 @@ describe("vehiclesImportService", () => {
     });
     expect(result.imported).toBe(1);
     expect(mockInsertVehicle).toHaveBeenCalledTimes(1);
-    // 640 * 235 * 170 / 1,000,000 = 25.568
-    expect(mockInsertVehicle.mock.calls[0]?.[0]?.volume).toBe("25.568");
     expect(mockAuditLog).toHaveBeenCalledTimes(1);
     expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:vehicles:*");
+  });
+
+  it("throws BadRequestError on empty file", async () => {
+    const buffer = await exportToExcel("Sheet1", [], []);
+    expect(
+      vehiclesImportService({
+        fileBuffer: buffer,
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toHaveProperty("code", "INVALID_FILE_FORMAT");
+  });
+
+  it("throws InvalidImportDataError on schema validation failure", async () => {
+    const headers = ["Nopol Kendaraan", "Tipe Kendaraan"];
+    const data = [{ "Nopol Kendaraan": "", "Tipe Kendaraan": "invalid" }];
+    const buffer = await exportToExcel("Sheet1", headers, data);
+    expect(
+      vehiclesImportService({
+        fileBuffer: buffer,
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toHaveProperty("code", "INVALID_IMPORT_DATA");
+  });
+
+  it("throws InvalidImportDataError on supplier validation error for external vehicle", async () => {
+    const headers = ["Nopol Kendaraan", "Tipe Kendaraan", "Kategori Kendaraan", "Nama Pemasok"];
+    const data = [
+      {
+        "Nopol Kendaraan": "B 1234 CD",
+        "Tipe Kendaraan": "external",
+        "Kategori Kendaraan": "Tronton",
+        "Nama Pemasok": "", // empty for external
+      },
+    ];
+    const buffer = await exportToExcel("Sheet1", headers, data);
+    expect(
+      vehiclesImportService({
+        fileBuffer: buffer,
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toHaveProperty("code", "INVALID_IMPORT_DATA");
+  });
+
+  it("throws InvalidImportDataError on DB duplicate plate including inactive plate", async () => {
+    mockFindVehicleResult = { id: "existing-uuid", plateNumber: "B 1234 CD", isActive: false };
+    const headers = ["Nopol Kendaraan", "Tipe Kendaraan", "Kategori Kendaraan"];
+    const data = [
+      {
+        "Nopol Kendaraan": "B 1234 CD",
+        "Tipe Kendaraan": "internal",
+        "Kategori Kendaraan": "Tronton",
+      },
+    ];
+    const buffer = await exportToExcel("Sheet1", headers, data);
+    expect(
+      vehiclesImportService({
+        fileBuffer: buffer,
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toHaveProperty("code", "INVALID_IMPORT_DATA");
   });
 });

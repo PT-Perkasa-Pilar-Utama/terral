@@ -96,7 +96,53 @@ describe("locationsImportService", () => {
     expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:locations:*");
   });
 
-  it("throws INVALID_IMPORT_DATA on DB duplicate code", async () => {
+  it("throws BadRequestError on empty file", async () => {
+    const buffer = await exportToExcel("Sheet1", [], []);
+    expect(
+      locationsImportService({
+        fileBuffer: buffer,
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toHaveProperty("code", "INVALID_FILE_FORMAT");
+  });
+
+  it("throws InvalidImportDataError on invalid type", async () => {
+    const headers = ["Kode Lokasi", "Nama Lokasi", "Tipe Lokasi"];
+    const data = [
+      {
+        "Kode Lokasi": "CIAN",
+        "Nama Lokasi": "Cianjur",
+        "Tipe Lokasi": "invalid",
+      },
+    ];
+    const buffer = await exportToExcel("Sheet1", headers, data);
+    expect(
+      locationsImportService({
+        fileBuffer: buffer,
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toHaveProperty("code", "INVALID_IMPORT_DATA");
+  });
+
+  it("throws InvalidImportDataError on in-file duplicate", async () => {
+    const headers = ["Kode Lokasi", "Nama Lokasi", "Tipe Lokasi"];
+    const data = [
+      { "Kode Lokasi": "CIAN", "Nama Lokasi": "Cianjur", "Tipe Lokasi": "Asal" },
+      { "Kode Lokasi": "CIAN", "Nama Lokasi": "Cianjur Baru", "Tipe Lokasi": "Asal" },
+    ];
+    const buffer = await exportToExcel("Sheet1", headers, data);
+    expect(
+      locationsImportService({
+        fileBuffer: buffer,
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toHaveProperty("code", "INVALID_IMPORT_DATA");
+  });
+
+  it("throws InvalidImportDataError on DB duplicate code", async () => {
     mockFindLocationByCodeResult = {
       id: "loc-1",
       code: "CIAN",

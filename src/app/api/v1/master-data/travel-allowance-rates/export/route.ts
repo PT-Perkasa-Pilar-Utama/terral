@@ -4,6 +4,8 @@ import { travelAllowanceRatesExportHandler } from "@/modules/master-data/travel-
 /**
  * Uang Jalan — export active travel allowance rates to Excel (Super Admin only)
  * @tag master-data
+ * @body TravelAllowanceRatesExportRequest
+ * @response TravelAllowanceRatesExportResponse
  * @auth bearer
  * @openapi
  */

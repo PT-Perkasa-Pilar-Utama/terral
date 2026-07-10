@@ -4,6 +4,8 @@ import { travelAllowanceRatesImportHandler } from "@/modules/master-data/travel-
 /**
  * Uang Jalan — import list from Excel (Super Admin only)
  * @tag master-data
+ * @body TravelAllowanceRatesImportRequest
+ * @response TravelAllowanceRatesImportResponse
  * @auth bearer
  * @openapi
  */

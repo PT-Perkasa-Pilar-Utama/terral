@@ -1,8 +1,11 @@
 import { db } from "@/db/client";
-import { locations } from "@/db/schema";
-import { eq, inArray, and, or } from "drizzle-orm";
-import { insertLocation } from "../master-data.repository";
-import { parseExcel, InvalidImportDataError, BadRequestError } from "../bulk/bulk.utils";
+import { findLocationsByCodesOrNames, insertLocation } from "../master-data.repository";
+import {
+  parseExcel,
+  InvalidImportDataError,
+  BadRequestError,
+  mergeAndSortConflicts,
+} from "../bulk/bulk.utils";
 import { auditService } from "@/modules/audit/audit.service";
 import { invalidateCacheNamespace } from "@/lib/cache";
 import { locationCreateSchema } from "../master-data.schema";
@@ -128,15 +131,7 @@ export async function locationsImportService(
       const codesToCheck = parsedRows.map((r) => r.code);
       const namesToCheck = parsedRows.map((r) => r.name);
 
-      const existingList = await tx
-        .select()
-        .from(locations)
-        .where(
-          and(
-            eq(locations.isActive, true),
-            or(inArray(locations.code, codesToCheck), inArray(locations.name, namesToCheck)),
-          ),
-        );
+      const existingList = await findLocationsByCodesOrNames(codesToCheck, namesToCheck, tx);
 
       const existingCodes = new Set(existingList.map((l) => l.code.toUpperCase()));
       const existingNames = new Set(existingList.map((l) => l.name.toUpperCase()));
@@ -165,13 +160,9 @@ export async function locationsImportService(
       }
     }
 
-    const allValidationConflicts = [...validationConflicts].sort((a, b) => a.row - b.row);
-    const allDuplicateConflicts = [...duplicateConflicts, ...dbConflictsDuplicate].sort(
-      (a, b) => a.row - b.row,
-    );
-
-    const allConflicts = [...allValidationConflicts, ...allDuplicateConflicts].sort(
-      (a, b) => a.row - b.row,
+    const allConflicts = mergeAndSortConflicts(
+      [...validationConflicts],
+      [...duplicateConflicts, ...dbConflictsDuplicate],
     );
     if (allConflicts.length > 0) {
       throw new InvalidImportDataError(allConflicts);

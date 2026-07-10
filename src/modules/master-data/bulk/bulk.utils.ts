@@ -101,3 +101,17 @@ export async function parseExcel(buffer: Buffer): Promise<Record<string, unknown
 
   return result;
 }
+
+export type ImportConflict = {
+  row: number;
+  key: string;
+  field?: string;
+  message: string;
+};
+
+export function mergeAndSortConflicts(
+  validation: ImportConflict[],
+  duplicate: ImportConflict[],
+): ImportConflict[] {
+  return [...validation, ...duplicate].sort((a, b) => a.row - b.row);
+}
