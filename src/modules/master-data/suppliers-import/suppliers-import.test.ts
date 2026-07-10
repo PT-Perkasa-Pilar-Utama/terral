@@ -4,14 +4,15 @@ import { categories } from "@/db/schema";
 let mockFindSupplierResult: unknown = null;
 let mockFindCategoryResult: unknown = null;
 
-const mockInsertSupplier = mock((vals: { code: string; name: string; inisial: string; categoryId: string }) =>
-  Promise.resolve({
-    id: "new-supp-uuid",
-    code: vals.code,
-    name: vals.name,
-    inisial: vals.inisial,
-    isActive: true,
-  }),
+const mockInsertSupplier = mock(
+  (vals: { code: string; name: string; inisial: string; categoryId: string }) =>
+    Promise.resolve({
+      id: "new-supp-uuid",
+      code: vals.code,
+      name: vals.name,
+      inisial: vals.inisial,
+      isActive: true,
+    }),
 );
 
 const mockAuditLog = mock(() => Promise.resolve());

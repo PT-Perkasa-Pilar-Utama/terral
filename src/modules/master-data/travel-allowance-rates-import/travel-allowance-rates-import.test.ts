@@ -49,7 +49,13 @@ const mockDb = {
     };
   }),
   insert: () => ({
-    values: (vals: { originLocationId: string; destinationLocationId: string; vehicleCategoryId: string; amount: string; currency: string }) => ({
+    values: (vals: {
+      originLocationId: string;
+      destinationLocationId: string;
+      vehicleCategoryId: string;
+      amount: string;
+      currency: string;
+    }) => ({
       returning: () => Promise.resolve([mockInsertRate(vals)]),
     }),
   }),
