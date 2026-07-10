@@ -4,6 +4,8 @@ import { PageHeader } from "@/components/page-header";
 import { PageContent } from "@/components/page-content";
 import Pagination from "@/components/data-table/pagination";
 import MasterDataFilterBar from "./master-data-filter-bar";
+import { Download } from "lucide-react";
+import Button from "@/components/button";
 
 export type MasterDataPageTemplateProps = {
   title: string;
@@ -63,6 +65,17 @@ export default function MasterDataPageTemplate({
       <PageContent>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 px-4 sm:px-6 mb-6">
           <p className="text-sm text-gray-500">{description}</p>
+          {onDownloadTemplate && (
+            <Button
+              variant="outline"
+              onClick={onDownloadTemplate}
+              disabled={isSubmitting}
+              title={isSubmitting ? "Sedang memproses" : undefined}
+              className="w-full sm:w-auto whitespace-nowrap"
+            >
+              <Download size={16} /> Download Template
+            </Button>
+          )}
         </div>
 
         <MasterDataFilterBar
@@ -70,7 +83,6 @@ export default function MasterDataPageTemplate({
           setSearchQuery={setSearchQuery}
           onImport={onImport}
           onExport={onExport}
-          onDownloadTemplate={onDownloadTemplate}
           onCreateClick={onCreateClick}
           isSubmitting={isSubmitting}
           itemName={itemName}
