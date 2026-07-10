@@ -1,7 +1,7 @@
 import { db } from "@/db/client";
 import { categories } from "@/db/schema";
 import type { CategoryRow } from "@/db/schema";
-import { eq, and, ilike } from "drizzle-orm";
+import { eq, and, ilike, sql } from "drizzle-orm";
 import type { QueryClient, Tx } from "../master-data.repository";
 
 /**
@@ -49,7 +49,17 @@ export async function findCategories(
     .select()
     .from(categories)
     .where(conditions.length > 0 ? and(...conditions) : undefined)
-    .orderBy(categories.name);
+    .orderBy(
+      sql`CASE ${categories.type}
+        WHEN 'material' THEN 1
+        WHEN 'vehicle' THEN 2
+        WHEN 'customer' THEN 3
+        WHEN 'supplier' THEN 4
+        WHEN 'unit' THEN 5
+        ELSE 6
+      END`,
+      categories.name,
+    );
 }
 
 export async function findCategoryById(
