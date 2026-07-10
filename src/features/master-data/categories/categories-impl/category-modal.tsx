@@ -12,6 +12,7 @@ import { SideModal } from "@/components/side-modal";
 
 import type { Category } from "@/modules/master-data/master-data.schema";
 import { CATEGORY_TYPES } from "./types";
+import type { CategoryTypeEnum } from "./types";
 const formSchema = categoryCreateSchema;
 export type FormData = z.infer<typeof formSchema>;
 
@@ -34,16 +35,19 @@ export default function CategoryModal({
   onClose,
   onSubmit,
 }: CategoryModalProps): JSX.Element {
+  type CategoryFormValues = Omit<FormData, "type"> & { type: CategoryTypeEnum | "" };
+
   const {
     register,
     handleSubmit,
     setError,
     reset,
     formState: { errors },
-  } = useForm<FormData>({
+  } = useForm<CategoryFormValues>({
+    // @ts-expect-error - zodResolver infers FormData (which requires a valid enum) but we use CategoryFormValues (which allows "") to represent the initial empty state
     resolver: zodResolver(formSchema),
     defaultValues: {
-      type: "" as never,
+      type: "",
       name: "",
     },
   });
@@ -56,14 +60,15 @@ export default function CategoryModal({
       });
     } else {
       reset({
-        type: "" as never,
+        type: "",
         name: "",
       });
     }
   }, [mode, category, reset]);
 
-  const onFormSubmit = async (data: FormData) => {
-    const result = await onSubmit(data);
+  const onFormSubmit = async (data: CategoryFormValues) => {
+    if (data.type === "") return; // Should never happen due to zod validation
+    const result = await onSubmit({ ...data, type: data.type });
     if (result && typeof result === "object" && result.error) {
       if (result.error.code === "DUPLICATE_CATEGORY_NAME" || result.error.code === "CONFLICT") {
         setError("name", { type: "server", message: "Kategori sudah tersedia" });
@@ -82,7 +87,12 @@ export default function CategoryModal({
       cancelLabel="Batal"
       formId="category-form"
     >
-      <form id="category-form" onSubmit={handleSubmit(onFormSubmit)} className="space-y-4">
+      <form
+        id="category-form"
+        // @ts-expect-error - TFieldValues infers as FieldValues due to the resolver mismatch
+        onSubmit={handleSubmit(onFormSubmit)}
+        className="space-y-4"
+      >
         <Select
           label="Pilih Jenis Kategori"
           mandatory
