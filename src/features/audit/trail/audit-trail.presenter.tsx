@@ -11,12 +11,7 @@ import type {
 } from "./audit-trail.model";
 import { getAuditLogs, exportAuditLogs, getRecordOptions } from "./audit-trail-api";
 
-type SortState = {
-  column: string | null;
-  direction: "asc" | "desc";
-};
-
-type PresenterState = AuditTrailState & { sort: SortState };
+type PresenterState = AuditTrailState;
 
 const DEFAULT_FILTERS: AuditFilters = {
   module: "work_orders",
@@ -39,7 +34,7 @@ export function AuditTrailPresenter(): JSX.Element {
     exportError: null,
     filters: DEFAULT_FILTERS,
     sort: { column: null, direction: "asc" },
-    meta: { page: 1, limit: 20, total: 0 },
+    meta: { page: 1, limit: 10, total: 0 },
   });
 
   const fetchAuditLogs = useCallback(async (filters: AuditFilters, page: number, limit: number) => {
@@ -150,6 +145,7 @@ export function AuditTrailPresenter(): JSX.Element {
       exportError={state.exportError}
       filters={state.filters}
       meta={state.meta}
+      sort={state.sort}
       onFilterChange={handleFilterChange}
       onExportExcel={() => void handleExportExcel()}
       onSort={handleSort}

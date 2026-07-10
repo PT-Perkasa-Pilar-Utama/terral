@@ -6,7 +6,7 @@ import { useAuth } from "@/hooks/use-auth";
 
 const ROLE_WHITELIST: Record<string, string[]> = {
   "/work-orders": ["fieldman_1", "fieldman_2", "super_admin"],
-  "/audit-trail": ["fieldman_1", "fieldman_2", "super_admin"],
+  "/audit": ["super_admin"],
   "/master-data": ["super_admin"],
   "/users": ["super_admin"],
   "/voucher-redemption": ["cashier"],
