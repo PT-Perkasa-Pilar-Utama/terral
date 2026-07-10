@@ -1,6 +1,6 @@
-// Module-root entity schemas for master-data. One per entity. Aligned with
 // docs/technical-specs/06-data-model.md and docs/api-specs/07-master-data.md.
 import { z } from "@/lib/zod";
+import { categoryTypeSchema } from "@terral/shared";
 
 const isoTimestamp = z.string();
 const numericString = z.string();
@@ -275,14 +275,14 @@ export type SupplierPatch = z.infer<typeof supplierPatchSchema>;
 
 export const categorySchema = z.object({
   id: z.string().uuid(),
-  type: z.enum(["supplier", "customer", "material", "vehicle", "unit"]),
+  type: categoryTypeSchema,
   name: z.string(),
   is_active: z.boolean(),
 });
 export type Category = z.infer<typeof categorySchema>;
 
 export const categoryCreateSchema = z.object({
-  type: z.enum(["supplier", "customer", "material", "vehicle", "unit"]),
+  type: categoryTypeSchema,
   name: z
     .string()
     .trim()

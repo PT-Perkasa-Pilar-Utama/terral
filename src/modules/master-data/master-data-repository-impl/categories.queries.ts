@@ -3,6 +3,7 @@ import { categories } from "@/db/schema";
 import type { CategoryRow } from "@/db/schema";
 import { eq, and, ilike, sql } from "drizzle-orm";
 import type { QueryClient, Tx } from "../master-data.repository";
+import { CATEGORY_TYPE_SORT_ORDER } from "@terral/shared";
 
 /**
  * Resolve a category by its type and name or ID (exact, case-insensitive).
@@ -45,21 +46,18 @@ export async function findCategories(
     conditions.push(eq(categories.type, params.type));
   }
 
+  const sortSqlChunks = [sql`CASE ${categories.type}`];
+  for (const [type, rank] of Object.entries(CATEGORY_TYPE_SORT_ORDER)) {
+    sortSqlChunks.push(sql`WHEN ${type} THEN ${rank}`);
+  }
+  sortSqlChunks.push(sql`ELSE 99 END`);
+  const sortOrderSql = sql.join(sortSqlChunks, sql` `);
+
   return await client
     .select()
     .from(categories)
     .where(conditions.length > 0 ? and(...conditions) : undefined)
-    .orderBy(
-      sql`CASE ${categories.type}
-        WHEN 'material' THEN 1
-        WHEN 'vehicle' THEN 2
-        WHEN 'customer' THEN 3
-        WHEN 'supplier' THEN 4
-        WHEN 'unit' THEN 5
-        ELSE 6
-      END`,
-      categories.name,
-    );
+    .orderBy(sortOrderSql, categories.name);
 }
 
 export async function findCategoryById(

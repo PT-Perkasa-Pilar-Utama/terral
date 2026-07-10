@@ -11,8 +11,8 @@ import { Select } from "@/components/dropdown";
 import { SideModal } from "@/components/side-modal";
 
 import type { Category } from "@/modules/master-data/master-data.schema";
-import { CATEGORY_TYPES } from "./types";
-import type { CategoryTypeEnum } from "./types";
+import { CATEGORY_TYPES } from "@terral/shared";
+import type { CategoryType } from "@terral/shared";
 const formSchema = categoryCreateSchema;
 export type FormData = z.infer<typeof formSchema>;
 
@@ -35,7 +35,7 @@ export default function CategoryModal({
   onClose,
   onSubmit,
 }: CategoryModalProps): JSX.Element {
-  type CategoryFormValues = Omit<FormData, "type"> & { type: CategoryTypeEnum | "" };
+  type CategoryFormValues = Omit<FormData, "type"> & { type: CategoryType | "" };
 
   const {
     register,

@@ -18,3 +18,4 @@ export * from "./voucher";
 export * from "./attachment-category";
 export * from "./location-type";
 export * from "./constants";
+export * from "./category";
