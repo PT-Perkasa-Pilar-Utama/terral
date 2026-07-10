@@ -2226,6 +2226,8 @@
           "data"
         ]
       },
+      "DriversImportRequest": {},
+      "DriversImportResponse": {},
       "driversListQuerySchema": {
         "type": "object",
         "properties": {
@@ -5346,6 +5348,8 @@
           "data"
         ]
       },
+      "VehiclesImportRequest": {},
+      "VehiclesImportResponse": {},
       "vehiclesListQuerySchema": {
         "type": "object",
         "properties": {
@@ -8348,6 +8352,97 @@
         }
       }
     },
+    "/v1/master-data/drivers/export": {
+      "get": {
+        "operationId": "get-v1-master-data-drivers-export",
+        "summary": "Sopir — export active drivers to Excel (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/master-data/drivers/import": {
+      "post": {
+        "operationId": "post-v1-master-data-drivers-import",
+        "summary": "Sopir — import list from Excel (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DriversImportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DriversImportResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/master-data/drivers/template": {
+      "get": {
+        "operationId": "get-v1-master-data-drivers-template",
+        "summary": "Sopir — download Excel template (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
     "/v1/master-data/locations/{id}": {
       "patch": {
         "operationId": "patch-v1-master-data-locations-{id}",
@@ -8436,6 +8531,78 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/master-data/locations/export": {
+      "get": {
+        "operationId": "get-v1-master-data-locations-export",
+        "summary": "Lokasi — export active locations to Excel (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/master-data/locations/import": {
+      "post": {
+        "operationId": "post-v1-master-data-locations-import",
+        "summary": "Lokasi — import list from Excel (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/master-data/locations/template": {
+      "get": {
+        "operationId": "get-v1-master-data-locations-template",
+        "summary": "Lokasi — download Excel template (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
           "400": {
             "$ref": "#/components/responses/400"
           },
@@ -8730,6 +8897,78 @@
         }
       }
     },
+    "/v1/master-data/suppliers/export": {
+      "get": {
+        "operationId": "get-v1-master-data-suppliers-export",
+        "summary": "Pemasok — export active suppliers to Excel (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/master-data/suppliers/import": {
+      "post": {
+        "operationId": "post-v1-master-data-suppliers-import",
+        "summary": "Pemasok — import list from Excel (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/master-data/suppliers/template": {
+      "get": {
+        "operationId": "get-v1-master-data-suppliers-template",
+        "summary": "Pemasok — download Excel template (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
     "/v1/master-data/travel-allowance-rates/{id}": {
       "patch": {
         "operationId": "patch-v1-master-data-travel-allowance-rates-{id}",
@@ -8827,6 +9066,54 @@
         }
       }
     },
+    "/v1/master-data/travel-allowance-rates/export": {
+      "get": {
+        "operationId": "get-v1-master-data-travel-allowance-rates-export",
+        "summary": "Uang Jalan — export active travel allowance rates to Excel (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/master-data/travel-allowance-rates/import": {
+      "post": {
+        "operationId": "post-v1-master-data-travel-allowance-rates-import",
+        "summary": "Uang Jalan — import list from Excel (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
     "/v1/master-data/travel-allowance-rates/lookup": {
       "get": {
         "operationId": "get-v1-master-data-travel-allowance-rates-lookup",
@@ -8852,6 +9139,30 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/master-data/travel-allowance-rates/template": {
+      "get": {
+        "operationId": "get-v1-master-data-travel-allowance-rates-template",
+        "summary": "Uang Jalan — download Excel template (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
           "400": {
             "$ref": "#/components/responses/400"
           },
@@ -9046,6 +9357,97 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/master-data/vehicles/export": {
+      "get": {
+        "operationId": "get-v1-master-data-vehicles-export",
+        "summary": "Kendaraan — export active vehicles to Excel (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/master-data/vehicles/import": {
+      "post": {
+        "operationId": "post-v1-master-data-vehicles-import",
+        "summary": "Kendaraan — import list from Excel (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VehiclesImportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehiclesImportResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/master-data/vehicles/template": {
+      "get": {
+        "operationId": "get-v1-master-data-vehicles-template",
+        "summary": "Kendaraan — download Excel template (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
           "400": {
             "$ref": "#/components/responses/400"
           },

@@ -1,0 +1,98 @@
+import { describe, it, expect, beforeEach, mock } from "bun:test";
+import { categories } from "@/db/schema";
+
+let mockFindSupplierResult: unknown = null;
+let mockFindCategoryResult: unknown = null;
+
+const mockInsertSupplier = mock((vals: { code: string; name: string; inisial: string; categoryId: string }) =>
+  Promise.resolve({
+    id: "new-supp-uuid",
+    code: vals.code,
+    name: vals.name,
+    inisial: vals.inisial,
+    isActive: true,
+  }),
+);
+
+const mockAuditLog = mock(() => Promise.resolve());
+mock.module("@/modules/audit/audit.service", () => ({
+  auditService: { log: mockAuditLog },
+}));
+
+const mockInvalidateCacheNamespace = mock((_pattern: string) => Promise.resolve());
+mock.module("@/lib/cache", () => ({
+  getCached: mock(() => Promise.resolve(null)),
+  setCached: mock(() => Promise.resolve()),
+  invalidateCacheNamespace: mockInvalidateCacheNamespace,
+}));
+
+const mockDb = {
+  transaction: (callback: (tx: unknown) => Promise<unknown>) => callback(mockDb),
+  select: mock((_fields?: unknown) => {
+    return {
+      from: (table: unknown) => ({
+        where: () => {
+          let res: unknown[] = [];
+          if (table === categories) {
+            res = mockFindCategoryResult ? [mockFindCategoryResult] : [];
+          } else {
+            res = mockFindSupplierResult ? [mockFindSupplierResult] : [];
+          }
+          const p = Promise.resolve(res);
+          const mockQuery = Object.assign(p, {
+            limit: () => mockQuery,
+            orderBy: () => mockQuery,
+          });
+          return mockQuery;
+        },
+      }),
+    };
+  }),
+  insert: () => ({
+    values: (vals: { code: string; name: string; inisial: string; categoryId: string }) => ({
+      returning: () => Promise.resolve([mockInsertSupplier(vals)]),
+    }),
+  }),
+};
+
+mock.module("@/db/client", () => ({
+  db: mockDb,
+}));
+
+const { suppliersImportService } = await import("./suppliers-import.service");
+const { exportToExcel } = await import("../bulk/bulk.utils");
+
+describe("suppliersImportService", () => {
+  beforeEach(() => {
+    mockDb.select.mockClear();
+    mockInsertSupplier.mockClear();
+    mockAuditLog.mockClear();
+    mockInvalidateCacheNamespace.mockClear();
+    mockFindSupplierResult = null;
+    mockFindCategoryResult = null;
+  });
+
+  it("successfully imports suppliers", async () => {
+    mockFindCategoryResult = { id: "cat-1", name: "Perusahaan" };
+
+    const headers = ["Nama Pemasok", "Nama Inisial", "Kategori Pemasok"];
+    const data = [
+      {
+        "Nama Pemasok": "PT Tarabatuh Manunggal",
+        "Nama Inisial": "TTM",
+        "Kategori Pemasok": "Perusahaan",
+      },
+    ];
+    const buffer = await exportToExcel("Sheet1", headers, data);
+
+    const result = await suppliersImportService({
+      fileBuffer: buffer,
+      actorId: "admin-uuid",
+      ipAddress: "127.0.0.1",
+    });
+    expect(result.imported).toBe(1);
+    expect(mockInsertSupplier).toHaveBeenCalledTimes(1);
+    expect(mockAuditLog).toHaveBeenCalledTimes(1);
+    expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:suppliers:*");
+  });
+});
