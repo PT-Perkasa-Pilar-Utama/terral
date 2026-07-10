@@ -2,7 +2,12 @@ import { db } from "@/db/client";
 import { drivers } from "@/db/schema";
 import { eq, and, or, inArray } from "drizzle-orm";
 import { insertDriver } from "../master-data.repository";
-import { parseExcel, InvalidImportDataError, BadRequestError } from "../bulk/bulk.utils";
+import {
+  parseExcel,
+  InvalidImportDataError,
+  BadRequestError,
+  mergeAndSortConflicts,
+} from "../bulk/bulk.utils";
 import { auditService } from "@/modules/audit/audit.service";
 import { invalidateCacheNamespace } from "@/lib/cache";
 import { driverCreateSchema } from "../master-data.schema";
@@ -160,13 +165,9 @@ export async function driversImportService(
       }
     }
 
-    const allValidationConflicts = [...validationConflicts].sort((a, b) => a.row - b.row);
-    const allDuplicateConflicts = [...duplicateConflicts, ...dbConflictsDuplicate].sort(
-      (a, b) => a.row - b.row,
-    );
-
-    const allConflicts = [...allValidationConflicts, ...allDuplicateConflicts].sort(
-      (a, b) => a.row - b.row,
+    const allConflicts = mergeAndSortConflicts(
+      [...validationConflicts],
+      [...duplicateConflicts, ...dbConflictsDuplicate],
     );
     if (allConflicts.length > 0) {
       throw new InvalidImportDataError(allConflicts);

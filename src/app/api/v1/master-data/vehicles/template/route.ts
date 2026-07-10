@@ -4,6 +4,8 @@ import { vehiclesTemplateHandler } from "@/modules/master-data/vehicles-template
 /**
  * Kendaraan — download Excel template (Super Admin only)
  * @tag master-data
+ * @body VehiclesTemplateRequest
+ * @response VehiclesTemplateResponse
  * @auth bearer
  * @openapi
  */

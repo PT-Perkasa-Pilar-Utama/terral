@@ -4,6 +4,8 @@ import { locationsImportHandler } from "@/modules/master-data/locations-import/l
 /**
  * Lokasi — import list from Excel (Super Admin only)
  * @tag master-data
+ * @body LocationsImportRequest
+ * @response LocationsImportResponse
  * @auth bearer
  * @openapi
  */

@@ -4,6 +4,8 @@ import { travelAllowanceRatesTemplateHandler } from "@/modules/master-data/trave
 /**
  * Uang Jalan — download Excel template (Super Admin only)
  * @tag master-data
+ * @body TravelAllowanceRatesTemplateRequest
+ * @response TravelAllowanceRatesTemplateResponse
  * @auth bearer
  * @openapi
  */

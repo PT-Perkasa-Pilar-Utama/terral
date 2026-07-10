@@ -4,6 +4,8 @@ import { driversExportHandler } from "@/modules/master-data/drivers-export/drive
 /**
  * Sopir — export active drivers to Excel (Super Admin only)
  * @tag master-data
+ * @body DriversExportRequest
+ * @response DriversExportResponse
  * @auth bearer
  * @openapi
  */

@@ -1,7 +1,8 @@
 import { db } from "@/db/client";
 import { locations } from "@/db/schema";
 import type { LocationRow } from "@/db/schema";
-import { eq, and, ilike } from "drizzle-orm";
+import { eq, and, or, inArray, ilike } from "drizzle-orm";
+import type { SQL } from "drizzle-orm";
 import type { QueryClient, Tx } from "../master-data.repository";
 
 export async function findLocationById(
@@ -117,4 +118,33 @@ export async function deleteLocation(id: string, tx: Tx): Promise<LocationRow> {
     throw new Error("Failed to delete location");
   }
   return row;
+}
+
+export async function findLocationsByCodesOrNames(
+  codes: string[],
+  names: string[],
+  tx?: QueryClient,
+): Promise<LocationRow[]> {
+  if (codes.length === 0 && names.length === 0) return [];
+  const client = tx ?? db;
+  const conditions: SQL[] = [];
+  if (codes.length > 0) {
+    conditions.push(inArray(locations.code, codes));
+  }
+  if (names.length > 0) {
+    conditions.push(inArray(locations.name, names));
+  }
+  return await client
+    .select()
+    .from(locations)
+    .where(and(or(...conditions), eq(locations.isActive, true)));
+}
+
+export async function findActiveLocations(tx?: QueryClient): Promise<LocationRow[]> {
+  const client = tx ?? db;
+  return await client
+    .select()
+    .from(locations)
+    .where(eq(locations.isActive, true))
+    .orderBy(locations.code);
 }

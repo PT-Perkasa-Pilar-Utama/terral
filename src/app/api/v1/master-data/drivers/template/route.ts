@@ -4,6 +4,8 @@ import { driversTemplateHandler } from "@/modules/master-data/drivers-template/d
 /**
  * Sopir — download Excel template (Super Admin only)
  * @tag master-data
+ * @body DriversTemplateRequest
+ * @response DriversTemplateResponse
  * @auth bearer
  * @openapi
  */

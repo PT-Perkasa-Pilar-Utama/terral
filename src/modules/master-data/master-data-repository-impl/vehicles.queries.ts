@@ -114,6 +114,19 @@ export async function findVehicleByPlate(
   return row;
 }
 
+export async function findVehicleByPlateIncludingInactive(
+  plateNumber: string,
+  tx?: QueryClient,
+): Promise<VehicleRow | undefined> {
+  const client = tx ?? db;
+  const [row] = await client
+    .select()
+    .from(vehicles)
+    .where(ilike(vehicles.plateNumber, plateNumber))
+    .limit(1);
+  return row;
+}
+
 export async function insertVehicle(
   input: {
     plateNumber: string;

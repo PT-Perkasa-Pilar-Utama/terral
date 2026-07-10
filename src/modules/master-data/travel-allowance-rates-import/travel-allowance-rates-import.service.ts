@@ -1,8 +1,16 @@
 import { db } from "@/db/client";
-import { travelAllowanceRates, locations, categories } from "@/db/schema";
-import { eq, and } from "drizzle-orm";
-import { insertTravelAllowanceRate } from "../master-data.repository";
-import { parseExcel, InvalidImportDataError, BadRequestError } from "../bulk/bulk.utils";
+import {
+  findLocationByName,
+  findCategoryByTypeAndName,
+  findActiveTravelAllowanceRateByTripleKey,
+  insertTravelAllowanceRate,
+} from "../master-data.repository";
+import {
+  parseExcel,
+  InvalidImportDataError,
+  BadRequestError,
+  mergeAndSortConflicts,
+} from "../bulk/bulk.utils";
 import { auditService } from "@/modules/audit/audit.service";
 import { invalidateCacheNamespace } from "@/lib/cache";
 
@@ -101,8 +109,8 @@ export async function travelAllowanceRatesImportService(
 
     parsedRows.push({
       rowNumber: rowNum,
-      originName: originName.toUpperCase(),
-      destinationName: destinationName.toUpperCase(),
+      originName,
+      destinationName,
       vehicleCategory,
       amount: amountNum,
     });
@@ -138,13 +146,10 @@ export async function travelAllowanceRatesImportService(
     const categoriesCache = new Map<string, string>(); // UpperCase Name -> ID
 
     for (const row of parsedRows) {
-      let originId = locationsCache.get(row.originName);
+      const originKey = row.originName.toUpperCase();
+      let originId = locationsCache.get(originKey);
       if (!originId) {
-        const [loc] = await tx
-          .select({ id: locations.id })
-          .from(locations)
-          .where(and(eq(locations.name, row.originName), eq(locations.isActive, true)))
-          .limit(1);
+        const loc = await findLocationByName(row.originName, tx);
         if (!loc) {
           dbConflictsValidation.push({
             row: row.rowNumber,
@@ -154,17 +159,14 @@ export async function travelAllowanceRatesImportService(
           });
           continue;
         }
-        originId = loc.id as string;
-        locationsCache.set(row.originName, loc.id as string);
+        originId = loc.id ?? "";
+        locationsCache.set(originKey, originId);
       }
 
-      let destId = locationsCache.get(row.destinationName);
+      const destKey = row.destinationName.toUpperCase();
+      let destId = locationsCache.get(destKey);
       if (!destId) {
-        const [loc] = await tx
-          .select({ id: locations.id })
-          .from(locations)
-          .where(and(eq(locations.name, row.destinationName), eq(locations.isActive, true)))
-          .limit(1);
+        const loc = await findLocationByName(row.destinationName, tx);
         if (!loc) {
           dbConflictsValidation.push({
             row: row.rowNumber,
@@ -174,24 +176,14 @@ export async function travelAllowanceRatesImportService(
           });
           continue;
         }
-        destId = loc.id as string;
-        locationsCache.set(row.destinationName, loc.id as string);
+        destId = loc.id ?? "";
+        locationsCache.set(destKey, destId);
       }
 
       const catCacheKey = row.vehicleCategory.toUpperCase();
       let catId = categoriesCache.get(catCacheKey);
       if (!catId) {
-        const [cat] = await tx
-          .select({ id: categories.id, name: categories.name })
-          .from(categories)
-          .where(
-            and(
-              eq(categories.type, "vehicle"),
-              eq(categories.name, row.vehicleCategory),
-              eq(categories.isActive, true),
-            ),
-          )
-          .limit(1);
+        const cat = await findCategoryByTypeAndName("vehicle", row.vehicleCategory, tx);
         if (!cat) {
           dbConflictsValidation.push({
             row: row.rowNumber,
@@ -201,23 +193,19 @@ export async function travelAllowanceRatesImportService(
           });
           continue;
         }
-        catId = cat.id as string;
-        categoriesCache.set(catCacheKey, cat.id as string);
+        catId = cat.id ?? "";
+        categoriesCache.set(catCacheKey, catId);
       }
 
       // Check DB duplication
-      const [existing] = await tx
-        .select()
-        .from(travelAllowanceRates)
-        .where(
-          and(
-            eq(travelAllowanceRates.originLocationId, originId),
-            eq(travelAllowanceRates.destinationLocationId, destId),
-            eq(travelAllowanceRates.vehicleCategoryId, catId),
-            eq(travelAllowanceRates.isActive, true),
-          ),
-        )
-        .limit(1);
+      const existing = await findActiveTravelAllowanceRateByTripleKey(
+        {
+          originLocationId: originId,
+          destinationLocationId: destId,
+          vehicleCategoryId: catId,
+        },
+        tx,
+      );
 
       if (existing) {
         dbConflictsDuplicate.push({
@@ -242,15 +230,9 @@ export async function travelAllowanceRatesImportService(
       });
     }
 
-    const allValidationConflicts = [...validationConflicts, ...dbConflictsValidation].sort(
-      (a, b) => a.row - b.row,
-    );
-    const allDuplicateConflicts = [...duplicateConflicts, ...dbConflictsDuplicate].sort(
-      (a, b) => a.row - b.row,
-    );
-
-    const allConflicts = [...allValidationConflicts, ...allDuplicateConflicts].sort(
-      (a, b) => a.row - b.row,
+    const allConflicts = mergeAndSortConflicts(
+      [...validationConflicts, ...dbConflictsValidation],
+      [...duplicateConflicts, ...dbConflictsDuplicate],
     );
     if (allConflicts.length > 0) {
       throw new InvalidImportDataError(allConflicts);
@@ -279,7 +261,7 @@ export async function travelAllowanceRatesImportService(
         action: "create",
         beforeState: null,
         afterState: {
-          id: newRate.id,
+          id: newRate.id ?? "",
           origin_location: {
             id: row.originLocationId,
             name: row.originName,

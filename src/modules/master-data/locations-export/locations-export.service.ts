@@ -1,6 +1,5 @@
 import { db } from "@/db/client";
-import { locations } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { findActiveLocations } from "../master-data.repository";
 import { exportToExcel } from "../bulk/bulk.utils";
 import { auditService } from "@/modules/audit/audit.service";
 
@@ -26,11 +25,7 @@ export async function locationsExportService(input: LocationsExportServiceInput)
   const { actorId, ipAddress } = input;
 
   return await db.transaction(async (tx) => {
-    const list = await tx
-      .select()
-      .from(locations)
-      .where(eq(locations.isActive, true))
-      .orderBy(locations.code);
+    const list = await findActiveLocations(tx);
 
     const headers = ["Kode Lokasi", "Nama Lokasi", "Tipe Lokasi"];
     const rows = list.map((loc) => ({

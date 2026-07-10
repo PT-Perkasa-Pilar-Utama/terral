@@ -4,6 +4,8 @@ import { locationsTemplateHandler } from "@/modules/master-data/locations-templa
 /**
  * Lokasi — download Excel template (Super Admin only)
  * @tag master-data
+ * @body LocationsTemplateRequest
+ * @response LocationsTemplateResponse
  * @auth bearer
  * @openapi
  */

@@ -255,6 +255,8 @@ export {
   insertLocation,
   updateLocation,
   deleteLocation,
+  findLocationsByCodesOrNames,
+  findActiveLocations,
 } from "./master-data-repository-impl/locations.queries";
 
 export {
@@ -263,6 +265,7 @@ export {
   insertTravelAllowanceRate,
   updateTravelAllowanceRate,
   deleteTravelAllowanceRate,
+  findActiveTravelAllowanceRatesWithRelations,
 } from "./master-data-repository-impl/travel-allowance-rates.queries";
 
 export {
@@ -280,6 +283,7 @@ export {
   findVehicles,
   findVehicleById,
   findVehicleByPlate,
+  findVehicleByPlateIncludingInactive,
   insertVehicle,
   updateVehicle,
   deleteVehicle,

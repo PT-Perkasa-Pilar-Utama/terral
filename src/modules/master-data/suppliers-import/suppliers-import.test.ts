@@ -96,4 +96,83 @@ describe("suppliersImportService", () => {
     expect(mockAuditLog).toHaveBeenCalledTimes(1);
     expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:suppliers:*");
   });
+
+  it("throws BadRequestError on empty file", async () => {
+    const buffer = await exportToExcel("Sheet1", [], []);
+    expect(
+      suppliersImportService({
+        fileBuffer: buffer,
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toHaveProperty("code", "INVALID_FILE_FORMAT");
+  });
+
+  it("throws InvalidImportDataError on schema validation failure", async () => {
+    const headers = ["Nama Pemasok", "Nama Inisial", "Kategori Pemasok"];
+    const data = [
+      {
+        "Nama Pemasok": "",
+        "Nama Inisial": "",
+        "Kategori Pemasok": "",
+      },
+    ];
+    const buffer = await exportToExcel("Sheet1", headers, data);
+    expect(
+      suppliersImportService({
+        fileBuffer: buffer,
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toHaveProperty("code", "INVALID_IMPORT_DATA");
+  });
+
+  it("throws InvalidImportDataError on in-file duplicate name", async () => {
+    const headers = ["Nama Pemasok", "Nama Inisial", "Kategori Pemasok"];
+    const data = [
+      { "Nama Pemasok": "PT A", "Nama Inisial": "A", "Kategori Pemasok": "Perusahaan" },
+      { "Nama Pemasok": "PT A", "Nama Inisial": "B", "Kategori Pemasok": "Perusahaan" },
+    ];
+    const buffer = await exportToExcel("Sheet1", headers, data);
+    expect(
+      suppliersImportService({
+        fileBuffer: buffer,
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toHaveProperty("code", "INVALID_IMPORT_DATA");
+  });
+
+  it("throws InvalidImportDataError on category not found", async () => {
+    mockFindCategoryResult = null; // category not found
+    const headers = ["Nama Pemasok", "Nama Inisial", "Kategori Pemasok"];
+    const data = [
+      { "Nama Pemasok": "PT A", "Nama Inisial": "A", "Kategori Pemasok": "NonExistent" },
+    ];
+    const buffer = await exportToExcel("Sheet1", headers, data);
+    expect(
+      suppliersImportService({
+        fileBuffer: buffer,
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toHaveProperty("code", "INVALID_IMPORT_DATA");
+  });
+
+  it("throws InvalidImportDataError on DB duplicate name", async () => {
+    mockFindCategoryResult = { id: "cat-1", name: "Perusahaan" };
+    mockFindSupplierResult = { id: "existing-uuid", name: "PT A", code: "SUPP0001", inisial: "A" };
+    const headers = ["Nama Pemasok", "Nama Inisial", "Kategori Pemasok"];
+    const data = [
+      { "Nama Pemasok": "PT A", "Nama Inisial": "A", "Kategori Pemasok": "Perusahaan" },
+    ];
+    const buffer = await exportToExcel("Sheet1", headers, data);
+    expect(
+      suppliersImportService({
+        fileBuffer: buffer,
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toHaveProperty("code", "INVALID_IMPORT_DATA");
+  });
 });

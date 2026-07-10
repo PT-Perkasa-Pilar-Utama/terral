@@ -4,6 +4,8 @@ import { suppliersExportHandler } from "@/modules/master-data/suppliers-export/s
 /**
  * Pemasok — export active suppliers to Excel (Super Admin only)
  * @tag master-data
+ * @body SuppliersExportRequest
+ * @response SuppliersExportResponse
  * @auth bearer
  * @openapi
  */
