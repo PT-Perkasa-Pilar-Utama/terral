@@ -6,7 +6,12 @@ let mockFindCategoryResult: unknown = null;
 let mockFindSupplierResult: unknown = null;
 
 const mockInsertVehicle = mock(
-  (vals: { plateNumber: string; vehicleType: string; vehicleCategoryId: string }) =>
+  (vals: {
+    plateNumber: string;
+    vehicleType: string;
+    vehicleCategoryId: string;
+    volume?: string | null;
+  }) =>
     Promise.resolve({
       id: "new-veh-uuid",
       plateNumber: vals.plateNumber,
@@ -109,7 +114,7 @@ describe("vehiclesImportService", () => {
     expect(result.imported).toBe(1);
     expect(mockInsertVehicle).toHaveBeenCalledTimes(1);
     // 640 * 235 * 170 / 1,000,000 = 25.568
-    expect(mockInsertVehicle.mock.calls[0][0].volume).toBe("25.568");
+    expect(mockInsertVehicle.mock.calls[0]?.[0]?.volume).toBe("25.568");
     expect(mockAuditLog).toHaveBeenCalledTimes(1);
     expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:vehicles:*");
   });

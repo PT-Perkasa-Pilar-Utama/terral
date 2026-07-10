@@ -5,13 +5,20 @@ let mockLocResult: Array<{ id: string; name: string }> = [];
 let mockCatResult: Array<{ id: string; name: string }> = [];
 let mockExistingRate: unknown = null;
 
-const mockInsertRate = mock(() =>
-  Promise.resolve({
-    id: "new-rate-uuid",
-    amount: "500000.00",
-    currency: "IDR",
-    isActive: true,
-  }),
+const mockInsertRate = mock(
+  (_vals?: {
+    originLocationId: string;
+    destinationLocationId: string;
+    vehicleCategoryId: string;
+    amount: string;
+    currency: string;
+  }) =>
+    Promise.resolve({
+      id: "new-rate-uuid",
+      amount: "500000.00",
+      currency: "IDR",
+      isActive: true,
+    }),
 );
 
 const mockAuditLog = mock(() => Promise.resolve());
@@ -88,12 +95,11 @@ describe("travelAllowanceRatesImportService", () => {
     const data = [
       {
         "Nama Asal": "Cianjur",
-        "Nama Tujuan": "Cianjur", // wait, same origin and destination should fail validation, let's make it different
+        "Nama Tujuan": "Ciawi",
         "Kategori Kendaraan": "DTT BU",
         "Nominal Uang Jalan": "500000",
       },
     ];
-    data[0]["Nama Tujuan"] = "Ciawi";
     // For mock response of second location select:
     mockDb.select = mock((_fields?: unknown) => {
       return {
