@@ -122,7 +122,7 @@ export async function listService(query: AuditListQuery): Promise<AuditListRespo
     }
 
     return {
-      id: field ? `${row.id}-${field}` : row.id,
+      id: row.id,
       module: row.module,
       entity_type: row.entityType,
       entity_id: row.entityId,

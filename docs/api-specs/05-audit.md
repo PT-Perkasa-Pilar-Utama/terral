@@ -17,7 +17,7 @@ Query parameters:
 | `date_to`   | date   | Inclusive (`YYYY-MM-DD`)                                                                                                                                                         |
 | `user_id`   | uuid   | Filter by actor                                                                                                                                                                  |
 | `page`      | int    | Default `1`                                                                                                                                                                      |
-| `limit`     | int    | Default `20`, max `100`                                                                                                                                                          |
+| `limit`     | int    | Default `10`, max `100`                                                                                                                                                          |
 
 Response 200:
 
@@ -41,7 +41,7 @@ Response 200:
       "created_at": "2025-12-04T09:15:00+07:00"
     }
   ],
-  "meta": { "page": 1, "total": 128, "limit": 20 }
+  "meta": { "page": 1, "total": 128, "limit": 10 }
 }
 ```
 

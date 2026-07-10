@@ -60,7 +60,7 @@ export function AuditTrailView({
     }
 
     return logs.map((log) => (
-      <TableRow key={log.id}>
+      <TableRow key={`${log.id}-${log.field_changed ?? "all"}`}>
         <TableCell className="font-mono text-xs">{log.record_label}</TableCell>
         <TableCell>{log.user?.name ?? "—"}</TableCell>
         <TableCell>{log.field_label}</TableCell>

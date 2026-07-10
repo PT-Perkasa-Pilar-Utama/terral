@@ -10,11 +10,12 @@ export type ToastMessage = {
   id: string;
   type: ToastType;
   message: string;
+  duration?: number;
 };
 
 export type ToastContextType = {
-  success: (msg: string) => void;
-  error: (msg: string) => void;
+  success: (msg: string, duration?: number) => void;
+  error: (msg: string, duration?: number) => void;
 };
 
 export const ToastContext = createContext<ToastContextType | null>(null);
@@ -27,12 +28,12 @@ function NotificationItem({
   onDismiss: () => void;
 }): JSX.Element {
   useEffect(() => {
-    const duration = notification.type === "error" ? 10000 : 4000;
+    const duration = notification.duration ?? (notification.type === "error" ? 5000 : 4000);
     const timer = setTimeout(() => {
       onDismiss();
     }, duration);
     return () => clearTimeout(timer);
-  }, [onDismiss, notification.type]);
+  }, [onDismiss, notification.type, notification.duration]);
 
   return (
     <div
@@ -65,17 +66,37 @@ function NotificationItem({
 export function ToastProvider({ children }: { children: ReactNode }): JSX.Element {
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
-  const addToast = useCallback((type: ToastType, message: string) => {
-    const id = Math.random().toString(36).substring(2, 9);
-    setToasts((prev) => [...prev, { id, type, message }]);
+  const addToast = useCallback((type: ToastType, message: string, duration?: number) => {
+    setToasts((prev) => {
+      // De-duplicate: remove existing toast with same message
+      const filtered = prev.filter((t) => t.message !== message);
+      const id = Math.random().toString(36).substring(2, 9);
+      const newItem: ToastMessage =
+        duration !== undefined ? { id, type, message, duration } : { id, type, message };
+      const withNew = [...filtered, newItem];
+      return withNew.slice(-5);
+    });
   }, []);
 
   const removeToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  const success = useCallback((msg: string) => addToast("success", msg), [addToast]);
-  const error = useCallback((msg: string) => addToast("error", msg), [addToast]);
+  const success = useCallback(
+    (msg: string, duration?: number) => addToast("success", msg, duration),
+    [addToast],
+  );
+  const error = useCallback(
+    (msg: string, duration?: number) => {
+      const isImportError =
+        msg.toLowerCase().includes("file") ||
+        msg.toLowerCase().includes("baris") ||
+        msg.toLowerCase().includes("kolom");
+      const finalDuration = duration ?? (isImportError ? 10000 : 5000);
+      addToast("error", msg, finalDuration);
+    },
+    [addToast],
+  );
 
   const contextValue = useMemo(() => ({ success, error }), [success, error]);
 
