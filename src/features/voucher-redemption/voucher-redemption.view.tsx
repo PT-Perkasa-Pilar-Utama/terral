@@ -1,10 +1,11 @@
 "use client";
 
+import type { JSX } from "react";
 import { useVoucherRedemptionPresenter } from "./voucher-redemption.presenter";
 import { ScannerSection } from "./components/scanner-section";
 import { HistorySection } from "./components/history-section";
 
-export function VoucherRedemptionView() {
+export function VoucherRedemptionView(): JSX.Element {
   const presenter = useVoucherRedemptionPresenter();
 
   return (
@@ -21,6 +22,7 @@ export function VoucherRedemptionView() {
             voucher={presenter.scannedVoucher}
             isRedeeming={presenter.isRedeeming}
             onRedeem={presenter.handleRedeem}
+            onCancel={presenter.resetScanner}
             isMobileMode={true}
           />
         </div>

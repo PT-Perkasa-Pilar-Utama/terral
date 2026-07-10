@@ -1,6 +1,7 @@
 "use client";
 
 import { QrCode, Loader2, History } from "lucide-react";
+import type { JSX } from "react";
 import type { ScannedVoucher } from "../voucher-redemption.presenter";
 import Link from "next/link";
 
@@ -8,6 +9,7 @@ type ScannerSectionProps = {
   voucher: ScannedVoucher | null;
   isRedeeming: boolean;
   onRedeem: () => void;
+  onCancel: () => void;
   isMobileMode?: boolean; // Untuk menampilkan tombol history khusus mobile
 };
 
@@ -15,14 +17,15 @@ export function ScannerSection({
   voucher,
   isRedeeming,
   onRedeem,
+  onCancel,
   isMobileMode,
-}: ScannerSectionProps) {
-  const isDisabled = !voucher || isRedeeming || voucher.status === "Terbayar";
+}: ScannerSectionProps): JSX.Element {
+  const isDisabled = !voucher || isRedeeming || voucher.status === "redeemed";
 
   return (
     <div className="flex flex-col border border-gray-200 bg-white rounded-lg overflow-hidden shadow-sm">
       {/* Area Kamera */}
-      <div className="relative h-64 sm:h-80 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center overflow-hidden">
+      <div className="relative h-64 sm:h-80 bg-linear-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center overflow-hidden">
         {/* Subtle grid texture instead of a remote stock photo, so this never
             shows a broken-image icon if external hosts are unreachable.
             Swap this block for the real <video> feed once the scanner
@@ -75,18 +78,32 @@ export function ScannerSection({
           </Link>
         )}
 
-        <button
-          onClick={onRedeem}
-          disabled={isDisabled}
-          className={`w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-md font-medium text-sm transition-colors ${
-            isDisabled
-              ? "bg-slate-200 text-slate-400 cursor-not-allowed"
-              : "bg-blue-600 text-white hover:bg-blue-700"
-          }`}
-        >
-          {isRedeeming ? <Loader2 size={16} className="animate-spin" /> : <span>$</span>}
-          Bayar
-        </button>
+        <div className="flex gap-3">
+          {/* AC-29.11: "Kembali" cancels locally (no API call) and clears
+              the area. Only shown once a voucher is loaded. */}
+          {voucher && (
+            <button
+              onClick={onCancel}
+              disabled={isRedeeming}
+              className="flex-1 py-2.5 px-4 bg-white border border-gray-300 text-slate-700 rounded-md font-medium text-sm hover:bg-slate-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Kembali
+            </button>
+          )}
+
+          <button
+            onClick={onRedeem}
+            disabled={isDisabled}
+            className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-md font-medium text-sm transition-colors ${
+              isDisabled
+                ? "bg-slate-200 text-slate-400 cursor-not-allowed"
+                : "bg-blue-600 text-white hover:bg-blue-700"
+            }`}
+          >
+            {isRedeeming ? <Loader2 size={16} className="animate-spin" /> : <span>$</span>}
+            Bayar
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -100,7 +117,7 @@ function DetailRow({
   label: string;
   value?: string | undefined;
   isBold?: boolean;
-}) {
+}): JSX.Element {
   return (
     <div className="flex justify-between items-center py-3 px-4 text-sm">
       <span className="text-slate-500">{label}</span>
