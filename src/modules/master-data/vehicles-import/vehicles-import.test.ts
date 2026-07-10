@@ -5,12 +5,13 @@ let mockFindVehicleResult: unknown = null;
 let mockFindCategoryResult: unknown = null;
 let mockFindSupplierResult: unknown = null;
 
-const mockInsertVehicle = mock((vals: { plateNumber: string; vehicleType: string; vehicleCategoryId: string }) =>
-  Promise.resolve({
-    id: "new-veh-uuid",
-    plateNumber: vals.plateNumber,
-    isActive: true,
-  }),
+const mockInsertVehicle = mock(
+  (vals: { plateNumber: string; vehicleType: string; vehicleCategoryId: string }) =>
+    Promise.resolve({
+      id: "new-veh-uuid",
+      plateNumber: vals.plateNumber,
+      isActive: true,
+    }),
 );
 
 const mockAuditLog = mock(() => Promise.resolve());

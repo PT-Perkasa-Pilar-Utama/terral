@@ -41,7 +41,11 @@ const mockDb = {
     };
   }),
   insert: () => ({
-    values: (vals: { code: string; name: string; type: "origin" | "destination" | "bidirectional" }) => ({
+    values: (vals: {
+      code: string;
+      name: string;
+      type: "origin" | "destination" | "bidirectional";
+    }) => ({
       returning: () => Promise.resolve([mockInsertLocation(vals)]),
     }),
   }),
