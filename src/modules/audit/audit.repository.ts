@@ -10,6 +10,8 @@ import {
   customers,
   suppliers,
   categories,
+  vouchers,
+  workOrderAttachments,
 } from "@/db/schema";
 import { eq, and, or, desc, gte, lte, inArray, sql, ilike } from "drizzle-orm";
 import type { SQL, Column } from "drizzle-orm";
@@ -208,7 +210,16 @@ export async function findAuditLogsForExport(
     })
     .from(auditLogs)
     .leftJoin(users, eq(auditLogs.userId, users.id))
-    .leftJoin(workOrders, eq(auditLogs.entityId, workOrders.id))
+    .leftJoin(vouchers, eq(auditLogs.entityId, vouchers.id))
+    .leftJoin(workOrderAttachments, eq(auditLogs.entityId, workOrderAttachments.id))
+    .leftJoin(
+      workOrders,
+      or(
+        eq(auditLogs.entityId, workOrders.id),
+        eq(vouchers.workOrderId, workOrders.id),
+        eq(workOrderAttachments.workOrderId, workOrders.id),
+      ),
+    )
     .leftJoin(drivers, eq(auditLogs.entityId, drivers.id))
     .leftJoin(vehicles, eq(auditLogs.entityId, vehicles.id))
     .leftJoin(locations, eq(auditLogs.entityId, locations.id))

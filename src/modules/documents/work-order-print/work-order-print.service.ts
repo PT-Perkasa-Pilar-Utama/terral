@@ -42,7 +42,7 @@ export async function workOrderPrintService(
     detail.orderType === "trucking_material" ? "Trucking & Material" : "Trucking Only";
   const formattedVehicleType = detail.vehicleType === "internal" ? "Internal" : "Eksternal";
 
-  const customerCode = detail.customer.code;
+  const customerLabel = `${detail.customer.name} - ${detail.customer.code}`;
   const driverName = detail.driver.name;
   const vehiclePlate = detail.vehicle.plateNumber;
 
@@ -165,7 +165,7 @@ export async function workOrderPrintService(
             <table class="detail-table">
               <tr><td class="label">Tanggal Order</td><td class="value">${formattedOrderDate}</td></tr>
               <tr><td class="label">Jenis Order</td><td class="value">${formattedOrderType}</td></tr>
-              <tr><td class="label">Pelanggan</td><td class="value">${customerCode}</td></tr>
+              <tr><td class="label">Pelanggan</td><td class="value">${escapeHtml(customerLabel)}</td></tr>
               <tr><td class="label">Material</td><td class="value">${detail.material?.name ?? "-"}</td></tr>
               <tr><td class="label">Lokasi Asal</td><td class="value">${detail.originLocation.name}</td></tr>
               <tr><td class="label">Lokasi Tujuan</td><td class="value">${detail.destinationLocation.name}</td></tr>
