@@ -13,7 +13,7 @@ import TableActionMenu, { TableActionButton } from "@/components/data-table/tabl
 import { Edit2, Trash2 } from "lucide-react";
 
 import type { Category } from "@/modules/master-data/master-data.schema";
-import { CATEGORY_TYPE_LABELS } from "./types";
+import { CATEGORY_TYPE_LABELS } from "@terral/shared";
 
 export type CategoryTableProps = {
   data: Category[];

@@ -6,7 +6,7 @@ import { ToastContext } from "@/components/toast";
 import { downloadBlob, validateExcelFile, formatImportValidationError } from "@/lib/excel-helpers";
 import type { Category, CategoryCreate } from "@/modules/master-data/master-data.schema";
 import { useMasterDataError } from "@/hooks/use-master-data-error";
-import { CATEGORY_TYPE_LABELS } from "./categories-impl/types";
+import { CATEGORY_TYPE_LABELS } from "@terral/shared";
 export type CategoriesPresenterReturn = {
   data: Category[];
   isLoading: boolean;
