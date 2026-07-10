@@ -237,7 +237,11 @@ export async function findRecordOptions(
   const client = tx ?? db;
 
   const searchPattern = `%${params.q}%`;
-  const whereConds = [eq(auditLogs.module, "work_orders"), eq(auditLogs.entityType, "work_order")];
+  const whereConds = [
+    eq(auditLogs.module, "work_orders"),
+    eq(auditLogs.entityType, "work_order"),
+    eq(auditLogs.action, "update"),
+  ];
 
   if (params.q) {
     whereConds.push(

@@ -52,10 +52,10 @@ Notes:
 
 ## GET /audit/record-options
 
-Autocomplete source for the Edit History "Record ID" filter dropdown (AC-14.02). Returns distinct SPK records that have at least one audit entry, so the dropdown only offers records the user can actually filter to.
+Autocomplete source for the Edit History "Record ID" filter dropdown (AC-14.02). Returns distinct SPK records that have at least one `update` audit entry, so the dropdown only offers records the user can actually filter to under the default 'update' view.
 
 - Access: `super_admin`
-- Scope: work orders only (`module = work_orders`, `entity_type = work_order`). Master-data audit rows are not offered here.
+- Scope: work orders only (`module = work_orders`, `entity_type = work_order`, `action = update`). Master-data audit rows are not offered here.
 
 Query parameters:
 
