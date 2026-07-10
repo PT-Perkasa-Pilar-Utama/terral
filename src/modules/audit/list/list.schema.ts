@@ -1,7 +1,7 @@
 import { z } from "@/lib/zod";
 
 export const auditListEntrySchema = z.object({
-  id: z.string(),
+  id: z.string().uuid(),
   module: z.string(),
   entity_type: z.string(),
   entity_id: z.string().uuid(),
