@@ -20,7 +20,7 @@ export function formatValue(key: string, value: unknown): string {
 }
 
 export function getRecordLabel(row: AuditLogWithRelations): string | null {
-  if (row.module === "work_orders") {
+  if (row.module === "work_orders" || row.entityType === "voucher") {
     return row.workOrderDisplayNumber ?? row.workOrderNumber ?? null;
   }
   // Master data
