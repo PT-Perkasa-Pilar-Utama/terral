@@ -27,6 +27,9 @@ export type VehiclesPresenterReturn = {
   setDeletingVehicle: (vehicle: Vehicle | null) => void;
 
   isSubmitting: boolean;
+  isImporting?: boolean;
+  isExporting?: boolean;
+  isDownloading?: boolean;
   handleCreate: (
     data: VehicleCreate,
   ) => Promise<{ error?: { code: string; message: string } } | true>;
@@ -58,6 +61,9 @@ export function useVehiclesPresenter(): VehiclesPresenterReturn {
   const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
   const [deletingVehicle, setDeletingVehicle] = useState<Vehicle | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
 
   const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
 
@@ -165,7 +171,9 @@ export function useVehiclesPresenter(): VehiclesPresenterReturn {
   };
 
   const handleDownloadTemplate = async () => {
+    setIsDownloading(true);
     const result = await vehiclesApi.downloadTemplate();
+    setIsDownloading(false);
     if (result.ok) {
       downloadBlob(result.data, "Template Kendaraan.xlsx");
     } else {
@@ -176,48 +184,43 @@ export function useVehiclesPresenter(): VehiclesPresenterReturn {
   const handleImport = async (file: File) => {
     const validation = validateExcelFile(file);
     if (!validation.ok) {
-      toast?.error(validation.message);
+      toast?.error(validation.message, 10000);
       return;
     }
 
-    setIsSubmitting(true);
+    setIsImporting(true);
     const result = await vehiclesApi.importFile(file);
-    setIsSubmitting(false);
+    setIsImporting(false);
 
     if (result.ok) {
       toast?.success("Data Kendaraan baru berhasil ditambahkan");
       fetchList();
     } else {
       if (result.error.code === "VALIDATION_ERROR") {
-        if (
-          result.error.message.toLowerCase().includes("kosong") ||
-          result.error.message.toLowerCase().includes("tidak valid")
-        ) {
-          toast?.error("File gagal tersimpan. File Import Kosong atau Tidak Valid");
-        } else {
-          toast?.error(`File gagal tersimpan. ${result.error.message}`);
-        }
+        toast?.error(`File gagal tersimpan. ${result.error.message}`, 10000);
       } else if (result.error.code === "INVALID_IMPORT_DATA") {
         const message = formatImportValidationError(result.error.details, {
           plate_number: "Nomor Plat",
           vehicle_type: "Tipe Kendaraan",
           vehicle_category: "Kategori Kendaraan",
         });
-        toast?.error(message);
+        toast?.error(message, 10000);
       } else if (
         result.error.code === "INVALID_FILE_FORMAT" ||
         result.error.code === "FILE_TOO_LARGE"
       ) {
-        toast?.error(`File gagal tersimpan: ${result.error.message}`);
+        toast?.error(`File gagal tersimpan: ${result.error.message}`, 10000);
       } else {
         const message = result.error.message || "File gagal tersimpan. Terjadi kesalahan sistem.";
-        toast?.error(message);
+        toast?.error(message, 10000);
       }
     }
   };
 
   const handleExport = async () => {
+    setIsExporting(true);
     const result = await vehiclesApi.exportData();
+    setIsExporting(false);
     if (result.ok) {
       downloadBlob(result.data, "Data Kendaraan.xlsx");
     } else {
@@ -242,6 +245,9 @@ export function useVehiclesPresenter(): VehiclesPresenterReturn {
     deletingVehicle,
     setDeletingVehicle,
     isSubmitting,
+    isImporting,
+    isExporting,
+    isDownloading,
     handleCreate,
     handleUpdate,
     handleDelete,

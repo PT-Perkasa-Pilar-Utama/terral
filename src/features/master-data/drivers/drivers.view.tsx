@@ -25,6 +25,9 @@ export function DriversView(): JSX.Element {
     deletingDriver,
     setDeletingDriver,
     isSubmitting,
+    isImporting,
+    isExporting,
+    isDownloading,
     handleCreate,
     handleUpdate,
     handleDelete,
@@ -45,6 +48,9 @@ export function DriversView(): JSX.Element {
         onDownloadTemplate={handleDownloadTemplate}
         onCreateClick={() => setModalMode("create")}
         isSubmitting={isSubmitting}
+        isImporting={isImporting}
+        isExporting={isExporting}
+        isDownloadingTemplate={isDownloading}
         itemName="Sopir"
         exportLabel="Export Data Sopir"
         importLabel="Import Data Sopir"

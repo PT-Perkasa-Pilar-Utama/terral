@@ -27,6 +27,9 @@ export type LocationsPresenterReturn = {
   setDeletingLocation: (location: Location | null) => void;
 
   isSubmitting: boolean;
+  isImporting?: boolean;
+  isExporting?: boolean;
+  isDownloading?: boolean;
   handleCreate: (
     data: LocationCreate,
   ) => Promise<{ error?: { code: string; message: string } } | true>;
@@ -57,6 +60,9 @@ export function useLocationsPresenter(): LocationsPresenterReturn {
   const [editingLocation, setEditingLocation] = useState<Location | null>(null);
   const [deletingLocation, setDeletingLocation] = useState<Location | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
 
   const toast = useContext(ToastContext);
 
@@ -153,7 +159,9 @@ export function useLocationsPresenter(): LocationsPresenterReturn {
   };
 
   const handleDownloadTemplate = async (): Promise<void> => {
+    setIsDownloading(true);
     const result = await locationsApi.downloadTemplate();
+    setIsDownloading(false);
     if (result.ok) {
       downloadBlob(result.data, "Template Data Lokasi.xlsx");
     } else {
@@ -164,40 +172,42 @@ export function useLocationsPresenter(): LocationsPresenterReturn {
   const handleImport = async (file: File): Promise<void> => {
     const validation = validateExcelFile(file);
     if (!validation.ok) {
-      toast?.error(validation.message);
+      toast?.error(validation.message, 10000);
       return;
     }
 
-    setIsSubmitting(true);
+    setIsImporting(true);
     const result = await locationsApi.importFile(file);
-    setIsSubmitting(false);
+    setIsImporting(false);
 
     if (result.ok) {
       toast?.success("Lokasi baru berhasil ditambahkan");
       await fetchList();
     } else {
       if (result.error.code === "VALIDATION_ERROR") {
-        toast?.error(`File gagal tersimpan. ${result.error.message}`);
+        toast?.error(`File gagal tersimpan. ${result.error.message}`, 10000);
       } else if (result.error.code === "INVALID_IMPORT_DATA") {
         const message = formatImportValidationError(result.error.details, {
           code: "Kode Lokasi",
           name: "Lokasi Asal dan Tujuan",
         });
-        toast?.error(message);
+        toast?.error(message, 10000);
       } else if (
         result.error.code === "INVALID_FILE_FORMAT" ||
         result.error.code === "FILE_TOO_LARGE"
       ) {
-        toast?.error(`File gagal tersimpan: ${result.error.message}`);
+        toast?.error(`File gagal tersimpan: ${result.error.message}`, 10000);
       } else {
         const message = result.error.message || "File gagal tersimpan. Terjadi kesalahan sistem.";
-        toast?.error(message);
+        toast?.error(message, 10000);
       }
     }
   };
 
   const handleExport = async (): Promise<void> => {
+    setIsExporting(true);
     const result = await locationsApi.exportData();
+    setIsExporting(false);
     if (result.ok) {
       downloadBlob(result.data, "data-lokasi.xlsx");
     } else {
@@ -222,6 +232,9 @@ export function useLocationsPresenter(): LocationsPresenterReturn {
     deletingLocation,
     setDeletingLocation,
     isSubmitting,
+    isImporting,
+    isExporting,
+    isDownloading,
     handleCreate,
     handleUpdate,
     handleDelete,

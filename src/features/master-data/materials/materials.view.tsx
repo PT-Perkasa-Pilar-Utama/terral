@@ -25,6 +25,9 @@ export default function MaterialsView(): JSX.Element {
     deletingMaterial,
     setDeletingMaterial,
     isSubmitting,
+    isImporting,
+    isExporting,
+    isDownloading,
     handleCreate,
     handleUpdate,
     handleDelete,
@@ -46,6 +49,9 @@ export default function MaterialsView(): JSX.Element {
         onDownloadTemplate={handleDownloadTemplate}
         onCreateClick={() => setModalMode("create")}
         isSubmitting={isSubmitting}
+        isImporting={isImporting}
+        isExporting={isExporting}
+        isDownloadingTemplate={isDownloading}
         itemName="Barang dan Jasa"
         totalCount={totalCount}
         page={page}

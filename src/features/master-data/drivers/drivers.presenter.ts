@@ -27,6 +27,9 @@ export type DriversPresenterReturn = {
   setDeletingDriver: (driver: Driver | null) => void;
 
   isSubmitting: boolean;
+  isImporting?: boolean;
+  isExporting?: boolean;
+  isDownloading?: boolean;
   handleCreate: (
     data: DriverCreate,
   ) => Promise<{ error?: { code: string; message: string } } | true>;
@@ -57,6 +60,9 @@ export function useDriversPresenter(): DriversPresenterReturn {
   const [editingDriver, setEditingDriver] = useState<Driver | null>(null);
   const [deletingDriver, setDeletingDriver] = useState<Driver | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
 
   const toast = useContext(ToastContext);
 
@@ -151,7 +157,9 @@ export function useDriversPresenter(): DriversPresenterReturn {
   };
 
   const handleDownloadTemplate = async () => {
+    setIsDownloading(true);
     const result = await driversApi.downloadTemplate();
+    setIsDownloading(false);
     if (result.ok) {
       downloadBlob(result.data, "Template Sopir.xlsx");
     } else {
@@ -162,40 +170,42 @@ export function useDriversPresenter(): DriversPresenterReturn {
   const handleImport = async (file: File) => {
     const validation = validateExcelFile(file);
     if (!validation.ok) {
-      toast?.error(validation.message);
+      toast?.error(validation.message, 10000);
       return;
     }
 
-    setIsSubmitting(true);
+    setIsImporting(true);
     const result = await driversApi.importFile(file);
-    setIsSubmitting(false);
+    setIsImporting(false);
 
     if (result.ok) {
       toast?.success("Data Sopir baru berhasil ditambahkan");
       fetchList();
     } else {
       if (result.error.code === "VALIDATION_ERROR") {
-        toast?.error(`File gagal tersimpan. ${result.error.message}`);
+        toast?.error(`File gagal tersimpan. ${result.error.message}`, 10000);
       } else if (result.error.code === "INVALID_IMPORT_DATA") {
         const message = formatImportValidationError(result.error.details, {
           code: "Kode ID Sopir",
           name: "Nama Sopir",
         });
-        toast?.error(message);
+        toast?.error(message, 10000);
       } else if (
         result.error.code === "INVALID_FILE_FORMAT" ||
         result.error.code === "FILE_TOO_LARGE"
       ) {
-        toast?.error(`File gagal tersimpan: ${result.error.message}`);
+        toast?.error(`File gagal tersimpan: ${result.error.message}`, 10000);
       } else {
         const message = result.error.message || "File gagal tersimpan. Terjadi kesalahan sistem.";
-        toast?.error(message);
+        toast?.error(message, 10000);
       }
     }
   };
 
   const handleExport = async () => {
+    setIsExporting(true);
     const result = await driversApi.exportData();
+    setIsExporting(false);
     if (result.ok) {
       downloadBlob(result.data, "Data Sopir.xlsx");
     } else {
@@ -220,6 +230,9 @@ export function useDriversPresenter(): DriversPresenterReturn {
     deletingDriver,
     setDeletingDriver,
     isSubmitting,
+    isImporting,
+    isExporting,
+    isDownloading,
     handleCreate,
     handleUpdate,
     handleDelete,

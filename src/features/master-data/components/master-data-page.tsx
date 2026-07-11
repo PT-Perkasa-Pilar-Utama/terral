@@ -18,7 +18,10 @@ export type MasterDataPageTemplateProps = {
   onExport?: () => void;
   onDownloadTemplate?: () => void;
   onCreateClick: () => void;
-  isSubmitting?: boolean;
+  isSubmitting?: boolean | undefined;
+  isImporting?: boolean | undefined;
+  isExporting?: boolean | undefined;
+  isDownloadingTemplate?: boolean | undefined;
   itemName: string;
   importLabel?: string;
   exportLabel?: string;
@@ -46,6 +49,9 @@ export default function MasterDataPageTemplate({
   onDownloadTemplate,
   onCreateClick,
   isSubmitting,
+  isImporting,
+  isExporting,
+  isDownloadingTemplate,
   itemName,
   importLabel,
   exportLabel,
@@ -69,11 +75,12 @@ export default function MasterDataPageTemplate({
             <Button
               variant="outline"
               onClick={onDownloadTemplate}
-              disabled={isSubmitting}
+              disabled={isSubmitting || isDownloadingTemplate}
               title={isSubmitting ? "Sedang memproses" : undefined}
               className="w-full sm:w-auto whitespace-nowrap"
             >
-              <Download size={16} /> Download Template
+              <Download size={16} />{" "}
+              {isDownloadingTemplate ? "Downloading..." : "Download Template"}
             </Button>
           )}
         </div>
@@ -85,6 +92,8 @@ export default function MasterDataPageTemplate({
           onExport={onExport}
           onCreateClick={onCreateClick}
           isSubmitting={isSubmitting}
+          isImporting={isImporting}
+          isExporting={isExporting}
           itemName={itemName}
           importLabel={importLabel}
           exportLabel={exportLabel}

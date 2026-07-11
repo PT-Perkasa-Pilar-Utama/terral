@@ -25,6 +25,9 @@ export default function TravelAllowanceRatesView(): JSX.Element {
     deletingRate,
     setDeletingRate,
     isSubmitting,
+    isImporting,
+    isExporting,
+    isDownloading,
     handleCreate,
     handleUpdate,
     handleDelete,
@@ -45,6 +48,9 @@ export default function TravelAllowanceRatesView(): JSX.Element {
         onDownloadTemplate={handleDownloadTemplate}
         onCreateClick={() => setModalMode("create")}
         isSubmitting={isSubmitting}
+        isImporting={isImporting}
+        isExporting={isExporting}
+        isDownloadingTemplate={isDownloading}
         itemName="Uang Jalan"
         exportLabel="Export Uang Jalan"
         importLabel="Import File Uang Jalan"

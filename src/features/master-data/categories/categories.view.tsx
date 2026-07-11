@@ -25,6 +25,9 @@ export default function CategoriesView(): JSX.Element {
     deletingCategory,
     setDeletingCategory,
     isSubmitting,
+    isImporting,
+    isExporting,
+    isDownloading,
     handleCreate,
     handleUpdate,
     handleDelete,
@@ -45,6 +48,9 @@ export default function CategoriesView(): JSX.Element {
         onDownloadTemplate={handleDownloadTemplate}
         onCreateClick={() => setModalMode("create")}
         isSubmitting={isSubmitting}
+        isImporting={isImporting}
+        isExporting={isExporting}
+        isDownloadingTemplate={isDownloading}
         itemName="Kategori"
         exportLabel="Export Data Kategori"
         importLabel="Import Kategori Baru"

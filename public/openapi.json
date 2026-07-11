@@ -2002,7 +2002,8 @@
         "properties": {
           "code": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 20
           },
           "name": {
             "type": "string",
@@ -2032,7 +2033,8 @@
         "properties": {
           "code": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 20
           },
           "name": {
             "type": "string",
@@ -4888,6 +4890,24 @@
           "success",
           "data"
         ]
+      },
+      "travelAllowanceRatesListQuerySchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "default": ""
+          },
+          "is_active": {
+            "type": "string"
+          },
+          "page": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "string"
+          }
+        }
       },
       "TravelAllowanceRatesListResponse": {
         "type": "object",
