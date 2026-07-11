@@ -50,23 +50,25 @@ export default function SupplierModal({
   });
 
   useEffect(() => {
-    if (mode === "edit" && supplier) {
-      const categoryId = categories.find(
-        (c) => c.id === supplier.category || c.name === supplier.category,
-      )?.id;
-      reset({
-        name: supplier.name,
-        inisial: supplier.inisial || "",
-        category: categoryId || supplier.category || "",
-      });
-    } else {
-      reset({
-        name: "",
-        inisial: "",
-        category: "",
-      });
+    if (isOpen) {
+      if (mode === "edit" && supplier) {
+        const categoryId = categories.find(
+          (c) => c.id === supplier.category || c.name === supplier.category,
+        )?.id;
+        reset({
+          name: supplier.name,
+          inisial: supplier.inisial || "",
+          category: categoryId || supplier.category || "",
+        });
+      } else {
+        reset({
+          name: "",
+          inisial: "",
+          category: "",
+        });
+      }
     }
-  }, [mode, supplier, categories, reset]);
+  }, [isOpen, mode, supplier, categories, reset]);
 
   const onFormSubmit = async (data: FormData) => {
     const result = await onSubmit(data);
@@ -101,6 +103,7 @@ export default function SupplierModal({
           {...register("name")}
           error={errors.name?.message}
           disabled={isSubmitting}
+          maxLength={255}
         />
 
         <Select
@@ -120,6 +123,7 @@ export default function SupplierModal({
           {...register("inisial")}
           error={errors.inisial?.message}
           disabled={isSubmitting}
+          maxLength={50}
         />
       </form>
     </SideModal>

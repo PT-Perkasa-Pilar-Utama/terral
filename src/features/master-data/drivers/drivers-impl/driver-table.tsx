@@ -34,7 +34,7 @@ export default function DriverTable({
           <TableRow>
             <TableHead>Kode ID Sopir</TableHead>
             <TableHead>Nama Sopir</TableHead>
-            <TableHead className="w-[80px]">Actions</TableHead>
+            <TableHead className="w-[80px]">Action</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

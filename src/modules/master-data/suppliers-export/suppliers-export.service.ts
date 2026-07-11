@@ -25,12 +25,12 @@ export async function suppliersExportService(input: SuppliersExportServiceInput)
       .where(eq(suppliers.isActive, true))
       .orderBy(suppliers.code);
 
-    const headers = ["Kode Pemasok", "Nama Pemasok", "Nama Inisial", "Kategori Pemasok"];
+    const headers = ["Kode Pemasok", "Nama Pemasok", "Kategori Pemasok", "Inisial Pemasok"];
     const rows = list.map((item) => ({
       "Kode Pemasok": item.code,
       "Nama Pemasok": item.name,
-      "Nama Inisial": item.inisial,
       "Kategori Pemasok": item.category,
+      "Inisial Pemasok": item.inisial,
     }));
 
     const buffer = await exportToExcel("Pemasok", headers, rows);

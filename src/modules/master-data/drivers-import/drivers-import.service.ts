@@ -49,18 +49,12 @@ export async function driversImportService(
 
   for (const raw of rawRows) {
     const rowNum = Number(raw._rowNumber);
-    const code = typeof raw["Kode Sopir"] === "string" ? raw["Kode Sopir"] : "";
+    const code = typeof raw["Kode ID Sopir"] === "string" ? raw["Kode ID Sopir"] : "";
     const name = typeof raw["Nama Sopir"] === "string" ? raw["Nama Sopir"] : "";
-    const idCard = typeof raw["No. KTP"] === "string" ? raw["No. KTP"] : "";
-    const sim = typeof raw["No. SIM"] === "string" ? raw["No. SIM"] : "";
-    const phone = typeof raw["No. Telepon"] === "string" ? raw["No. Telepon"] : "";
 
     const parsed = driverCreateSchema.safeParse({
       code,
       name,
-      id_card_number: idCard || null,
-      driver_license_number: sim || null,
-      phone: phone || null,
     });
 
     if (!parsed.success) {
@@ -80,7 +74,7 @@ export async function driversImportService(
         row: rowNum,
         key: normCode,
         field: "code",
-        message: "Kode Sopir terduplikasi di dalam file",
+        message: "Kode ID Sopir terduplikasi di dalam file",
       });
       continue;
     }
@@ -101,9 +95,9 @@ export async function driversImportService(
       rowNumber: rowNum,
       code: normCode,
       name: normName,
-      idCardNumber: parsed.data.id_card_number || null,
-      driverLicenseNumber: parsed.data.driver_license_number || null,
-      phone: parsed.data.phone || null,
+      idCardNumber: null,
+      driverLicenseNumber: null,
+      phone: null,
     });
   }
 

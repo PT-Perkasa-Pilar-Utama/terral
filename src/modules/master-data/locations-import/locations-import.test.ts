@@ -69,17 +69,15 @@ describe("locationsImportService", () => {
   });
 
   it("successfully imports locations", async () => {
-    const headers = ["Kode Lokasi", "Nama Lokasi", "Tipe Lokasi"];
+    const headers = ["Kode Lokasi", "Nama Lokasi"];
     const data = [
       {
         "Kode Lokasi": "CIAN",
         "Nama Lokasi": "Cianjur",
-        "Tipe Lokasi": "Asal",
       },
       {
         "Kode Lokasi": "CIAW",
         "Nama Lokasi": "Ciawi",
-        "Tipe Lokasi": "Tujuan",
       },
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
@@ -107,30 +105,11 @@ describe("locationsImportService", () => {
     ).rejects.toHaveProperty("code", "INVALID_FILE_FORMAT");
   });
 
-  it("throws InvalidImportDataError on invalid type", async () => {
-    const headers = ["Kode Lokasi", "Nama Lokasi", "Tipe Lokasi"];
-    const data = [
-      {
-        "Kode Lokasi": "CIAN",
-        "Nama Lokasi": "Cianjur",
-        "Tipe Lokasi": "invalid",
-      },
-    ];
-    const buffer = await exportToExcel("Sheet1", headers, data);
-    expect(
-      locationsImportService({
-        fileBuffer: buffer,
-        actorId: "admin-uuid",
-        ipAddress: "127.0.0.1",
-      }),
-    ).rejects.toHaveProperty("code", "INVALID_IMPORT_DATA");
-  });
-
   it("throws InvalidImportDataError on in-file duplicate", async () => {
-    const headers = ["Kode Lokasi", "Nama Lokasi", "Tipe Lokasi"];
+    const headers = ["Kode Lokasi", "Nama Lokasi"];
     const data = [
-      { "Kode Lokasi": "CIAN", "Nama Lokasi": "Cianjur", "Tipe Lokasi": "Asal" },
-      { "Kode Lokasi": "CIAN", "Nama Lokasi": "Cianjur Baru", "Tipe Lokasi": "Asal" },
+      { "Kode Lokasi": "CIAN", "Nama Lokasi": "Cianjur" },
+      { "Kode Lokasi": "CIAN", "Nama Lokasi": "Cianjur Baru" },
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
     expect(
@@ -153,12 +132,11 @@ describe("locationsImportService", () => {
       updatedAt: new Date(),
     };
 
-    const headers = ["Kode Lokasi", "Nama Lokasi", "Tipe Lokasi"];
+    const headers = ["Kode Lokasi", "Nama Lokasi"];
     const data = [
       {
         "Kode Lokasi": "CIAN",
         "Nama Lokasi": "Cianjur Baru",
-        "Tipe Lokasi": "Asal",
       },
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);

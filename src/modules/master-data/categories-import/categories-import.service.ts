@@ -58,7 +58,7 @@ export async function categoriesImportService(
 
   for (const raw of rawRows) {
     const rowNum = Number(raw._rowNumber);
-    const rawType = typeof raw["Tipe Kategori"] === "string" ? raw["Tipe Kategori"] : "";
+    const rawType = typeof raw["Jenis Kategori"] === "string" ? raw["Jenis Kategori"] : "";
     const name = typeof raw["Nama Kategori"] === "string" ? raw["Nama Kategori"] : "";
 
     const type = mapExcelTypeToEnum(rawType);
@@ -66,7 +66,7 @@ export async function categoriesImportService(
       validationConflicts.push({
         row: rowNum,
         key: name || `Baris ${rowNum}`,
-        message: "Tipe kategori tidak valid",
+        message: "Jenis kategori tidak valid",
       });
       continue;
     }
@@ -123,7 +123,7 @@ export async function categoriesImportService(
           row: row.rowNumber,
           key: row.name,
           field: "name",
-          message: "Kategori dengan tipe dan nama tersebut sudah terdaftar di sistem",
+          message: "Kategori dengan jenis dan nama tersebut sudah terdaftar di sistem",
         });
         continue;
       }

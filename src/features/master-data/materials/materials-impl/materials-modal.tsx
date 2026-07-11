@@ -57,22 +57,24 @@ export default function MaterialModal({
   });
 
   useEffect(() => {
-    if (mode === "edit" && material) {
-      reset({
-        code: material.code,
-        name: material.name,
-        category: material.category,
-        default_unit: material.default_unit,
-      });
-    } else {
-      reset({
-        code: "",
-        name: "",
-        category: "",
-        default_unit: "ton",
-      });
+    if (isOpen) {
+      if (mode === "edit" && material) {
+        reset({
+          code: material.code,
+          name: material.name,
+          category: material.category,
+          default_unit: material.default_unit,
+        });
+      } else {
+        reset({
+          code: "",
+          name: "",
+          category: "",
+          default_unit: "ton",
+        });
+      }
     }
-  }, [mode, material, reset]);
+  }, [isOpen, mode, material, reset]);
 
   const onFormSubmit = async (data: FormData): Promise<void> => {
     const payload: FormData =

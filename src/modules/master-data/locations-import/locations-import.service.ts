@@ -16,15 +16,6 @@ export type LocationsImportServiceInput = {
   ipAddress: string | null;
 };
 
-function mapExcelTypeToEnum(val: string): "origin" | "destination" | "bidirectional" | null {
-  const v = val.trim().toLowerCase();
-  if (v === "asal" || v === "origin") return "origin";
-  if (v === "tujuan" || v === "destination") return "destination";
-  if (v === "dua arah" || v === "asal & tujuan" || v === "bidirectional" || v === "")
-    return "bidirectional";
-  return null;
-}
-
 export async function locationsImportService(
   input: LocationsImportServiceInput,
 ): Promise<{ imported: number; skipped: number; conflicts: unknown[] }> {
@@ -56,18 +47,7 @@ export async function locationsImportService(
     const rowNum = Number(raw._rowNumber);
     const code = typeof raw["Kode Lokasi"] === "string" ? raw["Kode Lokasi"] : "";
     const name = typeof raw["Nama Lokasi"] === "string" ? raw["Nama Lokasi"] : "";
-    const rawType = typeof raw["Tipe Lokasi"] === "string" ? raw["Tipe Lokasi"] : "";
-
-    const type = mapExcelTypeToEnum(rawType);
-    if (!type) {
-      validationConflicts.push({
-        row: rowNum,
-        key: name || `Baris ${rowNum}`,
-        field: "type",
-        message: "Tipe lokasi tidak valid",
-      });
-      continue;
-    }
+    const type = "bidirectional";
 
     const parsed = locationCreateSchema.safeParse({ code, name, type });
     if (!parsed.success) {

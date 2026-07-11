@@ -188,7 +188,7 @@ export function useLocationsPresenter(): LocationsPresenterReturn {
         result.error.code === "INVALID_FILE_FORMAT" ||
         result.error.code === "FILE_TOO_LARGE"
       ) {
-        toast?.error(`File tidak valid: ${result.error.message}`);
+        toast?.error(`File gagal tersimpan: ${result.error.message}`);
       } else {
         const message = result.error.message || "File gagal tersimpan. Terjadi kesalahan sistem.";
         toast?.error(message);

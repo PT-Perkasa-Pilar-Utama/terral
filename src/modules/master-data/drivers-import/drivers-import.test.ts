@@ -56,14 +56,11 @@ describe("driversImportService", () => {
   });
 
   it("successfully imports drivers", async () => {
-    const headers = ["Kode Sopir", "Nama Sopir", "No. KTP", "No. SIM", "No. Telepon"];
+    const headers = ["Kode ID Sopir", "Nama Sopir"];
     const data = [
       {
-        "Kode Sopir": "9001",
+        "Kode ID Sopir": "9001",
         "Nama Sopir": "Baban Firmansyah",
-        "No. KTP": "3201011234567890",
-        "No. SIM": "B-0011223344",
-        "No. Telepon": "0812-0000-0000",
       },
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
@@ -92,10 +89,10 @@ describe("driversImportService", () => {
   });
 
   it("throws InvalidImportDataError on schema validation failure", async () => {
-    const headers = ["Kode Sopir", "Nama Sopir"];
+    const headers = ["Kode ID Sopir", "Nama Sopir"];
     const data = [
       {
-        "Kode Sopir": "",
+        "Kode ID Sopir": "",
         "Nama Sopir": "",
       },
     ];
@@ -110,10 +107,10 @@ describe("driversImportService", () => {
   });
 
   it("throws InvalidImportDataError on in-file duplicate", async () => {
-    const headers = ["Kode Sopir", "Nama Sopir"];
+    const headers = ["Kode ID Sopir", "Nama Sopir"];
     const data = [
-      { "Kode Sopir": "D1", "Nama Sopir": "Driver One" },
-      { "Kode Sopir": "D1", "Nama Sopir": "Driver Two" },
+      { "Kode ID Sopir": "D1", "Nama Sopir": "Driver One" },
+      { "Kode ID Sopir": "D1", "Nama Sopir": "Driver Two" },
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
     expect(
@@ -127,8 +124,8 @@ describe("driversImportService", () => {
 
   it("throws InvalidImportDataError on DB duplicate", async () => {
     mockFindDriverResult = { id: "existing-uuid", code: "D1", name: "Driver One" };
-    const headers = ["Kode Sopir", "Nama Sopir"];
-    const data = [{ "Kode Sopir": "D1", "Nama Sopir": "Driver One" }];
+    const headers = ["Kode ID Sopir", "Nama Sopir"];
+    const data = [{ "Kode ID Sopir": "D1", "Nama Sopir": "Driver One" }];
     const buffer = await exportToExcel("Sheet1", headers, data);
     expect(
       driversImportService({

@@ -51,14 +51,16 @@ export function formatImportValidationError(
       d.message.toLowerCase().includes("terduplikasi") ||
       d.message.toLowerCase().includes("sudah tersimpan") ||
       d.message.toLowerCase().includes("sudah ada di sistem") ||
-      d.message.toLowerCase().includes("terdaftar"),
+      d.message.toLowerCase().includes("terdaftar") ||
+      d.message.toLowerCase().includes("pernah ditambahkan"),
   );
   const others = details.filter(
     (d) =>
       !d.message.toLowerCase().includes("terduplikasi") &&
       !d.message.toLowerCase().includes("sudah tersimpan") &&
       !d.message.toLowerCase().includes("sudah ada di sistem") &&
-      !d.message.toLowerCase().includes("terdaftar"),
+      !d.message.toLowerCase().includes("terdaftar") &&
+      !d.message.toLowerCase().includes("pernah ditambahkan"),
   );
 
   const messages: string[] = [];

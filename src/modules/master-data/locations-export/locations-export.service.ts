@@ -8,30 +8,16 @@ export type LocationsExportServiceInput = {
   ipAddress: string | null;
 };
 
-function getLocationTypeLabel(type: string): string {
-  switch (type) {
-    case "origin":
-      return "ASAL";
-    case "destination":
-      return "TUJUAN";
-    case "bidirectional":
-      return "DUA ARAH";
-    default:
-      return type;
-  }
-}
-
 export async function locationsExportService(input: LocationsExportServiceInput): Promise<Buffer> {
   const { actorId, ipAddress } = input;
 
   return await db.transaction(async (tx) => {
     const list = await findActiveLocations(tx);
 
-    const headers = ["Kode Lokasi", "Nama Lokasi", "Tipe Lokasi"];
+    const headers = ["Kode Lokasi", "Nama Lokasi"];
     const rows = list.map((loc) => ({
       "Kode Lokasi": loc.code,
       "Nama Lokasi": loc.name,
-      "Tipe Lokasi": getLocationTypeLabel(loc.type),
     }));
 
     const buffer = await exportToExcel("Lokasi", headers, rows);

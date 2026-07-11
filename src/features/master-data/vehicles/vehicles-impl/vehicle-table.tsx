@@ -40,7 +40,7 @@ export default function VehicleTable({
             <TableHead>Kategori Kendaraan</TableHead>
             <TableHead>Jenis Kendaraan</TableHead>
             <TableHead>Nama Pemasok Kendaraan</TableHead>
-            <TableHead className="w-[80px]">Actions</TableHead>
+            <TableHead className="w-[80px]">Action</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

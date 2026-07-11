@@ -19,13 +19,10 @@ export async function driversExportService(input: DriversExportServiceInput): Pr
       .where(eq(drivers.isActive, true))
       .orderBy(drivers.code);
 
-    const headers = ["Kode Sopir", "Nama Sopir", "No. KTP", "No. SIM", "No. Telepon"];
+    const headers = ["Kode ID Sopir", "Nama Sopir"];
     const rows = list.map((item) => ({
-      "Kode Sopir": item.code,
+      "Kode ID Sopir": item.code,
       "Nama Sopir": item.name,
-      "No. KTP": item.idCardNumber || "",
-      "No. SIM": item.driverLicenseNumber || "",
-      "No. Telepon": item.phone || "",
     }));
 
     const buffer = await exportToExcel("Sopir", headers, rows);

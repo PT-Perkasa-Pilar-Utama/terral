@@ -29,23 +29,23 @@ export async function vehiclesExportService(input: VehiclesExportServiceInput): 
 
     const headers = [
       "Nopol Kendaraan",
-      "Tipe Kendaraan",
+      "P (CM)",
+      "L (CM)",
+      "T (CM)",
+      "Volume (M3)",
       "Kategori Kendaraan",
-      "Kapasitas (ton)",
-      "Panjang (cm)",
-      "Lebar (cm)",
-      "Tinggi (cm)",
-      "Nama Pemasok",
+      "Jenis Kendaraan",
+      "Nama Pemasok Kendaraan",
     ];
     const rows = list.map((item) => ({
       "Nopol Kendaraan": item.plateNumber,
-      "Tipe Kendaraan": item.vehicleType.toUpperCase(),
+      "P (CM)": item.length || "",
+      "L (CM)": item.width || "",
+      "T (CM)": item.height || "",
+      "Volume (M3)": item.volume ? Number(item.volume).toFixed(2) : "",
       "Kategori Kendaraan": item.category,
-      "Kapasitas (ton)": item.capacity || "",
-      "Panjang (cm)": item.length || "",
-      "Lebar (cm)": item.width || "",
-      "Tinggi (cm)": item.height || "",
-      "Nama Pemasok": item.supplierName || "",
+      "Jenis Kendaraan": item.vehicleType.toUpperCase(),
+      "Nama Pemasok Kendaraan": item.supplierName || "",
     }));
 
     const buffer = await exportToExcel("Kendaraan", headers, rows);

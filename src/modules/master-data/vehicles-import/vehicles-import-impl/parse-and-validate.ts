@@ -25,14 +25,21 @@ export async function parseAndValidateVehicles(
   for (const raw of rawRows) {
     const rowNum = Number(raw._rowNumber);
     const rawPlate = typeof raw["Nopol Kendaraan"] === "string" ? raw["Nopol Kendaraan"] : "";
-    const rawType = typeof raw["Tipe Kendaraan"] === "string" ? raw["Tipe Kendaraan"] : "";
+    const rawType = typeof raw["Jenis Kendaraan"] === "string" ? raw["Jenis Kendaraan"] : "";
     const rawCategory =
       typeof raw["Kategori Kendaraan"] === "string" ? raw["Kategori Kendaraan"] : "";
     const rawCapacity = typeof raw["Kapasitas (ton)"] === "string" ? raw["Kapasitas (ton)"] : "";
-    const rawLength = typeof raw["Panjang (cm)"] === "string" ? raw["Panjang (cm)"] : "";
-    const rawWidth = typeof raw["Lebar (cm)"] === "string" ? raw["Lebar (cm)"] : "";
-    const rawHeight = typeof raw["Tinggi (cm)"] === "string" ? raw["Tinggi (cm)"] : "";
-    const rawSupplierName = typeof raw["Nama Pemasok"] === "string" ? raw["Nama Pemasok"] : "";
+    const rawLength = typeof raw["P (CM)"] === "string" ? raw["P (CM)"] : "";
+    const rawWidth = typeof raw["L (CM)"] === "string" ? raw["L (CM)"] : "";
+    const rawHeight = typeof raw["T (CM)"] === "string" ? raw["T (CM)"] : "";
+    let rawVolume = "";
+    if (typeof raw["Volume (M3)"] === "string") {
+      rawVolume = raw["Volume (M3)"];
+    } else if (typeof raw["Volume (M3)"] === "number") {
+      rawVolume = String(raw["Volume (M3)"]);
+    }
+    const rawSupplierName =
+      typeof raw["Nama Pemasok Kendaraan"] === "string" ? raw["Nama Pemasok Kendaraan"] : "";
 
     const type = mapExcelTypeToEnum(rawType);
     if (!type) {
@@ -55,6 +62,7 @@ export async function parseAndValidateVehicles(
     if (rawLength) payload.length_cm = parseInt(rawLength, 10);
     if (rawWidth) payload.width_cm = parseInt(rawWidth, 10);
     if (rawHeight) payload.height_cm = parseInt(rawHeight, 10);
+    if (rawVolume) payload.volume_m3 = parseFloat(rawVolume.replace(",", "."));
 
     const parsed = vehicleCreateSchema.safeParse(payload);
     if (!parsed.success) {
@@ -109,6 +117,7 @@ export async function parseAndValidateVehicles(
       lengthCm: parsed.data.length_cm || null,
       widthCm: parsed.data.width_cm || null,
       heightCm: parsed.data.height_cm || null,
+      volumeM3: parsed.data.volume_m3 || null,
       supplierName: type === "external" ? rawSupplierName.trim() : null,
     });
   }

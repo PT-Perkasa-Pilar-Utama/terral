@@ -266,6 +266,7 @@ export {
   updateTravelAllowanceRate,
   deleteTravelAllowanceRate,
   findActiveTravelAllowanceRatesWithRelations,
+  findTravelAllowanceRatesList,
 } from "./master-data-repository-impl/travel-allowance-rates.queries";
 
 export {

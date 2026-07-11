@@ -18,7 +18,10 @@ export type AutocompleteFieldProps<TRow> = {
   layout?: "vertical" | "horizontal" | undefined;
   variant?: "default" | "bare" | undefined;
   disabled?: boolean | undefined;
+  disabledTooltip?: string | undefined;
   initialLabel?: string | undefined;
+  hideCode?: boolean | undefined;
+  direction?: "up" | "down" | undefined;
 };
 
 export function AutocompleteField<
@@ -36,7 +39,11 @@ export function AutocompleteField<
   layout = "vertical",
   variant = "default",
   disabled,
+  disabledTooltip,
   initialLabel = "",
+  hideCode = false,
+  value,
+  direction = "down",
 }: AutocompleteFieldProps<TRow>): JSX.Element {
   const [inputValue, setInputValue] = useState(initialLabel);
   const [isOpen, setIsOpen] = useState(false);
@@ -57,6 +64,16 @@ export function AutocompleteField<
   }
 
   const { items, loading } = useAutocomplete<TRow>(params);
+
+  useEffect(() => {
+    if (value === "") {
+      setInputValue("");
+    }
+  }, [value]);
+
+  useEffect(() => {
+    setInputValue(initialLabel);
+  }, [initialLabel]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -139,7 +156,7 @@ export function AutocompleteField<
                   : "text-gray-700 hover:bg-gray-50"
               }`}
             >
-              {item.code ? (
+              {item.code && !hideCode ? (
                 <span>
                   <span className="font-medium">{item.code}</span> - {displayValue}
                 </span>
@@ -168,7 +185,10 @@ export function AutocompleteField<
         </label>
       )}
 
-      <div className="flex-1 min-w-0 relative">
+      <div
+        className="flex-1 min-w-0 relative"
+        title={disabled && disabledTooltip ? disabledTooltip : undefined}
+      >
         <input
           type="text"
           value={inputValue}
@@ -204,7 +224,11 @@ export function AutocompleteField<
         />
 
         {isOpen && !disabled && (
-          <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-y-auto animate-slide-down">
+          <div
+            className={`absolute z-50 w-full bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-y-auto animate-slide-down ${
+              direction === "up" ? "bottom-full mb-1" : "mt-1"
+            }`}
+          >
             {renderDropdownContent()}
           </div>
         )}
