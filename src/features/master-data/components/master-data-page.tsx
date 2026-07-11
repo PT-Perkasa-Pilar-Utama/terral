@@ -76,7 +76,7 @@ export default function MasterDataPageTemplate({
               variant="outline"
               onClick={onDownloadTemplate}
               disabled={isSubmitting || isDownloadingTemplate}
-              title={isSubmitting ? "Sedang memproses" : undefined}
+              title={isSubmitting || isDownloadingTemplate ? "Sedang memproses" : undefined}
               className="w-full sm:w-auto whitespace-nowrap"
             >
               <Download size={16} />{" "}
