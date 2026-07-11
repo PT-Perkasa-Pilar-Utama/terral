@@ -54,11 +54,9 @@ export default function AvatarDropdown({
       <button
         type="button"
         role="menuitem"
-        onClick={(e) => e.preventDefault()}
-        title="Fitur belum tersedia"
-        className="flex items-center gap-3 w-full px-4 py-3 text-sm text-slate-400 cursor-not-allowed opacity-80"
+        className="flex items-center gap-3 w-full px-4 py-3 text-sm text-slate-700 hover:bg-slate-50 transition-colors"
       >
-        <User className="w-[1.1rem] h-[1.1rem]" />
+        <User className="w-[1.1rem] h-[1.1rem] text-slate-500" />
         Account
       </button>
 

@@ -51,9 +51,8 @@ export default function TopBar({ sidebarOpen, onMenuClick }: TopBarProps): React
           <button
             type="button"
             aria-label="Notifikasi"
-            onClick={(e) => e.preventDefault()}
-            title="Fitur belum tersedia"
-            className="relative flex items-center justify-center text-slate-400 cursor-not-allowed transition-all"
+            onClick={toggleNotif}
+            className="relative flex items-center justify-center text-slate-500 hover:text-slate-800 transition-all active:scale-95"
           >
             <Bell className="w-5 h-5" />
             <span className="absolute -top-0.5 -right-0.5 block h-2 w-2 rounded-full bg-red-600 ring-2 ring-white" />
