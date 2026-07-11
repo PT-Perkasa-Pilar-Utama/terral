@@ -13,6 +13,8 @@ export type MasterDataFilterBarProps = {
   onExport?: (() => void) | undefined;
   onCreateClick: () => void;
   isSubmitting?: boolean | undefined;
+  isImporting?: boolean | undefined;
+  isExporting?: boolean | undefined;
   itemName?: string | undefined;
   importLabel?: string | undefined;
   exportLabel?: string | undefined;
@@ -27,6 +29,8 @@ export default function MasterDataFilterBar({
   onExport,
   onCreateClick,
   isSubmitting = false,
+  isImporting = false,
+  isExporting = false,
   itemName = "Data",
   importLabel,
   exportLabel,
@@ -70,10 +74,11 @@ export default function MasterDataFilterBar({
             <Button
               variant="outline"
               onClick={onExport}
-              disabled={isSubmitting}
+              disabled={isSubmitting || isExporting}
               className="w-full sm:w-auto whitespace-nowrap"
             >
-              <Download size={16} /> {exportLabel || `Export ${itemName}`}
+              <Download size={16} />{" "}
+              {isExporting ? "Exporting..." : exportLabel || `Export ${itemName}`}
             </Button>
           )}
 
@@ -89,10 +94,11 @@ export default function MasterDataFilterBar({
               <Button
                 variant="outline"
                 onClick={() => fileInputRef.current?.click()}
-                disabled={isSubmitting}
+                disabled={isSubmitting || isImporting}
                 className="w-full sm:w-auto whitespace-nowrap"
               >
-                <Upload size={16} /> {importLabel || `Import ${itemName}`}
+                <Upload size={16} />{" "}
+                {isImporting ? "Importing..." : importLabel || `Import ${itemName}`}
               </Button>
             </>
           )}

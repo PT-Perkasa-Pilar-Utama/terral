@@ -27,6 +27,9 @@ export type CategoriesPresenterReturn = {
   setDeletingCategory: (category: Category | null) => void;
 
   isSubmitting: boolean;
+  isImporting?: boolean;
+  isExporting?: boolean;
+  isDownloading?: boolean;
   handleCreate: (
     data: CategoryCreate,
   ) => Promise<{ error?: { code: string; message: string } } | true>;
@@ -57,6 +60,9 @@ export function useCategoriesPresenter(): CategoriesPresenterReturn {
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [deletingCategory, setDeletingCategory] = useState<Category | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
 
   const toast = useContext(ToastContext);
 
@@ -165,7 +171,9 @@ export function useCategoriesPresenter(): CategoriesPresenterReturn {
   };
 
   const handleDownloadTemplate = async () => {
+    setIsDownloading(true);
     const result = await categoriesApi.downloadTemplate();
+    setIsDownloading(false);
     if (result.ok) {
       downloadBlob(result.data, "Template Kategori.xlsx");
     } else {
@@ -176,40 +184,42 @@ export function useCategoriesPresenter(): CategoriesPresenterReturn {
   const handleImport = async (file: File) => {
     const validation = validateExcelFile(file);
     if (!validation.ok) {
-      toast?.error(validation.message);
+      toast?.error(validation.message, 10000);
       return;
     }
 
-    setIsSubmitting(true);
+    setIsImporting(true);
     const result = await categoriesApi.import(file);
-    setIsSubmitting(false);
+    setIsImporting(false);
 
     if (result.ok) {
       toast?.success("Kategori baru berhasil ditambahkan");
       fetchList();
     } else {
       if (result.error.code === "VALIDATION_ERROR") {
-        toast?.error(`File gagal tersimpan. ${result.error.message}`);
+        toast?.error(`File gagal tersimpan. ${result.error.message}`, 10000);
       } else if (result.error.code === "INVALID_IMPORT_DATA") {
         const message = formatImportValidationError(result.error.details, {
           name: "Nama Kategori",
           type: "Jenis Kategori",
         });
-        toast?.error(message);
+        toast?.error(message, 10000);
       } else if (
         result.error.code === "INVALID_FILE_FORMAT" ||
         result.error.code === "FILE_TOO_LARGE"
       ) {
-        toast?.error(`File gagal tersimpan: ${result.error.message}`);
+        toast?.error(`File gagal tersimpan: ${result.error.message}`, 10000);
       } else {
         const message = result.error.message || "File gagal tersimpan. Terjadi kesalahan sistem.";
-        toast?.error(message);
+        toast?.error(message, 10000);
       }
     }
   };
 
   const handleExport = async () => {
+    setIsExporting(true);
     const result = await categoriesApi.export();
+    setIsExporting(false);
     if (result.ok) {
       downloadBlob(result.data, "Kategori.xlsx");
     } else {
@@ -234,6 +244,9 @@ export function useCategoriesPresenter(): CategoriesPresenterReturn {
     deletingCategory,
     setDeletingCategory,
     isSubmitting,
+    isImporting,
+    isExporting,
+    isDownloading,
     handleCreate,
     handleUpdate,
     handleDelete,

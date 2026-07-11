@@ -25,6 +25,9 @@ export default function LocationsView(): JSX.Element {
     deletingLocation,
     setDeletingLocation,
     isSubmitting,
+    isImporting,
+    isExporting,
+    isDownloading,
     handleCreate,
     handleUpdate,
     handleDelete,
@@ -45,6 +48,9 @@ export default function LocationsView(): JSX.Element {
         onDownloadTemplate={handleDownloadTemplate}
         onCreateClick={() => setModalMode("create")}
         isSubmitting={isSubmitting}
+        isImporting={isImporting}
+        isExporting={isExporting}
+        isDownloadingTemplate={isDownloading}
         itemName="Lokasi"
         exportLabel="Export Data Lokasi"
         importLabel="Import Data Lokasi"

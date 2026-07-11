@@ -126,7 +126,9 @@ export default function LoginView(): React.JSX.Element {
             <div className="text-center pt-1">
               <button
                 type="button"
-                className="text-sm text-blue-600 underline underline-offset-2 hover:text-blue-800 font-normal transition-colors"
+                onClick={(e) => e.preventDefault()}
+                title="Fitur belum tersedia"
+                className="text-sm text-blue-400 opacity-70 underline underline-offset-2 font-normal cursor-not-allowed"
               >
                 Forgot Password?
               </button>

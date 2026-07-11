@@ -30,6 +30,9 @@ export type TravelAllowanceRatesPresenterReturn = {
   setDeletingRate: (rate: TravelAllowanceRate | null) => void;
 
   isSubmitting: boolean;
+  isImporting?: boolean;
+  isExporting?: boolean;
+  isDownloading?: boolean;
   handleCreate: (
     data: TravelAllowanceRateCreate,
   ) => Promise<{ error?: { code: string; message: string } } | true>;
@@ -60,6 +63,9 @@ export function useTravelAllowanceRatesPresenter(): TravelAllowanceRatesPresente
   const [editingRate, setEditingRate] = useState<TravelAllowanceRate | null>(null);
   const [deletingRate, setDeletingRate] = useState<TravelAllowanceRate | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
 
   const toast = useContext(ToastContext);
 
@@ -158,7 +164,9 @@ export function useTravelAllowanceRatesPresenter(): TravelAllowanceRatesPresente
   };
 
   const handleDownloadTemplate = async (): Promise<void> => {
+    setIsDownloading(true);
     const result = await travelAllowanceRatesApi.downloadTemplate();
+    setIsDownloading(false);
     if (result.ok) {
       downloadBlob(result.data, "Template Uang Jalan.xlsx");
     } else {
@@ -169,44 +177,39 @@ export function useTravelAllowanceRatesPresenter(): TravelAllowanceRatesPresente
   const handleImport = async (file: File): Promise<void> => {
     const validation = validateExcelFile(file);
     if (!validation.ok) {
-      toast?.error(validation.message);
+      toast?.error(validation.message, 10000);
       return;
     }
 
-    setIsSubmitting(true);
+    setIsImporting(true);
     const result = await travelAllowanceRatesApi.importFile(file);
-    setIsSubmitting(false);
+    setIsImporting(false);
 
     if (result.ok) {
       toast?.success("Aturan Uang Jalan baru berhasil ditambahkan");
       await fetchList();
     } else {
       if (result.error.code === "VALIDATION_ERROR") {
-        if (
-          result.error.message.toLowerCase().includes("kosong") ||
-          result.error.message.toLowerCase().includes("tidak valid")
-        ) {
-          toast?.error("File gagal tersimpan. File Import Kosong atau Tidak Valid");
-        } else {
-          toast?.error(`File gagal tersimpan. ${result.error.message}`);
-        }
+        toast?.error(`File gagal tersimpan. ${result.error.message}`, 10000);
       } else if (result.error.code === "INVALID_IMPORT_DATA") {
         const message = formatImportValidationError(result.error.details);
-        toast?.error(message);
+        toast?.error(message, 10000);
       } else if (
         result.error.code === "INVALID_FILE_FORMAT" ||
         result.error.code === "FILE_TOO_LARGE"
       ) {
-        toast?.error(`File gagal tersimpan: ${result.error.message}`);
+        toast?.error(`File gagal tersimpan: ${result.error.message}`, 10000);
       } else {
         const message = result.error.message || "File gagal tersimpan. Terjadi kesalahan sistem.";
-        toast?.error(message);
+        toast?.error(message, 10000);
       }
     }
   };
 
   const handleExport = async (): Promise<void> => {
+    setIsExporting(true);
     const result = await travelAllowanceRatesApi.exportData();
+    setIsExporting(false);
     if (result.ok) {
       downloadBlob(result.data, "data-uang-jalan.xlsx");
     } else {
@@ -231,6 +234,9 @@ export function useTravelAllowanceRatesPresenter(): TravelAllowanceRatesPresente
     deletingRate,
     setDeletingRate,
     isSubmitting,
+    isImporting,
+    isExporting,
+    isDownloading,
     handleCreate,
     handleUpdate,
     handleDelete,

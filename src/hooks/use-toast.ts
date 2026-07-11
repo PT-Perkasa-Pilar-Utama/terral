@@ -3,8 +3,8 @@ import { ToastContext } from "@/components/toast";
 
 type Toast = {
   toast: {
-    success: (msg: string) => void;
-    error: (msg: string) => void;
+    success: (msg: string, duration?: number) => void;
+    error: (msg: string, duration?: number) => void;
   };
 };
 

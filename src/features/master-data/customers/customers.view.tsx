@@ -25,6 +25,9 @@ export default function CustomersView(): JSX.Element {
     deletingCustomer,
     setDeletingCustomer,
     isSubmitting,
+    isImporting,
+    isExporting,
+    isDownloading,
     handleCreate,
     handleUpdate,
     handleDelete,
@@ -46,6 +49,9 @@ export default function CustomersView(): JSX.Element {
         onDownloadTemplate={handleDownloadTemplate}
         onCreateClick={() => setModalMode("create")}
         isSubmitting={isSubmitting}
+        isImporting={isImporting}
+        isExporting={isExporting}
+        isDownloadingTemplate={isDownloading}
         itemName="Pelanggan"
         exportLabel="Export Data Pelanggan"
         importLabel="Import Data Pelanggan"

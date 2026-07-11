@@ -25,6 +25,9 @@ export default function SuppliersView(): JSX.Element {
     deletingSupplier,
     setDeletingSupplier,
     isSubmitting,
+    isImporting,
+    isExporting,
+    isDownloading,
     handleCreate,
     handleUpdate,
     handleDelete,
@@ -46,6 +49,9 @@ export default function SuppliersView(): JSX.Element {
         onDownloadTemplate={handleDownloadTemplate}
         onCreateClick={() => setModalMode("create")}
         isSubmitting={isSubmitting}
+        isImporting={isImporting}
+        isExporting={isExporting}
+        isDownloadingTemplate={isDownloading}
         itemName="Pemasok"
         exportLabel="Export Data Pemasok"
         importLabel="Import Data Pemasok"

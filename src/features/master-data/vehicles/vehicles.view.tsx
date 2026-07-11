@@ -25,6 +25,9 @@ export function VehiclesView(): JSX.Element {
     deletingVehicle,
     setDeletingVehicle,
     isSubmitting,
+    isImporting,
+    isExporting,
+    isDownloading,
     handleCreate,
     handleUpdate,
     handleDelete,
@@ -47,6 +50,9 @@ export function VehiclesView(): JSX.Element {
         onDownloadTemplate={handleDownloadTemplate}
         onCreateClick={() => setModalMode("create")}
         isSubmitting={isSubmitting}
+        isImporting={isImporting}
+        isExporting={isExporting}
+        isDownloadingTemplate={isDownloading}
         itemName="Kendaraan"
         exportLabel="Export Data Kendaraan"
         importLabel="Import Data Kendaraan"

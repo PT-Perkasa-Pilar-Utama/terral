@@ -27,6 +27,9 @@ export type CustomersPresenterReturn = {
   setDeletingCustomer: (customer: Customer | null) => void;
 
   isSubmitting: boolean;
+  isImporting?: boolean;
+  isExporting?: boolean;
+  isDownloading?: boolean;
   handleCreate: (
     data: CustomerCreate,
   ) => Promise<{ error?: { code: string; message: string } } | true>;
@@ -58,6 +61,9 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
   const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
   const [deletingCustomer, setDeletingCustomer] = useState<Customer | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
 
   const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
 
@@ -165,7 +171,9 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
   };
 
   const handleDownloadTemplate = async () => {
+    setIsDownloading(true);
     const result = await customersApi.downloadTemplate();
+    setIsDownloading(false);
     if (result.ok) {
       downloadBlob(result.data, "template-pelanggan.xlsx");
     } else {
@@ -176,36 +184,43 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
   const handleImport = async (file: File) => {
     const validation = validateExcelFile(file);
     if (!validation.ok) {
-      toast?.error(validation.message);
+      toast?.error(validation.message, 10000);
       return;
     }
 
-    setIsSubmitting(true);
+    setIsImporting(true);
     const result = await customersApi.importFile(file);
-    setIsSubmitting(false);
+    setIsImporting(false);
 
     if (result.ok) {
       toast?.success("Pelanggan baru berhasil ditambahkan");
       fetchList();
     } else {
       if (result.error.code === "VALIDATION_ERROR") {
-        toast?.error(`File gagal tersimpan. ${result.error.message}`);
+        toast?.error(`File gagal tersimpan. ${result.error.message}`, 10000);
       } else if (result.error.code === "INVALID_IMPORT_DATA") {
         const message = formatImportValidationError(result.error.details, {
           name: "Nama Pelanggan",
           inisial: "Inisial",
           categoryId: "Kategori",
         });
-        toast?.error(message);
+        toast?.error(message, 10000);
+      } else if (
+        result.error.code === "INVALID_FILE_FORMAT" ||
+        result.error.code === "FILE_TOO_LARGE"
+      ) {
+        toast?.error(`File gagal tersimpan: ${result.error.message}`, 10000);
       } else {
-        const message = result.error.message || "File gagal tersimpan. Terjadi kesalahan.";
-        toast?.error(message);
+        const message = result.error.message || "File gagal tersimpan. Terjadi kesalahan sistem.";
+        toast?.error(message, 10000);
       }
     }
   };
 
   const handleExport = async () => {
+    setIsExporting(true);
     const result = await customersApi.exportData();
+    setIsExporting(false);
     if (result.ok) {
       downloadBlob(result.data, "data-pelanggan.xlsx");
     } else {
@@ -230,6 +245,9 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
     deletingCustomer,
     setDeletingCustomer,
     isSubmitting,
+    isImporting,
+    isExporting,
+    isDownloading,
     handleCreate,
     handleUpdate,
     handleDelete,

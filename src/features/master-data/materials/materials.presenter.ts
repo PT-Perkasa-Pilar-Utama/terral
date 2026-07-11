@@ -27,6 +27,9 @@ export type MaterialsPresenterReturn = {
   setDeletingMaterial: (material: Material | null) => void;
 
   isSubmitting: boolean;
+  isImporting?: boolean;
+  isExporting?: boolean;
+  isDownloading?: boolean;
   handleCreate: (
     data: MaterialCreate,
   ) => Promise<{ error?: { code: string; message: string } } | true>;
@@ -58,6 +61,9 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
   const [editingMaterial, setEditingMaterial] = useState<Material | null>(null);
   const [deletingMaterial, setDeletingMaterial] = useState<Material | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
 
   const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
 
@@ -164,7 +170,9 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
   };
 
   const handleDownloadTemplate = async (): Promise<void> => {
+    setIsDownloading(true);
     const result = await materialsApi.downloadTemplate();
+    setIsDownloading(false);
     if (result.ok) {
       downloadBlob(result.data, "Template Barang dan Jasa.xlsx");
     } else {
@@ -175,20 +183,20 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
   const handleImport = async (file: File): Promise<void> => {
     const validation = validateExcelFile(file);
     if (!validation.ok) {
-      toast?.error(validation.message);
+      toast?.error(validation.message, 10000);
       return;
     }
 
-    setIsSubmitting(true);
+    setIsImporting(true);
     const result = await materialsApi.importFile(file);
-    setIsSubmitting(false);
+    setIsImporting(false);
 
     if (result.ok) {
       toast?.success("Barang dan Jasa baru berhasil ditambahkan");
       await fetchList();
     } else {
       if (result.error.code === "VALIDATION_ERROR") {
-        toast?.error(`File gagal tersimpan. ${result.error.message}`);
+        toast?.error(`File gagal tersimpan. ${result.error.message}`, 10000);
       } else if (result.error.code === "INVALID_IMPORT_DATA") {
         const message = formatImportValidationError(result.error.details, {
           code: "Kode",
@@ -196,21 +204,23 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
           categoryId: "Kategori",
           defaultUnit: "Satuan Standar",
         });
-        toast?.error(message);
+        toast?.error(message, 10000);
       } else if (
         result.error.code === "INVALID_FILE_FORMAT" ||
         result.error.code === "FILE_TOO_LARGE"
       ) {
-        toast?.error(`File gagal tersimpan: ${result.error.message}`);
+        toast?.error(`File gagal tersimpan: ${result.error.message}`, 10000);
       } else {
         const message = result.error.message || "File gagal tersimpan. Terjadi kesalahan sistem.";
-        toast?.error(message);
+        toast?.error(message, 10000);
       }
     }
   };
 
   const handleExport = async (): Promise<void> => {
+    setIsExporting(true);
     const result = await materialsApi.exportData();
+    setIsExporting(false);
     if (result.ok) {
       downloadBlob(result.data, "data-barang-jasa.xlsx");
     } else {
@@ -235,6 +245,9 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
     deletingMaterial,
     setDeletingMaterial,
     isSubmitting,
+    isImporting,
+    isExporting,
+    isDownloading,
     handleCreate,
     handleUpdate,
     handleDelete,
