@@ -65,8 +65,8 @@ export default function LocationModal({
 
   const onFormSubmit = async (data: FormData): Promise<void> => {
     const payload = {
-      code: data.code.toUpperCase(),
-      name: data.name.toUpperCase(),
+      code: data.code,
+      name: data.name,
     };
     const result = await onSubmit(payload);
     if (result && typeof result === "object" && result.error) {

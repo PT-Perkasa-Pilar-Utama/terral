@@ -89,12 +89,14 @@ export const locationCreateSchema = z.object({
     .string()
     .trim()
     .min(1, "Kode ID Lokasi wajib diisi")
-    .max(20, "Kode ID Lokasi maksimal 20 karakter"),
+    .max(20, "Kode ID Lokasi maksimal 20 karakter")
+    .transform((v) => v.toUpperCase()),
   name: z
     .string()
     .trim()
     .min(1, "Lokasi Asal dan Tujuan wajib diisi")
-    .max(255, "Lokasi Asal dan Tujuan maksimal 255 karakter"),
+    .max(255, "Lokasi Asal dan Tujuan maksimal 255 karakter")
+    .transform((v) => v.toUpperCase()),
   type: z.enum(["origin", "destination", "bidirectional"]),
 });
 export type LocationCreate = z.infer<typeof locationCreateSchema>;
