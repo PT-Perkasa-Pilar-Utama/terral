@@ -50,10 +50,10 @@ export default function VehicleModal({
       plate_number: "",
       vehicle_type: "internal",
       vehicle_category: "",
-      length_cm: undefined,
-      width_cm: undefined,
-      height_cm: undefined,
-      volume_m3: undefined,
+      length_cm: null,
+      width_cm: null,
+      height_cm: null,
+      volume_m3: null,
       supplier_id: null,
     },
   });
@@ -68,33 +68,35 @@ export default function VehicleModal({
   }, [vehicleType, setValue]);
 
   useEffect(() => {
-    if (mode === "edit" && vehicle) {
-      const categoryId = categories.find(
-        (c) => c.id === vehicle.vehicle_category || c.name === vehicle.vehicle_category,
-      )?.id;
-      reset({
-        plate_number: vehicle.plate_number,
-        vehicle_type: vehicle.vehicle_type,
-        vehicle_category: categoryId || vehicle.vehicle_category || "",
-        length_cm: vehicle.length_cm ?? undefined,
-        width_cm: vehicle.width_cm ?? undefined,
-        height_cm: vehicle.height_cm ?? undefined,
-        volume_m3: vehicle.volume_m3 ?? undefined,
-        supplier_id: vehicle.supplier_id || null,
-      });
-    } else {
-      reset({
-        plate_number: "",
-        vehicle_type: "internal",
-        vehicle_category: "",
-        length_cm: undefined,
-        width_cm: undefined,
-        height_cm: undefined,
-        volume_m3: undefined,
-        supplier_id: null,
-      });
+    if (isOpen) {
+      if (mode === "edit" && vehicle) {
+        const categoryId = categories.find(
+          (c) => c.id === vehicle.vehicle_category || c.name === vehicle.vehicle_category,
+        )?.id;
+        reset({
+          plate_number: vehicle.plate_number,
+          vehicle_type: vehicle.vehicle_type,
+          vehicle_category: categoryId || vehicle.vehicle_category || "",
+          length_cm: vehicle.length_cm ?? null,
+          width_cm: vehicle.width_cm ?? null,
+          height_cm: vehicle.height_cm ?? null,
+          volume_m3: vehicle.volume_m3 ?? null,
+          supplier_id: vehicle.supplier_id || null,
+        });
+      } else {
+        reset({
+          plate_number: "",
+          vehicle_type: "internal",
+          vehicle_category: "",
+          length_cm: null,
+          width_cm: null,
+          height_cm: null,
+          volume_m3: null,
+          supplier_id: null,
+        });
+      }
     }
-  }, [mode, vehicle, categories, reset]);
+  }, [isOpen, mode, vehicle, categories, reset]);
 
   const onFormSubmit = async (data: FormData) => {
     // Client-side validation for external supplier
@@ -138,6 +140,7 @@ export default function VehicleModal({
           {...register("plate_number")}
           error={errors.plate_number?.message}
           disabled={isSubmitting}
+          maxLength={20}
         />
 
         <div className="grid grid-cols-3 gap-4">
@@ -223,8 +226,11 @@ export default function VehicleModal({
           onChange={(id) => setValue("supplier_id", id)}
           fetcher={vehiclesApi.searchSuppliers}
           displayKey="name"
+          hideCode
           error={errors.supplier_id?.message}
           disabled={vehicleType === "internal" || isSubmitting}
+          disabledTooltip="Pemasok tidak perlu diisi untuk kendaraan internal"
+          direction="up"
         />
       </form>
     </SideModal>

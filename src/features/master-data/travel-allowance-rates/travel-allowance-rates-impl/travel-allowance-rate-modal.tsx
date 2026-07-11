@@ -58,9 +58,7 @@ export default function TravelAllowanceRateModal({
   );
 
   const {
-    register,
     handleSubmit,
-    setError,
     reset,
     control,
     formState: { errors },
@@ -85,38 +83,27 @@ export default function TravelAllowanceRateModal({
   }, []);
 
   useEffect(() => {
-    if (mode === "edit" && rate) {
-      reset({
-        origin_location_id: rate.origin_location.id,
-        destination_location_id: rate.destination_location.id,
-        vehicle_category: rate.vehicle_category,
-        amount: rate.amount,
-      });
-    } else {
-      reset({
-        origin_location_id: "",
-        destination_location_id: "",
-        vehicle_category: "",
-        amount: "",
-      });
-    }
-  }, [mode, rate, reset]);
-
-  const onFormSubmit = async (data: FormData): Promise<void> => {
-    const result = await onSubmit(data);
-    if (result && typeof result === "object" && result.error) {
-      if (
-        result.error.code === "DUPLICATE_TRAVEL_ALLOWANCE_RULE" ||
-        result.error.code === "CONFLICT"
-      ) {
-        setError("root", { type: "server", message: "Aturan Uang Jalan sudah tersimpan" });
+    if (isOpen) {
+      if (mode === "edit" && rate) {
+        reset({
+          origin_location_id: rate.origin_location.id,
+          destination_location_id: rate.destination_location.id,
+          vehicle_category: rate.vehicle_category,
+          amount: rate.amount,
+        });
       } else {
-        setError("root", {
-          type: "server",
-          message: result.error.message || "Gagal menyimpan data",
+        reset({
+          origin_location_id: "",
+          destination_location_id: "",
+          vehicle_category: "",
+          amount: "",
         });
       }
     }
+  }, [isOpen, mode, rate, reset]);
+
+  const onFormSubmit = async (data: FormData): Promise<void> => {
+    await onSubmit(data);
   };
 
   const fetchLocations = async (query: string) => {
@@ -140,10 +127,6 @@ export default function TravelAllowanceRateModal({
         onSubmit={handleSubmit(onFormSubmit)}
         className="space-y-4"
       >
-        {errors.root && (
-          <div className="bg-red-50 text-red-600 p-3 rounded-md text-sm">{errors.root.message}</div>
-        )}
-
         <Controller
           name="origin_location_id"
           control={control}
@@ -158,11 +141,8 @@ export default function TravelAllowanceRateModal({
               onChange={(id) => field.onChange(id)}
               error={errors.origin_location_id?.message}
               disabled={isSubmitting}
-              initialLabel={
-                mode === "edit" && rate
-                  ? `${rate.origin_location.code} - ${rate.origin_location.name}`
-                  : ""
-              }
+              initialLabel={mode === "edit" && rate ? rate.origin_location.name : ""}
+              hideCode={true}
               displayKey="name"
             />
           )}
@@ -182,11 +162,8 @@ export default function TravelAllowanceRateModal({
               onChange={(id) => field.onChange(id)}
               error={errors.destination_location_id?.message}
               disabled={isSubmitting}
-              initialLabel={
-                mode === "edit" && rate
-                  ? `${rate.destination_location.code} - ${rate.destination_location.name}`
-                  : ""
-              }
+              initialLabel={mode === "edit" && rate ? rate.destination_location.name : ""}
+              hideCode={true}
               displayKey="name"
             />
           )}
@@ -209,14 +186,36 @@ export default function TravelAllowanceRateModal({
           )}
         />
 
-        <Input
-          label="Uang Jalan"
-          mandatory
-          type="number"
-          placeholder="Cth: 500000"
-          {...register("amount")}
-          error={errors.amount?.message}
-          disabled={isSubmitting}
+        <Controller
+          name="amount"
+          control={control}
+          render={({ field }) => {
+            const rawValue = field.value ? String(field.value) : "";
+            // DB might return "500000.00", so we split by dot and take the integer part
+            const cleanNumber = (rawValue.split(".")[0] || "").replace(/[^0-9]/g, "");
+            const formatted = cleanNumber.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+            const displayValue = formatted ? `Rp ${formatted}` : "";
+
+            return (
+              <Input
+                label="Uang Jalan"
+                mandatory
+                type="text"
+                placeholder="Cth: 500.000"
+                value={displayValue}
+                onChange={(e) => {
+                  let raw = e.target.value.replace(/[^0-9]/g, "");
+                  if (raw.length > 13) {
+                    raw = raw.slice(0, 13);
+                  }
+                  field.onChange(raw);
+                }}
+                maxLength={20}
+                error={errors.amount?.message}
+                disabled={isSubmitting}
+              />
+            );
+          }}
         />
       </form>
     </SideModal>

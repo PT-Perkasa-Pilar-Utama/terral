@@ -13,5 +13,6 @@ export type ParsedVehicleRow = {
   lengthCm: number | null;
   widthCm: number | null;
   heightCm: number | null;
+  volumeM3: number | null;
   supplierName: string | null;
 };

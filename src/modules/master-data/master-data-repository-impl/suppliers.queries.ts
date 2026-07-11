@@ -157,20 +157,24 @@ export async function updateSupplier(
 
 export async function deleteSupplier(id: string, tx: Tx): Promise<SupplierRow> {
   const [current] = await tx
-    .select({ code: suppliers.code })
+    .select({ code: suppliers.code, name: suppliers.name })
     .from(suppliers)
     .where(eq(suppliers.id, id))
     .limit(1);
 
+  if (!current) {
+    throw new Error("Supplier not found");
+  }
+
   const suffix = `_d_${Date.now().toString(36)}`;
-  const updatedCode = current
-    ? current.code.slice(0, 20 - suffix.length) + suffix
-    : `del_${id.slice(0, 10)}`;
+  const updatedCode = current.code.slice(0, 20 - suffix.length) + suffix;
+  const updatedName = current.name.slice(0, 255 - suffix.length) + suffix;
 
   const [row] = await tx
     .update(suppliers)
     .set({
       code: updatedCode,
+      name: updatedName,
       isActive: false,
       updatedAt: new Date(),
     })

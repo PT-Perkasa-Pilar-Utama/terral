@@ -3,13 +3,13 @@ import { exportToExcel } from "../bulk/bulk.utils";
 export async function vehiclesTemplateService(): Promise<Buffer> {
   const headers = [
     "Nopol Kendaraan",
-    "Tipe Kendaraan",
+    "P (CM)",
+    "L (CM)",
+    "T (CM)",
+    "Volume (M3)",
     "Kategori Kendaraan",
-    "Kapasitas (ton)",
-    "Panjang (cm)",
-    "Lebar (cm)",
-    "Tinggi (cm)",
-    "Nama Pemasok",
+    "Jenis Kendaraan",
+    "Nama Pemasok Kendaraan",
   ];
   return await exportToExcel("Template Kendaraan", headers, []);
 }

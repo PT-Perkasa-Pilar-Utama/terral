@@ -76,12 +76,12 @@ describe("suppliersImportService", () => {
   it("successfully imports suppliers", async () => {
     mockFindCategoryResult = { id: "cat-1", name: "Perusahaan" };
 
-    const headers = ["Nama Pemasok", "Nama Inisial", "Kategori Pemasok"];
+    const headers = ["Nama Pemasok", "Kategori Pemasok", "Inisial Pemasok"];
     const data = [
       {
         "Nama Pemasok": "PT Tarabatuh Manunggal",
-        "Nama Inisial": "TTM",
         "Kategori Pemasok": "Perusahaan",
+        "Inisial Pemasok": "TTM",
       },
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
@@ -109,12 +109,12 @@ describe("suppliersImportService", () => {
   });
 
   it("throws InvalidImportDataError on schema validation failure", async () => {
-    const headers = ["Nama Pemasok", "Nama Inisial", "Kategori Pemasok"];
+    const headers = ["Nama Pemasok", "Kategori Pemasok", "Inisial Pemasok"];
     const data = [
       {
         "Nama Pemasok": "",
-        "Nama Inisial": "",
         "Kategori Pemasok": "",
+        "Inisial Pemasok": "",
       },
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
@@ -128,10 +128,10 @@ describe("suppliersImportService", () => {
   });
 
   it("throws InvalidImportDataError on in-file duplicate name", async () => {
-    const headers = ["Nama Pemasok", "Nama Inisial", "Kategori Pemasok"];
+    const headers = ["Nama Pemasok", "Kategori Pemasok", "Inisial Pemasok"];
     const data = [
-      { "Nama Pemasok": "PT A", "Nama Inisial": "A", "Kategori Pemasok": "Perusahaan" },
-      { "Nama Pemasok": "PT A", "Nama Inisial": "B", "Kategori Pemasok": "Perusahaan" },
+      { "Nama Pemasok": "PT A", "Kategori Pemasok": "Perusahaan", "Inisial Pemasok": "A" },
+      { "Nama Pemasok": "PT A", "Kategori Pemasok": "Perusahaan", "Inisial Pemasok": "B" },
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
     expect(
@@ -145,9 +145,9 @@ describe("suppliersImportService", () => {
 
   it("throws InvalidImportDataError on category not found", async () => {
     mockFindCategoryResult = null; // category not found
-    const headers = ["Nama Pemasok", "Nama Inisial", "Kategori Pemasok"];
+    const headers = ["Nama Pemasok", "Kategori Pemasok", "Inisial Pemasok"];
     const data = [
-      { "Nama Pemasok": "PT A", "Nama Inisial": "A", "Kategori Pemasok": "NonExistent" },
+      { "Nama Pemasok": "PT A", "Kategori Pemasok": "NonExistent", "Inisial Pemasok": "A" },
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
     expect(
@@ -162,9 +162,9 @@ describe("suppliersImportService", () => {
   it("throws InvalidImportDataError on DB duplicate name", async () => {
     mockFindCategoryResult = { id: "cat-1", name: "Perusahaan" };
     mockFindSupplierResult = { id: "existing-uuid", name: "PT A", code: "SUPP0001", inisial: "A" };
-    const headers = ["Nama Pemasok", "Nama Inisial", "Kategori Pemasok"];
+    const headers = ["Nama Pemasok", "Kategori Pemasok", "Inisial Pemasok"];
     const data = [
-      { "Nama Pemasok": "PT A", "Nama Inisial": "A", "Kategori Pemasok": "Perusahaan" },
+      { "Nama Pemasok": "PT A", "Kategori Pemasok": "Perusahaan", "Inisial Pemasok": "A" },
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
     expect(

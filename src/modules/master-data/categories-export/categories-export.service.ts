@@ -32,9 +32,9 @@ export async function categoriesExportService(
 
   return await db.transaction(async (tx) => {
     const list = await findCategories({ isActive: true }, tx);
-    const headers = ["Tipe Kategori", "Nama Kategori"];
+    const headers = ["Jenis Kategori", "Nama Kategori"];
     const rows = list.map((c) => ({
-      "Tipe Kategori": getCategoryTypeLabel(c.type),
+      "Jenis Kategori": getCategoryTypeLabel(c.type),
       "Nama Kategori": c.name,
     }));
 

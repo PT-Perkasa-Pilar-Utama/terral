@@ -53,18 +53,20 @@ export default function CategoryModal({
   });
 
   useEffect(() => {
-    if (mode === "edit" && category) {
-      reset({
-        type: category.type,
-        name: category.name,
-      });
-    } else {
-      reset({
-        type: "",
-        name: "",
-      });
+    if (isOpen) {
+      if (mode === "edit" && category) {
+        reset({
+          type: category.type,
+          name: category.name,
+        });
+      } else {
+        reset({
+          type: "",
+          name: "",
+        });
+      }
     }
-  }, [mode, category, reset]);
+  }, [isOpen, mode, category, reset]);
 
   const onFormSubmit = async (data: CategoryFormValues) => {
     if (data.type === "") return; // Should never happen due to zod validation
@@ -111,6 +113,7 @@ export default function CategoryModal({
           {...register("name")}
           error={errors.name?.message}
           disabled={isSubmitting}
+          maxLength={50}
         />
       </form>
     </SideModal>

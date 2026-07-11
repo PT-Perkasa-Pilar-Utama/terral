@@ -41,6 +41,7 @@ export function VehiclesView(): JSX.Element {
         description="Halaman ini memungkinkan Anda untuk memantau perubahan data kendaraan secara menyeluruh."
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
+        searchPlaceholder="Cari Nopol, Kategori, atau Nama Pemasok..."
         onImport={handleImport}
         onExport={handleExport}
         onDownloadTemplate={handleDownloadTemplate}
@@ -92,7 +93,10 @@ export function VehiclesView(): JSX.Element {
           isOpen={!!deletingVehicle}
           title="Hapus Kendaraan"
           description={
-            <>Apa Anda yakin ingin menghapus kendaraan {deletingVehicle.plate_number}?</>
+            <>
+              Apa Anda yakin ingin menghapus kendaraan{" "}
+              <strong>{deletingVehicle.plate_number}</strong>?
+            </>
           }
           confirmLabel="Iya, Hapus"
           isSubmitting={isSubmitting}

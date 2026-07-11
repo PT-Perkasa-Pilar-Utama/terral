@@ -1,7 +1,7 @@
 import { db } from "@/db/client";
 import { travelAllowanceRates, locations, categories } from "@/db/schema";
 import type { TravelAllowanceRateRow } from "@/db/schema";
-import { eq, and, aliasedTable } from "drizzle-orm";
+import { eq, and, or, ilike, count, aliasedTable } from "drizzle-orm";
 import type { QueryClient, Tx } from "../master-data.repository";
 
 const originLocations = aliasedTable(locations, "origin_locations");
@@ -52,6 +52,76 @@ export async function findTravelAllowanceRateById(
     .limit(1);
 
   return row as TravelAllowanceRateWithRelations | undefined;
+}
+
+export async function findTravelAllowanceRatesList(
+  params: {
+    q: string;
+    isActive: boolean;
+    limit: number;
+    offset: number;
+  },
+  tx?: QueryClient,
+): Promise<{ rows: TravelAllowanceRateWithRelations[]; total: number }> {
+  const client = tx ?? db;
+  const conditions = [eq(travelAllowanceRates.isActive, params.isActive)];
+
+  if (params.q) {
+    const orCond = or(
+      ilike(originLocations.name, `%${params.q}%`),
+      ilike(destinationLocations.name, `%${params.q}%`),
+      ilike(categories.name, `%${params.q}%`),
+    );
+    if (orCond) conditions.push(orCond);
+  }
+
+  const [totalRow] = await client
+    .select({ count: count() })
+    .from(travelAllowanceRates)
+    .innerJoin(originLocations, eq(travelAllowanceRates.originLocationId, originLocations.id))
+    .innerJoin(
+      destinationLocations,
+      eq(travelAllowanceRates.destinationLocationId, destinationLocations.id),
+    )
+    .innerJoin(categories, eq(travelAllowanceRates.vehicleCategoryId, categories.id))
+    .where(and(...conditions));
+
+  const rows = await client
+    .select({
+      id: travelAllowanceRates.id,
+      originLocationId: travelAllowanceRates.originLocationId,
+      destinationLocationId: travelAllowanceRates.destinationLocationId,
+      vehicleCategoryId: travelAllowanceRates.vehicleCategoryId,
+      amount: travelAllowanceRates.amount,
+      currency: travelAllowanceRates.currency,
+      isActive: travelAllowanceRates.isActive,
+      createdAt: travelAllowanceRates.createdAt,
+      updatedAt: travelAllowanceRates.updatedAt,
+      origin_location: {
+        id: originLocations.id,
+        code: originLocations.code,
+        name: originLocations.name,
+      },
+      destination_location: {
+        id: destinationLocations.id,
+        code: destinationLocations.code,
+        name: destinationLocations.name,
+      },
+      vehicle_category: categories.name,
+    })
+    .from(travelAllowanceRates)
+    .innerJoin(originLocations, eq(travelAllowanceRates.originLocationId, originLocations.id))
+    .innerJoin(
+      destinationLocations,
+      eq(travelAllowanceRates.destinationLocationId, destinationLocations.id),
+    )
+    .innerJoin(categories, eq(travelAllowanceRates.vehicleCategoryId, categories.id))
+    .where(and(...conditions))
+    .orderBy(originLocations.name, destinationLocations.name)
+    .limit(params.limit)
+    .offset(params.offset);
+
+  return { rows: rows as TravelAllowanceRateWithRelations[], total: totalRow?.count ?? 0 };
 }
 
 export async function findActiveTravelAllowanceRateByTripleKey(

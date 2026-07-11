@@ -48,21 +48,27 @@ export default function LocationModal({
   });
 
   useEffect(() => {
-    if (mode === "edit" && location) {
-      reset({
-        code: location.code,
-        name: location.name,
-      });
-    } else {
-      reset({
-        code: "",
-        name: "",
-      });
+    if (isOpen) {
+      if (mode === "edit" && location) {
+        reset({
+          code: location.code,
+          name: location.name,
+        });
+      } else {
+        reset({
+          code: "",
+          name: "",
+        });
+      }
     }
-  }, [mode, location, reset]);
+  }, [isOpen, mode, location, reset]);
 
   const onFormSubmit = async (data: FormData): Promise<void> => {
-    const result = await onSubmit(data);
+    const payload = {
+      code: data.code.toUpperCase(),
+      name: data.name.toUpperCase(),
+    };
+    const result = await onSubmit(payload);
     if (result && typeof result === "object" && result.error) {
       if (result.error.code === "DUPLICATE_LOCATION_CODE" || result.error.code === "CONFLICT") {
         setError("code", { type: "server", message: "Lokasi sudah pernah ditambahkan" });
@@ -91,7 +97,8 @@ export default function LocationModal({
           {...register("code")}
           error={errors.code?.message}
           disabled={isSubmitting || mode === "edit"}
-          className="uppercase placeholder:normal-case"
+          disabledTooltip={mode === "edit" ? "Kode ID Lokasi tidak dapat diubah" : undefined}
+          maxLength={20}
         />
 
         <Input
@@ -101,7 +108,7 @@ export default function LocationModal({
           {...register("name")}
           error={errors.name?.message}
           disabled={isSubmitting}
-          className="uppercase placeholder:normal-case"
+          maxLength={255}
         />
       </form>
     </SideModal>

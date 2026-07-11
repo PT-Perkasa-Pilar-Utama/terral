@@ -52,6 +52,7 @@ export async function vehiclesImportService(
       lengthCm: number | null;
       widthCm: number | null;
       heightCm: number | null;
+      volumeM3: number | null;
       supplierId: string | null;
       supplierName: string | null;
     }> = [];
@@ -127,6 +128,7 @@ export async function vehiclesImportService(
         lengthCm: row.lengthCm,
         widthCm: row.widthCm,
         heightCm: row.heightCm,
+        volumeM3: row.volumeM3,
         supplierId,
         supplierName: resolvedSupplierName,
       });
@@ -143,11 +145,9 @@ export async function vehiclesImportService(
     // Insert rows
     let imported = 0;
     for (const row of rowsToInsert) {
-      // Compute volume_m3 server-side on import: length * width * height / 1,000,000
       let volume: string | null = null;
-      if (row.lengthCm && row.widthCm && row.heightCm) {
-        const volumeM3 = (row.lengthCm * row.widthCm * row.heightCm) / 1000000;
-        volume = volumeM3.toFixed(3);
+      if (row.volumeM3 != null) {
+        volume = row.volumeM3.toFixed(3);
       }
 
       const newVehicle = await insertVehicle(

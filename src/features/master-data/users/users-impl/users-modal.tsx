@@ -62,21 +62,23 @@ export default function UserModal({
   });
 
   useEffect(() => {
-    if (mode === "edit" && user) {
-      reset({
-        name: user.name,
-        username: user.username,
-        password: "",
-        role: user.role,
-      });
-    } else {
-      reset({
-        name: "",
-        username: "",
-        password: "",
-      });
+    if (isOpen) {
+      if (mode === "edit" && user) {
+        reset({
+          name: user.name,
+          username: user.username,
+          password: "",
+          role: user.role,
+        });
+      } else {
+        reset({
+          name: "",
+          username: "",
+          password: "",
+        });
+      }
     }
-  }, [mode, user, reset]);
+  }, [isOpen, mode, user, reset]);
 
   const onFormSubmit = async (data: FormData): Promise<void> => {
     let result: { error?: { code: string; message: string } } | true;

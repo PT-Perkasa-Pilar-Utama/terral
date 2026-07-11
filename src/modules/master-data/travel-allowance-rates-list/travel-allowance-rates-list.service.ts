@@ -1,7 +1,43 @@
-import { MOCK_RESPONSE } from "./travel-allowance-rates-list.schema";
+import { findTravelAllowanceRatesList } from "../master-data.repository";
 import type { TravelAllowanceRatesListResponse } from "./travel-allowance-rates-list.schema";
 
-// Sprint-0 scaffold. Real implementation lands per docs/TASK_BREAKDOWN.md.
-export function travelAllowanceRatesListService(): TravelAllowanceRatesListResponse {
-  return MOCK_RESPONSE;
+export async function travelAllowanceRatesListService(params: {
+  q: string;
+  isActive: boolean;
+  page: number;
+  limit: number;
+}): Promise<TravelAllowanceRatesListResponse> {
+  const offset = (params.page - 1) * params.limit;
+  const { rows, total } = await findTravelAllowanceRatesList({
+    q: params.q,
+    isActive: params.isActive,
+    limit: params.limit,
+    offset,
+  });
+
+  return {
+    success: true,
+    data: rows.map((row) => ({
+      id: row.id ?? "",
+      origin_location: {
+        id: row.origin_location.id,
+        code: row.origin_location.code,
+        name: row.origin_location.name,
+      },
+      destination_location: {
+        id: row.destination_location.id,
+        code: row.destination_location.code,
+        name: row.destination_location.name,
+      },
+      vehicle_category: row.vehicle_category,
+      amount: row.amount,
+      currency: row.currency,
+      is_active: row.isActive,
+    })),
+    meta: {
+      page: params.page,
+      limit: params.limit,
+      total,
+    },
+  };
 }

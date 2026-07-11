@@ -52,8 +52,8 @@ export async function suppliersImportService(
   for (const raw of rawRows) {
     const rowNum = Number(raw._rowNumber);
     const name = typeof raw["Nama Pemasok"] === "string" ? raw["Nama Pemasok"] : "";
-    const inisial = typeof raw["Nama Inisial"] === "string" ? raw["Nama Inisial"] : "";
     const category = typeof raw["Kategori Pemasok"] === "string" ? raw["Kategori Pemasok"] : "";
+    const inisial = typeof raw["Inisial Pemasok"] === "string" ? raw["Inisial Pemasok"] : "";
 
     const parsed = supplierCreateSchema.safeParse({ name, inisial, category });
     if (!parsed.success) {

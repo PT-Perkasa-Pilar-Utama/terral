@@ -169,7 +169,12 @@ export const driverSchema = z.object({
 export type Driver = z.infer<typeof driverSchema>;
 
 export const driverCreateSchema = z.object({
-  code: z.string().trim().min(1, "Kode sopir wajib diisi"),
+  code: z
+    .string()
+    .trim()
+    .min(1, "Kode ID Sopir wajib diisi")
+    .max(20, "Kode ID Sopir maksimal 20 karakter")
+    .transform((v) => v.replace(/\s+/g, " ").toUpperCase()),
   name: z
     .string()
     .trim()

@@ -91,24 +91,26 @@ describe("vehiclesImportService", () => {
 
     const headers = [
       "Nopol Kendaraan",
-      "Tipe Kendaraan",
+      "Jenis Kendaraan",
       "Kategori Kendaraan",
       "Kapasitas (ton)",
-      "Panjang (cm)",
-      "Lebar (cm)",
-      "Tinggi (cm)",
-      "Nama Pemasok",
+      "P (CM)",
+      "L (CM)",
+      "T (CM)",
+      "Volume (M3)",
+      "Nama Pemasok Kendaraan",
     ];
     const data = [
       {
         "Nopol Kendaraan": "B 1234 CD",
-        "Tipe Kendaraan": "external",
+        "Jenis Kendaraan": "external",
         "Kategori Kendaraan": "Tronton",
         "Kapasitas (ton)": "15",
-        "Panjang (cm)": "640",
-        "Lebar (cm)": "235",
-        "Tinggi (cm)": "170",
-        "Nama Pemasok": "PT Tarabatuh Manunggal",
+        "P (CM)": "640",
+        "L (CM)": "235",
+        "T (CM)": "170",
+        "Volume (M3)": "25.56",
+        "Nama Pemasok Kendaraan": "PT Tarabatuh Manunggal",
       },
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
@@ -136,8 +138,8 @@ describe("vehiclesImportService", () => {
   });
 
   it("throws InvalidImportDataError on schema validation failure", async () => {
-    const headers = ["Nopol Kendaraan", "Tipe Kendaraan"];
-    const data = [{ "Nopol Kendaraan": "", "Tipe Kendaraan": "invalid" }];
+    const headers = ["Nopol Kendaraan", "Jenis Kendaraan"];
+    const data = [{ "Nopol Kendaraan": "", "Jenis Kendaraan": "invalid" }];
     const buffer = await exportToExcel("Sheet1", headers, data);
     expect(
       vehiclesImportService({
@@ -149,13 +151,18 @@ describe("vehiclesImportService", () => {
   });
 
   it("throws InvalidImportDataError on supplier validation error for external vehicle", async () => {
-    const headers = ["Nopol Kendaraan", "Tipe Kendaraan", "Kategori Kendaraan", "Nama Pemasok"];
+    const headers = [
+      "Nopol Kendaraan",
+      "Jenis Kendaraan",
+      "Kategori Kendaraan",
+      "Nama Pemasok Kendaraan",
+    ];
     const data = [
       {
         "Nopol Kendaraan": "B 1234 CD",
-        "Tipe Kendaraan": "external",
+        "Jenis Kendaraan": "external",
         "Kategori Kendaraan": "Tronton",
-        "Nama Pemasok": "", // empty for external
+        "Nama Pemasok Kendaraan": "", // empty for external
       },
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
@@ -170,11 +177,11 @@ describe("vehiclesImportService", () => {
 
   it("throws InvalidImportDataError on DB duplicate plate including inactive plate", async () => {
     mockFindVehicleResult = { id: "existing-uuid", plateNumber: "B 1234 CD", isActive: false };
-    const headers = ["Nopol Kendaraan", "Tipe Kendaraan", "Kategori Kendaraan"];
+    const headers = ["Nopol Kendaraan", "Jenis Kendaraan", "Kategori Kendaraan"];
     const data = [
       {
         "Nopol Kendaraan": "B 1234 CD",
-        "Tipe Kendaraan": "internal",
+        "Jenis Kendaraan": "internal",
         "Kategori Kendaraan": "Tronton",
       },
     ];

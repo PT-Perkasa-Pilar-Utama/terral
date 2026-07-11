@@ -46,18 +46,20 @@ export default function DriverModal({
   });
 
   useEffect(() => {
-    if (mode === "edit" && driver) {
-      reset({
-        code: driver.code,
-        name: driver.name,
-      });
-    } else {
-      reset({
-        code: "",
-        name: "",
-      });
+    if (isOpen) {
+      if (mode === "edit" && driver) {
+        reset({
+          code: driver.code,
+          name: driver.name,
+        });
+      } else {
+        reset({
+          code: "",
+          name: "",
+        });
+      }
     }
-  }, [mode, driver, reset]);
+  }, [isOpen, mode, driver, reset]);
 
   const onFormSubmit = async (data: FormData) => {
     const result = await onSubmit(data);
@@ -90,8 +92,10 @@ export default function DriverModal({
             placeholder="Masukkan kode ID sopir (contoh: 9001)"
             error={errors.code?.message}
             disabled={isSubmitting || mode === "edit"}
+            disabledTooltip={mode === "edit" ? "Kode ID Sopir tidak dapat diubah" : undefined}
             aria-required="true"
             aria-invalid={!!errors.code}
+            maxLength={20}
           />
         </div>
 
@@ -106,6 +110,7 @@ export default function DriverModal({
             disabled={isSubmitting}
             aria-required="true"
             aria-invalid={!!errors.name}
+            maxLength={255}
           />
         </div>
       </form>

@@ -62,14 +62,14 @@ describe("categoriesImportService", () => {
   });
 
   it("successfully imports valid categories list and logs audit trail per category", async () => {
-    const headers = ["Tipe Kategori", "Nama Kategori"];
+    const headers = ["Jenis Kategori", "Nama Kategori"];
     const data = [
       {
-        "Tipe Kategori": "Pelanggan",
+        "Jenis Kategori": "Pelanggan",
         "Nama Kategori": "Gabungan",
       },
       {
-        "Tipe Kategori": "customer",
+        "Jenis Kategori": "customer",
         "Nama Kategori": "Eceran",
       },
     ];
@@ -98,14 +98,14 @@ describe("categoriesImportService", () => {
   });
 
   it("throws INVALID_IMPORT_DATA if sheet contains duplicate types and names", async () => {
-    const headers = ["Tipe Kategori", "Nama Kategori"];
+    const headers = ["Jenis Kategori", "Nama Kategori"];
     const data = [
       {
-        "Tipe Kategori": "Pelanggan",
+        "Jenis Kategori": "Pelanggan",
         "Nama Kategori": "Gabungan",
       },
       {
-        "Tipe Kategori": "customer",
+        "Jenis Kategori": "customer",
         "Nama Kategori": "Gabungan",
       },
     ];
@@ -128,10 +128,10 @@ describe("categoriesImportService", () => {
       isActive: true,
     } as CategoryRow;
 
-    const headers = ["Tipe Kategori", "Nama Kategori"];
+    const headers = ["Jenis Kategori", "Nama Kategori"];
     const data = [
       {
-        "Tipe Kategori": "customer",
+        "Jenis Kategori": "customer",
         "Nama Kategori": "gabungan",
       },
     ];
@@ -147,10 +147,10 @@ describe("categoriesImportService", () => {
   });
 
   it("throws INVALID_IMPORT_DATA if validation fails (e.g. invalid type)", async () => {
-    const headers = ["Tipe Kategori", "Nama Kategori"];
+    const headers = ["Jenis Kategori", "Nama Kategori"];
     const data = [
       {
-        "Tipe Kategori": "Invalid Type",
+        "Jenis Kategori": "Invalid Type",
         "Nama Kategori": "Gabungan",
       },
     ];

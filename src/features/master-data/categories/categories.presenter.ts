@@ -196,8 +196,13 @@ export function useCategoriesPresenter(): CategoriesPresenterReturn {
           type: "Jenis Kategori",
         });
         toast?.error(message);
+      } else if (
+        result.error.code === "INVALID_FILE_FORMAT" ||
+        result.error.code === "FILE_TOO_LARGE"
+      ) {
+        toast?.error(`File gagal tersimpan: ${result.error.message}`);
       } else {
-        const message = result.error.message || "File gagal tersimpan. Terjadi kesalahan.";
+        const message = result.error.message || "File gagal tersimpan. Terjadi kesalahan sistem.";
         toast?.error(message);
       }
     }
