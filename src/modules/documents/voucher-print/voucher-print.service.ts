@@ -90,7 +90,7 @@ export async function voucherPrintService(voucherId: string, baseUrl: string): P
       .voucher-title {
         font-size: 16px;
         font-weight: 800;
-        color: #c21a1a;
+        color: #1a4bd6;
         margin: 0 0 10px 0;
         letter-spacing: 0.05em;
         border-bottom: 2px dashed #e2e8f0;
@@ -146,7 +146,7 @@ export async function voucherPrintService(voucherId: string, baseUrl: string): P
       .warning-text {
         font-size: 12px;
         font-weight: 800;
-        color: #c21a1a;
+        color: #1a4bd6;
         text-transform: uppercase;
         margin-top: 10px;
         letter-spacing: 0.05em;
@@ -196,7 +196,7 @@ export async function voucherPrintService(voucherId: string, baseUrl: string): P
         <tr>
           <td class="label">Nilai</td>
           <td class="separator">:</td>
-          <td class="value" style="color: #c21a1a; font-size: 16px;">${formattedAmount}</td>
+          <td class="value" style="color: #1a4bd6; font-size: 16px;">${formattedAmount}</td>
         </tr>
         <tr>
           <td class="label">Tanggal Cetak</td>

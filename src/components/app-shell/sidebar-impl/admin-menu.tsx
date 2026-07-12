@@ -57,11 +57,11 @@ export function AdminMenu({ collapsed }: { collapsed: boolean }): React.JSX.Elem
         href="/master-data/customers"
         className={`
           flex items-center gap-3 mx-2 px-4 py-3 rounded-md transition-colors
-          ${isMasterDataActive ? "bg-red-50 text-red-600" : "text-slate-700 hover:bg-slate-50"}
+          ${isMasterDataActive ? "bg-primary/10 text-primary" : "text-slate-700 hover:bg-slate-50"}
         `}
       >
         <Database
-          className={`w-5 h-5 flex-shrink-0 ${isMasterDataActive ? "text-red-600" : "text-slate-400"}`}
+          className={`w-5 h-5 flex-shrink-0 ${isMasterDataActive ? "text-primary" : "text-slate-400"}`}
         />
         <span
           className={`text-sm whitespace-nowrap transition-all duration-200 overflow-hidden ${
@@ -134,11 +134,11 @@ export function AdminMenu({ collapsed }: { collapsed: boolean }): React.JSX.Elem
               href={href}
               className={`
                 flex items-center gap-2 w-full py-1.5 transition-colors whitespace-nowrap
-                ${active ? "text-red-600 font-bold" : "text-slate-500 hover:text-slate-900"}
+                ${active ? "text-primary font-bold" : "text-slate-500 hover:text-slate-900"}
               `}
             >
               <Icon
-                className={`w-4 h-4 flex-shrink-0 ${active ? "text-red-600" : "text-slate-400"}`}
+                className={`w-4 h-4 flex-shrink-0 ${active ? "text-primary" : "text-slate-400"}`}
               />
               {label}
             </Link>

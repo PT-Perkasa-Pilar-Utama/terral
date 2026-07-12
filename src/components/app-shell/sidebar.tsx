@@ -50,11 +50,11 @@ export default function Sidebar({ collapsed = false }: SidebarProps): React.JSX.
             href="/voucher-redemption"
             className={`
               flex items-center gap-3 mx-2 px-4 py-3 rounded-md transition-colors
-              ${isRedemptionsActive ? "bg-red-50 text-red-600" : "text-slate-700 hover:bg-slate-50"}
+              ${isRedemptionsActive ? "bg-primary/10 text-primary" : "text-slate-700 hover:bg-slate-50"}
             `}
           >
             <Ticket
-              className={`w-5 h-5 flex-shrink-0 ${isRedemptionsActive ? "text-red-600" : "text-slate-400"}`}
+              className={`w-5 h-5 flex-shrink-0 ${isRedemptionsActive ? "text-primary" : "text-slate-400"}`}
             />
             <span
               className={`text-sm whitespace-nowrap transition-all duration-200 overflow-hidden ${
@@ -72,11 +72,11 @@ export default function Sidebar({ collapsed = false }: SidebarProps): React.JSX.
               href="/work-orders/ongoing"
               className={`
                 flex items-center gap-3 mx-2 px-4 py-3 rounded-md transition-colors
-                ${isWorkOrderActive ? "bg-red-50 text-red-600" : "text-slate-700 hover:bg-slate-50"}
+                ${isWorkOrderActive ? "bg-primary/10 text-primary" : "text-slate-700 hover:bg-slate-50"}
               `}
             >
               <BriefcaseBusiness
-                className={`w-5 h-5 flex-shrink-0 ${isWorkOrderActive ? "text-red-600" : "text-slate-400"}`}
+                className={`w-5 h-5 flex-shrink-0 ${isWorkOrderActive ? "text-primary" : "text-slate-400"}`}
               />
               <span
                 className={`text-sm whitespace-nowrap transition-all duration-200 overflow-hidden ${
@@ -108,14 +108,14 @@ export default function Sidebar({ collapsed = false }: SidebarProps): React.JSX.
                 <li key={href} className="flex items-center gap-2 text-sm">
                   <span
                     className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
-                      active ? "bg-red-500" : "bg-slate-400"
+                      active ? "bg-primary" : "bg-slate-400"
                     }`}
                   />
                   <Link
                     href={href}
                     className={
                       active
-                        ? "text-red-600 font-bold whitespace-nowrap"
+                        ? "text-primary font-bold whitespace-nowrap"
                         : "text-slate-500 hover:text-slate-900 whitespace-nowrap"
                     }
                   >

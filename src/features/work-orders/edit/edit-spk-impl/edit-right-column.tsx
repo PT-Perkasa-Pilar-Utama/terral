@@ -224,7 +224,7 @@ export function EditRightColumn({
                   checked={field.value}
                   onChange={(e) => field.onChange(e.target.checked)}
                   disabled={!editingFields.has("has_travel_allowance")}
-                  className={`w-5 h-5 accent-red-600 rounded border-gray-300 shrink-0 ${
+                  className={`w-5 h-5 accent-primary rounded border-gray-300 shrink-0 ${
                     !editingFields.has("has_travel_allowance")
                       ? "cursor-not-allowed"
                       : "cursor-pointer"

@@ -109,7 +109,7 @@ export async function workOrderPrintService(
                 <tr>
                   <td class="label">Nilai</td>
                   <td class="separator">:</td>
-                  <td class="value" style="color: #c21a1a; font-size: 16px;">${formattedAmount}</td>
+                  <td class="value" style="color: #1a4bd6; font-size: 16px;">${formattedAmount}</td>
                 </tr>
                 <tr>
                   <td class="label">Tanggal Cetak</td>
@@ -191,7 +191,7 @@ export async function workOrderPrintService(
           <table class="detail-table" style="width: 100%;">
             <tr>
               <td class="label" style="width: 50%; font-weight: 700; color: #0f172a;">Total Uang Jalan</td>
-              <td class="value" style="text-align: right; width: 50%; font-size: 14px; font-weight: 700; color: #c21a1a;">
+              <td class="value" style="text-align: right; width: 50%; font-size: 14px; font-weight: 700; color: #1a4bd6;">
                 ${formatRupiahVoucher(totalTravelAllowance)}
               </td>
             </tr>
@@ -216,14 +216,14 @@ export async function workOrderPrintService(
       body { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; margin: 0; padding: 0; background-color: #f1f5f9; color: #1e293b; }
       .spk-copy { box-sizing: border-box; width: 100%; max-width: 600px; margin: 20px auto; padding: 30px; background-color: #ffffff; border-radius: 8px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); position: relative; }
       .copy-badge { display: inline-block; background-color: #f1f5f9; border: 1px solid #cbd5e1; color: #475569; font-size: 10px; font-weight: 700; padding: 4px 8px; border-radius: 4px; text-transform: uppercase; margin-bottom: 12px; }
-      .header { border-bottom: 2px solid #c21a1a; padding-bottom: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+      .header { border-bottom: 2px solid #1a4bd6; padding-bottom: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
       .company-info h1 { font-size: 18px; font-weight: 800; letter-spacing: 0.025em; margin: 0; color: #0f172a; }
       .company-info p { font-size: 10px; color: #64748b; margin: 2px 0 0 0; text-transform: uppercase; letter-spacing: 0.05em; }
       .doc-title { text-align: right; }
-      .doc-title h2 { font-size: 14px; font-weight: 700; margin: 0; color: #c21a1a; letter-spacing: 0.025em; }
+      .doc-title h2 { font-size: 14px; font-weight: 700; margin: 0; color: #1a4bd6; letter-spacing: 0.025em; }
       .doc-title p { font-size: 12px; font-weight: 600; font-family: ui-monospace, monospace; margin: 2px 0 0 0; color: #0f172a; }
       .grid-container { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 16px; }
-      .section-title { font-size: 10px; font-weight: 700; color: #c21a1a; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; margin-bottom: 8px; }
+      .section-title { font-size: 10px; font-weight: 700; color: #1a4bd6; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; margin-bottom: 8px; }
       .detail-table { width: 100%; border-collapse: collapse; }
       .detail-table td { padding: 4px 0; font-size: 12px; vertical-align: top; }
       .detail-table td.label { color: #64748b; width: 45%; }
@@ -235,7 +235,7 @@ export async function workOrderPrintService(
       /* Voucher Card Styles */
       .voucher-page { display: flex; justify-content: center; align-items: center; margin: 10px 0; }
       .voucher-card { box-sizing: border-box; width: 100%; max-width: 440px; background-color: #ffffff; border: 2px solid #cbd5e1; border-radius: 10px; padding: 14px; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -4px rgba(0, 0, 0, 0.05); text-align: center; }
-      .voucher-title { font-size: 16px; font-weight: 800; color: #c21a1a; margin: 0 0 10px 0; letter-spacing: 0.05em; border-bottom: 2px dashed #e2e8f0; padding-bottom: 6px; }
+      .voucher-title { font-size: 16px; font-weight: 800; color: #1a4bd6; margin: 0 0 10px 0; letter-spacing: 0.05em; border-bottom: 2px dashed #e2e8f0; padding-bottom: 6px; }
       .details-table { width: 100%; margin-bottom: 8px; border-collapse: collapse; }
       .details-table td { padding: 3px 0; font-size: 12px; vertical-align: top; }
       .details-table td.label { color: #64748b; text-align: left; width: 35%; font-weight: 500; }
@@ -244,7 +244,7 @@ export async function workOrderPrintService(
       .qr-container { display: inline-block; padding: 6px; border: 1px dashed #cbd5e1; border-radius: 6px; background-color: #f8fafc; margin: 8px 0; }
       .qr-container svg { display: block; }
       .instruction-text { font-size: 8.5px; font-weight: 700; color: #475569; text-transform: uppercase; margin: 1px 0; letter-spacing: 0.025em; line-height: 1.3; }
-      .warning-text { font-size: 12px; font-weight: 800; color: #c21a1a; text-transform: uppercase; margin-top: 10px; letter-spacing: 0.05em; }
+      .warning-text { font-size: 12px; font-weight: 800; color: #1a4bd6; text-transform: uppercase; margin-top: 10px; letter-spacing: 0.05em; }
 
       @media print {
         @page {

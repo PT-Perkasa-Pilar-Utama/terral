@@ -78,8 +78,8 @@ export function TableSortHead({
       >
         {children}
         {!isActive && <ArrowUpDown size={14} className="text-gray-400" />}
-        {isActive && sortOrder === "asc" && <ArrowUp size={14} className="text-red-500" />}
-        {isActive && sortOrder === "desc" && <ArrowDown size={14} className="text-red-500" />}
+        {isActive && sortOrder === "asc" && <ArrowUp size={14} className="text-primary" />}
+        {isActive && sortOrder === "desc" && <ArrowDown size={14} className="text-primary" />}
       </div>
     </th>
   );
