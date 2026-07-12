@@ -36,14 +36,19 @@ export default function TopBar({ sidebarOpen, onMenuClick }: TopBarProps): React
           <CollapseIcon className="w-5 h-5" />
         </button>
 
-        <Image
-          src="/logo.png"
-          alt="PERKASA – Innovation Towards Intelligence"
-          width={160}
-          height={36}
-          priority
-          className="h-6 w-auto sm:h-7"
-        />
+        <div className="flex items-center gap-2">
+          <Image
+            src="/logo-256x256.png"
+            alt="Logo"
+            width={32}
+            height={32}
+            priority
+            className="h-8 w-auto"
+          />
+          <span className="font-bold text-primary text-sm sm:text-base hidden sm:block tracking-wide">
+            PT. BANGUN DJAJA SENTOSA
+          </span>
+        </div>
       </div>
 
       <div className="flex items-center gap-3 md:gap-5 h-full">
@@ -83,7 +88,7 @@ export default function TopBar({ sidebarOpen, onMenuClick }: TopBarProps): React
             onClick={toggleDropdown}
             className="flex items-center gap-2 focus:outline-none transition-transform active:scale-95"
           >
-            <span className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-red-600 text-xs font-bold text-white shadow-sm select-none">
+            <span className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-primary text-xs font-bold text-white shadow-sm select-none">
               {initials}
             </span>
             <ChevronDown

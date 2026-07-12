@@ -39,7 +39,7 @@ export function SideModal({
         }`}
       >
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 shrink-0">
-          <h2 className="text-lg font-bold text-red-600 uppercase">{title}</h2>
+          <h2 className="text-lg font-bold text-primary uppercase">{title}</h2>
           <button
             type="button"
             onClick={onClose}

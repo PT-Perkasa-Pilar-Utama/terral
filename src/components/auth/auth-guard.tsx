@@ -53,7 +53,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }): React.JS
   if (!isMounted || isLoading) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-slate-50">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-red-600" />
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-primary" />
       </div>
     );
   }

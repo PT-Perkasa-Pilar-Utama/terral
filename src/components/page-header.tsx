@@ -45,7 +45,7 @@ export function PageHeader({
           </button>
         )}
 
-        <span className="text-red-600 font-bold text-sm sm:text-base wrap-break-word">
+        <span className="text-primary font-bold text-sm sm:text-base wrap-break-word">
           {parentTitle}
         </span>
         <span className="text-gray-400 text-sm sm:text-base shrink-0">/</span>

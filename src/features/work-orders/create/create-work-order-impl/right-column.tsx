@@ -129,7 +129,7 @@ export function RightColumn({
             type="checkbox"
             aria-label="Uang Jalan Dimuka"
             checked={hasTravelAllowance}
-            className="w-5 h-5 accent-red-600 cursor-pointer rounded border-gray-300 shrink-0"
+            className="w-5 h-5 accent-primary cursor-pointer rounded border-gray-300 shrink-0"
             {...form.register("has_travel_allowance")}
           />
 
