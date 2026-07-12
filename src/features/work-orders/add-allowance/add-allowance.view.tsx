@@ -166,7 +166,7 @@ export default function AddAllowanceView({ spkId }: { spkId: string }): JSX.Elem
                   </label>
                   <div className="flex-1 min-w-0">
                     <input
-                      type="number"
+                      type="text"
                       placeholder="Masukkan nominal"
                       value={formattedAdditionalAmount}
                       onChange={(e) => handleAmountChange(e.target.value)}
