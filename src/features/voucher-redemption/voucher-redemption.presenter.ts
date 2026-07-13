@@ -2,10 +2,12 @@
 
 import { useCallback, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { voucherRedemptionApi } from './voucher-redemption.api';
-import type { ScanVoucherResponseData } from './voucher-redemption.api';
+import { voucherRedemptionApi } from "./voucher-redemption.api";
+import type { ScanVoucherResponseData } from "./voucher-redemption.api";
 
 export type VoucherRedeemStatus = "active" | "redeemed";
+
+export type CameraErrorKind = "permission-denied" | "no-camera" | null;
 
 export type ScannedVoucher = {
   id: string;
@@ -30,8 +32,6 @@ const currencyFormatter = new Intl.NumberFormat("id-ID", {
   maximumFractionDigits: 0,
 });
 
-// Maps GET /documents/vouchers/scan (api-specs/04-documents.md) to the
-// "Informasi Voucher" shape the view renders.
 function mapScanResponse(data: ScanVoucherResponseData): ScannedVoucher {
   return {
     id: data.voucher_id,
@@ -48,9 +48,12 @@ export function useVoucherRedemptionPresenter(): {
   scannedVoucher: ScannedVoucher | null;
   isScanning: boolean;
   isRedeeming: boolean;
+  cameraError: CameraErrorKind;
   handleScan: (token: string) => Promise<void>;
   handleRedeem: () => Promise<void>;
   resetScanner: () => void;
+  handleCameraError: (kind: CameraErrorKind) => void;
+  retryCamera: () => void;
 } {
   const { toast } = useToast();
   const [scannedVoucher, setScannedVoucher] = useState<ScannedVoucher | null>(null);
@@ -59,16 +62,21 @@ export function useVoucherRedemptionPresenter(): {
   const [qrToken, setQrToken] = useState<string | null>(null);
   const [isScanning, setIsScanning] = useState(false);
   const [isRedeeming, setIsRedeeming] = useState(false);
+  const [cameraError, setCameraError] = useState<CameraErrorKind>(null);
 
   const handleScan = useCallback(
     async (token: string) => {
+      // Scanner mode is continuous; ignore further reads while a voucher is
+      // already loaded or a scan/redeem is in flight (AC-29: one voucher at
+      // a time in the "Informasi Voucher" area).
+      if (isScanning || isRedeeming || scannedVoucher) return;
+
       setIsScanning(true);
       try {
         const res = await voucherRedemptionApi.scanVoucher(token);
 
         if (!res.ok || !res.data) {
-          // NOT_FOUND covers unknown token, an invalidated/stale token
-          // (AC-29.12), and a non-voucher QR (AC-29.13).
+          // NOT_FOUND covers unknown token, an invalidated/stale toke
           toast.error("VOUCHER UANG JALAN TIDAK DITEMUKAN");
           return;
         }
@@ -78,9 +86,6 @@ export function useVoucherRedemptionPresenter(): {
         setQrToken(token);
 
         if (voucher.status === "redeemed") {
-          // Scan on an already-redeemed voucher still resolves 200 (not an
-          // error). "Informasi Voucher" renders with "Bayar" disabled
-          // (AC-29.10) alongside this fail pop-up (AC-29.09).
           toast.error("VOUCHER UANG JALAN SUDAH DICAIRKAN");
         } else {
           toast.success("VOUCHER UANG JALAN BERHASIL DI SCAN");
@@ -91,7 +96,7 @@ export function useVoucherRedemptionPresenter(): {
         setIsScanning(false);
       }
     },
-    [toast],
+    [toast, isScanning, isRedeeming, scannedVoucher],
   );
 
   const handleRedeem = useCallback(async () => {
@@ -107,8 +112,6 @@ export function useVoucherRedemptionPresenter(): {
         return;
       }
 
-      // ALREADY_REDEEMED and QR_INVALIDATED/NOT_FOUND map to different UI
-      // copy per api-specs/04-documents.md POST .../redeem error table.
       if (res.error?.code === "ALREADY_REDEEMED") {
         toast.error("VOUCHER UANG JALAN SUDAH DICAIRKAN");
       } else {
@@ -121,18 +124,28 @@ export function useVoucherRedemptionPresenter(): {
     }
   }, [scannedVoucher, qrToken, toast]);
 
-  // AC-29.11: "Kembali" cancels locally, no API call, and clears the area.
   const resetScanner = useCallback(() => {
     setScannedVoucher(null);
     setQrToken(null);
+  }, []);
+
+  const handleCameraError = useCallback((kind: CameraErrorKind) => {
+    setCameraError(kind);
+  }, []);
+
+  const retryCamera = useCallback(() => {
+    setCameraError(null);
   }, []);
 
   return {
     scannedVoucher,
     isScanning,
     isRedeeming,
+    cameraError,
     handleScan,
     handleRedeem,
     resetScanner,
+    handleCameraError,
+    retryCamera,
   };
 }

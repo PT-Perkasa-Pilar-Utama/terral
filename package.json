@@ -33,11 +33,13 @@
     "e2e:smoke": "maestro test --headless --screen-size 1280x1024 --include-tags smoke e2e/maestro",
     "e2e:flow": "maestro test --headless --screen-size 1280x1024",
     "e2e:headed": "maestro test --screen-size 1280x1024 e2e/maestro",
-    "prepare": "husky"
+    "prepare": "husky",
+    "postinstall": "bun run scripts/copy-zxing-wasm.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "5.2.2",
     "@terral/shared": "workspace:*",
+    "@yudiel/react-qr-scanner": "^2.6.0",
     "drizzle-orm": "0.45.2",
     "exceljs": "^4.4.0",
     "jose": "5.9.6",

@@ -26,8 +26,10 @@ const EMPTY_TOTALS: VoucherHistoryTotals = {
   totalRedeemedAmount: 0,
 };
 
-// Maps 1:1 to the GET /documents/voucher-redemptions contract in
-// api-specs/04-documents.md.
+const DEFAULT_PAGE_SIZE = 20;
+const SEARCH_DEBOUNCE_MS = 400;
+const FIRST_PAGE = 1;
+
 function mapResponse(data: VoucherHistoryResponseData): {
   items: VoucherRedemptionRow[];
   totals: VoucherHistoryTotals;
@@ -57,7 +59,11 @@ export function useVoucherHistoryPresenter(): {
   isLoading: boolean;
   error: string | null;
   search: string;
+  page: number;
+  pageSize: number;
+  totalPages: number;
   handleSearchChange: (value: string) => void;
+  handlePageChange: (page: number) => void;
   refetch: () => void;
 } {
   const [items, setItems] = useState<VoucherRedemptionRow[]>([]);
@@ -65,15 +71,18 @@ export function useVoucherHistoryPresenter(): {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(FIRST_PAGE);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const fetchHistory = useCallback(async (query: string) => {
+  const totalPages = Math.max(1, Math.ceil(totals.totalRedemptionsCount / DEFAULT_PAGE_SIZE));
+
+  const fetchHistory = useCallback(async (query: string, pageToFetch: number) => {
     setIsLoading(true);
     setError(null);
     try {
       const res = await voucherRedemptionApi.getHistory({
-        page: 1,
-        limit: 20,
+        page: pageToFetch,
+        limit: DEFAULT_PAGE_SIZE,
         ...(query ? { q: query } : {}),
       });
 
@@ -97,20 +106,46 @@ export function useVoucherHistoryPresenter(): {
   }, []);
 
   useEffect(() => {
-    fetchHistory("");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    fetchHistory("", FIRST_PAGE);
+  }, [fetchHistory]);
+
+  useEffect(() => {
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
   }, []);
 
   const handleSearchChange = useCallback(
     (value: string) => {
       setSearch(value);
+      setPage(FIRST_PAGE);
       if (debounceRef.current) clearTimeout(debounceRef.current);
-      debounceRef.current = setTimeout(() => fetchHistory(value), 400);
+      debounceRef.current = setTimeout(() => fetchHistory(value, FIRST_PAGE), SEARCH_DEBOUNCE_MS);
     },
     [fetchHistory],
   );
 
-  const refetch = useCallback(() => fetchHistory(search), [fetchHistory, search]);
+  const handlePageChange = useCallback(
+    (nextPage: number) => {
+      setPage(nextPage);
+      fetchHistory(search, nextPage);
+    },
+    [fetchHistory, search],
+  );
 
-  return { items, totals, isLoading, error, search, handleSearchChange, refetch };
+  const refetch = useCallback(() => fetchHistory(search, page), [fetchHistory, search, page]);
+
+  return {
+    items,
+    totals,
+    isLoading,
+    error,
+    search,
+    page,
+    pageSize: DEFAULT_PAGE_SIZE,
+    totalPages,
+    handleSearchChange,
+    handlePageChange,
+    refetch,
+  };
 }
