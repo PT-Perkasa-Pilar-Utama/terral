@@ -126,7 +126,7 @@ type HistoryListProps = {
 function MobileHistoryList({ isLoading, items, search }: HistoryListProps): JSX.Element {
   if (isLoading) {
     return (
-      <div className="sm:hidden flex flex-col items-center justify-center gap-2 py-16 text-slate-400">
+      <div className="lg:hidden flex flex-col items-center justify-center gap-2 py-16 text-slate-400">
         <span className="text-sm">Memuat riwayat pencairan...</span>
       </div>
     );
@@ -134,7 +134,7 @@ function MobileHistoryList({ isLoading, items, search }: HistoryListProps): JSX.
 
   if (items.length === 0) {
     return (
-      <div className="sm:hidden flex flex-col items-center justify-center gap-1 py-16 text-slate-400">
+      <div className="lg:hidden flex flex-col items-center justify-center gap-1 py-16 text-slate-400">
         <span className="text-sm font-medium">Belum ada riwayat pencairan</span>
         {search && <span className="text-xs">Coba kata kunci pencarian lain</span>}
       </div>
@@ -142,7 +142,7 @@ function MobileHistoryList({ isLoading, items, search }: HistoryListProps): JSX.
   }
 
   return (
-    <div className="sm:hidden divide-y divide-gray-100">
+    <div className="lg:hidden divide-y divide-gray-100">
       {items.map((row) => (
         <div key={row.id} className="flex gap-3 p-4">
           <QrCode size={20} className="shrink-0 text-slate-400 mt-0.5" />
@@ -168,7 +168,7 @@ function MobileHistoryList({ isLoading, items, search }: HistoryListProps): JSX.
 
 function DesktopHistoryTable({ isLoading, items, search }: HistoryListProps): JSX.Element {
   return (
-    <div className="hidden sm:block overflow-x-auto">
+    <div className="hidden lg:block overflow-x-auto">
       <Table>
         <TableHeader>
           <TableRow>
