@@ -6240,57 +6240,35 @@
           "data"
         ]
       },
-      "VoucherRedeemResponse": {
+      "voucherRedeemPathParamsSchema": {
         "type": "object",
         "properties": {
-          "success": {
-            "type": "boolean",
-            "enum": [
-              true
-            ]
-          },
-          "data": {
-            "type": "object",
-            "properties": {
-              "html": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "html"
-            ]
+          "id": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "required": [
-          "success",
-          "data"
+          "id"
         ]
       },
-      "voucherRedeemResponseSchema": {
+      "voucherRedeemQueryParamsSchema": {
         "type": "object",
         "properties": {
-          "success": {
-            "type": "boolean",
-            "enum": [
-              true
-            ]
-          },
-          "data": {
-            "type": "object",
-            "properties": {
-              "html": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "html"
-            ]
+          "t": {
+            "type": "string",
+            "minLength": 1
           }
         },
         "required": [
-          "success",
-          "data"
+          "t"
         ]
+      },
+      "VoucherRedeemResponse": {
+        "type": "object"
+      },
+      "voucherRedeemResponseSchema": {
+        "type": "object"
       },
       "voucherRedemptionSchema": {
         "type": "object",
@@ -6360,6 +6338,24 @@
         "type": "object"
       },
       "voucherReprintResponseSchema": {
+        "type": "object"
+      },
+      "voucherScanRequestSchema": {
+        "type": "object",
+        "properties": {
+          "t": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "t"
+        ]
+      },
+      "VoucherScanResponse": {
+        "type": "object"
+      },
+      "voucherScanResponseSchema": {
         "type": "object"
       },
       "workOrderAttachmentSchema": {
@@ -7530,6 +7526,50 @@
         }
       }
     },
+    "/v1/documents/vouchers/scan": {
+      "get": {
+        "operationId": "get-v1-documents-vouchers-scan",
+        "summary": "Scan voucher uang jalan (AC-29.02)",
+        "description": "",
+        "tags": [
+          "documents"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "t",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoucherScanResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
     "/v1/documents/work-orders/{id}": {
       "get": {
         "operationId": "get-v1-documents-work-orders-{id}",
@@ -7623,21 +7663,35 @@
     "/v1/documents/vouchers/{id}/redeem": {
       "post": {
         "operationId": "post-v1-documents-vouchers-{id}-redeem",
-        "summary": "Public QR redeem callback (?t=qr_token). Returns HTML confirmation.",
+        "summary": "Pencairan voucher uang jalan (AC-29.04)",
         "description": "",
         "tags": [
           "documents"
         ],
         "parameters": [
           {
-            "name": "id",
-            "in": "path",
+            "in": "query",
+            "name": "t",
             "required": true,
             "schema": {
-              "type": "number"
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             },
-            "example": 123,
-            "description": "Path parameter: id"
+            "example": "123"
+          }
+        ],
+        "security": [
+          {
+            "BearerAuth": []
           }
         ],
         "responses": {

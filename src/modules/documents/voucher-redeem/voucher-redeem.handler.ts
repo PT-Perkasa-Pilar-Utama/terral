@@ -1,24 +1,24 @@
 import type { NextRequest } from "next/server";
 import { voucherRedeemService } from "./voucher-redeem.service";
-import { renderVoucherRedemptionHtml } from "./voucher-redeem-html";
 import type { RouteContext } from "@/middleware/rbac";
-import { ValidationError, isDomainError } from "@/lib/errors";
-import { ipFromRequest } from "@/lib/http";
+import type { AuthUser } from "@/middleware/auth";
+import { ValidationError } from "@/lib/errors";
+import { ipFromRequest, jsonOk, jsonError, jsonFromUnknown } from "@/lib/http";
 import { z } from "@/lib/zod";
 
-const voucherRedeemParamsSchema = z.object({
-  id: z.string().uuid(),
+const paramsSchema = z.object({
+  id: z.string().uuid("ID must be UUID"),
 });
 
-/**
- * Public callback triggered when scanning a physical voucher's QR.
- * Serves a highly premium Bahasa Indonesia HTML page on both success and failure.
- */
-export async function voucherRedeemHandler(req: NextRequest, ctx: RouteContext): Promise<Response> {
+export async function voucherRedeemHandler(
+  req: NextRequest,
+  user: AuthUser,
+  ctx: RouteContext,
+): Promise<Response> {
   try {
-    const parsed = voucherRedeemParamsSchema.safeParse(await ctx.params);
-    if (!parsed.success) {
-      const details = parsed.error.issues.map((issue) => ({
+    const paramsParsed = paramsSchema.safeParse(await ctx.params);
+    if (!paramsParsed.success) {
+      const details = paramsParsed.error.issues.map((issue) => ({
         field: issue.path.join("."),
         message: issue.message,
       }));
@@ -26,49 +26,22 @@ export async function voucherRedeemHandler(req: NextRequest, ctx: RouteContext):
     }
 
     const { searchParams } = new URL(req.url);
-    const token = searchParams.get("t");
-    const ipAddress = ipFromRequest(req);
-
-    const { html } = await voucherRedeemService({
-      voucherId: parsed.data.id,
-      token,
-      ipAddress,
-    });
-
-    return new Response(html, {
-      status: 200,
-      headers: {
-        "content-type": "text/html; charset=utf-8",
-      },
-    });
-  } catch (err) {
-    if (isDomainError(err)) {
-      const errorHtml = renderVoucherRedemptionHtml({
-        success: false,
-        message: err.message,
-        code: err.code,
-      });
-
-      return new Response(errorHtml, {
-        status: err.status,
-        headers: {
-          "content-type": "text/html; charset=utf-8",
-        },
-      });
+    const t = searchParams.get("t");
+    if (!t) {
+      return jsonError("VALIDATION_ERROR", "Token tidak boleh kosong", 400);
     }
 
-    // Uncaught fallback
-    const fallbackHtml = renderVoucherRedemptionHtml({
-      success: false,
-      message: "Terjadi kesalahan internal pada server.",
-      code: "INTERNAL_ERROR",
+    const ipAddress = ipFromRequest(req) || null;
+
+    const result = await voucherRedeemService({
+      voucherId: paramsParsed.data.id,
+      token: t,
+      ipAddress,
+      actorId: user.id,
     });
 
-    return new Response(fallbackHtml, {
-      status: 500,
-      headers: {
-        "content-type": "text/html; charset=utf-8",
-      },
-    });
+    return jsonOk(result);
+  } catch (err) {
+    return jsonFromUnknown(err);
   }
 }
