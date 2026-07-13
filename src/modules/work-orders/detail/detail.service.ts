@@ -6,6 +6,7 @@ import {
 import { NotFoundError } from "@/lib/errors";
 import { presignedGetUrl } from "@/lib/s3";
 import type { WorkOrderDetail } from "../work-orders.schema";
+import { resolveVoucherNumber } from "@/lib/voucher-number";
 
 const toIsoString = (d: Date | null | undefined): string | null => {
   return d ? d.toISOString() : null;
@@ -101,13 +102,7 @@ export async function detailService(workOrderId: string): Promise<WorkOrderDetai
       .sort((a, b) => a.issuedAt.getTime() - b.issuedAt.getTime());
 
     return redemptions.map((r) => {
-      let voucherNumber = `V-${r.workOrderNumber}`;
-      if (r.type === "additional") {
-        const idx = additionalVouchersAsc.findIndex((v) => v.id === r.id);
-        if (idx !== -1) {
-          voucherNumber = `V-${r.workOrderNumber}-T${idx + 1}`;
-        }
-      }
+      const voucherNumber = resolveVoucherNumber(r, additionalVouchersAsc);
 
       return {
         id: r.id,
