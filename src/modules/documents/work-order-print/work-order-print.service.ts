@@ -42,7 +42,7 @@ export async function workOrderPrintService(
     detail.orderType === "trucking_material" ? "Trucking & Material" : "Trucking Only";
   const formattedVehicleType = detail.vehicleType === "internal" ? "Internal" : "Eksternal";
 
-  const customerLabel = `${detail.customer.name} - ${detail.customer.code}`;
+  const customerLabel = `${detail.customer.name} - ${detail.customer.inisial}`;
   const driverName = detail.driver.name;
   const vehiclePlate = detail.vehicle.plateNumber;
 
