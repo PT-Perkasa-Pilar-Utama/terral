@@ -48,7 +48,7 @@ export function HistorySection(): JSX.Element {
   return (
     <div className="flex flex-col h-full bg-white border-l border-gray-200 overflow-hidden">
       <div className="p-5 border-b border-gray-200">
-        <h2 className="text-base font-bold text-blue-800">RIWAYAT PENCAIRAN</h2>
+        <h2 className="text-base font-bold text-red-600">RIWAYAT PENCAIRAN</h2>
         <p className="text-sm text-slate-500 mt-1">
           Semua pencairan uang jalan yang pernah kamu lakukan ada di sini. Cek atau lihat kembali
           kode voucher yang sudah kamu klaim kapan saja.
