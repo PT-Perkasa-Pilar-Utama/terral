@@ -26,7 +26,7 @@ const EMPTY_TOTALS: VoucherHistoryTotals = {
   totalRedeemedAmount: 0,
 };
 
-const DEFAULT_PAGE_SIZE = 20;
+const DEFAULT_PAGE_SIZE = 10;
 const SEARCH_DEBOUNCE_MS = 400;
 const FIRST_PAGE = 1;
 
