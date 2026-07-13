@@ -1,58 +1,81 @@
 "use client";
 
-import { QrCode, Loader2, History } from "lucide-react";
+import { QrCode, Loader2, History, CameraOff, ShieldAlert } from "lucide-react";
 import type { JSX } from "react";
-import type { ScannedVoucher } from "../voucher-redemption.presenter";
+import dynamic from "next/dynamic";
 import Link from "next/link";
+import type { IScannerError } from "@yudiel/react-qr-scanner";
+import type { ScannedVoucher, CameraErrorKind } from "../voucher-redemption.presenter";
+
+const Scanner = dynamic(
+  async () => {
+    const mod = await import("@yudiel/react-qr-scanner");
+    return mod.Scanner;
+  },
+  { ssr: false },
+);
 
 type ScannerSectionProps = {
   voucher: ScannedVoucher | null;
   isRedeeming: boolean;
+  cameraError: CameraErrorKind;
+  onScan: (token: string) => void;
+  onCameraError: (kind: CameraErrorKind) => void;
+  onRetryCamera: () => void;
   onRedeem: () => void;
   onCancel: () => void;
-  isMobileMode?: boolean; // Untuk menampilkan tombol history khusus mobile
+  isMobileMode?: boolean;
 };
 
 export function ScannerSection({
   voucher,
   isRedeeming,
+  cameraError,
+  onScan,
+  onCameraError,
+  onRetryCamera,
   onRedeem,
   onCancel,
   isMobileMode,
 }: ScannerSectionProps): JSX.Element {
-  const isDisabled = !voucher || isRedeeming || voucher.status === "redeemed";
+  const isDisabled = !voucher || isRedeeming || voucher.status === "redeemed" || Boolean(cameraError);
 
   return (
     <div className="flex flex-col border border-gray-200 bg-white rounded-lg overflow-hidden shadow-sm">
-      {/* Area Kamera */}
       <div className="relative h-64 sm:h-80 bg-linear-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center overflow-hidden">
-        {/* Subtle grid texture instead of a remote stock photo, so this never
-            shows a broken-image icon if external hosts are unreachable.
-            Swap this block for the real <video> feed once the scanner
-            library (e.g. react-qr-reader) is wired up. */}
-        <div
-          className="absolute inset-0 opacity-20"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px)",
-            backgroundSize: "24px 24px",
-          }}
-        />
+        {cameraError ? (
+          <CameraErrorState kind={cameraError} onRetry={onRetryCamera} />
+        ) : (
+          <>
+            <Scanner
+              sound={false}
+              onScan={(results) => {
+                const token = results[0]?.rawValue;
+                if (token) onScan(token);
+              }}
+              onError={(error: IScannerError) => {
+                onCameraError(error.kind === "permission-denied" ? "permission-denied" : "no-camera");
+              }}
+              components={{ finder: false }}
+              styles={{ container: { width: "100%", height: "100%" } }}
+            />
 
-        {/* Scanner Overlay Frame */}
-        <div className="absolute inset-0 z-10 flex items-center justify-center">
-          <div className="w-48 h-48 sm:w-56 sm:h-56 border-2 border-green-400 relative">
-            <div className="absolute top-0 left-0 w-4 h-4 border-t-4 border-l-4 border-white -mt-1 -ml-1"></div>
-            <div className="absolute top-0 right-0 w-4 h-4 border-t-4 border-r-4 border-white -mt-1 -mr-1"></div>
-            <div className="absolute bottom-0 left-0 w-4 h-4 border-b-4 border-l-4 border-white -mb-1 -ml-1"></div>
-            <div className="absolute bottom-0 right-0 w-4 h-4 border-b-4 border-r-4 border-white -mb-1 -mr-1"></div>
-          </div>
-        </div>
-        {!voucher && (
-          <div className="absolute z-20 flex flex-col items-center text-white/80">
-            <QrCode size={48} strokeWidth={1.5} className="mb-2" />
-            <span className="text-sm font-medium drop-shadow-md">Arahkan kamera ke QR Voucher</span>
-          </div>
+            {/* Scanner Overlay Frame */}
+            <div className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
+              <div className="w-48 h-48 sm:w-56 sm:h-56 border-2 border-green-400 relative">
+                <div className="absolute top-0 left-0 w-4 h-4 border-t-4 border-l-4 border-white -mt-1 -ml-1"></div>
+                <div className="absolute top-0 right-0 w-4 h-4 border-t-4 border-r-4 border-white -mt-1 -mr-1"></div>
+                <div className="absolute bottom-0 left-0 w-4 h-4 border-b-4 border-l-4 border-white -mb-1 -ml-1"></div>
+                <div className="absolute bottom-0 right-0 w-4 h-4 border-b-4 border-r-4 border-white -mb-1 -mr-1"></div>
+              </div>
+            </div>
+            {!voucher && (
+              <div className="absolute z-20 flex flex-col items-center text-white/80 pointer-events-none">
+                <QrCode size={48} strokeWidth={1.5} className="mb-2" />
+                <span className="text-sm font-medium drop-shadow-md">Arahkan kamera ke QR Voucher</span>
+              </div>
+            )}
+          </>
         )}
       </div>
 
@@ -69,7 +92,6 @@ export function ScannerSection({
       </div>
 
       <div className="p-4 flex flex-col gap-3 mt-auto bg-slate-50">
-        {/* Tombol History HANYA MUNCUL di Mobile, HIDE di Desktop */}
         {isMobileMode && (
           <Link href="/voucher-redemption/history" className="w-full lg:hidden">
             <button className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-white border border-gray-300 text-slate-700 rounded-md font-medium text-sm hover:bg-slate-50 transition-colors">
@@ -79,8 +101,6 @@ export function ScannerSection({
         )}
 
         <div className="flex gap-3">
-          {/* AC-29.11: "Kembali" cancels locally (no API call) and clears
-              the area. Only shown once a voucher is loaded. */}
           {voucher && (
             <button
               onClick={onCancel}
@@ -94,17 +114,47 @@ export function ScannerSection({
           <button
             onClick={onRedeem}
             disabled={isDisabled}
-            className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-md font-medium text-sm transition-colors ${
-              isDisabled
-                ? "bg-slate-200 text-slate-400 cursor-not-allowed"
-                : "bg-blue-600 text-white hover:bg-blue-700"
-            }`}
+            title={isDisabled ? "Scan voucher yang belum dicairkan terlebih dahulu" : undefined}
+            className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-md font-medium text-sm transition-colors ${isDisabled
+              ? "bg-slate-200 text-slate-400 cursor-not-allowed"
+              : "bg-blue-600 text-white hover:bg-blue-700"
+              }`}
           >
             {isRedeeming ? <Loader2 size={16} className="animate-spin" /> : <span>$</span>}
             Bayar
           </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+type CameraErrorStateProps = {
+  kind: Exclude<CameraErrorKind, null>;
+  onRetry: () => void;
+};
+
+function CameraErrorState({ kind, onRetry }: CameraErrorStateProps): JSX.Element {
+  const isPermissionDenied = kind === "permission-denied";
+
+  return (
+    <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 px-6 text-center text-white/90">
+      {isPermissionDenied ? (
+        <ShieldAlert size={40} strokeWidth={1.5} className="text-amber-400" />
+      ) : (
+        <CameraOff size={40} strokeWidth={1.5} className="text-slate-400" />
+      )}
+      <span className="text-sm font-medium">
+        {isPermissionDenied
+          ? "Izinkan akses kamera untuk melakukan scan voucher"
+          : "Kamera tidak terdeteksi"}
+      </span>
+      <button
+        onClick={onRetry}
+        className="py-2 px-4 bg-white text-slate-800 rounded-md font-medium text-sm hover:bg-slate-100 transition-colors"
+      >
+        Coba Lagi
+      </button>
     </div>
   );
 }

@@ -1,10 +1,8 @@
 "use client";
 
-import { AlertCircle, Loader2, QrCode, Search } from "lucide-react";
+import { AlertCircle, Loader2, Search } from "lucide-react";
 import type { JSX } from "react";
-import Link from "next/link";
-import { useVoucherHistoryPresenter } from './voucher-history.presenter';
-import type { VoucherRedemptionRow } from './voucher-history.presenter';
+import { useVoucherHistoryPresenter, type VoucherRedemptionRow } from "./voucher-history.presenter";
 
 const currencyFormatter = new Intl.NumberFormat("id-ID", {
   style: "currency",
@@ -38,35 +36,19 @@ const VOUCHER_TYPE_LABEL: Record<VoucherRedemptionRow["type"], string> = {
   additional: "Voucher UJ Tambahan",
 };
 
-type HistorySectionProps = {
-  // AC-28.01: the "Riwayat Pencairan" section carries a "Scan Voucher"
-  // button back to the scan page. Shown lg:hidden — on desktop both
-  // sections are already visible side by side, so it's mobile-only.
-  isMobileMode?: boolean;
-};
-
-export function HistorySection({ isMobileMode }: HistorySectionProps): JSX.Element {
+export function HistorySection(): JSX.Element {
   const { items, totals, isLoading, error, search, handleSearchChange, refetch } =
     useVoucherHistoryPresenter();
 
   return (
     <div className="flex flex-col h-full bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
       {/* Header */}
-      <div className="p-5 border-b border-gray-200 flex items-start justify-between gap-3">
-        <div>
-          <h2 className="text-base font-bold text-blue-800">RIWAYAT PENCAIRAN</h2>
-          <p className="text-sm text-slate-500 mt-1">
-            Semua pencairan uang jalan yang pernah kamu lakukan ada di sini. Cek atau lihat kembali
-            kode voucher yang sudah kamu klaim kapan saja.
-          </p>
-        </div>
-        {isMobileMode && (
-          <Link href="/voucher-redemption" className="shrink-0 lg:hidden">
-            <button className="flex items-center justify-center gap-2 py-2 px-3 bg-white border border-gray-300 text-slate-700 rounded-md font-medium text-xs whitespace-nowrap hover:bg-slate-50 transition-colors">
-              <QrCode size={14} /> Scan Voucher
-            </button>
-          </Link>
-        )}
+      <div className="p-5 border-b border-gray-200">
+        <h2 className="text-base font-bold text-blue-800">RIWAYAT PENCAIRAN</h2>
+        <p className="text-sm text-slate-500 mt-1">
+          Semua pencairan uang jalan yang pernah kamu lakukan ada di sini. Cek atau lihat kembali
+          kode voucher yang sudah kamu klaim kapan saja.
+        </p>
       </div>
 
       {/* Summary Cards — AC-28.01: Total Pencairan Voucher + Total Uang Jalan */}
