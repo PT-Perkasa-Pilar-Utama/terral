@@ -65,25 +65,27 @@ export function useVoucherRedemptionPresenter(): {
   const [cameraError, setCameraError] = useState<CameraErrorKind>(null);
 
   const handleScan = useCallback(
-    async (token: string) => {
-      // Scanner mode is continuous; ignore further reads while a voucher is
-      // already loaded or a scan/redeem is in flight (AC-29: one voucher at
-      // a time in the "Informasi Voucher" area).
+    async (rawToken: string) => {
       if (isScanning || isRedeeming || scannedVoucher) return;
+
+      let tokenToSearch = rawToken;
+      try {
+        const parsedUrl = new URL(rawToken);
+        tokenToSearch = parsedUrl.searchParams.get("t") || rawToken;
+      } catch {}
 
       setIsScanning(true);
       try {
-        const res = await voucherRedemptionApi.scanVoucher(token);
+        const res = await voucherRedemptionApi.scanVoucher(tokenToSearch);
 
         if (!res.ok || !res.data) {
-          // NOT_FOUND covers unknown token, an invalidated/stale toke
           toast.error("VOUCHER UANG JALAN TIDAK DITEMUKAN");
           return;
         }
 
         const voucher = mapScanResponse(res.data);
         setScannedVoucher(voucher);
-        setQrToken(token);
+        setQrToken(tokenToSearch);
 
         if (voucher.status === "redeemed") {
           toast.error("VOUCHER UANG JALAN SUDAH DICAIRKAN");
@@ -98,7 +100,6 @@ export function useVoucherRedemptionPresenter(): {
     },
     [toast, isScanning, isRedeeming, scannedVoucher],
   );
-
   const handleRedeem = useCallback(async () => {
     if (!scannedVoucher || !qrToken) return;
     setIsRedeeming(true);
