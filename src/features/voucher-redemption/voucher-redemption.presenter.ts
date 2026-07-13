@@ -70,8 +70,9 @@ export function useVoucherRedemptionPresenter(): {
       try {
         const res = await voucherRedemptionApi.scanVoucher(token);
 
-        if (!res.ok || !res.data) {
-          toast.error("VOUCHER UANG JALAN TIDAK DITEMUKAN");
+        if (!res.ok) {
+          toast.error(res.error.message || "VOUCHER UANG JALAN TIDAK DITEMUKAN");
+          setTimeout(() => setIsScanning(false), 2000);
           return;
         }
 
@@ -84,10 +85,10 @@ export function useVoucherRedemptionPresenter(): {
         } else {
           toast.success("VOUCHER UANG JALAN BERHASIL DI SCAN");
         }
+        setIsScanning(false);
       } catch {
         toast.error("Terjadi kesalahan sistem");
-      } finally {
-        setIsScanning(false);
+        setTimeout(() => setIsScanning(false), 2000);
       }
     },
     [toast, isScanning, isRedeeming, scannedVoucher],
@@ -106,11 +107,7 @@ export function useVoucherRedemptionPresenter(): {
         return;
       }
 
-      if (res.error?.code === "ALREADY_REDEEMED") {
-        toast.error("VOUCHER UANG JALAN SUDAH DICAIRKAN");
-      } else {
-        toast.error("VOUCHER UANG JALAN TIDAK DITEMUKAN");
-      }
+      toast.error(res.error.message || "VOUCHER UANG JALAN TIDAK DITEMUKAN");
     } catch {
       toast.error("Terjadi kesalahan sistem");
     } finally {

@@ -13,7 +13,7 @@ const getButtonStyles = (variant: "primary" | "outline", disabled?: boolean) => 
 
   if (disabled) {
     if (variant === "primary") {
-      return `${baseStyles} bg-blue-400 text-white border border-transparent cursor-not-allowed`;
+      return `${baseStyles} bg-slate-200 text-slate-500 border border-transparent cursor-not-allowed`;
     }
     return `${baseStyles} bg-gray-50 text-gray-400 border border-gray-200 cursor-not-allowed`;
   }

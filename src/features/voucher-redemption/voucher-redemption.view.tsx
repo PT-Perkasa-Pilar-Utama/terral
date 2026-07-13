@@ -14,11 +14,12 @@ export function VoucherRedemptionView(): JSX.Element {
   return (
     <PageContainer>
       <PageHeader parentTitle="KASIR" title="PENCAIRAN UANG JALAN" hideBackButton={true} />
-      <PageContent className="p-4 sm:p-6">
-        <div className="w-full max-w-[1800px] flex flex-col lg:flex-row gap-6">
+      <PageContent>
+        <div className="w-full max-w-[1800px] flex flex-col lg:flex-row gap-2">
           <div className="w-full lg:w-[320px] xl:w-[360px] shrink-0">
             <ScannerSection
               voucher={presenter.scannedVoucher}
+              isScanning={presenter.isScanning}
               isRedeeming={presenter.isRedeeming}
               cameraError={presenter.cameraError}
               onScan={presenter.handleScan}
