@@ -37,7 +37,7 @@ function NotificationItem({
 
   return (
     <div
-      className={`animate-slide-down w-full lg:w-auto inline-flex items-start gap-2.5 px-4 py-3.5 rounded text-sm font-medium shadow-md pointer-events-auto ${
+      className={`animate-slide-down w-auto max-w-[90vw] sm:max-w-md inline-flex items-start gap-2.5 px-4 py-3.5 rounded text-sm font-medium shadow-md pointer-events-auto ${
         notification.type === "success"
           ? "bg-green-50 text-green-700 border border-green-200"
           : "bg-red-50 text-red-600 border border-red-200"
@@ -100,7 +100,7 @@ export function ToastProvider({ children }: { children: ReactNode }): JSX.Elemen
     <ToastContext.Provider value={contextValue}>
       {children}
 
-      <div className="fixed top-17.5 right-8 z-99999 flex flex-col gap-2 pointer-events-none items-end max-w-4xl w-full px-4 sm:px-0">
+      <div className="fixed top-16 right-4 sm:top-17.5 sm:right-8 z-99999 flex flex-col gap-2 pointer-events-none items-end">
         {toasts.map((t) => (
           <NotificationItem key={t.id} notification={t} onDismiss={() => removeToast(t.id)} />
         ))}

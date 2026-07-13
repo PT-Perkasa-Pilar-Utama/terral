@@ -3,6 +3,7 @@
 import { AlertCircle, QrCode, Search } from "lucide-react";
 import type { JSX } from "react";
 import Pagination from "@/components/data-table/pagination";
+import { TotalCard } from "@/components/total-card";
 import {
   Table,
   TableHeader,
@@ -45,7 +46,7 @@ export function HistorySection(): JSX.Element {
   } = useVoucherHistoryPresenter();
 
   return (
-    <div className="flex flex-col h-full bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
+    <div className="flex flex-col h-full bg-white border-l border-gray-200 overflow-hidden">
       <div className="p-5 border-b border-gray-200">
         <h2 className="text-base font-bold text-blue-800">RIWAYAT PENCAIRAN</h2>
         <p className="text-sm text-slate-500 mt-1">
@@ -55,22 +56,18 @@ export function HistorySection(): JSX.Element {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 border-b border-gray-200">
-        <div className="p-4 bg-blue-50/60 border-b sm:border-b-0 sm:border-r border-gray-100">
-          <div className="flex items-center gap-2 mb-2">
-            <span className="w-1 h-3.5 rounded-full bg-blue-500" />
-            <span className="text-xs font-semibold text-blue-600">Total Pencairan Voucher</span>
-          </div>
-          <p className="text-2xl font-bold text-slate-800">{totals.totalRedemptionsCount}</p>
-        </div>
-        <div className="p-4 bg-purple-50/60">
-          <div className="flex items-center gap-2 mb-2">
-            <span className="w-1 h-3.5 rounded-full bg-purple-500" />
-            <span className="text-xs font-semibold text-purple-600">Total Uang Jalan</span>
-          </div>
-          <p className="text-2xl font-bold text-slate-800">
-            {formatCurrency(totals.totalRedeemedAmount)}
-          </p>
-        </div>
+        <TotalCard
+          label="Total Pencairan"
+          value={totals.totalRedemptionsCount}
+          color="green"
+          className="bg-green-50"
+        />
+        <TotalCard
+          label="Total Uang Jalan"
+          value={formatCurrency(totals.totalRedeemedAmount)}
+          color="purple"
+          className="bg-purple-50 border-r-0"
+        />
       </div>
 
       <div className="p-3 border-b border-gray-200 bg-slate-50">
@@ -80,7 +77,7 @@ export function HistorySection(): JSX.Element {
             type="text"
             value={search}
             onChange={(e) => handleSearchChange(e.target.value)}
-            placeholder="Cari no. voucher atau penerima"
+            placeholder="Cari no. voucher atau penerima..."
             className="w-full pl-9 pr-4 py-2 text-sm border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
           />
         </div>
@@ -145,7 +142,7 @@ function MobileHistoryList({ isLoading, items, search }: HistoryListProps): JSX.
     <div className="lg:hidden divide-y divide-gray-100">
       {items.map((row) => (
         <div key={row.id} className="flex gap-3 p-4">
-          <QrCode size={20} className="shrink-0 text-slate-400 mt-0.5" />
+          <QrCode size={32} className="shrink-0 text-slate-400 mt-0.5" />
           <div className="flex-1 min-w-0">
             <p className="text-xs text-slate-500">{VOUCHER_TYPE_LABEL[row.type]}</p>
             <p className="text-sm font-semibold text-slate-800">{row.voucherNumber}</p>

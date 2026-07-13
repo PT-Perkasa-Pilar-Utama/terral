@@ -1,42 +1,11 @@
 import { apiFetch } from "@/lib/api-client";
+import type { VoucherScanResponse } from "@/modules/documents/voucher-scan/scan.schema";
+import type { VoucherRedeemResponse } from "@/modules/documents/voucher-redeem/voucher-redeem.schema";
+import type { VoucherRedemptionsListResponse } from "@/modules/documents/voucher-redemptions/list.schema";
 
-// Shapes below map 1:1 to api-specs/04-documents.md.
-
-export type ScanVoucherResponseData = {
-  voucher_id: string;
-  type: "primary" | "additional";
-  status: "active" | "redeemed";
-  driver_name: string;
-  vehicle_plate_number: string;
-  origin_location_name: string;
-  destination_location_name: string;
-  printed_at: string;
-  amount: number;
-};
-
-export type RedeemVoucherResponseData = {
-  voucher_id: string;
-  status: "redeemed";
-  redeemed_at: string;
-};
-
-export type VoucherHistoryResponseData = {
-  totals: {
-    total_redemptions_count: number;
-    total_redeemed_amount: number;
-  };
-  items: Array<{
-    id: string;
-    work_order_id: string;
-    type: "primary" | "additional";
-    voucher_number: string;
-    issued_at: string;
-    status: "active" | "redeemed" | "invalidated";
-    redeemed_at: string | null;
-    received_by_name: string;
-    redeemed_by_name: string;
-  }>;
-};
+export type ScanVoucherResponseData = VoucherScanResponse["data"];
+export type RedeemVoucherResponseData = VoucherRedeemResponse["data"];
+export type VoucherHistoryResponseData = VoucherRedemptionsListResponse["data"];
 
 export async function scanVoucher(
   token: string,
