@@ -104,6 +104,51 @@ describe("POST /work-orders validations and execution", () => {
         ),
       );
     });
+
+    it("resolves the vehicle's category and filters the rate lookup by it", async () => {
+      mockState.mockVehicleCategoryId = "category-1";
+      mockState.mockRates = [
+        {
+          id: "rate-1",
+          originLocationId: VALID_INPUT.origin_location_id,
+          destinationLocationId: VALID_INPUT.destination_location_id,
+          vehicleCategoryId: "category-1",
+          amount: "700000.00",
+          isActive: true,
+        },
+      ];
+
+      const result = await createWorkOrderService({
+        payload: VALID_INPUT,
+        actorId: MOCK_ACTOR.id,
+        ipAddress: "127.0.0.1",
+      });
+
+      expect(result.travelAllowanceAmount).toBe(700000);
+      expect(mockState.lastRateQueryCategoryId).toBe("category-1");
+    });
+
+    it("falls back to a route-only rate lookup when the vehicle has no resolvable category", async () => {
+      mockState.mockVehicleCategoryId = null;
+      mockState.mockRates = [
+        {
+          id: "rate-1",
+          originLocationId: VALID_INPUT.origin_location_id,
+          destinationLocationId: VALID_INPUT.destination_location_id,
+          amount: "500000.00",
+          isActive: true,
+        },
+      ];
+
+      const result = await createWorkOrderService({
+        payload: VALID_INPUT,
+        actorId: MOCK_ACTOR.id,
+        ipAddress: "127.0.0.1",
+      });
+
+      expect(result.travelAllowanceAmount).toBe(500000);
+      expect(mockState.lastRateQueryCategoryId).toBeUndefined();
+    });
   });
 
   describe("Successful happy path with vouchers and auditing", () => {

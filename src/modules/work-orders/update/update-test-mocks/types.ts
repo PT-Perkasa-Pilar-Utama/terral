@@ -47,6 +47,8 @@ export type UpdateMockState = {
   invalidateVoucherCalled: string | null;
   updateVoucherAmountCalled: { id: string; amount: string } | null;
   insertVoucherCalled: Record<string, unknown> | null;
+  mockVehicleCategoryId: string | null;
+  lastRateQueryCategoryId: string | undefined;
 };
 
 export const mockState: UpdateMockState = {
@@ -58,6 +60,8 @@ export const mockState: UpdateMockState = {
   invalidateVoucherCalled: null,
   updateVoucherAmountCalled: null,
   insertVoucherCalled: null,
+  mockVehicleCategoryId: null,
+  lastRateQueryCategoryId: undefined,
 };
 
 // Mock audit service
@@ -97,6 +101,8 @@ export function resetMockState(): void {
   mockState.invalidateVoucherCalled = null;
   mockState.updateVoucherAmountCalled = null;
   mockState.insertVoucherCalled = null;
+  mockState.mockVehicleCategoryId = null;
+  mockState.lastRateQueryCategoryId = undefined;
   mockAuditLog.mockClear();
   mockSignQrToken.mockClear();
 }
