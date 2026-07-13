@@ -83,7 +83,7 @@ const MOCK_DB_ROW: WorkOrderPrintRow = {
   travelAllowanceAmount: "500000.00",
   customer: {
     id: "customer-uuid",
-    code: "PBI",
+    inisial: "PBI",
     name: "PT Pembangunan Berkah Indonesia",
   },
   material: {
