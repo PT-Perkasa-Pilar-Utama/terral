@@ -336,6 +336,55 @@ describe("updateService validations and execution", () => {
       );
     });
 
+    it("resolves the (possibly new) vehicle's category and filters the rate lookup by it on location change", async () => {
+      mockState.mockWorkOrder = { ...BASE_WORK_ORDER };
+      mockState.mockVehicleCategoryId = "category-1";
+      mockState.mockRates = [
+        {
+          originLocationId: "loc-changed",
+          destinationLocationId: "loc-2",
+          vehicleCategoryId: "category-1",
+          amount: "600000.00",
+          isActive: true,
+        },
+      ];
+
+      await updateService({
+        workOrderId: "wo-uuid",
+        payload: { origin_location_id: "loc-changed" },
+        actorId: "actor-1",
+        actorRole: "fieldman_1",
+        ipAddress: "127.0.0.1",
+      });
+
+      expect(mockState.updateFieldsCalled?.travelAllowanceAmount).toBe("600000.00");
+      expect(mockState.lastRateQueryCategoryId).toBe("category-1");
+    });
+
+    it("falls back to a route-only rate lookup when the vehicle has no resolvable category", async () => {
+      mockState.mockWorkOrder = { ...BASE_WORK_ORDER };
+      mockState.mockVehicleCategoryId = null;
+      mockState.mockRates = [
+        {
+          originLocationId: "loc-changed",
+          destinationLocationId: "loc-2",
+          amount: "600000.00",
+          isActive: true,
+        },
+      ];
+
+      await updateService({
+        workOrderId: "wo-uuid",
+        payload: { origin_location_id: "loc-changed" },
+        actorId: "actor-1",
+        actorRole: "fieldman_1",
+        ipAddress: "127.0.0.1",
+      });
+
+      expect(mockState.updateFieldsCalled?.travelAllowanceAmount).toBe("600000.00");
+      expect(mockState.lastRateQueryCategoryId).toBeUndefined();
+    });
+
     it("does NOT recalculate travel allowance rate for fieldman_2 even if location changes", async () => {
       mockState.mockWorkOrder = { ...BASE_WORK_ORDER, status: "ready_to_process" };
       mockState.mockRates = [

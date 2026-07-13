@@ -6,6 +6,8 @@ type CreateMockState = {
   mockVouchers: Array<Record<string, unknown>>;
   forceDeliveryNoteExists: boolean;
   forceDeliveryOrderExists: boolean;
+  mockVehicleCategoryId: string | null;
+  lastRateQueryCategoryId: string | undefined;
 };
 
 export const mockState: CreateMockState = {
@@ -14,6 +16,8 @@ export const mockState: CreateMockState = {
   mockVouchers: [],
   forceDeliveryNoteExists: false,
   forceDeliveryOrderExists: false,
+  mockVehicleCategoryId: null,
+  lastRateQueryCategoryId: undefined,
 };
 
 // Reset function to clear mock states between tests
@@ -23,11 +27,39 @@ export function resetMockState(): void {
   mockState.mockVouchers = [];
   mockState.forceDeliveryNoteExists = false;
   mockState.forceDeliveryOrderExists = false;
+  mockState.mockVehicleCategoryId = null;
+  mockState.lastRateQueryCategoryId = undefined;
   mockAuditLog.mockClear();
   mockRedisIncr.mockClear();
   mockRedisExpire.mockClear();
   mockSignQrToken.mockClear();
   mockInvalidateCacheNamespace.mockClear();
+}
+
+// Walks a Drizzle SQL condition tree (nested queryChunks arrays) to find the
+// bound value of an `eq(column, value)` fragment for the given column name.
+function extractEqValue(node: unknown, columnName: string): string | undefined {
+  if (!node || typeof node !== "object") return undefined;
+  if (Array.isArray(node)) {
+    const idx = node.findIndex(
+      (c) => c && typeof c === "object" && (c as { name?: unknown }).name === columnName,
+    );
+    if (idx !== -1) {
+      const valueChunk = node.find(
+        (c, i) => i > idx && c && typeof c === "object" && "encoder" in c,
+      ) as { value?: unknown } | undefined;
+      if (valueChunk) return valueChunk.value as string | undefined;
+    }
+    for (const item of node) {
+      const found = extractEqValue(item, columnName);
+      if (found !== undefined) return found;
+    }
+    return undefined;
+  }
+  if ("queryChunks" in node && Array.isArray((node as { queryChunks: unknown[] }).queryChunks)) {
+    return extractEqValue((node as { queryChunks: unknown[] }).queryChunks, columnName);
+  }
+  return undefined;
 }
 
 import { auditLogs } from "@/db/schema/audit";
@@ -115,7 +147,16 @@ mock.module("@/db/client", () => {
               limit: async (_n: number) => {
                 const tableName = getTableName(table);
                 if (tableName === "travel_allowance_rates") {
+                  mockState.lastRateQueryCategoryId = extractEqValue(
+                    condition,
+                    "vehicle_category_id",
+                  );
                   return mockState.mockRates;
+                }
+                if (tableName === "vehicles") {
+                  return mockState.mockVehicleCategoryId
+                    ? [{ vehicleCategoryId: mockState.mockVehicleCategoryId }]
+                    : [];
                 }
                 if (tableName === "work_orders") {
                   const results: Array<{ id: string }> = [];
