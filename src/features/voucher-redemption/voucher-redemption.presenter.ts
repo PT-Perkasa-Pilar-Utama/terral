@@ -8,6 +8,15 @@ import type { ScanVoucherResponseData } from "./voucher-redemption.api";
 
 export type VoucherRedeemStatus = "active" | "redeemed";
 
+function extractQrToken(rawValue: string): string {
+  try {
+    const url = new URL(rawValue);
+    return url.searchParams.get("t") ?? rawValue;
+  } catch {
+    return rawValue;
+  }
+}
+
 export type CameraErrorKind = "permission-denied" | "no-camera" | null;
 
 export type ScannedVoucher = {
@@ -53,9 +62,10 @@ export function useVoucherRedemptionPresenter(): {
   const [cameraError, setCameraError] = useState<CameraErrorKind>(null);
 
   const handleScan = useCallback(
-    async (token: string) => {
+    async (rawValue: string) => {
       if (isScanning || isRedeeming || scannedVoucher) return;
 
+      const token = extractQrToken(rawValue);
       setIsScanning(true);
       try {
         const res = await voucherRedemptionApi.scanVoucher(token);
