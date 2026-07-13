@@ -10,6 +10,9 @@ import type { ScannedVoucher, CameraErrorKind } from "../voucher-redemption.pres
 const Scanner = dynamic(
   async () => {
     const mod = await import("@yudiel/react-qr-scanner");
+    mod.setZXingModuleOverrides({
+      locateFile: (path: string) => `/wasm/${path}`,
+    });
     return mod.Scanner;
   },
   { ssr: false },
@@ -24,7 +27,6 @@ type ScannerSectionProps = {
   onRetryCamera: () => void;
   onRedeem: () => void;
   onCancel: () => void;
-  isMobileMode?: boolean;
 };
 
 export function ScannerSection({
@@ -36,7 +38,6 @@ export function ScannerSection({
   onRetryCamera,
   onRedeem,
   onCancel,
-  isMobileMode,
 }: ScannerSectionProps): JSX.Element {
   const isDisabled =
     !voucher || isRedeeming || voucher.status === "redeemed" || Boolean(cameraError);
@@ -63,7 +64,6 @@ export function ScannerSection({
               styles={{ container: { width: "100%", height: "100%" } }}
             />
 
-            {/* Scanner Overlay Frame */}
             <div className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
               <div className="w-48 h-48 sm:w-56 sm:h-56 border-2 border-green-400 relative">
                 <div className="absolute top-0 left-0 w-4 h-4 border-t-4 border-l-4 border-white -mt-1 -ml-1"></div>
@@ -84,7 +84,6 @@ export function ScannerSection({
         )}
       </div>
 
-      {/* Detail Voucher */}
       <div className="bg-slate-50 p-3 border-b border-gray-200">
         <h3 className="text-sm font-semibold text-slate-700">Detail Voucher</h3>
       </div>
@@ -97,13 +96,11 @@ export function ScannerSection({
       </div>
 
       <div className="p-4 flex flex-col gap-3 mt-auto bg-slate-50">
-        {isMobileMode && (
-          <Link href="/voucher-redemption/history" className="w-full lg:hidden">
-            <button className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-white border border-gray-300 text-slate-700 rounded-md font-medium text-sm hover:bg-slate-50 transition-colors">
-              <History size={16} /> Riwayat Pencairan
-            </button>
-          </Link>
-        )}
+        <Link href="/voucher-redemption/history" className="w-full lg:hidden">
+          <button className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-white border border-gray-300 text-slate-700 rounded-md font-medium text-sm hover:bg-slate-50 transition-colors">
+            <History size={16} /> Riwayat Pencairan
+          </button>
+        </Link>
 
         <div className="flex gap-3">
           {voucher && (

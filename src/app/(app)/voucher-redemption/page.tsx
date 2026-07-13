@@ -3,8 +3,8 @@ import { ErrorBoundary } from "@/components/app-shell/error-boundary";
 import { VoucherRedemptionView } from "@/features/voucher-redemption/voucher-redemption.view";
 
 export const metadata: Metadata = {
-  title: "Penukaran Voucher | Terral",
-  description: "Halaman penukaran voucher",
+  title: "Pencairan Uang Jalan | Terral",
+  description: "Halaman pencairan uang jalan",
 };
 
 export default function Page(): React.JSX.Element {

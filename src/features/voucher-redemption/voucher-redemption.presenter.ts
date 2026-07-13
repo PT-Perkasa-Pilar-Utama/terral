@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { formatDisplayDateIndo, formatCurrency } from "@/lib/utils";
 import { voucherRedemptionApi } from "./voucher-redemption.api";
 import type { ScanVoucherResponseData } from "./voucher-redemption.api";
 
@@ -19,27 +20,14 @@ export type ScannedVoucher = {
   status: VoucherRedeemStatus;
 };
 
-const dateFormatter = new Intl.DateTimeFormat("id-ID", {
-  day: "2-digit",
-  month: "2-digit",
-  year: "numeric",
-  timeZone: "Asia/Jakarta",
-});
-
-const currencyFormatter = new Intl.NumberFormat("id-ID", {
-  style: "currency",
-  currency: "IDR",
-  maximumFractionDigits: 0,
-});
-
 function mapScanResponse(data: ScanVoucherResponseData): ScannedVoucher {
   return {
     id: data.voucher_id,
     driverName: data.driver_name,
     vehicleNumber: data.vehicle_plate_number,
     destination: data.destination_location_name,
-    printDate: dateFormatter.format(new Date(data.printed_at)),
-    totalAmount: currencyFormatter.format(data.amount),
+    printDate: formatDisplayDateIndo(data.printed_at),
+    totalAmount: formatCurrency(data.amount),
     status: data.status,
   };
 }
@@ -65,18 +53,12 @@ export function useVoucherRedemptionPresenter(): {
   const [cameraError, setCameraError] = useState<CameraErrorKind>(null);
 
   const handleScan = useCallback(
-    async (rawToken: string) => {
+    async (token: string) => {
       if (isScanning || isRedeeming || scannedVoucher) return;
-
-      let tokenToSearch = rawToken;
-      try {
-        const parsedUrl = new URL(rawToken);
-        tokenToSearch = parsedUrl.searchParams.get("t") || rawToken;
-      } catch {}
 
       setIsScanning(true);
       try {
-        const res = await voucherRedemptionApi.scanVoucher(tokenToSearch);
+        const res = await voucherRedemptionApi.scanVoucher(token);
 
         if (!res.ok || !res.data) {
           toast.error("VOUCHER UANG JALAN TIDAK DITEMUKAN");
@@ -85,7 +67,7 @@ export function useVoucherRedemptionPresenter(): {
 
         const voucher = mapScanResponse(res.data);
         setScannedVoucher(voucher);
-        setQrToken(tokenToSearch);
+        setQrToken(token);
 
         if (voucher.status === "redeemed") {
           toast.error("VOUCHER UANG JALAN SUDAH DICAIRKAN");
@@ -100,6 +82,7 @@ export function useVoucherRedemptionPresenter(): {
     },
     [toast, isScanning, isRedeeming, scannedVoucher],
   );
+
   const handleRedeem = useCallback(async () => {
     if (!scannedVoucher || !qrToken) return;
     setIsRedeeming(true);

@@ -50,7 +50,7 @@ function buildCsp(nonce: string): string {
     "media-src 'self' blob:",
     // zxing-wasm fetches its .wasm binary from jsdelivr's fastly-fronted
     // origin at runtime (FE-S4-14 QR scanner).
-    "connect-src 'self' https://*.amazonaws.com https://fastly.jsdelivr.net",
+    "connect-src 'self' https://*.amazonaws.com",
     // zxing-wasm decodes frames inside a blob-based Web Worker. Without an
     // explicit worker-src, browsers fall back to default-src, which does not
     // include blob: and blocks worker creation.
