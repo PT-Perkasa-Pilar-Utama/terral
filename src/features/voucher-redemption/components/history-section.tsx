@@ -2,6 +2,7 @@
 
 import { AlertCircle, Loader2, Search } from "lucide-react";
 import type { JSX } from "react";
+import Pagination from "@/components/data-table/pagination";
 import { useVoucherHistoryPresenter } from "./voucher-history.presenter";
 import type { VoucherRedemptionRow } from "./voucher-history.presenter";
 
@@ -38,8 +39,19 @@ const VOUCHER_TYPE_LABEL: Record<VoucherRedemptionRow["type"], string> = {
 };
 
 export function HistorySection(): JSX.Element {
-  const { items, totals, isLoading, error, search, handleSearchChange, refetch } =
-    useVoucherHistoryPresenter();
+  const {
+    items,
+    totals,
+    isLoading,
+    error,
+    search,
+    page,
+    pageSize,
+    handleSearchChange,
+    handlePageChange,
+    handleLimitChange,
+    refetch,
+  } = useVoucherHistoryPresenter();
 
   return (
     <div className="flex flex-col h-full bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
@@ -94,6 +106,16 @@ export function HistorySection(): JSX.Element {
         search={search}
         refetch={refetch}
       />
+
+      {!isLoading && !error && items.length > 0 && (
+        <Pagination
+          page={page}
+          limit={pageSize}
+          totalCount={totals.totalRedemptionsCount}
+          onPageChange={handlePageChange}
+          onLimitChange={handleLimitChange}
+        />
+      )}
     </div>
   );
 }
