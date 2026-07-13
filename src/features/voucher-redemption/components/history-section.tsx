@@ -2,7 +2,8 @@
 
 import { AlertCircle, Loader2, Search } from "lucide-react";
 import type { JSX } from "react";
-import { useVoucherHistoryPresenter, type VoucherRedemptionRow } from "./voucher-history.presenter";
+import { useVoucherHistoryPresenter } from "./voucher-history.presenter";
+import type { VoucherRedemptionRow } from "./voucher-history.presenter";
 
 const currencyFormatter = new Intl.NumberFormat("id-ID", {
   style: "currency",

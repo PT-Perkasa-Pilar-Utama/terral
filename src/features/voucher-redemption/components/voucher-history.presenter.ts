@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { voucherRedemptionApi } from '../voucher-redemption.api';
-import type { VoucherHistoryResponseData } from '../voucher-redemption.api';
+import { voucherRedemptionApi } from "../voucher-redemption.api";
+import type { VoucherHistoryResponseData } from "../voucher-redemption.api";
 
 export type VoucherRedemptionRow = {
   id: string;

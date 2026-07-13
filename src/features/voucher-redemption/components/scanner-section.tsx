@@ -38,7 +38,8 @@ export function ScannerSection({
   onCancel,
   isMobileMode,
 }: ScannerSectionProps): JSX.Element {
-  const isDisabled = !voucher || isRedeeming || voucher.status === "redeemed" || Boolean(cameraError);
+  const isDisabled =
+    !voucher || isRedeeming || voucher.status === "redeemed" || Boolean(cameraError);
 
   return (
     <div className="flex flex-col border border-gray-200 bg-white rounded-lg overflow-hidden shadow-sm">
@@ -54,7 +55,9 @@ export function ScannerSection({
                 if (token) onScan(token);
               }}
               onError={(error: IScannerError) => {
-                onCameraError(error.kind === "permission-denied" ? "permission-denied" : "no-camera");
+                onCameraError(
+                  error.kind === "permission-denied" ? "permission-denied" : "no-camera",
+                );
               }}
               components={{ finder: false }}
               styles={{ container: { width: "100%", height: "100%" } }}
@@ -72,7 +75,9 @@ export function ScannerSection({
             {!voucher && (
               <div className="absolute z-20 flex flex-col items-center text-white/80 pointer-events-none">
                 <QrCode size={48} strokeWidth={1.5} className="mb-2" />
-                <span className="text-sm font-medium drop-shadow-md">Arahkan kamera ke QR Voucher</span>
+                <span className="text-sm font-medium drop-shadow-md">
+                  Arahkan kamera ke QR Voucher
+                </span>
               </div>
             )}
           </>
@@ -115,10 +120,11 @@ export function ScannerSection({
             onClick={onRedeem}
             disabled={isDisabled}
             title={isDisabled ? "Scan voucher yang belum dicairkan terlebih dahulu" : undefined}
-            className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-md font-medium text-sm transition-colors ${isDisabled
-              ? "bg-slate-200 text-slate-400 cursor-not-allowed"
-              : "bg-blue-600 text-white hover:bg-blue-700"
-              }`}
+            className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-md font-medium text-sm transition-colors ${
+              isDisabled
+                ? "bg-slate-200 text-slate-400 cursor-not-allowed"
+                : "bg-blue-600 text-white hover:bg-blue-700"
+            }`}
           >
             {isRedeeming ? <Loader2 size={16} className="animate-spin" /> : <span>$</span>}
             Bayar

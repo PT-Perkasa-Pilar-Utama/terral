@@ -19,23 +19,23 @@ const OUTPUT_DIR = "public/wasm";
 const OUTPUT_FILE = `${OUTPUT_DIR}/zxing_reader.wasm`;
 
 async function main(): Promise<void> {
-    const scannerPkgJson = Bun.resolveSync("@yudiel/react-qr-scanner/package.json", process.cwd());
-    const scannerDir = dirname(scannerPkgJson);
+  const scannerPkgJson = Bun.resolveSync("@yudiel/react-qr-scanner/package.json", process.cwd());
+  const scannerDir = dirname(scannerPkgJson);
 
-    const barcodeDetectorPkgJson = Bun.resolveSync("barcode-detector/package.json", scannerDir);
-    const barcodeDetectorDir = dirname(barcodeDetectorPkgJson);
+  const barcodeDetectorPkgJson = Bun.resolveSync("barcode-detector/package.json", scannerDir);
+  const barcodeDetectorDir = dirname(barcodeDetectorPkgJson);
 
-    const sourcePath = Bun.resolveSync("zxing-wasm/reader/zxing_reader.wasm", barcodeDetectorDir);
+  const sourcePath = Bun.resolveSync("zxing-wasm/reader/zxing_reader.wasm", barcodeDetectorDir);
 
-    await mkdir(dirname(OUTPUT_FILE), { recursive: true });
-    await copyFile(sourcePath, OUTPUT_FILE);
+  await mkdir(dirname(OUTPUT_FILE), { recursive: true });
+  await copyFile(sourcePath, OUTPUT_FILE);
 
-    console.log(`[copy-zxing-wasm] ${sourcePath} -> ${OUTPUT_FILE}`);
+  console.log(`[copy-zxing-wasm] ${sourcePath} -> ${OUTPUT_FILE}`);
 }
 
 try {
-    await main();
+  await main();
 } catch (error: unknown) {
-    console.error("[copy-zxing-wasm] failed:", error);
-    process.exit(1);
+  console.error("[copy-zxing-wasm] failed:", error);
+  process.exit(1);
 }
