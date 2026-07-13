@@ -64,6 +64,7 @@ export function useVoucherHistoryPresenter(): {
   totalPages: number;
   handleSearchChange: (value: string) => void;
   handlePageChange: (page: number) => void;
+  handleLimitChange: (limit: number) => void;
   refetch: () => void;
 } {
   const [items, setItems] = useState<VoucherRedemptionRow[]>([]);
@@ -72,41 +73,45 @@ export function useVoucherHistoryPresenter(): {
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(FIRST_PAGE);
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const totalPages = Math.max(1, Math.ceil(totals.totalRedemptionsCount / DEFAULT_PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(totals.totalRedemptionsCount / pageSize));
 
-  const fetchHistory = useCallback(async (query: string, pageToFetch: number) => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const res = await voucherRedemptionApi.getHistory({
-        page: pageToFetch,
-        limit: DEFAULT_PAGE_SIZE,
-        ...(query ? { q: query } : {}),
-      });
+  const fetchHistory = useCallback(
+    async (query: string, pageToFetch: number, limitToUse: number) => {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const res = await voucherRedemptionApi.getHistory({
+          page: pageToFetch,
+          limit: limitToUse,
+          ...(query ? { q: query } : {}),
+        });
 
-      if (!res.ok) {
-        setError(res.error.message || "Gagal memuat riwayat pencairan");
-        return;
+        if (!res.ok) {
+          setError(res.error.message || "Gagal memuat riwayat pencairan");
+          return;
+        }
+        if (!res.data) {
+          setError("Gagal memuat riwayat pencairan");
+          return;
+        }
+
+        const mapped = mapResponse(res.data);
+        setItems(mapped.items);
+        setTotals(mapped.totals);
+      } catch {
+        setError("Terjadi kesalahan sistem");
+      } finally {
+        setIsLoading(false);
       }
-      if (!res.data) {
-        setError("Gagal memuat riwayat pencairan");
-        return;
-      }
-
-      const mapped = mapResponse(res.data);
-      setItems(mapped.items);
-      setTotals(mapped.totals);
-    } catch {
-      setError("Terjadi kesalahan sistem");
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+    },
+    [],
+  );
 
   useEffect(() => {
-    fetchHistory("", FIRST_PAGE);
+    fetchHistory("", FIRST_PAGE, DEFAULT_PAGE_SIZE);
   }, [fetchHistory]);
 
   useEffect(() => {
@@ -120,20 +125,35 @@ export function useVoucherHistoryPresenter(): {
       setSearch(value);
       setPage(FIRST_PAGE);
       if (debounceRef.current) clearTimeout(debounceRef.current);
-      debounceRef.current = setTimeout(() => fetchHistory(value, FIRST_PAGE), SEARCH_DEBOUNCE_MS);
+      debounceRef.current = setTimeout(
+        () => fetchHistory(value, FIRST_PAGE, pageSize),
+        SEARCH_DEBOUNCE_MS,
+      );
     },
-    [fetchHistory],
+    [fetchHistory, pageSize],
   );
 
   const handlePageChange = useCallback(
     (nextPage: number) => {
       setPage(nextPage);
-      fetchHistory(search, nextPage);
+      fetchHistory(search, nextPage, pageSize);
+    },
+    [fetchHistory, search, pageSize],
+  );
+
+  const handleLimitChange = useCallback(
+    (nextLimit: number) => {
+      setPageSize(nextLimit);
+      setPage(FIRST_PAGE);
+      fetchHistory(search, FIRST_PAGE, nextLimit);
     },
     [fetchHistory, search],
   );
 
-  const refetch = useCallback(() => fetchHistory(search, page), [fetchHistory, search, page]);
+  const refetch = useCallback(
+    () => fetchHistory(search, page, pageSize),
+    [fetchHistory, search, page, pageSize],
+  );
 
   return {
     items,
@@ -142,10 +162,11 @@ export function useVoucherHistoryPresenter(): {
     error,
     search,
     page,
-    pageSize: DEFAULT_PAGE_SIZE,
+    pageSize,
     totalPages,
     handleSearchChange,
     handlePageChange,
+    handleLimitChange,
     refetch,
   };
 }
