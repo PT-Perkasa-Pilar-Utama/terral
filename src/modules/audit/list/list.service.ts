@@ -5,6 +5,10 @@ import type { AuditListQuery, AuditListResponse, AuditListEntry } from "./list.s
 import { FIELD_LABEL_MAP } from "./list.constants";
 import { formatValue, getRecordLabel } from "../audit.utils";
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
 export async function listService(query: AuditListQuery): Promise<AuditListResponse> {
   const rows = await findAuditLogsForExport(query);
 
@@ -52,6 +56,33 @@ export async function listService(query: AuditListQuery): Promise<AuditListRespo
 
         const beforeVal = before[key];
         const afterVal = after[key];
+
+        if (key === "volume") {
+          const beforeVol = isRecord(beforeVal) ? beforeVal : {};
+          const afterVol = isRecord(afterVal) ? afterVal : {};
+          const volKeys = Array.from(
+            new Set([...Object.keys(beforeVol), ...Object.keys(afterVol)]),
+          );
+          for (const subKey of volKeys) {
+            if (!FIELD_LABEL_MAP[subKey]) continue;
+            const subBefore = beforeVol[subKey];
+            const subAfter = afterVol[subKey];
+
+            const subBeforeStr = subBefore == null ? "" : String(subBefore).trim();
+            const subAfterStr = subAfter == null ? "" : String(subAfter).trim();
+
+            if (subBeforeStr !== subAfterStr) {
+              hasChanges = true;
+              rawChangesList.push({
+                row,
+                field: subKey,
+                oldVal: subBefore,
+                newVal: subAfter,
+              });
+            }
+          }
+          continue;
+        }
 
         // Diff check
         const beforeStr = beforeVal == null ? "" : String(beforeVal).trim();
