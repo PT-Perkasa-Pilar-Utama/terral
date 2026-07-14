@@ -104,6 +104,7 @@ export function useVoucherRedemptionPresenter(): {
         toast.success("VOUCHER UANG JALAN BERHASIL DICAIRKAN");
         setScannedVoucher(null);
         setQrToken(null);
+        window.dispatchEvent(new Event("voucher-redeemed"));
         return;
       }
 

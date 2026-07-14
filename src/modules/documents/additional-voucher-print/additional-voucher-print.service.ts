@@ -51,7 +51,7 @@ export async function additionalVoucherPrintService(
   // 5. Format currency (Rp. X,XXX.-) with comma separators, and redirect URL
   const formattedAmount = `Rp. ${Number(activeVoucher.amount).toLocaleString("en-US")}.-`;
   const redirectUrl = `${baseUrl}/api/v1/documents/vouchers/${activeVoucher.id}/redeem?t=${activeVoucher.qrToken}`;
-  const printDateStr = formatDateDDMMYYYY(new Date().toISOString());
+  const printDateStr = formatDateDDMMYYYY(activeVoucher.issuedAt.toISOString());
 
   // 6. Generate QR Code SVG string inline
   const qrSvg = await QRCode.toString(redirectUrl, {

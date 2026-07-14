@@ -57,7 +57,7 @@ export function HistorySection(): JSX.Element {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 border-b border-gray-200">
         <TotalCard
-          label="Total Pencairan"
+          label="Total Pencairan Voucher"
           value={totals.totalRedemptionsCount}
           color="green"
           className="bg-green-50"

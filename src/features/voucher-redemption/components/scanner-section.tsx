@@ -47,7 +47,7 @@ export function ScannerSection({
 
   return (
     <div className="flex flex-col border-r border-gray-200 bg-white overflow-hidden h-full">
-      <div className="relative h-64 sm:h-80 bg-linear-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center overflow-hidden">
+      <div className="relative h-72 sm:h-80 bg-linear-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center overflow-hidden">
         {cameraError ? (
           <CameraErrorState kind={cameraError} onRetry={onRetryCamera} />
         ) : (
@@ -72,7 +72,7 @@ export function ScannerSection({
             />
 
             <div className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
-              <div className="w-48 h-48 sm:w-56 sm:h-56 border-2 border-green-400 relative">
+              <div className="w-60 h-60 sm:w-64 sm:h-64 border-2 border-green-400 relative">
                 <div className="absolute top-0 left-0 w-4 h-4 border-t-4 border-l-4 border-white -mt-1 -ml-1"></div>
                 <div className="absolute top-0 right-0 w-4 h-4 border-t-4 border-r-4 border-white -mt-1 -mr-1"></div>
                 <div className="absolute bottom-0 left-0 w-4 h-4 border-b-4 border-l-4 border-white -mb-1 -ml-1"></div>

@@ -120,6 +120,17 @@ export function useVoucherHistoryPresenter(): {
     };
   }, []);
 
+  useEffect(() => {
+    const handleRedeemed = () => {
+      setPage(FIRST_PAGE);
+      fetchHistory(search, FIRST_PAGE, pageSize);
+    };
+    window.addEventListener("voucher-redeemed", handleRedeemed);
+    return () => {
+      window.removeEventListener("voucher-redeemed", handleRedeemed);
+    };
+  }, [fetchHistory, search, pageSize]);
+
   const handleSearchChange = useCallback(
     (value: string) => {
       setSearch(value);
