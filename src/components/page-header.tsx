@@ -29,7 +29,7 @@ export function PageHeader({
   return (
     <div
       className={`border-b border-gray-200 bg-white flex items-center justify-between h-12 sm:h-16 px-4 sm:px-6 ${
-        isSticky ? "sticky top-0 z-20" : "relative"
+        isSticky ? "sticky -top-px z-20" : "relative"
       }`}
     >
       <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">

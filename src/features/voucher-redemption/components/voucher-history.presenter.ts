@@ -29,6 +29,21 @@ const EMPTY_TOTALS: VoucherHistoryTotals = {
 const DEFAULT_PAGE_SIZE = 10;
 const SEARCH_DEBOUNCE_MS = 400;
 const FIRST_PAGE = 1;
+const DEFAULT_DAYS_RANGE = 30;
+
+function toDateString(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+
+function getDefaultDateFrom(): string {
+  const date = new Date();
+  date.setDate(date.getDate() - DEFAULT_DAYS_RANGE);
+  return toDateString(date);
+}
+
+function getToday(): string {
+  return toDateString(new Date());
+}
 
 function mapResponse(data: VoucherHistoryResponseData): {
   items: VoucherRedemptionRow[];
@@ -59,10 +74,14 @@ export function useVoucherHistoryPresenter(): {
   isLoading: boolean;
   error: string | null;
   search: string;
+  dateFrom: string;
+  dateTo: string;
   page: number;
   pageSize: number;
   totalPages: number;
   handleSearchChange: (value: string) => void;
+  handleDateFromChange: (value: string) => void;
+  handleDateToChange: (value: string) => void;
   handlePageChange: (page: number) => void;
   handleLimitChange: (limit: number) => void;
   refetch: () => void;
@@ -72,6 +91,8 @@ export function useVoucherHistoryPresenter(): {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const [dateFrom, setDateFrom] = useState(getDefaultDateFrom);
+  const [dateTo, setDateTo] = useState(getToday);
   const [page, setPage] = useState(FIRST_PAGE);
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -79,13 +100,15 @@ export function useVoucherHistoryPresenter(): {
   const totalPages = Math.max(1, Math.ceil(totals.totalRedemptionsCount / pageSize));
 
   const fetchHistory = useCallback(
-    async (query: string, pageToFetch: number, limitToUse: number) => {
+    async (query: string, pageToFetch: number, limitToUse: number, from: string, to: string) => {
       setIsLoading(true);
       setError(null);
       try {
         const res = await voucherRedemptionApi.getHistory({
           page: pageToFetch,
           limit: limitToUse,
+          date_from: from,
+          date_to: to,
           ...(query ? { q: query } : {}),
         });
 
@@ -111,7 +134,9 @@ export function useVoucherHistoryPresenter(): {
   );
 
   useEffect(() => {
-    fetchHistory("", FIRST_PAGE, DEFAULT_PAGE_SIZE);
+    fetchHistory("", FIRST_PAGE, DEFAULT_PAGE_SIZE, dateFrom, dateTo);
+    // Only run on mount — dateFrom/dateTo changes are handled by their own handlers
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fetchHistory]);
 
   useEffect(() => {
@@ -123,13 +148,13 @@ export function useVoucherHistoryPresenter(): {
   useEffect(() => {
     const handleRedeemed = () => {
       setPage(FIRST_PAGE);
-      fetchHistory(search, FIRST_PAGE, pageSize);
+      fetchHistory(search, FIRST_PAGE, pageSize, dateFrom, dateTo);
     };
     window.addEventListener("voucher-redeemed", handleRedeemed);
     return () => {
       window.removeEventListener("voucher-redeemed", handleRedeemed);
     };
-  }, [fetchHistory, search, pageSize]);
+  }, [fetchHistory, search, pageSize, dateFrom, dateTo]);
 
   const handleSearchChange = useCallback(
     (value: string) => {
@@ -137,33 +162,51 @@ export function useVoucherHistoryPresenter(): {
       setPage(FIRST_PAGE);
       if (debounceRef.current) clearTimeout(debounceRef.current);
       debounceRef.current = setTimeout(
-        () => fetchHistory(value, FIRST_PAGE, pageSize),
+        () => fetchHistory(value, FIRST_PAGE, pageSize, dateFrom, dateTo),
         SEARCH_DEBOUNCE_MS,
       );
     },
-    [fetchHistory, pageSize],
+    [fetchHistory, pageSize, dateFrom, dateTo],
+  );
+
+  const handleDateFromChange = useCallback(
+    (value: string) => {
+      setDateFrom(value);
+      setPage(FIRST_PAGE);
+      fetchHistory(search, FIRST_PAGE, pageSize, value, dateTo);
+    },
+    [fetchHistory, search, pageSize, dateTo],
+  );
+
+  const handleDateToChange = useCallback(
+    (value: string) => {
+      setDateTo(value);
+      setPage(FIRST_PAGE);
+      fetchHistory(search, FIRST_PAGE, pageSize, dateFrom, value);
+    },
+    [fetchHistory, search, pageSize, dateFrom],
   );
 
   const handlePageChange = useCallback(
     (nextPage: number) => {
       setPage(nextPage);
-      fetchHistory(search, nextPage, pageSize);
+      fetchHistory(search, nextPage, pageSize, dateFrom, dateTo);
     },
-    [fetchHistory, search, pageSize],
+    [fetchHistory, search, pageSize, dateFrom, dateTo],
   );
 
   const handleLimitChange = useCallback(
     (nextLimit: number) => {
       setPageSize(nextLimit);
       setPage(FIRST_PAGE);
-      fetchHistory(search, FIRST_PAGE, nextLimit);
+      fetchHistory(search, FIRST_PAGE, nextLimit, dateFrom, dateTo);
     },
-    [fetchHistory, search],
+    [fetchHistory, search, dateFrom, dateTo],
   );
 
   const refetch = useCallback(
-    () => fetchHistory(search, page, pageSize),
-    [fetchHistory, search, page, pageSize],
+    () => fetchHistory(search, page, pageSize, dateFrom, dateTo),
+    [fetchHistory, search, page, pageSize, dateFrom, dateTo],
   );
 
   return {
@@ -172,10 +215,14 @@ export function useVoucherHistoryPresenter(): {
     isLoading,
     error,
     search,
+    dateFrom,
+    dateTo,
     page,
     pageSize,
     totalPages,
     handleSearchChange,
+    handleDateFromChange,
+    handleDateToChange,
     handlePageChange,
     handleLimitChange,
     refetch,
