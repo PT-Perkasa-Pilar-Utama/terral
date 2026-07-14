@@ -120,6 +120,8 @@ const MOCK_VOUCHER_ROW = {
   amount: "500000.00",
   qrToken: "v1.voucher-uuid-1.sig1",
   status: "active",
+  issuedAt: new Date(),
+  reprintCount: 0,
 };
 
 // ── Tests ───────────────────────────────────────────────────────────────

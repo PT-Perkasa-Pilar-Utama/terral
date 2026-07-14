@@ -77,7 +77,7 @@ export async function workOrderPrintService(
         const safeDestinationName = escapeHtml(detail.destinationLocation.name);
         const formattedAmount = formatRupiahVoucher(Number(latestVoucher.amount));
         const redirectUrl = `${baseUrl}/api/v1/documents/vouchers/${latestVoucher.id}/redeem?t=${latestVoucher.qrToken}`;
-        const printDateStr = formatDateDDMMYYYY(new Date().toISOString());
+        const printDateStr = formatDateDDMMYYYY(latestVoucher.issuedAt.toISOString());
 
         const qrSvg = await QRCode.toString(redirectUrl, {
           type: "svg",

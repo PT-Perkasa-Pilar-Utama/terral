@@ -34,6 +34,7 @@ export async function findVoucherById(
       qrToken: vouchers.qrToken,
       status: vouchers.status,
       reprintCount: vouchers.reprintCount,
+      issuedAt: vouchers.issuedAt,
     })
     .from(vouchers)
     .where(eq(vouchers.id, voucherId))
@@ -46,7 +47,8 @@ export async function findVoucherById(
     !row.type ||
     !row.amount ||
     !row.qrToken ||
-    !row.status
+    !row.status ||
+    !row.issuedAt
   ) {
     return undefined;
   }
@@ -64,6 +66,7 @@ export async function findVoucherById(
     qrToken: row.qrToken,
     status,
     reprintCount: row.reprintCount ?? 0,
+    issuedAt: row.issuedAt,
   };
 }
 
@@ -127,6 +130,7 @@ export async function findVoucherByIdLocked(
       qrToken: vouchers.qrToken,
       status: vouchers.status,
       reprintCount: vouchers.reprintCount,
+      issuedAt: vouchers.issuedAt,
     })
     .from(vouchers)
     .where(eq(vouchers.id, voucherId))
@@ -139,7 +143,8 @@ export async function findVoucherByIdLocked(
     !row.type ||
     !row.amount ||
     !row.qrToken ||
-    !row.status
+    !row.status ||
+    !row.issuedAt
   ) {
     return undefined;
   }
@@ -157,6 +162,7 @@ export async function findVoucherByIdLocked(
     qrToken: row.qrToken,
     status,
     reprintCount: row.reprintCount,
+    issuedAt: row.issuedAt,
   };
 }
 

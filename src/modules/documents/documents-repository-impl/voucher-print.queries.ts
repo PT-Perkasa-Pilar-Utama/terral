@@ -41,6 +41,7 @@ export type VoucherPrintRow = {
   qrToken: string;
   status: VoucherStatus;
   reprintCount: number;
+  issuedAt: Date;
 };
 
 export type WorkOrderPrintJoinRow = {
@@ -63,6 +64,7 @@ export async function findVoucherForPrint(voucherId: string): Promise<VoucherPri
       qrToken: vouchers.qrToken,
       status: vouchers.status,
       reprintCount: vouchers.reprintCount,
+      issuedAt: vouchers.issuedAt,
     })
     .from(vouchers)
     .where(and(eq(vouchers.id, voucherId), eq(vouchers.type, VOUCHER_TYPE_PRIMARY)))
@@ -75,7 +77,8 @@ export async function findVoucherForPrint(voucherId: string): Promise<VoucherPri
     !row.type ||
     !row.amount ||
     !row.qrToken ||
-    !row.status
+    !row.status ||
+    !row.issuedAt
   ) {
     return undefined;
   }
@@ -92,6 +95,7 @@ export async function findVoucherForPrint(voucherId: string): Promise<VoucherPri
     qrToken: row.qrToken,
     status: row.status,
     reprintCount: row.reprintCount ?? 0,
+    issuedAt: row.issuedAt,
   };
 }
 
@@ -111,6 +115,7 @@ export async function findAdditionalVoucherForPrint(
       qrToken: vouchers.qrToken,
       status: vouchers.status,
       reprintCount: vouchers.reprintCount,
+      issuedAt: vouchers.issuedAt,
     })
     .from(vouchers)
     .where(and(eq(vouchers.id, voucherId), eq(vouchers.type, VOUCHER_TYPE_ADDITIONAL)))
@@ -123,7 +128,8 @@ export async function findAdditionalVoucherForPrint(
     !row.type ||
     !row.amount ||
     !row.qrToken ||
-    !row.status
+    !row.status ||
+    !row.issuedAt
   ) {
     return undefined;
   }
@@ -140,6 +146,7 @@ export async function findAdditionalVoucherForPrint(
     qrToken: row.qrToken,
     status: row.status,
     reprintCount: row.reprintCount ?? 0,
+    issuedAt: row.issuedAt,
   };
 }
 
@@ -159,6 +166,7 @@ export async function findLatestVoucherForPrint(
       qrToken: vouchers.qrToken,
       status: vouchers.status,
       reprintCount: vouchers.reprintCount,
+      issuedAt: vouchers.issuedAt,
     })
     .from(vouchers)
     .where(and(eq(vouchers.workOrderId, workOrderId), eq(vouchers.type, type)))
@@ -172,7 +180,8 @@ export async function findLatestVoucherForPrint(
     !row.type ||
     !row.amount ||
     !row.qrToken ||
-    !row.status
+    !row.status ||
+    !row.issuedAt
   ) {
     return undefined;
   }
@@ -189,6 +198,7 @@ export async function findLatestVoucherForPrint(
     qrToken: row.qrToken,
     status: row.status,
     reprintCount: row.reprintCount ?? 0,
+    issuedAt: row.issuedAt,
   };
 }
 

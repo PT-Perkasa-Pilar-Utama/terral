@@ -102,6 +102,8 @@ function makeVoucher(overrides: Partial<Record<string, unknown>> = {}): Record<s
     amount: "500000.00",
     qrToken: "valid-token",
     status: "active",
+    issuedAt: new Date(),
+    reprintCount: 0,
     ...overrides,
   };
 }
