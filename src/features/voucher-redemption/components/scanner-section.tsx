@@ -46,8 +46,8 @@ export function ScannerSection({
     !voucher || isRedeeming || voucher.status === "redeemed" || Boolean(cameraError);
 
   return (
-    <div className="flex flex-col border-r border-gray-200 bg-white overflow-hidden h-full">
-      <div className="relative h-72 sm:h-80 bg-linear-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center overflow-hidden">
+    <div className="flex flex-col border-r border-b border-gray-200 bg-white overflow-hidden h-full">
+      <div className="relative h-72 sm:h-80 bg-linear-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center overflow-hidden z-0">
         {cameraError ? (
           <CameraErrorState kind={cameraError} onRetry={onRetryCamera} />
         ) : (
@@ -80,7 +80,7 @@ export function ScannerSection({
               </div>
             </div>
             {!voucher && (
-              <div className="absolute z-20 flex flex-col items-center text-white/80 pointer-events-none">
+              <div className="absolute z-10 flex flex-col items-center text-white/80 pointer-events-none">
                 <QrCode size={48} strokeWidth={1.5} className="mb-2" />
                 <span className="text-sm font-medium drop-shadow-md">
                   Arahkan kamera ke QR Voucher
@@ -145,13 +145,13 @@ function CameraErrorState({ kind, onRetry }: CameraErrorStateProps): JSX.Element
   const isPermissionDenied = kind === "permission-denied";
 
   return (
-    <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 px-6 text-center text-white/90">
+    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 px-6 text-center text-white/90">
       {isPermissionDenied ? (
         <ShieldAlert size={40} strokeWidth={1.5} className="text-amber-400" />
       ) : (
         <CameraOff size={40} strokeWidth={1.5} className="text-slate-400" />
       )}
-      <span className="text-sm font-medium">
+      <span className="text-base font-medium">
         {isPermissionDenied
           ? "Izinkan akses kamera untuk melakukan scan voucher"
           : "Kamera tidak terdeteksi"}
@@ -174,7 +174,7 @@ function CameraErrorState({ kind, onRetry }: CameraErrorStateProps): JSX.Element
 
 function DetailRow({ label, value }: { label: string; value?: string | undefined }): JSX.Element {
   return (
-    <div className="flex justify-between items-center py-1.5 px-4 text-sm">
+    <div className="flex justify-between items-center py-2 px-4 text-sm">
       <span className="text-slate-500">{label}</span>
       <span className="text-right text-slate-900 font-bold">{value || "-"}</span>
     </div>

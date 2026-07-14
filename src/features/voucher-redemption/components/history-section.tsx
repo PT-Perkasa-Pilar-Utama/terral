@@ -37,21 +37,25 @@ export function HistorySection(): JSX.Element {
     isLoading,
     error,
     search,
+    dateFrom,
+    dateTo,
     page,
     pageSize,
     handleSearchChange,
+    handleDateFromChange,
+    handleDateToChange,
     handlePageChange,
     handleLimitChange,
     refetch,
   } = useVoucherHistoryPresenter();
 
   return (
-    <div className="flex flex-col h-full bg-white border-l border-gray-200 overflow-hidden">
+    <div className="flex flex-col h-full bg-white border-l border-b border-gray-200 overflow-hidden">
       <div className="p-5 border-b border-gray-200">
         <h2 className="text-base font-bold text-red-600">RIWAYAT PENCAIRAN</h2>
         <p className="text-sm text-slate-500 mt-1">
-          Semua pencairan uang jalan yang pernah kamu lakukan ada di sini. Cek atau lihat kembali
-          kode voucher yang sudah kamu klaim kapan saja.
+          Riwayat pencairan voucher uang jalan. Ubah rentang tanggal atau gunakan pencarian untuk
+          menemukan riwayat pencairan voucher.
         </p>
       </div>
 
@@ -70,16 +74,44 @@ export function HistorySection(): JSX.Element {
         />
       </div>
 
-      <div className="p-3 border-b border-gray-200 bg-slate-50">
-        <div className="relative w-full max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => handleSearchChange(e.target.value)}
-            placeholder="Cari no. voucher atau penerima..."
-            className="w-full pl-9 pr-4 py-2 text-sm border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
-          />
+      <div className="p-3 border-b border-gray-200 bg-slate-50 flex flex-col gap-2">
+        <div className="flex flex-col sm:flex-row gap-2">
+          <div className="relative flex-1 max-w-sm">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              placeholder="Cari no. voucher atau penerima..."
+              className="w-full pl-9 pr-4 py-2 text-sm border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+            />
+          </div>
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-2">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+              <label className="text-sm text-slate-500 shrink-0" htmlFor="date-from">
+                Dari
+              </label>
+              <input
+                id="date-from"
+                type="date"
+                value={dateFrom}
+                onChange={(e) => handleDateFromChange(e.target.value)}
+                className="w-full sm:w-auto py-2 px-2 text-sm border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+              />
+            </div>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+              <label className="text-sm text-slate-500 shrink-0" htmlFor="date-to">
+                Sampai
+              </label>
+              <input
+                id="date-to"
+                type="date"
+                value={dateTo}
+                onChange={(e) => handleDateToChange(e.target.value)}
+                className="w-full sm:w-auto py-2 px-2 text-sm border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+              />
+            </div>
+          </div>
         </div>
       </div>
 
