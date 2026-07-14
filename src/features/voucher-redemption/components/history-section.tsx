@@ -52,7 +52,7 @@ export function HistorySection(): JSX.Element {
   return (
     <div className="flex flex-col h-full bg-white border-l border-b border-gray-200 overflow-hidden">
       <div className="p-5 border-b border-gray-200">
-        <h2 className="text-base font-bold text-red-600">RIWAYAT PENCAIRAN</h2>
+        <h2 className="text-base font-bold text-primary">RIWAYAT PENCAIRAN</h2>
         <p className="text-sm text-slate-500 mt-1">
           Riwayat pencairan voucher uang jalan. Ubah rentang tanggal atau gunakan pencarian untuk
           menemukan riwayat pencairan voucher.
