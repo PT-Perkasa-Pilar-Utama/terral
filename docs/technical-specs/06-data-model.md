@@ -588,7 +588,7 @@ Source of truth: AC-07.04.
 
 Source of truth: AC-10.04 (Super Admin Section I), AC-10.07 (Fieldman 2 Section II + III).
 
-- Section I (`"Detail SPK 1"`) is editable by Super Admin only; same column permissions as Section I under `ongoing` above, with the exception that `has_travel_allowance`, `travel_allowance_amount`, and `additional_travel_allowance_amount` remain editable even if the vouchers have been redeemed (updates only the stored columns in the database, leaving the redeemed voucher's records untouched) (AC-10.04, AC-10.05).
+- Section I (`"Detail SPK 1"`) is editable by Super Admin only; same column permissions as Section I under `ongoing` above, except that `has_travel_allowance`, `travel_allowance_amount`, and `additional_travel_allowance_amount` are strictly read-only once status is `done` (AC-10.04, AC-10.05).
 - Section II (volume fields) and Section III (attachments) are editable by both Fieldman 2 and Super Admin via per-field pencil or per-file change actions (AC-10.07).
 
 ## 6.6 Cascade and Deletion Rules
