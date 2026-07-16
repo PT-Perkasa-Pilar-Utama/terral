@@ -138,3 +138,34 @@ export function mergeAndSortConflicts(
 ): ImportConflict[] {
   return [...validation, ...duplicate].sort((a, b) => a.row - b.row);
 }
+
+export const EXCEL_MAX_ROWS = 1000;
+
+export function addDropdownValidation(
+  ws: ExcelJS.Worksheet,
+  options: string[],
+  targetColumn: number,
+  refColumnLetter: string,
+  promptTitle: string,
+  promptMessage: string = "Pilih dari daftar dropdown yang tersedia.",
+): void {
+  if (options.length === 0) return;
+  const refSheet =
+    ws.workbook.getWorksheet("_DataReferensi") ??
+    ws.workbook.addWorksheet("_DataReferensi", { state: "hidden" });
+
+  options.forEach((opt, index) => {
+    refSheet.getCell(`${refColumnLetter}${index + 1}`).value = opt;
+  });
+
+  for (let i = 2; i <= EXCEL_MAX_ROWS; i++) {
+    ws.getCell(i, targetColumn).dataValidation = {
+      type: "list",
+      allowBlank: true,
+      formulae: [`'_DataReferensi'!$${refColumnLetter}$1:$${refColumnLetter}$${options.length}`],
+      showInputMessage: true,
+      promptTitle,
+      prompt: promptMessage,
+    };
+  }
+}

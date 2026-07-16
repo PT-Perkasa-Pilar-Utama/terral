@@ -2,6 +2,7 @@
 
 import type { JSX } from "react";
 import { useEffect } from "react";
+import type { SubmitHandler } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "@/lib/zod";
@@ -16,6 +17,9 @@ import type { Vehicle } from "@/modules/master-data/master-data.schema";
 
 const formSchema = vehicleCreateSchema;
 export type FormData = z.infer<typeof formSchema>;
+type VehicleFormValues = Omit<FormData, "vehicle_type"> & {
+  vehicle_type: FormData["vehicle_type"] | "";
+};
 
 export type VehicleModalProps = {
   isOpen: boolean;
@@ -44,11 +48,12 @@ export default function VehicleModal({
     watch,
     setValue,
     formState: { errors },
-  } = useForm<FormData>({
+  } = useForm<VehicleFormValues>({
+    // @ts-expect-error - zodResolver infers FormData (requires a valid enum) but we use VehicleFormValues (allows "" for the initial empty state)
     resolver: zodResolver(formSchema),
     defaultValues: {
       plate_number: "",
-      vehicle_type: "" as FormData["vehicle_type"],
+      vehicle_type: "",
       vehicle_category: "",
       length_cm: null,
       width_cm: null,
@@ -86,7 +91,7 @@ export default function VehicleModal({
       } else {
         reset({
           plate_number: "",
-          vehicle_type: "" as FormData["vehicle_type"],
+          vehicle_type: "",
           vehicle_category: "",
           length_cm: null,
           width_cm: null,
@@ -98,7 +103,9 @@ export default function VehicleModal({
     }
   }, [isOpen, mode, vehicle, categories, reset]);
 
-  const onFormSubmit = async (data: FormData) => {
+  const onFormSubmit: SubmitHandler<VehicleFormValues> = async (data) => {
+    if (data.vehicle_type === "") return; // Should never happen due to zod validation
+
     // Client-side validation for external supplier
     if (data.vehicle_type === "external" && !data.supplier_id) {
       setError("supplier_id", {
@@ -108,7 +115,7 @@ export default function VehicleModal({
       return;
     }
 
-    const result = await onSubmit(data);
+    const result = await onSubmit({ ...data, vehicle_type: data.vehicle_type });
     if (result && typeof result === "object" && result.error) {
       if (result.error.code === "DUPLICATE_VEHICLE_PLATE" || result.error.code === "CONFLICT") {
         setError("plate_number", { type: "server", message: "Nopol Kendaraan sudah tersimpan" });
@@ -132,6 +139,7 @@ export default function VehicleModal({
       cancelLabel="Batal"
       formId="vehicle-form"
     >
+      {/* @ts-expect-error - React-hook-form type inference struggles with the intersection type VehicleFormValues */}
       <form id="vehicle-form" onSubmit={handleSubmit(onFormSubmit)} className="space-y-4">
         <Input
           label="Nopol Kendaraan"

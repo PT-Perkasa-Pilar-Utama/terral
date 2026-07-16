@@ -1,4 +1,4 @@
-import { exportToExcel } from "../bulk/bulk.utils";
+import { exportToExcel, addDropdownValidation } from "../bulk/bulk.utils";
 import type ExcelJS from "exceljs";
 import { db } from "@/db/client";
 import { categories } from "@/db/schema/master";
@@ -35,34 +35,22 @@ export async function vehiclesTemplateService(): Promise<Buffer> {
     ws.getCell(1, 7).note = "Wajib diisi. Pilih antara Internal / External.";
     ws.getCell(1, 8).note = "Wajib diisi HANYA JIKA kendaraan External. Dikosongkan jika Internal.";
 
-    // Use a hidden worksheet as the data validation source to safely bypass Excel's 255-character limit for list formulae.
-    const refSheet = ws.workbook.addWorksheet("_DataReferensi", { state: "hidden" });
-    vehicleCategories.forEach((cat, index) => {
-      refSheet.getCell(`A${index + 1}`).value = cat.name;
-    });
-    const maxCatRow = vehicleCategories.length > 0 ? vehicleCategories.length : 1;
+    addDropdownValidation(
+      ws,
+      vehicleCategories.map((c) => c.name),
+      6, // Kategori Kendaraan is column 6
+      "A", // Reference sheet column A
+      "Kategori Kendaraan",
+      "Pilih kategori dari daftar.",
+    );
 
-    // Apply validations up to a reasonable limit to balance UX and file size.
-    for (let i = 2; i <= 1000; i++) {
-      if (vehicleCategories.length > 0) {
-        ws.getCell(i, 6).dataValidation = {
-          type: "list",
-          allowBlank: true,
-          formulae: [`'_DataReferensi'!$A$1:$A$${maxCatRow}`],
-          showInputMessage: true,
-          promptTitle: "Kategori Kendaraan",
-          prompt: "Pilih kategori dari daftar.",
-        };
-      }
-
-      ws.getCell(i, 7).dataValidation = {
-        type: "list",
-        allowBlank: true,
-        formulae: ['"Internal,External"'],
-        showInputMessage: true,
-        promptTitle: "Jenis Kendaraan",
-        prompt: "Pilih 'Internal' atau 'External' dari daftar.",
-      };
-    }
+    addDropdownValidation(
+      ws,
+      ["Internal", "External"],
+      7, // Jenis Kendaraan is column 7
+      "B", // Reference sheet column B
+      "Jenis Kendaraan",
+      "Pilih 'Internal' atau 'External' dari daftar.",
+    );
   });
 }
