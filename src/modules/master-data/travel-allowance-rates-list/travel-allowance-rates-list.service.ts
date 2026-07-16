@@ -1,5 +1,6 @@
 import { findTravelAllowanceRatesList } from "../master-data.repository";
 import type { TravelAllowanceRatesListResponse } from "./travel-allowance-rates-list.schema";
+import { stripDeletedSuffix } from "@/lib/utils";
 
 export async function travelAllowanceRatesListService(params: {
   q: string;
@@ -21,15 +22,15 @@ export async function travelAllowanceRatesListService(params: {
       id: row.id ?? "",
       origin_location: {
         id: row.origin_location.id,
-        code: row.origin_location.code,
-        name: row.origin_location.name,
+        code: stripDeletedSuffix(row.origin_location.code),
+        name: stripDeletedSuffix(row.origin_location.name),
       },
       destination_location: {
         id: row.destination_location.id,
-        code: row.destination_location.code,
-        name: row.destination_location.name,
+        code: stripDeletedSuffix(row.destination_location.code),
+        name: stripDeletedSuffix(row.destination_location.name),
       },
-      vehicle_category: row.vehicle_category,
+      vehicle_category: stripDeletedSuffix(row.vehicle_category),
       amount: row.amount,
       currency: row.currency,
       is_active: row.isActive,

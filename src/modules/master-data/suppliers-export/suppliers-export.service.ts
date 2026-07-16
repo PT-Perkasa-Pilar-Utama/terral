@@ -3,6 +3,7 @@ import { suppliers, categories } from "@/db/schema";
 import { eq, getTableColumns } from "drizzle-orm";
 import { exportToExcel } from "../bulk/bulk.utils";
 import { auditService } from "@/modules/audit/audit.service";
+import { stripDeletedSuffix } from "@/lib/utils";
 
 export type SuppliersExportServiceInput = {
   actorId: string;
@@ -29,7 +30,7 @@ export async function suppliersExportService(input: SuppliersExportServiceInput)
     const rows = list.map((item) => ({
       "Kode Pemasok": item.code,
       "Nama Pemasok": item.name,
-      "Kategori Pemasok": item.category,
+      "Kategori Pemasok": stripDeletedSuffix(item.category),
       "Inisial Pemasok": item.inisial,
     }));
 
