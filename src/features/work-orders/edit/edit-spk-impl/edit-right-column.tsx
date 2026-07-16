@@ -273,7 +273,7 @@ export function EditRightColumn({
       {status === "done" && userRole === "super_admin" && (
         <EditableField
           isEditing={editingFields.has("additional_travel_allowance_amount")}
-          canEdit={true}
+          canEdit={false}
           onToggleEditAction={() => onToggleFieldAction("additional_travel_allowance_amount")}
           disabledEditButton={
             editingFields.size > 0 && !editingFields.has("additional_travel_allowance_amount")

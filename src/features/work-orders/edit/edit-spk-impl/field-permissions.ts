@@ -66,7 +66,9 @@ const ONGOING_SUPER_ADMIN: ReadonlySet<EditableFieldKey> = READY_SUPER_ADMIN;
 
 // --- done — Section I is Super Admin only -----------------------
 
-const DONE_SUPER_ADMIN: ReadonlySet<EditableFieldKey> = READY_SUPER_ADMIN;
+const DONE_SUPER_ADMIN: ReadonlySet<EditableFieldKey> = new Set(
+  Array.from(READY_SUPER_ADMIN).filter((key) => key !== "has_travel_allowance"),
+);
 
 const EMPTY_SET: ReadonlySet<EditableFieldKey> = new Set();
 
