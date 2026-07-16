@@ -43,6 +43,7 @@ export async function exportToExcel(
   sheetName: string,
   headers: string[],
   rows: Record<string, unknown>[],
+  mutateWs?: (ws: ExcelJS.Worksheet) => void,
 ): Promise<Buffer> {
   const wb = new ExcelJS.Workbook();
   const ws = wb.addWorksheet(sheetName);
@@ -51,6 +52,28 @@ export async function exportToExcel(
 
   for (const row of rows) {
     ws.addRow(row);
+  }
+
+  // Freeze header row to maintain context when users scroll through large datasets.
+  ws.views = [{ state: "frozen", ySplit: 1 }];
+
+  // Apply distinct styling to visually separate the header from the data rows.
+  const headerRow = ws.getRow(1);
+  headerRow.font = { bold: true };
+  headerRow.fill = {
+    type: "pattern",
+    pattern: "solid",
+    fgColor: { argb: "FFF0F0F0" }, // Light gray
+  };
+  headerRow.alignment = { vertical: "middle", horizontal: "center" };
+
+  // Prevent text clipping for better readability by assigning sensible column widths based on header length.
+  headers.forEach((h, index) => {
+    ws.getColumn(index + 1).width = Math.max(15, h.length + 5);
+  });
+
+  if (mutateWs) {
+    mutateWs(ws);
   }
 
   return Buffer.from((await wb.xlsx.writeBuffer()) as ArrayBuffer);

@@ -96,8 +96,7 @@ export default function LocationModal({
           placeholder="Cth: ADMX-PL01"
           {...register("code")}
           error={errors.code?.message}
-          disabled={isSubmitting || mode === "edit"}
-          disabledTooltip={mode === "edit" ? "Kode ID Lokasi tidak dapat diubah" : undefined}
+          disabled={isSubmitting}
           maxLength={20}
         />
 

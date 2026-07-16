@@ -28,6 +28,7 @@ const mockDb = {
             }),
           }),
         }),
+        where: () => Promise.resolve([{ name: "Tronton" }]),
       }),
     };
   }),

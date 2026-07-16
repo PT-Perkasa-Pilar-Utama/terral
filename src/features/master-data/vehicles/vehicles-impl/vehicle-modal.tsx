@@ -48,7 +48,7 @@ export default function VehicleModal({
     resolver: zodResolver(formSchema),
     defaultValues: {
       plate_number: "",
-      vehicle_type: "internal",
+      vehicle_type: "" as FormData["vehicle_type"],
       vehicle_category: "",
       length_cm: null,
       width_cm: null,
@@ -86,7 +86,7 @@ export default function VehicleModal({
       } else {
         reset({
           plate_number: "",
-          vehicle_type: "internal",
+          vehicle_type: "" as FormData["vehicle_type"],
           vehicle_category: "",
           length_cm: null,
           width_cm: null,
@@ -149,8 +149,7 @@ export default function VehicleModal({
             type="number"
             placeholder="0"
             {...register("length_cm", {
-              setValueAs: (v) =>
-                v === "" || v === null || isNaN(Number(v)) ? undefined : Number(v),
+              setValueAs: (v) => (v === "" || v === null || isNaN(Number(v)) ? null : Number(v)),
             })}
             error={errors.length_cm?.message}
             disabled={isSubmitting}
@@ -161,8 +160,7 @@ export default function VehicleModal({
             type="number"
             placeholder="0"
             {...register("width_cm", {
-              setValueAs: (v) =>
-                v === "" || v === null || isNaN(Number(v)) ? undefined : Number(v),
+              setValueAs: (v) => (v === "" || v === null || isNaN(Number(v)) ? null : Number(v)),
             })}
             error={errors.width_cm?.message}
             disabled={isSubmitting}
@@ -173,8 +171,7 @@ export default function VehicleModal({
             type="number"
             placeholder="0"
             {...register("height_cm", {
-              setValueAs: (v) =>
-                v === "" || v === null || isNaN(Number(v)) ? undefined : Number(v),
+              setValueAs: (v) => (v === "" || v === null || isNaN(Number(v)) ? null : Number(v)),
             })}
             error={errors.height_cm?.message}
             disabled={isSubmitting}
@@ -188,7 +185,7 @@ export default function VehicleModal({
           step="any"
           placeholder="0"
           {...register("volume_m3", {
-            setValueAs: (v) => (v === "" || v === null || isNaN(Number(v)) ? undefined : Number(v)),
+            setValueAs: (v) => (v === "" || v === null || isNaN(Number(v)) ? null : Number(v)),
           })}
           error={errors.volume_m3?.message}
           disabled={isSubmitting}
