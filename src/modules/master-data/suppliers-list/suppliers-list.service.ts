@@ -1,5 +1,6 @@
 import { findSuppliers } from "../master-data.repository";
 import type { SuppliersListQuery, SuppliersListResponse } from "./suppliers-list.schema";
+import { stripDeletedSuffix } from "@/lib/utils";
 
 export async function suppliersListService(
   query: SuppliersListQuery,
@@ -22,7 +23,7 @@ export async function suppliersListService(
       code: row.code,
       name: row.name,
       inisial: row.inisial,
-      category: row.category,
+      category: stripDeletedSuffix(row.category),
       is_active: row.isActive,
       created_at: (row.createdAt ?? new Date()).toISOString(),
       updated_at: (row.updatedAt ?? new Date()).toISOString(),

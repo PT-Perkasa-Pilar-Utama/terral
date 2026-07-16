@@ -2,6 +2,7 @@ import { findActiveMaterials } from "../master-data.repository";
 import { exportToExcel } from "../bulk/bulk.utils";
 import { auditService } from "@/modules/audit/audit.service";
 import { db } from "@/db/client";
+import { stripDeletedSuffix } from "@/lib/utils";
 
 export type MaterialsExportServiceInput = {
   actorId: string;
@@ -17,7 +18,7 @@ export async function materialsExportService(input: MaterialsExportServiceInput)
     const rows = list.map((m) => ({
       Kode: m.code,
       "Nama Barang/Jasa": m.name,
-      Kategori: m.category,
+      Kategori: stripDeletedSuffix(m.category),
       "Satuan Standar": m.defaultUnit,
     }));
 

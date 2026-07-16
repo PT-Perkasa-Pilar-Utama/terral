@@ -3,6 +3,7 @@ import { travelAllowanceRates, locations, categories } from "@/db/schema";
 import { eq, aliasedTable } from "drizzle-orm";
 import { exportToExcel } from "../bulk/bulk.utils";
 import { auditService } from "@/modules/audit/audit.service";
+import { stripDeletedSuffix } from "@/lib/utils";
 
 export type TravelAllowanceRatesExportServiceInput = {
   actorId: string;
@@ -38,9 +39,9 @@ export async function travelAllowanceRatesExportService(
 
     const headers = ["Nama Asal", "Nama Tujuan", "Kategori Kendaraan", "Nominal Uang Jalan"];
     const rows = list.map((item) => ({
-      "Nama Asal": item.origin_name,
-      "Nama Tujuan": item.destination_name,
-      "Kategori Kendaraan": item.vehicle_category,
+      "Nama Asal": item.origin_name ? stripDeletedSuffix(item.origin_name) : "",
+      "Nama Tujuan": item.destination_name ? stripDeletedSuffix(item.destination_name) : "",
+      "Kategori Kendaraan": stripDeletedSuffix(item.vehicle_category),
       "Nominal Uang Jalan": Math.round(parseFloat(item.amount)),
     }));
 

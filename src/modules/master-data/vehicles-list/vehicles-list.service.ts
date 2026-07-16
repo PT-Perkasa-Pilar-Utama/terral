@@ -1,6 +1,7 @@
 import { findVehicles } from "../master-data.repository";
 import { getCached, setCached } from "@/lib/cache";
 import type { vehiclesListResponse } from "./vehicles-list.schema";
+import { stripDeletedSuffix } from "@/lib/utils";
 
 export type VehiclesListParams = {
   q?: string;
@@ -36,7 +37,7 @@ export async function vehiclesListService(
     id: row.id ?? "",
     plate_number: row.plateNumber ?? "",
     vehicle_type: row.vehicleType as "internal" | "external",
-    vehicle_category: row.category,
+    vehicle_category: stripDeletedSuffix(row.category),
     length_cm: row.length,
     width_cm: row.width,
     height_cm: row.height,

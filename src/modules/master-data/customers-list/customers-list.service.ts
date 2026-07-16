@@ -1,6 +1,7 @@
 import { findCustomers } from "../master-data.repository";
 import { getCached, setCached } from "@/lib/cache";
 import type { customersListResponse } from "./customers-list.schema";
+import { stripDeletedSuffix } from "@/lib/utils";
 
 export type CustomersListParams = {
   q?: string;
@@ -34,7 +35,7 @@ export async function customersListService(
     code: row.code,
     name: row.name,
     inisial: row.inisial,
-    category: row.category,
+    category: stripDeletedSuffix(row.category),
     is_active: row.isActive,
     created_at: (row.createdAt ?? new Date()).toISOString(),
     updated_at: (row.updatedAt ?? new Date()).toISOString(),

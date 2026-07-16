@@ -3,6 +3,7 @@ import { vehicles, categories, suppliers } from "@/db/schema";
 import { eq, getTableColumns } from "drizzle-orm";
 import { exportToExcel } from "../bulk/bulk.utils";
 import { auditService } from "@/modules/audit/audit.service";
+import { stripDeletedSuffix } from "@/lib/utils";
 
 export type VehiclesExportServiceInput = {
   actorId: string;
@@ -43,9 +44,9 @@ export async function vehiclesExportService(input: VehiclesExportServiceInput): 
       "L (CM)": item.width || "",
       "T (CM)": item.height || "",
       "Volume (M3)": item.volume ? Number(item.volume).toFixed(2) : "",
-      "Kategori Kendaraan": item.category,
+      "Kategori Kendaraan": stripDeletedSuffix(item.category),
       "Jenis Kendaraan": item.vehicleType.toUpperCase(),
-      "Nama Pemasok Kendaraan": item.supplierName || "",
+      "Nama Pemasok Kendaraan": item.supplierName ? stripDeletedSuffix(item.supplierName) : "",
     }));
 
     const buffer = await exportToExcel("Kendaraan", headers, rows);

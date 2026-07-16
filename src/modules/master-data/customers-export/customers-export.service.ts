@@ -2,6 +2,7 @@ import { findActiveCustomers } from "../master-data.repository";
 import { exportToExcel } from "../bulk/bulk.utils";
 import { auditService } from "@/modules/audit/audit.service";
 import { db } from "@/db/client";
+import { stripDeletedSuffix } from "@/lib/utils";
 
 export type CustomersExportServiceInput = {
   actorId: string;
@@ -17,7 +18,7 @@ export async function customersExportService(input: CustomersExportServiceInput)
     const rows = list.map((c) => ({
       Kode: c.code,
       "Nama Pelanggan": c.name,
-      Kategori: c.category,
+      Kategori: stripDeletedSuffix(c.category),
       Inisial: c.inisial,
     }));
 
