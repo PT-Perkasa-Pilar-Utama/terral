@@ -13,12 +13,12 @@ export async function customersExportService(input: CustomersExportServiceInput)
 
   return await db.transaction(async (tx) => {
     const list = await findActiveCustomers(tx);
-    const headers = ["Kode", "Nama Pelanggan", "Inisial", "Kategori"];
+    const headers = ["Kode", "Nama Pelanggan", "Kategori", "Inisial"];
     const rows = list.map((c) => ({
       Kode: c.code,
       "Nama Pelanggan": c.name,
-      Inisial: c.inisial,
       Kategori: c.category,
+      Inisial: c.inisial,
     }));
 
     const buffer = await exportToExcel("Pelanggan", headers, rows);

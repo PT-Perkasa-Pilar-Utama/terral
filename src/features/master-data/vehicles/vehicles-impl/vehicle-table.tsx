@@ -58,7 +58,7 @@ export default function VehicleTable({
                 <TableCell>{row.height_cm || "-"}</TableCell>
                 <TableCell>{row.volume_m3 ? row.volume_m3.toFixed(2) : "-"}</TableCell>
                 <TableCell>{row.vehicle_category}</TableCell>
-                <TableCell>{row.vehicle_type === "internal" ? "Internal" : "Eksternal"}</TableCell>
+                <TableCell>{row.vehicle_type === "internal" ? "Internal" : "External"}</TableCell>
                 <TableCell>{row.supplier_name || "-"}</TableCell>
                 <TableCell>
                   <TableActionMenu>

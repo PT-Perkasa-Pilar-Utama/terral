@@ -91,8 +91,7 @@ export default function DriverModal({
             {...register("code")}
             placeholder="Masukkan kode ID sopir (contoh: 9001)"
             error={errors.code?.message}
-            disabled={isSubmitting || mode === "edit"}
-            disabledTooltip={mode === "edit" ? "Kode ID Sopir tidak dapat diubah" : undefined}
+            disabled={isSubmitting}
             aria-required="true"
             aria-invalid={!!errors.code}
             maxLength={20}
