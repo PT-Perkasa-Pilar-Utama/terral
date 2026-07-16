@@ -1,4 +1,4 @@
-import { exportToExcel } from "../bulk/bulk.utils";
+import { exportToExcel, addDropdownValidation } from "../bulk/bulk.utils";
 import type ExcelJS from "exceljs";
 import { db } from "@/db/client";
 import { categories } from "@/db/schema/master";
@@ -20,34 +20,22 @@ export async function materialsTemplateService(): Promise<Buffer> {
     ws.getCell(1, 3).note = "Wajib diisi. Pilih kategori material dari dropdown.";
     ws.getCell(1, 4).note = "Wajib diisi. Pilih satuan standar (ton / m3 / RIT).";
 
-    // Use a hidden worksheet as the data validation source.
-    const refSheet = ws.workbook.addWorksheet("_DataReferensi", { state: "hidden" });
-    materialCategories.forEach((cat, index) => {
-      refSheet.getCell(`A${index + 1}`).value = cat.name;
-    });
-    const maxCatRow = materialCategories.length > 0 ? materialCategories.length : 1;
+    addDropdownValidation(
+      ws,
+      materialCategories.map((c) => c.name),
+      3, // Kategori is column 3
+      "A", // Reference sheet column A
+      "Kategori Material",
+      "Pilih kategori material dari daftar.",
+    );
 
-    // Apply validations up to a reasonable limit.
-    for (let i = 2; i <= 1000; i++) {
-      if (materialCategories.length > 0) {
-        ws.getCell(i, 3).dataValidation = {
-          type: "list",
-          allowBlank: true,
-          formulae: [`'_DataReferensi'!$A$1:$A$${maxCatRow}`],
-          showInputMessage: true,
-          promptTitle: "Kategori Material",
-          prompt: "Pilih kategori material dari daftar.",
-        };
-      }
-
-      ws.getCell(i, 4).dataValidation = {
-        type: "list",
-        allowBlank: true,
-        formulae: ['"ton,m3,RIT"'],
-        showInputMessage: true,
-        promptTitle: "Satuan Standar",
-        prompt: "Pilih satuan standar dari daftar.",
-      };
-    }
+    addDropdownValidation(
+      ws,
+      ["ton", "m3", "RIT"],
+      4, // Satuan is column 4
+      "B", // Reference sheet column B
+      "Satuan Standar",
+      "Pilih satuan standar dari daftar.",
+    );
   });
 }
