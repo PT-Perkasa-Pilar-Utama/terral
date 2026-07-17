@@ -4,7 +4,7 @@ import { DetailSpkView } from "@/features/work-orders/detail/detail-spk.view";
 import { ErrorBoundary } from "@/components/app-shell/error-boundary";
 
 export const metadata: Metadata = {
-  title: "Detail SPK | Terral",
+  title: "Detail SPK | BDS",
   description: "Halaman detail spk",
 };
 

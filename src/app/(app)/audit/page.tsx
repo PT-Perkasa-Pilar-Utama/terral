@@ -7,7 +7,7 @@ import { AuditTrailPresenter } from "@/features/audit/trail/audit-trail.presente
 // AC-14.01..04.
 
 export const metadata: Metadata = {
-  title: "Audit Trail | Terral",
+  title: "Audit Trail | BDS",
   description: "Halaman audit trail",
 };
 

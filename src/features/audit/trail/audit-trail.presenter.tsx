@@ -28,6 +28,7 @@ const isRecord = (val: unknown): val is Record<string, unknown> =>
 export function AuditTrailPresenter(): JSX.Element {
   const [state, setState] = useState<PresenterState>({
     logs: [],
+    originalLogs: [],
     isLoading: true,
     isExporting: false,
     error: null,
@@ -46,8 +47,10 @@ export function AuditTrailPresenter(): JSX.Element {
       setState((prev) => ({
         ...prev,
         logs: result.data.data,
+        originalLogs: result.data.data,
         meta: { page, limit, total: result.data.meta.total },
         isLoading: false,
+        sort: { column: null, direction: "asc" },
       }));
     } else {
       setState((prev) => ({
@@ -108,7 +111,16 @@ export function AuditTrailPresenter(): JSX.Element {
   const handleSort = useCallback((column: string) => {
     setState((prev) => {
       const isSameColumn = prev.sort.column === column;
-      const direction = isSameColumn && prev.sort.direction === "asc" ? "desc" : "asc";
+
+      let direction: "asc" | "desc" | null = "asc";
+      if (isSameColumn) {
+        if (prev.sort.direction === "asc") direction = "desc";
+        else if (prev.sort.direction === "desc") direction = null;
+      }
+
+      if (direction === null) {
+        return { ...prev, sort: { column: null, direction: "asc" }, logs: prev.originalLogs };
+      }
 
       const getValue = (obj: AuditLog, path: string): string => {
         const value = path.split(".").reduce<unknown>((acc, key) => {
@@ -118,7 +130,7 @@ export function AuditTrailPresenter(): JSX.Element {
         return String(value ?? "");
       };
 
-      const sorted = [...prev.logs].sort((a, b) => {
+      const sorted = [...prev.originalLogs].sort((a, b) => {
         const aVal = getValue(a, column);
         const bVal = getValue(b, column);
         return direction === "asc" ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
@@ -139,6 +151,7 @@ export function AuditTrailPresenter(): JSX.Element {
   return (
     <AuditTrailView
       logs={state.logs}
+      originalLogs={state.originalLogs}
       isLoading={state.isLoading}
       isExporting={state.isExporting}
       error={state.error}

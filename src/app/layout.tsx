@@ -5,7 +5,7 @@ import { ToastProvider } from "@/components/toast";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Terral",
+  title: "BDS",
   description: "Logistic Mine Application for PT Bangun Djaya Sentosa",
   icons: {
     icon: "/favicon-192x192.png",

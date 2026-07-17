@@ -43,6 +43,7 @@ export type SortState = {
 
 export type AuditTrailState = {
   logs: AuditLog[];
+  originalLogs: AuditLog[];
   isLoading: boolean;
   isExporting: boolean;
   error: string | null;

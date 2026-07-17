@@ -9,7 +9,7 @@ import { ErrorBoundary } from "@/components/app-shell/error-boundary";
 // related /print/additional-vouchers route.
 
 export const metadata: Metadata = {
-  title: "Tambah Uang Jalan | Terral",
+  title: "Tambah Uang Jalan | BDS",
   description: "Halaman tambah uang jalan",
 };
 

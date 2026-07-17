@@ -9,7 +9,7 @@ export type ButtonProps = {
 
 const getButtonStyles = (variant: "primary" | "outline", disabled?: boolean) => {
   const baseStyles =
-    "justify-center flex-1 sm:flex-none flex items-center gap-1.5 px-4 py-1.5 rounded text-sm font-medium transition-colors shadow-sm shrink-0";
+    "justify-center flex items-center gap-1.5 px-4 py-1.5 rounded text-sm font-medium transition-colors shadow-sm shrink-0 whitespace-nowrap";
 
   if (disabled) {
     if (variant === "primary") {

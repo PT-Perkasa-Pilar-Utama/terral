@@ -87,12 +87,23 @@ export function RedemptionHistoryModal({
         <div className="space-y-4">
           <div className="border-y border-gray-200 w-full">
             <div className="grid grid-cols-1 sm:grid-cols-3 lg:max-w-3xl">
-              <TotalCard label="Total Voucher" value={totalVoucher} color="blue" />
-              <TotalCard label="Total Pencairan" value={totalRedeemed} color="green" />
+              <TotalCard
+                label="Total Voucher"
+                value={totalVoucher}
+                color="blue"
+                className="bg-blue-50"
+              />
+              <TotalCard
+                label="Total Pencairan"
+                value={totalRedeemed}
+                color="green"
+                className="bg-green-50"
+              />
               <TotalCard
                 label="Total Uang Jalan"
                 value={formatCurrency(totalAmountRedeemed)}
                 color="purple"
+                className="bg-purple-50"
               />
             </div>
           </div>

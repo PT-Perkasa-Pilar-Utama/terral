@@ -46,7 +46,7 @@ function VoucherHeaderSlot({
         </Badge>
       )}
       {additionalVoucher && (
-        <Badge variant={VOUCHER_STATUS_VARIANT[additionalVoucher.status]} className="ml-2">
+        <Badge variant={VOUCHER_STATUS_VARIANT[additionalVoucher.status]}>
           <Circle size={8} strokeWidth={4} className="mr-1.5" />
           Voucher Tambahan {VOUCHER_STATUS_PILL_LABEL[additionalVoucher.status]}
         </Badge>
@@ -96,7 +96,7 @@ export function DetailSpkView({ workOrderId }: DetailSpkViewProps): JSX.Element 
   if (isLoading) {
     return (
       <PageContainer>
-        <PageHeader parentTitle={parentTitle} title="VIEW SPK" />
+        <PageHeader parentTitle={parentTitle} title="DETAIL SPK" />
         <div className="flex items-center justify-center p-12">
           <Loader2 className="animate-spin text-gray-400" size={32} />
         </div>
@@ -107,7 +107,7 @@ export function DetailSpkView({ workOrderId }: DetailSpkViewProps): JSX.Element 
   if (loadError || !workOrder) {
     return (
       <PageContainer>
-        <PageHeader parentTitle={parentTitle} title="VIEW SPK" />
+        <PageHeader parentTitle={parentTitle} title="DETAIL SPK" />
         <PageContent>
           <div className="text-center py-12">
             <p className="text-red-600 text-sm">{loadError ?? "Data SPK tidak ditemukan"}</p>
@@ -124,7 +124,7 @@ export function DetailSpkView({ workOrderId }: DetailSpkViewProps): JSX.Element 
       <div className={isHistoryOpen ? "hidden" : "contents"}>
         <PageHeader
           parentTitle={parentTitle}
-          title="VIEW SPK"
+          title="DETAIL SPK"
           rightSlot={
             <VoucherHeaderSlot
               workOrder={workOrder}

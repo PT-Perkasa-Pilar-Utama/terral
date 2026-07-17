@@ -36,12 +36,12 @@ export function EditableField({
   // they lack permissions, rather than thinking the feature is broken.
   if (!canEdit) {
     return (
-      <div className="flex items-center gap-2 w-full">
+      <div className="flex items-start sm:items-center gap-2 w-full">
         <div className="flex-1 min-w-0">{children}</div>
         <button
           type="button"
           disabled
-          className="shrink-0 border rounded p-2 text-gray-300 border-gray-200 bg-gray-50 cursor-not-allowed relative"
+          className="shrink-0 border rounded p-2 text-gray-300 border-gray-200 bg-gray-50 cursor-not-allowed relative mt-6 sm:mt-0"
           title={lockedReason ?? "Field ini tidak dapat diedit"}
         >
           <Lock size={16} />
@@ -66,13 +66,13 @@ export function EditableField({
   // Note: The check icon serves as a clear confirmation step, ensuring users review
   // their changes before locking the field again.
   return (
-    <div className="flex items-center gap-2 w-full">
+    <div className="flex items-start sm:items-center gap-2 w-full">
       <div className="flex-1 min-w-0">{children}</div>
       <button
         type="button"
         onClick={onToggleEditAction}
         disabled={disabledEditButton && !isEditing}
-        className={buttonClass}
+        className={`${buttonClass} mt-6 sm:mt-0`}
         title={buttonTitle}
       >
         {isEditing ? <Check size={16} /> : <PencilLine size={16} />}

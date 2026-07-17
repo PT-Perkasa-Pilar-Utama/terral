@@ -4,7 +4,7 @@ import { VehiclesView } from "@/features/master-data/vehicles/vehicles.view";
 import { ErrorBoundary } from "@/components/app-shell/error-boundary";
 
 export const metadata: Metadata = {
-  title: "Daftar Kendaraan | Terral",
+  title: "Daftar Kendaraan | BDS",
   description: "Halaman daftar kendaraan",
 };
 
