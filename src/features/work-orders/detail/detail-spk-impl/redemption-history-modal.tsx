@@ -145,8 +145,8 @@ export function RedemptionHistoryModal({
                           </>
                         ) : (
                           <>
-                            <div className="w-1.5 h-1.5 rounded-full border-2 border-gray-300" />
-                            <span className="text-gray-400 font-medium text-sm">
+                            <div className="w-1.5 h-1.5 rounded-full border-2 border-gray-500" />
+                            <span className="text-gray-500 font-medium text-sm">
                               Belum Terbayar
                             </span>
                           </>
