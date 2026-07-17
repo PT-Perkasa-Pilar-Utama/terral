@@ -27,6 +27,8 @@ export default function ReadyListView(): JSX.Element {
     userRole,
   } = useReadyListPresenter();
 
+  const showCreateButton = false;
+
   return (
     <PageContainer>
       <PageHeader
@@ -43,7 +45,7 @@ export default function ReadyListView(): JSX.Element {
           setDateFrom={setDateFrom}
           dateTo={dateTo}
           setDateTo={setDateTo}
-          hideCreateButton={userRole !== "fieldman_1"}
+          showCreateButton={showCreateButton}
         />
         <ListTable data={data} isLoading={isLoading} userRole={userRole} />
         <Pagination

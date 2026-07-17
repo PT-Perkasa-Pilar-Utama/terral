@@ -31,6 +31,7 @@ type EditFormData = z.infer<typeof editFormSchema>;
 type FormData = CreateFormData | EditFormData;
 
 export type UserModalProps = {
+  isOpen: boolean;
   mode: "create" | "edit";
   user: User | null;
   isSubmitting: boolean;
@@ -40,6 +41,7 @@ export type UserModalProps = {
 };
 
 export default function UserModal({
+  isOpen,
   mode,
   user,
   isSubmitting,
@@ -60,21 +62,23 @@ export default function UserModal({
   });
 
   useEffect(() => {
-    if (mode === "edit" && user) {
-      reset({
-        name: user.name,
-        username: user.username,
-        password: "",
-        role: user.role,
-      });
-    } else {
-      reset({
-        name: "",
-        username: "",
-        password: "",
-      });
+    if (isOpen) {
+      if (mode === "edit" && user) {
+        reset({
+          name: user.name,
+          username: user.username,
+          password: "",
+          role: user.role,
+        });
+      } else {
+        reset({
+          name: "",
+          username: "",
+          password: "",
+        });
+      }
     }
-  }, [mode, user, reset]);
+  }, [isOpen, mode, user, reset]);
 
   const onFormSubmit = async (data: FormData): Promise<void> => {
     let result: { error?: { code: string; message: string } } | true;
@@ -106,7 +110,7 @@ export default function UserModal({
 
   return (
     <SideModal
-      isOpen={true}
+      isOpen={isOpen}
       onClose={onClose}
       title={mode === "create" ? "Tambah User" : "Edit User"}
       subtitle="Silakan isi form di bawah dengan benar"

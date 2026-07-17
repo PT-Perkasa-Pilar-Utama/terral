@@ -13,6 +13,9 @@
   live in the React view files, not here.
 */
 @theme {
+  /* Primary Theme Color */
+  --color-primary: oklch(0.45 0.19 264);
+
   /* Brand — PBDS red. Used for the primary CTA ("Kirim", "Login"). */
   --color-brand: oklch(0.55 0.21 25);
   --color-brand-hover: oklch(0.5 0.21 25);

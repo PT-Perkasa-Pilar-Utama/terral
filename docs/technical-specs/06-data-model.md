@@ -225,7 +225,7 @@ erDiagram
 | `name`          | varchar(255) | No       | Display name in UI                                                  | `Asep Suraep`                          |
 | `username`      | varchar(100) | No       | Unique login handle. UI label: `"Username"`.                        | `asep.suraep`                          |
 | `password_hash` | varchar(255) | No       | bcrypt hash via `Bun.password`. Never returned in any API response. | `$2b$12$...`                           |
-| `role`          | varchar(50)  | No       | One of: `fieldman_1`, `fieldman_2`, `super_admin`                   | `fieldman_1`                           |
+| `role`          | varchar(50)  | No       | One of: `fieldman_1`, `fieldman_2`, `super_admin`, `cashier`        | `fieldman_1`                           |
 | `is_active`     | boolean      | No       | Soft-delete flag. `false` blocks login.                             | `true`                                 |
 | `created_at`    | timestamptz  | No       | Record creation time                                                | `2026-01-05 08:00:00+07`               |
 | `updated_at`    | timestamptz  | No       | Last update time                                                    | `2026-01-05 08:00:00+07`               |
@@ -455,17 +455,17 @@ Unique constraint: `ux_vouchers_active_per_type` on `(work_order_id, type)` wher
 
 ### VOUCHER_REDEMPTIONS
 
-Append-only. Used for the UI `"Riwayat Pencairan"` page (AC-11.06, AC-12.03, AC-12.05).
+Append-only. Backs both `"Riwayat Pencairan"` views: per-SPK from Detail SPK (AC-11.06, AC-12.03, AC-12.05) and the Cashier global list with totals (AC-28.01, AC-28.02). `"Diterima Oleh"` (driver name) is derived by joining `work_order_id` to the SPK's `driver`; `"Dicairkan Oleh"` is `redeemed_by` -> `users.name`.
 
-| Column          | Type         | Nullable | Description                                                      | Example                  |
-| --------------- | ------------ | -------- | ---------------------------------------------------------------- | ------------------------ |
-| `id`            | uuid         | No       | Primary key                                                      | `55556666-...`           |
-| `voucher_id`    | uuid FK      | No       | References `vouchers.id`                                         | `44445555-...`           |
-| `work_order_id` | uuid FK      | No       | Denormalized for fast per-SPK lookups                            | `11112222-...`           |
-| `qr_token_used` | varchar(255) | No       | The exact token that was redeemed                                | `v1.eyJ2...`             |
-| `redeemed_by`   | uuid FK      | Yes      | Null when redeemed by an anonymous QR scan from the client phone | `null`                   |
-| `redeemed_at`   | timestamptz  | No       |                                                                  | `2026-01-10 10:00:00+07` |
-| `source_ip`     | varchar(45)  | Yes      | Redemption origin IP (v4 or v6)                                  | `203.0.113.42`           |
+| Column          | Type         | Nullable | Description                                                                                                                | Example                  |
+| --------------- | ------------ | -------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| `id`            | uuid         | No       | Primary key                                                                                                                | `55556666-...`           |
+| `voucher_id`    | uuid FK      | No       | References `vouchers.id`                                                                                                   | `44445555-...`           |
+| `work_order_id` | uuid FK      | No       | Denormalized for fast per-SPK lookups                                                                                      | `11112222-...`           |
+| `qr_token_used` | varchar(255) | No       | The exact token that was redeemed                                                                                          | `v1.eyJ2...`             |
+| `redeemed_by`   | uuid FK      | Yes      | References `users.id` — the `cashier` who scanned and redeemed (US-29). Null only for legacy anonymous QR-scan redemptions | `77778888-...`           |
+| `redeemed_at`   | timestamptz  | No       |                                                                                                                            | `2026-01-10 10:00:00+07` |
+| `source_ip`     | varchar(45)  | Yes      | Redemption origin IP (v4 or v6)                                                                                            | `203.0.113.42`           |
 
 ### AUDIT_LOGS
 
@@ -497,11 +497,12 @@ Postgres fallback for the Redis-based daily counter.
 
 ## 6.3 Role Definitions
 
-| Role code     | UI label        | Default landing page   | Sidebar                                    |
-| ------------- | --------------- | ---------------------- | ------------------------------------------ |
-| `fieldman_1`  | `"Fieldman 1"`  | `/work-orders/ongoing` | Work Order (SPK)                           |
-| `fieldman_2`  | `"Fieldman 2"`  | `/work-orders/ongoing` | Work Order (SPK)                           |
-| `super_admin` | `"Super Admin"` | `/work-orders/ongoing` | Work Order (SPK), Audit Trail, Master Data |
+| Role code     | UI label        | Default landing page     | Sidebar                                    |
+| ------------- | --------------- | ------------------------ | ------------------------------------------ |
+| `fieldman_1`  | `"Fieldman 1"`  | `/work-orders/ongoing`   | Work Order (SPK)                           |
+| `fieldman_2`  | `"Fieldman 2"`  | `/work-orders/ongoing`   | Work Order (SPK)                           |
+| `super_admin` | `"Super Admin"` | `/work-orders/ongoing`   | Work Order (SPK), Audit Trail, Master Data |
+| `cashier`     | `"Kasir"`       | `"Pencairan Uang Jalan"` | Pencairan Uang Jalan (AC-27.01)            |
 
 ## 6.4 Action Permission Matrix (AC-referenced)
 
@@ -526,6 +527,15 @@ Every row cites the Acceptance Criterion that authorizes it.
 | View Audit Trail                                          | No         | No         | Yes         | AC-14.01                                                   |
 | Manage master data                                        | No         | No         | Yes         | US-17, US-18, US-19, US-20, US-21, US-22, US-23 (Sprint 4) |
 
+Cashier actions are scoped to voucher redemption only — Cashier has no row in the work-order or master-data actions above (all `No`).
+
+| Cashier action                                       | Cashier | AC reference                 |
+| ---------------------------------------------------- | ------- | ---------------------------- |
+| Scan voucher QR (resolve to `"Informasi Voucher"`)   | Yes     | AC-29.01, AC-29.02           |
+| Redeem voucher (records `redeemed_by`)               | Yes     | AC-29.03 to AC-29.08         |
+| View global `"Riwayat Pencairan"` (list + totals)    | Yes     | AC-28.01, AC-28.02           |
+| Any SPK create / edit / process / master-data action | No      | US-27 (redemption-only role) |
+
 ## 6.5 Field-Level Edit Permission on Work Orders (AC-referenced)
 
 Edit permission depends on role AND current status.
@@ -534,22 +544,22 @@ Edit permission depends on role AND current status.
 
 Source of truth: AC-10.02 (Fieldman 1) and AC-10.03 (Super Admin).
 
-| Field                     | Fieldman 1   | Fieldman 2 | Super Admin | Note                                                             |
-| ------------------------- | ------------ | ---------- | ----------- | ---------------------------------------------------------------- |
-| `work_order_number`       | No (auto)    | No         | No          | Permanently locked (generator-owned)                             |
-| `order_date`              | Yes          | N/A        | Yes         | AC-10.02                                                         |
-| `order_type`              | No (SA only) | N/A        | Yes         | AC-10.02 (Super Admin Only)                                      |
-| `customer_id`             | Yes          | N/A        | Yes         | AC-10.02                                                         |
-| `material_id`             | Yes          | N/A        | Yes         | AC-10.02. Mandatory when `order_type = 'trucking_material'`      |
-| `origin_location_id`      | Yes          | N/A        | Yes         | AC-10.02. Triggers `travel_allowance_amount` relookup.           |
-| `destination_location_id` | Yes          | N/A        | Yes         | AC-10.02. Triggers `travel_allowance_amount` relookup.           |
-| `vehicle_type`            | Yes          | N/A        | Yes         | AC-10.02                                                         |
-| `vehicle_id`              | Yes          | N/A        | Yes         | AC-10.02                                                         |
-| `driver_id`               | Yes          | N/A        | Yes         | AC-10.02                                                         |
-| `delivery_note_number`    | Yes          | N/A        | Yes         | AC-10.02. Re-validate uniqueness on save.                        |
-| `delivery_order_number`   | Yes          | N/A        | Yes         | AC-10.02. Re-validate uniqueness on save.                        |
-| `has_travel_allowance`    | No (SA only) | N/A        | Yes         | AC-10.02 (Super Admin Only) + AC-10.06 (read-only once redeemed) |
-| `travel_allowance_amount` | No (SA only) | N/A        | Yes         | AC-10.02 (Super Admin Only) + AC-10.06 (read-only once redeemed) |
+| Field                     | Fieldman 1   | Fieldman 2 | Super Admin | Note                                                                                                       |
+| ------------------------- | ------------ | ---------- | ----------- | ---------------------------------------------------------------------------------------------------------- |
+| `work_order_number`       | No (auto)    | No         | No          | Permanently locked (generator-owned)                                                                       |
+| `order_date`              | Yes          | N/A        | Yes         | AC-10.02                                                                                                   |
+| `order_type`              | No (SA only) | N/A        | Yes         | AC-10.02 (Super Admin Only)                                                                                |
+| `customer_id`             | Yes          | N/A        | Yes         | AC-10.02                                                                                                   |
+| `material_id`             | Yes          | N/A        | Yes         | AC-10.02. Mandatory when `order_type = 'trucking_material'`                                                |
+| `origin_location_id`      | Yes          | N/A        | Yes         | AC-10.02. Triggers `travel_allowance_amount` relookup.                                                     |
+| `destination_location_id` | Yes          | N/A        | Yes         | AC-10.02. Triggers `travel_allowance_amount` relookup.                                                     |
+| `vehicle_type`            | Yes          | N/A        | Yes         | AC-10.02                                                                                                   |
+| `vehicle_id`              | Yes          | N/A        | Yes         | AC-10.02                                                                                                   |
+| `driver_id`               | Yes          | N/A        | Yes         | AC-10.02                                                                                                   |
+| `delivery_note_number`    | Yes          | N/A        | Yes         | AC-10.02. Re-validate uniqueness on save.                                                                  |
+| `delivery_order_number`   | Yes          | N/A        | Yes         | AC-10.02. Re-validate uniqueness on save.                                                                  |
+| `has_travel_allowance`    | Yes          | N/A        | Yes         | AC-10.02: `"Uang Jalan Dimuka"` checkbox is toggleable by Fieldman. AC-10.06 (locked once redeemed)        |
+| `travel_allowance_amount` | No (SA only) | N/A        | Yes         | AC-10.02: `"Uang Jalan Dimuka"` nominal is read-only, Super Admin Only. AC-10.06 (read-only once redeemed) |
 
 Fieldman 2 does not have an `"Edit SPK"` entry point on Ongoing (their action is `"Selesai"` per AC-13.06).
 
@@ -578,7 +588,7 @@ Source of truth: AC-07.04.
 
 Source of truth: AC-10.04 (Super Admin Section I), AC-10.07 (Fieldman 2 Section II + III).
 
-- Section I (`"Detail SPK 1"`) is editable by Super Admin only; same column permissions as Section I under `ongoing` above, with the exception that `has_travel_allowance`, `travel_allowance_amount`, and `additional_travel_allowance_amount` remain editable even if the vouchers have been redeemed (updates only the stored columns in the database, leaving the redeemed voucher's records untouched) (AC-10.04, AC-10.05).
+- Section I (`"Detail SPK 1"`) is editable by Super Admin only; same column permissions as Section I under `ongoing` above, except that `has_travel_allowance`, `travel_allowance_amount`, and `additional_travel_allowance_amount` are strictly read-only once status is `done` (AC-10.04, AC-10.05).
 - Section II (volume fields) and Section III (attachments) are editable by both Fieldman 2 and Super Admin via per-field pencil or per-file change actions (AC-10.07).
 
 ## 6.6 Cascade and Deletion Rules

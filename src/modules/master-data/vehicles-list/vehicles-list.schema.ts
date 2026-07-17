@@ -26,6 +26,10 @@ export const vehiclesListQuerySchema = z.object({
       const parsed = parseInt(val, 10);
       return isNaN(parsed) || parsed < 1 ? 20 : parsed;
     }),
+  exclude_ongoing: z
+    .string()
+    .optional()
+    .transform((val) => val === "true"),
 });
 
 export type VehiclesListQuery = z.infer<typeof vehiclesListQuerySchema>;
@@ -44,6 +48,7 @@ export const MOCK_RESPONSE: vehiclesListResponse = {
       id: "e3a4e10f-2c8b-4a01-9a0d-1d2f00003001",
       plate_number: "B 9898 AKK",
       vehicle_type: "internal",
+      vehicle_category: "DTT BU",
       capacity: "12 ton",
       is_active: true,
       created_at: "2026-01-05T08:00:00+07:00",

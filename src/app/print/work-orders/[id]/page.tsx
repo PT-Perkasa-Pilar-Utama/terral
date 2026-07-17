@@ -1,17 +1,17 @@
-"use client";
-
 import type { JSX } from "react";
-import { use } from "react";
-import { usePrintWorkOrderPresenter } from "@/features/print/print-document.presenter";
-import { PrintDocumentView } from "@/features/print/print-document.view";
+import type { Metadata } from "next";
+import { ClientPage } from "./client";
 
-export default function PrintWorkOrderPage({
+export const metadata: Metadata = {
+  title: "Cetak Surat Jalan | BDS",
+  description: "Halaman cetak surat jalan",
+};
+
+export default async function Page({
   params,
 }: {
   params: Promise<{ id: string }>;
-}): JSX.Element {
-  const { id } = use(params);
-  const presenter = usePrintWorkOrderPresenter(id);
-
-  return <PrintDocumentView {...presenter} />;
+}): Promise<JSX.Element> {
+  const { id } = await params;
+  return <ClientPage id={id} />;
 }

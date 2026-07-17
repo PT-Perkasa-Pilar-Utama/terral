@@ -102,4 +102,6 @@ export type VoucherRedemptionRepositoryRow = {
   status: "active" | "invalidated" | "redeemed";
   redeemedAt: Date | null;
   redeemedByName: string | null;
+  workOrderNumber: string;
+  receivedByName: string;
 };

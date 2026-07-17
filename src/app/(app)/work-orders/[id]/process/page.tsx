@@ -1,5 +1,11 @@
 import { ErrorBoundary } from "@/components/app-shell/error-boundary";
+import type { Metadata } from "next";
 import { ProcessSpkView } from "@/features/work-orders/process/process-spk.view";
+
+export const metadata: Metadata = {
+  title: "Proses SPK | BDS",
+  description: "Halaman proses spk",
+};
 
 export default async function Page({
   params,

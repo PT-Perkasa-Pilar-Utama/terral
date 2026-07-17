@@ -36,14 +36,25 @@ function buildCsp(nonce: string): string {
   // execute their own children without each one needing a fresh nonce.
   // React's dev-mode runtime uses `eval()` to reconstruct cross-realm stack
   // traces; production never does. We allow `'unsafe-eval'` only in dev.
+  // `'wasm-unsafe-eval'` is required in both dev and prod to compile the
+  // zxing-wasm module used by the QR scanner on the Kasir "Pencairan Uang
+  // Jalan" page (FE-S4-14). Unlike `'unsafe-eval'`, it only permits
+  // WebAssembly compilation, not arbitrary string-to-code eval, so it stays
+  // enabled in production.
   const scriptSrc = IS_DEV
-    ? `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'unsafe-eval'`
-    : `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`;
+    ? `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'unsafe-eval' 'wasm-unsafe-eval'`
+    : `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'wasm-unsafe-eval'`;
   return [
     "default-src 'self'",
     "img-src 'self' data: blob: https://*.amazonaws.com",
     "media-src 'self' blob:",
+    // zxing-wasm fetches its .wasm binary from jsdelivr's fastly-fronted
+    // origin at runtime (FE-S4-14 QR scanner).
     "connect-src 'self' https://*.amazonaws.com",
+    // zxing-wasm decodes frames inside a blob-based Web Worker. Without an
+    // explicit worker-src, browsers fall back to default-src, which does not
+    // include blob: and blocks worker creation.
+    "worker-src 'self' blob:",
     "style-src 'self' 'unsafe-inline'",
     scriptSrc,
     "frame-ancestors 'self'",

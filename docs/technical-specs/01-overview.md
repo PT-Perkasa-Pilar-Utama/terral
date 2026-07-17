@@ -24,14 +24,14 @@ Phase 1 in-scope items grouped by the module that owns them. Out-of-scope items 
 - Username + password login, no email.
 - JWT access token in an `HttpOnly` cookie for browser API calls; bearer tokens remain supported for non-browser clients. Refresh token in a separate `HttpOnly` cookie.
 - Logout invalidates the refresh token.
-- Three roles: Fieldman 1, Fieldman 2, Super Admin.
+- Four roles: Fieldman 1, Fieldman 2, Super Admin, Cashier. The Cashier is a voucher-redemption-only role (scan QR, view `"Riwayat Pencairan"`); no SPK or master-data access.
 
 ### Work Order (SPK)
 
 - `"Create SPK"` form with master-data autocomplete, uniqueness validation on `"No. Surat Jalan"` and `"Nomor DO"`, and conditional mandatory fields driven by `"Jenis Order"`.
 - Draft-save to browser local storage via the `"Simpan"` button. Server submit via the `"Kirim"` button (see [05-module-definitions.md §5.8](05-module-definitions.md)).
 - Status pipeline: `ongoing -> ready_to_process -> done`. Display-number prefix on `done`.
-- `"Edit SPK"` scoped per role + status. Super Admin can edit every field; Fieldman 1 cannot edit `"Jenis Order"` or `"Uang Jalan Dimuka"` (AC-10.02).
+- `"Edit SPK"` scoped per role + status. Super Admin can edit every field; Fieldman cannot edit `"Jenis Order"` and cannot edit the `"Uang Jalan Dimuka"` nominal (Super Admin only), though Fieldman may toggle the `"Uang Jalan Dimuka"` checkbox (AC-10.02).
 - `"Proses SPK"` three-section flow with per-field pencil edits and per-section `"Save"` plus footer `"Kirim"`.
 - `"Uang Jalan Tambahan"`, issued by Super Admin on SPKs whose primary voucher is redeemed.
 
@@ -39,7 +39,8 @@ Phase 1 in-scope items grouped by the module that owns them. Out-of-scope items 
 
 - Print HTML for SPK (2 copies per AC-04.01) and voucher (1 copy, with QR).
 - Reprint voucher increments `reprint_count` and keeps same QR (AC-26.02). QR is only refreshed when QR-relevant fields change (Nominal UJ, Nama Sopir, Nomor Kendaraan, Alamat Asal, Alamat Tujuan).
-- QR redeem callback moves the voucher to `redeemed` and hides the reprint action.
+- Cashier scans a voucher QR in-app: a scan lookup resolves the token to `"Informasi Voucher"`, then redeem moves the voucher to `redeemed`, records the redeeming Cashier, flips the SPK voucher status to `"Terbayar"`, and hides the reprint action (US-29).
+- `"Riwayat Pencairan"`: a global redemption list with totals is the Cashier landing page (US-28); the same data, scoped to one SPK, appears in Detail SPK (AC-11.06).
 - Print HTML for `"Uang Jalan Tambahan"` voucher is independent of the primary voucher.
 
 ### Storage
@@ -74,7 +75,7 @@ Phase 1 in-scope items grouped by the module that owns them. Out-of-scope items 
 ## 1.3 User Base
 
 - Total users: under 100. Role shares are not fixed and will shift with the organization; no approximate count per role is promised.
-- All three roles land on `/work-orders/ongoing` after login.
+- Fieldman 1, Fieldman 2, and Super Admin land on `/work-orders/ongoing` after login; Cashier lands on `"Pencairan Uang Jalan"` (AC-27.01).
 
 ## 1.4 Business Workflow Summary
 
@@ -98,13 +99,22 @@ Fieldman 2:
   click "Selesai"                                # transitions ongoing to ready_to_process
   OPEN proses work order
   fill section II volume:
-    loading_volume_tons, unloading_volume_tons, density, completion_date
-    loading_volume_m3 = loading_volume_tons / density
-    unloading_volume_m3 = unloading_volume_tons / density
+    loading_volume_tons, unloading_volume_tons, density_tons, density_m3, completion_date
+    loading_volume_m3 = loading_volume_tons * density_m3 / density_tons
+    unloading_volume_m3 = unloading_volume_tons * density_m3 / density_tons
     volume_difference_tons = loading_volume_tons - unloading_volume_tons
+    volume_difference_m3 = volume_difference_tons * density_m3 / density_tons
   fill section III attachments (4 mandatory + optional "others")
   click "Kirim"                                   # transitions ready_to_process to done
   display_number assigned: <order_type>.<vehicle_type>.<work_order_number>
+
+Cashier:
+  LOGIN -> land on "Riwayat Pencairan"             # global redemption list + totals
+  click "Scan Voucher"
+  scan voucher QR -> resolve token to "Informasi Voucher"
+  confirm redeem:
+    voucher.status = redeemed, redeemed_by = cashier, redeemed_at = now()
+    SPK voucher pill: "Belum Terbayar" -> "Terbayar"
 ```
 
 ## 1.5 Assumptions and Known Constraints

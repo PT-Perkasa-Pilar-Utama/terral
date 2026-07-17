@@ -1,6 +1,9 @@
 import { db } from "@/db/client";
 import { NotFoundError, UnprocessableEntityError, DomainError } from "@/lib/errors";
-import { findActiveTravelAllowanceRate } from "@/modules/master-data/master-data.repository";
+import {
+  findActiveTravelAllowanceRate,
+  findVehicleCategoryById,
+} from "@/modules/master-data/master-data.repository";
 import { auditService } from "@/modules/audit/audit.service";
 import { signQrToken } from "@/lib/qr";
 import { findWorkOrderDetailById, updateWorkOrderFields } from "../work-orders.repository";
@@ -66,7 +69,9 @@ export async function updateService(
       const toggledToTrue = payload.has_travel_allowance === true && !currentWo.hasTravelAllowance;
 
       if ((locChanged || toggledToTrue) && payload.travel_allowance_amount === undefined) {
-        const rate = await findActiveTravelAllowanceRate(originId, destId);
+        const vehicleId = payload.vehicle_id ?? currentWo.vehicle.id;
+        const categoryId = await findVehicleCategoryById(vehicleId);
+        const rate = await findActiveTravelAllowanceRate(originId, destId, categoryId ?? undefined);
         if (!rate) {
           throw new UnprocessableEntityError(
             "TRAVEL_ALLOWANCE_MAPPING_MISSING",

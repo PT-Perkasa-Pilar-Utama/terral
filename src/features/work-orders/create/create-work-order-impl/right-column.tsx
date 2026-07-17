@@ -58,6 +58,7 @@ export function RightColumn({
             label="Nopol Kendaraan"
             placeholder="Ketik no. polisi kendaraan..."
             resource="vehicles"
+            filter={{ exclude_ongoing: "true" }}
             displayKey="plate_number"
             value={field.value ?? ""}
             initialLabel={draftLabels.vehicle_id}
@@ -81,6 +82,7 @@ export function RightColumn({
             label="Nama Sopir"
             placeholder="Ketik nama sopir..."
             resource="drivers"
+            filter={{ exclude_ongoing: "true" }}
             value={field.value ?? ""}
             initialLabel={draftLabels.driver_id}
             onChange={(id, row) => {
@@ -127,7 +129,7 @@ export function RightColumn({
             type="checkbox"
             aria-label="Uang Jalan Dimuka"
             checked={hasTravelAllowance}
-            className="w-5 h-5 accent-red-600 cursor-pointer rounded border-gray-300 shrink-0"
+            className="w-5 h-5 accent-primary cursor-pointer rounded border-gray-300 shrink-0"
             {...form.register("has_travel_allowance")}
           />
 

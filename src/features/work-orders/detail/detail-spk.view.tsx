@@ -46,7 +46,7 @@ function VoucherHeaderSlot({
         </Badge>
       )}
       {additionalVoucher && (
-        <Badge variant={VOUCHER_STATUS_VARIANT[additionalVoucher.status]} className="ml-2">
+        <Badge variant={VOUCHER_STATUS_VARIANT[additionalVoucher.status]}>
           <Circle size={8} strokeWidth={4} className="mr-1.5" />
           Voucher Tambahan {VOUCHER_STATUS_PILL_LABEL[additionalVoucher.status]}
         </Badge>

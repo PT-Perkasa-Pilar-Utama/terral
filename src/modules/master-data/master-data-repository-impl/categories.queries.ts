@@ -1,8 +1,9 @@
 import { db } from "@/db/client";
 import { categories } from "@/db/schema";
 import type { CategoryRow } from "@/db/schema";
-import { eq, and, ilike } from "drizzle-orm";
-import type { QueryClient } from "../master-data.repository";
+import { eq, and, ilike, sql } from "drizzle-orm";
+import type { QueryClient, Tx } from "../master-data.repository";
+import { CATEGORY_TYPE_SORT_ORDER } from "@terral/shared";
 
 /**
  * Resolve a category by its type and name or ID (exact, case-insensitive).
@@ -45,9 +46,108 @@ export async function findCategories(
     conditions.push(eq(categories.type, params.type));
   }
 
+  const sortSqlChunks = [sql`CASE ${categories.type}`];
+  for (const [type, rank] of Object.entries(CATEGORY_TYPE_SORT_ORDER)) {
+    sortSqlChunks.push(sql`WHEN ${type} THEN ${rank}`);
+  }
+  sortSqlChunks.push(sql`ELSE 99 END`);
+  const sortOrderSql = sql.join(sortSqlChunks, sql` `);
+
   return await client
     .select()
     .from(categories)
     .where(conditions.length > 0 ? and(...conditions) : undefined)
-    .orderBy(categories.name);
+    .orderBy(sortOrderSql, categories.name);
+}
+
+export async function findCategoryById(
+  id: string,
+  tx?: QueryClient,
+): Promise<CategoryRow | undefined> {
+  const client = tx ?? db;
+  const [row] = await client.select().from(categories).where(eq(categories.id, id)).limit(1);
+  return row;
+}
+
+export async function findCategoryByTypeAndName(
+  type: string,
+  name: string,
+  tx?: QueryClient,
+): Promise<CategoryRow | undefined> {
+  const client = tx ?? db;
+  const [row] = await client
+    .select()
+    .from(categories)
+    .where(
+      and(eq(categories.type, type), ilike(categories.name, name), eq(categories.isActive, true)),
+    )
+    .limit(1);
+  return row;
+}
+
+export async function insertCategory(
+  input: { type: string; name: string },
+  tx: Tx,
+): Promise<CategoryRow> {
+  const [row] = await tx
+    .insert(categories)
+    .values({
+      type: input.type,
+      name: input.name,
+      isActive: true,
+    })
+    .returning();
+
+  if (!row) {
+    throw new Error("Failed to insert category");
+  }
+  return row;
+}
+
+export async function updateCategory(
+  id: string,
+  patch: { type?: string; name?: string },
+  tx: Tx,
+): Promise<CategoryRow> {
+  const [row] = await tx
+    .update(categories)
+    .set({
+      ...patch,
+      updatedAt: new Date(),
+    })
+    .where(eq(categories.id, id))
+    .returning();
+
+  if (!row) {
+    throw new Error("Failed to update category");
+  }
+  return row;
+}
+
+export async function deleteCategory(id: string, tx: Tx): Promise<CategoryRow> {
+  const [current] = await tx
+    .select({ name: categories.name })
+    .from(categories)
+    .where(eq(categories.id, id))
+    .limit(1);
+
+  const suffix = `_d_${Date.now().toString(36)}`;
+  const updatedName = current
+    ? current.name.slice(0, 50 - suffix.length) + suffix
+    : `del_${id.slice(0, 10)}`;
+
+  const [row] = await tx
+    .update(categories)
+    .set({
+      name: updatedName,
+      isActive: false,
+      updatedAt: new Date(),
+    })
+    .where(eq(categories.id, id))
+    .returning();
+
+  if (!row) {
+    throw new Error("Failed to delete category");
+  }
+  return row;
 }

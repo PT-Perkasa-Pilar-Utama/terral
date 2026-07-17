@@ -6,6 +6,7 @@ import {
 import { NotFoundError } from "@/lib/errors";
 import { presignedGetUrl } from "@/lib/s3";
 import type { WorkOrderDetail } from "../work-orders.schema";
+import { resolveVoucherNumber } from "@/lib/voucher-number";
 
 const toIsoString = (d: Date | null | undefined): string | null => {
   return d ? d.toISOString() : null;
@@ -95,16 +96,30 @@ export async function detailService(workOrderId: string): Promise<WorkOrderDetai
     .filter((r) => r.status === "redeemed")
     .reduce((sum, r) => sum + Math.round(parseFloat(r.amount)), 0);
 
-  const mappedRedemptions = redemptions.map((r) => ({
-    id: r.id,
-    type: r.type,
-    amount: Math.round(parseFloat(r.amount)),
-    reprint_count: r.reprintCount,
-    issued_at: r.issuedAt.toISOString(),
-    status: r.status,
-    redeemed_at: toIsoString(r.redeemedAt),
-    redeemed_by_name: r.redeemedByName,
-  }));
+  const mappedRedemptions = (() => {
+    const additionalVouchersAsc = [...redemptions]
+      .filter((r) => r.type === "additional")
+      .sort((a, b) => a.issuedAt.getTime() - b.issuedAt.getTime());
+
+    return redemptions
+      .filter((r) => r.status !== "invalidated")
+      .map((r) => {
+        const voucherNumber = resolveVoucherNumber(r, additionalVouchersAsc);
+
+        return {
+          id: r.id,
+          type: r.type,
+          voucher_number: voucherNumber,
+          amount: Math.round(parseFloat(r.amount)),
+          reprint_count: r.reprintCount,
+          issued_at: r.issuedAt.toISOString(),
+          status: r.status,
+          redeemed_at: toIsoString(r.redeemedAt),
+          received_by_name: r.receivedByName,
+          redeemed_by_name: r.redeemedByName,
+        };
+      });
+  })();
 
   return {
     id: row.id,

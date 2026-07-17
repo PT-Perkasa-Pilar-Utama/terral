@@ -175,7 +175,23 @@ Client scans the QR. Voucher status transitions to `redeemed`. UI label for the 
 
 ### Terbayar / Belum Terbayar
 
-UI labels for voucher status. `"Terbayar"` = `status = 'redeemed'`. `"Belum Terbayar"` = `status in ('active', 'invalidated')`.
+UI labels for voucher status. `"Terbayar"` = `status = 'redeemed'`. `"Belum Terbayar"` = `status = 'active'`. `"Dibatalkan"` = `status = 'invalidated'`.
+
+### Riwayat Pencairan
+
+`"Redemption History"`. Two views over `voucher_redemptions`: a per-SPK panel opened from Detail SPK (AC-11.06) and the Cashier global list with roll-up totals (`GET /documents/voucher-redemptions`, US-28). The Cashier's post-login landing page.
+
+### Scan Voucher
+
+Cashier action that opens the device camera to read a voucher QR (AC-29.01). On decode, the scan lookup resolves the token to `"Informasi Voucher"`.
+
+### Informasi Voucher
+
+The read-only voucher summary the Cashier sees after scanning, before confirming redemption: Nama Sopir, No. Kendaraan, Lokasi Asal, Lokasi Tujuan, Tanggal Cetak, Total Uang Jalan (AC-29.02). Served by `GET /documents/vouchers/scan`.
+
+### Dicairkan Oleh / Diterima Oleh
+
+Redemption-history columns. `"Dicairkan Oleh"` = the Cashier who scanned/redeemed (`voucher_redemptions.redeemed_by -> users.name`). `"Diterima Oleh"` = the driver who received the cash (the SPK's `driver.name`).
 
 ## 4. Roles and Access
 
@@ -184,6 +200,9 @@ UI labels for voucher status. `"Terbayar"` = `status = 'redeemed'`. `"Belum Terb
 | `"Fieldman 1"`  | `fieldman_1`  | `role`    |
 | `"Fieldman 2"`  | `fieldman_2`  | `role`    |
 | `"Super Admin"` | `super_admin` | `role`    |
+| `"Kasir"`       | `cashier`     | `role`    |
+
+`"Kasir"` is a voucher-redemption-only role: it scans voucher QR codes to redeem `"Uang Jalan"` and views `"Riwayat Pencairan"`. It has no access to SPK or master data. Lands on `"Pencairan Uang Jalan"` after login (AC-27.01).
 
 ### RBAC
 
@@ -269,30 +288,31 @@ The project methodology. Four sprints. Tasks pre-assigned by the Tech Lead at sp
 
 Quick reference used by the UI to turn English column names into Bahasa Indonesia labels.
 
-| Column                               | UI Label                             |
-| ------------------------------------ | ------------------------------------ |
-| `work_order_number`                  | `"No. SPK"`                          |
-| `display_number`                     | `"No. SPK"` (with prefix in Done)    |
-| `order_date`                         | `"Tanggal Order"`                    |
-| `completion_date`                    | `"Tanggal Selesai"`                  |
-| `order_type`                         | `"Jenis Order"`                      |
-| `customer_id`                        | `"Nama Pelanggan"`                   |
-| `material_id`                        | `"Nama Material"`                    |
-| `origin_location_id`                 | `"Lokasi Asal"`                      |
-| `destination_location_id`            | `"Lokasi Tujuan"`                    |
-| `vehicle_type`                       | `"Jenis Kendaraan"`                  |
-| `vehicle_id` / `plate_number`        | `"Nopol Kendaraan"`                  |
-| `driver_id` / driver `name`          | `"Nama Sopir"`                       |
-| `delivery_note_number`               | `"No. Surat Jalan"`                  |
-| `delivery_order_number`              | `"Nomor DO"`                         |
-| `has_travel_allowance`               | `"Uang Jalan Dimuka"` (checkbox)     |
-| `travel_allowance_amount`            | `"Uang Jalan Dimuka"` (amount)       |
-| additional voucher amount            | `"Uang Jalan Tambahan"`              |
-| `loading_volume_tons`                | `"Volume Loading"` (Tonase column)   |
-| `unloading_volume_tons`              | `"Volume Unloading"`                 |
-| `loading_volume_m3`                  | `"Volume Loading"` (Kubikasi column) |
-| `unloading_volume_m3`                | `"Volume Unloading"`                 |
-| `volume_difference_tons`             | `"Selisih Volume"` (Tonase)          |
-| `volume_difference_m3`               | `"Selisih Volume"` (Kubikasi)        |
-| `status = 'redeemed'`                | `"Terbayar"`                         |
-| `status in ('active','invalidated')` | `"Belum Terbayar"`                   |
+| Column                        | UI Label                             |
+| ----------------------------- | ------------------------------------ |
+| `work_order_number`           | `"No. SPK"`                          |
+| `display_number`              | `"No. SPK"` (with prefix in Done)    |
+| `order_date`                  | `"Tanggal Order"`                    |
+| `completion_date`             | `"Tanggal Selesai"`                  |
+| `order_type`                  | `"Jenis Order"`                      |
+| `customer_id`                 | `"Nama Pelanggan"`                   |
+| `material_id`                 | `"Nama Material"`                    |
+| `origin_location_id`          | `"Lokasi Asal"`                      |
+| `destination_location_id`     | `"Lokasi Tujuan"`                    |
+| `vehicle_type`                | `"Jenis Kendaraan"`                  |
+| `vehicle_id` / `plate_number` | `"Nopol Kendaraan"`                  |
+| `driver_id` / driver `name`   | `"Nama Sopir"`                       |
+| `delivery_note_number`        | `"No. Surat Jalan"`                  |
+| `delivery_order_number`       | `"Nomor DO"`                         |
+| `has_travel_allowance`        | `"Uang Jalan Dimuka"` (checkbox)     |
+| `travel_allowance_amount`     | `"Uang Jalan Dimuka"` (amount)       |
+| additional voucher amount     | `"Uang Jalan Tambahan"`              |
+| `loading_volume_tons`         | `"Volume Loading"` (Tonase column)   |
+| `unloading_volume_tons`       | `"Volume Unloading"`                 |
+| `loading_volume_m3`           | `"Volume Loading"` (Kubikasi column) |
+| `unloading_volume_m3`         | `"Volume Unloading"`                 |
+| `volume_difference_tons`      | `"Selisih Volume"` (Tonase)          |
+| `volume_difference_m3`        | `"Selisih Volume"` (Kubikasi)        |
+| `status = 'redeemed'`         | `"Terbayar"`                         |
+| `status = 'active'`           | `"Belum Terbayar"`                   |
+| `status = 'invalidated'`      | `"Dibatalkan"`                       |

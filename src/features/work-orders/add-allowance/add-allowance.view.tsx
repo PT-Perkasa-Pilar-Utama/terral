@@ -95,7 +95,7 @@ export default function AddAllowanceView({ spkId }: { spkId: string }): JSX.Elem
     return (
       <PageContainer>
         <div className="flex items-center justify-center h-screen">
-          <Loader2 className="w-8 h-8 animate-spin text-red-600" />
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
         </div>
       </PageContainer>
     );
@@ -144,7 +144,7 @@ export default function AddAllowanceView({ spkId }: { spkId: string }): JSX.Elem
                     type="checkbox"
                     checked={hasTravelAllowance}
                     disabled
-                    className="w-4 h-4 rounded border-gray-300 text-red-600 focus:ring-red-500 disabled:opacity-50"
+                    className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary disabled:opacity-50"
                   />
                   Uang jalan dimuka{" "}
                   <span className="text-gray-400 text-xs font-normal">(optional)</span>
@@ -170,7 +170,7 @@ export default function AddAllowanceView({ spkId }: { spkId: string }): JSX.Elem
                       placeholder="Masukkan nominal"
                       value={formattedAdditionalAmount}
                       onChange={(e) => handleAmountChange(e.target.value)}
-                      className="w-full border border-gray-300 rounded px-3 py-2 text-sm text-gray-900 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-colors"
+                      className="w-full border border-gray-300 rounded px-3 py-2 text-sm text-gray-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
                     />
                   </div>
                 </div>

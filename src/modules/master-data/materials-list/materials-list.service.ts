@@ -1,6 +1,7 @@
 import { findMaterials } from "../master-data.repository";
 import { getCached, setCached } from "@/lib/cache";
 import type { materialsListResponse } from "./materials-list.schema";
+import { stripDeletedSuffix } from "@/lib/utils";
 
 export type MaterialsListParams = {
   q?: string;
@@ -39,7 +40,7 @@ export async function materialsListService(
     id: row.id ?? "",
     code: row.code,
     name: row.name,
-    category: row.category,
+    category: stripDeletedSuffix(row.category),
     default_unit: parseDefaultUnit(row.defaultUnit),
     is_active: row.isActive,
     created_at: (row.createdAt ?? new Date()).toISOString(),

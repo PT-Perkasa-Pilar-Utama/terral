@@ -25,13 +25,21 @@ export function SideModal({
   cancelLabel = "Batal",
   formId,
 }: SideModalProps): JSX.Element | null {
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/20 animate-fade-in">
-      <div className="bg-white w-full max-w-md h-full shadow-2xl flex flex-col transform transition-transform animate-slide-in-right">
+    <div
+      aria-hidden={!isOpen}
+      inert={!isOpen ? true : undefined}
+      className={`fixed inset-0 z-50 flex justify-end bg-black/20 transition-opacity duration-300 ${
+        isOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+      }`}
+    >
+      <div
+        className={`bg-white w-full max-w-md h-full shadow-2xl flex flex-col transform transition-transform duration-300 ease-in-out ${
+          isOpen ? "translate-x-0" : "translate-x-full"
+        }`}
+      >
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 shrink-0">
-          <h2 className="text-lg font-bold text-red-600 uppercase">{title}</h2>
+          <h2 className="text-lg font-bold text-primary uppercase">{title}</h2>
           <button
             type="button"
             onClick={onClose}

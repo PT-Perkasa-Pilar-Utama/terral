@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useContext } from "react";
 import { customersApi } from "./customers.api";
 import { ToastContext } from "@/components/toast";
+import { downloadBlob, validateExcelFile, formatImportValidationError } from "@/lib/excel-helpers";
 import type { Customer, CustomerCreate } from "@/modules/master-data/master-data.schema";
 import { useMasterDataError } from "@/hooks/use-master-data-error";
 
@@ -26,6 +27,9 @@ export type CustomersPresenterReturn = {
   setDeletingCustomer: (customer: Customer | null) => void;
 
   isSubmitting: boolean;
+  isImporting?: boolean;
+  isExporting?: boolean;
+  isDownloading?: boolean;
   handleCreate: (
     data: CustomerCreate,
   ) => Promise<{ error?: { code: string; message: string } } | true>;
@@ -57,11 +61,11 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
   const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
   const [deletingCustomer, setDeletingCustomer] = useState<Customer | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
 
-  const [categories, setCategories] = useState<{ id: string; name: string }[]>([
-    { id: "Perusahaan", name: "Perusahaan" },
-    { id: "Perseorangan", name: "Perseorangan" },
-  ]);
+  const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
 
   const toast = useContext(ToastContext);
 
@@ -167,109 +171,58 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
   };
 
   const handleDownloadTemplate = async () => {
+    setIsDownloading(true);
     const result = await customersApi.downloadTemplate();
+    setIsDownloading(false);
     if (result.ok) {
-      const url = window.URL.createObjectURL(result.data);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "template-pelanggan.xlsx";
-      a.click();
-      window.URL.revokeObjectURL(url);
+      downloadBlob(result.data, "template-pelanggan.xlsx");
     } else {
       toast?.error("Gagal mengunduh template");
     }
   };
 
   const handleImport = async (file: File) => {
-    // Frontend validation: file size must not exceed 5 MB
-    const allowed = [
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      "application/vnd.ms-excel",
-    ];
-    const allowedExts = [".xlsx", ".xls"];
-    const ext = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
-
-    if (!allowed.includes(file.type) && !allowedExts.includes(ext)) {
-      toast?.error("File harus memiliki format Excel");
+    const validation = validateExcelFile(file);
+    if (!validation.ok) {
+      toast?.error(validation.message, 10000);
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      toast?.error("File Maksimal memiliki ukuran 5 MB");
-      return;
-    }
-
-    setIsSubmitting(true);
+    setIsImporting(true);
     const result = await customersApi.importFile(file);
-    setIsSubmitting(false);
+    setIsImporting(false);
 
     if (result.ok) {
       toast?.success("Pelanggan baru berhasil ditambahkan");
       fetchList();
     } else {
       if (result.error.code === "VALIDATION_ERROR") {
-        toast?.error(`File gagal tersimpan. ${result.error.message}`);
+        toast?.error(`File gagal tersimpan. ${result.error.message}`, 10000);
       } else if (result.error.code === "INVALID_IMPORT_DATA") {
-        const rawDetails: unknown = result.error.details;
-        const details = Array.isArray(rawDetails)
-          ? rawDetails.filter(
-              (d): d is { row?: number; key?: string; field?: string; message: string } =>
-                typeof d === "object" &&
-                d !== null &&
-                "message" in d &&
-                typeof (d as { message: unknown }).message === "string",
-            )
-          : [];
-
-        const duplicates = details.filter(
-          (d) =>
-            d.message.toLowerCase().includes("terduplikasi") ||
-            d.message.toLowerCase().includes("sudah tersimpan") ||
-            d.message.toLowerCase().includes("sudah ada di sistem") ||
-            d.message.toLowerCase().includes("terdaftar"),
-        );
-        const others = details.filter(
-          (d) =>
-            !d.message.toLowerCase().includes("terduplikasi") &&
-            !d.message.toLowerCase().includes("sudah tersimpan") &&
-            !d.message.toLowerCase().includes("sudah ada di sistem") &&
-            !d.message.toLowerCase().includes("terdaftar"),
-        );
-
-        const messages: string[] = [];
-        if (duplicates.length > 0) {
-          const rows = duplicates
-            .map((d) => {
-              let col = "";
-              if (d.field === "name") col = " (Nama Pelanggan)";
-              else if (d.field === "inisial") col = " (Inisial)";
-              else if (d.field === "categoryId") col = " (Kategori)";
-              return `Baris ${d.row ?? "N/A"}${col}`;
-            })
-            .join(", ");
-          messages.push(`Terdapat ${duplicates.length} data duplikat. Data duplikat di ${rows}.`);
-        }
-        if (others.length > 0) {
-          const otherMsg = others.map((d) => `Baris ${d.row ?? "N/A"}: ${d.message}`).join("\n");
-          messages.push(`Terdapat kesalahan format pada baris tertentu:\n${otherMsg}`);
-        }
-        toast?.error(`File gagal tersimpan. ${messages.join("\n\n") || "Format file tidak valid"}`);
+        const message = formatImportValidationError(result.error.details, {
+          name: "Nama Pelanggan",
+          inisial: "Inisial",
+          categoryId: "Kategori",
+        });
+        toast?.error(message, 10000);
+      } else if (
+        result.error.code === "INVALID_FILE_FORMAT" ||
+        result.error.code === "FILE_TOO_LARGE"
+      ) {
+        toast?.error(`File gagal tersimpan: ${result.error.message}`, 10000);
       } else {
-        const message = result.error.message || "File gagal tersimpan. Terjadi kesalahan.";
-        toast?.error(message);
+        const message = result.error.message || "File gagal tersimpan. Terjadi kesalahan sistem.";
+        toast?.error(message, 10000);
       }
     }
   };
 
   const handleExport = async () => {
+    setIsExporting(true);
     const result = await customersApi.exportData();
+    setIsExporting(false);
     if (result.ok) {
-      const url = window.URL.createObjectURL(result.data);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "data-pelanggan.xlsx";
-      a.click();
-      window.URL.revokeObjectURL(url);
+      downloadBlob(result.data, "data-pelanggan.xlsx");
     } else {
       toast?.error("Gagal mengekspor data");
     }
@@ -292,6 +245,9 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
     deletingCustomer,
     setDeletingCustomer,
     isSubmitting,
+    isImporting,
+    isExporting,
+    isDownloading,
     handleCreate,
     handleUpdate,
     handleDelete,

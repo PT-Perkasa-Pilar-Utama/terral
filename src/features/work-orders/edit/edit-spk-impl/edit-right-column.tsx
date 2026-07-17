@@ -86,6 +86,7 @@ export function EditRightColumn({
         isEditing={editingFields.has("vehicle_id")}
         canEdit={editableFields.has("vehicle_id")}
         onToggleEditAction={() => onToggleFieldAction("vehicle_id")}
+        lockedReason="Hanya Super Admin yang dapat mengedit Nopol Kendaraan"
         disabledEditButton={editingFields.size > 0 && !editingFields.has("vehicle_id")}
       >
         <Controller
@@ -97,6 +98,7 @@ export function EditRightColumn({
               label="Nopol Kendaraan"
               placeholder="Ketik no. polisi kendaraan..."
               resource="vehicles"
+              filter={{ exclude_ongoing: "true" }}
               displayKey="plate_number"
               value={field.value ?? ""}
               initialLabel={draftLabels.vehicle_id}
@@ -129,6 +131,7 @@ export function EditRightColumn({
               label="Nama Sopir"
               placeholder="Ketik nama sopir..."
               resource="drivers"
+              filter={{ exclude_ongoing: "true" }}
               value={field.value ?? ""}
               initialLabel={draftLabels.driver_id}
               disabled={!editingFields.has("driver_id")}
@@ -221,7 +224,7 @@ export function EditRightColumn({
                   checked={field.value}
                   onChange={(e) => field.onChange(e.target.checked)}
                   disabled={!editingFields.has("has_travel_allowance")}
-                  className={`w-5 h-5 accent-red-600 rounded border-gray-300 shrink-0 ${
+                  className={`w-5 h-5 accent-primary rounded border-gray-300 shrink-0 ${
                     !editingFields.has("has_travel_allowance")
                       ? "cursor-not-allowed"
                       : "cursor-pointer"
@@ -270,7 +273,7 @@ export function EditRightColumn({
       {status === "done" && userRole === "super_admin" && (
         <EditableField
           isEditing={editingFields.has("additional_travel_allowance_amount")}
-          canEdit={true}
+          canEdit={false}
           onToggleEditAction={() => onToggleFieldAction("additional_travel_allowance_amount")}
           disabledEditButton={
             editingFields.size > 0 && !editingFields.has("additional_travel_allowance_amount")

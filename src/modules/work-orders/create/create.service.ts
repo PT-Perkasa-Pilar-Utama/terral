@@ -3,7 +3,10 @@ import { ConflictError, UnprocessableEntityError } from "@/lib/errors";
 import { allocateWorkOrderNumber } from "@/lib/work-order-number";
 import { redis } from "@/lib/redis";
 import { signQrToken } from "@/lib/qr";
-import { findActiveTravelAllowanceRate } from "@/modules/master-data/master-data.repository";
+import {
+  findActiveTravelAllowanceRate,
+  findVehicleCategoryById,
+} from "@/modules/master-data/master-data.repository";
 import { auditService } from "@/modules/audit/audit.service";
 import {
   checkDeliveryNoteNumberExists,
@@ -64,9 +67,11 @@ export async function createWorkOrderService(
   // 2. Look up travel allowance rate if requested
   let allowanceAmount = 0;
   if (payload.has_travel_allowance) {
+    const categoryId = await findVehicleCategoryById(payload.vehicle_id);
     const rate = await findActiveTravelAllowanceRate(
       payload.origin_location_id,
       payload.destination_location_id,
+      categoryId ?? undefined,
     );
     if (!rate) {
       throw new UnprocessableEntityError(

@@ -31,67 +31,24 @@ type RedemptionRow = {
   status: "active" | "invalidated" | "redeemed";
   amount: number;
   receivedBy: string | null;
+  redeemedBy: string | null;
 };
 
 function buildRedemptionRows(wo: WorkOrderDetail): RedemptionRow[] {
-  const rows: RedemptionRow[] = [];
-
-  if (wo.primary_voucher) {
-    rows.push({
-      voucherType: "Voucher UJ",
-      voucherId: wo.primary_voucher.id,
-      issuedAt: wo.primary_voucher.issued_at,
-      redeemedAt: wo.primary_voucher.redeemed_at,
-      status: wo.primary_voucher.status,
-      amount: wo.travel_allowance_amount,
-      receivedBy: wo.primary_voucher.status === "redeemed" ? wo.driver.name : null,
-    });
-  }
-
-  if (wo.additional_voucher) {
-    rows.push({
-      voucherType: "Voucher UJ Tambahan",
-      voucherId: wo.additional_voucher.id,
-      issuedAt: wo.additional_voucher.issued_at,
-      redeemedAt: wo.additional_voucher.redeemed_at,
-      status: wo.additional_voucher.status,
-      amount: wo.additional_voucher.amount,
-      receivedBy: wo.additional_voucher.status === "redeemed" ? wo.driver.name : null,
-    });
-  }
-
-  return rows;
+  return wo.voucher_redemptions
+    .map((vr) => ({
+      voucherType: vr.type === "primary" ? "Voucher UJ" : "Voucher UJ Tambahan",
+      voucherId: vr.id,
+      issuedAt: vr.issued_at,
+      redeemedAt: vr.redeemed_at,
+      status: vr.status,
+      amount: vr.amount,
+      receivedBy: vr.status === "redeemed" ? wo.driver.name : null,
+      redeemedBy: vr.redeemed_by_name,
+    }))
+    .sort((a, b) => new Date(a.issuedAt).getTime() - new Date(b.issuedAt).getTime());
 }
-type TotalCardColor = "blue" | "green" | "purple";
-
-const TOTAL_CARD_COLORS: Record<TotalCardColor, { bg: string; text: string }> = {
-  blue: { bg: "bg-blue-500", text: "text-blue-500" },
-  green: { bg: "bg-green-500", text: "text-green-500" },
-  purple: { bg: "bg-purple-600", text: "text-purple-600" },
-};
-
-function TotalCard({
-  label,
-  value,
-  color,
-}: {
-  label: string;
-  value: string | number;
-  color: TotalCardColor;
-}): JSX.Element {
-  const styles = TOTAL_CARD_COLORS[color];
-  return (
-    <div className="px-4 sm:px-6 py-4 border-r border-gray-200">
-      <div className="flex flex-col">
-        <div className="flex items-center gap-2 mb-2">
-          <div className={`w-1 h-3 rounded-sm ${styles.bg}`} />
-          <span className={`text-sm font-semibold ${styles.text}`}>{label}</span>
-        </div>
-        <span className="text-2xl font-bold text-gray-800">{value}</span>
-      </div>
-    </div>
-  );
-}
+import { TotalCard } from "@/components/total-card";
 
 export function RedemptionHistoryModal({
   workOrder,
@@ -103,7 +60,7 @@ export function RedemptionHistoryModal({
   const rows = buildRedemptionRows(workOrder);
 
   const totalVoucher = rows.length;
-  const totalRedeemed = rows.filter((r) => r.status === "redeemed").length;
+  const totalRedeemed = workOrder.total_redemptions_count;
   const totalAmountRedeemed = rows
     .filter((r) => r.status === "redeemed")
     .reduce((sum, r) => sum + r.amount, 0);
@@ -130,12 +87,23 @@ export function RedemptionHistoryModal({
         <div className="space-y-4">
           <div className="border-y border-gray-200 w-full">
             <div className="grid grid-cols-1 sm:grid-cols-3 lg:max-w-3xl">
-              <TotalCard label="Total Voucher" value={totalVoucher} color="blue" />
-              <TotalCard label="Total Pencairan" value={totalRedeemed} color="green" />
+              <TotalCard
+                label="Total Voucher"
+                value={totalVoucher}
+                color="blue"
+                className="bg-blue-50"
+              />
+              <TotalCard
+                label="Total Pencairan"
+                value={totalRedeemed}
+                color="green"
+                className="bg-green-50"
+              />
               <TotalCard
                 label="Total Uang Jalan"
                 value={formatCurrency(totalAmountRedeemed)}
                 color="purple"
+                className="bg-purple-50"
               />
             </div>
           </div>
@@ -149,11 +117,12 @@ export function RedemptionHistoryModal({
                 <TableHead>Tanggal Pencairan</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Diterima Oleh</TableHead>
+                <TableHead>Dicairkan Oleh</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {rows.length === 0 ? (
-                <TableEmpty colSpan={6} message="Belum ada data voucher" />
+                <TableEmpty colSpan={7} message="Belum ada data voucher" />
               ) : (
                 rows.map((row) => (
                   <TableRow key={row.voucherId}>
@@ -176,8 +145,8 @@ export function RedemptionHistoryModal({
                           </>
                         ) : (
                           <>
-                            <div className="w-1.5 h-1.5 rounded-full border-2 border-gray-300" />
-                            <span className="text-gray-400 font-medium text-sm">
+                            <div className="w-1.5 h-1.5 rounded-full border-2 border-gray-500" />
+                            <span className="text-gray-500 font-medium text-sm">
                               Belum Terbayar
                             </span>
                           </>
@@ -185,6 +154,7 @@ export function RedemptionHistoryModal({
                       </div>
                     </TableCell>
                     <TableCell>{row.receivedBy ?? "-"}</TableCell>
+                    <TableCell>{row.redeemedBy ?? "-"}</TableCell>
                   </TableRow>
                 ))
               )}

@@ -55,3 +55,8 @@ export function formatTime(isoStr: string | null): string {
   const d = new Date(isoStr);
   return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 }
+
+export function stripDeletedSuffix(value: string | null | undefined): string {
+  if (!value) return "";
+  return value.replace(/_d_[a-z0-9]+$/, "");
+}

@@ -15,6 +15,32 @@ function getTableName(table: unknown): string {
   return "";
 }
 
+// Walks a Drizzle SQL condition tree (nested queryChunks arrays) to find the
+// bound value of an `eq(column, value)` fragment for the given column name.
+function extractEqValue(node: unknown, columnName: string): string | undefined {
+  if (!node || typeof node !== "object") return undefined;
+  if (Array.isArray(node)) {
+    const idx = node.findIndex(
+      (c) => c && typeof c === "object" && (c as { name?: unknown }).name === columnName,
+    );
+    if (idx !== -1) {
+      const valueChunk = node.find(
+        (c, i) => i > idx && c && typeof c === "object" && "encoder" in c,
+      ) as { value?: unknown } | undefined;
+      if (valueChunk) return valueChunk.value as string | undefined;
+    }
+    for (const item of node) {
+      const found = extractEqValue(item, columnName);
+      if (found !== undefined) return found;
+    }
+    return undefined;
+  }
+  if ("queryChunks" in node && Array.isArray((node as { queryChunks: unknown[] }).queryChunks)) {
+    return extractEqValue((node as { queryChunks: unknown[] }).queryChunks, columnName);
+  }
+  return undefined;
+}
+
 mock.module("@/db/client", () => {
   const selectMock = (_fields: unknown) => {
     let selectedTable = "";
@@ -37,6 +63,8 @@ mock.module("@/db/client", () => {
       return false;
     };
 
+    let lastCondition: unknown;
+
     const chain = {
       from: (table: unknown) => {
         selectedTable = getTableName(table);
@@ -45,6 +73,7 @@ mock.module("@/db/client", () => {
       innerJoin: () => chain,
       leftJoin: () => chain,
       where: (condition: unknown) => {
+        lastCondition = condition;
         const chunks =
           condition &&
           typeof condition === "object" &&
@@ -74,7 +103,12 @@ mock.module("@/db/client", () => {
       then: (onfulfilled: (value: any) => any) => {
         let result: any[] = [];
         if (selectedTable === "travel_allowance_rates") {
+          mockState.lastRateQueryCategoryId = extractEqValue(lastCondition, "vehicle_category_id");
           result = mockState.mockRates;
+        } else if (selectedTable === "vehicles") {
+          result = mockState.mockVehicleCategoryId
+            ? [{ vehicleCategoryId: mockState.mockVehicleCategoryId }]
+            : [];
         } else if (selectedTable === "work_orders") {
           if (isNoteQuery) {
             result = mockState.forceDeliveryNoteExists ? [{ id: "existing-id" }] : [];

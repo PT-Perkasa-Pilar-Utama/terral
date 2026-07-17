@@ -33,6 +33,12 @@ mock.module("@/db/client", () => ({
   },
 }));
 
+mock.module("@/lib/cache", () => ({
+  getCached: mock(() => Promise.resolve(null)),
+  setCached: mock(() => Promise.resolve()),
+  invalidateCacheNamespace: mock(() => Promise.resolve()),
+}));
+
 // Load the service AFTER mocking
 const { driversListService } = await import("./drivers-list.service");
 
@@ -45,6 +51,7 @@ describe("driversListService", () => {
 
   const MOCK_DB_ROW = {
     id: "f4a4e10f-2c8b-4a01-9a0d-1d2f00004001",
+    code: "9001",
     name: "Yusuf",
     idCardNumber: "3201011234567890",
     driverLicenseNumber: "B-0011223344",
@@ -69,6 +76,7 @@ describe("driversListService", () => {
     expect(result.data).toHaveLength(1);
     expect(result.data[0]).toEqual({
       id: MOCK_DB_ROW.id,
+      code: "9001",
       name: MOCK_DB_ROW.name,
       id_card_number: MOCK_DB_ROW.idCardNumber,
       driver_license_number: MOCK_DB_ROW.driverLicenseNumber,

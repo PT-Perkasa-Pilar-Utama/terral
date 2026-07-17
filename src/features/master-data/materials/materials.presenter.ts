@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useContext } from "react";
 import { materialsApi } from "./materials.api";
 import { ToastContext } from "@/components/toast";
-import { downloadBlob, validateExcelFile } from "./materials.helpers";
+import { downloadBlob, validateExcelFile, formatImportValidationError } from "@/lib/excel-helpers";
 import type { Material, MaterialCreate } from "@/modules/master-data/master-data.schema";
 import { useMasterDataError } from "@/hooks/use-master-data-error";
 
@@ -27,6 +27,9 @@ export type MaterialsPresenterReturn = {
   setDeletingMaterial: (material: Material | null) => void;
 
   isSubmitting: boolean;
+  isImporting?: boolean;
+  isExporting?: boolean;
+  isDownloading?: boolean;
   handleCreate: (
     data: MaterialCreate,
   ) => Promise<{ error?: { code: string; message: string } } | true>;
@@ -58,6 +61,9 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
   const [editingMaterial, setEditingMaterial] = useState<Material | null>(null);
   const [deletingMaterial, setDeletingMaterial] = useState<Material | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
 
   const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
 
@@ -164,7 +170,9 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
   };
 
   const handleDownloadTemplate = async (): Promise<void> => {
+    setIsDownloading(true);
     const result = await materialsApi.downloadTemplate();
+    setIsDownloading(false);
     if (result.ok) {
       downloadBlob(result.data, "Template Barang dan Jasa.xlsx");
     } else {
@@ -175,80 +183,44 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
   const handleImport = async (file: File): Promise<void> => {
     const validation = validateExcelFile(file);
     if (!validation.ok) {
-      toast?.error(validation.message);
+      toast?.error(validation.message, 10000);
       return;
     }
 
-    setIsSubmitting(true);
+    setIsImporting(true);
     const result = await materialsApi.importFile(file);
-    setIsSubmitting(false);
+    setIsImporting(false);
 
     if (result.ok) {
       toast?.success("Barang dan Jasa baru berhasil ditambahkan");
       await fetchList();
     } else {
       if (result.error.code === "VALIDATION_ERROR") {
-        toast?.error(`File gagal tersimpan. ${result.error.message}`);
+        toast?.error(`File gagal tersimpan. ${result.error.message}`, 10000);
       } else if (result.error.code === "INVALID_IMPORT_DATA") {
-        const rawDetails: unknown = result.error.details;
-        const details = Array.isArray(rawDetails)
-          ? rawDetails.filter(
-              (d): d is { row?: number; key?: string; field?: string; message: string } =>
-                typeof d === "object" &&
-                d !== null &&
-                "message" in d &&
-                typeof (d as { message: unknown }).message === "string",
-            )
-          : [];
-
-        const duplicates = details.filter(
-          (d) =>
-            d.message.toLowerCase().includes("terduplikasi") ||
-            d.message.toLowerCase().includes("sudah tersimpan") ||
-            d.message.toLowerCase().includes("sudah ada di sistem") ||
-            d.message.toLowerCase().includes("terdaftar"),
-        );
-        const others = details.filter(
-          (d) =>
-            !d.message.toLowerCase().includes("terduplikasi") &&
-            !d.message.toLowerCase().includes("sudah tersimpan") &&
-            !d.message.toLowerCase().includes("sudah ada di sistem") &&
-            !d.message.toLowerCase().includes("terdaftar"),
-        );
-
-        const messages: string[] = [];
-        if (duplicates.length > 0) {
-          const rows = duplicates
-            .map((d) => {
-              let col = "";
-              if (d.field === "code") col = " (Kode)";
-              else if (d.field === "name") col = " (Nama Barang/Jasa)";
-              else if (d.field === "categoryId") col = " (Kategori)";
-              else if (d.field === "defaultUnit") col = " (Satuan Standar)";
-              return `Baris ${d.row ?? "N/A"}${col}`;
-            })
-            .join(", ");
-          messages.push(`Terdapat ${duplicates.length} data duplikat. Data duplikat di ${rows}.`);
-        }
-        if (others.length > 0) {
-          const otherMsg = others.map((d) => `Baris ${d.row ?? "N/A"}: ${d.message}`).join("\n");
-          messages.push(`Terdapat kesalahan format pada baris tertentu:\n${otherMsg}`);
-        }
-        toast?.error(`File gagal tersimpan. ${messages.join("\n\n") || "Format file tidak valid"}`);
+        const message = formatImportValidationError(result.error.details, {
+          code: "Kode",
+          name: "Nama Barang/Jasa",
+          categoryId: "Kategori",
+          defaultUnit: "Satuan Standar",
+        });
+        toast?.error(message, 10000);
       } else if (
         result.error.code === "INVALID_FILE_FORMAT" ||
         result.error.code === "FILE_TOO_LARGE"
       ) {
-        toast?.error(`File tidak valid: ${result.error.message}`);
+        toast?.error(`File gagal tersimpan: ${result.error.message}`, 10000);
       } else {
         const message = result.error.message || "File gagal tersimpan. Terjadi kesalahan sistem.";
-        toast?.error(message);
+        toast?.error(message, 10000);
       }
     }
   };
 
   const handleExport = async (): Promise<void> => {
+    setIsExporting(true);
     const result = await materialsApi.exportData();
+    setIsExporting(false);
     if (result.ok) {
       downloadBlob(result.data, "data-barang-jasa.xlsx");
     } else {
@@ -273,6 +245,9 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
     deletingMaterial,
     setDeletingMaterial,
     isSubmitting,
+    isImporting,
+    isExporting,
+    isDownloading,
     handleCreate,
     handleUpdate,
     handleDelete,

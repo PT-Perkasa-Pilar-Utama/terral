@@ -1,17 +1,17 @@
-"use client";
-
 import type { JSX } from "react";
-import { use } from "react";
-import { usePrintAdditionalVoucherPresenter } from "@/features/print/print-document.presenter";
-import { PrintDocumentView } from "@/features/print/print-document.view";
+import type { Metadata } from "next";
+import { ClientPage } from "./client";
 
-export default function PrintAdditionalVoucherPage({
+export const metadata: Metadata = {
+  title: "Cetak Penambahan UJ | BDS",
+  description: "Halaman cetak penambahan uj",
+};
+
+export default async function Page({
   params,
 }: {
   params: Promise<{ id: string }>;
-}): JSX.Element {
-  const { id } = use(params);
-  const presenter = usePrintAdditionalVoucherPresenter(id);
-
-  return <PrintDocumentView {...presenter} />;
+}): Promise<JSX.Element> {
+  const { id } = await params;
+  return <ClientPage id={id} />;
 }

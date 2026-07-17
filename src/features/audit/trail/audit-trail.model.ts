@@ -36,14 +36,21 @@ export type AuditMeta = {
   total: number;
 };
 
+export type SortState = {
+  column: string | null;
+  direction: "asc" | "desc";
+};
+
 export type AuditTrailState = {
   logs: AuditLog[];
+  originalLogs: AuditLog[];
   isLoading: boolean;
   isExporting: boolean;
   error: string | null;
   exportError: string | null;
   filters: AuditFilters;
   meta: AuditMeta;
+  sort: SortState;
 };
 
 export type AuditTrailActions = {
@@ -55,4 +62,4 @@ export type AuditTrailActions = {
   searchRecordOptions: AutocompleteFetcher<RecordOptionItem>;
 };
 
-export type AuditTrailViewProps = AuditTrailState & AuditTrailActions;
+export type AuditTrailViewProps = Omit<AuditTrailState, "originalLogs"> & AuditTrailActions;

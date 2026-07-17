@@ -13,12 +13,13 @@ List or autocomplete.
 - Access: All authenticated roles.
 - Query parameters:
 
-| Param       | Type   | Default | Description                                                                 |
-| ----------- | ------ | ------- | --------------------------------------------------------------------------- |
-| `q`         | string | `""`    | Partial, case-insensitive match on `code` / `name`. Drives autocomplete.    |
-| `is_active` | string | `true`  | `"false"` returns inactive rows; any other value (or omitted) means active. |
-| `page`      | int    | `1`     | Min `1`.                                                                    |
-| `limit`     | int    | `20`    | Min `1`.                                                                    |
+| Param       | Type   | Default | Description                                                                                           |
+| ----------- | ------ | ------- | ----------------------------------------------------------------------------------------------------- |
+| `q`         | string | `""`    | Partial, case-insensitive match. Searchable fields vary by resource (see below). Drives autocomplete. |
+| `is_active` | string | `true`  | `"false"` returns inactive rows; any other value (or omitted) means active.                           |
+| `page`      | int    | `1`     | Min `1`.                                                                                              |
+| `limit`     | int    | `20`    | Min `1`.                                                                                              |
+| `sort`      | string | `asc`   | Master data default sorting is Ascending (A-Z) by natural key / name.                                 |
 
 Resource-specific query parameters are documented per subsection.
 
@@ -34,7 +35,7 @@ Response 200: standard collection envelope (`data` array + `meta` with `page`, `
 
 ### DELETE /master-data/\<resource\>/:id
 
-Soft delete; sets `is_active = false`. Historical work orders keep referencing the row.
+Soft delete; sets `is_active = false`. Historical work orders keep referencing the row. Note: Master data allows recreation of soft-deleted items. Creating a new record with the same natural key as a soft-deleted record will create a new duplicate row (the `UNIQUE` constraint must be partial: `WHERE is_active = true`).
 
 - Access: `super_admin`.
 - Response 200:
@@ -60,10 +61,12 @@ Upload an Excel file to bulk-create rows.
 
 - Access: `super_admin`.
 - Content-Type: `multipart/form-data`. Field name: `file`.
-- Validation:
+- Validation (All-or-Nothing):
   - File extension must be `.xlsx` or `.xls`. Error: `INVALID_FILE_FORMAT` 400.
   - File size ≤ 5 MB. Error: `FILE_TOO_LARGE` 400.
-  - Rows already present in the database (matched by natural key) are reported as conflicts. Error: `DUPLICATE_IMPORT_DATA` 409, body includes `conflicts` array.
+  - If the file is empty (only headers), fail the entire import.
+  - If ANY row fails validation (missing mandatory field, max length exceeded, foreign key not found in DB), fail the ENTIRE import with clear row-level errors.
+  - Rows already present in the database (matched by natural key, exactly matching including spaces) will fail the ENTIRE import. Error: `DUPLICATE_IMPORT_DATA` 409.
 - Response 201:
 
 ```json
@@ -191,11 +194,11 @@ Path: `/master-data/locations`.
 { "code": "PBI-PL01", "name": "PLANT PBI SERPONG", "type": "bidirectional" }
 ```
 
-| Field  | Type                                         | Required |
-| ------ | -------------------------------------------- | -------- |
-| `code` | string                                       | Yes      |
-| `name` | string                                       | Yes      |
-| `type` | `origin` \| `destination` \| `bidirectional` | Yes      |
+| Field  | Type                                         | Required                         |
+| ------ | -------------------------------------------- | -------------------------------- |
+| `code` | string                                       | Yes                              |
+| `name` | string                                       | Yes                              |
+| `type` | `origin` \| `destination` \| `bidirectional` | No (Defaults to `bidirectional`) |
 
 Both `name` and `code` are independently unique (AC-20.10, AC-20.11). The same error code is returned for either.
 
@@ -209,6 +212,8 @@ Errors:
 ### GET /master-data/locations query parameters
 
 In addition to the generic params:
+
+- `q`: Searches `code` and `name`.
 
 | Param  | Type   | Description                                                                                                             |
 | ------ | ------ | ----------------------------------------------------------------------------------------------------------------------- |
@@ -253,9 +258,14 @@ Path: `/master-data/suppliers`. New in Sprint 4 (US-22).
 
 Errors:
 
-| Code                      | HTTP | Condition           |
-| ------------------------- | ---- | ------------------- |
-| `DUPLICATE_SUPPLIER_NAME` | 409  | Name already exists |
+| Code                         | HTTP | Condition              |
+| ---------------------------- | ---- | ---------------------- |
+| `DUPLICATE_SUPPLIER_NAME`    | 409  | Name already exists    |
+| `DUPLICATE_SUPPLIER_INITIAL` | 409  | Initial already exists |
+
+### GET /master-data/suppliers query parameters
+
+- `q`: Searches `code`, `name`, and `inisial`.
 
 ---
 
@@ -291,6 +301,7 @@ Path: `/master-data/vehicles`.
   "length_cm": 640,
   "width_cm": 235,
   "height_cm": 170,
+  "volume_m3": 25.56,
   "supplier_id": "uuid"
 }
 ```
@@ -303,9 +314,10 @@ Path: `/master-data/vehicles`.
 | `length_cm`        | int                      | No              |                                                                                  |
 | `width_cm`         | int                      | No              |                                                                                  |
 | `height_cm`        | int                      | No              |                                                                                  |
+| `volume_m3`        | number                   | No              | Manually entered, not derived from dimensions (AC-23.02, AC-23.04)               |
 | `supplier_id`      | uuid                     | When `external` | Must be omitted or null for `internal` (AC-23.05). Error: `MISSING_SUPPLIER` 422 |
 
-`volume_m3` is computed server-side from `(length_cm × width_cm × height_cm) / 1_000_000`. Autocomplete filters out vehicles on an `ongoing` work order; reverses at `ready_to_process` (AC-06.03).
+Autocomplete filters out vehicles on an `ongoing` work order; reverses at `ready_to_process` (AC-06.03).
 
 Errors:
 
@@ -313,6 +325,10 @@ Errors:
 | ------------------------- | ---- | ---------------------------------------------- |
 | `DUPLICATE_VEHICLE_PLATE` | 409  | Plate number already registered                |
 | `MISSING_SUPPLIER`        | 422  | `vehicle_type = external` but no `supplier_id` |
+
+### GET /master-data/vehicles query parameters
+
+- `q`: Searches `plate_number`, `vehicle_category`, and `supplier_name`.
 
 ---
 
@@ -334,7 +350,7 @@ Path: `/master-data/drivers`.
 }
 ```
 
-`code` is client-supplied in format `9XXX` (AC-24.05). Must be unique.
+`code` is client-supplied, free-form (no fixed format). Must be unique.
 
 ### POST /master-data/drivers
 
@@ -348,13 +364,13 @@ Path: `/master-data/drivers`.
 }
 ```
 
-| Field                   | Type   | Required | Notes                                                     |
-| ----------------------- | ------ | -------- | --------------------------------------------------------- |
-| `code`                  | string | Yes      | Format `9XXX`. Unique. Error: `DUPLICATE_DRIVER_CODE` 409 |
-| `name`                  | string | Yes      | Unique. Error: `DUPLICATE_DRIVER_NAME` 409                |
-| `id_card_number`        | string | No       |                                                           |
-| `driver_license_number` | string | No       |                                                           |
-| `phone`                 | string | No       |                                                           |
+| Field                   | Type   | Required | Notes                                                 |
+| ----------------------- | ------ | -------- | ----------------------------------------------------- |
+| `code`                  | string | Yes      | Free-form. Unique. Error: `DUPLICATE_DRIVER_CODE` 409 |
+| `name`                  | string | Yes      | Unique. Error: `DUPLICATE_DRIVER_NAME` 409            |
+| `id_card_number`        | string | No       |                                                       |
+| `driver_license_number` | string | No       |                                                       |
+| `phone`                 | string | No       |                                                       |
 
 Availability mirrors vehicles (AC-06.02).
 
@@ -364,6 +380,10 @@ Errors:
 | ----------------------- | ---- | ------------------- |
 | `DUPLICATE_DRIVER_CODE` | 409  | Code already exists |
 | `DUPLICATE_DRIVER_NAME` | 409  | Name already exists |
+
+### GET /master-data/drivers query parameters
+
+- `q`: Searches `code`, `name`, `id_card_number`, and `driver_license_number`.
 
 ---
 
@@ -409,9 +429,13 @@ The triple `(origin, destination, vehicle_category)` must be unique where `is_ac
 
 Errors:
 
-| Code                              | HTTP | Condition                                            |
-| --------------------------------- | ---- | ---------------------------------------------------- |
-| `DUPLICATE_TRAVEL_ALLOWANCE_RULE` | 409  | Active rule for this route + category already exists |
+| Code                              | HTTP | Condition                                                            |
+| --------------------------------- | ---- | -------------------------------------------------------------------- |
+| `DUPLICATE_TRAVEL_ALLOWANCE_RULE` | 409  | Origin, destination, and vehicle category combination already exists |
+
+### GET /master-data/travel-allowance-rates query parameters
+
+- `q`: Searches `origin_location.name`, `destination_location.name`, and `vehicle_category`.
 
 ### GET /master-data/travel-allowance-rates/lookup
 
@@ -502,17 +526,19 @@ Path: `/master-data/categories`. The table and seed land in Sprint 3 (TL prep) a
 
 `type` values and their UI labels (AC-25.01):
 
-| `type`     | UI column label             |
-| ---------- | --------------------------- |
-| `customer` | Kategori Pelanggan          |
-| `supplier` | Kategori Pemasok            |
-| `material` | Kategori Barang dan Jasa    |
-| `vehicle`  | Kategori Kendaraan          |
-| `unit`     | Kategori Unit Jual dan Beli |
+| `type`     | UI column label    |
+| ---------- | ------------------ |
+| `customer` | PELANGGAN          |
+| `supplier` | PEMASOK            |
+| `material` | BARANG DAN JASA    |
+| `vehicle`  | KENDARAAN          |
+| `unit`     | UNIT JUAL DAN BELI |
 
 ### GET /master-data/categories query parameters
 
 In addition to the generic params:
+
+- `q`: Searches all fields (`name`).
 
 | Param  | Type   | Description                                |
 | ------ | ------ | ------------------------------------------ |

@@ -16,6 +16,7 @@ const formSchema = customerCreateSchema;
 export type FormData = z.infer<typeof formSchema>;
 
 export type CustomerModalProps = {
+  isOpen: boolean;
   mode: "create" | "edit";
   customer: CustomerRow | null;
   categories: { id: string; name: string }[];
@@ -25,6 +26,7 @@ export type CustomerModalProps = {
 };
 
 export default function CustomerModal({
+  isOpen,
   mode,
   customer,
   categories,
@@ -48,23 +50,25 @@ export default function CustomerModal({
   });
 
   useEffect(() => {
-    if (mode === "edit" && customer) {
-      const categoryId = categories.find(
-        (c) => c.id === customer.category || c.name === customer.category,
-      )?.id;
-      reset({
-        name: customer.name,
-        inisial: customer.inisial || "",
-        category: categoryId || customer.category || "",
-      });
-    } else {
-      reset({
-        name: "",
-        inisial: "",
-        category: "",
-      });
+    if (isOpen) {
+      if (mode === "edit" && customer) {
+        const categoryId = categories.find(
+          (c) => c.id === customer.category || c.name === customer.category,
+        )?.id;
+        reset({
+          name: customer.name,
+          inisial: customer.inisial || "",
+          category: categoryId || customer.category || "",
+        });
+      } else {
+        reset({
+          name: "",
+          inisial: "",
+          category: "",
+        });
+      }
     }
-  }, [mode, customer, categories, reset]);
+  }, [isOpen, mode, customer, categories, reset]);
 
   const onFormSubmit = async (data: FormData) => {
     const result = await onSubmit(data);
@@ -82,7 +86,7 @@ export default function CustomerModal({
 
   return (
     <SideModal
-      isOpen={true}
+      isOpen={isOpen}
       onClose={onClose}
       title={mode === "create" ? "Tambah Pelanggan Baru" : "Edit Pelanggan"}
       subtitle="Silakan isi form di bawah dengan benar"

@@ -22,6 +22,7 @@ function resolveDefaultUnitForCategory(category: string): FormData["default_unit
 }
 
 export type MaterialModalProps = {
+  isOpen: boolean;
   mode: "create" | "edit";
   material: Material | null;
   categories: { id: string; name: string }[];
@@ -31,6 +32,7 @@ export type MaterialModalProps = {
 };
 
 export default function MaterialModal({
+  isOpen,
   mode,
   material,
   categories,
@@ -55,22 +57,24 @@ export default function MaterialModal({
   });
 
   useEffect(() => {
-    if (mode === "edit" && material) {
-      reset({
-        code: material.code,
-        name: material.name,
-        category: material.category,
-        default_unit: material.default_unit,
-      });
-    } else {
-      reset({
-        code: "",
-        name: "",
-        category: "",
-        default_unit: "ton",
-      });
+    if (isOpen) {
+      if (mode === "edit" && material) {
+        reset({
+          code: material.code,
+          name: material.name,
+          category: material.category,
+          default_unit: material.default_unit,
+        });
+      } else {
+        reset({
+          code: "",
+          name: "",
+          category: "",
+          default_unit: "ton",
+        });
+      }
     }
-  }, [mode, material, reset]);
+  }, [isOpen, mode, material, reset]);
 
   const onFormSubmit = async (data: FormData): Promise<void> => {
     const payload: FormData =
@@ -89,7 +93,7 @@ export default function MaterialModal({
 
   return (
     <SideModal
-      isOpen={true}
+      isOpen={isOpen}
       onClose={onClose}
       title={mode === "create" ? "Tambah Material Baru" : "Edit Barang Jasa"}
       subtitle="Silakan isi form di bawah dengan benar"

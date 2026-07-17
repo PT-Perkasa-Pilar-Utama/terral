@@ -11,10 +11,9 @@ export type FilterBarProps = {
   dateTo: string;
   setDateTo: (val: string) => void;
   /**
-   * Hide the "Buat SPK" button. Used for Done list where Fieldman 1 should not see the create button.
    * @default false
    */
-  hideCreateButton?: boolean | undefined;
+  showCreateButton?: boolean;
 };
 
 export default function FilterBar({
@@ -24,7 +23,7 @@ export default function FilterBar({
   setDateFrom,
   dateTo,
   setDateTo,
-  hideCreateButton,
+  showCreateButton = false,
 }: FilterBarProps): JSX.Element {
   return (
     <div className="px-4 sm:px-6 flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-4">
@@ -65,7 +64,8 @@ export default function FilterBar({
           </div>
         </div>
       </div>
-      {!hideCreateButton && (
+
+      {showCreateButton && (
         <LinkButton href="/work-orders/create" variant="outline" className="w-full xl:w-auto py-2">
           <FilePlus size={16} /> Buat SPK
         </LinkButton>

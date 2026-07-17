@@ -6,11 +6,21 @@ export type InputProps = {
   error?: string | undefined;
   mandatory?: boolean | undefined;
   layout?: "vertical" | "horizontal";
+  disabledTooltip?: string | undefined;
 } & InputHTMLAttributes<HTMLInputElement>;
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   (
-    { label, error, mandatory, layout = "vertical", className = "", disabled, ...props },
+    {
+      label,
+      error,
+      mandatory,
+      layout = "vertical",
+      className = "",
+      disabled,
+      disabledTooltip,
+      ...props
+    },
     ref,
   ): JSX.Element => {
     const isHorizontal = layout === "horizontal";
@@ -33,7 +43,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           </label>
         )}
 
-        <div className="flex-1 min-w-0">
+        <div
+          className="flex-1 min-w-0"
+          title={disabled && disabledTooltip ? disabledTooltip : undefined}
+        >
           <input
             ref={ref}
             disabled={disabled}

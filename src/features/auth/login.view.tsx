@@ -4,15 +4,8 @@ import { User, Key, Eye, EyeOff, ArrowRight } from "lucide-react";
 import { useLoginPresenter } from "./login.presenter";
 
 export default function LoginView(): React.JSX.Element {
-  const {
-    form,
-    showPassword,
-    isLoading,
-    isSubmitting,
-    globalError,
-    togglePasswordVisibility,
-    onSubmit,
-  } = useLoginPresenter();
+  const { form, showPassword, isLoading, isSubmitting, togglePasswordVisibility, onSubmit } =
+    useLoginPresenter();
 
   const {
     register,
@@ -22,7 +15,7 @@ export default function LoginView(): React.JSX.Element {
   if (isLoading) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-slate-50">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-red-600" />
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-primary" />
       </div>
     );
   }
@@ -34,38 +27,31 @@ export default function LoginView(): React.JSX.Element {
         {/* Row 1 */}
         <div className="border-b border-r border-gray-200" />
         <div className="border-b border-r border-gray-200" />
-        <div className="border-b border-gray-200" />
+        <div className="border-b border-gray-200 bg-gray-100" />
         {/* Row 2 */}
-        <div className="border-b border-r border-gray-200" />
+        <div className="border-b border-r border-gray-200 bg-gray-100" />
         <div className="border-b border-r border-gray-200" />
         <div className="border-b border-gray-200" />
         {/* Row 3 (Tengah - di belakang form) */}
         <div className="border-b border-r border-gray-200" />
-        <div className="border-b border-r border-gray-200" />
+        <div className="border-b border-r border-gray-200 bg-gray-100" />
         <div className="border-b border-gray-200" />
         {/* Row 4 */}
         <div className="border-b border-r border-gray-200" />
         <div className="border-b border-r border-gray-200" />
-        <div className="border-b border-gray-200" />
+        <div className="border-b border-gray-200 bg-gray-100" />
         {/* Row 5 (Paling bawah - tanpa border bottom) */}
-        <div className="border-r border-gray-200" />
+        <div className="border-r border-gray-200 bg-gray-100" />
         <div className="border-r border-gray-200" />
         <div className="" />
       </div>
 
       {/* ── Card centered on top of grid ── */}
       <div className="relative z-10 flex items-center justify-center h-full p-4">
-        <div className="w-full max-w-[500px] bg-white px-12 py-12 border border-red-500">
+        <div className="w-full max-w-[500px] bg-white px-6 py-8 sm:px-12 sm:py-12 border-2 border-primary">
           {/* Heading */}
-          <h1 className="text-[28px] font-bold text-red-600 tracking-tight mb-1">Welcome back,</h1>
+          <h1 className="text-[28px] font-bold text-primary tracking-tight mb-1">Welcome back,</h1>
           <p className="text-slate-500 text-sm mb-8">Please enter your detail to login.</p>
-
-          {/* Global Error */}
-          {globalError && (
-            <div className="mb-6 p-3 bg-red-50 text-red-600 text-sm font-medium rounded border border-red-200 text-center">
-              {globalError}
-            </div>
-          )}
 
           <form action="#" method="POST" onSubmit={onSubmit} className="space-y-5">
             {/* Username */}

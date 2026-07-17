@@ -2,6 +2,7 @@ import { findActiveCustomers } from "../master-data.repository";
 import { exportToExcel } from "../bulk/bulk.utils";
 import { auditService } from "@/modules/audit/audit.service";
 import { db } from "@/db/client";
+import { stripDeletedSuffix } from "@/lib/utils";
 
 export type CustomersExportServiceInput = {
   actorId: string;
@@ -13,12 +14,12 @@ export async function customersExportService(input: CustomersExportServiceInput)
 
   return await db.transaction(async (tx) => {
     const list = await findActiveCustomers(tx);
-    const headers = ["Kode", "Nama Pelanggan", "Inisial", "Kategori"];
+    const headers = ["Kode", "Nama Pelanggan", "Kategori", "Inisial"];
     const rows = list.map((c) => ({
       Kode: c.code,
       "Nama Pelanggan": c.name,
+      Kategori: stripDeletedSuffix(c.category),
       Inisial: c.inisial,
-      Kategori: c.category,
     }));
 
     const buffer = await exportToExcel("Pelanggan", headers, rows);

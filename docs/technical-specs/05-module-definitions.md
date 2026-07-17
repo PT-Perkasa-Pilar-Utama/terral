@@ -341,7 +341,7 @@ Rules:
 | Work Orders | `modules/work-orders/` | SPK CRUD, status transitions, work-order-number generation, travel allowance lookup, additional allowance, attachments |
 | Audit       | `modules/audit/`       | Audit log helper (imported by other services), Audit Trail query, XLSX export                                          |
 | Storage     | `modules/storage/`     | S3 upload, presigned download                                                                                          |
-| Documents   | `modules/documents/`   | QR token lifecycle, SPK + voucher print HTML, redeem callback                                                          |
+| Documents   | `modules/documents/`   | QR token lifecycle, SPK + voucher print HTML, Cashier scan lookup + redeem, global `"Riwayat Pencairan"` list          |
 | Master Data | `modules/master-data/` | Sub-modules for customers, materials, locations, vehicles, drivers, travel-allowance-rates, users                      |
 | Health      | `modules/health/`      | `/health`, `/health/db`, `/health/redis`, `/health/s3`, `/health/services`                                             |
 
@@ -375,15 +375,19 @@ Each work order holds at most one active primary voucher (`type = primary`) and 
 ```mermaid
 stateDiagram-v2
     [*] --> active : Voucher issued (QR token generated)
-    active --> redeemed : Client scans QR (POST /documents/vouchers/:id/redeem)
+    active --> invalidated : QR-relevant field changed (fresh QR issued)
+    active --> redeemed : Cashier scans QR and confirms (POST /documents/vouchers/:id/redeem)
     redeemed --> [*]
+    invalidated --> [*]
 ```
 
 Rules:
 
 - QR tokens are single-use, signed with HMAC-SHA256 over `voucher.id + nonce`, scoped by server secret (`QR_HMAC_SECRET`).
 - Reprint (POST /documents/vouchers/:id/reprint) is allowed only while the voucher is `active`. **Per AC-26.02, simple reprint does NOT change the QR token — only increments `reprint_count`.** QR token is refreshed only when QR-relevant fields change (Nominal Uang Jalan, Nama Sopir, Nomor Kendaraan, Alamat Asal, Alamat Tujuan).
-- Redeeming is allowed only while the voucher is `active`. An already-redeemed voucher cannot be reprinted; the `"Reprint Voucher UJ"` menu item disappears.
+- Redemption is a Cashier action (US-29). The Cashier scans the QR in-app; `GET /documents/vouchers/scan` resolves the token to `"Informasi Voucher"`, then `POST /documents/vouchers/:id/redeem` sets `redeemed`, stamps `redeemed_by = <cashier>`, and flips the Detail SPK pill to `"Terbayar"` (AC-29.03, AC-29.05).
+- Redeeming is allowed only while the voucher is `active`. Redeeming an already-`redeemed` voucher returns `ALREADY_REDEEMED` (`"Voucher uang jalan sudah dicairkan"`, AC-29.06); an `invalidated` token or a non-voucher QR returns `NOT_FOUND`/`QR_INVALIDATED` (`"Voucher uang jalan tidak ditemukan"`, AC-29.07, AC-29.08). An already-redeemed voucher cannot be reprinted; the `"Reprint Voucher UJ"` menu item disappears.
+- Every redemption is exposed in `"Riwayat Pencairan"` for all roles — the Cashier global list (`GET /documents/voucher-redemptions`, US-28) and the per-SPK panel in `GET /work-orders/:id` (AC-29.04).
 - Primary and additional vouchers redeem independently (AC-12.05).
 
 ## 5.8 The `"Simpan"` and `"Kirim"` Contract (localStorage draft pattern)
@@ -476,7 +480,7 @@ Four mandatory single-file categories and one multi-file open category (`others`
 
 ### 5.10.6 Role Landing Page
 
-All three roles land on `/work-orders/ongoing` after login. Sidebar shows Work Order (SPK) for everyone, plus Audit Trail and Master Data for Super Admin.
+Fieldman 1, Fieldman 2, and Super Admin land on `/work-orders/ongoing` after login; their sidebar shows Work Order (SPK), plus Audit Trail and Master Data for Super Admin. The `cashier` role lands on `"Pencairan Uang Jalan"` and its sidebar shows only that page — no SPK or master-data access (AC-27.01, US-27).
 
 ### 5.10.7 Audit Log Write Discipline
 

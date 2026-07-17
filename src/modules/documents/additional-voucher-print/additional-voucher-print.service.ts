@@ -51,7 +51,7 @@ export async function additionalVoucherPrintService(
   // 5. Format currency (Rp. X,XXX.-) with comma separators, and redirect URL
   const formattedAmount = `Rp. ${Number(activeVoucher.amount).toLocaleString("en-US")}.-`;
   const redirectUrl = `${baseUrl}/api/v1/documents/vouchers/${activeVoucher.id}/redeem?t=${activeVoucher.qrToken}`;
-  const printDateStr = formatDateDDMMYYYY(new Date().toISOString());
+  const printDateStr = formatDateDDMMYYYY(activeVoucher.issuedAt.toISOString());
 
   // 6. Generate QR Code SVG string inline
   const qrSvg = await QRCode.toString(redirectUrl, {
@@ -93,7 +93,7 @@ export async function additionalVoucherPrintService(
       .voucher-title {
         font-size: 16px;
         font-weight: 800;
-        color: #c21a1a;
+        color: #1a4bd6;
         margin: 0 0 10px 0;
         letter-spacing: 0.05em;
         border-bottom: 2px dashed #e2e8f0;
@@ -149,7 +149,7 @@ export async function additionalVoucherPrintService(
       .warning-text {
         font-size: 12px;
         font-weight: 800;
-        color: #c21a1a;
+        color: #1a4bd6;
         text-transform: uppercase;
         margin-top: 10px;
         letter-spacing: 0.05em;
@@ -199,7 +199,7 @@ export async function additionalVoucherPrintService(
         <tr>
           <td class="label">Nilai</td>
           <td class="separator">:</td>
-          <td class="value" style="color: #c21a1a; font-size: 16px;">${formattedAmount}</td>
+          <td class="value" style="color: #1a4bd6; font-size: 16px;">${formattedAmount}</td>
         </tr>
         <tr>
           <td class="label">Tanggal Cetak</td>

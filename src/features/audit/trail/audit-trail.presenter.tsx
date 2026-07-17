@@ -11,12 +11,7 @@ import type {
 } from "./audit-trail.model";
 import { getAuditLogs, exportAuditLogs, getRecordOptions } from "./audit-trail-api";
 
-type SortState = {
-  column: string | null;
-  direction: "asc" | "desc";
-};
-
-type PresenterState = AuditTrailState & { sort: SortState };
+type PresenterState = AuditTrailState;
 
 const DEFAULT_FILTERS: AuditFilters = {
   module: "work_orders",
@@ -33,13 +28,14 @@ const isRecord = (val: unknown): val is Record<string, unknown> =>
 export function AuditTrailPresenter(): JSX.Element {
   const [state, setState] = useState<PresenterState>({
     logs: [],
+    originalLogs: [],
     isLoading: true,
     isExporting: false,
     error: null,
     exportError: null,
     filters: DEFAULT_FILTERS,
     sort: { column: null, direction: "asc" },
-    meta: { page: 1, limit: 20, total: 0 },
+    meta: { page: 1, limit: 10, total: 0 },
   });
 
   const fetchAuditLogs = useCallback(async (filters: AuditFilters, page: number, limit: number) => {
@@ -51,8 +47,10 @@ export function AuditTrailPresenter(): JSX.Element {
       setState((prev) => ({
         ...prev,
         logs: result.data.data,
+        originalLogs: result.data.data,
         meta: { page, limit, total: result.data.meta.total },
         isLoading: false,
+        sort: { column: null, direction: "asc" },
       }));
     } else {
       setState((prev) => ({
@@ -113,7 +111,16 @@ export function AuditTrailPresenter(): JSX.Element {
   const handleSort = useCallback((column: string) => {
     setState((prev) => {
       const isSameColumn = prev.sort.column === column;
-      const direction = isSameColumn && prev.sort.direction === "asc" ? "desc" : "asc";
+
+      let direction: "asc" | "desc" | null = "asc";
+      if (isSameColumn) {
+        if (prev.sort.direction === "asc") direction = "desc";
+        else if (prev.sort.direction === "desc") direction = null;
+      }
+
+      if (direction === null) {
+        return { ...prev, sort: { column: null, direction: "asc" }, logs: prev.originalLogs };
+      }
 
       const getValue = (obj: AuditLog, path: string): string => {
         const value = path.split(".").reduce<unknown>((acc, key) => {
@@ -123,7 +130,7 @@ export function AuditTrailPresenter(): JSX.Element {
         return String(value ?? "");
       };
 
-      const sorted = [...prev.logs].sort((a, b) => {
+      const sorted = [...prev.originalLogs].sort((a, b) => {
         const aVal = getValue(a, column);
         const bVal = getValue(b, column);
         return direction === "asc" ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
@@ -150,6 +157,7 @@ export function AuditTrailPresenter(): JSX.Element {
       exportError={state.exportError}
       filters={state.filters}
       meta={state.meta}
+      sort={state.sort}
       onFilterChange={handleFilterChange}
       onExportExcel={() => void handleExportExcel()}
       onSort={handleSort}

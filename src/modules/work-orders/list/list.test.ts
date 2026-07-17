@@ -14,6 +14,7 @@ mock.module("@/db/client", () => {
       leftJoin: () => queryMock,
       orderBy: () => queryMock,
       limit: () => queryMock,
+      as: () => queryMock,
       where: (_clause: unknown) => {
         if (isCountSelect) {
           return Promise.resolve([{ total: mockTotalCount }]);
@@ -31,7 +32,9 @@ mock.module("@/db/client", () => {
   return {
     db: {
       select: selectMock,
-      transaction: (fn: (tx: unknown) => unknown) => fn({ select: selectMock }),
+      selectDistinctOn: selectMock,
+      transaction: (fn: (tx: unknown) => unknown) =>
+        fn({ select: selectMock, selectDistinctOn: selectMock }),
     },
   };
 });

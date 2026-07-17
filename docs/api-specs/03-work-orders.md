@@ -232,21 +232,25 @@ Response 200 (abbreviated):
       {
         "id": "uuid",
         "type": "primary",
+        "voucher_number": "V-260110-0017",
         "amount": 500000,
         "reprint_count": 0,
         "issued_at": "2026-01-10T09:15:00+07:00",
         "status": "redeemed",
         "redeemed_at": "2026-01-10T10:00:00+07:00",
-        "redeemed_by_name": "Dedi"
+        "received_by_name": "Dadan Mukthar",
+        "redeemed_by_name": "Kasir A"
       },
       {
         "id": "uuid",
         "type": "additional",
+        "voucher_number": "V-260110-0017-T1",
         "amount": 100000,
         "reprint_count": 0,
         "issued_at": "2026-01-10T12:30:00+07:00",
         "status": "active",
         "redeemed_at": null,
+        "received_by_name": "Dadan Mukthar",
         "redeemed_by_name": null
       }
     ],
@@ -262,6 +266,8 @@ Response 200 (abbreviated):
 
 `volume` and `attachments` are null or empty until Fieldman 2 fills Section II and III. Category labels for the UI come from the mapping in [../technical-specs/06-data-model.md §`WORK_ORDER_ATTACHMENTS`](../technical-specs/06-data-model.md).
 
+`voucher_redemptions` plus the `total_*` fields back the per-SPK `"Riwayat Pencairan"` panel opened from Detail SPK (AC-11.06). Each row maps to a table column: `type` -> `"Jenis Voucher"` (`"Voucher UJ"` / `"Voucher UJ Tambahan"`), `voucher_number` -> `"No. Voucher"`, `issued_at` -> `"Tanggal Cetak"`, `redeemed_at` -> `"Tanggal Pencairan"`, `status` -> `"Terbayar"`/`"Belum Terbayar"`, `received_by_name` -> `"Diterima Oleh"` (driver), `redeemed_by_name` -> `"Dicairkan Oleh"` (the Kasir who redeemed). Voucher status pills follow AC-11.04/AC-11.05. The same shape is served, unscoped to a single SPK, by `GET /documents/voucher-redemptions` for the Kasir global `"Riwayat Pencairan"` (US-28); see [04-documents.md](04-documents.md).
+
 ## PATCH /work-orders/:id
 
 Edit the work order. Accepts a partial payload. Maps to the `"Edit SPK"` `"Kirim"` click, after `"Simpan"` stored the draft to `localStorage`.
@@ -273,7 +279,7 @@ Server behavior:
 - Rejects fields outside the caller's role-and-status edit scope with `403 FORBIDDEN` and lists the disallowed fields in `details[]`. See [../technical-specs/06-data-model.md §6.5](../technical-specs/06-data-model.md).
 - Re-validates uniqueness on `delivery_note_number` and `delivery_order_number` if present.
 - If `origin_location_id` or `destination_location_id` change and `has_travel_allowance = true`, re-lookup `travel_allowance_amount` (AC-03.03 behavior).
-- If the work order's primary voucher is `status = 'redeemed'`, any attempt to change `has_travel_allowance` or `travel_allowance_amount` returns `403 FORBIDDEN` (unless the work order's status is `done`, in which case Super Admin is permitted to edit `has_travel_allowance`, `travel_allowance_amount`, and `additional_travel_allowance_amount` directly for historical correction; this only updates the database columns and leaves the vouchers' redemption records untouched).
+- If the work order's primary voucher is `status = 'redeemed'`, any attempt to change `has_travel_allowance` or `travel_allowance_amount` returns `403 FORBIDDEN`. No roles are permitted to edit `has_travel_allowance`, `travel_allowance_amount`, or `additional_travel_allowance_amount` once the status is `done`.
 - Writes audit log per changed field (AC-10.16).
 
 Response 200:

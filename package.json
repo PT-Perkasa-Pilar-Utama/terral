@@ -1,6 +1,6 @@
 {
   "name": "terral",
-  "version": "0.12.8",
+  "version": "0.13.5",
   "private": true,
   "description": "Logistic Mine Application for PT Bangun Djaya Sentosa",
   "workspaces": [
@@ -33,21 +33,25 @@
     "e2e:smoke": "maestro test --headless --screen-size 1280x1024 --include-tags smoke e2e/maestro",
     "e2e:flow": "maestro test --headless --screen-size 1280x1024",
     "e2e:headed": "maestro test --screen-size 1280x1024 e2e/maestro",
-    "prepare": "husky"
+    "prepare": "husky",
+    "postinstall": "bun run scripts/copy-zxing-wasm.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "5.2.2",
     "@terral/shared": "workspace:*",
+    "@yudiel/react-qr-scanner": "^2.6.0",
     "drizzle-orm": "0.45.2",
     "exceljs": "^4.4.0",
     "jose": "5.9.6",
     "lucide-react": "1.3.0",
     "next": "16.2.6",
+    "nextjs-toploader": "^3.9.17",
     "pino": "10.3.1",
     "qrcode": "1.5.4",
     "react": "19.2.6",
     "react-dom": "19.2.6",
     "react-hook-form": "7.75.0",
+    "xlsx": "^0.18.5",
     "zod": "4.4.3"
   },
   "devDependencies": {

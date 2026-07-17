@@ -11,12 +11,13 @@ import type { LoginInput } from "./login.schema";
 import { apiFetch } from "@/lib/api-client";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
+import type { Role } from "@terral/shared";
 
 type LoginUser = {
   id: string;
   name: string;
   username: string;
-  role: "fieldman_1" | "fieldman_2" | "super_admin";
+  role: Role;
 };
 
 export type LoginPresenter = {
@@ -24,7 +25,6 @@ export type LoginPresenter = {
   showPassword: boolean;
   isLoading: boolean;
   isSubmitting: boolean;
-  globalError: string | null;
   togglePasswordVisibility: () => void;
   onSubmit: (e?: BaseSyntheticEvent) => Promise<void>;
 };
@@ -37,7 +37,6 @@ export function useLoginPresenter(): LoginPresenter {
 
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  const [globalError, setGlobalError] = useState<string | null>(null);
 
   const form = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
@@ -47,14 +46,17 @@ export function useLoginPresenter(): LoginPresenter {
   useEffect(() => {
     if (isLoading) return;
     if (user === null) return;
-    router.replace("/work-orders/ongoing");
+    if (user.role === "cashier") {
+      router.replace("/voucher-redemption");
+    } else {
+      router.replace("/work-orders/ongoing");
+    }
   }, [isLoading, user, router]);
 
   const togglePasswordVisibility = (): void => setShowPassword((prev) => !prev);
 
   const onSubmit = async (data: LoginInput): Promise<void> => {
     setIsSubmitting(true);
-    setGlobalError(null);
 
     try {
       const res = await apiFetch<{
@@ -71,11 +73,9 @@ export function useLoginPresenter(): LoginPresenter {
         login(res.data.access_token, res.data.user);
       } else {
         toast.error("Username atau Password Anda Salah");
-        setGlobalError("Username atau Password Anda Salah");
       }
     } catch {
       toast.error("Username atau Password Anda Salah");
-      setGlobalError("Username atau Password Anda Salah");
     } finally {
       setIsSubmitting(false);
     }
@@ -86,7 +86,6 @@ export function useLoginPresenter(): LoginPresenter {
     showPassword,
     isLoading,
     isSubmitting,
-    globalError,
     togglePasswordVisibility,
     onSubmit: form.handleSubmit(onSubmit),
   };

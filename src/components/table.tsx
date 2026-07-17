@@ -1,5 +1,5 @@
 import type { JSX, ReactNode, ThHTMLAttributes, TdHTMLAttributes, ComponentProps } from "react";
-import { Loader2, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
+import { Loader2, ArrowUpDown, ArrowUp, ArrowDown, Inbox } from "lucide-react";
 import Link from "next/link";
 
 export function Table({
@@ -27,7 +27,7 @@ export function TableHeader({ children }: { children: ReactNode }): JSX.Element 
 }
 
 export function TableBody({ children }: { children: ReactNode }): JSX.Element {
-  return <tbody className="divide-y divide-gray-200">{children}</tbody>;
+  return <tbody>{children}</tbody>;
 }
 
 export function TableRow({
@@ -37,7 +37,13 @@ export function TableRow({
   children: ReactNode;
   className?: string;
 }): JSX.Element {
-  return <tr className={`hover:bg-gray-100 transition-colors ${className}`}>{children}</tr>;
+  return (
+    <tr
+      className={`border-b border-gray-200 last:border-b-0 hover:bg-gray-100 transition-colors ${className}`}
+    >
+      {children}
+    </tr>
+  );
 }
 
 export function TableHead({
@@ -72,8 +78,8 @@ export function TableSortHead({
       >
         {children}
         {!isActive && <ArrowUpDown size={14} className="text-gray-400" />}
-        {isActive && sortOrder === "asc" && <ArrowUp size={14} className="text-red-500" />}
-        {isActive && sortOrder === "desc" && <ArrowDown size={14} className="text-red-500" />}
+        {isActive && sortOrder === "asc" && <ArrowUp size={14} className="text-primary" />}
+        {isActive && sortOrder === "desc" && <ArrowDown size={14} className="text-primary" />}
       </div>
     </th>
   );
@@ -104,14 +110,22 @@ export function TableLoading({ colSpan }: { colSpan: number }): JSX.Element {
 export function TableEmpty({
   colSpan,
   message = "Data tidak ditemukan",
+  subMessage = "Tidak ada data yang tersedia untuk ditampilkan saat ini.",
 }: {
   colSpan: number;
   message?: string;
+  subMessage?: string;
 }): JSX.Element {
   return (
     <tr>
-      <td colSpan={colSpan} className="p-8 text-center text-gray-500">
-        {message}
+      <td colSpan={colSpan} className="p-8 text-center">
+        <div className="flex flex-col items-center justify-center space-y-1">
+          <div className="flex items-center justify-center w-16 h-16 rounded-full bg-gray-50 border border-gray-100">
+            <Inbox className="w-12 h-12 text-gray-400" strokeWidth={1.5} />
+          </div>
+          <div className="text-gray-700 font-medium text-base">{message}</div>
+          {subMessage && <div className="text-sm text-gray-500 max-w-sm">{subMessage}</div>}
+        </div>
       </td>
     </tr>
   );

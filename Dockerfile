@@ -17,6 +17,7 @@ WORKDIR /build
 # source changes but the lockfile does not.
 COPY package.json bun.lock ./
 COPY packages/shared/package.json packages/shared/package.json
+COPY scripts/ ./scripts/
 RUN bun install --frozen-lockfile
 
 # Copy the rest of the source tree (filtered by .dockerignore).

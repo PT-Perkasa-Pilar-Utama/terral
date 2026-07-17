@@ -6,9 +6,10 @@ import { useAuth } from "@/hooks/use-auth";
 
 const ROLE_WHITELIST: Record<string, string[]> = {
   "/work-orders": ["fieldman_1", "fieldman_2", "super_admin"],
-  "/audit-trail": ["fieldman_1", "fieldman_2", "super_admin"],
+  "/audit": ["super_admin"],
   "/master-data": ["super_admin"],
   "/users": ["super_admin"],
+  "/voucher-redemption": ["cashier"],
 };
 
 function getUserRole(userObj: unknown): string | null {
@@ -41,14 +42,18 @@ export function AuthGuard({ children }: { children: React.ReactNode }): React.JS
     const currentRole = getUserRole(user);
 
     if (allowedRoles && (!currentRole || !allowedRoles.includes(currentRole))) {
-      router.replace("/work-orders/ongoing");
+      if (currentRole === "cashier") {
+        router.replace("/voucher-redemption");
+      } else {
+        router.replace("/work-orders/ongoing");
+      }
     }
   }, [user, isLoading, isMounted, pathname, router]);
 
   if (!isMounted || isLoading) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-slate-50">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-red-600" />
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-primary" />
       </div>
     );
   }
