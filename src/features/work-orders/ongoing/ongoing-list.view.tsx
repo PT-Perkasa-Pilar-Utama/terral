@@ -28,6 +28,8 @@ export default function OngoingListView(): JSX.Element {
     refetch,
   } = useOngoingListPresenter();
 
+  const showCreateButton = userRole === "fieldman_1";
+
   return (
     <PageContainer>
       <PageHeader parentTitle="WORK ORDER MANAGEMENT (SPK)" title="ONGOING" hideBackButton={true} />
@@ -40,7 +42,7 @@ export default function OngoingListView(): JSX.Element {
           setDateFrom={setDateFrom}
           dateTo={dateTo}
           setDateTo={setDateTo}
-          hideCreateButton={userRole !== "fieldman_1"}
+          showCreateButton={showCreateButton}
         />
         <ListTable
           data={data}
