@@ -6,30 +6,14 @@
 // utilities (`.brand()`, custom refinements, etc.) live here.
 import { z } from "zod";
 
-const customErrorMap = (...args: unknown[]) => {
-  const issue = args[0] as { code?: string; options?: string[] };
-  const ctx = args[1] as { defaultError?: string } | undefined;
-
-  if (issue.code === "invalid_enum_value" && issue.options) {
-    return {
-      message: `Pilihan tidak valid: diharapkan salah satu dari (${issue.options.join(" & ")})`,
-    };
+const customErrorMap: z.core.$ZodErrorMap = (issue) => {
+  if (issue.code === "invalid_value" && Array.isArray(issue.values)) {
+    return `Pilihan tidak valid: diharapkan salah satu dari (${issue.values.join(" & ")})`;
   }
-  if (issue.code === "invalid_union_discriminator" && issue.options) {
-    return {
-      message: `Pilihan tidak valid: diharapkan salah satu dari (${issue.options.join(" & ")})`,
-    };
+  if (issue.code === "invalid_union" && issue.discriminator && Array.isArray(issue.options)) {
+    return `Pilihan tidak valid: diharapkan salah satu dari (${issue.options.join(" & ")})`;
   }
-
-  // Custom fallback to intercept Zod's internal "Invalid option: expected one of "
-  if (ctx && ctx.defaultError && ctx.defaultError.includes("Invalid option: expected one of")) {
-    const options = ctx.defaultError.replace("Invalid option: expected one of ", "");
-    return {
-      message: `Pilihan tidak valid: diharapkan salah satu dari (${options.replace(/\|/g, "&").replace(/'/g, "")})`,
-    };
-  }
-
-  return { message: ctx?.defaultError ?? "Format tidak valid" };
+  return undefined;
 };
 
 z.setErrorMap(customErrorMap);

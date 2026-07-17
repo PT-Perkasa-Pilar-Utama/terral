@@ -62,4 +62,4 @@ export type AuditTrailActions = {
   searchRecordOptions: AutocompleteFetcher<RecordOptionItem>;
 };
 
-export type AuditTrailViewProps = AuditTrailState & AuditTrailActions;
+export type AuditTrailViewProps = Omit<AuditTrailState, "originalLogs"> & AuditTrailActions;
