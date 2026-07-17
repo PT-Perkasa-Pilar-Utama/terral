@@ -151,7 +151,6 @@ export function AuditTrailPresenter(): JSX.Element {
   return (
     <AuditTrailView
       logs={state.logs}
-      originalLogs={state.originalLogs}
       isLoading={state.isLoading}
       isExporting={state.isExporting}
       error={state.error}
