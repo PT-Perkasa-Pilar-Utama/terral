@@ -62,10 +62,10 @@ describe("display number prefix tables", () => {
 });
 
 describe("voucher state machine labels", () => {
-  it("uses 'Terbayar' for redeemed and 'Belum Terbayar' for active or invalidated", () => {
+  it("uses 'Terbayar' for redeemed, 'Belum Terbayar' for active, and 'Dibatalkan' for invalidated", () => {
     expect(VOUCHER_STATUS_PILL_LABEL.redeemed).toBe("Terbayar");
     expect(VOUCHER_STATUS_PILL_LABEL.active).toBe("Belum Terbayar");
-    expect(VOUCHER_STATUS_PILL_LABEL.invalidated).toBe("Belum Terbayar");
+    expect(VOUCHER_STATUS_PILL_LABEL.invalidated).toBe("Dibatalkan");
   });
 
   it("voucher type enum accepts primary and additional", () => {

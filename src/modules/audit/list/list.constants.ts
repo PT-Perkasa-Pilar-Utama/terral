@@ -92,5 +92,5 @@ export const VALUE_TRANSLATION_MAP: Record<string, string> = {
   done: "Done",
   active: "Belum Terbayar",
   redeemed: "Terbayar",
-  invalidated: "Belum Terbayar",
+  invalidated: "Dibatalkan",
 };

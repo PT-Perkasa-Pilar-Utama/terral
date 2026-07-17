@@ -101,22 +101,24 @@ export async function detailService(workOrderId: string): Promise<WorkOrderDetai
       .filter((r) => r.type === "additional")
       .sort((a, b) => a.issuedAt.getTime() - b.issuedAt.getTime());
 
-    return redemptions.map((r) => {
-      const voucherNumber = resolveVoucherNumber(r, additionalVouchersAsc);
+    return redemptions
+      .filter((r) => r.status !== "invalidated")
+      .map((r) => {
+        const voucherNumber = resolveVoucherNumber(r, additionalVouchersAsc);
 
-      return {
-        id: r.id,
-        type: r.type,
-        voucher_number: voucherNumber,
-        amount: Math.round(parseFloat(r.amount)),
-        reprint_count: r.reprintCount,
-        issued_at: r.issuedAt.toISOString(),
-        status: r.status,
-        redeemed_at: toIsoString(r.redeemedAt),
-        received_by_name: r.receivedByName,
-        redeemed_by_name: r.redeemedByName,
-      };
-    });
+        return {
+          id: r.id,
+          type: r.type,
+          voucher_number: voucherNumber,
+          amount: Math.round(parseFloat(r.amount)),
+          reprint_count: r.reprintCount,
+          issued_at: r.issuedAt.toISOString(),
+          status: r.status,
+          redeemed_at: toIsoString(r.redeemedAt),
+          received_by_name: r.receivedByName,
+          redeemed_by_name: r.redeemedByName,
+        };
+      });
   })();
 
   return {
