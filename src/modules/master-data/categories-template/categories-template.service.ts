@@ -12,7 +12,7 @@ export async function categoriesTemplateService(): Promise<Buffer> {
       ws.getCell(i, 1).dataValidation = {
         type: "list",
         allowBlank: true,
-        formulae: ['"supplier,customer,material,vehicle,unit"'],
+        formulae: ['"PEMASOK,PELANGGAN,BARANG DAN JASA,KENDARAAN,UNIT JUAL DAN BELI"'],
         showInputMessage: true,
         promptTitle: "Jenis Kategori",
         prompt: "Pilih jenis kategori dari daftar.",
