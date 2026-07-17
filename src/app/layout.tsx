@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import NextTopLoader from "nextjs-toploader";
 import { AuthProvider } from "@/hooks/use-auth";
 import { ToastProvider } from "@/components/toast";
 import "./globals.css";
@@ -25,6 +26,7 @@ export default async function RootLayout({
   return (
     <html lang="id" suppressHydrationWarning>
       <body>
+        <NextTopLoader showSpinner={false} />
         <AuthProvider>
           <ToastProvider>{children}</ToastProvider>
         </AuthProvider>
