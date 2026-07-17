@@ -27,6 +27,8 @@ export default function DoneListView(): JSX.Element {
     userRole,
   } = useDoneListPresenter();
 
+  const showCreateButton = false;
+
   return (
     <PageContainer>
       <PageHeader parentTitle="WORK ORDER MANAGEMENT (SPK)" title="DONE" hideBackButton={true} />
@@ -39,7 +41,7 @@ export default function DoneListView(): JSX.Element {
           setDateFrom={setDateFrom}
           dateTo={dateTo}
           setDateTo={setDateTo}
-          hideCreateButton={userRole !== "fieldman_1"}
+          showCreateButton={showCreateButton}
         />
         <ListTable data={data} isLoading={isLoading} userRole={userRole} />
         <Pagination
