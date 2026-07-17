@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ProcessSpkView } from "@/features/work-orders/process/process-spk.view";
 
 export const metadata: Metadata = {
-  title: "Proses SPK | Terral",
+  title: "Proses SPK | BDS",
   description: "Halaman proses spk",
 };
 

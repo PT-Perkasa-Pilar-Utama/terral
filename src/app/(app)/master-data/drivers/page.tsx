@@ -4,7 +4,7 @@ import { DriversView } from "@/features/master-data/drivers/drivers.view";
 import { ErrorBoundary } from "@/components/app-shell/error-boundary";
 
 export const metadata: Metadata = {
-  title: "Daftar Supir | Terral",
+  title: "Daftar Supir | BDS",
   description: "Halaman daftar supir",
 };
 

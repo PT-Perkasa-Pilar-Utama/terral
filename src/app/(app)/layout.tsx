@@ -43,7 +43,7 @@ export default function AppLayout({ children }: AppLayoutProps): React.JSX.Eleme
                 onClick={() => setSidebarCollapsed(true)}
               />
             )}
-            <Sidebar collapsed={sidebarCollapsed} />
+            <Sidebar collapsed={sidebarCollapsed} onCloseAction={() => setSidebarCollapsed(true)} />
             <main className="flex-1 overflow-y-auto">{children}</main>
           </div>
         </div>

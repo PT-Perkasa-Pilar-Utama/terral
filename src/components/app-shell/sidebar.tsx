@@ -12,9 +12,13 @@ import { AdminMenu } from "./sidebar-impl/admin-menu";
 
 type SidebarProps = {
   collapsed?: boolean;
+  onCloseAction?: () => void;
 };
 
-export default function Sidebar({ collapsed = false }: SidebarProps): React.JSX.Element {
+export default function Sidebar({
+  collapsed = false,
+  onCloseAction,
+}: SidebarProps): React.JSX.Element {
   const pathname = usePathname();
   const { user } = useAuth();
   const { activeStatus } = useWorkOrderSidebar();
@@ -32,6 +36,15 @@ export default function Sidebar({ collapsed = false }: SidebarProps): React.JSX.
   const isAuditActive = pathname.startsWith("/audit");
   const isRedemptionsActive = pathname.startsWith("/voucher-redemption");
 
+  const handleNavClick = (e: React.MouseEvent) => {
+    if (window.innerWidth < 768 && !collapsed) {
+      const target = e.target as HTMLElement;
+      if (target.closest("a")) {
+        onCloseAction?.();
+      }
+    }
+  };
+
   return (
     <aside
       className={`
@@ -44,7 +57,7 @@ export default function Sidebar({ collapsed = false }: SidebarProps): React.JSX.
         [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]
       `}
     >
-      <nav className="flex flex-col gap-0.5">
+      <nav className="flex flex-col gap-0.5" onClick={handleNavClick}>
         {isCashier && (
           <Link
             href="/voucher-redemption"

@@ -9,7 +9,7 @@ import type { Metadata } from "next";
 // until then any authenticated user with the URL can land here.
 
 export const metadata: Metadata = {
-  title: "Health Check | Terral",
+  title: "Health Check | BDS",
   description: "Halaman health check",
 };
 

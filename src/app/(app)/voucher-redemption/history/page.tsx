@@ -3,7 +3,7 @@ import { ErrorBoundary } from "@/components/app-shell/error-boundary";
 import { VoucherHistoryMobileView } from "@/features/voucher-redemption/voucher-history-mobile.view";
 
 export const metadata: Metadata = {
-  title: "Riwayat Pencairan | Terral",
+  title: "Riwayat Pencairan | BDS",
   description: "Halaman riwayat pencairan uang jalan",
 };
 

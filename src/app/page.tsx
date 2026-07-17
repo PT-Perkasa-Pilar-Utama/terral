@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 // root path resolves before redirect middleware kicks in during a cold start.
 
 export const metadata: Metadata = {
-  title: "Dashboard | Terral",
+  title: "Dashboard | BDS",
   description: "Halaman dashboard",
 };
 

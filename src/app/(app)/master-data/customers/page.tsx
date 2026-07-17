@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ErrorBoundary } from "@/components/app-shell/error-boundary";
 
 export const metadata: Metadata = {
-  title: "Daftar Pelanggan | Terral",
+  title: "Daftar Pelanggan | BDS",
   description: "Halaman daftar pelanggan",
 };
 

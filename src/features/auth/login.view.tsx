@@ -48,7 +48,7 @@ export default function LoginView(): React.JSX.Element {
 
       {/* ── Card centered on top of grid ── */}
       <div className="relative z-10 flex items-center justify-center h-full p-4">
-        <div className="w-full max-w-[500px] bg-white px-12 py-12 border-2 border-primary">
+        <div className="w-full max-w-[500px] bg-white px-6 py-8 sm:px-12 sm:py-12 border-2 border-primary">
           {/* Heading */}
           <h1 className="text-[28px] font-bold text-primary tracking-tight mb-1">Welcome back,</h1>
           <p className="text-slate-500 text-sm mb-8">Please enter your detail to login.</p>

@@ -7,7 +7,7 @@ import { ErrorBoundary } from "@/components/app-shell/error-boundary";
 // show a contained fallback UI to the user.
 
 export const metadata: Metadata = {
-  title: "Edit SPK | Terral",
+  title: "Edit SPK | BDS",
   description: "Halaman edit spk",
 };
 

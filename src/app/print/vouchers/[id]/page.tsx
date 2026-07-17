@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ClientPage } from "./client";
 
 export const metadata: Metadata = {
-  title: "Cetak Voucher UJ | Terral",
+  title: "Cetak Voucher UJ | BDS",
   description: "Halaman cetak voucher uj",
 };
 
