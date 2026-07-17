@@ -175,7 +175,7 @@ Client scans the QR. Voucher status transitions to `redeemed`. UI label for the 
 
 ### Terbayar / Belum Terbayar
 
-UI labels for voucher status. `"Terbayar"` = `status = 'redeemed'`. `"Belum Terbayar"` = `status in ('active', 'invalidated')`.
+UI labels for voucher status. `"Terbayar"` = `status = 'redeemed'`. `"Belum Terbayar"` = `status = 'active'`. `"Dibatalkan"` = `status = 'invalidated'`.
 
 ### Riwayat Pencairan
 
@@ -288,30 +288,31 @@ The project methodology. Four sprints. Tasks pre-assigned by the Tech Lead at sp
 
 Quick reference used by the UI to turn English column names into Bahasa Indonesia labels.
 
-| Column                               | UI Label                             |
-| ------------------------------------ | ------------------------------------ |
-| `work_order_number`                  | `"No. SPK"`                          |
-| `display_number`                     | `"No. SPK"` (with prefix in Done)    |
-| `order_date`                         | `"Tanggal Order"`                    |
-| `completion_date`                    | `"Tanggal Selesai"`                  |
-| `order_type`                         | `"Jenis Order"`                      |
-| `customer_id`                        | `"Nama Pelanggan"`                   |
-| `material_id`                        | `"Nama Material"`                    |
-| `origin_location_id`                 | `"Lokasi Asal"`                      |
-| `destination_location_id`            | `"Lokasi Tujuan"`                    |
-| `vehicle_type`                       | `"Jenis Kendaraan"`                  |
-| `vehicle_id` / `plate_number`        | `"Nopol Kendaraan"`                  |
-| `driver_id` / driver `name`          | `"Nama Sopir"`                       |
-| `delivery_note_number`               | `"No. Surat Jalan"`                  |
-| `delivery_order_number`              | `"Nomor DO"`                         |
-| `has_travel_allowance`               | `"Uang Jalan Dimuka"` (checkbox)     |
-| `travel_allowance_amount`            | `"Uang Jalan Dimuka"` (amount)       |
-| additional voucher amount            | `"Uang Jalan Tambahan"`              |
-| `loading_volume_tons`                | `"Volume Loading"` (Tonase column)   |
-| `unloading_volume_tons`              | `"Volume Unloading"`                 |
-| `loading_volume_m3`                  | `"Volume Loading"` (Kubikasi column) |
-| `unloading_volume_m3`                | `"Volume Unloading"`                 |
-| `volume_difference_tons`             | `"Selisih Volume"` (Tonase)          |
-| `volume_difference_m3`               | `"Selisih Volume"` (Kubikasi)        |
-| `status = 'redeemed'`                | `"Terbayar"`                         |
-| `status in ('active','invalidated')` | `"Belum Terbayar"`                   |
+| Column                        | UI Label                             |
+| ----------------------------- | ------------------------------------ |
+| `work_order_number`           | `"No. SPK"`                          |
+| `display_number`              | `"No. SPK"` (with prefix in Done)    |
+| `order_date`                  | `"Tanggal Order"`                    |
+| `completion_date`             | `"Tanggal Selesai"`                  |
+| `order_type`                  | `"Jenis Order"`                      |
+| `customer_id`                 | `"Nama Pelanggan"`                   |
+| `material_id`                 | `"Nama Material"`                    |
+| `origin_location_id`          | `"Lokasi Asal"`                      |
+| `destination_location_id`     | `"Lokasi Tujuan"`                    |
+| `vehicle_type`                | `"Jenis Kendaraan"`                  |
+| `vehicle_id` / `plate_number` | `"Nopol Kendaraan"`                  |
+| `driver_id` / driver `name`   | `"Nama Sopir"`                       |
+| `delivery_note_number`        | `"No. Surat Jalan"`                  |
+| `delivery_order_number`       | `"Nomor DO"`                         |
+| `has_travel_allowance`        | `"Uang Jalan Dimuka"` (checkbox)     |
+| `travel_allowance_amount`     | `"Uang Jalan Dimuka"` (amount)       |
+| additional voucher amount     | `"Uang Jalan Tambahan"`              |
+| `loading_volume_tons`         | `"Volume Loading"` (Tonase column)   |
+| `unloading_volume_tons`       | `"Volume Unloading"`                 |
+| `loading_volume_m3`           | `"Volume Loading"` (Kubikasi column) |
+| `unloading_volume_m3`         | `"Volume Unloading"`                 |
+| `volume_difference_tons`      | `"Selisih Volume"` (Tonase)          |
+| `volume_difference_m3`        | `"Selisih Volume"` (Kubikasi)        |
+| `status = 'redeemed'`         | `"Terbayar"`                         |
+| `status = 'active'`           | `"Belum Terbayar"`                   |
+| `status = 'invalidated'`      | `"Dibatalkan"`                       |

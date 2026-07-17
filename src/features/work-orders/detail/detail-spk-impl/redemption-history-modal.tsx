@@ -59,8 +59,8 @@ export function RedemptionHistoryModal({
 
   const rows = buildRedemptionRows(workOrder);
 
-  const totalVoucher = rows.length;
-  const totalRedeemed = rows.filter((r) => r.status === "redeemed").length;
+  const totalVoucher = workOrder.total_vouchers_count;
+  const totalRedeemed = workOrder.total_redemptions_count;
   const totalAmountRedeemed = rows
     .filter((r) => r.status === "redeemed")
     .reduce((sum, r) => sum + r.amount, 0);
