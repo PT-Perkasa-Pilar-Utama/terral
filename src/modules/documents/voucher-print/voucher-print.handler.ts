@@ -30,6 +30,9 @@ export async function voucherPrintHandler(
       status: 200,
       headers: {
         "content-type": "text/html; charset=utf-8",
+        "cache-control": "no-store, no-cache, must-revalidate, proxy-revalidate",
+        pragma: "no-cache",
+        expires: "0",
       },
     });
   } catch (err) {
