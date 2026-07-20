@@ -22,11 +22,16 @@ export async function findVehicles(
     limit: number;
     offset: number;
     excludeOngoing?: boolean;
+    vehicleType?: "internal" | "external" | undefined;
   },
   tx?: QueryClient,
 ): Promise<{ rows: VehicleWithRelations[]; total: number }> {
   const client = tx ?? db;
   const conditions = [eq(vehicles.isActive, params.isActive)];
+
+  if (params.vehicleType) {
+    conditions.push(eq(vehicles.vehicleType, params.vehicleType));
+  }
 
   if (params.q) {
     const orCond = or(

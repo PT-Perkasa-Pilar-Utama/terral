@@ -19,7 +19,7 @@ export async function vehiclesListHandler(req: NextRequest): Promise<Response> {
       return jsonError("VALIDATION_ERROR", "Data tidak valid", 400, details);
     }
 
-    const { q, is_active, page, limit, exclude_ongoing } = parsed.data;
+    const { q, is_active, page, limit, exclude_ongoing, vehicle_type } = parsed.data;
 
     const result = await vehiclesListService({
       q,
@@ -27,6 +27,7 @@ export async function vehiclesListHandler(req: NextRequest): Promise<Response> {
       page,
       limit,
       exclude_ongoing,
+      vehicle_type,
     });
     return jsonOk(result.data, 200, result.meta);
   } catch (err) {
