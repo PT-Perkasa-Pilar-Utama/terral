@@ -29,7 +29,9 @@ export const readyListApi = {
     if (dateFrom) params.set("order_date_from", dateFrom);
     if (dateTo) params.set("order_date_to", dateTo);
 
-    const res = await apiFetchText(`/work-orders?${params.toString()}`);
+    const res = await apiFetchText(`/work-orders?${params.toString()}&t=${Date.now()}`, {
+      cache: "no-store",
+    });
     if (!res.ok) return res;
 
     try {
