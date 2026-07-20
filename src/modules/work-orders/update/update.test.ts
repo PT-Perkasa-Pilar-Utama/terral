@@ -519,7 +519,26 @@ describe("updateService validations and execution", () => {
       expect(mockState.insertVoucherCalled?.amount).toBe("500000.00");
     });
 
-    it("regenerates voucher and deletes redis key if driver changes on done status SPK edit", async () => {
+    it("regenerates voucher and deletes redis key if driver changes on ongoing status SPK edit", async () => {
+      mockState.mockWorkOrder = {
+        ...BASE_WORK_ORDER,
+        status: "ongoing",
+      };
+
+      await updateService({
+        workOrderId: "wo-uuid",
+        payload: { driver_id: "drv-new-uuid" },
+        actorId: "actor-1",
+        actorRole: "fieldman_1",
+        ipAddress: "127.0.0.1",
+      });
+
+      expect(mockState.invalidateVoucherCalled).toBe("voucher-1");
+      expect(mockState.insertVoucherCalled?.amount).toBe("500000.00");
+      expect(mockRedisDel).toHaveBeenCalledWith("work-order:printed:wo-uuid");
+    });
+
+    it("does NOT regenerate voucher if driver changes on done status SPK edit", async () => {
       mockState.mockWorkOrder = {
         ...BASE_WORK_ORDER,
         status: "done",
@@ -533,9 +552,9 @@ describe("updateService validations and execution", () => {
         ipAddress: "127.0.0.1",
       });
 
-      expect(mockState.invalidateVoucherCalled).toBe("voucher-1");
-      expect(mockState.insertVoucherCalled?.amount).toBe("500000.00");
-      expect(mockRedisDel).toHaveBeenCalledWith("work-order:printed:wo-uuid");
+      expect(mockState.invalidateVoucherCalled).toBeNull();
+      expect(mockState.insertVoucherCalled).toBeNull();
+      expect(mockRedisDel).not.toHaveBeenCalled();
     });
 
     it("allows Fieldman 2 to edit volume in done status", async () => {
