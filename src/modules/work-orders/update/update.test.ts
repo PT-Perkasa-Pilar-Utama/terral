@@ -535,6 +535,23 @@ describe("updateService validations and execution", () => {
 
       expect(mockState.invalidateVoucherCalled).toBe("voucher-1");
       expect(mockState.insertVoucherCalled?.amount).toBe("500000.00");
+    });
+
+    it("deletes redis key and invalidates voucher if has_travel_allowance is set to false on ongoing status SPK edit", async () => {
+      mockState.mockWorkOrder = {
+        ...BASE_WORK_ORDER,
+        status: "ongoing",
+      };
+
+      await updateService({
+        workOrderId: "wo-uuid",
+        payload: { has_travel_allowance: false },
+        actorId: "actor-1",
+        actorRole: "fieldman_1",
+        ipAddress: "127.0.0.1",
+      });
+
+      expect(mockState.invalidateVoucherCalled).toBe("voucher-1");
       expect(mockRedisDel).toHaveBeenCalledWith("work-order:printed:wo-uuid");
     });
 
