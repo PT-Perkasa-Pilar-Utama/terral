@@ -329,6 +329,7 @@ Errors:
 ### GET /master-data/vehicles query parameters
 
 - `q`: Searches `plate_number`, `vehicle_category`, and `supplier_name`.
+- `vehicle_type`: Optional, `"internal"` or `"external"`. Filters results to that `vehicle_type` only. Drives the Nopol Kendaraan autocomplete filter on Create/Edit SPK, which is disabled until Jenis Kendaraan is selected.
 
 ---
 
