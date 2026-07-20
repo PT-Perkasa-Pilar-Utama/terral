@@ -100,9 +100,15 @@ export async function updateService(
 
     await validateBusinessRules(workOrderId, payload, currentWo, normalizedDo, finalMaterialId, tx);
 
-    if (currentWo.status !== "done" && primaryVoucher && primaryVoucher.status === "active") {
+    if (primaryVoucher && primaryVoucher.status === "active") {
       if (!newHasTravelAllowance) {
         await invalidateVoucher(primaryVoucher.id, tx);
+        try {
+          const { redis } = await import("@/lib/redis");
+          await redis.del(`work-order:printed:${workOrderId}`);
+        } catch {
+          // ignore
+        }
       } else {
         const printedFieldsChanged =
           (payload.driver_id !== undefined && payload.driver_id !== currentWo.driver.id) ||
@@ -135,6 +141,13 @@ export async function updateService(
             tx,
           );
 
+          try {
+            const { redis } = await import("@/lib/redis");
+            await redis.del(`work-order:printed:${workOrderId}`);
+          } catch {
+            // ignore
+          }
+
           await auditService.log(tx, {
             userId: actorId,
             module: "documents",
@@ -151,12 +164,7 @@ export async function updateService(
           });
         }
       }
-    } else if (
-      currentWo.status !== "done" &&
-      !currentWo.primaryVoucher &&
-      newHasTravelAllowance &&
-      newAmount > 0
-    ) {
+    } else if (!currentWo.primaryVoucher && newHasTravelAllowance && newAmount > 0) {
       const voucherId = crypto.randomUUID();
       const nonceBytes = crypto.getRandomValues(new Uint8Array(16));
       const nonce = Buffer.from(nonceBytes).toString("base64url");

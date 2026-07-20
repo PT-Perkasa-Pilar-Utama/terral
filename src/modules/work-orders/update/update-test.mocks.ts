@@ -7,5 +7,6 @@ export {
   mockAuditLog,
   mockSignQrToken,
   resetMockState,
+  mockRedisDel,
 } from "./update-test-mocks/types";
 export type { MockWorkOrderDetail, UpdateMockState } from "./update-test-mocks/types";

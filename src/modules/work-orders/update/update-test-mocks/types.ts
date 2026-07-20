@@ -92,6 +92,14 @@ mock.module("@/lib/qr", () => ({
   newNonce: mock(() => "mocked-nonce"),
 }));
 
+// Mock Redis
+export const mockRedisDel = mock(() => Promise.resolve());
+mock.module("@/lib/redis", () => ({
+  redis: {
+    del: mockRedisDel,
+  },
+}));
+
 export function resetMockState(): void {
   mockState.mockWorkOrder = null;
   mockState.forceDeliveryNoteExists = false;
@@ -105,4 +113,5 @@ export function resetMockState(): void {
   mockState.lastRateQueryCategoryId = undefined;
   mockAuditLog.mockClear();
   mockSignQrToken.mockClear();
+  mockRedisDel.mockClear();
 }
