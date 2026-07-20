@@ -68,9 +68,14 @@ export async function updateService(
           payload.origin_location_id !== currentWo.originLocation.id) ||
         (payload.destination_location_id !== undefined &&
           payload.destination_location_id !== currentWo.destinationLocation.id);
+      const vehicleChanged =
+        payload.vehicle_id !== undefined && payload.vehicle_id !== currentWo.vehicle.id;
       const toggledToTrue = payload.has_travel_allowance === true && !currentWo.hasTravelAllowance;
 
-      if ((locChanged || toggledToTrue) && payload.travel_allowance_amount === undefined) {
+      if (
+        (locChanged || vehicleChanged || toggledToTrue) &&
+        payload.travel_allowance_amount === undefined
+      ) {
         const vehicleId = payload.vehicle_id ?? currentWo.vehicle.id;
         const categoryId = await findVehicleCategoryById(vehicleId);
         const rate = await findActiveTravelAllowanceRate(originId, destId, categoryId ?? undefined);
