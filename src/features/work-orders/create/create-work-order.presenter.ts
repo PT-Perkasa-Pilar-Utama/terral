@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import type { UseFormReturn, DefaultValues } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -82,6 +82,23 @@ export function useCreateWorkOrderPresenter(): {
     });
     return () => subscription.unsubscribe();
   }, [form, savedOnce]);
+
+  const vehicleType = form.watch("vehicle_type");
+  const previousVehicleTypeRef = useRef<string | undefined>(undefined);
+
+  useEffect(() => {
+    if (
+      previousVehicleTypeRef.current !== undefined &&
+      previousVehicleTypeRef.current !== vehicleType
+    ) {
+      form.setValue("vehicle_id", undefined as unknown as string, {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+      updateLabel("vehicle_id", null);
+    }
+    previousVehicleTypeRef.current = vehicleType;
+  }, [vehicleType, form]);
 
   const originId = form.watch("origin_location_id");
   const destinationId = form.watch("destination_location_id");

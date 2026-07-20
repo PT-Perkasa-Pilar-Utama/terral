@@ -52,25 +52,33 @@ export function RightColumn({
       <Controller
         name="vehicle_id"
         control={form.control}
-        render={({ field }) => (
-          <AutocompleteField
-            layout="horizontal"
-            label="Nopol Kendaraan"
-            placeholder="Ketik no. polisi kendaraan..."
-            resource="vehicles"
-            filter={{ exclude_ongoing: "true" }}
-            displayKey="plate_number"
-            value={field.value ?? ""}
-            initialLabel={draftLabels.vehicle_id}
-            onChange={(id, row) => {
-              field.onChange(id || undefined);
-              const label = row && typeof row.plate_number === "string" ? row.plate_number : null;
-              updateLabel("vehicle_id", label);
-            }}
-            error={form.formState.errors.vehicle_id ? "Wajib dipilih dari daftar" : undefined}
-            mandatory={true}
-          />
-        )}
+        render={({ field }) => {
+          const vehicleType = form.watch("vehicle_type");
+          return (
+            <AutocompleteField
+              layout="horizontal"
+              label="Nopol Kendaraan"
+              placeholder="Ketik no. polisi kendaraan..."
+              resource="vehicles"
+              filter={{
+                exclude_ongoing: "true",
+                ...(vehicleType ? { vehicle_type: vehicleType } : {}),
+              }}
+              displayKey="plate_number"
+              value={field.value ?? ""}
+              initialLabel={draftLabels.vehicle_id}
+              disabled={!vehicleType}
+              disabledTooltip="Pilih jenis kendaraan terlebih dahulu"
+              onChange={(id, row) => {
+                field.onChange(id || undefined);
+                const label = row && typeof row.plate_number === "string" ? row.plate_number : null;
+                updateLabel("vehicle_id", label);
+              }}
+              error={form.formState.errors.vehicle_id ? "Wajib dipilih dari daftar" : undefined}
+              mandatory={true}
+            />
+          );
+        }}
       />
 
       <Controller

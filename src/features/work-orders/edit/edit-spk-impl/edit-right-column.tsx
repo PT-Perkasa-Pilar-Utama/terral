@@ -92,26 +92,35 @@ export function EditRightColumn({
         <Controller
           name="vehicle_id"
           control={form.control}
-          render={({ field }) => (
-            <AutocompleteField
-              layout="horizontal"
-              label="Nopol Kendaraan"
-              placeholder="Ketik no. polisi kendaraan..."
-              resource="vehicles"
-              filter={{ exclude_ongoing: "true" }}
-              displayKey="plate_number"
-              value={field.value ?? ""}
-              initialLabel={draftLabels.vehicle_id}
-              disabled={!editingFields.has("vehicle_id")}
-              onChange={(id, row) => {
-                field.onChange(id || undefined);
-                const label = row && typeof row.plate_number === "string" ? row.plate_number : null;
-                updateLabelAction("vehicle_id", label);
-              }}
-              error={form.formState.errors.vehicle_id ? "Wajib dipilih dari daftar" : undefined}
-              mandatory
-            />
-          )}
+          render={({ field }) => {
+            const vehicleType = form.watch("vehicle_type");
+            return (
+              <AutocompleteField
+                layout="horizontal"
+                label="Nopol Kendaraan"
+                placeholder="Ketik no. polisi kendaraan..."
+                resource="vehicles"
+                filter={{
+                  exclude_ongoing: "true",
+                  ...(vehicleType ? { vehicle_type: vehicleType } : {}),
+                }}
+                displayKey="plate_number"
+                value={field.value ?? ""}
+                initialLabel={draftLabels.vehicle_id}
+                disabled={!editingFields.has("vehicle_id") || !vehicleType}
+                disabledTooltip={!vehicleType ? "Pilih jenis kendaraan terlebih dahulu" : undefined}
+                onChange={(id, row) => {
+                  field.onChange(id || undefined);
+                  updateLabelAction(
+                    "vehicle_id",
+                    row && typeof row.plate_number === "string" ? row.plate_number : null,
+                  );
+                }}
+                error={form.formState.errors.vehicle_id ? "Wajib dipilih dari daftar" : undefined}
+                mandatory
+              />
+            );
+          }}
         />
       </EditableField>
 
@@ -154,20 +163,14 @@ export function EditRightColumn({
         lockedReason="Hanya Super Admin yang dapat mengedit No. Surat Jalan"
         disabledEditButton={editingFields.size > 0 && !editingFields.has("delivery_note_number")}
       >
-        <Controller
-          name="delivery_note_number"
-          control={form.control}
-          render={({ field }) => (
-            <Input
-              layout="horizontal"
-              label="No. Surat Jalan"
-              placeholder="Ketik no. surat jalan..."
-              mandatory
-              disabled={!editingFields.has("delivery_note_number")}
-              {...field}
-              error={form.formState.errors.delivery_note_number?.message}
-            />
-          )}
+        <Input
+          layout="horizontal"
+          label="No. Surat Jalan"
+          placeholder="Ketik no. surat jalan..."
+          mandatory
+          disabled={!editingFields.has("delivery_note_number")}
+          {...form.register("delivery_note_number")}
+          error={form.formState.errors.delivery_note_number?.message}
         />
       </EditableField>
 
@@ -178,30 +181,23 @@ export function EditRightColumn({
         lockedReason="Hanya Super Admin yang dapat mengedit Nomor DO"
         disabledEditButton={editingFields.size > 0 && !editingFields.has("delivery_order_number")}
       >
-        <Controller
-          name="delivery_order_number"
-          control={form.control}
-          render={({ field }) => (
-            <Input
-              layout="horizontal"
-              label={
-                <>
-                  Nomor DO
-                  {isTruckingOnly && (
-                    <span className="text-xs text-gray-400 font-normal whitespace-nowrap ml-1.5">
-                      (opsional)
-                    </span>
-                  )}
-                </>
-              }
-              placeholder="Ketik nomor DO..."
-              mandatory={!isTruckingOnly}
-              disabled={!editingFields.has("delivery_order_number")}
-              {...field}
-              value={field.value ?? ""}
-              error={form.formState.errors.delivery_order_number?.message}
-            />
-          )}
+        <Input
+          layout="horizontal"
+          label={
+            <>
+              Nomor DO
+              {isTruckingOnly && (
+                <span className="text-xs text-gray-400 font-normal whitespace-nowrap ml-1.5">
+                  (opsional)
+                </span>
+              )}
+            </>
+          }
+          placeholder="Ketik nomor DO..."
+          mandatory={!isTruckingOnly}
+          disabled={!editingFields.has("delivery_order_number")}
+          {...form.register("delivery_order_number")}
+          error={form.formState.errors.delivery_order_number?.message}
         />
       </EditableField>
 

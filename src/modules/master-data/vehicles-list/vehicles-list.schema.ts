@@ -30,6 +30,7 @@ export const vehiclesListQuerySchema = z.object({
     .string()
     .optional()
     .transform((val) => val === "true"),
+  vehicle_type: z.enum(["internal", "external"]).optional(),
 });
 
 export type VehiclesListQuery = z.infer<typeof vehiclesListQuerySchema>;
