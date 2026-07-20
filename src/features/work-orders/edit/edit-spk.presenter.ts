@@ -162,10 +162,8 @@ export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn
       previousVehicleTypeRef.current !== undefined &&
       previousVehicleTypeRef.current !== vehicleType
     ) {
-      form.setValue("vehicle_id", undefined as unknown as string, {
-        shouldDirty: true,
-        shouldValidate: true,
-      });
+      form.resetField("vehicle_id", { defaultValue: "" });
+      void form.trigger("vehicle_id");
       updateLabelAction("vehicle_id", null);
     }
     previousVehicleTypeRef.current = vehicleType;
