@@ -1,6 +1,4 @@
 import { db } from "@/db/client";
-import { redis } from "@/lib/redis";
-import { logger } from "@/lib/logger";
 import { NotFoundError, UnprocessableEntityError, DomainError } from "@/lib/errors";
 import {
   findActiveTravelAllowanceRate,
@@ -68,9 +66,14 @@ export async function updateService(
           payload.origin_location_id !== currentWo.originLocation.id) ||
         (payload.destination_location_id !== undefined &&
           payload.destination_location_id !== currentWo.destinationLocation.id);
+      const vehicleChanged =
+        payload.vehicle_id !== undefined && payload.vehicle_id !== currentWo.vehicle.id;
       const toggledToTrue = payload.has_travel_allowance === true && !currentWo.hasTravelAllowance;
 
-      if ((locChanged || toggledToTrue) && payload.travel_allowance_amount === undefined) {
+      if (
+        (locChanged || vehicleChanged || toggledToTrue) &&
+        payload.travel_allowance_amount === undefined
+      ) {
         const vehicleId = payload.vehicle_id ?? currentWo.vehicle.id;
         const categoryId = await findVehicleCategoryById(vehicleId);
         const rate = await findActiveTravelAllowanceRate(originId, destId, categoryId ?? undefined);
@@ -86,8 +89,6 @@ export async function updateService(
       newAmount = 0;
     }
   }
-
-  let shouldInvalidatePrintCache = false;
 
   const result = await db.transaction(async (tx) => {
     let normalizedDo = currentWo.deliveryOrderNumber;
@@ -107,7 +108,6 @@ export async function updateService(
     if (currentWo.status !== "done" && primaryVoucher && primaryVoucher.status === "active") {
       if (!newHasTravelAllowance) {
         await invalidateVoucher(primaryVoucher.id, tx);
-        shouldInvalidatePrintCache = true;
       } else {
         const printedFieldsChanged =
           (payload.driver_id !== undefined && payload.driver_id !== currentWo.driver.id) ||
@@ -139,8 +139,6 @@ export async function updateService(
             },
             tx,
           );
-
-          shouldInvalidatePrintCache = true;
 
           await auditService.log(tx, {
             userId: actorId,
@@ -288,14 +286,6 @@ export async function updateService(
 
     return { id: workOrderId, updatedAt: now };
   });
-
-  if (shouldInvalidatePrintCache) {
-    try {
-      await redis.del(`work-order:printed:${workOrderId}`);
-    } catch (err) {
-      logger.warn({ err }, "failed to invalidate work-order print cache");
-    }
-  }
 
   return result;
 }

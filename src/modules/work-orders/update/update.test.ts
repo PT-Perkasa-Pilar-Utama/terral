@@ -407,6 +407,33 @@ describe("updateService validations and execution", () => {
       expect(mockState.updateFieldsCalled?.travelAllowanceAmount).toBe("500000.00");
     });
 
+    it("recalculates travel allowance amount when only vehicle_id changes (different category)", async () => {
+      mockState.mockWorkOrder = { ...BASE_WORK_ORDER };
+      mockState.mockVehicleCategoryId = "category-pribadi";
+      mockState.mockRates = [
+        {
+          originLocationId: "loc-1",
+          destinationLocationId: "loc-2",
+          vehicleCategoryId: "category-pribadi",
+          amount: "655000.00",
+          isActive: true,
+        },
+      ];
+
+      await updateService({
+        workOrderId: "wo-uuid",
+        payload: { vehicle_id: "veh-pribadi" },
+        actorId: "actor-1",
+        actorRole: "fieldman_1",
+        ipAddress: "127.0.0.1",
+      });
+
+      expect(mockState.updateFieldsCalled?.travelAllowanceAmount).toBe("655000.00");
+      expect(mockState.lastRateQueryCategoryId).toBe("category-pribadi");
+      expect(mockState.invalidateVoucherCalled).toBe("voucher-1");
+      expect(mockState.insertVoucherCalled?.amount).toBe("655000.00");
+    });
+
     it("allows Super Admin to edit travel_allowance_amount directly", async () => {
       mockState.mockWorkOrder = { ...BASE_WORK_ORDER };
 
@@ -519,7 +546,7 @@ describe("updateService validations and execution", () => {
       expect(mockState.insertVoucherCalled?.amount).toBe("500000.00");
     });
 
-    it("regenerates voucher and deletes redis key if driver changes on ongoing status SPK edit", async () => {
+    it("regenerates voucher if driver changes on ongoing status SPK edit", async () => {
       mockState.mockWorkOrder = {
         ...BASE_WORK_ORDER,
         status: "ongoing",
@@ -535,9 +562,10 @@ describe("updateService validations and execution", () => {
 
       expect(mockState.invalidateVoucherCalled).toBe("voucher-1");
       expect(mockState.insertVoucherCalled?.amount).toBe("500000.00");
+      expect(mockRedisDel).not.toHaveBeenCalled();
     });
 
-    it("deletes redis key and invalidates voucher if has_travel_allowance is set to false on ongoing status SPK edit", async () => {
+    it("invalidates voucher if has_travel_allowance is set to false on ongoing status SPK edit", async () => {
       mockState.mockWorkOrder = {
         ...BASE_WORK_ORDER,
         status: "ongoing",
@@ -552,7 +580,7 @@ describe("updateService validations and execution", () => {
       });
 
       expect(mockState.invalidateVoucherCalled).toBe("voucher-1");
-      expect(mockRedisDel).toHaveBeenCalledWith("work-order:printed:wo-uuid");
+      expect(mockRedisDel).not.toHaveBeenCalled();
     });
 
     it("does NOT regenerate voucher if driver changes on done status SPK edit", async () => {
