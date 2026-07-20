@@ -65,7 +65,7 @@ export async function workOrderPrintService(
       isSet = await redis.setnx(`work-order:printed:${workOrderId}`, "1");
     } catch {
       // Redis unavailable: fail-safe by allowing print (treat as first print)
-      // TODO(CLEANUP): Clean up "work-order:printed:${workOrderId}" key when a work order is deleted or travel allowance is removed.
+      // TODO(CLEANUP): Clean up "work-order:printed:${workOrderId}" key when a work order is deleted.
       isSet = 1;
     }
 
