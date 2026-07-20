@@ -127,7 +127,6 @@ export function EditLeftColumn({
               label="Lokasi Asal"
               placeholder="Ketik lokasi asal..."
               resource="locations"
-              filter={{ type: "origin,bidirectional" }}
               value={field.value ?? ""}
               initialLabel={draftLabels.origin_location_id}
               disabled={!editingFields.has("origin_location_id")}
@@ -160,7 +159,6 @@ export function EditLeftColumn({
               label="Lokasi Tujuan"
               placeholder="Ketik lokasi tujuan..."
               resource="locations"
-              filter={{ type: "destination,bidirectional" }}
               value={field.value ?? ""}
               initialLabel={draftLabels.destination_location_id}
               disabled={!editingFields.has("destination_location_id")}

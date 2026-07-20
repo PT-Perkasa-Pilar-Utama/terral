@@ -75,7 +75,6 @@ export function LeftColumn({
             label="Lokasi Asal"
             placeholder="Ketik lokasi asal..."
             resource="locations"
-            filter={{ type: "origin,bidirectional" }}
             value={field.value ?? ""}
             initialLabel={draftLabels.origin_location_id}
             onChange={(id, row) => {
@@ -100,7 +99,6 @@ export function LeftColumn({
             label="Lokasi Tujuan"
             placeholder="Ketik lokasi tujuan..."
             resource="locations"
-            filter={{ type: "destination,bidirectional" }}
             value={field.value ?? ""}
             initialLabel={draftLabels.destination_location_id}
             onChange={(id, row) => {
