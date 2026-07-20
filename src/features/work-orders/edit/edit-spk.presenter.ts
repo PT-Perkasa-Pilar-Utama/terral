@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useForm } from "react-hook-form";
 import type { UseFormReturn } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -153,6 +153,23 @@ export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn
   const vehicleId = form.watch("vehicle_id");
   const orderType = form.watch("order_type");
   const isTruckingOnly = orderType === "trucking_only";
+
+  const vehicleType = form.watch("vehicle_type");
+  const previousVehicleTypeRef = useRef<string | undefined>(undefined);
+
+  useEffect(() => {
+    if (
+      previousVehicleTypeRef.current !== undefined &&
+      previousVehicleTypeRef.current !== vehicleType
+    ) {
+      form.setValue("vehicle_id", undefined as unknown as string, {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+      updateLabelAction("vehicle_id", null);
+    }
+    previousVehicleTypeRef.current = vehicleType;
+  }, [vehicleType, form, updateLabelAction]);
 
   const { allowanceAmount, isLoadingAllowance, onAllowanceAmountChange } = useAllowanceAmount({
     workOrder,
