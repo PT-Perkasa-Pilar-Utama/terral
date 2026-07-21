@@ -94,6 +94,14 @@ test.describe("Work Orders (SPK)", () => {
       await expect(page.getByText("SPK berhasil disimpan. Lanjut Kirim SPK")).toBeVisible();
       await expect(page.getByRole("button", { name: "Batal" })).not.toBeVisible();
 
+      // Wait for the "saved" toast to fully disappear before triggering Kirim.
+      // Without this, the toast's fade-out can overlap with the Kirim click
+      // (visually and/or in terms of pending UI state), causing the click to
+      // land before the app has fully settled post-Simpan — resulting in
+      // "SPK berhasil dikirim" never appearing (see AC-01.06/01.07 flake).
+      await expect(page.getByText("SPK berhasil disimpan. Lanjut Kirim SPK")).not.toBeVisible();
+
+      page.once("dialog", (dialog) => dialog.accept());
       await page.getByRole("button", { name: "Kirim" }).click();
       await expect(page.getByText("SPK berhasil dikirim")).toBeVisible();
 
