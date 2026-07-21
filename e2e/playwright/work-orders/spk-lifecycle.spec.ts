@@ -92,18 +92,20 @@ test.describe("Work Orders (SPK)", () => {
 
       await page.getByText("Simpan").click();
       await expect(page.getByText("SPK berhasil disimpan. Lanjut Kirim SPK")).toBeVisible();
+      await expect(page.getByRole("button", { name: "Batal" })).not.toBeVisible();
 
       await page.getByRole("button", { name: "Kirim" }).click();
       await expect(page.getByText("SPK berhasil dikirim")).toBeVisible();
 
       // AC-01.08: "Cetak" becomes enabled after Kirim.
       await expect(page.getByRole("button", { name: "Cetak" })).toBeVisible();
+      const kembaliBtn = page.locator("button").filter({ hasText: /^Kembali$/ });
+      await expect(kembaliBtn).toBeDisabled();
       await page.getByRole("button", { name: "Cetak" }).click();
 
       // AC-01.09/01.10: "Kembali" only appears / becomes enabled after Cetak —
       // it must stay disabled until printing happens.
-      const kembaliBtn = page.locator("button").filter({ hasText: /^Kembali$/ });
-      await expect(kembaliBtn).toBeVisible();
+      await expect(kembaliBtn).toBeEnabled();
       await kembaliBtn.click();
 
       await expect(page.getByText("WORK ORDER MANAGEMENT (SPK)")).toBeVisible();
