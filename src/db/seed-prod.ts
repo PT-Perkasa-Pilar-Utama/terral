@@ -9,7 +9,6 @@ import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL } from "bun";
 import { PROD_SEED_REQUIRED_TABLES, assertTablesExist } from "./db-preflight";
 import * as schema from "./schema";
-import { seedCategories } from "./seed-data";
 
 const databaseUrl = Bun.env.DATABASE_URL;
 if (!databaseUrl) {
@@ -41,11 +40,7 @@ await db
   ])
   .onConflictDoNothing({ target: schema.users.username });
 
-console.log("Seeding categories...");
-await db
-  .insert(schema.categories)
-  .values(seedCategories)
-  .onConflictDoNothing({ target: [schema.categories.type, schema.categories.name] });
+
 
 console.log("Prod seed complete.");
 await client.close();
