@@ -6008,6 +6008,13 @@
           },
           "exclude_ongoing": {
             "type": "string"
+          },
+          "vehicle_type": {
+            "type": "string",
+            "enum": [
+              "internal",
+              "external"
+            ]
           }
         }
       },
