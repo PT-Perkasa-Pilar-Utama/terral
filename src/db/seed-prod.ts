@@ -40,7 +40,5 @@ await db
   ])
   .onConflictDoNothing({ target: schema.users.username });
 
-
-
 console.log("Prod seed complete.");
 await client.close();
