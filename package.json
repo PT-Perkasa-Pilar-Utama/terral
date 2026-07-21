@@ -9,6 +9,7 @@
   "type": "module",
   "scripts": {
     "dev": "bun --bun next dev",
+    "dev:webpack": "bun --bun next dev --webpack",
     "build": "bun run openapi:generate && bun --bun next build",
     "start": "bun .next/standalone/server.js",
     "type-check": "bunx --bun @typescript/native-preview --noEmit && bun run --cwd packages/shared type-check",
