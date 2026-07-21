@@ -98,7 +98,7 @@ export default defineConfig({
    * since the app connects to localhost:5432 / localhost:6379.
    */
   webServer: {
-    command: "bun run dev",
+    command: "bun run dev:webpack",
     url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
     timeout: 120 * 1000,
