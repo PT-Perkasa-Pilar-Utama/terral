@@ -133,7 +133,7 @@ jobs:
         run: bun run db:seed
 
       - name: Run tests with coverage
-        run: bun test src/ packages/ --coverage
+        run: bun test src --coverage && bun test packages --coverage
 
       - name: Install Playwright Browsers
         run: bunx playwright install --with-deps chromium

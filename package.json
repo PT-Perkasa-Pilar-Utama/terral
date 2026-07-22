@@ -17,7 +17,7 @@
     "lint:fix": "oxlint --fix",
     "fmt": "oxfmt --check",
     "fmt:fix": "oxfmt .",
-    "test": "bun test src packages",
+    "test": "bun test src && bun test packages",
     "test:e2e:playwright": "bunx playwright test --project=chromium",
     "test:e2e:playwright:headed": "bunx playwright test --project=chromium --headed",
     "complete-check": "bun run type-check && bun run lint && bun run fmt && bun run test && bun run build",
