@@ -1,4 +1,4 @@
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { vouchers, voucherRedemptions as vr, users, workOrders, drivers } from "@/db/schema";
 import type { VoucherRow } from "@/db/schema";
@@ -13,15 +13,15 @@ export async function insertVoucher(voucherInput: NewVoucher, tx?: Tx): Promise<
   const [row] = await client.insert(vouchers).values(voucherInput).returning();
   if (!row) {
     throw new UnprocessableEntityError(
-      "DATABASE_WRITE_FAILED",
-      "Gagal menyimpan Voucher Uang Jalan ke database",
+      "GAGAL_PERSISTENSI",
+      "Gagal menyimpan voucher ke basis data",
     );
   }
   return row;
 }
 
 /**
- * Update the amount of a voucher.
+ * Updates a voucher's amount (for travel allowance nominal changes).
  */
 export async function updateVoucherAmount(
   voucherId: string,
@@ -33,7 +33,7 @@ export async function updateVoucherAmount(
 }
 
 /**
- * Invalidate an active voucher.
+ * Invalidate a voucher (set status = 'invalidated' and invalidatedAt = now).
  */
 export async function invalidateVoucher(voucherId: string, tx?: Tx): Promise<void> {
   const client: QueryClient = tx ?? db;
@@ -44,7 +44,7 @@ export async function invalidateVoucher(voucherId: string, tx?: Tx): Promise<voi
 }
 
 /**
- * Update the reprint count of a voucher.
+ * Updates a voucher's reprint count.
  */
 export async function updateVoucherReprintCount(
   voucherId: string,
@@ -81,7 +81,7 @@ export async function findVoucherRedemptionsByWorkOrderId(
     .leftJoin(vr, eq(vr.voucherId, vouchers.id))
     .leftJoin(users, eq(vr.redeemedBy, users.id))
     .innerJoin(workOrders, eq(vouchers.workOrderId, workOrders.id))
-    .innerJoin(drivers, eq(workOrders.driverId, drivers.id))
+    .innerJoin(drivers, eq(sql`coalesce(${vouchers.driverId}, ${workOrders.driverId})`, drivers.id))
     .where(eq(vouchers.workOrderId, workOrderId))
     .orderBy(desc(vouchers.issuedAt));
 
