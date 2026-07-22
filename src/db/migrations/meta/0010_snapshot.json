@@ -1083,7 +1083,7 @@
           "name": "driver_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "issued_by": {
           "name": "issued_by",
