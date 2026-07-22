@@ -43,7 +43,7 @@ function buildRedemptionRows(wo: WorkOrderDetail): RedemptionRow[] {
       redeemedAt: vr.redeemed_at,
       status: vr.status,
       amount: vr.amount,
-      receivedBy: vr.status === "redeemed" ? wo.driver.name : null,
+      receivedBy: vr.status === "redeemed" ? vr.received_by_name || wo.driver.name : null,
       redeemedBy: vr.redeemed_by_name,
     }))
     .sort((a, b) => new Date(a.issuedAt).getTime() - new Date(b.issuedAt).getTime());
