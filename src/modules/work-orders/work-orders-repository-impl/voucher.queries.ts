@@ -1,9 +1,24 @@
-import { eq, desc, sql } from "drizzle-orm";
+import { eq, and, desc, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { vouchers, voucherRedemptions as vr, users, workOrders, drivers } from "@/db/schema";
 import type { VoucherRow } from "@/db/schema";
 import { UnprocessableEntityError } from "@/lib/errors";
 import type { Tx, QueryClient, NewVoucher, VoucherRedemptionRepositoryRow } from "./types";
+
+/**
+ * Updates driverId for all active vouchers of a given work order.
+ */
+export async function updateActiveVouchersDriverId(
+  workOrderId: string,
+  driverId: string,
+  tx?: Tx,
+): Promise<void> {
+  const client: QueryClient = tx ?? db;
+  await client
+    .update(vouchers)
+    .set({ driverId })
+    .where(and(eq(vouchers.workOrderId, workOrderId), eq(vouchers.status, "active")));
+}
 
 /**
  * Insert a new voucher into the database.

@@ -7,7 +7,11 @@ import {
 import { auditService } from "@/modules/audit/audit.service";
 import { signQrToken } from "@/lib/qr";
 import { findWorkOrderDetailById, updateWorkOrderFields } from "../work-orders.repository";
-import { insertVoucher, invalidateVoucher } from "../work-orders-repository-impl/voucher.queries";
+import {
+  insertVoucher,
+  invalidateVoucher,
+  updateActiveVouchersDriverId,
+} from "../work-orders-repository-impl/voucher.queries";
 import { handleAdditionalAllowanceUpdate } from "./update-allowance-helper";
 import { handleVolumeUpdate } from "./update-volume-helper";
 import { checkDisallowedFields, validateBusinessRules } from "./update.validation";
@@ -183,6 +187,10 @@ export async function updateService(
         },
         tx,
       );
+    }
+
+    if (payload.driver_id !== undefined && payload.driver_id !== currentWo.driver.id) {
+      await updateActiveVouchersDriverId(workOrderId, payload.driver_id, tx);
     }
 
     const beforeState: Record<string, unknown> = {};
