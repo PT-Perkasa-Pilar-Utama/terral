@@ -1,0 +1,2 @@
+ALTER TABLE "vouchers" ADD COLUMN "driver_id" uuid NOT NULL;--> statement-breakpoint
+ALTER TABLE "vouchers" ADD CONSTRAINT "vouchers_driver_id_drivers_id_fk" FOREIGN KEY ("driver_id") REFERENCES "public"."drivers"("id") ON DELETE no action ON UPDATE no action;

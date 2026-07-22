@@ -63,7 +63,7 @@ export async function findGlobalVoucherRedemptions(
     })
     .from(vouchers)
     .innerJoin(workOrders, eq(vouchers.workOrderId, workOrders.id))
-    .innerJoin(drivers, eq(workOrders.driverId, drivers.id))
+    .innerJoin(drivers, eq(vouchers.driverId, drivers.id))
     .leftJoin(voucherRedemptions, eq(voucherRedemptions.voucherId, vouchers.id))
     .leftJoin(users, eq(voucherRedemptions.redeemedBy, users.id))
     .where(and(...conditions))
@@ -111,7 +111,7 @@ export async function countAndSumGlobalVoucherRedemptions(
     })
     .from(vouchers)
     .innerJoin(workOrders, eq(vouchers.workOrderId, workOrders.id))
-    .innerJoin(drivers, eq(workOrders.driverId, drivers.id))
+    .innerJoin(drivers, eq(vouchers.driverId, drivers.id))
     .where(and(...conditions));
 
   return {

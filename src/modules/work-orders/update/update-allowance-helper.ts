@@ -18,6 +18,7 @@ export type CurrentAdditionalVoucher = {
 export async function handleAdditionalAllowanceUpdate(
   workOrderId: string,
   newAmount: number,
+  driverId: string,
   currentWo: {
     primaryVoucher: CurrentVoucher;
     additionalVoucher: CurrentAdditionalVoucher;
@@ -66,6 +67,7 @@ export async function handleAdditionalAllowanceUpdate(
           qrToken,
           status: "active",
           reprintCount: 0,
+          driverId,
           issuedBy: actorId,
           issuedAt: now,
         },

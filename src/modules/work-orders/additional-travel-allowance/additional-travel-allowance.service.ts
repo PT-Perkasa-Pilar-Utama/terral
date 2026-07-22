@@ -65,6 +65,7 @@ export async function additionalTravelAllowanceService(
         qrToken,
         status: "active",
         reprintCount: 0,
+        driverId: currentWo.driver.id,
         issuedBy: actorId,
         issuedAt: now,
       },
