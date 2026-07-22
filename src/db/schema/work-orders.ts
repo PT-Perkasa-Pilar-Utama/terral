@@ -159,6 +159,9 @@ export const vouchers = pgTable(
       .notNull()
       .default("active"),
     reprintCount: integer("reprint_count").notNull().default(0),
+    driverId: uuid("driver_id")
+      .notNull()
+      .references(() => drivers.id),
     issuedBy: uuid("issued_by")
       .notNull()
       .references(() => users.id),

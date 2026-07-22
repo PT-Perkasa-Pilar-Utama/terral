@@ -211,7 +211,7 @@ export async function findVoucherScanDetails(
     })
     .from(vouchers)
     .innerJoin(workOrders, eq(vouchers.workOrderId, workOrders.id))
-    .innerJoin(drivers, eq(workOrders.driverId, drivers.id))
+    .innerJoin(drivers, eq(vouchers.driverId, drivers.id))
     .innerJoin(vehicles, eq(workOrders.vehicleId, vehicles.id))
     .innerJoin(originLocations, eq(workOrders.originLocationId, originLocations.id))
     .innerJoin(destinationLocations, eq(workOrders.destinationLocationId, destinationLocations.id))

@@ -134,6 +134,7 @@ export async function updateService(
               qrToken,
               status: "active",
               reprintCount: 0,
+              driverId: payload.driver_id ?? currentWo.driver.id,
               issuedBy: actorId,
               issuedAt: now,
             },
@@ -176,6 +177,7 @@ export async function updateService(
           qrToken,
           status: "active",
           reprintCount: 0,
+          driverId: payload.driver_id ?? currentWo.driver.id,
           issuedBy: actorId,
           issuedAt: now,
         },
@@ -190,6 +192,7 @@ export async function updateService(
       await handleAdditionalAllowanceUpdate(
         workOrderId,
         payload.additional_travel_allowance_amount,
+        payload.driver_id ?? currentWo.driver.id,
         currentWo,
         beforeState,
         afterState,
