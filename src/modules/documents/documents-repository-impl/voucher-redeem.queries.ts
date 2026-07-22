@@ -7,7 +7,7 @@ import {
   vehicles,
   locations,
 } from "@/db/schema";
-import { eq, aliasedTable } from "drizzle-orm";
+import { eq, aliasedTable, sql } from "drizzle-orm";
 import type { VoucherPrintRow } from "./voucher-print.queries";
 import { VOUCHER_STATUS_REDEEMED, isVoucherType, isVoucherStatus } from "./voucher-print.queries";
 
@@ -24,8 +24,8 @@ export async function findVoucherById(
   tx: Tx | undefined,
   voucherId: string,
 ): Promise<VoucherPrintRow | undefined> {
-  const executor: QueryClient = tx ?? db;
-  const [row] = await executor
+  const client = tx ?? db;
+  const [row] = await client
     .select({
       id: vouchers.id,
       workOrderId: vouchers.workOrderId,
@@ -53,18 +53,17 @@ export async function findVoucherById(
     return undefined;
   }
 
-  const { type, status } = row;
-  if (!isVoucherType(type) || !isVoucherStatus(status)) {
+  if (!isVoucherType(row.type) || !isVoucherStatus(row.status)) {
     return undefined;
   }
 
   return {
     id: row.id,
     workOrderId: row.workOrderId,
-    type,
+    type: row.type,
     amount: row.amount,
     qrToken: row.qrToken,
-    status,
+    status: row.status,
     reprintCount: row.reprintCount ?? 0,
     issuedAt: row.issuedAt,
   };
@@ -78,8 +77,8 @@ export async function updateVoucherStatusToRedeemed(
   voucherId: string,
   redeemedAt: Date,
 ): Promise<void> {
-  const executor: QueryClient = tx ?? db;
-  await executor
+  const client: QueryClient = tx ?? db;
+  await client
     .update(vouchers)
     .set({
       status: VOUCHER_STATUS_REDEEMED,
@@ -102,8 +101,8 @@ export async function insertVoucherRedemption(
     sourceIp: string | null;
   },
 ): Promise<void> {
-  const executor: QueryClient = tx ?? db;
-  await executor.insert(voucherRedemptions).values({
+  const client: QueryClient = tx ?? db;
+  await client.insert(voucherRedemptions).values({
     voucherId: values.voucherId,
     workOrderId: values.workOrderId,
     qrTokenUsed: values.qrTokenUsed,
@@ -211,7 +210,7 @@ export async function findVoucherScanDetails(
     })
     .from(vouchers)
     .innerJoin(workOrders, eq(vouchers.workOrderId, workOrders.id))
-    .innerJoin(drivers, eq(vouchers.driverId, drivers.id))
+    .innerJoin(drivers, eq(sql`coalesce(${vouchers.driverId}, ${workOrders.driverId})`, drivers.id))
     .innerJoin(vehicles, eq(workOrders.vehicleId, vehicles.id))
     .innerJoin(originLocations, eq(workOrders.originLocationId, originLocations.id))
     .innerJoin(destinationLocations, eq(workOrders.destinationLocationId, destinationLocations.id))

@@ -259,6 +259,7 @@ describe("updateService validations and execution", () => {
       expect(mockState.updateFieldsCalled?.travelAllowanceAmount).toBe("600000.00");
       expect(mockState.invalidateVoucherCalled).toBe("voucher-1");
       expect(mockState.insertVoucherCalled?.amount).toBe("600000.00");
+      expect(mockState.insertVoucherCalled?.driverId).toBe("drv-1");
     });
 
     it("invalidates voucher if travel allowance is toggled off", async () => {
