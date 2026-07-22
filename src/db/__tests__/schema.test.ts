@@ -153,6 +153,7 @@ describe("schema $inferSelect row types", () => {
       qrToken: "v1.abc",
       status: "active",
       reprintCount: 0,
+      driverId: "d",
       issuedBy: "u",
       issuedAt: new Date(),
       invalidatedAt: null,
