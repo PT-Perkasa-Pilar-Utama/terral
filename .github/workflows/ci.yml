@@ -87,6 +87,7 @@ jobs:
       DATABASE_URL: postgres://terral_user:terral_password@localhost:5432/terral_test
       REDIS_URL: redis://localhost:6379/0
       QR_HMAC_SECRET: ci-qr-hmac-secret-value-at-least-32-bytes-long
+      HEALTH_ACCESS_KEY: ci-health-access-key
       S3_BUCKET: terral-ci
       S3_BUCKET_PREFIX: dev/
       S3_REGION: ap-southeast-1
