@@ -14,7 +14,11 @@ services:
     ports:
       - "3000:3000"
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "--spider", "http://127.0.0.1:3000/api/v1/health"]
+      test:
+        [
+          "CMD-SHELL",
+          'wget -qO- --header="X-Health-Access-Key: $${HEALTH_ACCESS_KEY}" --spider http://127.0.0.1:3000/api/v1/health || exit 1',
+        ]
       interval: 30s
       timeout: 5s
       retries: 5
