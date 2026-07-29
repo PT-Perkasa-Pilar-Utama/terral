@@ -6,6 +6,7 @@ import { ForbiddenError, isDomainError } from "@/lib/errors";
 import { jsonFromDomainError, jsonFromUnknown } from "@/lib/http";
 import { requestLogger } from "@/lib/logger";
 import { config } from "@/lib/config";
+import { constantTimeEqual } from "@/lib/qr";
 
 // Handler shape every endpoint exports. `ctx` is the optional Next.js route
 // context (carries dynamic `params` as `Promise<{ ... }>` in Next 15+).
@@ -87,7 +88,7 @@ export function withHealthAuth(
 
       let isAccessKeyValid = false;
       if (providedAccessKey && config.HEALTH_ACCESS_KEY) {
-        isAccessKeyValid = providedAccessKey === config.HEALTH_ACCESS_KEY;
+        isAccessKeyValid = constantTimeEqual(providedAccessKey, config.HEALTH_ACCESS_KEY);
       }
 
       if (!isAccessKeyValid) {
