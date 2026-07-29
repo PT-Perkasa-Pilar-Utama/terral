@@ -32,7 +32,7 @@ const EnvSchema = z.object({
   S3_REGION: z.string().min(1),
   S3_ACCESS_KEY: z.string().min(1),
   S3_SECRET_KEY: z.string().min(1),
-  HEALTH_ACCESS_KEY: z.string().min(1).default("dev-health-access-key"),
+  HEALTH_ACCESS_KEY: z.string().min(1),
   MAX_ATTACHMENT_SIZE_MB: z.coerce.number().int().positive().default(10),
   RATE_LIMIT_DEFAULT_RPM: z.coerce.number().int().positive().default(120),
   RATE_LIMIT_AUTOCOMPLETE_RPM: z.coerce.number().int().positive().default(300),
