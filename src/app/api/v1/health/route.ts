@@ -1,4 +1,5 @@
 import { aggregateHealthHandler } from "@/modules/health/aggregate/aggregate.handler";
+import { withHealthAuth } from "@/middleware/rbac";
 
 /**
  * Aggregate health (DB, Redis, S3, services)
@@ -6,4 +7,4 @@ import { aggregateHealthHandler } from "@/modules/health/aggregate/aggregate.han
  * @response AggregateHealthResponse
  * @openapi
  */
-export const GET = aggregateHealthHandler;
+export const GET = withHealthAuth(aggregateHealthHandler);
