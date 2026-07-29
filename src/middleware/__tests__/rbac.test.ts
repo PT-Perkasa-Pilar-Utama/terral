@@ -39,7 +39,7 @@ mock.module("@/lib/redis", () => ({
   },
 }));
 
-const { withRbac } = await import("@/middleware/rbac");
+const { withRbac, withHealthAuth } = await import("@/middleware/rbac");
 const { signAccessToken, resetJwtKeyCache } = await import("@/lib/jwt");
 const { jsonOk } = await import("@/lib/http");
 
@@ -72,9 +72,6 @@ describe("withRbac", () => {
       jti: "jti-allowed",
     });
 
-    // Cast through unknown is required because Next route handlers receive
-    // NextRequest at runtime; for unit tests, a plain Request is sufficient
-    // because nothing in our code depends on Next-specific properties.
     const res = await route(
       makeReq(token) as unknown as Parameters<typeof route>[0],
       {} as Parameters<typeof route>[1],
@@ -154,5 +151,102 @@ describe("withRbac", () => {
     const body = await res.json();
     expect(body.error.code).toBe("NOT_FOUND");
     expect(body.error.message).toBe("Resource hilang");
+  });
+});
+
+describe("withHealthAuth", () => {
+  it("allows access with valid X-Health-Access-Key header without user token", async () => {
+    const innerHandler = mock(async () => jsonOk({ health: "ok" }));
+    const route = withHealthAuth(innerHandler);
+
+    const req = new Request("https://example.test/api/v1/health", {
+      headers: { "x-health-access-key": "dev-health-access-key" },
+    });
+
+    const res = await route(
+      req as unknown as Parameters<typeof route>[0],
+      {} as Parameters<typeof route>[1],
+    );
+
+    expect(res.status).toBe(200);
+    expect(innerHandler).toHaveBeenCalledTimes(1);
+  });
+
+  it("allows access with valid access_key query param without user token", async () => {
+    const innerHandler = mock(async () => jsonOk({ health: "ok" }));
+    const route = withHealthAuth(innerHandler);
+
+    const req = new Request("https://example.test/api/v1/health?access_key=dev-health-access-key");
+
+    const res = await route(
+      req as unknown as Parameters<typeof route>[0],
+      {} as Parameters<typeof route>[1],
+    );
+
+    expect(res.status).toBe(200);
+    expect(innerHandler).toHaveBeenCalledTimes(1);
+  });
+
+  it("allows access for super_admin user with JWT when access key is missing", async () => {
+    const innerHandler = mock(async () => jsonOk({ health: "ok" }));
+    const route = withHealthAuth(innerHandler);
+
+    const token = await signAccessToken({
+      userId: "superadmin-id",
+      role: "super_admin",
+      jti: "jti-admin",
+    });
+
+    const req = new Request("https://example.test/api/v1/health", {
+      headers: { authorization: `Bearer ${token}` },
+    });
+
+    const res = await route(
+      req as unknown as Parameters<typeof route>[0],
+      {} as Parameters<typeof route>[1],
+    );
+
+    expect(res.status).toBe(200);
+    expect(innerHandler).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns 403 FORBIDDEN for non-super_admin user when access key is missing", async () => {
+    const innerHandler = mock(async () => jsonOk({ health: "ok" }));
+    const route = withHealthAuth(innerHandler);
+
+    const token = await signAccessToken({
+      userId: "fieldman-id",
+      role: "fieldman_1",
+      jti: "jti-fieldman",
+    });
+
+    const req = new Request("https://example.test/api/v1/health", {
+      headers: { authorization: `Bearer ${token}` },
+    });
+
+    const res = await route(
+      req as unknown as Parameters<typeof route>[0],
+      {} as Parameters<typeof route>[1],
+    );
+
+    expect(res.status).toBe(403);
+    expect(innerHandler).not.toHaveBeenCalled();
+  });
+
+  it("returns 401 UNAUTHORIZED when access key is invalid and no JWT is provided", async () => {
+    const innerHandler = mock(async () => jsonOk({ health: "ok" }));
+    const route = withHealthAuth(innerHandler);
+
+    const req = new Request("https://example.test/api/v1/health", {
+      headers: { "x-health-access-key": "invalid-key" },
+    });
+
+    const res = await route(
+      req as unknown as Parameters<typeof route>[0],
+      {} as Parameters<typeof route>[1],
+    );
+
+    expect(res.status).toBe(401);
+    expect(innerHandler).not.toHaveBeenCalled();
   });
 });
