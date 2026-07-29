@@ -20,6 +20,7 @@ Bun.env.S3_BUCKET_PREFIX = "dev/";
 Bun.env.S3_REGION = "ap-southeast-1";
 Bun.env.S3_ACCESS_KEY = "AKIAxxxxx";
 Bun.env.S3_SECRET_KEY = "secret";
+Bun.env.HEALTH_ACCESS_KEY = "dev-health-access-key";
 
 mock.module("@/db/client", () => ({
   db: {
