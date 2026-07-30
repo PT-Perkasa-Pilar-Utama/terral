@@ -8,6 +8,8 @@
 // via an inline `<script>` tag. proxy.ts skips its strict CSP for this path
 // (see src/proxy.ts) so we can set a route-specific policy here.
 
+import { withAccessKeyAuth } from "@/middleware/rbac";
+
 const HTML = `<!doctype html>
 <html lang="en">
   <head>
@@ -32,7 +34,7 @@ const DOCS_CSP = [
   "base-uri 'self'",
 ].join("; ");
 
-export function GET(): Response {
+function docsHandler(): Response {
   return new Response(HTML, {
     headers: {
       "content-type": "text/html; charset=utf-8",
@@ -40,3 +42,5 @@ export function GET(): Response {
     },
   });
 }
+
+export const GET = withAccessKeyAuth(docsHandler);
