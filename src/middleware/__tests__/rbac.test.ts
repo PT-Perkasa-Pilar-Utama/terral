@@ -21,6 +21,7 @@ Bun.env.S3_REGION = "ap-southeast-1";
 Bun.env.S3_ACCESS_KEY = "AKIAxxxxx";
 Bun.env.S3_SECRET_KEY = "secret";
 Bun.env.HEALTH_ACCESS_KEY = "dev-health-access-key";
+Bun.env.DOCS_ACCESS_KEY = "dev-docs-access-key";
 
 mock.module("@/db/client", () => ({
   db: {
@@ -253,12 +254,12 @@ describe("withHealthAuth", () => {
 });
 
 describe("withAccessKeyAuth", () => {
-  it("allows access with valid X-Health-Access-Key header", async () => {
+  it("allows access with valid X-Docs-Access-Key header", async () => {
     const innerHandler = mock(async () => jsonOk({ docs: "ok" }));
     const route = withAccessKeyAuth(innerHandler);
 
     const req = new Request("https://example.test/api/v1/docs", {
-      headers: { "x-health-access-key": "dev-health-access-key" },
+      headers: { "x-docs-access-key": "dev-docs-access-key" },
     });
 
     const res = await route(
@@ -274,7 +275,7 @@ describe("withAccessKeyAuth", () => {
     const innerHandler = mock(async () => jsonOk({ docs: "ok" }));
     const route = withAccessKeyAuth(innerHandler);
 
-    const req = new Request("https://example.test/api/v1/docs?access_key=dev-health-access-key");
+    const req = new Request("https://example.test/api/v1/docs?access_key=dev-docs-access-key");
 
     const res = await route(
       req as unknown as Parameters<typeof route>[0],
@@ -290,7 +291,7 @@ describe("withAccessKeyAuth", () => {
     const route = withAccessKeyAuth(innerHandler);
 
     const req = new Request("https://example.test/api/v1/docs", {
-      headers: { "x-health-access-key": "wrong-key" },
+      headers: { "x-docs-access-key": "wrong-key" },
     });
 
     const res = await route(
