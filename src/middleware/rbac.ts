@@ -67,6 +67,20 @@ export function withRbac(
   };
 }
 
+export function isValidAccessKey(
+  req: NextRequest,
+  expectedKey: string | undefined,
+  primaryHeaderName: string,
+): boolean {
+  const urlObj = new URL(req.url);
+  const accessKeyHeader = req.headers.get(primaryHeaderName) ?? req.headers.get("x-access-key");
+  const accessKeyQuery = urlObj.searchParams.get("access_key");
+  const providedAccessKey = accessKeyHeader ?? accessKeyQuery;
+
+  if (!providedAccessKey || !expectedKey) return false;
+  return constantTimeEqual(providedAccessKey, expectedKey);
+}
+
 /**
  * Wrap health endpoints with RBAC + Access Key authentication.
  * If X-Health-Access-Key or `access_key` query param matches HEALTH_ACCESS_KEY, access is granted.
@@ -81,15 +95,11 @@ export function withHealthAuth(
     const start = performance.now();
 
     try {
-      const urlObj = new URL(req.url);
-      const accessKeyHeader = req.headers.get("x-health-access-key");
-      const accessKeyQuery = urlObj.searchParams.get("access_key");
-      const providedAccessKey = accessKeyHeader ?? accessKeyQuery;
-
-      let isAccessKeyValid = false;
-      if (providedAccessKey && config.HEALTH_ACCESS_KEY) {
-        isAccessKeyValid = constantTimeEqual(providedAccessKey, config.HEALTH_ACCESS_KEY);
-      }
+      const isAccessKeyValid = isValidAccessKey(
+        req,
+        config.HEALTH_ACCESS_KEY,
+        "x-health-access-key",
+      );
 
       if (!isAccessKeyValid) {
         const user = await authenticate(req);
@@ -98,7 +108,7 @@ export function withHealthAuth(
         }
       }
 
-      const url = urlObj.pathname;
+      const url = new URL(req.url).pathname;
       reqLog.info({ method: req.method, url }, "health request started");
 
       const response = await handler(req, ctx);
@@ -121,7 +131,7 @@ export function withHealthAuth(
 
 /**
  * Wrap endpoints with strict Access Key authentication (e.g. /api/v1/docs).
- * Checks X-Health-Access-Key or X-Access-Key header or `access_key` query parameter against HEALTH_ACCESS_KEY.
+ * Checks X-Docs-Access-Key or X-Access-Key header or `access_key` query parameter against DOCS_ACCESS_KEY.
  * Rejects with 403 Forbidden if missing/invalid.
  */
 export function withAccessKeyAuth(
@@ -133,22 +143,13 @@ export function withAccessKeyAuth(
     const start = performance.now();
 
     try {
-      const urlObj = new URL(req.url);
-      const accessKeyHeader =
-        req.headers.get("x-health-access-key") ?? req.headers.get("x-access-key");
-      const accessKeyQuery = urlObj.searchParams.get("access_key");
-      const providedAccessKey = accessKeyHeader ?? accessKeyQuery;
-
-      let isAccessKeyValid = false;
-      if (providedAccessKey && config.HEALTH_ACCESS_KEY) {
-        isAccessKeyValid = constantTimeEqual(providedAccessKey, config.HEALTH_ACCESS_KEY);
-      }
+      const isAccessKeyValid = isValidAccessKey(req, config.DOCS_ACCESS_KEY, "x-docs-access-key");
 
       if (!isAccessKeyValid) {
         throw new ForbiddenError("Access key tidak valid atau tidak ditemukan");
       }
 
-      const url = urlObj.pathname;
+      const url = new URL(req.url).pathname;
       reqLog.info({ method: req.method, url }, "access-key request started");
 
       const response = await handler(req, ctx);
