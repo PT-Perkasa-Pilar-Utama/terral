@@ -40,7 +40,7 @@ mock.module("@/lib/redis", () => ({
   },
 }));
 
-const { withRbac, withHealthAuth } = await import("@/middleware/rbac");
+const { withRbac, withHealthAuth, withAccessKeyAuth } = await import("@/middleware/rbac");
 const { signAccessToken, resetJwtKeyCache } = await import("@/lib/jwt");
 const { jsonOk } = await import("@/lib/http");
 
@@ -248,6 +248,57 @@ describe("withHealthAuth", () => {
     );
 
     expect(res.status).toBe(401);
+    expect(innerHandler).not.toHaveBeenCalled();
+  });
+});
+
+describe("withAccessKeyAuth", () => {
+  it("allows access with valid X-Health-Access-Key header", async () => {
+    const innerHandler = mock(async () => jsonOk({ docs: "ok" }));
+    const route = withAccessKeyAuth(innerHandler);
+
+    const req = new Request("https://example.test/api/v1/docs", {
+      headers: { "x-health-access-key": "dev-health-access-key" },
+    });
+
+    const res = await route(
+      req as unknown as Parameters<typeof route>[0],
+      {} as Parameters<typeof route>[1],
+    );
+
+    expect(res.status).toBe(200);
+    expect(innerHandler).toHaveBeenCalledTimes(1);
+  });
+
+  it("allows access with valid access_key query param", async () => {
+    const innerHandler = mock(async () => jsonOk({ docs: "ok" }));
+    const route = withAccessKeyAuth(innerHandler);
+
+    const req = new Request("https://example.test/api/v1/docs?access_key=dev-health-access-key");
+
+    const res = await route(
+      req as unknown as Parameters<typeof route>[0],
+      {} as Parameters<typeof route>[1],
+    );
+
+    expect(res.status).toBe(200);
+    expect(innerHandler).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns 403 FORBIDDEN when access key is missing or invalid", async () => {
+    const innerHandler = mock(async () => jsonOk({ docs: "ok" }));
+    const route = withAccessKeyAuth(innerHandler);
+
+    const req = new Request("https://example.test/api/v1/docs", {
+      headers: { "x-health-access-key": "wrong-key" },
+    });
+
+    const res = await route(
+      req as unknown as Parameters<typeof route>[0],
+      {} as Parameters<typeof route>[1],
+    );
+
+    expect(res.status).toBe(403);
     expect(innerHandler).not.toHaveBeenCalled();
   });
 });

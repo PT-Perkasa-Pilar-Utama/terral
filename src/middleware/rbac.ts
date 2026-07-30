@@ -118,3 +118,53 @@ export function withHealthAuth(
     }
   };
 }
+
+/**
+ * Wrap endpoints with strict Access Key authentication (e.g. /api/v1/docs).
+ * Checks X-Health-Access-Key or X-Access-Key header or `access_key` query parameter against HEALTH_ACCESS_KEY.
+ * Rejects with 403 Forbidden if missing/invalid.
+ */
+export function withAccessKeyAuth(
+  handler: UnauthenticatedHandler,
+): (req: NextRequest, ctx: RouteContext) => Promise<Response> {
+  return async (req, ctx) => {
+    const requestId = req.headers.get("x-request-id") ?? "";
+    const reqLog = requestLogger(requestId);
+    const start = performance.now();
+
+    try {
+      const urlObj = new URL(req.url);
+      const accessKeyHeader =
+        req.headers.get("x-health-access-key") ?? req.headers.get("x-access-key");
+      const accessKeyQuery = urlObj.searchParams.get("access_key");
+      const providedAccessKey = accessKeyHeader ?? accessKeyQuery;
+
+      let isAccessKeyValid = false;
+      if (providedAccessKey && config.HEALTH_ACCESS_KEY) {
+        isAccessKeyValid = constantTimeEqual(providedAccessKey, config.HEALTH_ACCESS_KEY);
+      }
+
+      if (!isAccessKeyValid) {
+        throw new ForbiddenError("Access key tidak valid atau tidak ditemukan");
+      }
+
+      const url = urlObj.pathname;
+      reqLog.info({ method: req.method, url }, "access-key request started");
+
+      const response = await handler(req, ctx);
+      const durationMs = Math.round(performance.now() - start);
+
+      reqLog.info({ statusCode: response.status, durationMs }, "access-key request completed");
+
+      return response;
+    } catch (err) {
+      const durationMs = Math.round(performance.now() - start);
+      if (isDomainError(err)) {
+        reqLog.warn({ err, statusCode: err.status, durationMs }, "domain error");
+        return jsonFromDomainError(err);
+      }
+      reqLog.error({ err, durationMs }, "unhandled error");
+      return jsonFromUnknown(err);
+    }
+  };
+}
