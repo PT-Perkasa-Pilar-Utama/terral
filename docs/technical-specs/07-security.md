@@ -70,7 +70,7 @@ Exceeding a limit returns `429 RATE_LIMITED`. Counters live in Redis.
 ## 7.8 Secret Management
 
 - Secrets live in per-machine `.env` files, `chmod 600`, owned by the deployment user.
-- Tracked secrets: `DATABASE_URL`, `REDIS_URL`, `JWT_PRIVATE_KEY`, `JWT_PUBLIC_KEY`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `QR_HMAC_SECRET`, `HEALTH_ACCESS_KEY`.
+- Tracked secrets: `DATABASE_URL`, `REDIS_URL`, `JWT_PRIVATE_KEY`, `JWT_PUBLIC_KEY`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `QR_HMAC_SECRET`, `HEALTH_ACCESS_KEY`, `DOCS_ACCESS_KEY`.
 - Never commit `.env` files. `.env.example` documents every variable; see [11-environment-configuration.md](11-environment-configuration.md).
 - JWT rotation: regenerate via `scripts/generate-jwt-keys.ts`, update the `.env`, restart the container. Old access tokens become invalid immediately.
 

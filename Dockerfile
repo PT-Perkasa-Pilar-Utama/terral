@@ -65,6 +65,12 @@ COPY --from=builder --chown=terral:terral /build/.next/standalone ./
 COPY --from=builder --chown=terral:terral /build/.next/static ./.next/static
 COPY --from=builder --chown=terral:terral /build/public ./public
 
+# `openapi.json` is generated at repo root (not `public/`) so it is never
+# statically served without the access-key gate in
+# src/app/api/v1/docs/openapi.json/route.ts. Copy it explicitly since it
+# would otherwise be dropped from the runtime image.
+COPY --from=builder --chown=terral:terral /build/openapi.json ./openapi.json
+
 # Database CLI bundle + the SQL migrations the bundle needs at runtime. The
 # bundle imports the migrations folder via the Drizzle migrator, so the SQL
 # files have to ride along. None of the original TypeScript source ships.

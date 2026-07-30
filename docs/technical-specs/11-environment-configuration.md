@@ -34,6 +34,9 @@ QR_HMAC_SECRET=                 # at least 32 bytes, base64
 # Health access key
 HEALTH_ACCESS_KEY=
 
+# Docs access key
+DOCS_ACCESS_KEY=
+
 # S3
 S3_BUCKET=terral-shared
 S3_BUCKET_PREFIX=dev/            # dev/, test/, or prod/
@@ -106,6 +109,7 @@ const EnvSchema = z.object({
   S3_ACCESS_KEY: z.string().min(1),
   S3_SECRET_KEY: z.string().min(1),
   HEALTH_ACCESS_KEY: z.string().min(1),
+  DOCS_ACCESS_KEY: z.string().min(1),
   MAX_ATTACHMENT_SIZE_MB: z.coerce.number().int().positive().default(10),
   RATE_LIMIT_DEFAULT_RPM: z.coerce.number().int().positive().default(120),
   RATE_LIMIT_AUTOCOMPLETE_RPM: z.coerce.number().int().positive().default(300),
