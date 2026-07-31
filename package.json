@@ -51,7 +51,6 @@
     "react": "19.2.6",
     "react-dom": "19.2.6",
     "react-hook-form": "7.75.0",
-    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.2/xlsx-0.20.2.tgz",
     "zod": "4.4.3"
   },
   "devDependencies": {
@@ -72,7 +71,8 @@
     "postcss": "^8.5.25",
     "postgres": "3.4.9",
     "tailwindcss": "4.3.0",
-    "typescript": "5.7.3"
+    "typescript": "5.7.3",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.2/xlsx-0.20.2.tgz"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx}": [
