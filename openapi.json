@@ -32,7 +32,9 @@
             "exclusiveMinimum": true
           }
         },
-        "required": ["amount"]
+        "required": [
+          "amount"
+        ]
       },
       "additionalAllowanceRequestSchema": {
         "type": "object",
@@ -43,7 +45,9 @@
             "exclusiveMinimum": true
           }
         },
-        "required": ["amount"]
+        "required": [
+          "amount"
+        ]
       },
       "AdditionalAllowanceResponse": {
         "type": "object"
@@ -60,7 +64,11 @@
           },
           "status": {
             "type": "string",
-            "enum": ["active", "invalidated", "redeemed"]
+            "enum": [
+              "active",
+              "invalidated",
+              "redeemed"
+            ]
           },
           "amount": {
             "type": "integer",
@@ -77,14 +85,22 @@
             ]
           }
         },
-        "required": ["id", "status", "amount", "issued_at", "redeemed_at"]
+        "required": [
+          "id",
+          "status",
+          "amount",
+          "issued_at",
+          "redeemed_at"
+        ]
       },
       "AdditionalVoucherPrintResponse": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -93,17 +109,24 @@
                 "type": "string"
               }
             },
-            "required": ["html"]
+            "required": [
+              "html"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "additionalVoucherPrintResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -112,10 +135,15 @@
                 "type": "string"
               }
             },
-            "required": ["html"]
+            "required": [
+              "html"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "AdditionalVoucherReprintResponse": {
         "type": "object"
@@ -128,18 +156,27 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
             "properties": {
               "status": {
                 "type": "string",
-                "enum": ["ok", "degraded"]
+                "enum": [
+                  "ok",
+                  "degraded"
+                ]
               },
               "app_env": {
                 "type": "string",
-                "enum": ["dev", "test", "prod"]
+                "enum": [
+                  "dev",
+                  "test",
+                  "prod"
+                ]
               },
               "version": {
                 "type": "string"
@@ -153,49 +190,83 @@
                 "properties": {
                   "db": {
                     "type": "string",
-                    "enum": ["connected", "unreachable"]
+                    "enum": [
+                      "connected",
+                      "unreachable"
+                    ]
                   },
                   "redis": {
                     "type": "string",
-                    "enum": ["connected", "unreachable"]
+                    "enum": [
+                      "connected",
+                      "unreachable"
+                    ]
                   },
                   "s3": {
                     "type": "string",
-                    "enum": ["reachable", "unreachable"]
+                    "enum": [
+                      "reachable",
+                      "unreachable"
+                    ]
                   }
                 },
-                "required": ["db", "redis", "s3"]
+                "required": [
+                  "db",
+                  "redis",
+                  "s3"
+                ]
               },
               "services": {
                 "type": "object",
                 "properties": {
                   "auth": {
                     "type": "string",
-                    "enum": ["ok", "degraded"]
+                    "enum": [
+                      "ok",
+                      "degraded"
+                    ]
                   },
                   "work_orders": {
                     "type": "string",
-                    "enum": ["ok", "degraded"]
+                    "enum": [
+                      "ok",
+                      "degraded"
+                    ]
                   },
                   "audit": {
                     "type": "string",
-                    "enum": ["ok", "degraded"]
+                    "enum": [
+                      "ok",
+                      "degraded"
+                    ]
                   },
                   "storage": {
                     "type": "string",
-                    "enum": ["ok", "degraded"]
+                    "enum": [
+                      "ok",
+                      "degraded"
+                    ]
                   },
                   "documents": {
                     "type": "string",
-                    "enum": ["ok", "degraded"]
+                    "enum": [
+                      "ok",
+                      "degraded"
+                    ]
                   },
                   "master_data": {
                     "type": "string",
-                    "enum": ["ok", "degraded"]
+                    "enum": [
+                      "ok",
+                      "degraded"
+                    ]
                   },
                   "health": {
                     "type": "string",
-                    "enum": ["ok", "degraded"]
+                    "enum": [
+                      "ok",
+                      "degraded"
+                    ]
                   }
                 },
                 "required": [
@@ -209,28 +280,47 @@
                 ]
               }
             },
-            "required": ["status", "app_env", "version", "time", "dependencies", "services"]
+            "required": [
+              "status",
+              "app_env",
+              "version",
+              "time",
+              "dependencies",
+              "services"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "aggregateHealthResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
             "properties": {
               "status": {
                 "type": "string",
-                "enum": ["ok", "degraded"]
+                "enum": [
+                  "ok",
+                  "degraded"
+                ]
               },
               "app_env": {
                 "type": "string",
-                "enum": ["dev", "test", "prod"]
+                "enum": [
+                  "dev",
+                  "test",
+                  "prod"
+                ]
               },
               "version": {
                 "type": "string"
@@ -244,49 +334,83 @@
                 "properties": {
                   "db": {
                     "type": "string",
-                    "enum": ["connected", "unreachable"]
+                    "enum": [
+                      "connected",
+                      "unreachable"
+                    ]
                   },
                   "redis": {
                     "type": "string",
-                    "enum": ["connected", "unreachable"]
+                    "enum": [
+                      "connected",
+                      "unreachable"
+                    ]
                   },
                   "s3": {
                     "type": "string",
-                    "enum": ["reachable", "unreachable"]
+                    "enum": [
+                      "reachable",
+                      "unreachable"
+                    ]
                   }
                 },
-                "required": ["db", "redis", "s3"]
+                "required": [
+                  "db",
+                  "redis",
+                  "s3"
+                ]
               },
               "services": {
                 "type": "object",
                 "properties": {
                   "auth": {
                     "type": "string",
-                    "enum": ["ok", "degraded"]
+                    "enum": [
+                      "ok",
+                      "degraded"
+                    ]
                   },
                   "work_orders": {
                     "type": "string",
-                    "enum": ["ok", "degraded"]
+                    "enum": [
+                      "ok",
+                      "degraded"
+                    ]
                   },
                   "audit": {
                     "type": "string",
-                    "enum": ["ok", "degraded"]
+                    "enum": [
+                      "ok",
+                      "degraded"
+                    ]
                   },
                   "storage": {
                     "type": "string",
-                    "enum": ["ok", "degraded"]
+                    "enum": [
+                      "ok",
+                      "degraded"
+                    ]
                   },
                   "documents": {
                     "type": "string",
-                    "enum": ["ok", "degraded"]
+                    "enum": [
+                      "ok",
+                      "degraded"
+                    ]
                   },
                   "master_data": {
                     "type": "string",
-                    "enum": ["ok", "degraded"]
+                    "enum": [
+                      "ok",
+                      "degraded"
+                    ]
                   },
                   "health": {
                     "type": "string",
-                    "enum": ["ok", "degraded"]
+                    "enum": [
+                      "ok",
+                      "degraded"
+                    ]
                   }
                 },
                 "required": [
@@ -300,10 +424,20 @@
                 ]
               }
             },
-            "required": ["status", "app_env", "version", "time", "dependencies", "services"]
+            "required": [
+              "status",
+              "app_env",
+              "version",
+              "time",
+              "dependencies",
+              "services"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "attachmentEmbedSchema": {
         "type": "object",
@@ -337,7 +471,14 @@
             "type": "string"
           }
         },
-        "required": ["id", "category", "original_name", "version", "uploaded_at", "download_url"]
+        "required": [
+          "id",
+          "category",
+          "original_name",
+          "version",
+          "uploaded_at",
+          "download_url"
+        ]
       },
       "attachmentsDeleteParamsSchema": {
         "type": "object",
@@ -351,7 +492,10 @@
             "format": "uuid"
           }
         },
-        "required": ["id", "attachmentId"]
+        "required": [
+          "id",
+          "attachmentId"
+        ]
       },
       "AttachmentsDeleteResponse": {
         "type": "null"
@@ -367,7 +511,9 @@
             "format": "uuid"
           }
         },
-        "required": ["id"]
+        "required": [
+          "id"
+        ]
       },
       "AttachmentsListResponse": {
         "type": "object"
@@ -383,7 +529,9 @@
             "format": "uuid"
           }
         },
-        "required": ["id"]
+        "required": [
+          "id"
+        ]
       },
       "attachmentsUploadRequestSchema": {
         "type": "object",
@@ -399,7 +547,9 @@
             ]
           }
         },
-        "required": ["category"]
+        "required": [
+          "category"
+        ]
       },
       "AttachmentsUploadResponse": {
         "type": "object"
@@ -521,7 +671,11 @@
                 "type": "string"
               }
             },
-            "required": ["id", "name", "username"],
+            "required": [
+              "id",
+              "name",
+              "username"
+            ],
             "nullable": true
           },
           "ip_address": {
@@ -590,14 +744,19 @@
             "maximum": 10000
           }
         },
-        "required": ["page", "limit"]
+        "required": [
+          "page",
+          "limit"
+        ]
       },
       "AuditListResponse": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "array",
@@ -618,17 +777,27 @@
                 "type": "integer"
               }
             },
-            "required": ["page", "limit", "total"]
+            "required": [
+              "page",
+              "limit",
+              "total"
+            ]
           }
         },
-        "required": ["success", "data", "meta"]
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ]
       },
       "auditListResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "array",
@@ -649,10 +818,18 @@
                 "type": "integer"
               }
             },
-            "required": ["page", "limit", "total"]
+            "required": [
+              "page",
+              "limit",
+              "total"
+            ]
           }
         },
-        "required": ["success", "data", "meta"]
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ]
       },
       "auditRecordOptionEntrySchema": {
         "type": "object",
@@ -696,14 +873,18 @@
             "maximum": 50
           }
         },
-        "required": ["limit"]
+        "required": [
+          "limit"
+        ]
       },
       "AuditRecordOptionsResponse": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "array",
@@ -721,17 +902,26 @@
                 "type": "integer"
               }
             },
-            "required": ["limit", "total"]
+            "required": [
+              "limit",
+              "total"
+            ]
           }
         },
-        "required": ["success", "data", "meta"]
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ]
       },
       "auditRecordOptionsResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "array",
@@ -749,10 +939,17 @@
                 "type": "integer"
               }
             },
-            "required": ["limit", "total"]
+            "required": [
+              "limit",
+              "total"
+            ]
           }
         },
-        "required": ["success", "data", "meta"]
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ]
       },
       "categoriesCreateRequest": {},
       "categoriesCreateRequestSchema": {
@@ -764,13 +961,18 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "$ref": "#/components/schemas/categorySchema"
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "categoriesDeleteResponse": {},
       "categoriesDeleteResponseSchema": {
@@ -778,7 +980,9 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -789,13 +993,21 @@
               },
               "is_active": {
                 "type": "boolean",
-                "enum": [false]
+                "enum": [
+                  false
+                ]
               }
             },
-            "required": ["id", "is_active"]
+            "required": [
+              "id",
+              "is_active"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "CategoriesImportRequest": {},
       "CategoriesImportResponse": {
@@ -803,7 +1015,9 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -819,17 +1033,26 @@
                 "items": {}
               }
             },
-            "required": ["imported", "skipped", "conflicts"]
+            "required": [
+              "imported",
+              "skipped",
+              "conflicts"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "categoriesImportResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -845,10 +1068,17 @@
                 "items": {}
               }
             },
-            "required": ["imported", "skipped", "conflicts"]
+            "required": [
+              "imported",
+              "skipped",
+              "conflicts"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "categoriesListQuerySchema": {
         "type": "object",
@@ -863,7 +1093,9 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "array",
@@ -872,14 +1104,19 @@
             }
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "categoriesListResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "array",
@@ -888,7 +1125,10 @@
             }
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "categoriesUpdateRequest": {},
       "categoriesUpdateRequestSchema": {
@@ -900,13 +1140,18 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "$ref": "#/components/schemas/categorySchema"
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "categoryCreateSchema": {
         "type": "object",
@@ -920,7 +1165,10 @@
             "maxLength": 50
           }
         },
-        "required": ["type", "name"]
+        "required": [
+          "type",
+          "name"
+        ]
       },
       "categoryPatchSchema": {
         "type": "object"
@@ -942,7 +1190,12 @@
             "type": "boolean"
           }
         },
-        "required": ["id", "type", "name", "is_active"]
+        "required": [
+          "id",
+          "type",
+          "name",
+          "is_active"
+        ]
       },
       "CheckDuplicateRequest": {
         "type": "object",
@@ -961,7 +1214,9 @@
             "nullable": true
           }
         },
-        "required": ["delivery_note_number"]
+        "required": [
+          "delivery_note_number"
+        ]
       },
       "checkDuplicateRequestSchema": {
         "type": "object",
@@ -980,7 +1235,9 @@
             "nullable": true
           }
         },
-        "required": ["delivery_note_number"]
+        "required": [
+          "delivery_note_number"
+        ]
       },
       "CheckDuplicateResponse": {
         "type": "object"
@@ -997,7 +1254,10 @@
           },
           "order_type": {
             "type": "string",
-            "enum": ["trucking_material", "trucking_only"]
+            "enum": [
+              "trucking_material",
+              "trucking_only"
+            ]
           },
           "customer_id": {
             "type": "string",
@@ -1018,7 +1278,10 @@
           },
           "vehicle_type": {
             "type": "string",
-            "enum": ["internal", "external"]
+            "enum": [
+              "internal",
+              "external"
+            ]
           },
           "vehicle_id": {
             "type": "string",
@@ -1062,7 +1325,10 @@
           },
           "order_type": {
             "type": "string",
-            "enum": ["trucking_material", "trucking_only"]
+            "enum": [
+              "trucking_material",
+              "trucking_only"
+            ]
           },
           "customer_id": {
             "type": "string",
@@ -1083,7 +1349,10 @@
           },
           "vehicle_type": {
             "type": "string",
-            "enum": ["internal", "external"]
+            "enum": [
+              "internal",
+              "external"
+            ]
           },
           "vehicle_id": {
             "type": "string",
@@ -1142,7 +1411,11 @@
             "minLength": 1
           }
         },
-        "required": ["name", "inisial", "category"]
+        "required": [
+          "name",
+          "inisial",
+          "category"
+        ]
       },
       "customerPatchSchema": {
         "type": "object",
@@ -1177,7 +1450,11 @@
             "type": "string"
           }
         },
-        "required": ["id", "code", "name"]
+        "required": [
+          "id",
+          "code",
+          "name"
+        ]
       },
       "customerSchema": {
         "type": "object",
@@ -1230,33 +1507,45 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "$ref": "#/components/schemas/customerSchema"
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "customersCreateResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "$ref": "#/components/schemas/customerSchema"
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "customersDeleteResponse": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -1267,20 +1556,30 @@
               },
               "is_active": {
                 "type": "boolean",
-                "enum": [false]
+                "enum": [
+                  false
+                ]
               }
             },
-            "required": ["id", "is_active"]
+            "required": [
+              "id",
+              "is_active"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "customersDeleteResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -1291,13 +1590,21 @@
               },
               "is_active": {
                 "type": "boolean",
-                "enum": [false]
+                "enum": [
+                  false
+                ]
               }
             },
-            "required": ["id", "is_active"]
+            "required": [
+              "id",
+              "is_active"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "CustomersImportRequest": {},
       "CustomersImportResponse": {
@@ -1305,7 +1612,9 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -1331,21 +1640,34 @@
                       "type": "string"
                     }
                   },
-                  "required": ["row", "key", "message"]
+                  "required": [
+                    "row",
+                    "key",
+                    "message"
+                  ]
                 }
               }
             },
-            "required": ["imported", "skipped", "conflicts"]
+            "required": [
+              "imported",
+              "skipped",
+              "conflicts"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "customersImportResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -1371,14 +1693,25 @@
                       "type": "string"
                     }
                   },
-                  "required": ["row", "key", "message"]
+                  "required": [
+                    "row",
+                    "key",
+                    "message"
+                  ]
                 }
               }
             },
-            "required": ["imported", "skipped", "conflicts"]
+            "required": [
+              "imported",
+              "skipped",
+              "conflicts"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "customersListQuerySchema": {
         "type": "object",
@@ -1403,7 +1736,9 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "array",
@@ -1424,17 +1759,27 @@
                 "type": "integer"
               }
             },
-            "required": ["page", "limit", "total"]
+            "required": [
+              "page",
+              "limit",
+              "total"
+            ]
           }
         },
-        "required": ["success", "data", "meta"]
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ]
       },
       "customersListResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "array",
@@ -1455,10 +1800,18 @@
                 "type": "integer"
               }
             },
-            "required": ["page", "limit", "total"]
+            "required": [
+              "page",
+              "limit",
+              "total"
+            ]
           }
         },
-        "required": ["success", "data", "meta"]
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ]
       },
       "customersUpdateRequest": {
         "$ref": "#/components/schemas/customerPatchSchema"
@@ -1471,26 +1824,36 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "$ref": "#/components/schemas/customerSchema"
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "customersUpdateResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "$ref": "#/components/schemas/customerSchema"
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "DbProbeResponse": {
         "oneOf": [
@@ -1499,47 +1862,67 @@
             "properties": {
               "success": {
                 "type": "boolean",
-                "enum": [true]
+                "enum": [
+                  true
+                ]
               },
               "data": {
                 "type": "object",
                 "properties": {
                   "status": {
                     "type": "string",
-                    "enum": ["connected"]
+                    "enum": [
+                      "connected"
+                    ]
                   },
                   "latency_ms": {
                     "type": "integer",
                     "minimum": 0
                   }
                 },
-                "required": ["status", "latency_ms"]
+                "required": [
+                  "status",
+                  "latency_ms"
+                ]
               }
             },
-            "required": ["success", "data"]
+            "required": [
+              "success",
+              "data"
+            ]
           },
           {
             "type": "object",
             "properties": {
               "success": {
                 "type": "boolean",
-                "enum": [false]
+                "enum": [
+                  false
+                ]
               },
               "error": {
                 "type": "object",
                 "properties": {
                   "code": {
                     "type": "string",
-                    "enum": ["DB_UNREACHABLE"]
+                    "enum": [
+                      "DB_UNREACHABLE"
+                    ]
                   },
                   "message": {
                     "type": "string"
                   }
                 },
-                "required": ["code", "message"]
+                "required": [
+                  "code",
+                  "message"
+                ]
               }
             },
-            "required": ["success", "error"]
+            "required": [
+              "success",
+              "error"
+            ]
           }
         ]
       },
@@ -1550,47 +1933,67 @@
             "properties": {
               "success": {
                 "type": "boolean",
-                "enum": [true]
+                "enum": [
+                  true
+                ]
               },
               "data": {
                 "type": "object",
                 "properties": {
                   "status": {
                     "type": "string",
-                    "enum": ["connected"]
+                    "enum": [
+                      "connected"
+                    ]
                   },
                   "latency_ms": {
                     "type": "integer",
                     "minimum": 0
                   }
                 },
-                "required": ["status", "latency_ms"]
+                "required": [
+                  "status",
+                  "latency_ms"
+                ]
               }
             },
-            "required": ["success", "data"]
+            "required": [
+              "success",
+              "data"
+            ]
           },
           {
             "type": "object",
             "properties": {
               "success": {
                 "type": "boolean",
-                "enum": [false]
+                "enum": [
+                  false
+                ]
               },
               "error": {
                 "type": "object",
                 "properties": {
                   "code": {
                     "type": "string",
-                    "enum": ["DB_UNREACHABLE"]
+                    "enum": [
+                      "DB_UNREACHABLE"
+                    ]
                   },
                   "message": {
                     "type": "string"
                   }
                 },
-                "required": ["code", "message"]
+                "required": [
+                  "code",
+                  "message"
+                ]
               }
             },
-            "required": ["success", "error"]
+            "required": [
+              "success",
+              "error"
+            ]
           }
         ]
       },
@@ -1620,7 +2023,10 @@
             "nullable": true
           }
         },
-        "required": ["code", "name"]
+        "required": [
+          "code",
+          "name"
+        ]
       },
       "driverPatchSchema": {
         "type": "object",
@@ -1660,7 +2066,10 @@
             "type": "string"
           }
         },
-        "required": ["id", "name"]
+        "required": [
+          "id",
+          "name"
+        ]
       },
       "driverSchema": {
         "type": "object",
@@ -1720,33 +2129,45 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "$ref": "#/components/schemas/driverSchema"
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "driversCreateResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "$ref": "#/components/schemas/driverSchema"
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "driversDeleteResponse": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -1757,20 +2178,30 @@
               },
               "is_active": {
                 "type": "boolean",
-                "enum": [false]
+                "enum": [
+                  false
+                ]
               }
             },
-            "required": ["id", "is_active"]
+            "required": [
+              "id",
+              "is_active"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "driversDeleteResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -1781,13 +2212,21 @@
               },
               "is_active": {
                 "type": "boolean",
-                "enum": [false]
+                "enum": [
+                  false
+                ]
               }
             },
-            "required": ["id", "is_active"]
+            "required": [
+              "id",
+              "is_active"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "driversExportRequestSchema": {
         "type": "object",
@@ -1808,7 +2247,9 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -1834,21 +2275,34 @@
                       "type": "string"
                     }
                   },
-                  "required": ["row", "key", "message"]
+                  "required": [
+                    "row",
+                    "key",
+                    "message"
+                  ]
                 }
               }
             },
-            "required": ["imported", "skipped", "conflicts"]
+            "required": [
+              "imported",
+              "skipped",
+              "conflicts"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "driversImportResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -1874,14 +2328,25 @@
                       "type": "string"
                     }
                   },
-                  "required": ["row", "key", "message"]
+                  "required": [
+                    "row",
+                    "key",
+                    "message"
+                  ]
                 }
               }
             },
-            "required": ["imported", "skipped", "conflicts"]
+            "required": [
+              "imported",
+              "skipped",
+              "conflicts"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "driversListQuerySchema": {
         "type": "object",
@@ -1909,7 +2374,9 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "array",
@@ -1930,17 +2397,27 @@
                 "type": "integer"
               }
             },
-            "required": ["page", "limit", "total"]
+            "required": [
+              "page",
+              "limit",
+              "total"
+            ]
           }
         },
-        "required": ["success", "data", "meta"]
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ]
       },
       "driversListResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "array",
@@ -1961,10 +2438,18 @@
                 "type": "integer"
               }
             },
-            "required": ["page", "limit", "total"]
+            "required": [
+              "page",
+              "limit",
+              "total"
+            ]
           }
         },
-        "required": ["success", "data", "meta"]
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ]
       },
       "driversTemplateRequestSchema": {
         "type": "object",
@@ -1983,26 +2468,36 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "$ref": "#/components/schemas/driverSchema"
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "driversUpdateResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "$ref": "#/components/schemas/driverSchema"
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "formSchema": {
         "$ref": "#/components/schemas/categoryCreateSchema"
@@ -2028,10 +2523,18 @@
           },
           "type": {
             "type": "string",
-            "enum": ["origin", "destination", "bidirectional"]
+            "enum": [
+              "origin",
+              "destination",
+              "bidirectional"
+            ]
           }
         },
-        "required": ["code", "name", "type"]
+        "required": [
+          "code",
+          "name",
+          "type"
+        ]
       },
       "locationPatchSchema": {
         "type": "object",
@@ -2048,7 +2551,11 @@
           },
           "type": {
             "type": "string",
-            "enum": ["origin", "destination", "bidirectional"]
+            "enum": [
+              "origin",
+              "destination",
+              "bidirectional"
+            ]
           }
         }
       },
@@ -2063,7 +2570,10 @@
             "type": "string"
           }
         },
-        "required": ["id", "name"]
+        "required": [
+          "id",
+          "name"
+        ]
       },
       "locationSchema": {
         "type": "object",
@@ -2080,7 +2590,11 @@
           },
           "type": {
             "type": "string",
-            "enum": ["origin", "destination", "bidirectional"]
+            "enum": [
+              "origin",
+              "destination",
+              "bidirectional"
+            ]
           },
           "is_active": {
             "type": "boolean"
@@ -2092,7 +2606,15 @@
             "$ref": "#/components/schemas/isoTimestamp"
           }
         },
-        "required": ["id", "code", "name", "type", "is_active", "created_at", "updated_at"]
+        "required": [
+          "id",
+          "code",
+          "name",
+          "type",
+          "is_active",
+          "created_at",
+          "updated_at"
+        ]
       },
       "locationsCreateRequest": {
         "$ref": "#/components/schemas/locationCreateSchema"
@@ -2105,33 +2627,45 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "$ref": "#/components/schemas/locationSchema"
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "locationsCreateResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "$ref": "#/components/schemas/locationSchema"
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "locationsDeleteResponse": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -2142,20 +2676,30 @@
               },
               "is_active": {
                 "type": "boolean",
-                "enum": [false]
+                "enum": [
+                  false
+                ]
               }
             },
-            "required": ["id", "is_active"]
+            "required": [
+              "id",
+              "is_active"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "locationsDeleteResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -2166,13 +2710,21 @@
               },
               "is_active": {
                 "type": "boolean",
-                "enum": [false]
+                "enum": [
+                  false
+                ]
               }
             },
-            "required": ["id", "is_active"]
+            "required": [
+              "id",
+              "is_active"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "locationsExportRequestSchema": {
         "type": "object",
@@ -2193,7 +2745,9 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -2219,21 +2773,34 @@
                       "type": "string"
                     }
                   },
-                  "required": ["row", "key", "message"]
+                  "required": [
+                    "row",
+                    "key",
+                    "message"
+                  ]
                 }
               }
             },
-            "required": ["imported", "skipped", "conflicts"]
+            "required": [
+              "imported",
+              "skipped",
+              "conflicts"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "locationsImportResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -2259,14 +2826,25 @@
                       "type": "string"
                     }
                   },
-                  "required": ["row", "key", "message"]
+                  "required": [
+                    "row",
+                    "key",
+                    "message"
+                  ]
                 }
               }
             },
-            "required": ["imported", "skipped", "conflicts"]
+            "required": [
+              "imported",
+              "skipped",
+              "conflicts"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "locationsListQuerySchema": {
         "type": "object",
@@ -2295,7 +2873,9 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "array",
@@ -2316,17 +2896,27 @@
                 "type": "integer"
               }
             },
-            "required": ["page", "limit", "total"]
+            "required": [
+              "page",
+              "limit",
+              "total"
+            ]
           }
         },
-        "required": ["success", "data", "meta"]
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ]
       },
       "locationsListResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "array",
@@ -2347,10 +2937,18 @@
                 "type": "integer"
               }
             },
-            "required": ["page", "limit", "total"]
+            "required": [
+              "page",
+              "limit",
+              "total"
+            ]
           }
         },
-        "required": ["success", "data", "meta"]
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ]
       },
       "locationsTemplateRequestSchema": {
         "type": "object",
@@ -2369,26 +2967,36 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "$ref": "#/components/schemas/locationSchema"
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "locationsUpdateResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "$ref": "#/components/schemas/locationSchema"
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "LoginRequest": {
         "type": "object",
@@ -2402,7 +3010,10 @@
             "minLength": 1
           }
         },
-        "required": ["username", "password"]
+        "required": [
+          "username",
+          "password"
+        ]
       },
       "loginRequestSchema": {
         "type": "object",
@@ -2416,7 +3027,10 @@
             "minLength": 1
           }
         },
-        "required": ["username", "password"]
+        "required": [
+          "username",
+          "password"
+        ]
       },
       "LoginResponse": {
         "type": "object"
@@ -2449,10 +3063,19 @@
           },
           "default_unit": {
             "type": "string",
-            "enum": ["ton", "m3", "RIT"]
+            "enum": [
+              "ton",
+              "m3",
+              "RIT"
+            ]
           }
         },
-        "required": ["code", "name", "category", "default_unit"]
+        "required": [
+          "code",
+          "name",
+          "category",
+          "default_unit"
+        ]
       },
       "materialPatchSchema": {
         "type": "object",
@@ -2473,7 +3096,11 @@
           },
           "default_unit": {
             "type": "string",
-            "enum": ["ton", "m3", "RIT"]
+            "enum": [
+              "ton",
+              "m3",
+              "RIT"
+            ]
           }
         }
       },
@@ -2495,7 +3122,11 @@
           },
           "default_unit": {
             "type": "string",
-            "enum": ["ton", "m3", "RIT"]
+            "enum": [
+              "ton",
+              "m3",
+              "RIT"
+            ]
           },
           "is_active": {
             "type": "boolean"
@@ -2529,33 +3160,45 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "$ref": "#/components/schemas/materialSchema"
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "materialsCreateResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "$ref": "#/components/schemas/materialSchema"
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "materialsDeleteResponse": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -2566,20 +3209,30 @@
               },
               "is_active": {
                 "type": "boolean",
-                "enum": [false]
+                "enum": [
+                  false
+                ]
               }
             },
-            "required": ["id", "is_active"]
+            "required": [
+              "id",
+              "is_active"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "materialsDeleteResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -2590,13 +3243,21 @@
               },
               "is_active": {
                 "type": "boolean",
-                "enum": [false]
+                "enum": [
+                  false
+                ]
               }
             },
-            "required": ["id", "is_active"]
+            "required": [
+              "id",
+              "is_active"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "MaterialsImportRequest": {},
       "MaterialsImportResponse": {
@@ -2604,7 +3265,9 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -2630,21 +3293,34 @@
                       "type": "string"
                     }
                   },
-                  "required": ["row", "key", "message"]
+                  "required": [
+                    "row",
+                    "key",
+                    "message"
+                  ]
                 }
               }
             },
-            "required": ["imported", "skipped", "conflicts"]
+            "required": [
+              "imported",
+              "skipped",
+              "conflicts"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "materialsImportResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -2670,14 +3346,25 @@
                       "type": "string"
                     }
                   },
-                  "required": ["row", "key", "message"]
+                  "required": [
+                    "row",
+                    "key",
+                    "message"
+                  ]
                 }
               }
             },
-            "required": ["imported", "skipped", "conflicts"]
+            "required": [
+              "imported",
+              "skipped",
+              "conflicts"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "materialsListQuerySchema": {
         "type": "object",
@@ -2702,7 +3389,9 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "array",
@@ -2723,17 +3412,27 @@
                 "type": "integer"
               }
             },
-            "required": ["page", "limit", "total"]
+            "required": [
+              "page",
+              "limit",
+              "total"
+            ]
           }
         },
-        "required": ["success", "data", "meta"]
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ]
       },
       "materialsListResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "array",
@@ -2754,10 +3453,18 @@
                 "type": "integer"
               }
             },
-            "required": ["page", "limit", "total"]
+            "required": [
+              "page",
+              "limit",
+              "total"
+            ]
           }
         },
-        "required": ["success", "data", "meta"]
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ]
       },
       "materialsUpdateRequest": {
         "$ref": "#/components/schemas/materialPatchSchema"
@@ -2770,26 +3477,36 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "$ref": "#/components/schemas/materialSchema"
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "materialsUpdateResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "$ref": "#/components/schemas/materialSchema"
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "moduleProbeResultSchema": {
         "oneOf": [
@@ -2798,23 +3515,32 @@
             "properties": {
               "status": {
                 "type": "string",
-                "enum": ["ok"]
+                "enum": [
+                  "ok"
+                ]
               }
             },
-            "required": ["status"]
+            "required": [
+              "status"
+            ]
           },
           {
             "type": "object",
             "properties": {
               "status": {
                 "type": "string",
-                "enum": ["degraded"]
+                "enum": [
+                  "degraded"
+                ]
               },
               "reason": {
                 "type": "string"
               }
             },
-            "required": ["status", "reason"]
+            "required": [
+              "status",
+              "reason"
+            ]
           }
         ]
       },
@@ -2829,7 +3555,9 @@
             "format": "uuid"
           }
         },
-        "required": ["id"]
+        "required": [
+          "id"
+        ]
       },
       "pathParamsSchema": {
         "type": "object",
@@ -2839,7 +3567,9 @@
             "format": "uuid"
           }
         },
-        "required": ["id"]
+        "required": [
+          "id"
+        ]
       },
       "primaryVoucherEmbedSchema": {
         "type": "object",
@@ -2850,7 +3580,11 @@
           },
           "status": {
             "type": "string",
-            "enum": ["active", "invalidated", "redeemed"]
+            "enum": [
+              "active",
+              "invalidated",
+              "redeemed"
+            ]
           },
           "reprint_count": {
             "type": "integer",
@@ -2867,7 +3601,13 @@
             ]
           }
         },
-        "required": ["id", "status", "reprint_count", "issued_at", "redeemed_at"]
+        "required": [
+          "id",
+          "status",
+          "reprint_count",
+          "issued_at",
+          "redeemed_at"
+        ]
       },
       "ProcessWorkOrderRequest": {
         "type": "object",
@@ -2881,7 +3621,10 @@
               },
               "volume_unit": {
                 "type": "string",
-                "enum": ["ton", "m3"]
+                "enum": [
+                  "ton",
+                  "m3"
+                ]
               },
               "density_tons": {
                 "type": "number",
@@ -2914,7 +3657,9 @@
             ]
           }
         },
-        "required": ["volume"]
+        "required": [
+          "volume"
+        ]
       },
       "processWorkOrderRequestSchema": {
         "type": "object",
@@ -2928,7 +3673,10 @@
               },
               "volume_unit": {
                 "type": "string",
-                "enum": ["ton", "m3"]
+                "enum": [
+                  "ton",
+                  "m3"
+                ]
               },
               "density_tons": {
                 "type": "number",
@@ -2961,7 +3709,9 @@
             ]
           }
         },
-        "required": ["volume"]
+        "required": [
+          "volume"
+        ]
       },
       "ProcessWorkOrderResponse": {
         "type": "object"
@@ -2976,47 +3726,67 @@
             "properties": {
               "success": {
                 "type": "boolean",
-                "enum": [true]
+                "enum": [
+                  true
+                ]
               },
               "data": {
                 "type": "object",
                 "properties": {
                   "status": {
                     "type": "string",
-                    "enum": ["connected"]
+                    "enum": [
+                      "connected"
+                    ]
                   },
                   "latency_ms": {
                     "type": "integer",
                     "minimum": 0
                   }
                 },
-                "required": ["status", "latency_ms"]
+                "required": [
+                  "status",
+                  "latency_ms"
+                ]
               }
             },
-            "required": ["success", "data"]
+            "required": [
+              "success",
+              "data"
+            ]
           },
           {
             "type": "object",
             "properties": {
               "success": {
                 "type": "boolean",
-                "enum": [false]
+                "enum": [
+                  false
+                ]
               },
               "error": {
                 "type": "object",
                 "properties": {
                   "code": {
                     "type": "string",
-                    "enum": ["REDIS_UNREACHABLE"]
+                    "enum": [
+                      "REDIS_UNREACHABLE"
+                    ]
                   },
                   "message": {
                     "type": "string"
                   }
                 },
-                "required": ["code", "message"]
+                "required": [
+                  "code",
+                  "message"
+                ]
               }
             },
-            "required": ["success", "error"]
+            "required": [
+              "success",
+              "error"
+            ]
           }
         ]
       },
@@ -3027,47 +3797,67 @@
             "properties": {
               "success": {
                 "type": "boolean",
-                "enum": [true]
+                "enum": [
+                  true
+                ]
               },
               "data": {
                 "type": "object",
                 "properties": {
                   "status": {
                     "type": "string",
-                    "enum": ["connected"]
+                    "enum": [
+                      "connected"
+                    ]
                   },
                   "latency_ms": {
                     "type": "integer",
                     "minimum": 0
                   }
                 },
-                "required": ["status", "latency_ms"]
+                "required": [
+                  "status",
+                  "latency_ms"
+                ]
               }
             },
-            "required": ["success", "data"]
+            "required": [
+              "success",
+              "data"
+            ]
           },
           {
             "type": "object",
             "properties": {
               "success": {
                 "type": "boolean",
-                "enum": [false]
+                "enum": [
+                  false
+                ]
               },
               "error": {
                 "type": "object",
                 "properties": {
                   "code": {
                     "type": "string",
-                    "enum": ["REDIS_UNREACHABLE"]
+                    "enum": [
+                      "REDIS_UNREACHABLE"
+                    ]
                   },
                   "message": {
                     "type": "string"
                   }
                 },
-                "required": ["code", "message"]
+                "required": [
+                  "code",
+                  "message"
+                ]
               }
             },
-            "required": ["success", "error"]
+            "required": [
+              "success",
+              "error"
+            ]
           }
         ]
       },
@@ -3084,14 +3874,18 @@
             "properties": {
               "success": {
                 "type": "boolean",
-                "enum": [true]
+                "enum": [
+                  true
+                ]
               },
               "data": {
                 "type": "object",
                 "properties": {
                   "status": {
                     "type": "string",
-                    "enum": ["reachable"]
+                    "enum": [
+                      "reachable"
+                    ]
                   },
                   "bucket": {
                     "type": "string"
@@ -3100,33 +3894,50 @@
                     "type": "string"
                   }
                 },
-                "required": ["status", "bucket", "prefix"]
+                "required": [
+                  "status",
+                  "bucket",
+                  "prefix"
+                ]
               }
             },
-            "required": ["success", "data"]
+            "required": [
+              "success",
+              "data"
+            ]
           },
           {
             "type": "object",
             "properties": {
               "success": {
                 "type": "boolean",
-                "enum": [false]
+                "enum": [
+                  false
+                ]
               },
               "error": {
                 "type": "object",
                 "properties": {
                   "code": {
                     "type": "string",
-                    "enum": ["S3_UNREACHABLE"]
+                    "enum": [
+                      "S3_UNREACHABLE"
+                    ]
                   },
                   "message": {
                     "type": "string"
                   }
                 },
-                "required": ["code", "message"]
+                "required": [
+                  "code",
+                  "message"
+                ]
               }
             },
-            "required": ["success", "error"]
+            "required": [
+              "success",
+              "error"
+            ]
           }
         ]
       },
@@ -3137,14 +3948,18 @@
             "properties": {
               "success": {
                 "type": "boolean",
-                "enum": [true]
+                "enum": [
+                  true
+                ]
               },
               "data": {
                 "type": "object",
                 "properties": {
                   "status": {
                     "type": "string",
-                    "enum": ["reachable"]
+                    "enum": [
+                      "reachable"
+                    ]
                   },
                   "bucket": {
                     "type": "string"
@@ -3153,33 +3968,50 @@
                     "type": "string"
                   }
                 },
-                "required": ["status", "bucket", "prefix"]
+                "required": [
+                  "status",
+                  "bucket",
+                  "prefix"
+                ]
               }
             },
-            "required": ["success", "data"]
+            "required": [
+              "success",
+              "data"
+            ]
           },
           {
             "type": "object",
             "properties": {
               "success": {
                 "type": "boolean",
-                "enum": [false]
+                "enum": [
+                  false
+                ]
               },
               "error": {
                 "type": "object",
                 "properties": {
                   "code": {
                     "type": "string",
-                    "enum": ["S3_UNREACHABLE"]
+                    "enum": [
+                      "S3_UNREACHABLE"
+                    ]
                   },
                   "message": {
                     "type": "string"
                   }
                 },
-                "required": ["code", "message"]
+                "required": [
+                  "code",
+                  "message"
+                ]
               }
             },
-            "required": ["success", "error"]
+            "required": [
+              "success",
+              "error"
+            ]
           }
         ]
       },
@@ -3188,7 +4020,9 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -3226,14 +4060,19 @@
             ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "servicesProbeResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -3271,20 +4110,28 @@
             ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "serviceStatusSchema": {
         "type": "object",
         "properties": {
           "status": {
             "type": "string",
-            "enum": ["ok", "degraded"]
+            "enum": [
+              "ok",
+              "degraded"
+            ]
           },
           "reason": {
             "type": "string"
           }
         },
-        "required": ["status"]
+        "required": [
+          "status"
+        ]
       },
       "storagePresignedParamsSchema": {
         "type": "object",
@@ -3294,7 +4141,9 @@
             "minLength": 1
           }
         },
-        "required": ["key"]
+        "required": [
+          "key"
+        ]
       },
       "StoragePresignedResponse": {
         "type": "object"
@@ -3316,7 +4165,9 @@
             "format": "uuid"
           }
         },
-        "required": ["id"]
+        "required": [
+          "id"
+        ]
       },
       "SubmitWorkOrderResponse": {
         "type": "object"
@@ -3342,7 +4193,11 @@
             "minLength": 1
           }
         },
-        "required": ["name", "inisial", "category"]
+        "required": [
+          "name",
+          "inisial",
+          "category"
+        ]
       },
       "supplierPatchSchema": {
         "type": "object",
@@ -3413,13 +4268,18 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "$ref": "#/components/schemas/supplierSchema"
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "suppliersDeleteResponse": {},
       "suppliersDeleteResponseSchema": {
@@ -3427,7 +4287,9 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -3438,13 +4300,21 @@
               },
               "is_active": {
                 "type": "boolean",
-                "enum": [false]
+                "enum": [
+                  false
+                ]
               }
             },
-            "required": ["id", "is_active"]
+            "required": [
+              "id",
+              "is_active"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "suppliersExportRequestSchema": {
         "type": "object",
@@ -3465,7 +4335,9 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -3491,21 +4363,34 @@
                       "type": "string"
                     }
                   },
-                  "required": ["row", "key", "message"]
+                  "required": [
+                    "row",
+                    "key",
+                    "message"
+                  ]
                 }
               }
             },
-            "required": ["imported", "skipped", "conflicts"]
+            "required": [
+              "imported",
+              "skipped",
+              "conflicts"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "suppliersImportResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -3531,14 +4416,25 @@
                       "type": "string"
                     }
                   },
-                  "required": ["row", "key", "message"]
+                  "required": [
+                    "row",
+                    "key",
+                    "message"
+                  ]
                 }
               }
             },
-            "required": ["imported", "skipped", "conflicts"]
+            "required": [
+              "imported",
+              "skipped",
+              "conflicts"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "suppliersListQuerySchema": {
         "type": "object",
@@ -3560,7 +4456,12 @@
             "default": "20"
           }
         },
-        "required": ["q", "is_active", "page", "limit"]
+        "required": [
+          "q",
+          "is_active",
+          "page",
+          "limit"
+        ]
       },
       "suppliersListResponse": {},
       "suppliersListResponseSchema": {
@@ -3568,7 +4469,9 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "array",
@@ -3589,10 +4492,18 @@
                 "type": "number"
               }
             },
-            "required": ["page", "limit", "total"]
+            "required": [
+              "page",
+              "limit",
+              "total"
+            ]
           }
         },
-        "required": ["success", "data", "meta"]
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ]
       },
       "suppliersTemplateRequestSchema": {
         "type": "object",
@@ -3610,13 +4521,18 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "$ref": "#/components/schemas/supplierSchema"
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "travelAllowanceRateCreateSchema": {
         "type": "object",
@@ -3696,7 +4612,11 @@
                 "type": "string"
               }
             },
-            "required": ["id", "code", "name"]
+            "required": [
+              "id",
+              "code",
+              "name"
+            ]
           },
           "destination_location": {
             "type": "object",
@@ -3712,7 +4632,11 @@
                 "type": "string"
               }
             },
-            "required": ["id", "code", "name"]
+            "required": [
+              "id",
+              "code",
+              "name"
+            ]
           },
           "vehicle_category": {
             "type": "string"
@@ -3748,33 +4672,45 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "$ref": "#/components/schemas/travelAllowanceRateSchema"
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "travelAllowanceRatesCreateResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "$ref": "#/components/schemas/travelAllowanceRateSchema"
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "TravelAllowanceRatesDeleteResponse": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -3785,20 +4721,30 @@
               },
               "is_active": {
                 "type": "boolean",
-                "enum": [false]
+                "enum": [
+                  false
+                ]
               }
             },
-            "required": ["id", "is_active"]
+            "required": [
+              "id",
+              "is_active"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "travelAllowanceRatesDeleteResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -3809,13 +4755,21 @@
               },
               "is_active": {
                 "type": "boolean",
-                "enum": [false]
+                "enum": [
+                  false
+                ]
               }
             },
-            "required": ["id", "is_active"]
+            "required": [
+              "id",
+              "is_active"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "travelAllowanceRatesExportRequestSchema": {
         "type": "object",
@@ -3836,7 +4790,9 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -3862,21 +4818,34 @@
                       "type": "string"
                     }
                   },
-                  "required": ["row", "key", "message"]
+                  "required": [
+                    "row",
+                    "key",
+                    "message"
+                  ]
                 }
               }
             },
-            "required": ["imported", "skipped", "conflicts"]
+            "required": [
+              "imported",
+              "skipped",
+              "conflicts"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "travelAllowanceRatesImportResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -3902,14 +4871,25 @@
                       "type": "string"
                     }
                   },
-                  "required": ["row", "key", "message"]
+                  "required": [
+                    "row",
+                    "key",
+                    "message"
+                  ]
                 }
               }
             },
-            "required": ["imported", "skipped", "conflicts"]
+            "required": [
+              "imported",
+              "skipped",
+              "conflicts"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "travelAllowanceRatesListQuerySchema": {
         "type": "object",
@@ -3934,7 +4914,9 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "array",
@@ -3955,17 +4937,27 @@
                 "type": "integer"
               }
             },
-            "required": ["page", "limit", "total"]
+            "required": [
+              "page",
+              "limit",
+              "total"
+            ]
           }
         },
-        "required": ["success", "data", "meta"]
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ]
       },
       "travelAllowanceRatesListResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "array",
@@ -3986,10 +4978,18 @@
                 "type": "integer"
               }
             },
-            "required": ["page", "limit", "total"]
+            "required": [
+              "page",
+              "limit",
+              "total"
+            ]
           }
         },
-        "required": ["success", "data", "meta"]
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ]
       },
       "travelAllowanceRatesLookupQuerySchema": {
         "type": "object",
@@ -4014,14 +5014,19 @@
             "type": "string"
           }
         },
-        "required": ["origin_location_id", "destination_location_id"]
+        "required": [
+          "origin_location_id",
+          "destination_location_id"
+        ]
       },
       "TravelAllowanceRatesLookupResponse": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -4033,17 +5038,25 @@
                 "type": "string"
               }
             },
-            "required": ["amount", "currency"]
+            "required": [
+              "amount",
+              "currency"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "travelAllowanceRatesLookupResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -4055,10 +5068,16 @@
                 "type": "string"
               }
             },
-            "required": ["amount", "currency"]
+            "required": [
+              "amount",
+              "currency"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "travelAllowanceRatesTemplateRequestSchema": {
         "type": "object",
@@ -4077,26 +5096,36 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "$ref": "#/components/schemas/travelAllowanceRateSchema"
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "travelAllowanceRatesUpdateResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "$ref": "#/components/schemas/travelAllowanceRateSchema"
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "updateWorkOrderParamsSchema": {
         "type": "object",
@@ -4106,7 +5135,9 @@
             "format": "uuid"
           }
         },
-        "required": ["id"]
+        "required": [
+          "id"
+        ]
       },
       "UpdateWorkOrderRequest": {
         "$ref": "#/components/schemas/workOrderPatchSchema"
@@ -4139,10 +5170,20 @@
           },
           "role": {
             "type": "string",
-            "enum": ["fieldman_1", "fieldman_2", "super_admin", "cashier"]
+            "enum": [
+              "fieldman_1",
+              "fieldman_2",
+              "super_admin",
+              "cashier"
+            ]
           }
         },
-        "required": ["name", "username", "password", "role"]
+        "required": [
+          "name",
+          "username",
+          "password",
+          "role"
+        ]
       },
       "userPatchSchema": {
         "type": "object",
@@ -4163,7 +5204,12 @@
           },
           "role": {
             "type": "string",
-            "enum": ["fieldman_1", "fieldman_2", "super_admin", "cashier"]
+            "enum": [
+              "fieldman_1",
+              "fieldman_2",
+              "super_admin",
+              "cashier"
+            ]
           }
         }
       },
@@ -4182,13 +5228,24 @@
           },
           "role": {
             "type": "string",
-            "enum": ["fieldman_1", "fieldman_2", "super_admin", "cashier"]
+            "enum": [
+              "fieldman_1",
+              "fieldman_2",
+              "super_admin",
+              "cashier"
+            ]
           },
           "is_active": {
             "type": "boolean"
           }
         },
-        "required": ["id", "name", "username", "role", "is_active"]
+        "required": [
+          "id",
+          "name",
+          "username",
+          "role",
+          "is_active"
+        ]
       },
       "UsersCreateRequest": {
         "$ref": "#/components/schemas/userCreateSchema"
@@ -4201,33 +5258,45 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "$ref": "#/components/schemas/userSchema"
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "usersCreateResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "$ref": "#/components/schemas/userSchema"
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "UsersDeleteResponse": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -4238,20 +5307,30 @@
               },
               "is_active": {
                 "type": "boolean",
-                "enum": [false]
+                "enum": [
+                  false
+                ]
               }
             },
-            "required": ["id", "is_active"]
+            "required": [
+              "id",
+              "is_active"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "usersDeleteResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -4262,20 +5341,30 @@
               },
               "is_active": {
                 "type": "boolean",
-                "enum": [false]
+                "enum": [
+                  false
+                ]
               }
             },
-            "required": ["id", "is_active"]
+            "required": [
+              "id",
+              "is_active"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "UsersForceLogoutResponse": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -4288,17 +5377,25 @@
                 "type": "integer"
               }
             },
-            "required": ["user_id", "invalidated_tokens"]
+            "required": [
+              "user_id",
+              "invalidated_tokens"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "usersForceLogoutResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -4311,10 +5408,16 @@
                 "type": "integer"
               }
             },
-            "required": ["user_id", "invalidated_tokens"]
+            "required": [
+              "user_id",
+              "invalidated_tokens"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "usersListQuerySchema": {
         "type": "object",
@@ -4339,7 +5442,9 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "array",
@@ -4360,17 +5465,27 @@
                 "type": "integer"
               }
             },
-            "required": ["page", "limit", "total"]
+            "required": [
+              "page",
+              "limit",
+              "total"
+            ]
           }
         },
-        "required": ["success", "data", "meta"]
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ]
       },
       "usersListResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "array",
@@ -4391,10 +5506,18 @@
                 "type": "integer"
               }
             },
-            "required": ["page", "limit", "total"]
+            "required": [
+              "page",
+              "limit",
+              "total"
+            ]
           }
         },
-        "required": ["success", "data", "meta"]
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ]
       },
       "UsersUpdateRequest": {
         "$ref": "#/components/schemas/userPatchSchema"
@@ -4407,26 +5530,36 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "$ref": "#/components/schemas/userSchema"
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "usersUpdateResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "$ref": "#/components/schemas/userSchema"
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "vehicleCreateSchema": {
         "type": "object",
@@ -4438,7 +5571,10 @@
           },
           "vehicle_type": {
             "type": "string",
-            "enum": ["internal", "external"]
+            "enum": [
+              "internal",
+              "external"
+            ]
           },
           "vehicle_category": {
             "type": "string",
@@ -4478,7 +5614,11 @@
             "nullable": true
           }
         },
-        "required": ["plate_number", "vehicle_type", "vehicle_category"]
+        "required": [
+          "plate_number",
+          "vehicle_type",
+          "vehicle_category"
+        ]
       },
       "vehiclePatchSchema": {
         "type": "object",
@@ -4490,7 +5630,10 @@
           },
           "vehicle_type": {
             "type": "string",
-            "enum": ["internal", "external"]
+            "enum": [
+              "internal",
+              "external"
+            ]
           },
           "vehicle_category": {
             "type": "string",
@@ -4542,7 +5685,10 @@
             "type": "string"
           }
         },
-        "required": ["id", "plate_number"]
+        "required": [
+          "id",
+          "plate_number"
+        ]
       },
       "vehicleSchema": {
         "type": "object",
@@ -4556,7 +5702,10 @@
           },
           "vehicle_type": {
             "type": "string",
-            "enum": ["internal", "external"]
+            "enum": [
+              "internal",
+              "external"
+            ]
           },
           "vehicle_category": {
             "type": "string"
@@ -4622,33 +5771,45 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "$ref": "#/components/schemas/vehicleSchema"
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "vehiclesCreateResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "$ref": "#/components/schemas/vehicleSchema"
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "vehiclesDeleteResponse": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -4659,20 +5820,30 @@
               },
               "is_active": {
                 "type": "boolean",
-                "enum": [false]
+                "enum": [
+                  false
+                ]
               }
             },
-            "required": ["id", "is_active"]
+            "required": [
+              "id",
+              "is_active"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "vehiclesDeleteResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -4683,13 +5854,21 @@
               },
               "is_active": {
                 "type": "boolean",
-                "enum": [false]
+                "enum": [
+                  false
+                ]
               }
             },
-            "required": ["id", "is_active"]
+            "required": [
+              "id",
+              "is_active"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "vehiclesExportRequestSchema": {
         "type": "object",
@@ -4710,7 +5889,9 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -4736,21 +5917,34 @@
                       "type": "string"
                     }
                   },
-                  "required": ["row", "key", "message"]
+                  "required": [
+                    "row",
+                    "key",
+                    "message"
+                  ]
                 }
               }
             },
-            "required": ["imported", "skipped", "conflicts"]
+            "required": [
+              "imported",
+              "skipped",
+              "conflicts"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "vehiclesImportResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -4776,14 +5970,25 @@
                       "type": "string"
                     }
                   },
-                  "required": ["row", "key", "message"]
+                  "required": [
+                    "row",
+                    "key",
+                    "message"
+                  ]
                 }
               }
             },
-            "required": ["imported", "skipped", "conflicts"]
+            "required": [
+              "imported",
+              "skipped",
+              "conflicts"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "vehiclesListQuerySchema": {
         "type": "object",
@@ -4806,7 +6011,10 @@
           },
           "vehicle_type": {
             "type": "string",
-            "enum": ["internal", "external"]
+            "enum": [
+              "internal",
+              "external"
+            ]
           }
         }
       },
@@ -4815,7 +6023,9 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "array",
@@ -4836,17 +6046,27 @@
                 "type": "integer"
               }
             },
-            "required": ["page", "limit", "total"]
+            "required": [
+              "page",
+              "limit",
+              "total"
+            ]
           }
         },
-        "required": ["success", "data", "meta"]
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ]
       },
       "vehiclesListResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "array",
@@ -4867,10 +6087,18 @@
                 "type": "integer"
               }
             },
-            "required": ["page", "limit", "total"]
+            "required": [
+              "page",
+              "limit",
+              "total"
+            ]
           }
         },
-        "required": ["success", "data", "meta"]
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ]
       },
       "vehiclesTemplateRequestSchema": {
         "type": "object",
@@ -4889,26 +6117,36 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "$ref": "#/components/schemas/vehicleSchema"
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "vehiclesUpdateResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "$ref": "#/components/schemas/vehicleSchema"
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "volumeEmbedSchema": {
         "type": "object",
@@ -4962,7 +6200,9 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -4971,17 +6211,24 @@
                 "type": "string"
               }
             },
-            "required": ["html"]
+            "required": [
+              "html"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "voucherPrintResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -4990,10 +6237,15 @@
                 "type": "string"
               }
             },
-            "required": ["html"]
+            "required": [
+              "html"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "voucherRedeemPathParamsSchema": {
         "type": "object",
@@ -5003,7 +6255,9 @@
             "format": "uuid"
           }
         },
-        "required": ["id"]
+        "required": [
+          "id"
+        ]
       },
       "voucherRedeemQueryParamsSchema": {
         "type": "object",
@@ -5013,7 +6267,9 @@
             "minLength": 1
           }
         },
-        "required": ["t"]
+        "required": [
+          "t"
+        ]
       },
       "VoucherRedeemResponse": {
         "type": "object"
@@ -5030,7 +6286,10 @@
           },
           "type": {
             "type": "string",
-            "enum": ["primary", "additional"]
+            "enum": [
+              "primary",
+              "additional"
+            ]
           },
           "voucher_number": {
             "type": "string"
@@ -5048,7 +6307,11 @@
           },
           "status": {
             "type": "string",
-            "enum": ["active", "invalidated", "redeemed"]
+            "enum": [
+              "active",
+              "invalidated",
+              "redeemed"
+            ]
           },
           "redeemed_at": {
             "allOf": [
@@ -5104,7 +6367,10 @@
             "maximum": 100
           }
         },
-        "required": ["page", "limit"]
+        "required": [
+          "page",
+          "limit"
+        ]
       },
       "VoucherRedemptionsListResponse": {
         "type": "object"
@@ -5126,7 +6392,9 @@
             "minLength": 1
           }
         },
-        "required": ["t"]
+        "required": [
+          "t"
+        ]
       },
       "VoucherScanResponse": {
         "type": "object"
@@ -5207,7 +6475,13 @@
             "$ref": "#/components/schemas/isoTimestamp"
           }
         },
-        "required": ["id", "category", "original_name", "version", "uploaded_at"]
+        "required": [
+          "id",
+          "category",
+          "original_name",
+          "version",
+          "uploaded_at"
+        ]
       },
       "workOrderDetailParamsSchema": {
         "type": "object",
@@ -5217,33 +6491,45 @@
             "format": "uuid"
           }
         },
-        "required": ["id"]
+        "required": [
+          "id"
+        ]
       },
       "WorkOrderDetailResponse": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "$ref": "#/components/schemas/workOrderDetailSchema"
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "workOrderDetailResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "$ref": "#/components/schemas/workOrderDetailSchema"
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "workOrderDetailSchema": {
         "type": "object",
@@ -5261,14 +6547,21 @@
           },
           "status": {
             "type": "string",
-            "enum": ["ongoing", "ready_to_process", "done"]
+            "enum": [
+              "ongoing",
+              "ready_to_process",
+              "done"
+            ]
           },
           "order_date": {
             "$ref": "#/components/schemas/isoDate"
           },
           "order_type": {
             "type": "string",
-            "enum": ["trucking_material", "trucking_only"]
+            "enum": [
+              "trucking_material",
+              "trucking_only"
+            ]
           },
           "customer": {
             "$ref": "#/components/schemas/customerRefSchema"
@@ -5288,7 +6581,10 @@
           },
           "vehicle_type": {
             "type": "string",
-            "enum": ["internal", "external"]
+            "enum": [
+              "internal",
+              "external"
+            ]
           },
           "vehicle": {
             "$ref": "#/components/schemas/vehicleRefSchema"
@@ -5440,11 +6736,17 @@
           },
           "order_type": {
             "type": "string",
-            "enum": ["trucking_material", "trucking_only"]
+            "enum": [
+              "trucking_material",
+              "trucking_only"
+            ]
           },
           "vehicle_type": {
             "type": "string",
-            "enum": ["internal", "external"]
+            "enum": [
+              "internal",
+              "external"
+            ]
           },
           "order_date": {
             "$ref": "#/components/schemas/isoDate"
@@ -5467,7 +6769,10 @@
                 "type": "string"
               }
             },
-            "required": ["id", "name"],
+            "required": [
+              "id",
+              "name"
+            ],
             "nullable": true
           },
           "plate_number": {
@@ -5475,7 +6780,11 @@
           },
           "status": {
             "type": "string",
-            "enum": ["ongoing", "ready_to_process", "done"]
+            "enum": [
+              "ongoing",
+              "ready_to_process",
+              "done"
+            ]
           },
           "travel_allowance_amount": {
             "type": "integer"
@@ -5485,12 +6794,20 @@
           },
           "primary_voucher_status": {
             "type": "string",
-            "enum": ["active", "invalidated", "redeemed"],
+            "enum": [
+              "active",
+              "invalidated",
+              "redeemed"
+            ],
             "nullable": true
           },
           "additional_voucher_status": {
             "type": "string",
-            "enum": ["active", "invalidated", "redeemed"],
+            "enum": [
+              "active",
+              "invalidated",
+              "redeemed"
+            ],
             "nullable": true
           },
           "primary_voucher_id": {
@@ -5557,12 +6874,19 @@
           },
           "order": {
             "type": "string",
-            "enum": ["asc", "desc"],
+            "enum": [
+              "asc",
+              "desc"
+            ],
             "default": "desc"
           },
           "status": {
             "type": "string",
-            "enum": ["ongoing", "ready_to_process", "done"]
+            "enum": [
+              "ongoing",
+              "ready_to_process",
+              "done"
+            ]
           },
           "q": {
             "type": "string"
@@ -5580,14 +6904,21 @@
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           }
         },
-        "required": ["page", "limit", "sort", "order"]
+        "required": [
+          "page",
+          "limit",
+          "sort",
+          "order"
+        ]
       },
       "WorkOrderListResponse": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "array",
@@ -5608,17 +6939,27 @@
                 "type": "integer"
               }
             },
-            "required": ["page", "limit", "total"]
+            "required": [
+              "page",
+              "limit",
+              "total"
+            ]
           }
         },
-        "required": ["success", "data", "meta"]
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ]
       },
       "workOrderListResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "array",
@@ -5639,10 +6980,18 @@
                 "type": "integer"
               }
             },
-            "required": ["page", "limit", "total"]
+            "required": [
+              "page",
+              "limit",
+              "total"
+            ]
           }
         },
-        "required": ["success", "data", "meta"]
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ]
       },
       "workOrderPatchSchema": {
         "type": "object",
@@ -5652,7 +7001,10 @@
           },
           "order_type": {
             "type": "string",
-            "enum": ["trucking_material", "trucking_only"]
+            "enum": [
+              "trucking_material",
+              "trucking_only"
+            ]
           },
           "customer_id": {
             "type": "string",
@@ -5673,7 +7025,10 @@
           },
           "vehicle_type": {
             "type": "string",
-            "enum": ["internal", "external"]
+            "enum": [
+              "internal",
+              "external"
+            ]
           },
           "vehicle_id": {
             "type": "string",
@@ -5709,7 +7064,10 @@
               },
               "volume_unit": {
                 "type": "string",
-                "enum": ["ton", "m3"]
+                "enum": [
+                  "ton",
+                  "m3"
+                ]
               },
               "density_tons": {
                 "type": "number",
@@ -5748,7 +7106,9 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -5757,17 +7117,24 @@
                 "type": "string"
               }
             },
-            "required": ["html"]
+            "required": [
+              "html"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "workOrderPrintResponseSchema": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -5776,10 +7143,15 @@
                 "type": "string"
               }
             },
-            "required": ["html"]
+            "required": [
+              "html"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       }
     },
     "responses": {
@@ -5911,7 +7283,9 @@
         "operationId": "get-v1-audit",
         "summary": "Edit History list with filters (AC-14.01–AC-14.03)",
         "description": "",
-        "tags": ["audit"],
+        "tags": [
+          "audit"
+        ],
         "parameters": [],
         "security": [
           {
@@ -5943,7 +7317,9 @@
         "operationId": "post-v1-audit-export",
         "summary": "XLSX export — streams binary directly to client (AC-14.04)",
         "description": "",
-        "tags": ["audit"],
+        "tags": [
+          "audit"
+        ],
         "parameters": [],
         "security": [
           {
@@ -5974,7 +7350,9 @@
         "operationId": "get-v1-audit-record-options",
         "summary": "Autocomplete source for the Edit History \"Record ID\" filter dropdown (AC-14.02)",
         "description": "",
-        "tags": ["audit"],
+        "tags": [
+          "audit"
+        ],
         "parameters": [],
         "security": [
           {
@@ -6006,7 +7384,9 @@
         "operationId": "post-v1-auth-login",
         "summary": "Login akun (AC-15.01 / AC-15.02 / AC-15.03)",
         "description": "",
-        "tags": ["auth"],
+        "tags": [
+          "auth"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -6042,7 +7422,9 @@
         "operationId": "post-v1-auth-logout",
         "summary": "Logout (AC-16.01). Blacklists refresh-token jti in Redis.",
         "description": "",
-        "tags": ["auth"],
+        "tags": [
+          "auth"
+        ],
         "parameters": [],
         "security": [
           {
@@ -6074,7 +7456,9 @@
         "operationId": "post-v1-auth-refresh",
         "summary": "Refresh access token using terral_refresh HttpOnly cookie",
         "description": "",
-        "tags": ["auth"],
+        "tags": [
+          "auth"
+        ],
         "parameters": [],
         "responses": {
           "200": {
@@ -6101,7 +7485,9 @@
         "operationId": "get-v1-documents-voucher-redemptions",
         "summary": "Global Riwayat Pencairan Kasir (AC-28.01, AC-28.03)",
         "description": "",
-        "tags": ["documents"],
+        "tags": [
+          "documents"
+        ],
         "parameters": [],
         "security": [
           {
@@ -6133,7 +7519,9 @@
         "operationId": "get-v1-documents-additional-vouchers-{id}",
         "summary": "Additional voucher print HTML (AC-12.02)",
         "description": "",
-        "tags": ["documents"],
+        "tags": [
+          "documents"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -6176,7 +7564,9 @@
         "operationId": "get-v1-documents-vouchers-{id}",
         "summary": "Primary voucher print HTML (AC-04.03)",
         "description": "",
-        "tags": ["documents"],
+        "tags": [
+          "documents"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -6219,7 +7609,9 @@
         "operationId": "get-v1-documents-vouchers-scan",
         "summary": "Scan voucher uang jalan (AC-29.02)",
         "description": "",
-        "tags": ["documents"],
+        "tags": [
+          "documents"
+        ],
         "parameters": [
           {
             "in": "query",
@@ -6261,7 +7653,9 @@
         "operationId": "get-v1-documents-work-orders-{id}",
         "summary": "SPK two-copy print HTML (AC-04.01, AC-04.04)",
         "description": "",
-        "tags": ["documents"],
+        "tags": [
+          "documents"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -6304,7 +7698,9 @@
         "operationId": "post-v1-documents-additional-vouchers-{id}-reprint",
         "summary": "Reissue QR for additional voucher",
         "description": "",
-        "tags": ["documents"],
+        "tags": [
+          "documents"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -6347,7 +7743,9 @@
         "operationId": "post-v1-documents-vouchers-{id}-redeem",
         "summary": "Pencairan voucher uang jalan (AC-29.04)",
         "description": "",
-        "tags": ["documents"],
+        "tags": [
+          "documents"
+        ],
         "parameters": [
           {
             "in": "query",
@@ -6399,7 +7797,9 @@
         "operationId": "post-v1-documents-vouchers-{id}-reprint",
         "summary": "Reissue QR — invalidates the prior token (AC-13.05)",
         "description": "",
-        "tags": ["documents"],
+        "tags": [
+          "documents"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -6442,7 +7842,9 @@
         "operationId": "get-v1-health",
         "summary": "Aggregate health (DB, Redis, S3, services)",
         "description": "",
-        "tags": ["health"],
+        "tags": [
+          "health"
+        ],
         "parameters": [],
         "responses": {
           "200": {
@@ -6469,7 +7871,9 @@
         "operationId": "get-v1-health-db",
         "summary": "PostgreSQL health probe",
         "description": "",
-        "tags": ["health"],
+        "tags": [
+          "health"
+        ],
         "parameters": [],
         "responses": {
           "200": {
@@ -6496,7 +7900,9 @@
         "operationId": "get-v1-health-redis",
         "summary": "Redis health probe",
         "description": "",
-        "tags": ["health"],
+        "tags": [
+          "health"
+        ],
         "parameters": [],
         "responses": {
           "200": {
@@ -6523,7 +7929,9 @@
         "operationId": "get-v1-health-s3",
         "summary": "S3 health probe",
         "description": "",
-        "tags": ["health"],
+        "tags": [
+          "health"
+        ],
         "parameters": [],
         "responses": {
           "200": {
@@ -6550,7 +7958,9 @@
         "operationId": "get-v1-health-services",
         "summary": "Per-module health",
         "description": "",
-        "tags": ["health"],
+        "tags": [
+          "health"
+        ],
         "parameters": [],
         "responses": {
           "200": {
@@ -6577,7 +7987,9 @@
         "operationId": "get-v1-master-data-categories",
         "summary": "Manajemen Kategori — list categories filtered by type",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -6607,7 +8019,9 @@
         "operationId": "post-v1-master-data-categories",
         "summary": "Tambah Kategori Baru",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -6648,7 +8062,9 @@
         "operationId": "get-v1-master-data-customers",
         "summary": "Pelanggan — autocomplete + list",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -6678,7 +8094,9 @@
         "operationId": "post-v1-master-data-customers",
         "summary": "Pelanggan — create (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -6719,7 +8137,9 @@
         "operationId": "get-v1-master-data-drivers",
         "summary": "Sopir — autocomplete + list",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -6749,7 +8169,9 @@
         "operationId": "post-v1-master-data-drivers",
         "summary": "Sopir — create (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -6790,7 +8212,9 @@
         "operationId": "get-v1-master-data-locations",
         "summary": "Lokasi — autocomplete + list",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -6820,7 +8244,9 @@
         "operationId": "post-v1-master-data-locations",
         "summary": "Lokasi — create (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -6861,7 +8287,9 @@
         "operationId": "get-v1-master-data-materials",
         "summary": "Material — autocomplete + list",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -6891,7 +8319,9 @@
         "operationId": "post-v1-master-data-materials",
         "summary": "Material — create (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -6932,7 +8362,9 @@
         "operationId": "get-v1-master-data-suppliers",
         "summary": "Pemasok — autocomplete + list",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -6962,7 +8394,9 @@
         "operationId": "post-v1-master-data-suppliers",
         "summary": "Pemasok — create (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -7003,7 +8437,9 @@
         "operationId": "get-v1-master-data-travel-allowance-rates",
         "summary": "Uang Jalan — list",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -7033,7 +8469,9 @@
         "operationId": "post-v1-master-data-travel-allowance-rates",
         "summary": "Uang Jalan — create",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -7074,7 +8512,9 @@
         "operationId": "get-v1-master-data-users",
         "summary": "User — list",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -7104,7 +8544,9 @@
         "operationId": "post-v1-master-data-users",
         "summary": "User — create",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -7145,7 +8587,9 @@
         "operationId": "get-v1-master-data-vehicles",
         "summary": "Kendaraan — autocomplete + list",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -7175,7 +8619,9 @@
         "operationId": "post-v1-master-data-vehicles",
         "summary": "Kendaraan — create (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -7216,7 +8662,9 @@
         "operationId": "patch-v1-master-data-categories-{id}",
         "summary": "Kategori — update (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -7266,7 +8714,9 @@
         "operationId": "delete-v1-master-data-categories-{id}",
         "summary": "Kategori — soft delete (is_active = false)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -7309,7 +8759,9 @@
         "operationId": "get-v1-master-data-categories-export",
         "summary": "Kategori — export all active records to Excel (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -7331,7 +8783,9 @@
         "operationId": "post-v1-master-data-categories-import",
         "summary": "Kategori — import list from Excel (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -7372,7 +8826,9 @@
         "operationId": "get-v1-master-data-categories-template",
         "summary": "Kategori — download Excel import template (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -7394,7 +8850,9 @@
         "operationId": "patch-v1-master-data-customers-{id}",
         "summary": "Pelanggan — update (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -7444,7 +8902,9 @@
         "operationId": "delete-v1-master-data-customers-{id}",
         "summary": "Pelanggan — soft delete (is_active = false)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -7487,7 +8947,9 @@
         "operationId": "get-v1-master-data-customers-export",
         "summary": "Pelanggan — export all active records to Excel (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -7509,7 +8971,9 @@
         "operationId": "post-v1-master-data-customers-import",
         "summary": "Pelanggan — import list from Excel (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -7550,7 +9014,9 @@
         "operationId": "get-v1-master-data-customers-template",
         "summary": "Pelanggan — download Excel import template (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -7572,7 +9038,9 @@
         "operationId": "patch-v1-master-data-drivers-{id}",
         "summary": "Sopir — update (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -7622,7 +9090,9 @@
         "operationId": "delete-v1-master-data-drivers-{id}",
         "summary": "Sopir — soft delete (is_active = false)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -7665,7 +9135,9 @@
         "operationId": "get-v1-master-data-drivers-export",
         "summary": "Sopir — export active drivers to Excel (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -7697,7 +9169,9 @@
         "operationId": "post-v1-master-data-drivers-import",
         "summary": "Sopir — import list from Excel (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -7738,7 +9212,9 @@
         "operationId": "get-v1-master-data-drivers-template",
         "summary": "Sopir — download Excel template (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -7770,7 +9246,9 @@
         "operationId": "patch-v1-master-data-locations-{id}",
         "summary": "Lokasi — update (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -7820,7 +9298,9 @@
         "operationId": "delete-v1-master-data-locations-{id}",
         "summary": "Lokasi — soft delete (is_active = false)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -7863,7 +9343,9 @@
         "operationId": "get-v1-master-data-locations-export",
         "summary": "Lokasi — export active locations to Excel (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -7895,7 +9377,9 @@
         "operationId": "post-v1-master-data-locations-import",
         "summary": "Lokasi — import list from Excel (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -7936,7 +9420,9 @@
         "operationId": "get-v1-master-data-locations-template",
         "summary": "Lokasi — download Excel template (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -7968,7 +9454,9 @@
         "operationId": "patch-v1-master-data-materials-{id}",
         "summary": "Material — update (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -8018,7 +9506,9 @@
         "operationId": "delete-v1-master-data-materials-{id}",
         "summary": "Material — soft delete (is_active = false)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -8061,7 +9551,9 @@
         "operationId": "get-v1-master-data-materials-export",
         "summary": "Material — export all active records to Excel (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -8083,7 +9575,9 @@
         "operationId": "post-v1-master-data-materials-import",
         "summary": "Material — import list from Excel (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -8124,7 +9618,9 @@
         "operationId": "get-v1-master-data-materials-template",
         "summary": "Material — download Excel import template (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -8146,7 +9642,9 @@
         "operationId": "patch-v1-master-data-suppliers-{id}",
         "summary": "Pemasok — update (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -8196,7 +9694,9 @@
         "operationId": "delete-v1-master-data-suppliers-{id}",
         "summary": "Pemasok — soft delete (is_active = false)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -8239,7 +9739,9 @@
         "operationId": "get-v1-master-data-suppliers-export",
         "summary": "Pemasok — export active suppliers to Excel (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -8271,7 +9773,9 @@
         "operationId": "post-v1-master-data-suppliers-import",
         "summary": "Pemasok — import list from Excel (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -8312,7 +9816,9 @@
         "operationId": "get-v1-master-data-suppliers-template",
         "summary": "Pemasok — download Excel template (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -8344,7 +9850,9 @@
         "operationId": "patch-v1-master-data-travel-allowance-rates-{id}",
         "summary": "Uang Jalan — update",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -8394,7 +9902,9 @@
         "operationId": "delete-v1-master-data-travel-allowance-rates-{id}",
         "summary": "Uang Jalan — soft delete",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -8437,7 +9947,9 @@
         "operationId": "get-v1-master-data-travel-allowance-rates-export",
         "summary": "Uang Jalan — export active travel allowance rates to Excel (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -8469,7 +9981,9 @@
         "operationId": "post-v1-master-data-travel-allowance-rates-import",
         "summary": "Uang Jalan — import list from Excel (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -8510,7 +10024,9 @@
         "operationId": "get-v1-master-data-travel-allowance-rates-lookup",
         "summary": "Lookup amount by (origin_location_id, destination_location_id)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -8542,7 +10058,9 @@
         "operationId": "get-v1-master-data-travel-allowance-rates-template",
         "summary": "Uang Jalan — download Excel template (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -8574,7 +10092,9 @@
         "operationId": "patch-v1-master-data-users-{id}",
         "summary": "User — update",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -8624,7 +10144,9 @@
         "operationId": "delete-v1-master-data-users-{id}",
         "summary": "User — soft delete + force-logout every refresh token",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -8667,7 +10189,9 @@
         "operationId": "patch-v1-master-data-vehicles-{id}",
         "summary": "Kendaraan — update (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -8717,7 +10241,9 @@
         "operationId": "delete-v1-master-data-vehicles-{id}",
         "summary": "Kendaraan — soft delete (is_active = false)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -8760,7 +10286,9 @@
         "operationId": "get-v1-master-data-vehicles-export",
         "summary": "Kendaraan — export active vehicles to Excel (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -8792,7 +10320,9 @@
         "operationId": "post-v1-master-data-vehicles-import",
         "summary": "Kendaraan — import list from Excel (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -8833,7 +10363,9 @@
         "operationId": "get-v1-master-data-vehicles-template",
         "summary": "Kendaraan — download Excel template (Super Admin only)",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [],
         "security": [
           {
@@ -8865,7 +10397,9 @@
         "operationId": "post-v1-master-data-users-{id}-force-logout",
         "summary": "Invalidate every outstanding session for a user",
         "description": "",
-        "tags": ["master-data"],
+        "tags": [
+          "master-data"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -8908,7 +10442,9 @@
         "operationId": "post-v1-storage-upload",
         "summary": "Backend-proxied multipart upload",
         "description": "",
-        "tags": ["storage"],
+        "tags": [
+          "storage"
+        ],
         "parameters": [],
         "security": [
           {
@@ -8940,7 +10476,9 @@
         "operationId": "get-v1-storage-{key}-presigned",
         "summary": "Refresh a presigned download URL",
         "description": "",
-        "tags": ["storage"],
+        "tags": [
+          "storage"
+        ],
         "parameters": [
           {
             "name": "key",
@@ -8983,7 +10521,9 @@
         "operationId": "get-v1-docs",
         "summary": "",
         "description": "",
-        "tags": ["V1"],
+        "tags": [
+          "V1"
+        ],
         "parameters": [
           {
             "in": "query",
@@ -9010,7 +10550,9 @@
         "operationId": "get-v1-docs-openapi.json",
         "summary": "",
         "description": "",
-        "tags": ["V1"],
+        "tags": [
+          "V1"
+        ],
         "parameters": [],
         "responses": {
           "400": {
@@ -9027,7 +10569,9 @@
         "operationId": "get-v1-work-orders",
         "summary": "List SPK with status + filters + pagination",
         "description": "",
-        "tags": ["work-orders"],
+        "tags": [
+          "work-orders"
+        ],
         "parameters": [],
         "security": [
           {
@@ -9057,7 +10601,9 @@
         "operationId": "post-v1-work-orders",
         "summary": "Kirim of \"Create SPK\" (Fieldman 1 only)",
         "description": "",
-        "tags": ["work-orders"],
+        "tags": [
+          "work-orders"
+        ],
         "parameters": [],
         "security": [
           {
@@ -9098,7 +10644,9 @@
         "operationId": "get-v1-work-orders-{id}",
         "summary": "Get SPK detail (Section I + voucher + redemption history)",
         "description": "",
-        "tags": ["work-orders"],
+        "tags": [
+          "work-orders"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -9139,7 +10687,9 @@
         "operationId": "patch-v1-work-orders-{id}",
         "summary": "Kirim of \"Edit SPK\" — partial patch; role+status scoped",
         "description": "",
-        "tags": ["work-orders"],
+        "tags": [
+          "work-orders"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -9191,7 +10741,9 @@
         "operationId": "post-v1-work-orders-check-duplicate",
         "summary": "Check delivery note number and delivery order number duplicates",
         "description": "",
-        "tags": ["work-orders"],
+        "tags": [
+          "work-orders"
+        ],
         "parameters": [],
         "security": [
           {
@@ -9232,7 +10784,9 @@
         "operationId": "post-v1-work-orders-{id}-additional-travel-allowance",
         "summary": "\"Uang Jalan Tambahan\" — Super Admin only (AC-05.01)",
         "description": "",
-        "tags": ["work-orders"],
+        "tags": [
+          "work-orders"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -9284,7 +10838,9 @@
         "operationId": "get-v1-work-orders-{id}-attachments",
         "summary": "List lampiran with presigned download URLs",
         "description": "",
-        "tags": ["work-orders"],
+        "tags": [
+          "work-orders"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -9325,7 +10881,9 @@
         "operationId": "post-v1-work-orders-{id}-attachments",
         "summary": "Upload lampiran (Section III). Multipart.",
         "description": "",
-        "tags": ["work-orders"],
+        "tags": [
+          "work-orders"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -9368,7 +10926,9 @@
         "operationId": "patch-v1-work-orders-{id}-process",
         "summary": "Final \"Kirim\" — ready_to_process → done; assigns display_number (AC-09.06, AC-09.09)",
         "description": "",
-        "tags": ["work-orders"],
+        "tags": [
+          "work-orders"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -9420,7 +10980,9 @@
         "operationId": "post-v1-work-orders-{id}-submit",
         "summary": "\"Selesai\" — ongoing → ready_to_process (AC-06.01)",
         "description": "",
-        "tags": ["work-orders"],
+        "tags": [
+          "work-orders"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -9463,7 +11025,9 @@
         "operationId": "delete-v1-work-orders-{id}-attachments-{attachmentId}",
         "summary": "Soft-delete lampiran (Others category only)",
         "description": "",
-        "tags": ["work-orders"],
+        "tags": [
+          "work-orders"
+        ],
         "parameters": [
           {
             "name": "id",
