@@ -13,10 +13,9 @@ export const voucherStatusSchema = z.enum(["active", "invalidated", "redeemed"])
 export type VoucherStatus = z.infer<typeof voucherStatusSchema>;
 
 // UI label maps voucher status to the Bahasa Indonesia pill text (AC-11.04,
-// AC-11.05). `invalidated` shows the same label as `active` so a reprint never
-// surfaces as "Belum Terbayar" on the prior, now-dead row.
+// AC-11.05).
 export const VOUCHER_STATUS_PILL_LABEL: Record<VoucherStatus, string> = {
   active: "Belum Terbayar",
-  invalidated: "Belum Terbayar",
+  invalidated: "Dibatalkan",
   redeemed: "Terbayar",
 };

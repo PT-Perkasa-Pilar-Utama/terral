@@ -1,0 +1,12 @@
+url: "http://localhost:3000"
+name: "AC-16.01 — Logout Account"
+tags:
+  - auth
+  - ac-16
+---
+- runFlow: ../../helpers/login-super-admin.yaml
+
+- tapOn: "SA"
+- tapOn: "Logout"
+- assertVisible: "Welcome back,"
+- assertVisible: "Login"

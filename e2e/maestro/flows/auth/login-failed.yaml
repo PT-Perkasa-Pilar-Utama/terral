@@ -1,0 +1,20 @@
+url: "http://localhost:3000"
+name: "AC-15.03 — Login failed wrong password"
+tags:
+  - auth
+  - ac-15
+---
+- runFlow: ../../helpers/open-login.yaml
+
+- tapOn:
+    id: "username"
+- inputText: "Admin1"
+- tapOn:
+    id: "password"
+- inputText: "WrongPassword"
+
+- tapOn: "Login"
+- assertVisible: "Username atau Password Anda Salah"
+
+- assertVisible: "Welcome back,"
+- assertVisible: "Login"

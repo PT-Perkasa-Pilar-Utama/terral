@@ -96,19 +96,10 @@ describe("jsonFromUnknown", () => {
   });
 
   it("converts an unknown thrown value to a 500 INTERNAL_ERROR", async () => {
-    // jsonFromUnknown intentionally logs the unhandled error to stderr in
-    // production. Silence the call so the test output stays clean — we still
-    // assert the user-visible response shape below.
-    const originalError = console.error;
-    console.error = () => {};
-    try {
-      const res = jsonFromUnknown(new Error("boom"));
-      expect(res.status).toBe(500);
-      const body = await res.json();
-      expect(body.error.code).toBe("INTERNAL_ERROR");
-    } finally {
-      console.error = originalError;
-    }
+    const res = jsonFromUnknown(new Error("boom"));
+    expect(res.status).toBe(500);
+    const body = await res.json();
+    expect(body.error.code).toBe("INTERNAL_ERROR");
   });
 });
 

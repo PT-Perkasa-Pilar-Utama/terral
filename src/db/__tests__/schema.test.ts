@@ -1,6 +1,8 @@
 import { describe, it, expect } from "bun:test";
 import {
   users,
+  suppliers,
+  categories,
   customers,
   materials,
   locations,
@@ -15,13 +17,22 @@ import {
   auditLogs,
   workOrderDailyCounters,
 } from "@/db/schema";
-import type { UserRow, WorkOrderRow, VoucherRow, AuditLogRow } from "@/db/schema";
+import type {
+  UserRow,
+  SupplierRow,
+  CategoryRow,
+  WorkOrderRow,
+  VoucherRow,
+  AuditLogRow,
+} from "@/db/schema";
 import { getTableName } from "drizzle-orm";
 
 describe("schema metadata", () => {
   it("exposes every table from docs/technical-specs/06-data-model.md", () => {
     const expected: string[] = [
       "users",
+      "suppliers",
+      "categories",
       "customers",
       "materials",
       "locations",
@@ -39,6 +50,8 @@ describe("schema metadata", () => {
 
     const actual: string[] = [
       getTableName(users),
+      getTableName(suppliers),
+      getTableName(categories),
       getTableName(customers),
       getTableName(materials),
       getTableName(locations),
@@ -73,6 +86,32 @@ describe("schema $inferSelect row types", () => {
       updatedAt: new Date(),
     };
     expect(row.id).toBe("u");
+  });
+
+  it("SupplierRow has the documented columns", () => {
+    const row: SupplierRow = {
+      id: "s",
+      code: "SUPP0001",
+      name: "n",
+      inisial: "BMI",
+      categoryId: "cat-uuid",
+      isActive: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    expect(row.id).toBe("s");
+  });
+
+  it("CategoryRow has the documented columns", () => {
+    const row: CategoryRow = {
+      id: "cat",
+      type: "vehicle",
+      name: "DTT GENJO",
+      isActive: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    expect(row.id).toBe("cat");
   });
 
   it("WorkOrderRow includes the optional timestamps and display number", () => {
@@ -114,6 +153,7 @@ describe("schema $inferSelect row types", () => {
       qrToken: "v1.abc",
       status: "active",
       reprintCount: 0,
+      driverId: "d",
       issuedBy: "u",
       issuedAt: new Date(),
       invalidatedAt: null,

@@ -1,15 +1,36 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
+import NextTopLoader from "nextjs-toploader";
+import { AuthProvider } from "@/hooks/use-auth";
+import { ToastProvider } from "@/components/toast";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Terral",
+  title: "BDS",
   description: "Logistic Mine Application for PT Bangun Djaya Sentosa",
+  icons: {
+    icon: "/favicon-192x192.png",
+    apple: "/favicon-192x192.png",
+  },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }): React.JSX.Element {
+export const dynamic = "force-dynamic";
+
+export default async function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}): Promise<React.JSX.Element> {
+  await headers();
+
   return (
     <html lang="id" suppressHydrationWarning>
-      <body>{children}</body>
+      <body>
+        <NextTopLoader showSpinner={false} />
+        <AuthProvider>
+          <ToastProvider>{children}</ToastProvider>
+        </AuthProvider>
+      </body>
     </html>
   );
 }

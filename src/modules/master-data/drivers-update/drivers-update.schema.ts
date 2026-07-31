@@ -18,6 +18,7 @@ export const MOCK_RESPONSE: driversUpdateResponse = {
   success: true,
   data: {
     id: "f4a4e10f-2c8b-4a01-9a0d-1d2f00004001",
+    code: "9001",
     name: "Yusuf",
     id_card_number: "3201011234567890",
     driver_license_number: "B-0011223344",

@@ -1,7 +1,28 @@
-import { MOCK_RESPONSE } from "./attachments-delete.schema";
-import type { AttachmentsDeleteResponse } from "./attachments-delete.schema";
+import { db } from "@/db/client";
+import { findAttachmentByIdAndWorkOrderId, invalidateAttachment } from "../work-orders.repository";
+import { NotFoundError, ForbiddenError } from "@/lib/errors";
 
-// Sprint-0 scaffold. Real implementation lands per docs/TASK_BREAKDOWN.md.
-export function attachmentsDeleteService(): AttachmentsDeleteResponse {
-  return MOCK_RESPONSE;
+export type AttachmentsDeleteServiceInput = {
+  workOrderId: string;
+  attachmentId: string;
+};
+
+export async function attachmentsDeleteService(
+  input: AttachmentsDeleteServiceInput,
+): Promise<void> {
+  const { workOrderId, attachmentId } = input;
+
+  return await db.transaction(async (tx) => {
+    const att = await findAttachmentByIdAndWorkOrderId(attachmentId, workOrderId, tx);
+
+    if (!att || !att.isCurrent) {
+      throw new NotFoundError("Lampiran tidak ditemukan atau milik SPK lain");
+    }
+
+    if (att.category !== "others") {
+      throw new ForbiddenError("Kategori ini wajib dan tidak dapat dihapus");
+    }
+
+    await invalidateAttachment(attachmentId, tx);
+  });
 }

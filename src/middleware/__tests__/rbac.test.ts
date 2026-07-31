@@ -20,8 +20,28 @@ Bun.env.S3_BUCKET_PREFIX = "dev/";
 Bun.env.S3_REGION = "ap-southeast-1";
 Bun.env.S3_ACCESS_KEY = "AKIAxxxxx";
 Bun.env.S3_SECRET_KEY = "secret";
+Bun.env.HEALTH_ACCESS_KEY = "dev-health-access-key";
+Bun.env.DOCS_ACCESS_KEY = "dev-docs-access-key";
 
-const { withRbac } = await import("@/middleware/rbac");
+mock.module("@/db/client", () => ({
+  db: {
+    select: () => ({
+      from: () => ({
+        where: () => ({
+          limit: () => Promise.resolve([{ id: "some-user-id", isActive: true }]),
+        }),
+      }),
+    }),
+  },
+}));
+
+mock.module("@/lib/redis", () => ({
+  redis: {
+    get: () => Promise.resolve<string | null>(null),
+  },
+}));
+
+const { withRbac, withHealthAuth, withAccessKeyAuth } = await import("@/middleware/rbac");
 const { signAccessToken, resetJwtKeyCache } = await import("@/lib/jwt");
 const { jsonOk } = await import("@/lib/http");
 
@@ -54,9 +74,6 @@ describe("withRbac", () => {
       jti: "jti-allowed",
     });
 
-    // Cast through unknown is required because Next route handlers receive
-    // NextRequest at runtime; for unit tests, a plain Request is sufficient
-    // because nothing in our code depends on Next-specific properties.
     const res = await route(
       makeReq(token) as unknown as Parameters<typeof route>[0],
       {} as Parameters<typeof route>[1],
@@ -136,5 +153,153 @@ describe("withRbac", () => {
     const body = await res.json();
     expect(body.error.code).toBe("NOT_FOUND");
     expect(body.error.message).toBe("Resource hilang");
+  });
+});
+
+describe("withHealthAuth", () => {
+  it("allows access with valid X-Health-Access-Key header without user token", async () => {
+    const innerHandler = mock(async () => jsonOk({ health: "ok" }));
+    const route = withHealthAuth(innerHandler);
+
+    const req = new Request("https://example.test/api/v1/health", {
+      headers: { "x-health-access-key": "dev-health-access-key" },
+    });
+
+    const res = await route(
+      req as unknown as Parameters<typeof route>[0],
+      {} as Parameters<typeof route>[1],
+    );
+
+    expect(res.status).toBe(200);
+    expect(innerHandler).toHaveBeenCalledTimes(1);
+  });
+
+  it("allows access with valid access_key query param without user token", async () => {
+    const innerHandler = mock(async () => jsonOk({ health: "ok" }));
+    const route = withHealthAuth(innerHandler);
+
+    const req = new Request("https://example.test/api/v1/health?access_key=dev-health-access-key");
+
+    const res = await route(
+      req as unknown as Parameters<typeof route>[0],
+      {} as Parameters<typeof route>[1],
+    );
+
+    expect(res.status).toBe(200);
+    expect(innerHandler).toHaveBeenCalledTimes(1);
+  });
+
+  it("allows access for super_admin user with JWT when access key is missing", async () => {
+    const innerHandler = mock(async () => jsonOk({ health: "ok" }));
+    const route = withHealthAuth(innerHandler);
+
+    const token = await signAccessToken({
+      userId: "superadmin-id",
+      role: "super_admin",
+      jti: "jti-admin",
+    });
+
+    const req = new Request("https://example.test/api/v1/health", {
+      headers: { authorization: `Bearer ${token}` },
+    });
+
+    const res = await route(
+      req as unknown as Parameters<typeof route>[0],
+      {} as Parameters<typeof route>[1],
+    );
+
+    expect(res.status).toBe(200);
+    expect(innerHandler).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns 403 FORBIDDEN for non-super_admin user when access key is missing", async () => {
+    const innerHandler = mock(async () => jsonOk({ health: "ok" }));
+    const route = withHealthAuth(innerHandler);
+
+    const token = await signAccessToken({
+      userId: "fieldman-id",
+      role: "fieldman_1",
+      jti: "jti-fieldman",
+    });
+
+    const req = new Request("https://example.test/api/v1/health", {
+      headers: { authorization: `Bearer ${token}` },
+    });
+
+    const res = await route(
+      req as unknown as Parameters<typeof route>[0],
+      {} as Parameters<typeof route>[1],
+    );
+
+    expect(res.status).toBe(403);
+    expect(innerHandler).not.toHaveBeenCalled();
+  });
+
+  it("returns 401 UNAUTHORIZED when access key is invalid and no JWT is provided", async () => {
+    const innerHandler = mock(async () => jsonOk({ health: "ok" }));
+    const route = withHealthAuth(innerHandler);
+
+    const req = new Request("https://example.test/api/v1/health", {
+      headers: { "x-health-access-key": "invalid-key" },
+    });
+
+    const res = await route(
+      req as unknown as Parameters<typeof route>[0],
+      {} as Parameters<typeof route>[1],
+    );
+
+    expect(res.status).toBe(401);
+    expect(innerHandler).not.toHaveBeenCalled();
+  });
+});
+
+describe("withAccessKeyAuth", () => {
+  it("allows access with valid X-Docs-Access-Key header", async () => {
+    const innerHandler = mock(async () => jsonOk({ docs: "ok" }));
+    const route = withAccessKeyAuth(innerHandler);
+
+    const req = new Request("https://example.test/api/v1/docs", {
+      headers: { "x-docs-access-key": "dev-docs-access-key" },
+    });
+
+    const res = await route(
+      req as unknown as Parameters<typeof route>[0],
+      {} as Parameters<typeof route>[1],
+    );
+
+    expect(res.status).toBe(200);
+    expect(innerHandler).toHaveBeenCalledTimes(1);
+  });
+
+  it("allows access with valid access_key query param", async () => {
+    const innerHandler = mock(async () => jsonOk({ docs: "ok" }));
+    const route = withAccessKeyAuth(innerHandler);
+
+    const req = new Request("https://example.test/api/v1/docs?access_key=dev-docs-access-key");
+
+    const res = await route(
+      req as unknown as Parameters<typeof route>[0],
+      {} as Parameters<typeof route>[1],
+    );
+
+    expect(res.status).toBe(200);
+    expect(innerHandler).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns 403 FORBIDDEN when access key is missing or invalid", async () => {
+    const innerHandler = mock(async () => jsonOk({ docs: "ok" }));
+    const route = withAccessKeyAuth(innerHandler);
+
+    const req = new Request("https://example.test/api/v1/docs", {
+      headers: { "x-docs-access-key": "wrong-key" },
+    });
+
+    const res = await route(
+      req as unknown as Parameters<typeof route>[0],
+      {} as Parameters<typeof route>[1],
+    );
+
+    expect(res.status).toBe(403);
+    expect(innerHandler).not.toHaveBeenCalled();
   });
 });

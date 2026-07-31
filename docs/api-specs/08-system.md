@@ -1,12 +1,12 @@
 # 08. System (Health)
 
-Aggregate and per-dependency health endpoints. Safe to call without authentication. Target p99 under 50 ms for simple probes.
+Aggregate and per-dependency health endpoints. Accessible via `HEALTH_ACCESS_KEY` (via header `X-Health-Access-Key` or query param `access_key`) or via JWT authentication restricted to `super_admin` role. Target p99 under 50 ms for simple probes.
 
 ## GET /health
 
 Aggregate. Returns overall `status = "ok"` or `status = "degraded"` plus every component's status in the body. `200` when ok, `503` when degraded.
 
-- Access: Public
+- Access: Restricted (`HEALTH_ACCESS_KEY` or `super_admin` JWT)
 
 Response 200:
 

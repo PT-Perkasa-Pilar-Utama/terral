@@ -11,6 +11,8 @@ export * from "./audit";
 // these are not the API DTO — that lives in the per-endpoint schema.
 import type {
   users,
+  suppliers,
+  categories,
   customers,
   materials,
   locations,
@@ -28,6 +30,8 @@ import type {
 import type { auditLogs } from "./audit";
 
 export type UserRow = typeof users.$inferSelect;
+export type SupplierRow = typeof suppliers.$inferSelect;
+export type CategoryRow = typeof categories.$inferSelect;
 export type CustomerRow = typeof customers.$inferSelect;
 export type MaterialRow = typeof materials.$inferSelect;
 export type LocationRow = typeof locations.$inferSelect;

@@ -12,8 +12,8 @@ export default {
   },
   servers: [
     {
-      url: "http://localhost:3000/api",
-      description: "Local development server",
+      url: "/api",
+      description: "Same-origin API server",
     },
   ],
   components: {
@@ -71,7 +71,7 @@ export default {
   docsUrl: "api/v1/docs",
   ui: "scalar",
   outputFile: "openapi.json",
-  outputDir: "./public",
+  outputDir: "./",
   diagnostics: { enabled: true },
   ignoreRoutes: [],
   debug: false,

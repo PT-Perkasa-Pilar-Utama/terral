@@ -8,4 +8,4 @@ import { logoutHandler } from "@/modules/auth/logout/logout.handler";
  * @auth bearer
  * @openapi
  */
-export const POST = withRbac(["fieldman_1", "fieldman_2", "super_admin"], logoutHandler);
+export const POST = withRbac(["fieldman_1", "fieldman_2", "super_admin", "cashier"], logoutHandler);

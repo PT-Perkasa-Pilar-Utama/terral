@@ -27,5 +27,8 @@ export type AllowedAttachmentMimeType = (typeof ALLOWED_ATTACHMENT_MIME_TYPES)[n
 export const PAGINATION_DEFAULT_LIMIT = 20;
 export const PAGINATION_MAX_LIMIT = 100;
 
+// Access-token cookie name (docs/api-specs/01-conventions.md §Authentication).
+export const ACCESS_COOKIE_NAME = "terral_access";
+
 // Refresh-token cookie name (docs/api-specs/01-conventions.md §Authentication).
 export const REFRESH_COOKIE_NAME = "terral_refresh";

@@ -2,8 +2,8 @@
 
 ## Terral: Logistic Mine App
 
-**Version:** 1.1.0  
-**Date:** 2026-05-13  
+**Version:** 3.0.0  
+**Date:** 2026-06-22  
 **Author:** Tech Lead  
 **Status:** Living Document
 
@@ -67,7 +67,7 @@ SELECT id, username, is_active, role FROM users WHERE username = 'Admin1';
 Resolution:
 
 - Inactive row: `UPDATE users SET is_active = true WHERE username = 'Admin1';`.
-- Missing row: `docker compose exec app bun run db/seed-prod.js`.
+- Missing row: `docker compose exec app bun dist/db/seed-prod.js`.
 - Hash mismatch: regenerate:
 
 ```bash
@@ -151,7 +151,44 @@ Diagnose: read the full output. The failing migration file is named.
 | Two PRs generated the same sequence number | Migration Serialization protocol (CODING_STANDARD.md §5.2.1) |
 | DB disk full                               | `df -h`; clean up or extend the volume                       |
 
-### 5.3 Audit Log Missing
+### 5.3 Migration Completes But Required Tables Are Missing
+
+Symptom:
+
+```text
+Database migration verification failed because required database tables are missing: users, customers, materials, locations, vehicles, drivers, travel_allowance_rates.
+```
+
+Likely cause: Drizzle migration history says `0000_initial` already ran, but the actual application tables were dropped. This happens when `public` is dropped or damaged while `drizzle.__drizzle_migrations` remains.
+
+Diagnose:
+
+```bash
+docker compose exec db psql -U terral_user -d terral_dev \
+  -c "SELECT * FROM drizzle.__drizzle_migrations ORDER BY created_at;"
+
+docker compose exec db psql -U terral_user -d terral_dev \
+  -c "SELECT schemaname, tablename FROM pg_tables WHERE schemaname IN ('public', 'drizzle') ORDER BY schemaname, tablename;"
+```
+
+Resolution for disposable Dev/Test data:
+
+```bash
+DB_NAME=terral_dev
+
+docker compose exec -T db psql -U terral_user -d "$DB_NAME" <<'SQL'
+DROP SCHEMA IF EXISTS public CASCADE;
+DROP SCHEMA IF EXISTS drizzle CASCADE;
+CREATE SCHEMA public;
+SQL
+
+docker compose exec app bun dist/db/migrate.js
+docker compose exec app bun dist/db/seed-dev.js
+```
+
+Do not run this on Prod without Tech Lead approval and an off-host backup. For production, restore from backup or follow [DEPLOYMENT_PLAN.md §4.3.2](DEPLOYMENT_PLAN.md).
+
+### 5.4 Audit Log Missing
 
 ```sql
 SELECT id, module, action, entity_type, entity_id, created_at
@@ -228,7 +265,7 @@ If not WIB, file a bug to fix the counter code.
 
 ### 9.1 `"QR Invalid"` After Reprint
 
-Expected. Reprint invalidates the old QR.
+Expected behavior per AC-26.02: simple reprint does NOT invalidate the QR token. The QR is only refreshed when QR-relevant fields change (Nominal Uang Jalan, Nama Sopir, Nomor Kendaraan, Alamat Asal, Alamat Tujuan). If you see this error, check whether those fields changed recently.
 
 ### 9.2 `"Already Redeemed"`
 
@@ -291,11 +328,11 @@ docker compose logs app --tail 100
 
 Common causes:
 
-| Cause                                      | Resolution                                                 |
-| ------------------------------------------ | ---------------------------------------------------------- |
-| Env validation failed                      | Fix `.env`, restart.                                       |
-| DB not reachable                           | See §5.1.                                                  |
-| Pending migration mismatched against image | Run `docker compose exec app bun run db/migrate.js` first. |
+| Cause                                      | Resolution                                                  |
+| ------------------------------------------ | ----------------------------------------------------------- |
+| Env validation failed                      | Fix `.env`, restart.                                        |
+| DB not reachable                           | See §5.1.                                                   |
+| Pending migration mismatched against image | Run `docker compose exec app bun dist/db/migrate.js` first. |
 
 ### 12.3 Nginx 502 Bad Gateway
 

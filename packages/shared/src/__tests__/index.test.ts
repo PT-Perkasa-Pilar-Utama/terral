@@ -15,14 +15,16 @@ import {
   WORK_ORDER_NUMBER_PATTERN,
   DISPLAY_NUMBER_PATTERN,
   ALLOWED_ATTACHMENT_MIME_TYPES,
+  ACCESS_COOKIE_NAME,
   REFRESH_COOKIE_NAME,
 } from "../index";
 
 describe("role enum", () => {
-  it("accepts the three documented roles", () => {
+  it("accepts the four documented roles", () => {
     expect(roleSchema.parse("fieldman_1")).toBe("fieldman_1");
     expect(roleSchema.parse("fieldman_2")).toBe("fieldman_2");
     expect(roleSchema.parse("super_admin")).toBe("super_admin");
+    expect(roleSchema.parse("cashier")).toBe("cashier");
   });
 
   it("rejects unknown roles", () => {
@@ -60,10 +62,10 @@ describe("display number prefix tables", () => {
 });
 
 describe("voucher state machine labels", () => {
-  it("uses 'Terbayar' for redeemed and 'Belum Terbayar' for active or invalidated", () => {
+  it("uses 'Terbayar' for redeemed, 'Belum Terbayar' for active, and 'Dibatalkan' for invalidated", () => {
     expect(VOUCHER_STATUS_PILL_LABEL.redeemed).toBe("Terbayar");
     expect(VOUCHER_STATUS_PILL_LABEL.active).toBe("Belum Terbayar");
-    expect(VOUCHER_STATUS_PILL_LABEL.invalidated).toBe("Belum Terbayar");
+    expect(VOUCHER_STATUS_PILL_LABEL.invalidated).toBe("Dibatalkan");
   });
 
   it("voucher type enum accepts primary and additional", () => {
@@ -112,6 +114,10 @@ describe("constants", () => {
     expect(new Set(ALLOWED_ATTACHMENT_MIME_TYPES)).toEqual(
       new Set(["application/pdf", "image/jpeg", "image/png", "image/webp"]),
     );
+  });
+
+  it("ACCESS_COOKIE_NAME is terral_access", () => {
+    expect(ACCESS_COOKIE_NAME).toBe("terral_access");
   });
 
   it("REFRESH_COOKIE_NAME is terral_refresh", () => {

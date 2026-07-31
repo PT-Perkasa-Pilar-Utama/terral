@@ -11,6 +11,11 @@ PORT=3000
 # Environment identity. Drives S3 prefix, log labels, feature gating.
 APP_ENV=dev                     # one of: dev, test, prod
 
+# External base URL the app is served at. Embedded in printed voucher/SPK QR
+# redirect URLs. Must equal the nginx server_name, scheme included, no trailing
+# slash. Falls back to http://localhost:3000 when unset (local dev only).
+APP_URL=https://dev.terral.devoutsys.com
+
 # Database (points to the DB machine's Nginx proxy)
 DATABASE_URL=postgres://terral_user:<pw>@<db-host>:5432/terral
 
@@ -25,6 +30,12 @@ JWT_REFRESH_EXPIRY=7d
 
 # QR signing
 QR_HMAC_SECRET=                 # at least 32 bytes, base64
+
+# Health access key
+HEALTH_ACCESS_KEY=
+
+# Docs access key
+DOCS_ACCESS_KEY=
 
 # S3
 S3_BUCKET=terral-shared
@@ -49,6 +60,7 @@ RATE_LIMIT_LOGIN_IP_PER_15M=10
 | Variable           | Dev                                | Test                                | Prod                         |
 | ------------------ | ---------------------------------- | ----------------------------------- | ---------------------------- |
 | `APP_ENV`          | `dev`                              | `test`                              | `prod`                       |
+| `APP_URL`          | `https://dev.terral.devoutsys.com` | `https://test.terral.devoutsys.com` | TBD                          |
 | `S3_BUCKET_PREFIX` | `dev/`                             | `test/`                             | `prod/`                      |
 | `DATABASE_URL`     | `postgres://.../terral_dev`        | `postgres://.../terral_test`        | `postgres://.../terral_prod` |
 | Public URL         | `https://dev.terral.devoutsys.com` | `https://test.terral.devoutsys.com` | TBD                          |
@@ -57,10 +69,18 @@ RATE_LIMIT_LOGIN_IP_PER_15M=10
 
 ## 11.3 Variables (DB Machine)
 
-The DB machine runs Docker Compose with Postgres and Redis. Its `.env`:
+The DB machine runs the matching environment-specific Compose file with Postgres and Redis.
+
+| Environment | DB compose file                     | `POSTGRES_DB` | Volumes                                       |
+| ----------- | ----------------------------------- | ------------- | --------------------------------------------- |
+| Dev         | `deploy/dev/docker-compose.db.yml`  | `terral_dev`  | `terral_dev_pgdata`, `terral_dev_redisdata`   |
+| Test        | `deploy/test/docker-compose.db.yml` | `terral_test` | `terral_test_pgdata`, `terral_test_redisdata` |
+| Prod        | `deploy/prod/docker-compose.db.yml` | `terral_prod` | `terral_pgdata`, `terral_redisdata`           |
+
+Its `.env`:
 
 ```
-POSTGRES_DB=terral_prod
+POSTGRES_DB=terral_dev      # terral_test or terral_prod in other environments
 POSTGRES_USER=terral_user
 POSTGRES_PASSWORD=<strong-random>
 REDIS_PASSWORD=<strong-random>
@@ -88,6 +108,8 @@ const EnvSchema = z.object({
   S3_REGION: z.string().min(1),
   S3_ACCESS_KEY: z.string().min(1),
   S3_SECRET_KEY: z.string().min(1),
+  HEALTH_ACCESS_KEY: z.string().min(1),
+  DOCS_ACCESS_KEY: z.string().min(1),
   MAX_ATTACHMENT_SIZE_MB: z.coerce.number().int().positive().default(10),
   RATE_LIMIT_DEFAULT_RPM: z.coerce.number().int().positive().default(120),
   RATE_LIMIT_AUTOCOMPLETE_RPM: z.coerce.number().int().positive().default(300),

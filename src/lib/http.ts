@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import type { DomainError, ErrorDetails } from "./errors";
 import { InternalError, isDomainError } from "./errors";
+import { logger } from "@/lib/logger";
 
 // Response envelope (docs/api-specs/01-conventions.md):
 //   Success:    { success: true, data, meta? }
@@ -52,13 +53,11 @@ export function jsonFromDomainError(err: DomainError): NextResponse {
 }
 
 // Convert any thrown value into a response. Unknown errors become 500 without
-// leaking the stack to the client. The server log gets the message (not the
-// Error instance itself) so bun:test does not interpret a stack-formatted
-// `Error` argument to console.error as an unhandled error during tests.
+// leaking the stack to the client. The Error instance is logged via Pino for
+// server-side diagnostics.
 export function jsonFromUnknown(err: unknown): NextResponse {
   if (isDomainError(err)) return jsonFromDomainError(err);
-  const message = err instanceof Error ? err.message : String(err);
-  console.error(`[http] unhandled error: ${message}`);
+  logger.error({ err }, "unhandled error");
   const internal = new InternalError();
   return jsonFromDomainError(internal);
 }

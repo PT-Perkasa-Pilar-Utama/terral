@@ -1,8 +1,12 @@
 url: http://localhost:3000
 ---
-# Helper: lands on /login and asserts the placeholder header is visible.
-# Use via `runFlow: ../helpers/open-login.yaml` from a flow file.
+- clearState
 - openLink: "http://localhost:3000/login"
+
 - assertVisible: "Welcome back,"
+- assertVisible:
+    id: "username"
+- assertVisible:
+    id: "password"
+
 - assertVisible: "Login"
-- assertVisible: "Refresh"

@@ -1,39 +1,50 @@
 import { z } from "@/lib/zod";
-import { auditEntrySchema } from "../audit.schema";
+
+export const auditListEntrySchema = z.object({
+  id: z.string().uuid(),
+  module: z.string(),
+  entity_type: z.string(),
+  entity_id: z.string().uuid(),
+  record_label: z.string().nullable(),
+  action: z.string(),
+  field_changed: z.string().nullable(),
+  field_label: z.string().nullable(),
+  old_value: z.string().nullable(),
+  new_value: z.string().nullable(),
+  user: z
+    .object({
+      id: z.string().uuid(),
+      name: z.string(),
+      username: z.string(),
+    })
+    .nullable(),
+  ip_address: z.string().nullable(),
+  created_at: z.string(),
+});
+export type AuditListEntry = z.infer<typeof auditListEntrySchema>;
 
 export const auditListResponseSchema = z.object({
   success: z.literal(true),
-  data: z.array(auditEntrySchema),
+  data: z.array(auditListEntrySchema),
   meta: z.object({ page: z.number().int(), limit: z.number().int(), total: z.number().int() }),
 });
 export type AuditListResponse = z.infer<typeof auditListResponseSchema>;
 
-export const MOCK_RESPONSE: AuditListResponse = {
-  success: true,
-  data: [
-    {
-      id: "66667777-8888-9999-aaaa-bbbbccccdddd",
-      user: {
-        id: "8b3d1a24-2b62-4f7a-8d1c-8c8a31f1a001",
-        username: "Admin1",
-      },
-      module: "work_orders",
-      entity_type: "work_order",
-      entity_id: "11112222-3333-4444-5555-666677770017",
-      action: "update",
-      before_state: {
-        destination_location_id: "d2a4e10f-2c8b-4a01-9a0d-1d2f00002001",
-      },
-      after_state: {
-        destination_location_id: "d2a4e10f-2c8b-4a01-9a0d-1d2f00002099",
-      },
-      ip_address: "10.10.2.42",
-      created_at: "2026-01-10T09:30:00+07:00",
-    },
-  ],
-  meta: {
-    page: 1,
-    limit: 20,
-    total: 1,
-  },
-};
+export const auditListQuerySchema = z.object({
+  module: z.string().optional(),
+  action: z.string().optional(),
+  record_id: z.string().optional(),
+  date_from: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal tidak valid (YYYY-MM-DD)")
+    .optional(),
+  date_to: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal tidak valid (YYYY-MM-DD)")
+    .optional(),
+  user_id: z.string().uuid().optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  maxrecord: z.coerce.number().int().min(1).max(10000).optional(),
+});
+export type AuditListQuery = z.infer<typeof auditListQuerySchema>;

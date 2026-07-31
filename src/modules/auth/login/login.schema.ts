@@ -15,11 +15,25 @@ export const loginResponseSchema = successEnvelope(
       id: z.string().uuid(),
       name: z.string(),
       username: z.string(),
-      role: z.enum(["fieldman_1", "fieldman_2", "super_admin"]),
+      role: z.enum(["fieldman_1", "fieldman_2", "super_admin", "cashier"]),
     }),
   }),
 );
 export type LoginResponse = z.infer<typeof loginResponseSchema>;
+
+// Internal result from the service. Includes refresh_token which the handler
+// needs for the Set-Cookie header but which is NOT in the API response body.
+export type LoginServiceResult = {
+  access_token: string;
+  refresh_token: string;
+  expires_in: number;
+  user: {
+    id: string;
+    name: string;
+    username: string;
+    role: "fieldman_1" | "fieldman_2" | "super_admin" | "cashier";
+  };
+};
 
 export const MOCK_REQUEST: LoginRequest = {
   username: "Admin1",

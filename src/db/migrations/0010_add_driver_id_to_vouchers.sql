@@ -1,0 +1,3 @@
+ALTER TABLE "vouchers" ADD COLUMN "driver_id" uuid;--> statement-breakpoint
+UPDATE "vouchers" v SET "driver_id" = wo."driver_id" FROM "work_orders" wo WHERE wo.id = v.work_order_id AND v."driver_id" IS NULL;--> statement-breakpoint
+ALTER TABLE "vouchers" ADD CONSTRAINT "vouchers_driver_id_drivers_id_fk" FOREIGN KEY ("driver_id") REFERENCES "public"."drivers"("id") ON DELETE no action ON UPDATE no action;

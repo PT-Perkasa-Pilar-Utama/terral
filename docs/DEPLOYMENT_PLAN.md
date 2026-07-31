@@ -14,11 +14,12 @@
 1. [Environments](#1-environments)
 2. [Infrastructure Overview](#2-infrastructure-overview)
 3. [Branch and Deploy Policy](#3-branch-and-deploy-policy)
-4. [Initial Deployment (per environment)](#4-initial-deployment-per-environment)
-5. [Updating to a New Release](#5-updating-to-a-new-release)
-6. [Rollback](#6-rollback)
-7. [Database Operations](#7-database-operations)
-8. [Disaster Recovery](#8-disaster-recovery)
+4. [Local GHCR Publishing](#4-local-ghcr-publishing)
+5. [Initial Deployment (per environment)](#5-initial-deployment-per-environment)
+6. [Updating to a New Release](#6-updating-to-a-new-release)
+7. [Rollback](#7-rollback)
+8. [Database Operations](#8-database-operations)
+9. [Disaster Recovery](#9-disaster-recovery)
 
 ---
 
@@ -103,15 +104,89 @@ git push
 
 `release` events derive `version` from the git tag (e.g. `v1.2.3` → `1.2.3`) and follow the standard release-only tag scheme (no `package.json` read).
 
-The `App VM` `~/terral-app/.env` decides which tag the runtime follows. Set `TERRAL_IMAGE_TAG=prod` to track sliding prod, or `TERRAL_IMAGE_TAG=prod-1.2.3` to pin to a specific build. Jenkins (`§4.7`) passes the value through to `docker compose -f docker-compose.app.prod.yml pull` without modification.
+The `App VM` `~/terral-app/.env` decides which tag the runtime follows. Set `TERRAL_IMAGE_TAG=dev`, `test`, or `prod` to track the environment sliding tag, or pin an immutable tag such as `dev-0.4.0`, `test-0.4.0`, or `prod-1.2.3`. Jenkins (`§4.7`) passes the value through to the matching `deploy/<env>/docker-compose.app.yml` file without modification.
 
 All image builds are manual. CI checks (lint, type-check, test, build verification) run on every PR and every push. No push event triggers a Docker image build or an environment roll.
 
-Once an image is in GHCR, the actual **pull-and-roll on the App VM is performed by Jenkins** (§4.7), not by an SSH session. The `docker compose pull` and `docker compose up -d` commands shown in §5 are what the Jenkins job runs internally. Jenkins authenticates to the repo via a per-environment **read-only SSH deploy key**, so it can clone `docker-compose.app.prod.yml` and `deploy/` but cannot push.
+Once an image is in GHCR, the actual **pull-and-roll on the App VM is performed by Jenkins** (§4.7), not by an SSH session. The `docker compose pull` and `docker compose up -d` commands shown in §5 are what the Jenkins job runs internally. Jenkins authenticates to the repo via a per-environment **read-only SSH deploy key**, so it can clone the environment-specific app Compose file and `deploy/` but cannot push.
 
 Developers raise PRs against `dev`. Tech Lead promotes `dev -> test` by fast-forward merge and then triggers the `test` deploy when QA is ready. Tech Lead opens a release PR from `test -> main` and publishes a GitHub Release for Prod when the product owner signs off.
 
-## 4. Initial Deployment (per environment)
+## 4. Local GHCR Publishing
+
+Use `scripts/deploy-local.ts` when you need to build and push the same GHCR tags from a local machine instead of GitHub Actions. The script builds the Docker image, runs docker-slim unless you opt out, tags the result, and pushes to `ghcr.io/pt-perkasa-pilar-utama/terral`.
+
+### 4.1 Prerequisites
+
+```bash
+docker login ghcr.io
+```
+
+You need a GHCR token with package write access. The script does not accept tokens or print secrets. It reads the repository from `remote.origin.url`; set `GHCR_REPO=owner/repo` if you are publishing from a fork or a checkout without the GitHub remote.
+
+Install either `docker-slim` or `slim` if you want parity with the GitHub workflow. Use `--skip-slim` only when you accept publishing the full `terral:fat` image.
+
+### 4.2 Dry run
+
+Run this before a publish:
+
+```bash
+bun run deploy:local --env dev --dry-run
+```
+
+A dirty working tree stops the command. During development of the script itself, add `--allow-dirty`:
+
+```bash
+bun run deploy:local --env dev --dry-run --allow-dirty
+```
+
+### 4.3 Environment publish
+
+```bash
+bun run deploy:local --env dev
+bun run deploy:local --env test
+bun run deploy:local --env prod
+```
+
+The script reads `version` from `package.json` and publishes the same tags as `workflow_dispatch`:
+
+```text
+ghcr.io/pt-perkasa-pilar-utama/terral:<env>
+ghcr.io/pt-perkasa-pilar-utama/terral:<env>-<version>
+ghcr.io/pt-perkasa-pilar-utama/terral:<version>
+```
+
+Before it builds, the script checks GHCR for `<env>-<version>` and exits if that immutable tag already exists. Bump `package.json` before publishing again. Use `--allow-duplicate` only to repair a known bad local publish.
+
+### 4.4 Release publish
+
+```bash
+bun run deploy:local --release 1.2.3
+```
+
+Release mode publishes the same tags as a GitHub Release event:
+
+```text
+ghcr.io/pt-perkasa-pilar-utama/terral:1.2.3
+ghcr.io/pt-perkasa-pilar-utama/terral:1.2
+ghcr.io/pt-perkasa-pilar-utama/terral:prod
+ghcr.io/pt-perkasa-pilar-utama/terral:prod-1.2.3
+ghcr.io/pt-perkasa-pilar-utama/terral:latest
+```
+
+### 4.5 Options
+
+| Option                 | Use                                                         |
+| ---------------------- | ----------------------------------------------------------- |
+| `--dry-run`            | Print Docker commands and tags without building or pushing. |
+| `--skip-slim`          | Push `terral:fat` instead of `terral:slim`.                 |
+| `--allow-dirty`        | Permit a publish with uncommitted local changes.            |
+| `--allow-duplicate`    | Skip the existing `<env>-<version>` GHCR check.             |
+| `GHCR_REPO=owner/repo` | Override repository detection from `git remote.origin.url`. |
+
+Local publishing only registers images in GHCR. Jenkins still performs the pull-and-roll on the App VM.
+
+## 5. Initial Deployment (per environment)
 
 Run for each environment, with env-specific `.env` values and the matching `S3_BUCKET_PREFIX`.
 
@@ -127,32 +202,66 @@ sudo apt install -y nginx
 
 ### 4.2 DB Machine
 
+Each hosted environment has its own DB-machine Compose file:
+
+| Environment | DB VM     | Compose file                        | Database      | External volumes                              |
+| ----------- | --------- | ----------------------------------- | ------------- | --------------------------------------------- |
+| Dev         | `dev-db`  | `deploy/dev/docker-compose.db.yml`  | `terral_dev`  | `terral_dev_pgdata`, `terral_dev_redisdata`   |
+| Test        | `test-db` | `deploy/test/docker-compose.db.yml` | `terral_test` | `terral_test_pgdata`, `terral_test_redisdata` |
+| Prod        | `prod-db` | `deploy/prod/docker-compose.db.yml` | `terral_prod` | `terral_pgdata`, `terral_redisdata`           |
+
+Fetch the deployment files from GitHub, then copy the files for the target environment:
+
 ```bash
-mkdir -p ~/terral-db && cd ~/terral-db
-nano docker-compose.yml          # paste contents of docker-compose.db.prod.yml from repo
+# Choose the matching environment and branch:
+# dev  -> dev
+# test -> test
+# prod -> main
+ENV=dev
+BRANCH=dev
+
+mkdir -p ~/terral-deploy-source
+cd ~/terral-deploy-source
+
+git clone --branch "$BRANCH" --single-branch --filter=blob:none --sparse git@github.com:PT-Perkasa-Pilar-Utama/terral.git .
+git sparse-checkout set --no-cone /deploy/
+
+mkdir -p ~/terral-db
+cp deploy/$ENV/docker-compose.db.yml ~/terral-db/docker-compose.yml
+cp deploy/$ENV/.env.db.example ~/terral-db/.env
 ```
+
+Edit `~/terral-db/.env` and replace every placeholder with the real environment value before starting the containers.
 
 Create the named volumes once, **before** the first `docker compose up`:
 
 ```bash
+# Dev
+docker volume create terral_dev_pgdata
+docker volume create terral_dev_redisdata
+
+# Test
+docker volume create terral_test_pgdata
+docker volume create terral_test_redisdata
+
+# Prod
 docker volume create terral_pgdata
 docker volume create terral_redisdata
 ```
 
-Both volumes are declared as `external: true` with an explicit `name:` in
-`docker-compose.db.prod.yml`. Two consequences:
+The volumes are declared as `external: true` with explicit `name:` values in the DB Compose files. Two consequences:
 
 - `docker compose down` and even **`docker compose down -v` will NOT delete
   them**. They survive container teardown, image upgrades, and machine
-  reboots. Only `docker volume rm terral_pgdata` removes them.
+  reboots. Only `docker volume rm <volume-name>` removes them.
 - The volumes belong to the Docker engine, not to this compose project, so
   the same names are reusable across re-cloning the repo or moving the
   compose file.
 
-`.env`:
+`.env` on the DB machine:
 
 ```
-POSTGRES_DB=terral_prod
+POSTGRES_DB=terral_dev      # dev-db; use terral_test or terral_prod in other environments
 POSTGRES_USER=terral_user
 POSTGRES_PASSWORD=<strong-random>
 REDIS_PASSWORD=<strong-random>
@@ -164,7 +273,7 @@ docker compose up -d
 docker compose ps
 ```
 
-Log rotation is configured inside `docker-compose.db.prod.yml` via:
+Log rotation is configured inside each `deploy/<env>/docker-compose.db.yml` via:
 
 ```yaml
 logging:
@@ -206,24 +315,53 @@ host you control).
 
 ### 4.3 App Machine
 
+Each hosted environment has its own app-machine Compose file:
+
+| Environment | App VM     | Compose file                         | Default image tag |
+| ----------- | ---------- | ------------------------------------ | ----------------- |
+| Dev         | `dev-app`  | `deploy/dev/docker-compose.app.yml`  | `dev`             |
+| Test        | `test-app` | `deploy/test/docker-compose.app.yml` | `test`            |
+| Prod        | `prod-app` | `deploy/prod/docker-compose.app.yml` | `prod`            |
+
+Fetch the deployment files from GitHub, then copy the files for the target environment:
+
 ```bash
-mkdir -p ~/terral-app && cd ~/terral-app
+# Choose the matching environment and branch:
+# dev  -> dev
+# test -> test
+# prod -> main
+ENV=dev
+BRANCH=dev
+
+mkdir -p ~/terral-deploy-source
+cd ~/terral-deploy-source
+
+git clone --branch "$BRANCH" --single-branch --filter=blob:none --sparse git@github.com:PT-Perkasa-Pilar-Utama/terral.git .
+git sparse-checkout set --no-cone /deploy/
+
+mkdir -p ~/terral-app
+cp deploy/$ENV/docker-compose.app.yml ~/terral-app/docker-compose.yml
+cp deploy/$ENV/.env.app.example ~/terral-app/.env
+
+cd ~/terral-app
 echo "<GITHUB_PAT>" | docker login ghcr.io -u <github-username> --password-stdin
-nano docker-compose.yml          # paste contents of docker-compose.app.prod.yml from repo
 ```
+
+Edit `~/terral-app/.env` and replace every placeholder with the real environment value before starting the container.
 
 `.env` for the app machine follows [`technical-specs/11-environment-configuration.md`](technical-specs/11-environment-configuration.md). Key values:
 
 ```
+TERRAL_IMAGE_TAG=dev             # dev, test, prod, or an immutable env-scoped tag
 PORT=3000
-APP_ENV=prod
-DATABASE_URL=postgres://terral_user:<pw>@terral-db.internal:5432/terral_prod
+APP_ENV=dev                      # dev, test, or prod
+DATABASE_URL=postgres://terral_user:<pw>@terral-db.internal:5432/terral_dev
 REDIS_URL=redis://:<pw>@terral-db.internal:6379/0
 JWT_PRIVATE_KEY="..."
 JWT_PUBLIC_KEY="..."
 QR_HMAC_SECRET="..."
 S3_BUCKET=terral-shared
-S3_BUCKET_PREFIX=prod/
+S3_BUCKET_PREFIX=dev/             # dev/, test/, or prod/
 S3_REGION=ap-southeast-1
 S3_ACCESS_KEY=...
 S3_SECRET_KEY=...
@@ -243,6 +381,8 @@ docker compose pull
 docker compose up -d
 docker compose logs app -f
 ```
+
+Application logs are runtime container stdout/stderr. They are available through `docker compose logs`; no application log files are expected to exist inside the built image.
 
 Run migrations inside the app container:
 
@@ -271,7 +411,7 @@ credentials need to be re-supplied.
 
 ```bash
 # Apply pending migrations (idempotent — Drizzle tracks state in
-# __drizzle_migrations).
+# drizzle.__drizzle_migrations).
 docker compose exec app bun dist/db/migrate.js
 
 # Re-seed prod accounts (idempotent on ux_users_username).
@@ -283,36 +423,78 @@ docker compose exec app bun dist/db/seed-qa.js
 
 ### 4.3.2 Resetting prod / test data (dangerous)
 
-`docker compose down -v` is **safe** for the prod compose because the
-volumes are external and external volumes are never auto-removed. To
-intentionally wipe data, use one of these explicit steps on the DB machine:
+`docker compose down -v` is **safe** for the hosted compose files because the
+Postgres volumes are external and external volumes are never auto-removed. To
+intentionally wipe data, use one of these explicit steps on the DB machine.
+
+Before any reset, confirm the target database name and take an off-host backup.
+Use the environment database name (`terral`, `terral_dev`, `terral_test`, or
+`terral_prod`) in the commands below.
 
 ```bash
-# Truncate every table while preserving the migration history.
-docker compose exec -T db psql -U terral_user -d terral_prod <<'SQL'
+DB_NAME=terral
+APP_COMPOSE=~/terral/docker-compose.yml
+```
+
+#### Empty data only, keep schema and migration history
+
+Use this when the schema is healthy and you only want to clear rows. This keeps
+Drizzle migration history intact, so it must **not** be used to repair a missing
+`users` table or other missing schema objects.
+
+```bash
+docker compose exec -T db psql -U terral_user -d "$DB_NAME" <<'SQL'
 DO $$ DECLARE r RECORD;
 BEGIN
   FOR r IN
-    SELECT tablename FROM pg_tables
-    WHERE schemaname = 'public' AND tablename != '__drizzle_migrations'
+    SELECT schemaname, tablename FROM pg_tables
+    WHERE schemaname = 'public'
   LOOP
-    EXECUTE 'TRUNCATE TABLE ' || quote_ident(r.tablename) || ' CASCADE';
+    EXECUTE 'TRUNCATE TABLE '
+      || quote_ident(r.schemaname) || '.' || quote_ident(r.tablename)
+      || ' RESTART IDENTITY CASCADE';
   END LOOP;
 END $$;
 SQL
+```
 
-# Full schema rebuild (drops and re-migrates).
-docker compose exec -T db psql -U terral_user -d terral_prod \
-  -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"
-docker compose -f ~/terral-app/docker-compose.yml exec app bun dist/db/migrate.js
+#### Full schema rebuild, reset migration history
 
-# Nuclear: drop the volume and start over (requires Tech Lead approval and
-# an off-host backup taken first via §4.2.1).
+Use this when migration verification reports missing required tables after
+`bun dist/db/migrate.js`, for example missing `users`, `customers`, or
+`travel_allowance_rates`. Dropping `public` alone is not enough if the
+`drizzle` schema still records `0000_initial` as applied; Drizzle will skip the
+initial migration and the tables will stay missing.
+
+```bash
+docker compose exec -T db psql -U terral_user -d "$DB_NAME" <<'SQL'
+DROP SCHEMA IF EXISTS public CASCADE;
+DROP SCHEMA IF EXISTS drizzle CASCADE;
+CREATE SCHEMA public;
+SQL
+
+docker compose -f "$APP_COMPOSE" exec app bun dist/db/migrate.js
+
+# Non-production only: load dev/QA master data after rebuilding the schema.
+docker compose -f "$APP_COMPOSE" exec app bun dist/db/seed-dev.js
+
+# Production only: seed baseline accounts, then rotate passwords immediately.
+# docker compose -f "$APP_COMPOSE" exec app bun dist/db/seed-prod.js
+```
+
+#### Nuclear volume reset
+
+Use this only for disposable dev/test data, or with explicit Tech Lead approval
+and an off-host backup for production.
+
+```bash
 docker compose down
-docker volume rm terral_pgdata
-docker volume create terral_pgdata
+docker volume rm terral_dev_pgdata
+docker volume create terral_dev_pgdata
 docker compose up -d
-docker compose -f ~/terral-app/docker-compose.yml exec app bun dist/db/migrate.js
+
+docker compose -f "$APP_COMPOSE" exec app bun dist/db/migrate.js
+docker compose -f "$APP_COMPOSE" exec app bun dist/db/seed-dev.js
 ```
 
 For local development the same operations are wrapped in `scripts/reset-db.sh`
@@ -399,7 +581,7 @@ GitHub Actions ──build──▶ GHCR (ghcr.io/.../terral:<tag>)
                           Jenkins (App VM)
                               │
                               ├── git fetch  (deploy key, read-only)
-                              │     └── docker-compose.app.prod.yml,
+                              │     └── deploy/<env>/docker-compose.app.yml,
                               │         deploy/nginx-app.conf,
                               │         release notes
                               │
@@ -439,26 +621,27 @@ GIT_SSH_COMMAND='ssh -i ~/.ssh/terral_deploy -o IdentitiesOnly=yes' \
 infrequently. The image itself is pulled from GHCR using the same `docker
 login` credentials documented in §4.3.
 
-| File                                 | Purpose                                          |
-| ------------------------------------ | ------------------------------------------------ |
-| `docker-compose.app.prod.yml`        | Compose spec for the runtime container           |
-| `deploy/nginx-app.conf`              | Nginx site config (when changed; manual reload)  |
-| Release tag / `package.json` version | For posting back the deployed version to Jenkins |
+| File                                  | Purpose                                          |
+| ------------------------------------- | ------------------------------------------------ |
+| `deploy/<env>/docker-compose.app.yml` | Compose spec for the runtime container           |
+| `deploy/nginx-app.conf`               | Nginx site config (when changed; manual reload)  |
+| Release tag / `package.json` version  | For posting back the deployed version to Jenkins |
 
 **Jenkinsfile.** A minimal pipeline lives at `deploy/Jenkinsfile`
 (TL deliverable; not in repo yet). The stages are:
 
 1. **Checkout** the repo via the read-only deploy key.
-2. **GHCR login** via a Jenkins credential (`ghcr-pull-token`, read:packages
+2. **Select compose file** from the Jenkins environment parameter: `deploy/dev/docker-compose.app.yml`, `deploy/test/docker-compose.app.yml`, or `deploy/prod/docker-compose.app.yml`.
+3. **GHCR login** via a Jenkins credential (`ghcr-pull-token`, read:packages
    scope only).
-3. **Pull image**: `docker compose -f docker-compose.app.prod.yml pull app`.
-4. **Health probe** against the currently running container so the rollback
+4. **Pull image**: `docker compose -f "$COMPOSE_FILE" pull app`.
+5. **Health probe** against the currently running container so the rollback
    target is captured.
-5. **Roll**: `docker compose -f docker-compose.app.prod.yml up -d --no-deps app`.
-6. **Migrate** (gated on a `RUN_MIGRATIONS` checkbox parameter):
-   `docker compose exec -T app bun dist/db/migrate.js`.
-7. **Post-roll health probe** against `https://<env-host>/api/v1/health`. If
-   it fails, the pipeline rolls back to the digest captured in step 4.
+6. **Roll**: `docker compose -f "$COMPOSE_FILE" up -d --no-deps app`.
+7. **Migrate** (gated on a `RUN_MIGRATIONS` checkbox parameter):
+   `docker compose -f "$COMPOSE_FILE" exec -T app bun dist/db/migrate.js`.
+8. **Post-roll health probe** against `https://<env-host>/api/v1/health`. If
+   it fails, the pipeline rolls back to the digest captured in step 5.
 
 **Trigger.** Jenkins jobs are **manual** (`Build with Parameters`) and the
 parameter is the GHCR tag to deploy. Webhook auto-rolls are deliberately
@@ -497,8 +680,8 @@ relevant Jenkins job after the GHCR image is published.
    ```bash
    ssh dev-app
    cd ~/terral-app
-   docker compose pull app
-   docker compose up -d --no-deps app
+   docker compose -f deploy/dev/docker-compose.app.yml pull app
+   docker compose -f deploy/dev/docker-compose.app.yml up -d --no-deps app
    ```
 
 ### 5.2 Test
@@ -508,8 +691,8 @@ Same flow as Dev with `environment=test`. Bump `package.json`, push, dispatch; t
 ```bash
 ssh test-app
 cd ~/terral-app
-docker compose pull app
-docker compose up -d --no-deps app
+docker compose -f deploy/test/docker-compose.app.yml pull app
+docker compose -f deploy/test/docker-compose.app.yml up -d --no-deps app
 ```
 
 ### 5.3 Prod (release tag)
@@ -527,10 +710,10 @@ Tech Lead rolls Prod after the Release is published:
 ```bash
 ssh prod-app
 cd ~/terral-app
-docker compose pull app
-docker compose up -d --no-deps app
+docker compose -f deploy/prod/docker-compose.app.yml pull app
+docker compose -f deploy/prod/docker-compose.app.yml up -d --no-deps app
 # If the release includes schema changes:
-docker compose exec app bun dist/db/migrate.js
+docker compose -f deploy/prod/docker-compose.app.yml exec app bun dist/db/migrate.js
 ```
 
 Hotfix re-publish without a Release: bump `package.json`, push, then `Actions → Deploy → Run workflow` with `environment=prod`. The workflow publishes the same env-scoped tags (`:prod`, `:prod-<version>`, `:<version>`) but does **not** advance `:latest` or `:<major>.<minor>` — those only move on a Release. Reserved for emergency rollouts when a Release tag isn't appropriate.
@@ -546,14 +729,18 @@ curl -sf https://<env-host>/api/v1/health | jq .
 
 ### 5.5 Update With Schema Changes
 
-When the release includes Drizzle migrations, run them before starting the app:
+When the release includes Drizzle migrations, run the bundled migration script
+from the app container after rolling the new image:
 
 ```bash
 docker compose pull app
-docker compose up -d --no-deps --no-start app    # create container, do not start
-docker compose exec app bun run db/migrate.js
-docker compose start app
+docker compose up -d --no-deps app
+docker compose exec app bun dist/db/migrate.js
 ```
+
+The migration script resolves SQL files from `/app/dist/db/migrations` in the
+runtime image. If migration verification reports missing required tables, use
+the full schema rebuild procedure in §4.3.2; do not retry seed first.
 
 ## 6. Rollback
 
@@ -585,8 +772,8 @@ docker compose exec db psql -U terral_user -d terral_prod
 ### 7.2 Migration Inspection
 
 ```bash
-docker compose exec db psql -U terral_user -d terral_prod \
-  -c "SELECT * FROM __drizzle_migrations ORDER BY created_at;"
+docker compose exec db psql -U terral_user -d terral \
+  -c "SELECT * FROM drizzle.__drizzle_migrations ORDER BY created_at;"
 ```
 
 ### 7.3 Backup and Restore
@@ -603,21 +790,32 @@ Nightly backups: a cron on the DB machine pushes the dump to `s3://terral-shared
 
 ### 7.4 Reset (non-production only)
 
+Use this when Dev/Test can be fully rebuilt. It drops both application tables
+and Drizzle migration history, then re-applies migrations from the bundled
+runtime image.
+
 ```bash
-docker compose exec db psql -U terral_user -d terral_dev \
-  -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public; GRANT ALL ON SCHEMA public TO terral_user;"
-docker compose exec app bun run db/migrate.js
-docker compose exec app bun run db/seed-dev.js
+DB_NAME=terral_dev
+
+docker compose exec -T db psql -U terral_user -d 'terral' <<'SQL'
+DROP SCHEMA IF EXISTS public CASCADE;
+DROP SCHEMA IF EXISTS drizzle CASCADE;
+CREATE SCHEMA public;
+SQL
+
+docker compose exec app bun dist/db/migrate.js
+docker compose exec app bun dist/db/seed-dev.js
 ```
 
-Never run this on Prod.
+Never run this on Prod. For production recovery, restore from backup or follow
+the Tech Lead-approved full schema rebuild procedure in §4.3.2.
 
 ## 8. Disaster Recovery
 
 | Failure                        | Recovery                                                                                                            |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
 | App container refuses to start | `docker compose logs app --tail 200`. Common cause: missing env var. Fix `.env`, restart.                           |
-| Migration fails mid-run        | Read the error. Inspect `__drizzle_migrations`. Restore from backup if data is partial.                             |
+| Migration fails mid-run        | Read the error. Inspect `drizzle.__drizzle_migrations`. Restore from backup if data is partial.                     |
 | DB machine lost                | Provision new VM, install Docker, restore `terral_pgdata` from nightly S3 backup, restart.                          |
 | App machine lost               | Provision new VM, install Docker, pull image, copy `.env` from secure storage, restart.                             |
 | S3 bucket corruption           | Versioning enabled. Restore affected objects by hand via the AWS Console.                                           |

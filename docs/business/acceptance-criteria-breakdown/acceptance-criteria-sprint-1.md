@@ -24,17 +24,17 @@ Given Saya seorang Fieldman 1
 When Saya klik tombol "Buat SPK (+)"
 Then Sistem mengarahkan ke halaman "Buat SPK (+)" yang berisi form dengan kolom:
   - Tanggal Order
-  - Jenis Order ("Trucking & Material", "Trucking Only")
+  - Jenis Order, ("Trucking & Material", "Trucking Only")
   - Nama Pelanggan
   - Lokasi Asal
   - Lokasi Tujuan
-  - Nama Material (mandatory ketika Jenis Order "Trucking & Material")
-  - Jenis Kendaraan ("External", "Internal")
+  - Nama Material, menjadi mandatory ketika Jenis Order "Trucking & Material"
+  - Jenis Kendaraan, ("External", "Internal")
   - Nopol Kendaraan
   - Nama Sopir
   - No. Surat Jalan
   - Nomor DO
-  - Checkbox "Uang Jalan Dimuka" (auto-filled dari lokasi asal dan lokasi tujuan)
+  - Checkbox "Uang Jalan Dimuka", kolom auto-filled dari lokasi asal dan lokasi tujuan
 ```
 
 ### AC-01.02 — Melihat tombol yang aktif saat pengisian form SPK
@@ -44,16 +44,16 @@ Given Saya seorang Fieldman 1
   And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
 When Saya klik tombol "Buat SPK (+)"
 Then Sistem menampilkan empat tombol di halaman "Buat SPK":
-  - Batal (aktif)
-  - Simpan (disable)
-  - Kirim (disable)
-  - Cetak (disable)
+  - Batal, (aktif)
+  - Simpan, (disable)
+  - Kirim, (disable)
+  - Cetak, (disable)
 ```
 
 ### AC-01.03 — Melihat tombol Simpan menjadi aktif setelah seluruh field mandatory terisi
 
 ```gherkin
-Given Saya seorang Fieldman 1
+Given Saya seorang Fieldman1
   And saya berada di halaman "Buat SPK"
 When Saya mengisi seluruh field mandatory di form pembuatan SPK
 Then Tombol "Simpan" berubah dari disable menjadi aktif
@@ -62,7 +62,7 @@ Then Tombol "Simpan" berubah dari disable menjadi aktif
 ### AC-01.04 — Melihat notifikasi success setelah berhasil menyimpan SPK
 
 ```gherkin
-Given Saya seorang Fieldman 1
+Given Saya seorang Fieldman1
   And saya berada di halaman "Buat SPK"
   And form SPK sudah saya isi dengan data berikut:
     - Tanggal Order (date picker): 10/01/2026
@@ -86,20 +86,44 @@ Then Notifikasi success "SPK berhasil disimpan. Lanjut Kirim SPK" muncul
 ### AC-01.05 — Tombol Batal hilang setelah berhasil menyimpan SPK
 
 ```gherkin
-Given Saya seorang Fieldman 1
+Given Saya seorang Fieldman1
   And saya berada di halaman "Buat SPK"
-  And form SPK sudah saya isi dengan data lengkap (lihat AC-01.04)
+  And form SPK sudah saya isi dengan data berikut:
+    - Tanggal Order (date picker): 10/01/2026
+    - Jenis Order (dropdown): Trucking & Material
+    - Nama Pelanggan (auto complete): PBI
+    - Lokasi Asal (auto complete): Cianjur
+    - Lokasi Tujuan (auto complete): Ciawi
+    - Jenis Kendaraan (dropdown): External
+    - Nopol Kendaraan (auto complete): B 9898 AKK
+    - Nama Sopir (auto complete): Yusuf
+    - Nama Material (auto complete): Screening
+    - No. Surat Jalan (text field): 2600017
+    - No. DO (text field): 260005
+    - Uang Jalan Dimuka (tickbox): dicentang
   And semua field sudah terisi tanpa error
 When Saya mengklik tombol "Simpan"
-Then Tombol Batal menghilang setelah sistem berhasil menyimpan SPK
+Then Tombol batal menghilang setelah sistem berhasil menyimpan SPK
 ```
 
 ### AC-01.06 — Melihat tombol Kirim menjadi aktif setelah berhasil menyimpan SPK
 
 ```gherkin
-Given Saya seorang Fieldman 1
+Given Saya seorang Fieldman1
   And saya berada di halaman "Buat SPK"
-  And form SPK sudah saya isi dengan data lengkap (lihat AC-01.04)
+  And form SPK sudah saya isi dengan data berikut:
+    - Tanggal Order (date picker): 10/01/2026
+    - Jenis Order (dropdown): Trucking & Material
+    - Nama Pelanggan (auto complete): PBI
+    - Lokasi Asal (auto complete): Cianjur
+    - Lokasi Tujuan (auto complete): Ciawi
+    - Jenis Kendaraan (dropdown): External
+    - Nopol Kendaraan (auto complete): B 9898 AKK
+    - Nama Sopir (auto complete): Yusuf
+    - Nama Material (auto complete): Screening
+    - No. Surat Jalan (text field): 2600017
+    - No. DO (text field): 260005
+    - Uang Jalan Dimuka (tickbox): dicentang
   And semua field sudah terisi tanpa error
 When Saya mengklik tombol "Simpan"
 Then Tombol Kirim menjadi enabled (aktif)
@@ -153,7 +177,7 @@ Then Tombol "Kembali/Back" tetap disable (tidak bisa diklik) sebelum saya mencet
 ### AC-01.11 — SPK muncul di halaman Surat Perintah Kerja (SPK) yang berstatus Ongoing
 
 ```gherkin
-Given Saya seorang Fieldman 1
+Given Saya seorang Fieldman1
   And SPK baru saja berhasil disimpan
   And saya berhasil mencetak SPK
   And tombol "Kembali/Back" sudah menjadi aktif
@@ -164,50 +188,50 @@ Then SPK yang baru dibuat muncul di daftar SPK pada halaman "Surat Perintah Kerj
 ### AC-01.12 — Melihat hasil generate nomor SPK dengan format YYMMDD-XXXX
 
 ```gherkin
-Given Saya seorang Fieldman 1
+Given Saya seorang Fieldman1
   And saya sudah berhasil membuat SPK
   And tanggal hari ini adalah 10 Januari 2026
 When Saya melihat nomor SPK yang tergenerate di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
 Then Nomor SPK mengikuti format "YYMMDD-XXXX"
   And contoh: "260110-0017" dimana:
-    - "26" = tahun 2026
-    - "01" = bulan Januari
-    - "10" = tanggal 10
-    - "0017" = nomor urut SPK (auto-increment)
+  - "26" = tahun 2026
+  - "01" = bulan Januari
+  - "10" = tanggal 10
+  - "0017" = nomor urut SPK (auto-increment)
 ```
 
-### AC-01.14 — Melihat field Tanggal Order menunjukkan tanggal saat pengguna membuat SPK
+### AC-01.13 — Melihat field Tanggal Order menunjukkan tanggal saat pengguna membuat SPK
 
 ```gherkin
-Given Saya seorang Fieldman 1
+Given Saya seorang Fieldman1
   And saya berada di halaman "Surat Perintah Kerja (SPK)"
-When Saya mengklik tombol "Buat SPK (+)"
+When saya mengklik tombol "Buat SPK (+)"
 Then Field "Tanggal Order" ditampilkan dengan default tanggal saya membuat SPK
   And field "Tanggal Order" tetap bersifat editable
 ```
 
-### AC-01.15 — SPK muncul dengan field Created Date terisi dengan tanggal pembuatan SPK
+### AC-01.14 — SPK muncul dengan field Created Date terisi dengan tanggal pembuatan SPK
 
 ```gherkin
-Given Saya seorang Fieldman 1
+Given Saya seorang Fieldman1
   And SPK baru saja berhasil disimpan
 When Saya membuka halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
 Then SPK yang baru dibuat muncul di daftar SPK dengan field "Created Date" terisi dengan tanggal pembuatan SPK
 ```
 
-### AC-01.16 — SPK yang baru dibuat dan belum diedit memiliki field Updated Date yang belum terisi
+### AC-01.15 — SPK yang baru dibuat dan belum diedit memiliki field Updated Date yang belum terisi
 
 ```gherkin
-Given Saya seorang Fieldman 1
+Given Saya seorang Fieldman1
   And SPK baru saja berhasil disimpan
 When Saya membuka halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
 Then SPK yang baru dibuat memiliki field "Updated Date" yang masih belum terisi
 ```
 
-### AC-01.17 — Field Material dan No. DO bersifat opsional saat pilih Jenis Order Trucking Only
+### AC-01.16 — Field Material dan No. DO bersifat opsional saat pilih Jenis Order Trucking Only
 
 ```gherkin
-Given Saya seorang Fieldman 1
+Given Saya seorang Fieldman1
   And saya berada di halaman "Buat SPK (+)"
   And form SPK masih kosong
   And field "Nama Material" dan "No. DO" dalam keadaan aktif
@@ -216,10 +240,10 @@ Then Field "Nama Material" dan "No. DO" otomatis menjadi bersifat opsional
   And saya dapat menyimpan SPK tanpa mengisi kedua field tersebut
 ```
 
-### AC-01.18 — Field Material dan No. DO bersifat mandatory saat pilih Jenis Order Trucking & Material
+### AC-01.17 — Field Material dan No. DO bersifat mandatory saat pilih Jenis Order Trucking & Material
 
 ```gherkin
-Given Saya seorang Fieldman 1
+Given Saya seorang Fieldman1
   And saya berada di halaman "Buat SPK (+)"
   And field "Nama Material" dan "No. DO" masih bersifat opsional
 When Saya mengubah value dropdown "Jenis Order" ke "Trucking & Material"
@@ -227,10 +251,10 @@ Then Field "Nama Material" dan "No. DO" menjadi bersifat mandatory
   And kedua field wajib diisi sebelum dapat menyimpan SPK
 ```
 
-### AC-01.19 — Melihat validasi error untuk No. Surat Jalan yang sudah pernah digunakan
+### AC-01.18 — Melihat validasi error untuk No. Surat Jalan yang sudah pernah digunakan
 
 ```gherkin
-Given Saya seorang Fieldman 1
+Given Saya seorang Fieldman1
   And saya berada di halaman "Buat SPK (+)"
   And form SPK sudah diisi dengan data berikut:
     - Tanggal Order (date picker): 10/01/2026
@@ -242,7 +266,7 @@ Given Saya seorang Fieldman 1
     - Nopol Kendaraan (auto complete): B 9898 AKK
     - Nama Sopir (auto complete): Yusuf
     - Nama Material (auto complete): Screening
-    - No. Surat Jalan (text field): akan diisi
+    - No. Surat Jalan (text field): (akan diisi)
     - No. DO (text field): 260005
   And No. Surat Jalan "2600017" sudah pernah dipakai sebelumnya
 When Saya mengisi field "No. Surat Jalan" (text field) dengan value "2600017"
@@ -251,10 +275,10 @@ Then Notifikasi error muncul dengan teks "No. Surat Jalan sudah terpakai"
   And field "No. Surat Jalan" border berwarna merah
 ```
 
-### AC-01.20 — Melihat validasi error No. DO yang sudah pernah digunakan
+### AC-01.19 — Melihat validasi error No. DO yang sudah pernah digunakan
 
 ```gherkin
-Given Saya seorang Fieldman 1
+Given Saya seorang Fieldman1
   And saya berada di halaman "Buat SPK (+)"
   And form SPK sudah diisi dengan data berikut:
     - Tanggal Order (date picker): 10/01/2026
@@ -267,7 +291,7 @@ Given Saya seorang Fieldman 1
     - Nama Sopir (auto complete): Yusuf
     - Nama Material (auto complete): Screening
     - No. Surat Jalan (text field): 2600018
-    - No. DO (text field): akan diisi
+    - No. DO (text field): (akan diisi)
   And No. DO "260005" sudah pernah dipakai sebelumnya
 When Saya mengisi field "No. DO" (text field) dengan value "260005"
   And saya mengklik tombol "Simpan"
@@ -275,10 +299,10 @@ Then Notifikasi error muncul dengan teks "No. DO sudah terpakai"
   And field "No. DO" border berwarna merah
 ```
 
-### AC-01.21 — Melihat validasi error Surat Jalan dan No. DO yang sudah pernah digunakan
+### AC-01.20 — Melihat validasi error Surat Jalan dan No. DO yang sudah pernah digunakan
 
 ```gherkin
-Given Saya seorang Fieldman 1
+Given Saya seorang Fieldman1
   And saya berada di halaman "Buat SPK (+)"
   And form SPK sudah diisi dengan data berikut:
     - Tanggal Order (date picker): 10/01/2026
@@ -291,24 +315,22 @@ Given Saya seorang Fieldman 1
     - Nama Sopir (auto complete): Yusuf
     - Nama Material (auto complete): Screening
     - No. Surat Jalan (text field): 2600018
-    - No. DO (text field): akan diisi
+    - No. DO (text field): (akan diisi)
   And No. Surat Jalan "2600017" dan No. DO "260005" sudah pernah dipakai sebelumnya
 When Saya mengisi field:
-    - "Surat Jalan" dengan value "2600017"
-    - "No. DO" (text field) dengan value "260005"
+  - "Surat Jalan" dengan value "2600017"
+  - "No. DO" (text field) dengan value "260005"
   And saya mengklik tombol "Simpan"
 Then Notifikasi error muncul dengan teks "No. Surat Jalan dan No. DO sudah terpakai"
   And field "No. Surat Jalan" dan "No. DO" memiliki border merah
 ```
-
----
 
 ## US-02 — Mengisi Data di Field Auto Complete (Fieldman 1)
 
 ### AC-02.01 — Filter list pelanggan di field Nama Pelanggan berdasarkan kata kunci
 
 ```gherkin
-Given Saya seorang Fieldman 1
+Given Saya seorang Fieldman1
   And saya berada di halaman "Buat SPK"
   And terdapat 100 data pelanggan di master database
 When Saya mengetik kata kunci "PB" di field "Nama Pelanggan"
@@ -316,10 +338,10 @@ Then List pelanggan yang memiliki unsur "PB" ditampilkan, contoh hasil: "PBI", "
   And list ter-filter secara real-time saat mengetik
 ```
 
-### AC-02.03 — Memilih pelanggan dari hasil filter
+### AC-02.02 — Memilih pelanggan dari hasil filter
 
 ```gherkin
-Given Saya seorang Fieldman 1
+Given Saya seorang Fieldman1
   And saya berada di halaman "Buat SPK"
   And hasil filter di field "Nama Pelanggan" sudah menampilkan list pelanggan
 When Saya mengklik salah satu item "PBI" dari list hasil filter
@@ -327,10 +349,10 @@ Then Field "Nama Pelanggan" terisi dengan value "PBI"
   And list dropdown tertutup
 ```
 
-### AC-02.04 — Filter list lokasi di field Lokasi Asal dan Lokasi Tujuan berdasarkan kata kunci
+### AC-02.03 — Filter list lokasi di field Lokasi Asal dan Lokasi Tujuan berdasarkan kata kunci
 
 ```gherkin
-Given Saya seorang Fieldman 1
+Given Saya seorang Fieldman1
   And saya berada di halaman "Buat SPK"
   And terdapat banyak data lokasi di database
 When Saya mengetik kata kunci "Cia" di field "Lokasi Asal"
@@ -338,10 +360,10 @@ Then List lokasi yang mengandung unsur "Cia" ditampilkan, contoh hasil: "Cianjur
   And list ter-filter secara real-time saat mengetik
 ```
 
-### AC-02.05 — Memilih lokasi dari hasil filter
+### AC-02.04 — Memilih lokasi dari hasil filter
 
 ```gherkin
-Given Saya seorang Fieldman 1
+Given Saya seorang Fieldman1
   And saya berada di halaman "Buat SPK"
   And hasil filter "Lokasi Asal" sudah menampilkan list lokasi
 When Saya mengklik item "Cianjur" dari list hasil filter
@@ -349,10 +371,10 @@ Then Field "Lokasi Asal" terisi dengan value "Cianjur"
   And list dropdown tertutup
 ```
 
-### AC-02.06 — Filter list nama sopir di field Nama Sopir berdasarkan kata kunci
+### AC-02.05 — Filter list nama sopir di field Nama Sopir berdasarkan kata kunci
 
 ```gherkin
-Given Saya seorang Fieldman 1
+Given Saya seorang Fieldman1
   And saya berada di halaman "Buat SPK"
   And terdapat data sopir di database
 When Saya mengetik kata kunci "Yus" di field "Nama Sopir"
@@ -360,30 +382,30 @@ Then List sopir yang namanya mengandung "Yus" ditampilkan, contoh hasil: "Yusuf"
   And list ter-filter secara real-time saat mengetik
 ```
 
-### AC-02.07 — Memilih sopir dari hasil filter
+### AC-02.06 — Memilih sopir dari hasil filter
 
 ```gherkin
-Given Saya seorang Fieldman 1
+Given Saya seorang Fieldman1
   And hasil filter "Nama Sopir" sudah menampilkan list sopir
 When Saya mengklik item "Yusuf" dari list hasil filter
 Then Field "Nama Sopir" terisi dengan value "Yusuf"
   And list dropdown tertutup
 ```
 
-### AC-02.08 — Filter pencarian bersifat case insensitive untuk setiap field auto complete
+### AC-02.07 — Filter pencarian bersifat case insensitive untuk setiap field auto complete
 
 ```gherkin
-Given Saya seorang Fieldman 1
+Given Saya seorang Fieldman1
   And saya berada di halaman "Buat SPK"
 When Saya mengetik kata kunci "pb" (huruf kecil semua) di field "Nama Pelanggan"
 Then List pelanggan yang mengandung "pb" tetap ditampilkan
   And filter tidak case sensitive (pb = PB = Pb = pB)
 ```
 
-### AC-02.09 — Hasil pencarian kosong jika data tidak ditemukan
+### AC-02.08 — Hasil pencarian kosong jika data tidak ditemukan
 
 ```gherkin
-Given Saya seorang Fieldman 1
+Given Saya seorang Fieldman1
   And saya berada di halaman "Buat SPK"
   And sedang menggunakan salah satu field auto complete, misalnya "Lokasi Asal"
 When Saya mengetik kata kunci "XYZ123" (data tidak ada di database)
@@ -391,23 +413,21 @@ Then Teks "Data tidak ditemukan" ditampilkan
   And list hasil pencarian kosong
 ```
 
-### AC-02.10 — Menghapus input untuk melihat semua data kembali
+### AC-02.09 — Menghapus input untuk melihat semua data kembali
 
 ```gherkin
-Given Saya seorang Fieldman 1
+Given Saya seorang Fieldman1
   And hasil pencarian kosong dengan teks "Data tidak ditemukan"
 When Saya menghapus semua teks di field pencarian
 Then List dropdown kembali tertutup
 ```
-
----
 
 ## US-03 — Mengisi Uang Jalan Otomatis (Fieldman 1)
 
 ### AC-03.01 — Auto-fill di field uang jalan dari database relasi lokasi
 
 ```gherkin
-Given Saya seorang Fieldman 1
+Given Saya seorang Fieldman1
   And saya berada di halaman "Buat SPK"
   And "Lokasi Asal" = "Cianjur"
   And "Lokasi Tujuan" = "Ciawi"
@@ -420,7 +440,7 @@ Then Field "Uang Jalan Dimuka" (currency) terisi otomatis dari database relasi l
 ### AC-03.02 — Field uang jalan menjadi read-only setelah auto-fill
 
 ```gherkin
-Given Saya seorang Fieldman 1
+Given Saya seorang Fieldman1
   And saya berada di halaman "Buat SPK"
   And tickbox "Uang Jalan Dimuka" sudah dicentang
   And field "Uang Jalan Dimuka" sudah terisi otomatis
@@ -431,7 +451,7 @@ Then Field "Uang Jalan Dimuka" bersifat read-only bagi saya
 ### AC-03.03 — Nilai uang jalan update otomatis jika lokasi diubah
 
 ```gherkin
-Given Saya seorang Fieldman 1
+Given Saya seorang Fieldman1
   And saya berada di halaman "Buat SPK"
   And tickbox "Uang Jalan Dimuka" sudah dicentang
   And field "Uang Jalan Dimuka" = Rp 500.000 (relasi Cianjur-Ciawi)
@@ -443,7 +463,7 @@ Then Field "Uang Jalan Dimuka" otomatis ter-update
 ### AC-03.04 — SPK tersimpan tanpa uang jalan jika checkbox Uang Jalan Dimuka tidak dicentang
 
 ```gherkin
-Given Saya seorang Fieldman 1
+Given Saya seorang Fieldman1
   And saya berada di halaman "Buat SPK"
   And checkbox "Uang Jalan Dimuka" tidak dicentang
   And form SPK sudah diisi dengan data berikut:
@@ -467,7 +487,7 @@ Then SPK berhasil tersimpan
 ### AC-03.05 — Tidak ada voucher uang jalan yang dicetak jika uang jalan tidak diisi
 
 ```gherkin
-Given Saya seorang Fieldman 1
+Given Saya seorang Fieldman1
   And SPK baru saja berhasil disimpan tanpa Uang Jalan Dimuka
 When Saya mengklik tombol "Cetak"
 Then Sistem hanya mencetak 2 lembar SPK
@@ -485,14 +505,12 @@ Then Sistem menampilkan beberapa tombol action yang bisa saya akses:
   - Reprint SPK
 ```
 
----
-
 ## US-04 — Mencetak SPK dan Voucher Uang Jalan (Fieldman 1)
 
 ### AC-04.01 — Mencetak 2 lembar dokumen SPK
 
 ```gherkin
-Given Saya seorang Fieldman 1
+Given Saya seorang Fieldman1
   And SPK baru saja berhasil disimpan
   And notifikasi success sudah muncul
   And tombol "Cetak" sudah aktif (enabled)
@@ -504,7 +522,7 @@ Then 2 (dua) lembar dokumen SPK dicetak
 ### AC-04.02 — Mencetak 1 lembar Voucher Uang Jalan
 
 ```gherkin
-Given Saya seorang Fieldman 1
+Given Saya seorang Fieldman1
   And SPK baru saja berhasil disimpan
   And notifikasi success sudah muncul
   And tombol "Cetak" sudah aktif (enabled)
@@ -516,34 +534,53 @@ Then 1 (satu) lembar Voucher Uang Jalan dicetak
 ### AC-04.03 — Melihat format Voucher Uang Jalan yang akan dicetak
 
 ```gherkin
-Given Saya seorang Fieldman 1
+Given Saya seorang Fieldman1
   And SPK baru saja berhasil disimpan
   And notifikasi success sudah muncul
   And tombol "Cetak" sudah aktif (enabled)
 When Saya mengklik tombol "Cetak"
 Then Tab baru dengan Print Preview ditampilkan dengan isi dokumen dari voucher Uang Jalan yang akan dicetak, memiliki format:
-  - Nama Sopir (label): contoh "Dadan Mukthar"
-  - No. Kend. (label): contoh "B 9898 AKK"
-  - Tujuan (label): contoh "Cimanggis"
-  - Nilai (currency label): contoh "Rp. 550,000.-"
-  - QR Code (QR code image): Link ke sistem untuk claim/redeem
+    - Nama Sopir (label): Dadan Mukthar
+    - No. Kend. (label): B 9898 AKK
+    - Tujuan (label): Cimanggis
+    - Nilai (currency label): Rp. 550,000.-
+    - Tanggal Cetak (label): 03-06-2026
+    - QR Code (QR code image): Link ke sistem untuk claim/redeem
+  And Voucher Uang Jalan ditampilkan untuk ukuran kertas A5 dengan layout Landscape
 ```
 
 ### AC-04.04 — Melihat format SPK yang akan dicetak
 
 ```gherkin
-Given Saya seorang Fieldman 1
+Given Saya seorang Fieldman1
   And SPK baru saja berhasil disimpan
   And notifikasi success sudah muncul
   And tombol "Cetak" sudah aktif (enabled)
 When Saya mengklik tombol "Cetak"
-Then Tab baru dengan Print Preview ditampilkan dengan isi dokumen dari SPK yang akan dicetak, memiliki format sesuai dengan template
+Then Tab baru dengan Print Preview ditampilkan dengan isi dokumen dari SPK yang akan dicetak, memiliki isi:
+  - Nama Perusahaan : PT Bangun Djaja Sentosa
+  - No. SPK
+  - Tanggal Order : DD-MM-YYYY
+  - Jenis Order
+  - Pelanggan : nama inisial pelanggan
+  - Material
+  - Lokasi Asal
+  - Lokasi Tujuan
+  - Jenis Kendaraan
+  - Nopol Kendaraan
+  - Nama Sopir
+  - No. Surat Jalan
+  - Nomor DO
+  - Section Rincian Uang Jalan : hanya terdapat Total Uang Jalan
+  And terdapat informasi nama dan username Fieldman1 yang mencetak SPK
+  And tidak ada kolom tanda tangan
+  And SPK memiliki ukuran dalam kertas A5
 ```
 
 ### AC-04.05 — Tombol Cetak disabled sebelum SPK disimpan dan dikirim
 
 ```gherkin
-Given Saya seorang Fieldman 1
+Given Saya seorang Fieldman1
   And saya berada di halaman "Buat SPK"
   And form SPK sedang diisi dengan data berikut:
     - Tanggal Order (date picker): 10/01/2026
@@ -557,14 +594,12 @@ When Saya melihat tombol "Cetak" (button)
 Then Tombol "Cetak" dalam keadaan disabled (tidak dapat diklik)
 ```
 
----
-
 ## US-13 — Sub-menu SPK per-Status (Fieldman 1, Fieldman 2, Super Admin)
 
 ### AC-13.01 — Melihat SPK dengan status Ongoing
 
 ```gherkin
-Given Saya seorang Fieldman 1/Fieldman 2/Super Admin
+Given Saya seorang Fieldman1/Fieldman 2/Super Admin
   And saya sudah login ke dalam sistem
 When Saya membuka sub-menu "Ongoing"
 Then Seluruh SPK dengan status "Ongoing" ditampilkan di halaman sub-menu "Ongoing"
@@ -573,25 +608,25 @@ Then Seluruh SPK dengan status "Ongoing" ditampilkan di halaman sub-menu "Ongoin
 ### AC-13.02 — Melihat SPK dengan status Ready to Process
 
 ```gherkin
-Given Saya seorang Fieldman 1/Fieldman 2/Super Admin
+Given Saya seorang Fieldman1/Fieldman 2/Super Admin
   And saya sudah login ke dalam sistem
 When Saya membuka sub-menu "Ready to Process"
-Then Seluruh SPK dengan status "Ready to Process" ditampilkan di halaman sub-menu "Ready to Process"
+Then Seluruh SPK dengan status "Ongoing" ditampilkan di halaman sub-menu "Ready to Process"
 ```
 
 ### AC-13.03 — Melihat SPK dengan status Done
 
 ```gherkin
-Given Saya seorang Fieldman 1/Fieldman 2/Super Admin
+Given Saya seorang Fieldman1/Fieldman 2/Super Admin
   And saya sudah login ke dalam sistem
 When Saya membuka sub-menu "Done"
-Then Seluruh SPK dengan status "Done" ditampilkan di halaman sub-menu "Done"
+Then Seluruh SPK dengan status "Ongoing" ditampilkan di halaman sub-menu "Done"
 ```
 
 ### AC-13.04 — Melihat daftar SPK dari setiap status
 
 ```gherkin
-Given Saya seorang Fieldman 1/Fieldman 2/Super Admin
+Given Saya seorang Fieldman1/Fieldman 2/Super Admin
   And saya sudah login ke dalam sistem
 When Saya melihat daftar SPK di dalam sebuah tabel
 Then Daftar SPK ditampilkan dalam tabel yang memiliki kolom:
@@ -612,11 +647,11 @@ Then Daftar SPK ditampilkan dalam tabel yang memiliki kolom:
 Given Saya seorang Fieldman 1
   And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
 When Saya klik titik tiga (...) dari kolom action di salah satu SPK yang sudah dibuat
-Then Kolom action berisi tombol:
+Then Kolom action berisi tombol :
   - Edit SPK
   - Reprint SPK
-  - Reprint Voucher UJ (muncul ketika SPK dibuat dengan Uang Jalan Dimuka)
-  - Print Voucher UJ Tambahan (muncul ketika super admin sudah menambah UJ)
+  - Reprint Voucher UJ, muncul ketika SPK dibuat dengan Uang Jalan Dimuka
+  - Print Voucher UJ Tambahan, muncul ketika super admin sudah menambah UJ
 ```
 
 ### AC-13.06 — Melihat kolom action di SPK yang berstatus Ongoing untuk Fieldman 2
@@ -625,7 +660,7 @@ Then Kolom action berisi tombol:
 Given Saya seorang Fieldman 2
   And saya berada di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
 When Saya klik titik tiga (...) dari kolom action di salah satu SPK yang sudah dibuat
-Then Kolom action berisi tombol:
+Then Kolom action berisi tombol :
   - Detail SPK
   - Selesai
 ```
@@ -640,9 +675,9 @@ Then Kolom Action berisi tombol:
   - Detail SPK
   - Edit SPK
   - Reprint SPK
-  - Penambah UJ (muncul ketika status SPK sudah terbayar)
-  - Reprint Voucher UJ (muncul ketika SPK dibuat dengan Uang Jalan Dimuka)
-  - Print voucher UJ Tambahan (muncul ketika saya sudah membuat UJ Tambahan)
+  - Penambah UJ, muncul ketika status SPK sudah terbayar
+  - Reprint Voucher UJ, muncul ketika SPK dibuat dengan Uang Jalan Dimuka
+  - Print voucher UJ Tambahan, muncul ketika saya sudah membuat UJ Tambahan
 ```
 
 ### AC-13.08 — Melihat kolom action di SPK yang berstatus Ready To Process untuk Fieldman 1
@@ -705,8 +740,6 @@ Then Kolom action berisi tombol:
   - Edit SPK
 ```
 
----
-
 ## US-15 — Login Akun (Fieldman 1, Fieldman 2, Super Admin)
 
 ### AC-15.01 — Login Akun Berhasil
@@ -716,8 +749,8 @@ Given Saya seorang Super Admin
   And saya berada di halaman Login
   And saya memiliki username: "Admin1", password: "Admin123!"
 When Saya mengisi:
-    - field "Username" dengan "Admin1"
-    - field "Password" dengan "Admin123!"
+  - field "Username" dengan "Admin1"
+  - field "Password" dengan "Admin123!"
   And saya klik tombol "Login"
 Then Sistem mengarahkan masuk ke halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
 ```
@@ -729,8 +762,8 @@ Given Saya seorang Super Admin
   And saya berada di halaman Login
   And saya memiliki username: "Admin1", password: "Admin123!"
 When Saya mengisi:
-    - field "Username" dengan "Admin1"
-    - field "Password" dengan "Admin123!"
+  - field "Username" dengan "Admin1"
+  - field "Password" dengan "Admin123!"
   And saya klik tombol "Login"
 Then Muncul notifikasi success dengan teks "Login Berhasil" di halaman "Surat Perintah Kerja (SPK)" yang berstatus Ongoing
 ```
@@ -742,16 +775,12 @@ Given Saya seorang Super Admin
   And saya berada di halaman Login
   And saya memiliki username: "Admin1", password: "Admin123!"
 When Saya mengisi:
-    - field "Username" dengan "Admin1"
-    - field "Password" dengan "Admin456"
+  - field "Username" dengan "Admin1"
+  - field "Password" dengan "Admin456"
   And saya klik tombol "Login"
 Then Muncul notifikasi error dengan teks "Username atau Password Anda Salah" di halaman "Login"
   And saya tetap berada di halaman "Login"
 ```
-
-> Note: The source AC table had three rows all labeled AC-15.01. Renumbered here to AC-15.01, AC-15.02, AC-15.03 so each scenario has a unique id.
-
----
 
 ## US-16 — Logout Akun (Fieldman 1, Fieldman 2, Super Admin)
 

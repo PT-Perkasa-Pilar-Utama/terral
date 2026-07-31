@@ -57,7 +57,7 @@ No. SPK values remain blue clickable links. No `···` dropdown — single acti
 
 **Breadcrumb:** ← 260110-0017 / PROSES SPK
 
-**Top-right:** "Voucher Redeemed" badge (green pill) + "Redeem History" button
+**Top-right:** Voucher Status badge (e.g., "Terbayar" green pill) + "Riwayat Pencairan" button
 
 ---
 
@@ -255,7 +255,7 @@ Identical to Fieldman 1's View SPK (Done) — all three sections expanded and fu
 
 **Breadcrumb:** ← TM.INT.260110-0017 / VIEW SPK
 
-**Top-right:** "Voucher Redeemed" badge (green pill) + "Redeem History" button
+**Top-right:** Voucher Status badge (e.g., "Terbayar" green pill) + "Riwayat Pencairan" button
 
 All sections expanded (⊖) by default:
 
@@ -273,7 +273,7 @@ All sections expanded (⊖) by default:
 
 **Breadcrumb:** ← TM.INT.260110-0017 / VIEW SPK
 
-**Top-right:** "Voucher Redeemed" badge + "Redeem History" button
+**Top-right:** Voucher Status badge (e.g., "Terbayar" green pill) + "Riwayat Pencairan" button
 
 ---
 
@@ -304,3 +304,33 @@ All three sections are visible and expanded simultaneously. Editing is **partial
 - Batal disappears
 - Simpan inactive
 - **Kirim active**
+
+---
+
+## Riwayat Pencairan Modal
+
+**Pre-condition:** User clicks "Riwayat Pencairan" button from View SPK page.
+
+**Modal title:** "RIWAYAT PENCAIRAN"
+
+**Top Summary:**
+
+- Total Voucher: [jumlah voucher dicetak]
+- Total Pencairan: [jumlah voucher dicairkan]
+- Total Uang Jalan: Rp [total uang jalan dicairkan]
+
+**Table Columns:**
+Jenis Voucher | Nomor Voucher | Tanggal Cetak | Tanggal Pencairan | Status | Diterima Oleh
+
+**Example rows:**
+
+| Jenis Voucher       | Nomor Voucher | Tanggal Cetak       | Tanggal Pencairan   | Status         | Diterima Oleh |
+| ------------------- | ------------- | ------------------- | ------------------- | -------------- | ------------- |
+| Voucher UJ          | UJ-001        | 10 Jan 2026 - 10:12 | 11 Jan 2026 - 11:12 | Terbayar       | Yusuf         |
+| Voucher UJ Tambahan | UJ-002        | 11 Jan 2026 - 10:10 | -                   | Belum Terbayar | -             |
+
+---
+
+## Role Access Restrictions
+
+> **Note:** Fieldman 2 role tidak memiliki akses ke menu **Manajemen User**. Menu ini hanya tersedia untuk **Super Admin**. Fieldman 2 hanya dapat mengelola data SPK dan tidak memiliki hak akses untuk menambah, mengedit, atau menghapus akun pengguna lainnya.

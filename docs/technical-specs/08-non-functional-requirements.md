@@ -70,7 +70,7 @@ A single app machine and a single DB machine handle these targets with headroom.
   - `max-size=50m`
   - `max-file=10`
 
-  That caps each container's log at ~500 MB disk. Configured on the app container's `docker-compose.app.prod.yml`.
+  That caps each container's log at ~500 MB disk. Configured in the hosted app and DB Compose files: `deploy/{dev,test,prod}/docker-compose.app.yml` and `deploy/{dev,test,prod}/docker-compose.db.yml`.
 
 - Nginx rotates via the host's `logrotate`:
   - `daily`, `rotate 14` (two weeks of access and error logs retained).

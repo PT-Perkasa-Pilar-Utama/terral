@@ -17,6 +17,7 @@ WORKDIR /build
 # source changes but the lockfile does not.
 COPY package.json bun.lock ./
 COPY packages/shared/package.json packages/shared/package.json
+COPY scripts/ ./scripts/
 RUN bun install --frozen-lockfile
 
 # Copy the rest of the source tree (filtered by .dockerignore).
@@ -64,11 +65,17 @@ COPY --from=builder --chown=terral:terral /build/.next/standalone ./
 COPY --from=builder --chown=terral:terral /build/.next/static ./.next/static
 COPY --from=builder --chown=terral:terral /build/public ./public
 
+# `openapi.json` is generated at repo root (not `public/`) so it is never
+# statically served without the access-key gate in
+# src/app/api/v1/docs/openapi.json/route.ts. Copy it explicitly since it
+# would otherwise be dropped from the runtime image.
+COPY --from=builder --chown=terral:terral /build/openapi.json ./openapi.json
+
 # Database CLI bundle + the SQL migrations the bundle needs at runtime. The
 # bundle imports the migrations folder via the Drizzle migrator, so the SQL
 # files have to ride along. None of the original TypeScript source ships.
 COPY --from=builder --chown=terral:terral /build/dist/db ./dist/db
-COPY --from=builder --chown=terral:terral /build/src/db/migrations ./src/db/migrations
+COPY --from=builder --chown=terral:terral /build/src/db/migrations ./dist/db/migrations
 
 USER terral
 EXPOSE 3000

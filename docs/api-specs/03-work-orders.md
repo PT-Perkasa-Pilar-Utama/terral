@@ -33,6 +33,8 @@ Response 200:
       "additional_travel_allowance_amount": 0,
       "primary_voucher_status": "active",
       "additional_voucher_status": null,
+      "primary_voucher_id": "uuid",
+      "additional_voucher_id": null,
       "created_at": "2026-01-10T09:15:00+07:00",
       "updated_at": null
     }
@@ -122,6 +124,43 @@ Errors:
 | `DUPLICATE_ENTRY`                  | 409  | Both numbers duplicate. Message `"No. Surat Jalan dan No. DO sudah terpakai"` (AC-01.21) |
 | `TRAVEL_ALLOWANCE_MAPPING_MISSING` | 422  | No `travel_allowance_rates` row for the pair                                             |
 
+## POST /work-orders/check-duplicate
+
+Pre-submit uniqueness probe for `delivery_note_number` and `delivery_order_number`. The `"Create SPK"` and `"Edit SPK"` forms call this before `"Kirim"` to surface duplicates inline (AC-01.19, AC-01.20, AC-01.21). `POST /work-orders` and `PATCH /work-orders/:id` re-run the same checks authoritatively.
+
+- Access: `fieldman_1`, `fieldman_2`, `super_admin`
+- Request body:
+
+```json
+{
+  "delivery_note_number": "2600018",
+  "delivery_order_number": "260006",
+  "exclude_work_order_id": "uuid"
+}
+```
+
+| Field                   | Type   | Required | Description                                                    |
+| ----------------------- | ------ | -------- | -------------------------------------------------------------- |
+| `delivery_note_number`  | string | Yes      | Min length 1.                                                  |
+| `delivery_order_number` | string | No       | Nullable.                                                      |
+| `exclude_work_order_id` | uuid   | No       | Exclude this work order from the check (used by `"Edit SPK"`). |
+
+Response 200 (no duplicates):
+
+```json
+{
+  "success": true,
+  "data": {
+    "delivery_note_number": "2600018",
+    "delivery_order_number": "260006",
+    "is_duplicate_delivery_note": false,
+    "is_duplicate_delivery_order": false
+  }
+}
+```
+
+When a duplicate exists the endpoint throws the same conflict errors as `POST /work-orders`: `DUPLICATE_DELIVERY_NOTE_NUMBER`, `DUPLICATE_DELIVERY_ORDER_NUMBER`, or `DUPLICATE_ENTRY` (both) — all `409`.
+
 ## GET /work-orders/:id
 
 Full detail for the `"View SPK"` and `"Proses SPK"` pages.
@@ -169,7 +208,8 @@ Response 200 (abbreviated):
     "volume": {
       "completion_date": "2026-01-11",
       "volume_unit": "ton",
-      "density": 1.4,
+      "density_tons": 1.4,
+      "density_m3": 1,
       "loading_volume_tons": 35,
       "unloading_volume_tons": 34,
       "loading_volume_m3": 25,
@@ -180,13 +220,43 @@ Response 200 (abbreviated):
     "attachments": [
       {
         "id": "uuid",
-        "category": "company_delivery_note",
+        "category": "surat_jalan_perusahaan",
         "original_name": "surat_jalan_perusahaan.pdf",
-        "version": 1,
-        "uploaded_at": "2026-01-11T16:15:00+07:00",
-        "download_url": "<presigned>"
+        "mime_type": "application/pdf",
+        "size_bytes": 2048576,
+        "download_url": "<presigned>",
+        "uploaded_at": "2026-01-11T16:15:00+07:00"
       }
     ],
+    "voucher_redemptions": [
+      {
+        "id": "uuid",
+        "type": "primary",
+        "voucher_number": "V-260110-0017",
+        "amount": 500000,
+        "reprint_count": 0,
+        "issued_at": "2026-01-10T09:15:00+07:00",
+        "status": "redeemed",
+        "redeemed_at": "2026-01-10T10:00:00+07:00",
+        "received_by_name": "Dadan Mukthar",
+        "redeemed_by_name": "Kasir A"
+      },
+      {
+        "id": "uuid",
+        "type": "additional",
+        "voucher_number": "V-260110-0017-T1",
+        "amount": 100000,
+        "reprint_count": 0,
+        "issued_at": "2026-01-10T12:30:00+07:00",
+        "status": "active",
+        "redeemed_at": null,
+        "received_by_name": "Dadan Mukthar",
+        "redeemed_by_name": null
+      }
+    ],
+    "total_vouchers_count": 2,
+    "total_redemptions_count": 1,
+    "total_redeemed_amount": 500000,
     "created_at": "2026-01-10T09:15:00+07:00",
     "updated_at": "2026-01-11T16:20:00+07:00",
     "completed_at": "2026-01-11T16:20:00+07:00"
@@ -195,6 +265,8 @@ Response 200 (abbreviated):
 ```
 
 `volume` and `attachments` are null or empty until Fieldman 2 fills Section II and III. Category labels for the UI come from the mapping in [../technical-specs/06-data-model.md §`WORK_ORDER_ATTACHMENTS`](../technical-specs/06-data-model.md).
+
+`voucher_redemptions` plus the `total_*` fields back the per-SPK `"Riwayat Pencairan"` panel opened from Detail SPK (AC-11.06). Each row maps to a table column: `type` -> `"Jenis Voucher"` (`"Voucher UJ"` / `"Voucher UJ Tambahan"`), `voucher_number` -> `"No. Voucher"`, `issued_at` -> `"Tanggal Cetak"`, `redeemed_at` -> `"Tanggal Pencairan"`, `status` -> `"Terbayar"`/`"Belum Terbayar"`, `received_by_name` -> `"Diterima Oleh"` (driver), `redeemed_by_name` -> `"Dicairkan Oleh"` (the Kasir who redeemed). Voucher status pills follow AC-11.04/AC-11.05. The same shape is served, unscoped to a single SPK, by `GET /documents/voucher-redemptions` for the Kasir global `"Riwayat Pencairan"` (US-28); see [04-documents.md](04-documents.md).
 
 ## PATCH /work-orders/:id
 
@@ -206,9 +278,9 @@ Server behavior:
 
 - Rejects fields outside the caller's role-and-status edit scope with `403 FORBIDDEN` and lists the disallowed fields in `details[]`. See [../technical-specs/06-data-model.md §6.5](../technical-specs/06-data-model.md).
 - Re-validates uniqueness on `delivery_note_number` and `delivery_order_number` if present.
-- If `origin_location_id` or `destination_location_id` change and `has_travel_allowance = true`, re-lookup `travel_allowance_amount` (AC-03.03 behavior).
-- If the work order's primary voucher is `status = 'redeemed'`, any attempt to change `has_travel_allowance` is rejected with `403 FORBIDDEN`. The stored `travel_allowance_amount` may still update on a location change, but no new primary voucher is issued; Super Admin may instead issue `"Uang Jalan Tambahan"` (AC-10.06).
-- Writes audit log per changed field.
+- If `origin_location_id`, `destination_location_id`, or `vehicle_id` change and `has_travel_allowance = true`, re-lookup `travel_allowance_amount` (AC-03.03 behavior).
+- If the work order's primary voucher is `status = 'redeemed'`, any attempt to change `has_travel_allowance` or `travel_allowance_amount` returns `403 FORBIDDEN`. No roles are permitted to edit `has_travel_allowance`, `travel_allowance_amount`, or `additional_travel_allowance_amount` once the status is `done`.
+- Writes audit log per changed field (AC-10.16).
 
 Response 200:
 
@@ -234,7 +306,10 @@ Fieldman 2 `"Selesai"` action on the Ongoing list. Transitions `ongoing -> ready
 Response 200:
 
 ```json
-{ "success": true, "data": { "id": "uuid", "status": "ready_to_process" } }
+{
+  "success": true,
+  "data": { "id": "uuid", "status": "ready_to_process", "submitted_at": "2025-01-01T00:00:00Z" }
+}
 ```
 
 Errors:
@@ -255,7 +330,8 @@ Fieldman 2 final `"Kirim"` on the `"Proses SPK"` footer. Transitions `ready_to_p
   "volume": {
     "completion_date": "2026-01-11",
     "volume_unit": "ton",
-    "density": 1.4,
+    "density_tons": 1.4,
+    "density_m3": 1,
     "loading_volume_tons": 35,
     "unloading_volume_tons": 34
   }
@@ -291,6 +367,8 @@ Errors:
 ## POST /work-orders/:id/additional-travel-allowance
 
 Super Admin adds `"Uang Jalan Tambahan"`. Creates a new `vouchers` row with `type = 'additional'` and an independent QR token (AC-05.02, AC-05.03).
+
+> **Status: SCAFFOLD.** This endpoint currently returns a hardcoded mock response and does not yet persist a voucher or run the preconditions below. The contract documented here is the target the scaffold will be replaced with (see `docs/TASK_BREAKDOWN.md`). The current scaffold accepts `super_admin` only and validates the `amount` field.
 
 - Access: `super_admin`
 - Request body:
@@ -339,17 +417,17 @@ Upload a `"Lampiran SPK"` file. Multipart.
 
 | Field      | Type   | Required | Description                                                                                                                     |
 | ---------- | ------ | -------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `category` | string | Yes      | One of: `company_delivery_note`, `origin_delivery_note`, `origin_sales_note`, `destination_receipt_note`, `others`.             |
+| `category` | string | Yes      | One of: `surat_jalan_perusahaan`, `surat_jalan_asal`, `surat_penjualan_asal`, `surat_penerimaan_tujuan`, `others`.              |
 | `file`     | file   | Yes      | PDF or image. Max 10 MB. Replacing an existing `is_current` in the same `(category, original_name)` tuple increments `version`. |
 
-Response 201:
+Response 201 (the upload response is the only attachment shape that carries `version`):
 
 ```json
 {
   "success": true,
   "data": {
     "id": "uuid",
-    "category": "company_delivery_note",
+    "category": "surat_jalan_perusahaan",
     "original_name": "surat_jalan_perusahaan.pdf",
     "version": 1,
     "uploaded_at": "2026-01-11T16:15:00+07:00"
@@ -369,10 +447,11 @@ Response 200:
   "data": [
     {
       "id": "uuid",
-      "category": "company_delivery_note",
+      "category": "surat_jalan_perusahaan",
       "original_name": "surat_jalan_perusahaan.pdf",
+      "mime_type": "application/pdf",
+      "size_bytes": 2048576,
       "download_url": "<presigned>",
-      "version": 1,
       "uploaded_at": "2026-01-11T16:15:00+07:00"
     }
   ]

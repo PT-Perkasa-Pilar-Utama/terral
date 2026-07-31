@@ -1,0 +1,39 @@
+import { db } from "@/db/client";
+import { findActiveLocations } from "../master-data.repository";
+import { exportToExcel } from "../bulk/bulk.utils";
+import { auditService } from "@/modules/audit/audit.service";
+
+export type LocationsExportServiceInput = {
+  actorId: string;
+  ipAddress: string | null;
+};
+
+export async function locationsExportService(input: LocationsExportServiceInput): Promise<Buffer> {
+  const { actorId, ipAddress } = input;
+
+  return await db.transaction(async (tx) => {
+    const list = await findActiveLocations(tx);
+
+    const headers = ["Kode Lokasi", "Nama Lokasi"];
+    const rows = list.map((loc) => ({
+      "Kode Lokasi": loc.code,
+      "Nama Lokasi": loc.name,
+    }));
+
+    const buffer = await exportToExcel("Lokasi", headers, rows);
+
+    // Audit log the export itself
+    await auditService.log(tx, {
+      userId: actorId,
+      module: "master_data",
+      entityType: "location",
+      entityId: crypto.randomUUID(),
+      action: "audit_export",
+      beforeState: null,
+      afterState: { count: list.length },
+      ipAddress,
+    });
+
+    return buffer;
+  });
+}

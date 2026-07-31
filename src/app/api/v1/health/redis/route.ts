@@ -1,9 +1,10 @@
 import { redisProbeHandler } from "@/modules/health/probe/probe.handler";
+import { withHealthAuth } from "@/middleware/rbac";
 
 /**
  * Redis health probe
  * @tag health
- * @response ComponentHealthResponse
+ * @response RedisProbeResponse
  * @openapi
  */
-export const GET = redisProbeHandler;
+export const GET = withHealthAuth(redisProbeHandler);

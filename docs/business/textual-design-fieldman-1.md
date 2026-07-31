@@ -156,7 +156,7 @@ Two-column grid.
 
 **Initial state (form incomplete):**
 
-- Kembali, Simpan (inactive/gray), Kirim (inactive), Cetak (inactive)
+- Batal, Simpan (inactive/gray), Kirim (inactive), Cetak (inactive)
 - Simpan turns **active (blue)** once all mandatory fields are filled
 
 **On Simpan — success:**
@@ -280,8 +280,8 @@ Same layout as Ongoing list page, with these differences:
 
 **Top-right actions:**
 
-- Badge: "Voucher Redeemed" (green, pill shape)
-- Button: "Redeem History" (envelope/history icon, blue text)
+- Badge: Voucher Status (e.g., "Terbayar" green pill, or "Belum Terbayar" warning pill) for UJ / Additional UJ
+- Button: "Riwayat Pencairan" (envelope/history icon, blue text)
 
 ---
 
@@ -340,7 +340,7 @@ Same base layout as other list views, with these differences:
 
 **Breadcrumb:** ← TM.INT.260110-0017 / VIEW SPK (SPK number in red)
 
-**Top-right:** "Voucher Redeemed" badge (green pill) + "Redeem History" button (envelope icon, blue text)
+**Top-right:** Voucher Status badge (e.g., "Terbayar" green pill) + "Riwayat Pencairan" button (envelope icon, blue text)
 
 ---
 
@@ -393,3 +393,33 @@ Files:
 ---
 
 **Bottom-right:** "Kembali" button (outlined, navigates back to list)
+
+---
+
+## Riwayat Pencairan Modal
+
+**Pre-condition:** User clicks "Riwayat Pencairan" button from View SPK page.
+
+**Modal title:** "RIWAYAT PENCAIRAN"
+
+**Top Summary:**
+
+- Total Voucher: [jumlah voucher dicetak]
+- Total Pencairan: [jumlah voucher dicairkan]
+- Total Uang Jalan: Rp [total uang jalan dicairkan]
+
+**Table Columns:**
+Jenis Voucher | Nomor Voucher | Tanggal Cetak | Tanggal Pencairan | Status | Diterima Oleh
+
+**Example rows:**
+
+| Jenis Voucher       | Nomor Voucher | Tanggal Cetak       | Tanggal Pencairan | Status         | Diterima Oleh |
+| ------------------- | ------------- | ------------------- | ----------------- | -------------- | ------------- |
+| Voucher UJ          | UJ-001        | 10 Jan 2026 - 10:12 | 11 Jan 2026 11:12 | Terbayar       | Yusuf         |
+| Voucher UJ Tambahan | UJ-002        | 11 Jan 2026 - 10:10 | -                 | Belum Terbayar | -             |
+
+---
+
+## Role Access Restrictions
+
+> **Note:** Fieldman 1 role tidak memiliki akses ke menu **Manajemen User**. Menu ini hanya tersedia untuk **Super Admin**. Fieldman 1 hanya dapat mengelola data SPK dan tidak memiliki hak akses untuk menambah, mengedit, atau menghapus akun pengguna lainnya.

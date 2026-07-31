@@ -1,0 +1,16 @@
+url: "http://localhost:3000"
+---
+- runFlow: open-login.yaml
+
+- tapOn:
+    id: "username"
+- inputText: "Admin1"
+- tapOn:
+    id: "password"
+- inputText: "Admin123!"
+
+- tapOn: "Login"
+
+- assertVisible: "Login Berhasil"
+- assertVisible: "WORK ORDER MANAGEMENT (SPK)"
+- assertVisible: "ONGOING"

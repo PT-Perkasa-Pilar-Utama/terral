@@ -29,7 +29,9 @@ export const workOrders = pgTable(
     workOrderNumber: varchar("work_order_number", { length: 20 }).notNull(),
     displayNumber: varchar("display_number", { length: 40 }),
     orderDate: date("order_date").notNull(),
-    orderType: varchar("order_type", { length: 30 }).notNull(),
+    orderType: varchar("order_type", { length: 30 })
+      .$type<"trucking_material" | "trucking_only">()
+      .notNull(),
     customerId: uuid("customer_id")
       .notNull()
       .references(() => customers.id),
@@ -40,7 +42,7 @@ export const workOrders = pgTable(
     destinationLocationId: uuid("destination_location_id")
       .notNull()
       .references(() => locations.id),
-    vehicleType: varchar("vehicle_type", { length: 20 }).notNull(),
+    vehicleType: varchar("vehicle_type", { length: 20 }).$type<"internal" | "external">().notNull(),
     vehicleId: uuid("vehicle_id")
       .notNull()
       .references(() => vehicles.id),
@@ -53,7 +55,10 @@ export const workOrders = pgTable(
     travelAllowanceAmount: numeric("travel_allowance_amount", { precision: 15, scale: 2 })
       .notNull()
       .default("0"),
-    status: varchar("status", { length: 20 }).notNull().default("ongoing"),
+    status: varchar("status", { length: 20 })
+      .$type<"ongoing" | "ready_to_process" | "done">()
+      .notNull()
+      .default("ongoing"),
     createdBy: uuid("created_by")
       .notNull()
       .references(() => users.id),
@@ -85,7 +90,8 @@ export const workOrderVolumes = pgTable(
       .references(() => workOrders.id, { onDelete: "cascade" }),
     completionDate: date("completion_date").notNull(),
     volumeUnit: varchar("volume_unit", { length: 10 }).notNull(),
-    density: numeric("density", { precision: 6, scale: 3 }).notNull(),
+    densityTons: numeric("density_tons", { precision: 6, scale: 3 }).notNull(),
+    densityM3: numeric("density_m3", { precision: 6, scale: 3 }).notNull(),
     loadingVolumeTons: numeric("loading_volume_tons", { precision: 10, scale: 3 }).notNull(),
     unloadingVolumeTons: numeric("unloading_volume_tons", {
       precision: 10,
@@ -145,11 +151,15 @@ export const vouchers = pgTable(
     workOrderId: uuid("work_order_id")
       .notNull()
       .references(() => workOrders.id, { onDelete: "cascade" }),
-    type: varchar("type", { length: 20 }).notNull(),
+    type: varchar("type", { length: 20 }).$type<"primary" | "additional">().notNull(),
     amount: numeric("amount", { precision: 15, scale: 2 }).notNull(),
     qrToken: varchar("qr_token", { length: 255 }).notNull(),
-    status: varchar("status", { length: 20 }).notNull().default("active"),
+    status: varchar("status", { length: 20 })
+      .$type<"active" | "invalidated" | "redeemed">()
+      .notNull()
+      .default("active"),
     reprintCount: integer("reprint_count").notNull().default(0),
+    driverId: uuid("driver_id").references(() => drivers.id),
     issuedBy: uuid("issued_by")
       .notNull()
       .references(() => users.id),

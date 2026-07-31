@@ -1,15 +1,12 @@
 import { z } from "@/lib/zod";
-import { successEnvelope } from "@/lib/api-envelope";
 
-export const attachmentsDeleteResponseSchema = successEnvelope(
-  z.object({ id: z.string().uuid(), deleted: z.literal(true) }),
-);
-export type AttachmentsDeleteResponse = z.infer<typeof attachmentsDeleteResponseSchema>;
+export const attachmentsDeleteResponseSchema = z.null();
+export type AttachmentsDeleteResponse = null;
 
-export const MOCK_RESPONSE: AttachmentsDeleteResponse = {
-  success: true,
-  data: {
-    id: "33334444-5555-6666-7777-888899990099",
-    deleted: true,
-  },
-};
+export const attachmentsDeleteParamsSchema = z.object({
+  id: z.string().uuid("ID SPK harus berupa UUID"),
+  attachmentId: z.string().uuid("ID Lampiran harus berupa UUID"),
+});
+export type AttachmentsDeleteParams = z.infer<typeof attachmentsDeleteParamsSchema>;
+
+export const MOCK_RESPONSE: AttachmentsDeleteResponse = null;

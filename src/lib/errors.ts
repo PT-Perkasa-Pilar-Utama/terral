@@ -7,6 +7,7 @@
 export type ErrorDetails = ReadonlyArray<{ field: string; message: string }>;
 
 export class DomainError extends Error {
+  public readonly _isDomainError: true = true;
   public readonly status: number;
   public readonly code: string;
   public readonly details?: ErrorDetails;
@@ -87,5 +88,11 @@ export class InternalError extends DomainError {
 }
 
 export function isDomainError(err: unknown): err is DomainError {
-  return err instanceof DomainError;
+  if (err instanceof DomainError) {
+    return true;
+  }
+  if (err !== null && typeof err === "object" && "_isDomainError" in err) {
+    return err._isDomainError === true;
+  }
+  return false;
 }

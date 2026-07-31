@@ -101,13 +101,14 @@ surface. The full matrix lives in `docs/business/acceptance-criteria.md`. When
 a Sprint-1+ card implements real behaviour for an AC that the placeholder
 already navigates, extend the existing flow instead of creating a duplicate.
 
-| Area        | ACs covered today (Sprint-0)                                                               |
-| ----------- | ------------------------------------------------------------------------------------------ |
-| Smoke       | n/a (boot health, OpenAPI docs render)                                                     |
-| Auth        | AC-13.05, AC-13.06, AC-13.07, AC-15.01..03, AC-16.01                                       |
-| Work orders | AC-01.07, AC-02.01..10, AC-03.01, AC-05.01..06, AC-07.02, AC-09.01..09, AC-13.01, AC-13.04 |
-| Master data | US-18 sidebar nav (per textual-design-superadmin)                                          |
-| Print       | AC-04.01..04, AC-12.02..03                                                                 |
+| Area        | ACs covered today (Sprint-0)                                                                          |
+| ----------- | ----------------------------------------------------------------------------------------------------- |
+| Smoke       | n/a (boot health, OpenAPI docs render)                                                                |
+| Auth        | AC-13.05, AC-13.06, AC-13.07, AC-15.01..03, AC-16.01                                                  |
+| Work orders | AC-01.07, AC-02.01..10, AC-03.01, AC-05.01..06, AC-07.02, AC-09.01..09, AC-13.01, AC-13.04            |
+| Master data | US-18 sidebar nav (per textual-design-superadmin)                                                     |
+| Print       | AC-04.01..04, AC-12.02..03                                                                            |
+| Cashier     | Sprint 4: AC-27.01 (cashier login → Pencairan Uang Jalan), AC-28.01..02, AC-29.01..08 (scan + redeem) |
 
 Each new sprint extends the table. When a flow is removed (e.g. a placeholder
 page is replaced by real UI that changes labels), the corresponding row moves

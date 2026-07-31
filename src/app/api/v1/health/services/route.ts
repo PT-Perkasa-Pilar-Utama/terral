@@ -1,4 +1,5 @@
 import { servicesProbeHandler } from "@/modules/health/probe/probe.handler";
+import { withHealthAuth } from "@/middleware/rbac";
 
 /**
  * Per-module health
@@ -6,4 +7,4 @@ import { servicesProbeHandler } from "@/modules/health/probe/probe.handler";
  * @response ServicesProbeResponse
  * @openapi
  */
-export const GET = servicesProbeHandler;
+export const GET = withHealthAuth(servicesProbeHandler);

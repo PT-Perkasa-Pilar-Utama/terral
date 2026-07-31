@@ -1,0 +1,69 @@
+import type { JSX } from "react";
+import { formatDate } from "@/lib/utils";
+import type { WorkOrderListItem } from "@/modules/work-orders/work-orders.schema";
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+  TableLoading,
+  TableEmpty,
+  TableLink,
+} from "@/components/table";
+import ActionMenu from "./action-menu";
+
+export type ListTableProps = {
+  data: WorkOrderListItem[];
+  isLoading: boolean;
+  userRole?: string | undefined;
+};
+
+export default function ListTable({ data, isLoading, userRole }: ListTableProps): JSX.Element {
+  const renderTableBody = () => {
+    if (isLoading) return <TableLoading colSpan={9} />;
+    if (data.length === 0) return <TableEmpty colSpan={9} />;
+
+    return data.map((item) => {
+      return (
+        <TableRow key={item.id}>
+          <TableCell>
+            <TableLink href={`/work-orders/${item.id}/detail`}>{item.work_order_number}</TableLink>
+          </TableCell>
+          <TableCell>{item.delivery_note_number}</TableCell>
+          <TableCell>{item.customer?.name || "-"}</TableCell>
+          <TableCell>
+            {item.order_type === "trucking_material" ? "Trucking & Material" : "Trucking Only"}
+          </TableCell>
+          <TableCell>{formatDate(item.order_date)}</TableCell>
+          <TableCell>{item.plate_number}</TableCell>
+          <TableCell>{formatDate(item.created_at, false)}</TableCell>
+          <TableCell>{item.updated_at ? formatDate(item.updated_at, false) : "-"}</TableCell>
+          <TableCell className="text-center font-medium">
+            <ActionMenu item={item} userRole={userRole} />
+          </TableCell>
+        </TableRow>
+      );
+    });
+  };
+
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>No. SPK</TableHead>
+          <TableHead>No. Surat Jalan</TableHead>
+          <TableHead>Nama Pelanggan</TableHead>
+          <TableHead>Jenis Order</TableHead>
+          <TableHead>Tanggal Order</TableHead>
+          <TableHead>Nopol</TableHead>
+          <TableHead>Tanggal Dibuat</TableHead>
+          <TableHead>Tanggal Diperbarui</TableHead>
+          <TableHead className="text-center">Action</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>{renderTableBody()}</TableBody>
+    </Table>
+  );
+}

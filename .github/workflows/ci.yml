@@ -12,9 +12,49 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  ci:
-    name: Quality Checks and Tests
+  quality:
+    name: Lint, Format, Type-check
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+
+    env:
+      DATABASE_URL: postgres://terral_user:terral_password@localhost:5432/terral_test
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Cache Bun install store
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            bun-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Formatter check
+        run: bun run fmt
+
+      - name: Linting check
+        run: bun run lint --format=github
+
+      - name: TypeScript type check
+        run: bun run type-check
+
+      - name: Drizzle schema drift check
+        run: bun run db:generate
+
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
 
     services:
@@ -47,6 +87,8 @@ jobs:
       DATABASE_URL: postgres://terral_user:terral_password@localhost:5432/terral_test
       REDIS_URL: redis://localhost:6379/0
       QR_HMAC_SECRET: ci-qr-hmac-secret-value-at-least-32-bytes-long
+      HEALTH_ACCESS_KEY: ci-health-access-key
+      DOCS_ACCESS_KEY: ci-docs-access-key
       S3_BUCKET: terral-ci
       S3_BUCKET_PREFIX: dev/
       S3_REGION: ap-southeast-1
@@ -60,35 +102,29 @@ jobs:
         with:
           bun-version: latest
 
+      - name: Cache Bun install store
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            bun-${{ runner.os }}-
+
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Formatter check
-        run: bun run fmt
-
-      - name: Linting check
-        run: bun run lint --format=github
-
-      - name: TypeScript type check
-        run: bun run type-check
-
       - name: Generate test JWT keys
+        # The app reads JWT_PRIVATE_KEY/JWT_PUBLIC_KEY as base64-encoded PKCS#8 /
+        # SPKI PEM (see lib/config.ts decodeBase64Pem + lib/jwt.ts importPKCS8).
+        # genpkey yields PKCS#8 ("BEGIN PRIVATE KEY"); base64 -w0 keeps it a
+        # single env line. genrsa (PKCS#1) + raw PEM would not import.
         run: |
-          openssl genrsa -out /tmp/jwt_private.pem 2048
-          openssl rsa -in /tmp/jwt_private.pem -pubout -out /tmp/jwt_public.pem
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out /tmp/jwt_private.pem
+          openssl pkey -in /tmp/jwt_private.pem -pubout -out /tmp/jwt_public.pem
           {
-            echo 'JWT_PRIVATE_KEY<<EOF'
-            cat /tmp/jwt_private.pem
-            echo EOF
+            echo "JWT_PRIVATE_KEY=$(base64 -w0 /tmp/jwt_private.pem)"
+            echo "JWT_PUBLIC_KEY=$(base64 -w0 /tmp/jwt_public.pem)"
           } >> "$GITHUB_ENV"
-          {
-            echo 'JWT_PUBLIC_KEY<<EOF'
-            cat /tmp/jwt_public.pem
-            echo EOF
-          } >> "$GITHUB_ENV"
-
-      - name: Generate migrations (detect sequence conflicts)
-        run: bun run db:generate
 
       - name: Run migrations
         run: bun run db:migrate
@@ -98,6 +134,3 @@ jobs:
 
       - name: Run tests with coverage
         run: bun test --coverage
-
-      - name: Build Next.js app
-        run: bun run build
