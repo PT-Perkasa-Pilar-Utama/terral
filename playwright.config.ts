@@ -11,6 +11,8 @@ import { defineConfig, devices } from "@playwright/test";
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
+const isCI = Boolean(process.env.CI);
+
 export default defineConfig({
   testDir: "./e2e/playwright",
   /* Run tests in files in parallel */
@@ -25,6 +27,9 @@ export default defineConfig({
   reporter: "html",
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
+    // Use Chrome preinstalled on GitHub Actions runners
+    channel: isCI ? "chrome" : undefined,
+
     /* Base URL to use in actions like `await page.goto('')`. */
     baseURL: "http://localhost:3000",
 
