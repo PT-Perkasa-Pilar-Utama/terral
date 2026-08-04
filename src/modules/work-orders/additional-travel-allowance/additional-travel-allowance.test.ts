@@ -2,6 +2,18 @@ import { describe, it, expect, beforeEach, mock } from "bun:test";
 import { NotFoundError, ConflictError } from "@/lib/errors";
 import type { WorkOrderDetailRepositoryRow } from "../work-orders.repository";
 
+// ── Mock QR Signer ────────────────────────────────────────────────────
+// mock.module() is process-global (see scripts/test-preload.ts), so this
+// module must not rely on the real @/lib/qr surviving whatever other test
+// file happened to load earlier in the process.
+mock.module("@/lib/qr", () => ({
+  signQrToken: mock(async ({ voucherId, nonce }: { voucherId: string; nonce: string }) => {
+    return `v1.${voucherId}.${nonce}.mocked-sig`;
+  }),
+  verifyQrToken: mock(async () => ({ voucherId: "voucher-uuid", nonce: "nonce" })),
+  newNonce: mock(() => "mocked-nonce"),
+}));
+
 // ── Mock Audit Log ───────────────────────────────────────────────────
 const mockAuditLog = mock(async (_tx: unknown, _input: unknown) => {});
 mock.module("@/modules/audit/audit.service", () => ({
@@ -198,10 +210,8 @@ describe("additionalTravelAllowanceService", () => {
     expect(mockVoucherInserted?.amount).toBe("150000.00");
     expect(mockVoucherInserted?.status).toBe("active");
     expect(mockVoucherInserted?.driverId).toBe("drv-1");
-    expect(mockVoucherInserted?.qrToken).toBeDefined();
     const token = mockVoucherInserted?.qrToken as string;
-    const isOk = token.startsWith("v1.") || token === "mocked-qr-token";
-    expect(isOk).toBe(true);
+    expect(token.startsWith("v1.")).toBe(true);
 
     expect(mockAuditLog).toHaveBeenCalledTimes(2);
     const auditCallArgs1 = mockAuditLog.mock.calls[0]![1] as {
