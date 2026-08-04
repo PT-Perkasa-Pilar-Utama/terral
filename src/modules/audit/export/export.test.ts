@@ -1,7 +1,6 @@
-import { describe, it, expect, beforeEach, afterEach, mock, spyOn } from "bun:test";
+import { describe, it, expect, beforeEach, afterEach, mock } from "bun:test";
 import { exportService } from "./export.service";
 import ExcelJS from "exceljs";
-import { auditService } from "../audit.service";
 
 type QueryNode = Promise<unknown> & {
   from: () => QueryNode;
@@ -15,7 +14,11 @@ declare global {
 }
 
 const mockAuditLog = mock(async (_tx: unknown, _input: unknown) => {});
-let auditSpy: ReturnType<typeof spyOn> | null = null;
+mock.module("@/modules/audit/audit.service", () => ({
+  auditService: {
+    log: mockAuditLog,
+  },
+}));
 
 // Set toggle to true for this test suite
 globalThis.__useAuditExportMocks = true;
@@ -82,15 +85,11 @@ describe("exportService", () => {
     mockAuditLogsData = [];
     dbTransactionCalled = false;
     mockAuditLog.mockClear();
-    auditSpy = spyOn(auditService, "log").mockImplementation(mockAuditLog);
   });
 
   afterEach(() => {
     // Reset toggle to prevent leakage to other test files
     globalThis.__useAuditExportMocks = false;
-    if (auditSpy) {
-      auditSpy.mockRestore();
-    }
   });
 
   const BASE_INPUT = {

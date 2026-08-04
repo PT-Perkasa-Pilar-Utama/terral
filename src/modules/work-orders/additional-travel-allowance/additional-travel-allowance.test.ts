@@ -1,11 +1,14 @@
-import { describe, it, expect, beforeEach, mock, spyOn, afterEach } from "bun:test";
+import { describe, it, expect, beforeEach, mock } from "bun:test";
 import { NotFoundError, ConflictError } from "@/lib/errors";
-import { auditService } from "@/modules/audit/audit.service";
 import type { WorkOrderDetailRepositoryRow } from "../work-orders.repository";
 
 // ── Mock Audit Log ───────────────────────────────────────────────────
 const mockAuditLog = mock(async (_tx: unknown, _input: unknown) => {});
-let auditSpy: ReturnType<typeof spyOn> | null = null;
+mock.module("@/modules/audit/audit.service", () => ({
+  auditService: {
+    log: mockAuditLog,
+  },
+}));
 
 // ── Mock DB client ────────────────────────────────────────────────────
 let mockDbResult: Record<string, unknown>[] = [];
@@ -110,13 +113,6 @@ describe("additionalTravelAllowanceService", () => {
     mockDbResult = [];
     mockVoucherInserted = null;
     mockAuditLog.mockClear();
-    auditSpy = spyOn(auditService, "log").mockImplementation(mockAuditLog);
-  });
-
-  afterEach(() => {
-    if (auditSpy) {
-      auditSpy.mockRestore();
-    }
   });
 
   it("throws NotFoundError if work order does not exist", async () => {
