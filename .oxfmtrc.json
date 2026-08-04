@@ -19,6 +19,7 @@
     "out",
     "src/db/migrations/**",
     "*.lock",
-    "public"
+    "public",
+    "openapi.json"
   ]
 }
