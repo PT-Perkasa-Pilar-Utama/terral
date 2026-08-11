@@ -1,6 +1,5 @@
-import { describe, it, expect, beforeEach, mock, spyOn, afterEach } from "bun:test";
+import { describe, it, expect, beforeEach, mock } from "bun:test";
 import { NotFoundError, ConflictError } from "@/lib/errors";
-import { auditService } from "@/modules/audit/audit.service";
 
 // ── Mock QR Signer ────────────────────────────────────────────────────
 mock.module("@/lib/qr", () => ({
@@ -13,7 +12,11 @@ mock.module("@/lib/qr", () => ({
 
 // ── Mock Audit Log ───────────────────────────────────────────────────
 const mockAuditLog = mock(async (_tx: unknown, _input: unknown) => {});
-let auditSpy: ReturnType<typeof spyOn> | null = null;
+mock.module("@/modules/audit/audit.service", () => ({
+  auditService: {
+    log: mockAuditLog,
+  },
+}));
 
 // ── Mock DB client ────────────────────────────────────────────────────
 let mockDbResult: Record<string, unknown>[] = [];
@@ -146,13 +149,6 @@ describe("voucherReprintService", () => {
     mockVoucherInvalidated = null;
     mockVoucherReprintCountUpdated = null;
     mockAuditLog.mockClear();
-    auditSpy = spyOn(auditService, "log").mockImplementation(mockAuditLog);
-  });
-
-  afterEach(() => {
-    if (auditSpy) {
-      auditSpy.mockRestore();
-    }
   });
 
   it("throws NotFoundError if voucher does not exist", async () => {

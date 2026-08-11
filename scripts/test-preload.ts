@@ -34,6 +34,8 @@ const defaults: Record<string, string> = {
   S3_REGION: "ap-southeast-1",
   S3_ACCESS_KEY: "test-access-key",
   S3_SECRET_KEY: "test-secret-key",
+  HEALTH_ACCESS_KEY: "dev-health-access-key",
+  DOCS_ACCESS_KEY: "dev-docs-access-key",
   MAX_ATTACHMENT_SIZE_MB: "10",
 };
 

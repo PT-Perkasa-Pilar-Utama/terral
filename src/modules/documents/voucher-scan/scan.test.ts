@@ -12,8 +12,15 @@ const mockVerifyQrToken = mock((token: string) => {
   return Promise.resolve(null);
 });
 
+// mock.module() is process-global (see scripts/test-preload.ts) — keep
+// signQrToken/newNonce present so a later file that imports the real
+// @/lib/qr doesn't inherit a module with those exports missing.
 mock.module("@/lib/qr", () => ({
   verifyQrToken: mockVerifyQrToken,
+  signQrToken: mock(async ({ voucherId, nonce }: { voucherId: string; nonce: string }) => {
+    return `v1.${voucherId}.${nonce}.mocked-sig`;
+  }),
+  newNonce: mock(() => "mocked-nonce"),
 }));
 
 // Mock db client select chain
