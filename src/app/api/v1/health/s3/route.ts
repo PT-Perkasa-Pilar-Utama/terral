@@ -1,4 +1,5 @@
 import { s3ProbeHandler } from "@/modules/health/probe/probe.handler";
+import { withHealthAuth } from "@/middleware/rbac";
 
 /**
  * S3 health probe
@@ -6,4 +7,4 @@ import { s3ProbeHandler } from "@/modules/health/probe/probe.handler";
  * @response S3ProbeResponse
  * @openapi
  */
-export const GET = s3ProbeHandler;
+export const GET = withHealthAuth(s3ProbeHandler);

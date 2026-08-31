@@ -1,11 +1,26 @@
-import { describe, it, expect, beforeEach, mock, spyOn, afterEach } from "bun:test";
+import { describe, it, expect, beforeEach, mock } from "bun:test";
 import { NotFoundError, ConflictError } from "@/lib/errors";
-import { auditService } from "@/modules/audit/audit.service";
 import type { WorkOrderDetailRepositoryRow } from "../work-orders.repository";
+
+// ── Mock QR Signer ────────────────────────────────────────────────────
+// mock.module() is process-global (see scripts/test-preload.ts), so this
+// module must not rely on the real @/lib/qr surviving whatever other test
+// file happened to load earlier in the process.
+mock.module("@/lib/qr", () => ({
+  signQrToken: mock(async ({ voucherId, nonce }: { voucherId: string; nonce: string }) => {
+    return `v1.${voucherId}.${nonce}.mocked-sig`;
+  }),
+  verifyQrToken: mock(async () => ({ voucherId: "voucher-uuid", nonce: "nonce" })),
+  newNonce: mock(() => "mocked-nonce"),
+}));
 
 // ── Mock Audit Log ───────────────────────────────────────────────────
 const mockAuditLog = mock(async (_tx: unknown, _input: unknown) => {});
-let auditSpy: ReturnType<typeof spyOn> | null = null;
+mock.module("@/modules/audit/audit.service", () => ({
+  auditService: {
+    log: mockAuditLog,
+  },
+}));
 
 // ── Mock DB client ────────────────────────────────────────────────────
 let mockDbResult: Record<string, unknown>[] = [];
@@ -110,13 +125,6 @@ describe("additionalTravelAllowanceService", () => {
     mockDbResult = [];
     mockVoucherInserted = null;
     mockAuditLog.mockClear();
-    auditSpy = spyOn(auditService, "log").mockImplementation(mockAuditLog);
-  });
-
-  afterEach(() => {
-    if (auditSpy) {
-      auditSpy.mockRestore();
-    }
   });
 
   it("throws NotFoundError if work order does not exist", async () => {
@@ -201,10 +209,9 @@ describe("additionalTravelAllowanceService", () => {
     expect(mockVoucherInserted?.type).toBe("additional");
     expect(mockVoucherInserted?.amount).toBe("150000.00");
     expect(mockVoucherInserted?.status).toBe("active");
-    expect(mockVoucherInserted?.qrToken).toBeDefined();
+    expect(mockVoucherInserted?.driverId).toBe("drv-1");
     const token = mockVoucherInserted?.qrToken as string;
-    const isOk = token.startsWith("v1.") || token === "mocked-qr-token";
-    expect(isOk).toBe(true);
+    expect(token.startsWith("v1.")).toBe(true);
 
     expect(mockAuditLog).toHaveBeenCalledTimes(2);
     const auditCallArgs1 = mockAuditLog.mock.calls[0]![1] as {

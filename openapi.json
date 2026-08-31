@@ -10524,6 +10524,35 @@
         "tags": [
           "V1"
         ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "access_key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "example"
+          }
+        ],
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/docs/openapi.json": {
+      "get": {
+        "operationId": "get-v1-docs-openapi.json",
+        "summary": "",
+        "description": "",
+        "tags": [
+          "V1"
+        ],
         "parameters": [],
         "responses": {
           "400": {

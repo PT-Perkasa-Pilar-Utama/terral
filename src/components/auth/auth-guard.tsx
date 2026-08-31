@@ -10,6 +10,7 @@ const ROLE_WHITELIST: Record<string, string[]> = {
   "/master-data": ["super_admin"],
   "/users": ["super_admin"],
   "/voucher-redemption": ["cashier"],
+  "/health": ["super_admin"],
 };
 
 function getUserRole(userObj: unknown): string | null {

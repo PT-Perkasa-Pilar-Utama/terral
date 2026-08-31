@@ -71,7 +71,7 @@ export default {
   docsUrl: "api/v1/docs",
   ui: "scalar",
   outputFile: "openapi.json",
-  outputDir: "./public",
+  outputDir: "./",
   diagnostics: { enabled: true },
   ignoreRoutes: [],
   debug: false,

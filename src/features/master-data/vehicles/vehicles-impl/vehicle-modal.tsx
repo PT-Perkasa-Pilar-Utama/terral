@@ -236,6 +236,7 @@ export default function VehicleModal({
           disabled={vehicleType === "internal" || isSubmitting}
           disabledTooltip="Pemasok tidak perlu diisi untuk kendaraan internal"
           direction="up"
+          initialLabel={mode === "edit" && vehicle?.supplier_name ? vehicle.supplier_name : ""}
         />
       </form>
     </SideModal>

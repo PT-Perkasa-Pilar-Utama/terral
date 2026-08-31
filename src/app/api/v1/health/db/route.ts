@@ -1,4 +1,5 @@
 import { dbProbeHandler } from "@/modules/health/probe/probe.handler";
+import { withHealthAuth } from "@/middleware/rbac";
 
 /**
  * PostgreSQL health probe
@@ -6,4 +7,4 @@ import { dbProbeHandler } from "@/modules/health/probe/probe.handler";
  * @response DbProbeResponse
  * @openapi
  */
-export const GET = dbProbeHandler;
+export const GET = withHealthAuth(dbProbeHandler);

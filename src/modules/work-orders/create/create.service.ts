@@ -139,6 +139,7 @@ export async function createWorkOrderService(
           qrToken,
           status: "active",
           reprintCount: 0,
+          driverId: payload.driver_id,
           issuedBy: input.actorId,
           issuedAt: now,
         },

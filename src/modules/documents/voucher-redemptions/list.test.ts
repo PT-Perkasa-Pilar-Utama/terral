@@ -71,7 +71,7 @@ describe("listVoucherRedemptionsService", () => {
         issuedAt: new Date("2026-06-01T09:00:00Z"),
         redeemedAt: new Date("2026-06-01T11:00:00Z"),
         workOrderNumber: "260601-0001",
-        receivedByName: "Driver A",
+        receivedByName: "Driver B (Joko)",
         redeemedByName: "Cashier X",
       },
     ];
@@ -94,6 +94,8 @@ describe("listVoucherRedemptionsService", () => {
     expect(result.items.length).toBe(2);
 
     expect(result.items[0]?.voucher_number).toBe("V-260601-0001");
+    expect(result.items[0]?.received_by_name).toBe("Driver A");
     expect(result.items[1]?.voucher_number).toBe("V-260601-0001-T1");
+    expect(result.items[1]?.received_by_name).toBe("Driver B (Joko)");
   });
 });

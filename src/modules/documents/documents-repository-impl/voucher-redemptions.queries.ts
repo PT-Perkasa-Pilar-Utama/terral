@@ -1,6 +1,6 @@
 import { db } from "@/db/client";
 import { vouchers, voucherRedemptions, workOrders, drivers, users } from "@/db/schema";
-import { eq, and, or, ilike, gte, lte, count, sum, inArray, desc } from "drizzle-orm";
+import { eq, and, or, ilike, gte, lte, count, sum, inArray, desc, sql } from "drizzle-orm";
 import type { Tx } from "./voucher-redeem.queries";
 
 export type GlobalRedemptionRow = {
@@ -63,7 +63,7 @@ export async function findGlobalVoucherRedemptions(
     })
     .from(vouchers)
     .innerJoin(workOrders, eq(vouchers.workOrderId, workOrders.id))
-    .innerJoin(drivers, eq(workOrders.driverId, drivers.id))
+    .innerJoin(drivers, eq(sql`coalesce(${vouchers.driverId}, ${workOrders.driverId})`, drivers.id))
     .leftJoin(voucherRedemptions, eq(voucherRedemptions.voucherId, vouchers.id))
     .leftJoin(users, eq(voucherRedemptions.redeemedBy, users.id))
     .where(and(...conditions))
@@ -111,7 +111,7 @@ export async function countAndSumGlobalVoucherRedemptions(
     })
     .from(vouchers)
     .innerJoin(workOrders, eq(vouchers.workOrderId, workOrders.id))
-    .innerJoin(drivers, eq(workOrders.driverId, drivers.id))
+    .innerJoin(drivers, eq(sql`coalesce(${vouchers.driverId}, ${workOrders.driverId})`, drivers.id))
     .where(and(...conditions));
 
   return {

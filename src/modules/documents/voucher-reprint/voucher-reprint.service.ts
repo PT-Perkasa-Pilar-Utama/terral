@@ -79,6 +79,7 @@ export async function voucherReprintService(
           qrToken,
           status: "active",
           reprintCount: nextReprintCount,
+          driverId: oldVoucher.driverId ?? workOrder.driver.id,
           issuedBy: actorId,
           issuedAt: now,
         },
