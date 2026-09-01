@@ -185,4 +185,27 @@ describe("refreshService", () => {
       UnauthorizedError,
     );
   });
+
+  it("supports multiple sequential refreshes on the same session without invalidation", async () => {
+    const refreshToken = await signRefreshToken({ userId, jti });
+    mockRedisGet.mockResolvedValue(null);
+    resetMockToReturn({
+      id: userId,
+      username: "admin",
+      name: "Admin",
+      role: "super_admin",
+      isActive: true,
+    });
+
+    const tokens: string[] = [];
+    for (let i = 0; i < 5; i++) {
+      const res = await refreshService({ refreshToken, ipAddress });
+      expect(res.access_token).toBeDefined();
+      tokens.push(res.access_token);
+    }
+
+    expect(tokens).toHaveLength(5);
+    const uniqueTokens = new Set(tokens);
+    expect(uniqueTokens.size).toBe(5);
+  });
 });

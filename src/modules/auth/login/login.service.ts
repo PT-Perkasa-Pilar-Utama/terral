@@ -3,6 +3,7 @@ import { signAccessToken, signRefreshToken } from "@/lib/jwt";
 import { UnauthorizedError, InternalError } from "@/lib/errors";
 import { roleSchema } from "@terral/shared";
 import { redis } from "@/lib/redis";
+import { invalidateUserSessions } from "@/lib/user-session";
 import type { LoginRequest, LoginServiceResult } from "./login.schema";
 
 const AUTH_ERROR_MESSAGE = "Username atau Password Anda Salah";
@@ -25,6 +26,9 @@ export async function loginService(input: LoginRequest): Promise<LoginServiceRes
   if (userId === null) {
     throw new InternalError();
   }
+
+  // Invalidate any existing active sessions for this user (Single-Session Enforcement)
+  await invalidateUserSessions(userId);
 
   const parsedRole = roleSchema.parse(user.role);
 
