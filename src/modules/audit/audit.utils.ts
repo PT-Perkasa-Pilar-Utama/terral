@@ -22,8 +22,7 @@ export function formatValue(key: string, value: unknown): string {
 
 export function getRecordLabel(row: AuditLogWithRelations): string | null {
   if (row.module === "work_orders" || row.entityType === "voucher") {
-    const woNum = row.workOrderDisplayNumber ?? row.workOrderNumber;
-    if (woNum) return woNum;
+    return row.workOrderDisplayNumber ?? row.workOrderNumber ?? null;
   }
   // Master data
   if (row.entityType === "driver") {

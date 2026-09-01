@@ -227,9 +227,9 @@ export async function findWorkOrderPrintDetails(
   }
 
   return {
-    driverName: stripDeletedSuffix(row.driverName) ?? "",
-    vehiclePlate: stripDeletedSuffix(row.vehiclePlate) ?? "",
-    destinationName: stripDeletedSuffix(row.destinationName) ?? "",
+    driverName: stripDeletedSuffix(row.driverName),
+    vehiclePlate: stripDeletedSuffix(row.vehiclePlate),
+    destinationName: stripDeletedSuffix(row.destinationName),
   };
 }
 
