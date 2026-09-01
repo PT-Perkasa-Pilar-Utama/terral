@@ -52,11 +52,6 @@ export function AutocompleteField<
   const [activeIndex, setActiveIndex] = useState(-1);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
-  // Tracks whether the user is actively typing so the initialLabel/value
-  // sync effects below don't overwrite a keystroke mid-flight. Without this,
-  // onChange(null, null) on the first keystroke causes the parent to reset
-  // its field value, which flows back down as a prop change and wipes
-  // inputValue right after the user typed it (FE-CR-02).
   const isFocusedRef = useRef(false);
 
   const params: AutocompleteParams<TRow> = {
