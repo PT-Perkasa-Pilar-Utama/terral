@@ -8,7 +8,7 @@ import {
 } from "../master-data.repository";
 import { ConflictError, ValidationError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
-import { invalidateCacheNamespace } from "@/lib/cache";
+import { invalidateCascadeCache } from "@/lib/cache";
 import type { SuppliersCreateRequest } from "./suppliers-create.schema";
 import type { Supplier } from "../master-data.schema";
 
@@ -91,7 +91,7 @@ export async function suppliersCreateService(
     };
   });
 
-  await invalidateCacheNamespace("mdcache:suppliers:*");
+  await invalidateCascadeCache("suppliers");
 
   return result;
 }

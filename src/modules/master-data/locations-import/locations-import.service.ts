@@ -7,7 +7,7 @@ import {
   mergeAndSortConflicts,
 } from "../bulk/bulk.utils";
 import { auditService } from "@/modules/audit/audit.service";
-import { invalidateCacheNamespace } from "@/lib/cache";
+import { invalidateCascadeCache } from "@/lib/cache";
 import { locationCreateSchema } from "../master-data.schema";
 
 export type LocationsImportServiceInput = {
@@ -188,7 +188,7 @@ export async function locationsImportService(
     };
   });
 
-  await invalidateCacheNamespace("mdcache:locations:*");
+  await invalidateCascadeCache("locations");
 
   return result;
 }

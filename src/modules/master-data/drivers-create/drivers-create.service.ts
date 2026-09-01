@@ -2,7 +2,7 @@ import { db } from "@/db/client";
 import { findDriverByCode, findDriverByName, insertDriver } from "../master-data.repository";
 import { ConflictError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
-import { invalidateCacheNamespace } from "@/lib/cache";
+import { invalidateCascadeCache } from "@/lib/cache";
 import type { driversCreateRequest } from "./drivers-create.schema";
 import type { Driver } from "../master-data.schema";
 
@@ -75,7 +75,7 @@ export async function driversCreateService(input: DriversCreateServiceInput): Pr
     };
   });
 
-  await invalidateCacheNamespace("mdcache:drivers:*");
+  await invalidateCascadeCache("drivers");
 
   return result;
 }

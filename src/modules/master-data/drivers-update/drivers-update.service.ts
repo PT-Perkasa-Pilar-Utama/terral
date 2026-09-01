@@ -7,7 +7,7 @@ import {
 } from "../master-data.repository";
 import { ConflictError, NotFoundError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
-import { invalidateCacheNamespace } from "@/lib/cache";
+import { invalidateCascadeCache } from "@/lib/cache";
 import type { driversUpdateRequest } from "./drivers-update.schema";
 import type { Driver } from "../master-data.schema";
 
@@ -101,7 +101,7 @@ export async function driversUpdateService(input: DriversUpdateServiceInput): Pr
     };
   });
 
-  await invalidateCacheNamespace("mdcache:drivers:*");
+  await invalidateCascadeCache("drivers");
 
   return result;
 }

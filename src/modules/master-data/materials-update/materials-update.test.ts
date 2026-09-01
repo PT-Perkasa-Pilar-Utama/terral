@@ -31,10 +31,12 @@ mock.module("@/modules/audit/audit.service", () => ({
 }));
 
 const mockInvalidateCacheNamespace = mock((_pattern: string) => Promise.resolve());
+const mockInvalidateCascadeCache = mock((_entity: string) => Promise.resolve());
 mock.module("@/lib/cache", () => ({
   getCached: mock(() => Promise.resolve(null)),
   setCached: mock(() => Promise.resolve()),
   invalidateCacheNamespace: mockInvalidateCacheNamespace,
+  invalidateCascadeCache: mockInvalidateCascadeCache,
 }));
 
 let selectCallCount = 0;
@@ -115,6 +117,7 @@ describe("materialsUpdateService", () => {
     mockUpdateMaterial.mockClear();
     mockAuditLog.mockClear();
     mockInvalidateCacheNamespace.mockClear();
+    mockInvalidateCascadeCache.mockClear();
   });
 
   it("throws NotFoundError if material is missing", async () => {
@@ -164,7 +167,7 @@ describe("materialsUpdateService", () => {
     expect(result.name).toBe("SCREENING ITEM B");
     expect(mockUpdateMaterial).not.toHaveBeenCalled();
     expect(mockAuditLog).not.toHaveBeenCalled();
-    expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:materials:*");
+    expect(mockInvalidateCascadeCache).toHaveBeenCalledWith("materials");
   });
 
   it("successfully updates material and writes audit log with granular diff", async () => {
@@ -209,7 +212,7 @@ describe("materialsUpdateService", () => {
       default_unit: "m3",
     });
 
-    expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:materials:*");
+    expect(mockInvalidateCascadeCache).toHaveBeenCalledWith("materials");
   });
 
   it("updates category when valid UUID resolves to a different category", async () => {
@@ -252,7 +255,7 @@ describe("materialsUpdateService", () => {
       category: "Material Pasir",
     });
 
-    expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:materials:*");
+    expect(mockInvalidateCascadeCache).toHaveBeenCalledWith("materials");
   });
 
   it("throws ValidationError if category UUID does not match any category", async () => {
@@ -290,6 +293,6 @@ describe("materialsUpdateService", () => {
     expect(result.category).toBe("Material Batu");
     expect(mockUpdateMaterial).not.toHaveBeenCalled();
     expect(mockAuditLog).not.toHaveBeenCalled();
-    expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:materials:*");
+    expect(mockInvalidateCascadeCache).toHaveBeenCalledWith("materials");
   });
 });

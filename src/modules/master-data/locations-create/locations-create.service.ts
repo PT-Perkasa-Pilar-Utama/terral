@@ -2,7 +2,7 @@ import { db } from "@/db/client";
 import { findLocationByCode, findLocationByName, insertLocation } from "../master-data.repository";
 import { ConflictError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
-import { invalidateCacheNamespace } from "@/lib/cache";
+import { invalidateCascadeCache } from "@/lib/cache";
 import type { locationsCreateRequest } from "./locations-create.schema";
 import type { Location } from "../master-data.schema";
 
@@ -72,7 +72,7 @@ export async function locationsCreateService(
     };
   });
 
-  await invalidateCacheNamespace("mdcache:locations:*");
+  await invalidateCascadeCache("locations");
 
   return result;
 }

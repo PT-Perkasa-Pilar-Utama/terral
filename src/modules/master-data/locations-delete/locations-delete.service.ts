@@ -2,7 +2,7 @@ import { db } from "@/db/client";
 import { findLocationById, deleteLocation } from "../master-data.repository";
 import { NotFoundError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
-import { invalidateCacheNamespace } from "@/lib/cache";
+import { invalidateCascadeCache } from "@/lib/cache";
 
 export type LocationsDeleteServiceInput = {
   id: string;
@@ -44,7 +44,7 @@ export async function locationsDeleteService(
     });
   });
 
-  await invalidateCacheNamespace("mdcache:locations:*");
+  await invalidateCascadeCache("locations");
 
   return {
     success: true,

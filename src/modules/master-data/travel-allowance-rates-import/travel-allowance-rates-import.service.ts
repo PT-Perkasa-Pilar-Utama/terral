@@ -12,7 +12,7 @@ import {
   mergeAndSortConflicts,
 } from "../bulk/bulk.utils";
 import { auditService } from "@/modules/audit/audit.service";
-import { invalidateCacheNamespace } from "@/lib/cache";
+import { invalidateCascadeCache } from "@/lib/cache";
 
 export type TravelAllowanceRatesImportServiceInput = {
   fileBuffer: Buffer;
@@ -288,7 +288,7 @@ export async function travelAllowanceRatesImportService(
     };
   });
 
-  await invalidateCacheNamespace("mdcache:travel-allowance-rates:*");
+  await invalidateCascadeCache("travel-allowance-rates");
 
   return result;
 }
