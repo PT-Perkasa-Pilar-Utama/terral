@@ -1,6 +1,7 @@
 import { db } from "@/db/client";
 import { vouchers, voucherRedemptions, workOrders, drivers, users } from "@/db/schema";
 import { eq, and, or, ilike, gte, lte, count, sum, inArray, desc, sql } from "drizzle-orm";
+import { stripDeletedSuffix } from "@/lib/utils";
 import type { Tx } from "./voucher-redeem.queries";
 
 export type GlobalRedemptionRow = {
@@ -71,7 +72,18 @@ export async function findGlobalVoucherRedemptions(
     .limit(params.limit)
     .offset(params.offset);
 
-  return rows as GlobalRedemptionRow[];
+  return rows.map((r) => ({
+    id: r.id,
+    workOrderId: r.workOrderId,
+    type: r.type,
+    amount: r.amount,
+    status: r.status,
+    issuedAt: r.issuedAt,
+    redeemedAt: r.redeemedAt,
+    workOrderNumber: r.workOrderNumber,
+    receivedByName: stripDeletedSuffix(r.receivedByName) ?? "",
+    redeemedByName: r.redeemedByName,
+  })) as GlobalRedemptionRow[];
 }
 
 export async function countAndSumGlobalVoucherRedemptions(
