@@ -245,10 +245,10 @@ export async function findVoucherScanDetails(
     status: row.status,
     amount: row.amount,
     qrToken: row.qrToken,
-    driverName: stripDeletedSuffix(row.driverName) ?? "",
-    vehiclePlate: stripDeletedSuffix(row.vehiclePlate) ?? "",
-    originLocationName: stripDeletedSuffix(row.originLocationName) ?? "",
-    destinationLocationName: stripDeletedSuffix(row.destinationLocationName) ?? "",
+    driverName: stripDeletedSuffix(row.driverName),
+    vehiclePlate: stripDeletedSuffix(row.vehiclePlate),
+    originLocationName: stripDeletedSuffix(row.originLocationName),
+    destinationLocationName: stripDeletedSuffix(row.destinationLocationName),
     printedAt: row.printedAt,
   };
 }
