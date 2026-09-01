@@ -1,0 +1,181 @@
+import { mock } from "bun:test";
+import { generateKeyPair, exportPKCS8, exportSPKI } from "jose";
+
+// ── env setup (before any @/lib/config or @/lib/jwt load) ──────────────
+export const originalEnv = { ...Bun.env };
+
+const { privateKey, publicKey } = await generateKeyPair("RS256", { extractable: true });
+const pkcs8Pem = await exportPKCS8(privateKey);
+const spkiPem = await exportSPKI(publicKey);
+
+Bun.env.APP_ENV = "dev";
+Bun.env.DATABASE_URL = "postgres://test:test@localhost:5432/test";
+Bun.env.REDIS_URL = "redis://localhost:6379/0";
+Bun.env.JWT_PRIVATE_KEY = Buffer.from(pkcs8Pem, "utf8").toString("base64");
+Bun.env.JWT_PUBLIC_KEY = Buffer.from(spkiPem, "utf8").toString("base64");
+Bun.env.JWT_ACCESS_EXPIRY = "60m";
+Bun.env.JWT_REFRESH_EXPIRY = "7d";
+Bun.env.QR_HMAC_SECRET = "x".repeat(32);
+Bun.env.S3_BUCKET = "terral-test";
+Bun.env.S3_BUCKET_PREFIX = "dev/";
+Bun.env.S3_REGION = "ap-southeast-1";
+Bun.env.S3_ACCESS_KEY = "AKIAxxxxx";
+Bun.env.S3_SECRET_KEY = "secret";
+
+// ── mock db/client ─────────────────────────────────────────────────────
+export const VALID_PASSWORD_HASH = await Bun.password.hash("Admin123!", {
+  algorithm: "bcrypt",
+  cost: 4,
+});
+
+export const ACTIVE_USER = {
+  id: "11111111-1111-1111-1111-111111111111",
+  name: "Super Admin 1",
+  username: "Admin1",
+  passwordHash: VALID_PASSWORD_HASH,
+  role: "super_admin",
+  isActive: true,
+  createdAt: new Date(),
+  updatedAt: new Date(),
+};
+
+function getUsernameFromWhere(cond: unknown): string | null {
+  if (!cond || typeof cond !== "object") return null;
+  const chunks = (cond as { queryChunks?: unknown[] }).queryChunks;
+  if (!Array.isArray(chunks)) return null;
+  for (const chunk of chunks) {
+    if (chunk && typeof chunk === "object") {
+      const c = chunk as Record<string, unknown>;
+      if ("value" in c && (typeof c.value === "string" || typeof c.value === "number")) {
+        return String(c.value);
+      }
+      const nested = getUsernameFromWhere(chunk);
+      if (nested !== null) return nested;
+    }
+  }
+  return null;
+}
+
+export const mockSelect = mock(() => ({
+  from: mock(() => ({
+    where: mock((cond: unknown) => ({
+      limit: mock(() => {
+        const usernameParam = getUsernameFromWhere(cond);
+        if (usernameParam !== null && usernameParam !== ACTIVE_USER.username) {
+          return Promise.resolve([]);
+        }
+        return Promise.resolve([ACTIVE_USER]);
+      }),
+    })),
+  })),
+}));
+
+declare global {
+  var __useLoginMocks: boolean | undefined;
+}
+
+globalThis.__useLoginMocks = true;
+
+mock.module("@/db/client", () => {
+  return {
+    get db() {
+      if (!globalThis.__useLoginMocks) {
+        const original = require("../../../db/client?original");
+        return original.db;
+      }
+      return {
+        select: mockSelect,
+      };
+    },
+    get sql() {
+      const original = require("../../../db/client?original");
+      return original.sql;
+    },
+    get schema() {
+      const original = require("../../../db/client?original");
+      return original.schema;
+    },
+  };
+});
+
+export const mockRedisState = {
+  jtis: [] as string[],
+  blacklistedJtis: {} as Record<string, string>,
+  callOrder: [] as string[],
+};
+
+export const mockRedisSend = mock((_command: string, _args: string[]) => {
+  mockRedisState.callOrder.push("send");
+  return Promise.resolve<unknown[]>([]);
+});
+export const mockRedisSmembers = mock((_key: string) => {
+  mockRedisState.callOrder.push("smembers");
+  return Promise.resolve(mockRedisState.jtis);
+});
+export const mockRedisSet = mock((key: string, val: string, _exFlag?: string, _ttl?: number) => {
+  mockRedisState.callOrder.push("set");
+  mockRedisState.blacklistedJtis[key] = val;
+  return Promise.resolve("OK");
+});
+export const mockRedisDel = mock((_key: string) => {
+  mockRedisState.callOrder.push("del");
+  return Promise.resolve(1);
+});
+
+mock.module("@/lib/redis", () => ({
+  redis: {
+    send: mockRedisSend,
+    smembers: mockRedisSmembers,
+    set: mockRedisSet,
+    del: mockRedisDel,
+  },
+}));
+
+export function resetMockToReturn(user: unknown): void {
+  mockSelect.mockReturnValue({
+    from: mock(() => ({
+      where: mock((cond: unknown) => ({
+        limit: mock(() => {
+          const usernameParam = getUsernameFromWhere(cond);
+          if (
+            usernameParam !== null &&
+            user &&
+            typeof user === "object" &&
+            "username" in user &&
+            usernameParam !== user.username
+          ) {
+            return Promise.resolve([]);
+          }
+          return Promise.resolve(user !== undefined ? [user] : []);
+        }),
+      })),
+    })),
+  });
+}
+
+export function resetMockToEmpty(): void {
+  mockSelect.mockReturnValue({
+    from: mock(() => ({
+      where: mock(() => ({
+        limit: mock(() => Promise.resolve([])),
+      })),
+    })),
+  });
+}
+
+export function setCookieHeader(response: Response): string {
+  return response.headers.get("set-cookie") ?? "";
+}
+
+export function resetLoginMockState(): void {
+  globalThis.__useLoginMocks = true;
+  mockRedisState.jtis = ["stale-jti-1", "stale-jti-2"];
+  mockRedisState.blacklistedJtis = {};
+  mockRedisState.callOrder = [];
+  mockSelect.mockClear();
+  mockRedisSend.mockClear();
+  mockRedisSmembers.mockClear();
+  mockRedisSet.mockClear();
+  mockRedisDel.mockClear();
+  resetMockToReturn(ACTIVE_USER);
+}
