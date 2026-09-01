@@ -1,3 +1,5 @@
+"use client";
+
 import type { JSX } from "react";
 import { Search, FilePlus } from "lucide-react";
 import { Input } from "@/components/input";
