@@ -27,7 +27,8 @@ export async function loginService(input: LoginRequest): Promise<LoginServiceRes
     throw new InternalError();
   }
 
-  // Invalidate any existing active sessions for this user (Single-Session Enforcement)
+  // Must run before the new JTI is saved below, otherwise the sadd EVAL
+  // block would blacklist the new device's own session (self-logout).
   await invalidateUserSessions(userId);
 
   const parsedRole = roleSchema.parse(user.role);
