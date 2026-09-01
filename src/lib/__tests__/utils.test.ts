@@ -15,9 +15,9 @@ describe("stripDeletedSuffix", () => {
     expect(stripDeletedSuffix("GABUNGAN_d_123_test")).toBe("GABUNGAN_d_123_test");
   });
 
-  it("handles null, undefined, or empty strings gracefully", () => {
-    expect(stripDeletedSuffix(null)).toBe("");
-    expect(stripDeletedSuffix(undefined)).toBe("");
+  it("handles null, undefined, or empty strings gracefully while preserving nullability", () => {
+    expect(stripDeletedSuffix(null)).toBe(null);
+    expect(stripDeletedSuffix(undefined)).toBe(undefined);
     expect(stripDeletedSuffix("")).toBe("");
   });
 });

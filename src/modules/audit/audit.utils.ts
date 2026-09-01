@@ -1,5 +1,6 @@
 import type { AuditLogWithRelations } from "./audit.repository";
 import { VALUE_TRANSLATION_MAP } from "./list/list.constants";
+import { stripDeletedSuffix } from "@/lib/utils";
 
 export function formatValue(key: string, value: unknown): string {
   if (value === null || value === undefined) return "-";
@@ -21,30 +22,49 @@ export function formatValue(key: string, value: unknown): string {
 
 export function getRecordLabel(row: AuditLogWithRelations): string | null {
   if (row.module === "work_orders" || row.entityType === "voucher") {
-    return row.workOrderDisplayNumber ?? row.workOrderNumber ?? null;
+    const woNum = row.workOrderDisplayNumber ?? row.workOrderNumber;
+    if (woNum) return woNum;
   }
   // Master data
-  if (row.entityType === "driver") return row.driverName ?? row.driverCode ?? null;
-  if (row.entityType === "vehicle") return row.vehiclePlate ?? null;
-  if (row.entityType === "location") return row.locationName ?? row.locationCode ?? null;
-  if (row.entityType === "material") return row.materialName ?? row.materialCode ?? null;
-  if (row.entityType === "customer") return row.customerName ?? row.customerCode ?? null;
-  if (row.entityType === "supplier") return row.supplierName ?? row.supplierCode ?? null;
+  if (row.entityType === "driver") {
+    const val = row.driverName ?? row.driverCode;
+    if (val) return stripDeletedSuffix(val);
+  }
+  if (row.entityType === "vehicle") {
+    if (row.vehiclePlate) return stripDeletedSuffix(row.vehiclePlate);
+  }
+  if (row.entityType === "location") {
+    const val = row.locationName ?? row.locationCode;
+    if (val) return stripDeletedSuffix(val);
+  }
+  if (row.entityType === "material") {
+    const val = row.materialName ?? row.materialCode;
+    if (val) return stripDeletedSuffix(val);
+  }
+  if (row.entityType === "customer") {
+    const val = row.customerName ?? row.customerCode;
+    if (val) return stripDeletedSuffix(val);
+  }
+  if (row.entityType === "supplier") {
+    const val = row.supplierName ?? row.supplierCode;
+    if (val) return stripDeletedSuffix(val);
+  }
 
   // Fallback check snapshots
   const state = row.afterState || row.beforeState;
   if (state && typeof state === "object") {
-    /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
-    const s = state as Record<string, any>;
+    const s = state as Record<string, unknown>;
     if (row.module === "work_orders" || row.entityType === "work_order") {
-      return (
-        s.displayNumber ?? s.display_number ?? s.workOrderNumber ?? s.work_order_number ?? null
-      );
+      const woNum =
+        s.displayNumber ?? s.display_number ?? s.workOrderNumber ?? s.work_order_number ?? null;
+      return typeof woNum === "string" ? woNum : null;
     }
     if (row.entityType === "vehicle") {
-      return s.plateNumber ?? s.plate_number ?? null;
+      const plate = s.plateNumber ?? s.plate_number ?? null;
+      return typeof plate === "string" ? stripDeletedSuffix(plate) : null;
     }
-    return s.name ?? s.code ?? null;
+    const nameOrCode = s.name ?? s.code ?? null;
+    return typeof nameOrCode === "string" ? stripDeletedSuffix(nameOrCode) : null;
   }
 
   return null;
