@@ -44,18 +44,9 @@ export function useCreateWorkOrderPresenter(): {
     has_travel_allowance: false,
   };
 
-  const isBrowserReload = (): boolean => {
-    if (typeof window === "undefined" || !window.performance?.getEntriesByType) return false;
-    const [entry] = window.performance.getEntriesByType(
-      "navigation",
-    ) as PerformanceNavigationTiming[];
-    return entry?.type === "reload";
-  };
-
   const form = useForm<CreateWorkOrderRequest>({
     resolver: zodResolver(createWorkOrderRequestSchema),
-    defaultValues:
-      (isBrowserReload() && readDraft<CreateWorkOrderRequest>(draftKey)) || defaultFallback,
+    defaultValues: readDraft<CreateWorkOrderRequest>(draftKey) || defaultFallback,
     mode: "onChange",
   });
 
@@ -65,7 +56,7 @@ export function useCreateWorkOrderPresenter(): {
   }, []);
 
   const [draftLabels, setDraftLabels] = useState<Record<string, string>>(() => {
-    return (isBrowserReload() && readDraft<Record<string, string>>(labelsDraftKey)) || {};
+    return readDraft(labelsDraftKey) || {};
   });
 
   const updateLabel = (field: string, label: string | null) => {
