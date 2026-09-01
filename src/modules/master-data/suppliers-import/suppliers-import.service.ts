@@ -13,7 +13,7 @@ import {
   mergeAndSortConflicts,
 } from "../bulk/bulk.utils";
 import { auditService } from "@/modules/audit/audit.service";
-import { invalidateCacheNamespace } from "@/lib/cache";
+import { invalidateCascadeCache } from "@/lib/cache";
 import { supplierCreateSchema } from "../master-data.schema";
 
 export type SuppliersImportServiceInput = {
@@ -235,7 +235,7 @@ export async function suppliersImportService(
     };
   });
 
-  await invalidateCacheNamespace("mdcache:suppliers:*");
+  await invalidateCascadeCache("suppliers");
 
   return result;
 }

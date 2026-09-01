@@ -47,3 +47,65 @@ export async function invalidateCacheNamespace(pattern: string): Promise<void> {
     // Gracefully ignore invalidation failures
   }
 }
+
+/**
+ * Centralized relationship map for cascade cache invalidation.
+ * Mutations to parent master-data entities automatically clear caches for all child tables that JOIN them.
+ */
+export const CACHE_RELATIONSHIP_MAP: Record<string, string[]> = {
+  categories: [
+    "mdcache:categories:*",
+    "mdcache:customers:*",
+    "mdcache:materials:*",
+    "mdcache:suppliers:*",
+    "mdcache:vehicles:*",
+    "mdcache:travel-allowance-rates:*",
+  ],
+  suppliers: ["mdcache:suppliers:*", "mdcache:vehicles:*"],
+  locations: ["mdcache:locations:*", "mdcache:travel-allowance-rates:*"],
+  customers: ["mdcache:customers:*"],
+  materials: ["mdcache:materials:*"],
+  vehicles: ["mdcache:vehicles:*"],
+  drivers: ["mdcache:drivers:*"],
+  "travel-allowance-rates": ["mdcache:travel-allowance-rates:*"],
+};
+
+const ENTITY_SINGULAR_ALIASES: Record<string, string> = {
+  category: "categories",
+  supplier: "suppliers",
+  location: "locations",
+  driver: "drivers",
+  material: "materials",
+  vehicle: "vehicles",
+  "travel-allowance-rate": "travel-allowance-rates",
+  customer: "customers",
+};
+
+/**
+ * Normalizes input entity string defensively:
+ * strips leading 'mdcache:', trailing ':*', trims, lowercases, and maps singular aliases.
+ */
+export function normalizeCacheEntity(entity: string): string {
+  let normalized = entity.trim().toLowerCase();
+  if (normalized.startsWith("mdcache:")) {
+    normalized = normalized.slice("mdcache:".length);
+  }
+  if (normalized.endsWith(":*")) {
+    normalized = normalized.slice(0, -2);
+  }
+  return ENTITY_SINGULAR_ALIASES[normalized] ?? normalized;
+}
+
+/**
+ * Invalidate all cache namespaces related to an entity.
+ * Fails silently if Redis is offline or invalidation errors.
+ */
+export async function invalidateCascadeCache(entity: string): Promise<void> {
+  try {
+    const normalizedEntity = normalizeCacheEntity(entity);
+    const patterns = CACHE_RELATIONSHIP_MAP[normalizedEntity] ?? [`mdcache:${normalizedEntity}:*`];
+    await Promise.all(patterns.map((pattern) => invalidateCacheNamespace(pattern)));
+  } catch {
+    // Gracefully ignore invalidation failures
+  }
+}

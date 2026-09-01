@@ -7,7 +7,7 @@ import {
 } from "../../master-data.repository";
 import { InvalidImportDataError, mergeAndSortConflicts } from "../../bulk/bulk.utils";
 import { auditService } from "@/modules/audit/audit.service";
-import { invalidateCacheNamespace } from "@/lib/cache";
+import { invalidateCascadeCache } from "@/lib/cache";
 import type { VehiclesImportServiceInput } from "./types";
 import { parseAndValidateVehicles } from "./parse-and-validate";
 
@@ -200,7 +200,7 @@ export async function vehiclesImportService(
     };
   });
 
-  await invalidateCacheNamespace("mdcache:vehicles:*");
+  await invalidateCascadeCache("vehicles");
 
   return result;
 }

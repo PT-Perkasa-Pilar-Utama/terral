@@ -7,7 +7,7 @@ import {
 } from "../master-data.repository";
 import { ConflictError, NotFoundError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
-import { invalidateCacheNamespace } from "@/lib/cache";
+import { invalidateCascadeCache } from "@/lib/cache";
 import type { locationsUpdateRequest } from "./locations-update.schema";
 import type { Location } from "../master-data.schema";
 
@@ -92,7 +92,7 @@ export async function locationsUpdateService(
     };
   });
 
-  await invalidateCacheNamespace("mdcache:locations:*");
+  await invalidateCascadeCache("locations");
 
   return result;
 }

@@ -7,6 +7,7 @@ mock.module("@/lib/cache", () => ({
   getCached: mock(() => Promise.resolve(null)),
   setCached: mock(() => Promise.resolve()),
   invalidateCacheNamespace: mockInvalidateCacheNamespace,
+  invalidateCascadeCache: mock(() => Promise.resolve()),
 }));
 
 // 2. Setup mock state variables

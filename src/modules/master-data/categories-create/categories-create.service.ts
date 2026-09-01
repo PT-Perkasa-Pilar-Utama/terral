@@ -2,7 +2,7 @@ import { db } from "@/db/client";
 import { findCategoryByTypeAndName, insertCategory } from "../master-data.repository";
 import { ConflictError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
-import { invalidateCacheNamespace } from "@/lib/cache";
+import { invalidateCascadeCache } from "@/lib/cache";
 import type { CategoriesCreateRequest } from "./categories-create.schema";
 import type { Category } from "../master-data.schema";
 
@@ -56,7 +56,7 @@ export async function categoriesCreateService(
     };
   });
 
-  await invalidateCacheNamespace("mdcache:categories:*");
+  await invalidateCascadeCache("categories");
 
   return result;
 }

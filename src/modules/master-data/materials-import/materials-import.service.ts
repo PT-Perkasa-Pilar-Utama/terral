@@ -5,7 +5,7 @@ import {
   findMaterialsByNames,
   insertMaterial,
 } from "../master-data.repository";
-import { invalidateCacheNamespace } from "@/lib/cache";
+import { invalidateCascadeCache } from "@/lib/cache";
 import { auditService } from "@/modules/audit/audit.service";
 import { parseExcel, InvalidImportDataError, BadRequestError } from "../bulk/bulk.utils";
 import { materialCreateSchema } from "../master-data.schema";
@@ -240,7 +240,7 @@ export async function materialsImportService(
     };
   });
 
-  await invalidateCacheNamespace("mdcache:materials:*");
+  await invalidateCascadeCache("materials");
 
   return result;
 }

@@ -7,7 +7,7 @@ import {
 } from "../master-data.repository";
 import { ConflictError, ValidationError, UnprocessableEntityError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
-import { invalidateCacheNamespace } from "@/lib/cache";
+import { invalidateCascadeCache } from "@/lib/cache";
 import type { vehiclesCreateRequest } from "./vehicles-create.schema";
 import type { Vehicle } from "../master-data.schema";
 
@@ -127,7 +127,7 @@ export async function vehiclesCreateService(input: VehiclesCreateServiceInput): 
     };
   });
 
-  await invalidateCacheNamespace("mdcache:vehicles:*");
+  await invalidateCascadeCache("vehicles");
 
   return result;
 }

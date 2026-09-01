@@ -27,10 +27,12 @@ mock.module("@/modules/audit/audit.service", () => ({
 }));
 
 const mockInvalidateCacheNamespace = mock((_pattern: string) => Promise.resolve());
+const mockInvalidateCascadeCache = mock((_entity: string) => Promise.resolve());
 mock.module("@/lib/cache", () => ({
   getCached: mock(() => Promise.resolve(null)),
   setCached: mock(() => Promise.resolve()),
   invalidateCacheNamespace: mockInvalidateCacheNamespace,
+  invalidateCascadeCache: mockInvalidateCascadeCache,
 }));
 
 const mockDb = {
@@ -82,6 +84,7 @@ describe("customersImportService", () => {
     mockInsertCustomer.mockClear();
     mockAuditLog.mockClear();
     mockInvalidateCacheNamespace.mockClear();
+    mockInvalidateCascadeCache.mockClear();
     mockFindCustomersResult = [];
     mockLastCustomerCode = null;
     mockGeneratedCodes = [];
@@ -109,7 +112,7 @@ describe("customersImportService", () => {
     expect(result.imported).toBe(2);
     expect(mockInsertCustomer).toHaveBeenCalledTimes(2);
     expect(mockAuditLog).toHaveBeenCalledTimes(2);
-    expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:customers:*");
+    expect(mockInvalidateCascadeCache).toHaveBeenCalledWith("customers");
   });
 
   it("throws INVALID_IMPORT_DATA if sheet contains duplicate names", async () => {
@@ -120,7 +123,7 @@ describe("customersImportService", () => {
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
 
-    expect(
+    await expect(
       customersImportService({
         fileBuffer: buffer,
         actorId: "admin-uuid",
@@ -136,7 +139,7 @@ describe("customersImportService", () => {
     const data = [{ "Nama Pelanggan": "PT Pionir Beton", Inisial: "PBI", Kategori: "Perusahaan" }];
     const buffer = await exportToExcel("Sheet1", headers, data);
 
-    expect(
+    await expect(
       customersImportService({
         fileBuffer: buffer,
         actorId: "admin-uuid",
@@ -159,8 +162,9 @@ describe("customersImportService", () => {
       ipAddress: "127.0.0.1",
     });
 
-    expect(promise).rejects.toHaveProperty("code", "INVALID_IMPORT_DATA");
+    await expect(promise).rejects.toHaveProperty("code", "INVALID_IMPORT_DATA");
   });
+
   it("throws INVALID_IMPORT_DATA if schema validation fails (e.g. initial too long)", async () => {
     const headers = ["Nama Pelanggan", "Inisial", "Kategori"];
     const data = [
@@ -172,7 +176,7 @@ describe("customersImportService", () => {
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
 
-    expect(
+    await expect(
       customersImportService({
         fileBuffer: buffer,
         actorId: "admin-uuid",
@@ -199,7 +203,7 @@ describe("customersImportService", () => {
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
 
-    expect(
+    await expect(
       customersImportService({
         fileBuffer: buffer,
         actorId: "admin-uuid",

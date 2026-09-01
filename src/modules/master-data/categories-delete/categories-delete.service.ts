@@ -2,7 +2,7 @@ import { db } from "@/db/client";
 import { findCategoryById, deleteCategory } from "../master-data.repository";
 import { NotFoundError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
-import { invalidateCacheNamespace } from "@/lib/cache";
+import { invalidateCascadeCache } from "@/lib/cache";
 
 export type CategoriesDeleteServiceInput = {
   id: string;
@@ -56,7 +56,7 @@ export async function categoriesDeleteService(
     };
   });
 
-  await invalidateCacheNamespace("mdcache:categories:*");
+  await invalidateCascadeCache("categories");
 
   return result;
 }

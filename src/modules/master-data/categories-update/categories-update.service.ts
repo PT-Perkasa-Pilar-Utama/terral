@@ -6,7 +6,7 @@ import {
 } from "../master-data.repository";
 import { ConflictError, NotFoundError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
-import { invalidateCacheNamespace } from "@/lib/cache";
+import { invalidateCascadeCache } from "@/lib/cache";
 import type { CategoriesUpdateRequest } from "./categories-update.schema";
 import type { Category } from "../master-data.schema";
 
@@ -77,7 +77,7 @@ export async function categoriesUpdateService(
     };
   });
 
-  await invalidateCacheNamespace("mdcache:categories:*");
+  await invalidateCascadeCache("categories");
 
   return result;
 }
