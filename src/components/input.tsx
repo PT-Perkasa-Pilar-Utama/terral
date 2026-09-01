@@ -11,11 +11,6 @@ export type InputProps = {
   disabledTooltip?: string | undefined;
 } & InputHTMLAttributes<HTMLInputElement>;
 
-// Writes through the native <input> value setter and re-dispatches a real
-// "input" event so React's own synthetic onChange fires naturally — used
-// only to recover a keystroke that landed on the raw DOM before hydration
-// attached React's controlled-value binding (FE-CR-02). Guarded for SSR,
-// where `window` does not exist at module-evaluation time.
 const nativeInputValueSetter =
   typeof window !== "undefined"
     ? Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value")?.set
