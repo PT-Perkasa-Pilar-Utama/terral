@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import type { BaseSyntheticEvent } from "react";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import type { UseFormReturn } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -30,10 +29,8 @@ export type LoginPresenter = {
 };
 
 export function useLoginPresenter(): LoginPresenter {
-  const router = useRouter();
   const { toast } = useToast();
-
-  const { user, isLoading, login } = useAuth();
+  const { isLoading, login } = useAuth();
 
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -42,16 +39,6 @@ export function useLoginPresenter(): LoginPresenter {
     resolver: zodResolver(loginSchema),
     defaultValues: { username: "", password: "" },
   });
-
-  useEffect(() => {
-    if (isLoading) return;
-    if (user === null) return;
-    if (user.role === "cashier") {
-      router.replace("/voucher-redemption");
-    } else {
-      router.replace("/work-orders/ongoing");
-    }
-  }, [isLoading, user, router]);
 
   const togglePasswordVisibility = (): void => setShowPassword((prev) => !prev);
 
