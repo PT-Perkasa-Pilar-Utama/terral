@@ -165,6 +165,61 @@ describe("apiFetch — silent 401 refresh", () => {
     const redirected = String(replaceMock.mock.calls[0]?.[0] ?? "");
     expect(redirected).toContain("/login?returnTo=");
     expect(redirected).toContain(encodeURIComponent("/work-orders/123?tab=details"));
+    expect(redirected).not.toContain("reason=");
+  });
+
+  it("clears token and redirects with reason=session_revoked when refresh fails with SESSION_REVOKED", async () => {
+    setAccessToken("valid-token");
+    locationShim.pathname = "/work-orders/456";
+    locationShim.search = "?tab=ongoing";
+    let firstCall = true;
+    fetchMock.mockImplementation(async (url: RequestInfo | URL) => {
+      if (isRefreshCall(url)) return errRes("SESSION_REVOKED", 401);
+      if (firstCall) {
+        firstCall = false;
+        return errRes("UNAUTHORIZED", 401);
+      }
+      return okRes({});
+    });
+
+    const result = await apiFetch("/protected");
+
+    expect(result.ok).toBe(false);
+    expect(getAccessToken()).toBeNull();
+    expect(replaceMock.mock.calls).toHaveLength(1);
+    const redirected = String(replaceMock.mock.calls[0]?.[0] ?? "");
+    expect(redirected).toContain("/login?returnTo=");
+    expect(redirected).toContain(encodeURIComponent("/work-orders/456?tab=ongoing"));
+    expect(redirected).toContain("&reason=session_revoked");
+  });
+
+  it("handles non-JSON error response during refresh gracefully and redirects without reason param", async () => {
+    setAccessToken("valid-token");
+    locationShim.pathname = "/work-orders/789";
+    locationShim.search = "";
+    let firstCall = true;
+    fetchMock.mockImplementation(async (url: RequestInfo | URL) => {
+      if (isRefreshCall(url)) {
+        return new Response("502 Bad Gateway", {
+          status: 502,
+          headers: { "content-type": "text/html" },
+        });
+      }
+      if (firstCall) {
+        firstCall = false;
+        return errRes("UNAUTHORIZED", 401);
+      }
+      return okRes({});
+    });
+
+    const result = await apiFetch("/protected");
+
+    expect(result.ok).toBe(false);
+    expect(getAccessToken()).toBeNull();
+    expect(replaceMock.mock.calls).toHaveLength(1);
+    const redirected = String(replaceMock.mock.calls[0]?.[0] ?? "");
+    expect(redirected).toContain("/login?returnTo=");
+    expect(redirected).not.toContain("reason=");
   });
 
   it("does not attempt a second refresh when the replayed request also returns 401", async () => {

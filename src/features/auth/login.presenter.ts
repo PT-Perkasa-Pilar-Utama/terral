@@ -39,6 +39,14 @@ export function useLoginPresenter(): LoginPresenter {
     router.replace(resolvePostLoginDestination(user.role));
   }, [isLoading, user, router]);
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("reason") === "session_revoked") {
+      toast.error("Sesi berakhir karena akun Anda login di perangkat lain");
+    }
+  }, [toast]);
+
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
