@@ -48,7 +48,7 @@ mock.module("@/db/client", () => ({
 const { bearerTokenFromRequest, accessTokenFromCookie, authenticate } =
   await import("@/middleware/auth");
 const { signAccessToken, resetJwtKeyCache } = await import("@/lib/jwt");
-const { UnauthorizedError } = await import("@/lib/errors");
+const { UnauthorizedError, SessionRevokedError } = await import("@/lib/errors");
 const { ACCESS_COOKIE_NAME } = await import("@terral/shared");
 
 resetJwtKeyCache();
@@ -172,7 +172,7 @@ describe("authenticate", () => {
     await expect(authenticate(req)).rejects.toBeInstanceOf(UnauthorizedError);
   });
 
-  it("throws UnauthorizedError when the access token JTI is blacklisted in Redis", async () => {
+  it("throws UnauthorizedError when the access token JTI is blacklisted with generic '1' in Redis", async () => {
     mockRedisGet.mockResolvedValueOnce("1"); // Blacklisted
 
     const token = await signAccessToken({
@@ -184,6 +184,21 @@ describe("authenticate", () => {
       headers: { authorization: `Bearer ${token}` },
     });
     await expect(authenticate(req)).rejects.toBeInstanceOf(UnauthorizedError);
+    expect(mockRedisGet).toHaveBeenCalledWith("auth:blacklist:jti-auth-7");
+  });
+
+  it("throws SessionRevokedError when the access token JTI is blacklisted with reason 'revoked' in Redis", async () => {
+    mockRedisGet.mockResolvedValueOnce("revoked"); // Single-session kick
+
+    const token = await signAccessToken({
+      userId: "user-7",
+      role: "super_admin",
+      jti: "jti-auth-7",
+    });
+    const req = new Request("https://example.test", {
+      headers: { authorization: `Bearer ${token}` },
+    });
+    await expect(authenticate(req)).rejects.toBeInstanceOf(SessionRevokedError);
     expect(mockRedisGet).toHaveBeenCalledWith("auth:blacklist:jti-auth-7");
   });
 });
