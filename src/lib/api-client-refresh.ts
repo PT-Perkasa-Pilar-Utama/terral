@@ -7,6 +7,8 @@
 //   - Requests to /api/v1/auth/* skip refresh entirely (no nesting).
 //   - Replayed requests carry _retry=true to stop loops on persistent 401s.
 
+import { isErrorEnvelope } from "./api-response-envelope";
+
 const AUTH_PATH_PREFIX = "/api/v1/auth/";
 const REFRESH_ENDPOINT = `${AUTH_PATH_PREFIX}refresh`;
 
@@ -56,17 +58,7 @@ async function callRefreshEndpoint(): Promise<RefreshResult> {
     if (!response.ok) {
       try {
         const errPayload: unknown = await response.json();
-        if (
-          typeof errPayload === "object" &&
-          errPayload !== null &&
-          "error" in errPayload &&
-          typeof (errPayload as { error: unknown }).error === "object" &&
-          (errPayload as { error: unknown }).error !== null &&
-          "code" in (errPayload as { error: { code?: unknown } }).error &&
-          typeof (errPayload as { error: { code: unknown } }).error.code === "string"
-        ) {
-          return { ok: false, code: (errPayload as { error: { code: string } }).error.code };
-        }
+        if (isErrorEnvelope(errPayload)) return { ok: false, code: errPayload.error.code };
       } catch {
         // fail-safe to generic failure on malformed/non-JSON bodies
       }

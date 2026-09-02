@@ -17,6 +17,7 @@
 //   - Network errors surface as `{ ok: false, error: { code: "NETWORK_ERROR", ... } }`.
 
 import { shouldAttemptRefresh, executeRefresh, redirectToLogin } from "./api-client-refresh";
+import { isErrorEnvelope } from "./api-response-envelope";
 const API_BASE = "/api/v1";
 
 let accessToken: string | null = null;
@@ -158,29 +159,6 @@ function isSuccessEnvelope<T>(payload: unknown): payload is { success: true; dat
     "success" in payload &&
     (payload as { success: unknown }).success === true &&
     "data" in payload
-  );
-}
-
-type ErrorEnvelope = {
-  success: false;
-  error: {
-    code: string;
-    message: string;
-    details?: ReadonlyArray<{ field: string; message: string }>;
-  };
-};
-function isErrorEnvelope(payload: unknown): payload is ErrorEnvelope {
-  if (typeof payload !== "object" || payload === null) return false;
-  if (!("success" in payload && (payload as { success: unknown }).success === false)) return false;
-  if (!("error" in payload)) return false;
-  const error = (payload as { error: unknown }).error;
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    "message" in error &&
-    typeof (error as { code: unknown }).code === "string" &&
-    typeof (error as { message: unknown }).message === "string"
   );
 }
 
