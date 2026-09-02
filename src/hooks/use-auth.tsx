@@ -30,7 +30,7 @@ function sanitiseReturnTo(raw: string): string | null {
   if (raw.startsWith("//")) return null;
   return raw;
 }
-function resolvePostLoginDestination(role: string): string {
+export function resolvePostLoginDestination(role: string): string {
   const search = typeof window !== "undefined" ? window.location.search : "";
   const params = new URLSearchParams(search);
   const sanitised = sanitiseReturnTo(params.get("returnTo") ?? "");
@@ -84,7 +84,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.JSX.E
     };
   }, []);
 
-  // 2. FUNGSI LOGIN : navigasi ke returnTo jika tersedia, atau default per role
+  // Login: navigate to returnTo if present, otherwise the role's default destination.
   const login = useCallback(
     (token: string, userData: AuthUser) => {
       setAccessToken(token);

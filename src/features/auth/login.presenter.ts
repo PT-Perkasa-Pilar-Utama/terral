@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { BaseSyntheticEvent } from "react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import type { UseFormReturn } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,7 +10,7 @@ import { loginSchema } from "./login.schema";
 import type { LoginInput } from "./login.schema";
 import { apiFetch } from "@/lib/api-client";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/hooks/use-auth";
+import { useAuth, resolvePostLoginDestination } from "@/hooks/use-auth";
 import type { Role } from "@terral/shared";
 
 type LoginUser = {
@@ -29,8 +30,14 @@ export type LoginPresenter = {
 };
 
 export function useLoginPresenter(): LoginPresenter {
+  const router = useRouter();
   const { toast } = useToast();
-  const { isLoading, login } = useAuth();
+  const { user, isLoading, login } = useAuth();
+
+  useEffect(() => {
+    if (isLoading || user === null) return;
+    router.replace(resolvePostLoginDestination(user.role));
+  }, [isLoading, user, router]);
 
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
