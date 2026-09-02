@@ -25,11 +25,11 @@ Columns:
 
 Assumption: 1 Working Day = 8 Hours, Monday–Friday.
 
-- **Frontend (FE):** 16.8 Working Days (134.4 Hours) — 27 Tasks
-- **Backend (BE):** 16.2 Working Days (129.6 Hours) — 25 cards (24 active; **BE-CR-14 cancelled**)
+- **Frontend (FE):** 17.3 Working Days (138.4 Hours) — 28 Tasks
+- **Backend (BE):** 17.0 Working Days (136.0 Hours) — 26 cards (25 active; **BE-CR-14 cancelled**)
 - **Database (DB):** 0.5 Working Days (4 Hours) — 3 cards (2 active; **DB-CR-02 cancelled**)
 
-> **Timeline (Parallel 1 FE & 1 BE):** ~16.8 Working Days (~4 Calendar Weeks), determined by the longest workload (FE, now marginally ahead of BE + DB at 16.7d).
+> **Timeline (Parallel 1 FE & 1 BE):** ~17.5 Working Days (~3.5 Calendar Weeks), determined by the longest workload (BE + DB at 17.5d, now marginally ahead of FE at 17.3d).
 
 ---
 
@@ -62,8 +62,9 @@ Assumption: 1 Working Day = 8 Hours, Monday–Friday.
 | **BE-CR-23** | **Column-Scoped Search (Tickbox)**           | Add optional `searchColumns` (array, validated against a per-entity column whitelist) to the list schemas + tokenized query builders for **Materials, Vehicles, Travel-allowance-rates** (client wants per-column tickbox): when present, the tokenized predicate ORs only the selected columns; when absent, defaults to search-all (BE-CR-04 behavior). Also enable **all-column tokenized search on WO Ongoing/Ready** — extend `findWorkOrders` + `countWorkOrders` search to OR across joined `customers.name`, `vehicles.plateNumber` (REPLACE-space canonical predicate), `drivers.name`, and `destination_location.name`, gated by an optional `searchColumns` param; Done tab search stays limited to the 4 `work_orders` columns. Add the params to `list.schema.ts`. **Depends on:** BE-CR-04 (tokenizer), BE-CR-12 (driver + destination-location JOIN on the list query). **Ships with:** DB-CR-01 (`locations.name` GIN).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | BE1   | 🔴 Major   | 1.0d |
 | **BE-CR-24** | **WO Completion-Date Filters**               | Add optional date-range params to the WO list query (`findWorkOrders` + `countWorkOrders`) and `list.schema.ts`: `submitted_from`/`submitted_to` (Tgl Selesai = `submitted_at`) and `completed_from`/`completed_to` (Tgl Selesai Input = `completed_at`). Ongoing keeps only the `order_date` range (unchanged); Ready adds the submitted range; Done adds both. Apply as `gte`/`lte` on the respective columns (these are `timestamptz`, so wrap bounds as UTC-day `Date` objects per the `voucher-redemptions.queries.ts` convention — not the `order_date` raw-string pattern) and AND-combine with existing `q`, `customer_id`, and `order_date` range (tokenize/filter both halves of the list/count pair). **Depends on:** BE-CR-01 (`submitted_at`), BE-CR-12 (`completed_at`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | BE1   | 🟢 Minor   | 0.5d |
 | **BE-CR-25** | **Cashier Redemption Date-Type Filter**      | In `voucher-redemptions.queries.ts` (list + count/summary), add an optional `date_field` param (`"issued_at"` \| `"redeemed_at"`, default `"redeemed_at"`) so the existing `dateFrom`/`dateTo` range applies to either `vouchers.issued_at` (Tanggal Cetak) or `vouchers.redeemed_at` (Tanggal Pencairan). No new column needed — both timestamps already exist. Keep the base `status = "redeemed"` filter. Add `date_field` to the redemption-list request schema **and thread it through `list.handler.ts` (searchParams read) + `list.service.ts` (pass-through to both query fns)** — the handler/service map params by hand, so a schema-only change no-ops. **Independent.**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | BE1   | 🟢 Minor   | 0.3d |
+| **BE-CR-26** | **Distinguish Session-Revoked Error Code**   | `authenticate()` (`src/middleware/auth.ts`) and `refresh.service.ts` currently collapse every 401 cause — expired JWT, malformed token, deleted user, and a JTI blacklisted by `invalidateUserSessions` (BE-CR-05's single-session kick) — into the same generic `UnauthorizedError`, `code: "UNAUTHORIZED"`. The device that got kicked by a newer login cannot be told apart from a device whose token simply expired. Add a `reason` param to `invalidateUserSessions` (`src/lib/user-session.ts`) and pass a revoked marker **only from the login single-session kick** (not force-logout/delete/password-change, which share the utility), then have `authenticate()` and `refresh.service.ts` check that value and throw a new `SESSION_REVOKED` code (still HTTP 401) when it matches, falling back to the existing generic `UNAUTHORIZED` for every other failure path (incl. deleted user — whose blacklist check precedes the deleted-user check). Update `docs/api-specs/02-authentication.md` to document the new code on `/auth/refresh`. Update `login.test.ts`, `refresh.test.ts`, and any middleware test mocking the blacklist key to cover both branches. **Depends on:** BE-CR-05 (blacklist mechanism).                                                                                                                                                                                                                                                                                                                                                                                                                                                         | BE1   | 🔴 Major   | 0.8d |
 
-**TOTAL BE: 25 cards (24 active, BE-CR-14 cancelled) — 16.2d (129.6 Hours)**
+**TOTAL BE: 26 cards (25 active, BE-CR-14 cancelled) — 17.0d (136.0 Hours)**
 
 ---
 
@@ -736,6 +737,30 @@ Assumption: 1 Working Day = 8 Hours, Monday–Friday.
 
 </details>
 
+<details>
+<summary><b>BE-CR-26</b> — Distinguish Session-Revoked Error Code</summary>
+
+**Context:** BE-CR-05 revokes a device's session by blacklisting its JTIs in Redis (`auth:blacklist:${jti}`) when the user logs in elsewhere. `authenticate()` (`src/middleware/auth.ts`) and `refresh.service.ts` both check that blacklist, but on a hit they throw the exact same `UnauthorizedError` (`code: "UNAUTHORIZED"`, message "Token tidak valid atau sudah kadaluarsa" / "Sesi tidak valid atau sudah berakhir") as every other 401 cause — expired JWT, malformed token, missing token, deleted user. There is no way for the client to tell "you were kicked because you logged in elsewhere" apart from "your token just expired naturally."
+
+**Decision:** Blacklist entries written by `invalidateUserSessions` get a distinguishable reason, and both `authenticate()` and `refresh.service.ts` surface that reason as a new `SESSION_REVOKED` error code (still HTTP 401) instead of the generic `UNAUTHORIZED`.
+
+**Expectation:** A request from a device that was kicked by a newer login receives `{ code: "SESSION_REVOKED" }` on its next 401, both from `authenticate()` and from `/auth/refresh`. Every other 401 cause (naturally expired JWT, malformed token, missing token, deleted user, admin force-logout, password change) keeps returning the existing `UNAUTHORIZED` code unchanged.
+
+> **Guard — `invalidateUserSessions` is shared by four callers with different semantics.** Only `login.service.ts` (the single-session kick) means "logged in elsewhere". `users-force-logout`, `users-delete`, and `users-update` (password change) also call it. Marking the value inside the utility itself would emit `SESSION_REVOKED` for all four — which mislabels deleted/force-logged-out/password-reset users and **breaks this card's own Expectation** (the blacklist check precedes `findActiveUserById` in both `authenticate()` and `refresh.service.ts`, so a deleted user hits the blacklist branch first). Only the login-kick call site may write the revoked marker. Normal logout (`logout.service.ts`) writes `"1"` directly and correctly stays `UNAUTHORIZED`.
+
+**Task:**
+
+1. In `src/lib/user-session.ts`, add an optional `reason` parameter to `invalidateUserSessions(userId, reason = "1")` and write it as the blacklist entry's value. Pass the revoked marker (e.g. `"revoked"`) **only from `src/modules/auth/login/login.service.ts`**; leave `users-force-logout`, `users-delete`, and `users-update` on the default `"1"` so their 401s stay `UNAUTHORIZED`.
+2. In `src/middleware/auth.ts`, at the existing `auth:blacklist:${claims.jti}` lookup, read the stored value; if it equals the revoked marker, throw the new `SESSION_REVOKED` error, otherwise throw the generic `UnauthorizedError`. No reordering needed — the blacklist check already runs before the deleted-user check, so the value comparison is what distinguishes the branch. Keep every other throw site (expired/malformed JWT, deleted user) unchanged.
+3. Apply the same value-check in `refresh.service.ts`'s blacklist branch (also positioned before its `findActiveUserById` check), without touching its other failure branches (missing token, `verifyRefreshToken` throwing, deleted user).
+4. Add the new code as a distinct error class or a `code` parameter on the existing `UnauthorizedError` in `src/lib/errors.ts` — do not change its HTTP status (still 401).
+5. Update `docs/api-specs/02-authentication.md`: add a `SESSION_REVOKED` (401) row for `/auth/refresh`, and refine the existing `UNAUTHORIZED` row (currently "Cookie absent, expired, or blacklisted") so revocation-blacklist moves to the new code while normal-logout blacklist stays under `UNAUTHORIZED`.
+6. Update `login.test.ts`, `refresh.test.ts`, and any middleware test that mocks the blacklist key: cover the revoked-marker branch (`SESSION_REVOKED`), a plain `"1"` blacklist branch (still `UNAUTHORIZED`), and confirm the non-login call sites do not write the revoked marker.
+
+**Depends on:** BE-CR-05 (the blacklist mechanism this card reads from).
+
+</details>
+
 ---
 
 ## Frontend (FE) Tasks
@@ -769,8 +794,9 @@ Assumption: 1 Working Day = 8 Hours, Monday–Friday.
 | **FE-CR-25** | **WO Multi-Date Filter UI (Tickbox)**      | Ready tab: add a Tgl Selesai (`submitted_at`) date filter alongside Tgl SPK, with a tickbox to pick which date column(s) to filter (combine or standalone). Done tab: add Tgl Selesai (`submitted_at`) and Tgl Selesai Input (`completed_at`) filters with the same 3-date tickbox (Tgl SPK / Tgl Selesai / Tgl Selesai Input). Wire the selected ranges to the `submitted_from/to` + `completed_from/to` params. Ongoing unchanged. **Depends on:** BE-CR-24.                                                                                                                                                                                                                                                                                                                                                                                                                                                           | FE1   | 🟢 Minor   | 0.5d |
 | **FE-CR-26** | **Cashier Redemption Date-Type Filter UI** | In `history-section.tsx`, add a small dropdown next to the existing date range to choose the date basis — "Tanggal Cetak" (`issued_at`) vs "Tanggal Pencairan" (`redeemed_at`, default) — sending `date_field` to the API (BE-CR-25). Search box (no voucher / diterima oleh) already exists; tokenization is covered by BE-CR-04. **Depends on:** BE-CR-25.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | FE1   | 🟢 Minor   | 0.3d |
 | **FE-CR-27** | **Remove List-Page Header Descriptions**   | Remove the descriptive subtitle paragraph under the page title on the **list** pages only: the 9 Master Data list tables + the 3 SPK list tables (Ongoing/Ready/Done). Master Data: delete the `description` prop from the `MasterDataPage` wrapper (`src/features/master-data/components/master-data-page.tsx`) and its `<p>`, then drop the `description={...}` string from all 9 master-data views (customers, suppliers, materials, vehicles, drivers, locations, categories, travel-allowance-rates, users). SPK: stop passing `description={...}` to `PageContent` in `ongoing-list.view.tsx`, `ready-list.view.tsx`, `done-list.view.tsx` — leave `PageContent`'s optional `description?` prop intact. **Ignore everything else** — do NOT touch SPK form pages (create/edit/add-allowance), modal subtitles, `delete-confirm-modal` copy, or the `redemption-history-modal.tsx` description. No Backend changes. | FE1   | 🟢 Minor   | 0.3d |
+| **FE-CR-28** | **Session-Revoked Notice on Login**        | When silent refresh fails with the new `SESSION_REVOKED` code (BE-CR-26), redirect to `/login` with a `reason=session_revoked` query param instead of the current silent bounce — propagate the error code from `callRefreshEndpoint`/`executeRefresh` (`src/lib/api-client-refresh.ts`) up through `executeRequest` and into `redirectToLogin()`, appended alongside the existing `returnTo` param. In `login.presenter.ts`, read the `reason` search param on mount and show a distinct toast (e.g. "Akun Anda login di perangkat lain") instead of the default silent-expiry flow. Add cases to `api-client.test.ts` asserting the redirect URL carries `reason=session_revoked` only when the refresh response carries that code, and is absent for a plain `REFRESH_EXPIRED`/`UNAUTHORIZED` failure. **Depends on:** BE-CR-26.                                                                                      | FE1   | 🟢 Minor   | 0.5d |
 
-**TOTAL FE: 27 Tasks — 16.8d (134.4 Hours)**
+**TOTAL FE: 28 Tasks — 17.3d (138.4 Hours)**
 
 ---
 
@@ -1385,6 +1411,26 @@ Assumption: 1 Working Day = 8 Hours, Monday–Friday.
 
 </details>
 
+<details>
+<summary><b>FE-CR-28</b> — Session-Revoked Notice on Login</summary>
+
+**Context:** FE-CR-01's silent refresh redirects to `/login?returnTo=...` on any refresh failure with no explanation — a genuinely expired session and a session kicked by a newer login (BE-CR-05, surfaced as `SESSION_REVOKED` by BE-CR-26) look identical to the user: they just land back on the login form.
+
+**Decision:** When the refresh failure carries the `SESSION_REVOKED` code, append a `reason=session_revoked` query param to the login redirect (alongside the existing `returnTo`) and show a distinct message on the login page instead of the silent default.
+
+**Expectation:** A user kicked by a login on another device sees a message on `/login` explaining why (e.g. "Akun Anda login di perangkat lain"). A user whose session merely expired naturally sees no such message — same behavior as today.
+
+**Task:**
+
+1. In `src/lib/api-client-refresh.ts`, have `callRefreshEndpoint`/`executeRefresh` surface the failure's error code (not just `null`) so `executeRequest` (`src/lib/api-client.ts`) knows whether the refresh failed with `SESSION_REVOKED` specifically. Note `callRefreshEndpoint` currently returns on `!response.ok` **without reading the body** — parse the error envelope (`{ error: { code } }`) on the 401 inside the existing try/catch, and fail-safe to a generic failure (no reason) on malformed/non-JSON bodies so the redirect still happens. Match the code string `"SESSION_REVOKED"` byte-for-byte with BE-CR-26.
+2. Update `redirectToLogin()` to accept an optional reason and append `&reason=session_revoked` to the constructed URL only for that code; leave the URL unchanged for every other failure (`REFRESH_EXPIRED`, `UNAUTHORIZED`, network errors).
+3. In `login.presenter.ts` (or `login.view.tsx`), read the `reason` param on mount **via `window.location.search` + `URLSearchParams`** (the existing convention in `resolvePostLoginDestination`, `use-auth.tsx`) — **do NOT use `useSearchParams()`**: the login page has no `<Suspense>` boundary, so `useSearchParams()` would break `bun run build`. When it equals `session_revoked`, show a toast/banner distinct from the normal login flow, fired independently of the existing already-authenticated redirect effect and only once. Do not persist or reuse this param beyond the initial mount.
+4. Add cases to `src/lib/__tests__/api-client.test.ts` asserting the redirect URL contains `reason=session_revoked` when the mocked refresh response carries that code, and omits it for a plain `REFRESH_EXPIRED` mock.
+
+**Depends on:** BE-CR-26 (the distinguishable error code this card consumes).
+
+</details>
+
 ---
 
 ## Database (DB) Tasks
@@ -1452,9 +1498,9 @@ Assumption: 1 Working Day = 8 Hours, Monday–Friday.
 
 | Discipline       | Tasks | Workload                        |
 | :--------------- | :---- | :------------------------------ |
-| **Frontend**     | 26    | 16.5 Working Days (132 Hours)   |
-| **Backend + DB** | 28    | 16.7 Working Days (133.6 Hours) |
+| **Frontend**     | 28    | 17.3 Working Days (138.4 Hours) |
+| **Backend + DB** | 29    | 17.5 Working Days (140.0 Hours) |
 
-**Estimated Release: ~16.7 Working Days (~4 Calendar Weeks)**
+**Estimated Release: ~17.5 Working Days (~3.5 Calendar Weeks)**
 
 > Timeline determined by the longest workload (BE + DB), not summed — since 1 FE and 1 BE work in parallel.
