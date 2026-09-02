@@ -80,6 +80,7 @@ export async function executeRefresh(): Promise<string | null> {
 // No-ops in server-side (SSR) environments.
 export function redirectToLogin(): void {
   if (typeof window === "undefined") return;
+  if (window.location.pathname === "/login") return;
   const returnTo = window.location.pathname + window.location.search;
   window.location.replace(`/login?returnTo=${encodeURIComponent(returnTo)}`);
 }
