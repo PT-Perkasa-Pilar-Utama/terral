@@ -5,7 +5,7 @@
 import { RedisClient, S3Client } from "bun";
 import { sql as drizzleSql } from "drizzle-orm";
 import { config } from "@/lib/config";
-import { withTimeout } from "@/lib/timeout";
+import { withTimeout, PROBE_TIMEOUT_MS } from "@/lib/timeout";
 import type {
   DbProbeResponse,
   RedisProbeResponse,
@@ -32,8 +32,6 @@ function describe(err: unknown): string {
   if (err instanceof Error) return err.message;
   return "unknown error";
 }
-
-const PROBE_TIMEOUT_MS = 200;
 
 // ── Internal check functions (used by aggregate and public probes) ────────
 
@@ -91,7 +89,11 @@ export async function checkS3(): Promise<CheckResult> {
       region: config.S3_REGION,
       bucket: config.S3_BUCKET,
     });
-    await client.list({ prefix: config.S3_BUCKET_PREFIX, maxKeys: 1 });
+    await withTimeout(
+      client.list({ prefix: config.S3_BUCKET_PREFIX, maxKeys: 1 }),
+      PROBE_TIMEOUT_MS,
+      "S3 probe timed out",
+    );
     return { up: true, latencyMs: elapsedMs(startedAt) };
   } catch (err) {
     return { up: false, latencyMs: elapsedMs(startedAt), message: describe(err) };
