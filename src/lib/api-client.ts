@@ -80,13 +80,13 @@ async function executeRequest(
   }
 
   if (response.status === 401 && shouldAttemptRefresh(url, _retry)) {
-    const newToken = await executeRefresh();
-    if (newToken !== null) {
-      setAccessToken(newToken);
+    const refreshResult = await executeRefresh();
+    if (refreshResult.ok) {
+      setAccessToken(refreshResult.token);
       return executeRequest(url, init, true);
     }
     setAccessToken(null);
-    redirectToLogin();
+    redirectToLogin(refreshResult.code);
     return "refresh_failed";
   }
 

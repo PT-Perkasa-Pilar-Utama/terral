@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { apiFetch, setAccessToken } from "../lib/api-client";
+import { redirectToLogin } from "../lib/api-client-refresh";
 import { clearAllDraftsFor } from "../lib/local-draft";
 
 export type AuthUser = {
@@ -65,6 +66,9 @@ export function AuthProvider({ children }: { children: ReactNode }): React.JSX.E
         } else {
           setAccessToken(null);
           setUser(null);
+          if (!response.ok && response.error.code === "SESSION_REVOKED") {
+            redirectToLogin("SESSION_REVOKED");
+          }
         }
       } catch {
         if (!isMounted) return;
