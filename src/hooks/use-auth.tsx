@@ -22,6 +22,22 @@ type AuthContextType = {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const ROLE_CASHIER = "cashier";
+const DEFAULT_DESTINATION = "/work-orders/ongoing";
+const CASHIER_DESTINATION = "/voucher-redemption";
+function sanitiseReturnTo(raw: string): string | null {
+  if (!raw.startsWith("/")) return null;
+  if (raw.startsWith("//")) return null;
+  return raw;
+}
+function resolvePostLoginDestination(role: string): string {
+  const search = typeof window !== "undefined" ? window.location.search : "";
+  const params = new URLSearchParams(search);
+  const sanitised = sanitiseReturnTo(params.get("returnTo") ?? "");
+  if (sanitised !== null) return sanitised;
+  return role === ROLE_CASHIER ? CASHIER_DESTINATION : DEFAULT_DESTINATION;
+}
+
 export function AuthProvider({ children }: { children: ReactNode }): React.JSX.Element {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -68,13 +84,12 @@ export function AuthProvider({ children }: { children: ReactNode }): React.JSX.E
     };
   }, []);
 
-  // 2. FUNGSI LOGIN
+  // 2. FUNGSI LOGIN : navigasi ke returnTo jika tersedia, atau default per role
   const login = useCallback(
     (token: string, userData: AuthUser) => {
       setAccessToken(token);
       setUser(userData);
-      // AC-15.01: Post-Login Landing Page
-      router.push("/work-orders/ongoing");
+      router.replace(resolvePostLoginDestination(userData.role));
     },
     [router],
   );
