@@ -63,22 +63,22 @@ describe("loginService", () => {
     }
   });
 
-  it("triggers invalidateUserSessions for user on login before saving new session", async () => {
+  it("triggers invalidateUserSessions for user on login with reason 'revoked' before saving new session", async () => {
     mockRedisState.jtis = ["stale-jti-1", "stale-jti-2"];
 
     await loginService({ username: "Admin1", password: "Admin123!" });
 
-    // Verify invalidateUserSessions was called
+    // Verify invalidateUserSessions was called with reason "revoked"
     expect(mockRedisSmembers).toHaveBeenCalledWith(`auth:user:${ACTIVE_USER.id}:jtis`);
     expect(mockRedisSet).toHaveBeenCalledWith(
       "auth:blacklist:stale-jti-1",
-      "1",
+      "revoked",
       "EX",
       7 * 24 * 3600,
     );
     expect(mockRedisSet).toHaveBeenCalledWith(
       "auth:blacklist:stale-jti-2",
-      "1",
+      "revoked",
       "EX",
       7 * 24 * 3600,
     );
@@ -105,9 +105,9 @@ describe("loginService", () => {
     // The new access token JTI must NOT be blacklisted
     expect(mockRedisState.blacklistedJtis[`auth:blacklist:${claims.jti}`]).toBeUndefined();
 
-    // The stale JTIs must be blacklisted
-    expect(mockRedisState.blacklistedJtis["auth:blacklist:stale-jti-1"]).toBe("1");
-    expect(mockRedisState.blacklistedJtis["auth:blacklist:stale-jti-2"]).toBe("1");
+    // The stale JTIs must be blacklisted with "revoked"
+    expect(mockRedisState.blacklistedJtis["auth:blacklist:stale-jti-1"]).toBe("revoked");
+    expect(mockRedisState.blacklistedJtis["auth:blacklist:stale-jti-2"]).toBe("revoked");
   });
 
   it("throws UnauthorizedError for non-existent username", async () => {

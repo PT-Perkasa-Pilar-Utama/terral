@@ -33,6 +33,10 @@ export async function loginService(input: LoginRequest): Promise<LoginServiceRes
 
   const parsedRole = roleSchema.parse(user.role);
 
+  // Invalidate any existing sessions for this user with "revoked" marker
+  // (single-session policy: kicking older session produces SESSION_REVOKED)
+  await invalidateUserSessions(userId, "revoked");
+
   const accessJti = crypto.randomUUID();
   const refreshJti = crypto.randomUUID();
 

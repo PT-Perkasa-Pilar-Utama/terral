@@ -3,7 +3,7 @@ import { redis } from "@/lib/redis";
 import { authRepository } from "../auth.repository";
 import { auditService } from "@/modules/audit/audit.service";
 import { db } from "@/db/client";
-import { UnauthorizedError, InternalError } from "@/lib/errors";
+import { UnauthorizedError, SessionRevokedError, InternalError } from "@/lib/errors";
 import { roleSchema } from "@terral/shared";
 import { logger } from "@/lib/logger";
 import type { RefreshResponse } from "./refresh.schema";
@@ -30,8 +30,13 @@ export async function refreshService(input: RefreshServiceInput): Promise<Refres
   try {
     const claims = await verifyRefreshToken(input.refreshToken);
 
-    const isBlacklisted = await redis.get(`auth:blacklist:${claims.jti}`);
-    if (isBlacklisted) {
+    const blacklistReason = await redis.get(`auth:blacklist:${claims.jti}`);
+    if (blacklistReason === "revoked") {
+      throw new SessionRevokedError(
+        "Sesi Anda telah berakhir karena akun telah login di perangkat lain",
+      );
+    }
+    if (blacklistReason) {
       throw new UnauthorizedError(REFRESH_ERROR_MESSAGE);
     }
 
@@ -61,7 +66,13 @@ export async function refreshService(input: RefreshServiceInput): Promise<Refres
       String(7 * 24 * 3600),
     ]);
   } catch (err) {
-    if (err instanceof UnauthorizedError || err instanceof InternalError) throw err;
+    if (
+      err instanceof UnauthorizedError ||
+      err instanceof SessionRevokedError ||
+      err instanceof InternalError
+    ) {
+      throw err;
+    }
     throw new UnauthorizedError(REFRESH_ERROR_MESSAGE);
   }
 

@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { ACCESS_COOKIE_NAME } from "@terral/shared";
 import type { Role } from "@terral/shared";
 import { verifyAccessToken } from "@/lib/jwt";
-import { UnauthorizedError } from "@/lib/errors";
+import { UnauthorizedError, SessionRevokedError } from "@/lib/errors";
 import { authRepository } from "@/modules/auth/auth.repository";
 import { redis } from "@/lib/redis";
 
@@ -59,8 +59,13 @@ export async function authenticate(req: NextRequest | Request): Promise<AuthUser
     throw new UnauthorizedError("Token tidak valid atau sudah kadaluarsa");
   }
 
-  const isBlacklisted = await redis.get(`auth:blacklist:${claims.jti}`);
-  if (isBlacklisted) {
+  const blacklistReason = await redis.get(`auth:blacklist:${claims.jti}`);
+  if (blacklistReason === "revoked") {
+    throw new SessionRevokedError(
+      "Sesi Anda telah berakhir karena akun telah login di perangkat lain",
+    );
+  }
+  if (blacklistReason) {
     throw new UnauthorizedError("Token tidak valid atau sudah kadaluarsa");
   }
   const activeUser = await authRepository.findActiveUserById(claims.sub);
