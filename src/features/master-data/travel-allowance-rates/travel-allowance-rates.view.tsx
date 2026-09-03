@@ -54,7 +54,6 @@ export default function TravelAllowanceRatesView(): JSX.Element {
         itemName="Uang Jalan"
         exportLabel="Export Uang Jalan"
         importLabel="Import File Uang Jalan"
-        searchPlaceholder="Cari Lokasi Asal, Tujuan, atau Kategori Kendaraan..."
         totalCount={totalCount}
         page={page}
         limit={limit}
