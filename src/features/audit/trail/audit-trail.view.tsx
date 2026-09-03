@@ -14,7 +14,7 @@ import {
   TableBody,
   TableRow,
   TableCell,
-  TableSortHead,
+  TableHead,
   TableLoading,
   TableEmpty,
 } from "@/components/table";
@@ -22,11 +22,14 @@ import {
 const formatTimestamp = (iso: string): string => {
   const date = new Date(iso);
   if (isNaN(date.getTime())) return iso;
-  return date.toLocaleDateString("en-GB", {
+  return date.toLocaleString("en-GB", {
     weekday: "short",
     day: "2-digit",
     month: "short",
     year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
   });
 };
 
@@ -38,10 +41,8 @@ export function AuditTrailView({
   exportError,
   filters,
   meta,
-  sort,
   onFilterChange,
   onExportExcel,
-  onSort,
   onPageChange,
   onLimitChange,
   searchRecordOptions,
@@ -136,48 +137,12 @@ export function AuditTrailView({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableSortHead
-                isActive={sort.column === "record_label"}
-                sortOrder={sort.direction}
-                onSort={() => onSort("record_label")}
-              >
-                Record ID
-              </TableSortHead>
-              <TableSortHead
-                isActive={sort.column === "user.name"}
-                sortOrder={sort.direction}
-                onSort={() => onSort("user.name")}
-              >
-                User
-              </TableSortHead>
-              <TableSortHead
-                isActive={sort.column === "field_label"}
-                sortOrder={sort.direction}
-                onSort={() => onSort("field_label")}
-              >
-                Field Changed
-              </TableSortHead>
-              <TableSortHead
-                isActive={sort.column === "old_value"}
-                sortOrder={sort.direction}
-                onSort={() => onSort("old_value")}
-              >
-                Old Value
-              </TableSortHead>
-              <TableSortHead
-                isActive={sort.column === "new_value"}
-                sortOrder={sort.direction}
-                onSort={() => onSort("new_value")}
-              >
-                New Value
-              </TableSortHead>
-              <TableSortHead
-                isActive={sort.column === "created_at"}
-                sortOrder={sort.direction}
-                onSort={() => onSort("created_at")}
-              >
-                Timeline
-              </TableSortHead>
+              <TableHead>Record ID</TableHead>
+              <TableHead>User</TableHead>
+              <TableHead>Field Changed</TableHead>
+              <TableHead>Old Value</TableHead>
+              <TableHead>New Value</TableHead>
+              <TableHead>Timeline</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>{renderTableBody()}</TableBody>
