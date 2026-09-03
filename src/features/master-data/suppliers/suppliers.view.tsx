@@ -41,7 +41,6 @@ export default function SuppliersView(): JSX.Element {
     <>
       <MasterDataPageTemplate
         title="DATA PEMASOK"
-        description="Halaman ini memungkinkan Anda untuk memantau perubahan data pemasok secara menyeluruh."
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         onImport={handleImport}

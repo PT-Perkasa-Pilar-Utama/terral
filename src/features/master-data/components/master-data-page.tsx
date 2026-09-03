@@ -9,7 +9,6 @@ import Button from "@/components/button";
 
 export type MasterDataPageTemplateProps = {
   title: string;
-  description: string;
 
   // Filter Bar Props
   searchQuery: string;
@@ -41,7 +40,6 @@ export type MasterDataPageTemplateProps = {
 
 export default function MasterDataPageTemplate({
   title,
-  description,
   searchQuery,
   setSearchQuery,
   onImport,
@@ -70,7 +68,6 @@ export default function MasterDataPageTemplate({
 
       <PageContent>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 px-4 sm:px-6 mb-6">
-          <p className="text-sm text-gray-500">{description}</p>
           {onDownloadTemplate && (
             <Button
               variant="outline"

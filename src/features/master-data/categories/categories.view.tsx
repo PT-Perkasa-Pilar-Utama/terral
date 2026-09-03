@@ -40,7 +40,6 @@ export default function CategoriesView(): JSX.Element {
     <>
       <MasterDataPageTemplate
         title="MANAJEMEN KATEGORI"
-        description="Halaman ini memungkinkan Anda untuk memantau perubahan data kategori secara menyeluruh."
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         onImport={handleImport}

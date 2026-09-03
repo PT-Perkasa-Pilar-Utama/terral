@@ -40,7 +40,6 @@ export default function LocationsView(): JSX.Element {
     <>
       <MasterDataPageTemplate
         title="DATA LOKASI"
-        description="Halaman ini memungkinkan Anda untuk memantau perubahan data lokasi secara menyeluruh."
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         onImport={handleImport}

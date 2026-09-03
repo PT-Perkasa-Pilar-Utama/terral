@@ -34,7 +34,6 @@ export default function UsersView(): JSX.Element {
     <>
       <MasterDataPageTemplate
         title="MANAJEMEN USER"
-        description="Halaman ini memungkinkan Anda untuk mengelola akun pengguna aplikasi."
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         onCreateClick={() => setModalMode("create")}
