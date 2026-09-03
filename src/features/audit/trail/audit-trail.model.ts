@@ -36,30 +36,22 @@ export type AuditMeta = {
   total: number;
 };
 
-export type SortState = {
-  column: string | null;
-  direction: "asc" | "desc";
-};
-
 export type AuditTrailState = {
   logs: AuditLog[];
-  originalLogs: AuditLog[];
   isLoading: boolean;
   isExporting: boolean;
   error: string | null;
   exportError: string | null;
   filters: AuditFilters;
   meta: AuditMeta;
-  sort: SortState;
 };
 
 export type AuditTrailActions = {
   onFilterChange: (key: keyof AuditFilters, value: string) => void;
   onExportExcel: () => void;
-  onSort: (column: string) => void;
   onPageChange: (page: number) => void;
   onLimitChange: (limit: number) => void;
   searchRecordOptions: AutocompleteFetcher<RecordOptionItem>;
 };
 
-export type AuditTrailViewProps = Omit<AuditTrailState, "originalLogs"> & AuditTrailActions;
+export type AuditTrailViewProps = AuditTrailState & AuditTrailActions;
