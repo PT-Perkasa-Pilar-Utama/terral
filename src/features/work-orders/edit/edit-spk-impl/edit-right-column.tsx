@@ -205,7 +205,7 @@ export function EditRightColumn({
         isEditing={editingFields.has("has_travel_allowance")}
         canEdit={canEditTravelAllowanceToggle}
         onToggleEditAction={() => onToggleFieldAction("has_travel_allowance")}
-        lockedReason="Hanya Super Admin dan Fieldman 1 yang dapat mengedit Uang Jalan Dimuka"
+        lockedReason="Hanya Super Admin yang dapat mengedit Uang Jalan Dimuka"
         disabledEditButton={editingFields.size > 0 && !editingFields.has("has_travel_allowance")}
       >
         <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 w-full">

@@ -22,7 +22,6 @@ export type EditableFieldKey =
 // --- ready_to_process ------------------------------------------
 
 const READY_FIELDMAN_2: ReadonlySet<EditableFieldKey> = new Set([
-  "order_date",
   "customer_id",
   "material_id",
   "origin_location_id",
@@ -49,7 +48,6 @@ const READY_SUPER_ADMIN: ReadonlySet<EditableFieldKey> = new Set([
 // --- ongoing ----------------------------------------------------
 
 const ONGOING_FIELDMAN_1: ReadonlySet<EditableFieldKey> = new Set([
-  "order_date",
   "customer_id",
   "material_id",
   "origin_location_id",
@@ -59,7 +57,6 @@ const ONGOING_FIELDMAN_1: ReadonlySet<EditableFieldKey> = new Set([
   "driver_id",
   "delivery_note_number",
   "delivery_order_number",
-  "has_travel_allowance",
 ]);
 
 const ONGOING_SUPER_ADMIN: ReadonlySet<EditableFieldKey> = READY_SUPER_ADMIN;

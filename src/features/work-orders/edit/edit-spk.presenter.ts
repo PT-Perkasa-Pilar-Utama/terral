@@ -85,7 +85,17 @@ export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn
   });
 
   const status = workOrder?.status ?? "ongoing";
-  const editableFields = useMemo(() => getEditableFields(userRole, status), [userRole, status]);
+  const editableFields = useMemo(() => {
+    const fields = new Set(getEditableFields(userRole, status));
+
+    const hasNoDoNumber =
+      !workOrder?.delivery_order_number || workOrder.delivery_order_number.trim() === "";
+    if (userRole === "fieldman_2" && status === "ready_to_process" && hasNoDoNumber) {
+      fields.add("delivery_order_number");
+    }
+
+    return fields;
+  }, [userRole, status, workOrder?.delivery_order_number]);
 
   // Note: We fetch the detail on mount to populate the form with the latest server state
   // before applying any local drafts.
