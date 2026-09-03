@@ -44,7 +44,6 @@ export function VehiclesView(): JSX.Element {
         description="Halaman ini memungkinkan Anda untuk memantau perubahan data kendaraan secara menyeluruh."
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
-        searchPlaceholder="Cari nopol, Kategori, atau Nama Pemasok"
         onImport={handleImport}
         onExport={handleExport}
         onDownloadTemplate={handleDownloadTemplate}

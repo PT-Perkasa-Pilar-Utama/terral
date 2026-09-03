@@ -16,6 +16,10 @@ export type FilterBarProps = {
    * @default false
    */
   showCreateButton?: boolean;
+  /**
+   * @default "Cari data SPK..."
+   */
+  placeholder?: string;
 };
 
 export default function FilterBar({
@@ -26,6 +30,7 @@ export default function FilterBar({
   dateTo,
   setDateTo,
   showCreateButton = false,
+  placeholder = "Cari data SPK...",
 }: FilterBarProps): JSX.Element {
   return (
     <div className="px-4 sm:px-6 flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-4">
@@ -36,7 +41,7 @@ export default function FilterBar({
             className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 z-10"
           />
           <Input
-            placeholder="Cari No. SPK, DO, atau Surat Jalan"
+            placeholder={placeholder}
             className="pl-9 w-full"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}

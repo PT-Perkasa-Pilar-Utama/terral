@@ -42,6 +42,7 @@ export default function DoneListView(): JSX.Element {
           dateTo={dateTo}
           setDateTo={setDateTo}
           showCreateButton={showCreateButton}
+          placeholder="Cari No. SPK, DO, atau Surat Jalan..."
         />
         <ListTable data={data} isLoading={isLoading} userRole={userRole} />
         <Pagination
