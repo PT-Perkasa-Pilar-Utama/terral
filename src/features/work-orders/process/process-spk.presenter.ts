@@ -73,6 +73,10 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
       if (result.ok) {
         setWorkOrder(result.data);
 
+        if (result.data.attachments.length > 0) {
+          resetAttachments(result.data.attachments);
+        }
+
         if (result.data.status === "done") {
           setProcessStep("all_complete");
           setSectionOneExpanded(true);
@@ -94,10 +98,6 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
               unloading_volume_tons: vol.unloading_volume_tons,
               unloading_volume_m3: vol.unloading_volume_m3,
             });
-          }
-
-          if (result.data.attachments.length > 0) {
-            resetAttachments(result.data.attachments);
           }
         } else {
           const draftSectionOne = readDraft(sectionOneDraftKey);
