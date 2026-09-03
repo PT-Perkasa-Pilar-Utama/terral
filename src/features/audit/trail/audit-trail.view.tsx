@@ -138,11 +138,11 @@ export function AuditTrailView({
           <TableHeader>
             <TableRow>
               <TableHead>Record ID</TableHead>
-              <TableHead>Pengguna</TableHead>
-              <TableHead>Field yang Diubah</TableHead>
-              <TableHead>Nilai Lama</TableHead>
-              <TableHead>Nilai Baru</TableHead>
-              <TableHead>Waktu</TableHead>
+              <TableHead>User</TableHead>
+              <TableHead>Field Changed</TableHead>
+              <TableHead>Old Value</TableHead>
+              <TableHead>New Value</TableHead>
+              <TableHead>Timeline</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>{renderTableBody()}</TableBody>
