@@ -41,7 +41,6 @@ export function VehiclesView(): JSX.Element {
     <>
       <MasterDataPageTemplate
         title="DATA KENDARAAN"
-        description="Halaman ini memungkinkan Anda untuk memantau perubahan data kendaraan secara menyeluruh."
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         onImport={handleImport}

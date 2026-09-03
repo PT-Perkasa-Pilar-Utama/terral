@@ -40,7 +40,6 @@ export default function TravelAllowanceRatesView(): JSX.Element {
     <>
       <MasterDataPageTemplate
         title="DATA UANG JALAN"
-        description="Halaman ini memungkinkan Anda untuk memantau perubahan data uang jalan secara menyeluruh."
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         onImport={handleImport}

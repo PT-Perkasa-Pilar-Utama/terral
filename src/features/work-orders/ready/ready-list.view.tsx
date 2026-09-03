@@ -37,7 +37,7 @@ export default function ReadyListView(): JSX.Element {
         hideBackButton={true}
       />
 
-      <PageContent description="Deskripsi mendalam tentang sistem manajemen work order, yang menyoroti proyek-proyek saat ini, status masing-masing proyek, tenggat waktu, serta anggota tim utama yang terlibat.">
+      <PageContent>
         <FilterBar
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}

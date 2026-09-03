@@ -40,7 +40,6 @@ export function DriversView(): JSX.Element {
     <>
       <MasterDataPageTemplate
         title="DATA SOPIR"
-        description="Halaman ini memungkinkan Anda untuk memantau perubahan data sopir secara menyeluruh."
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         onImport={handleImport}
