@@ -2,7 +2,7 @@
 
 import type { JSX } from "react";
 import { useRef } from "react";
-import { FileText, Printer } from "lucide-react";
+import { Edit2, FileText, Printer } from "lucide-react";
 import type { WorkOrderListItem } from "@/modules/work-orders/work-orders.schema";
 import TableActionMenu, {
   TableActionLink as DropdownLink,
@@ -18,6 +18,7 @@ export type ActionMenuProps = {
 export default function ActionMenu({ item, userRole }: ActionMenuProps): JSX.Element {
   const isFieldman1 = userRole === "fieldman_1";
   const isFieldman2 = userRole === "fieldman_2";
+  const isSuperAdmin = userRole === "super_admin";
   const actionMenuRef = useRef<TableActionMenuRef>(null);
 
   if (isFieldman1) {
@@ -37,6 +38,16 @@ export default function ActionMenu({ item, userRole }: ActionMenuProps): JSX.Ele
       >
         Detail SPK
       </DropdownLink>
+
+      {isSuperAdmin && (
+        <DropdownLink
+          href={`/work-orders/${item.id}/edit`}
+          onClickAction={() => actionMenuRef.current?.closeMenu()}
+          icon={<Edit2 size={14} />}
+        >
+          Edit SPK
+        </DropdownLink>
+      )}
 
       <DropdownLink
         href={`/print/work-orders/${item.id}`}
