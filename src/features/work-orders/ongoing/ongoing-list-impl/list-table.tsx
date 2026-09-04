@@ -34,12 +34,10 @@ export default function ListTable({
     return data.map((item) => (
       <TableRow key={item.id}>
         <TableCell>
-          {userRole === "fieldman_2" || userRole === "super_admin" ? (
-            <TableLink href={`/work-orders/${item.id}/detail`}>
-              {item.display_number || item.work_order_number}
-            </TableLink>
+          {userRole === "fieldman_1" || userRole === "fieldman_2" || userRole === "super_admin" ? (
+            <TableLink href={`/work-orders/${item.id}/detail`}>{item.work_order_number}</TableLink>
           ) : (
-            item.display_number || item.work_order_number
+            item.work_order_number
           )}
         </TableCell>
         <TableCell>{item.delivery_note_number}</TableCell>
