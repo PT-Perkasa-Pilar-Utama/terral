@@ -33,6 +33,14 @@ export class UnauthorizedError extends DomainError {
   }
 }
 
+export class SessionRevokedError extends DomainError {
+  public constructor(
+    message = "Sesi Anda telah berakhir karena akun telah login di perangkat lain",
+  ) {
+    super("SESSION_REVOKED", message, 401);
+  }
+}
+
 export class ForbiddenError extends DomainError {
   public constructor(message = "Anda tidak memiliki akses untuk tindakan ini") {
     super("FORBIDDEN", message, 403);

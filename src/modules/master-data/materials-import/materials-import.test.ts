@@ -24,10 +24,12 @@ mock.module("@/modules/audit/audit.service", () => ({
 }));
 
 const mockInvalidateCacheNamespace = mock((_pattern: string) => Promise.resolve());
+const mockInvalidateCascadeCache = mock((_entity: string) => Promise.resolve());
 mock.module("@/lib/cache", () => ({
   getCached: mock(() => Promise.resolve(null)),
   setCached: mock(() => Promise.resolve()),
   invalidateCacheNamespace: mockInvalidateCacheNamespace,
+  invalidateCascadeCache: mockInvalidateCascadeCache,
 }));
 
 const mockDb = {
@@ -76,6 +78,7 @@ describe("materialsImportService", () => {
     mockInsertMaterial.mockClear();
     mockAuditLog.mockClear();
     mockInvalidateCacheNamespace.mockClear();
+    mockInvalidateCascadeCache.mockClear();
     mockFindMaterialsResult = [];
   });
 
@@ -108,7 +111,7 @@ describe("materialsImportService", () => {
     expect(result.imported).toBe(2);
     expect(mockInsertMaterial).toHaveBeenCalledTimes(2);
     expect(mockAuditLog).toHaveBeenCalledTimes(2);
-    expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:materials:*");
+    expect(mockInvalidateCascadeCache).toHaveBeenCalledWith("materials");
   });
 
   it("throws INVALID_IMPORT_DATA if sheet contains duplicate codes", async () => {
@@ -129,7 +132,7 @@ describe("materialsImportService", () => {
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
 
-    expect(
+    await expect(
       materialsImportService({
         fileBuffer: buffer,
         actorId: "admin-uuid",
@@ -154,7 +157,7 @@ describe("materialsImportService", () => {
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
 
-    expect(
+    await expect(
       materialsImportService({
         fileBuffer: buffer,
         actorId: "admin-uuid",
@@ -180,7 +183,7 @@ describe("materialsImportService", () => {
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
 
-    expect(
+    await expect(
       materialsImportService({
         fileBuffer: buffer,
         actorId: "admin-uuid",
@@ -205,7 +208,7 @@ describe("materialsImportService", () => {
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
 
-    expect(
+    await expect(
       materialsImportService({
         fileBuffer: buffer,
         actorId: "admin-uuid",
@@ -238,7 +241,7 @@ describe("materialsImportService", () => {
       ipAddress: "127.0.0.1",
     });
 
-    expect(promise).rejects.toHaveProperty("code", "INVALID_IMPORT_DATA");
+    await expect(promise).rejects.toHaveProperty("code", "INVALID_IMPORT_DATA");
   });
 
   it("throws INVALID_IMPORT_DATA if schema validation fails (e.g. code too long)", async () => {
@@ -253,7 +256,7 @@ describe("materialsImportService", () => {
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
 
-    expect(
+    await expect(
       materialsImportService({
         fileBuffer: buffer,
         actorId: "admin-uuid",
@@ -284,7 +287,7 @@ describe("materialsImportService", () => {
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
 
-    expect(
+    await expect(
       materialsImportService({
         fileBuffer: buffer,
         actorId: "admin-uuid",

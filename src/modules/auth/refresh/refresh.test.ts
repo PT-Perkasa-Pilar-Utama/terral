@@ -4,7 +4,7 @@ import { refreshHandler } from "./refresh.handler";
 import { refreshService } from "./refresh.service";
 import { signRefreshToken } from "@/lib/jwt";
 import { generateKeyPair, exportPKCS8, exportSPKI } from "jose";
-import { UnauthorizedError } from "@/lib/errors";
+import { UnauthorizedError, SessionRevokedError } from "@/lib/errors";
 import { ACCESS_COOKIE_NAME, REFRESH_COOKIE_NAME } from "@terral/shared";
 
 // ── env setup (before @/lib/config load) ──────────────────────────────────
@@ -159,11 +159,40 @@ describe("refreshService", () => {
     );
   });
 
-  it("throws UnauthorizedError if refresh token is blacklisted", async () => {
+  it("throws UnauthorizedError if refresh token is blacklisted with generic '1'", async () => {
     const refreshToken = await signRefreshToken({ userId, jti });
-    mockRedisGet.mockResolvedValueOnce("1"); // Blacklisted
+    mockRedisGet.mockResolvedValueOnce("1"); // Generic blacklisted (force logout, delete, etc.)
 
     await expect(refreshService({ refreshToken, ipAddress })).rejects.toThrow(UnauthorizedError);
+  });
+
+  it("throws SessionRevokedError if refresh token is blacklisted with reason 'revoked'", async () => {
+    const refreshToken = await signRefreshToken({ userId, jti });
+    mockRedisGet.mockResolvedValueOnce("revoked"); // Single-session kick
+
+    await expect(refreshService({ refreshToken, ipAddress })).rejects.toThrow(SessionRevokedError);
+  });
+
+  it("returns HTTP 401 with SESSION_REVOKED error code from refreshHandler when session is revoked", async () => {
+    const refreshToken = await signRefreshToken({ userId, jti });
+    mockRedisGet.mockResolvedValueOnce("revoked");
+
+    const req = new NextRequest("https://example.test/api/v1/auth/refresh", {
+      method: "POST",
+      headers: { cookie: `${REFRESH_COOKIE_NAME}=${refreshToken}` },
+    });
+
+    const response = await refreshHandler(req);
+    expect(response.status).toBe(401);
+    const body = (await response.json()) as {
+      success: boolean;
+      error: { code: string; message: string };
+    };
+    expect(body.success).toBe(false);
+    expect(body.error.code).toBe("SESSION_REVOKED");
+    expect(body.error.message).toBe(
+      "Sesi Anda telah berakhir karena akun telah login di perangkat lain",
+    );
   });
 
   it("throws UnauthorizedError if user is no longer active", async () => {
@@ -184,5 +213,28 @@ describe("refreshService", () => {
     await expect(refreshService({ refreshToken: "invalid.token.here", ipAddress })).rejects.toThrow(
       UnauthorizedError,
     );
+  });
+
+  it("supports multiple sequential refreshes on the same session without invalidation", async () => {
+    const refreshToken = await signRefreshToken({ userId, jti });
+    mockRedisGet.mockResolvedValue(null);
+    resetMockToReturn({
+      id: userId,
+      username: "admin",
+      name: "Admin",
+      role: "super_admin",
+      isActive: true,
+    });
+
+    const tokens: string[] = [];
+    for (let i = 0; i < 5; i++) {
+      const res = await refreshService({ refreshToken, ipAddress });
+      expect(res.access_token).toBeDefined();
+      tokens.push(res.access_token);
+    }
+
+    expect(tokens).toHaveLength(5);
+    const uniqueTokens = new Set(tokens);
+    expect(uniqueTokens.size).toBe(5);
   });
 });

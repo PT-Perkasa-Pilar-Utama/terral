@@ -1,6 +1,7 @@
 import { findWorkOrders, countWorkOrders } from "../work-orders.repository";
 import type { WorkOrderListQuery, WorkOrderListResponse } from "./list.schema";
 import { workOrderListItemSchema } from "../work-orders.schema";
+import { stripDeletedSuffix } from "@/lib/utils";
 
 /**
  * Fetch and list work orders with paginated, sorted, and filtered results.
@@ -17,7 +18,7 @@ export async function listService(query: WorkOrderListQuery): Promise<WorkOrderL
       delivery_order_number: row.delivery_order_number,
       customer: {
         id: row.customer?.id ?? "",
-        code: row.customer?.code ?? "",
+        code: stripDeletedSuffix(row.customer?.code) ?? "",
         name: row.customer?.name ?? "",
       },
       order_type: row.order_type ?? "",
@@ -31,7 +32,7 @@ export async function listService(query: WorkOrderListQuery): Promise<WorkOrderL
               name: row.material.name ?? "",
             }
           : null,
-      plate_number: row.plate_number ?? "",
+      plate_number: stripDeletedSuffix(row.plate_number) ?? "",
       status: row.status ?? "",
       travel_allowance_amount: row.travel_allowance_amount
         ? Math.round(parseFloat(row.travel_allowance_amount))
@@ -46,6 +47,7 @@ export async function listService(query: WorkOrderListQuery): Promise<WorkOrderL
       created_at: (row.created_at ?? new Date()).toISOString(),
       updated_at: row.updated_at ? row.updated_at.toISOString() : null,
     };
+
     return workOrderListItemSchema.parse(rawItem);
   });
 

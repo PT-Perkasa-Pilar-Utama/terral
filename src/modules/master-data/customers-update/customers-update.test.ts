@@ -31,10 +31,12 @@ mock.module("@/modules/audit/audit.service", () => ({
 }));
 
 const mockInvalidateCacheNamespace = mock((_pattern: string) => Promise.resolve());
+const mockInvalidateCascadeCache = mock((_entity: string) => Promise.resolve());
 mock.module("@/lib/cache", () => ({
   getCached: mock(() => Promise.resolve(null)),
   setCached: mock(() => Promise.resolve()),
   invalidateCacheNamespace: mockInvalidateCacheNamespace,
+  invalidateCascadeCache: mockInvalidateCascadeCache,
 }));
 
 let selectCallCount = 0;
@@ -117,6 +119,7 @@ describe("customersUpdateService", () => {
     mockUpdateCustomer.mockClear();
     mockAuditLog.mockClear();
     mockInvalidateCacheNamespace.mockClear();
+    mockInvalidateCascadeCache.mockClear();
   });
 
   it("throws NotFoundError if customer is missing", async () => {
@@ -166,7 +169,7 @@ describe("customersUpdateService", () => {
     expect(result.name).toBe("PT PEMBANGUNAN BERKAH INDONESIA");
     expect(mockUpdateCustomer).not.toHaveBeenCalled();
     expect(mockAuditLog).not.toHaveBeenCalled();
-    expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:customers:*");
+    expect(mockInvalidateCascadeCache).toHaveBeenCalledWith("customers");
   });
 
   it("successfully updates customer and writes audit log with granular diff", async () => {
@@ -211,7 +214,7 @@ describe("customersUpdateService", () => {
       inisial: "PBX",
     });
 
-    expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:customers:*");
+    expect(mockInvalidateCascadeCache).toHaveBeenCalledWith("customers");
   });
 
   it("updates category when valid UUID resolves to a different category", async () => {
@@ -254,7 +257,7 @@ describe("customersUpdateService", () => {
       category: "Perseorangan",
     });
 
-    expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:customers:*");
+    expect(mockInvalidateCascadeCache).toHaveBeenCalledWith("customers");
   });
 
   it("throws ValidationError if category UUID does not match any category", async () => {
@@ -292,6 +295,6 @@ describe("customersUpdateService", () => {
     expect(result.category).toBe("Perusahaan");
     expect(mockUpdateCustomer).not.toHaveBeenCalled();
     expect(mockAuditLog).not.toHaveBeenCalled();
-    expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:customers:*");
+    expect(mockInvalidateCascadeCache).toHaveBeenCalledWith("customers");
   });
 });

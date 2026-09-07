@@ -3,6 +3,7 @@ import { db } from "@/db/client";
 import { vouchers, voucherRedemptions as vr, users, workOrders, drivers } from "@/db/schema";
 import type { VoucherRow } from "@/db/schema";
 import { UnprocessableEntityError } from "@/lib/errors";
+import { stripDeletedSuffix } from "@/lib/utils";
 import type { Tx, QueryClient, NewVoucher, VoucherRedemptionRepositoryRow } from "./types";
 
 /**
@@ -114,7 +115,7 @@ export async function findVoucherRedemptionsByWorkOrderId(
       redeemedAt: r.redeemedAt,
       redeemedByName: r.redeemedByName,
       workOrderNumber: r.workOrderNumber ?? "",
-      receivedByName: r.receivedByName ?? "",
+      receivedByName: stripDeletedSuffix(r.receivedByName) ?? "",
     };
   });
 }

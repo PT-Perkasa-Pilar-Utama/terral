@@ -2,7 +2,7 @@ import { db } from "@/db/client";
 import { findTravelAllowanceRateById, deleteTravelAllowanceRate } from "../master-data.repository";
 import { NotFoundError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
-import { invalidateCacheNamespace } from "@/lib/cache";
+import { invalidateCascadeCache } from "@/lib/cache";
 
 export type TravelAllowanceRatesDeleteServiceInput = {
   id: string;
@@ -46,7 +46,7 @@ export async function travelAllowanceRatesDeleteService(
     });
   });
 
-  await invalidateCacheNamespace("mdcache:travel-allowance-rates:*");
+  await invalidateCascadeCache("travel-allowance-rates");
 
   return {
     success: true,

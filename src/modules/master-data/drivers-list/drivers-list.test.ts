@@ -37,6 +37,7 @@ mock.module("@/lib/cache", () => ({
   getCached: mock(() => Promise.resolve(null)),
   setCached: mock(() => Promise.resolve()),
   invalidateCacheNamespace: mock(() => Promise.resolve()),
+  invalidateCascadeCache: mock(() => Promise.resolve()),
 }));
 
 // Load the service AFTER mocking

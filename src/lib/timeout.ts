@@ -20,7 +20,7 @@ export async function withTimeout<T>(
   }
 }
 
-const PROBE_TIMEOUT_MS = 200;
+export const PROBE_TIMEOUT_MS = 500;
 
 export async function withProbeTimeout<T>(promise: Promise<T>, errorMessage: string): Promise<T> {
   return withTimeout(promise, PROBE_TIMEOUT_MS, errorMessage);

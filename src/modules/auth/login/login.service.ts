@@ -3,6 +3,7 @@ import { signAccessToken, signRefreshToken } from "@/lib/jwt";
 import { UnauthorizedError, InternalError } from "@/lib/errors";
 import { roleSchema } from "@terral/shared";
 import { redis } from "@/lib/redis";
+import { invalidateUserSessions } from "@/lib/user-session";
 import type { LoginRequest, LoginServiceResult } from "./login.schema";
 
 const AUTH_ERROR_MESSAGE = "Username atau Password Anda Salah";
@@ -27,6 +28,12 @@ export async function loginService(input: LoginRequest): Promise<LoginServiceRes
   }
 
   const parsedRole = roleSchema.parse(user.role);
+
+  // Invalidate any existing sessions for this user with "revoked" marker
+  // (single-session policy: kicking older session produces SESSION_REVOKED).
+  // Must run before the new JTI is saved below, otherwise the sadd EVAL
+  // block would blacklist the new device's own session (self-logout).
+  await invalidateUserSessions(userId, "revoked");
 
   const accessJti = crypto.randomUUID();
   const refreshJti = crypto.randomUUID();

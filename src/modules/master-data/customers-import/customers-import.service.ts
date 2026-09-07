@@ -7,7 +7,7 @@ import {
 } from "../master-data.repository";
 import { parseExcel, InvalidImportDataError, BadRequestError } from "../bulk/bulk.utils";
 import { auditService } from "@/modules/audit/audit.service";
-import { invalidateCacheNamespace } from "@/lib/cache";
+import { invalidateCascadeCache } from "@/lib/cache";
 import { customerCreateSchema } from "../master-data.schema";
 
 export type CustomersImportServiceInput = {
@@ -196,7 +196,7 @@ export async function customersImportService(
     };
   });
 
-  await invalidateCacheNamespace("mdcache:customers:*");
+  await invalidateCascadeCache("customers");
 
   return result;
 }

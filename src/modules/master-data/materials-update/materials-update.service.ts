@@ -8,7 +8,7 @@ import {
 } from "../master-data.repository";
 import { NotFoundError, ConflictError, ValidationError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
-import { invalidateCacheNamespace } from "@/lib/cache";
+import { invalidateCascadeCache } from "@/lib/cache";
 import type { materialsUpdateRequest } from "./materials-update.schema";
 import type { Material } from "../master-data.schema";
 
@@ -145,7 +145,7 @@ export async function materialsUpdateService(
     };
   });
 
-  await invalidateCacheNamespace("mdcache:materials:*");
+  await invalidateCascadeCache("materials");
 
   return result;
 }

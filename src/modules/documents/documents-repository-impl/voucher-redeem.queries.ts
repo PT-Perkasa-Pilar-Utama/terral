@@ -8,7 +8,9 @@ import {
   locations,
 } from "@/db/schema";
 import { eq, aliasedTable, sql } from "drizzle-orm";
+import { stripDeletedSuffix } from "@/lib/utils";
 import type { VoucherPrintRow } from "./voucher-print.queries";
+
 import { VOUCHER_STATUS_REDEEMED, isVoucherType, isVoucherStatus } from "./voucher-print.queries";
 
 const originLocations = aliasedTable(locations, "origin_locations");
@@ -243,10 +245,10 @@ export async function findVoucherScanDetails(
     status: row.status,
     amount: row.amount,
     qrToken: row.qrToken,
-    driverName: row.driverName,
-    vehiclePlate: row.vehiclePlate,
-    originLocationName: row.originLocationName,
-    destinationLocationName: row.destinationLocationName,
+    driverName: stripDeletedSuffix(row.driverName),
+    vehiclePlate: stripDeletedSuffix(row.vehiclePlate),
+    originLocationName: stripDeletedSuffix(row.originLocationName),
+    destinationLocationName: stripDeletedSuffix(row.destinationLocationName),
     printedAt: row.printedAt,
   };
 }

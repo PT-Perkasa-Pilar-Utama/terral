@@ -22,10 +22,12 @@ mock.module("@/modules/audit/audit.service", () => ({
 }));
 
 const mockInvalidateCacheNamespace = mock((_pattern: string) => Promise.resolve());
+const mockInvalidateCascadeCache = mock((_entity: string) => Promise.resolve());
 mock.module("@/lib/cache", () => ({
   getCached: mock(() => Promise.resolve(null)),
   setCached: mock(() => Promise.resolve()),
   invalidateCacheNamespace: mockInvalidateCacheNamespace,
+  invalidateCascadeCache: mockInvalidateCascadeCache,
 }));
 
 const mockDb = {
@@ -76,6 +78,7 @@ describe("suppliersDeleteService", () => {
     mockDeleteSupplier.mockClear();
     mockAuditLog.mockClear();
     mockInvalidateCacheNamespace.mockClear();
+    mockInvalidateCascadeCache.mockClear();
   });
 
   it("throws NotFoundError if supplier does not exist or is already inactive", async () => {
@@ -102,6 +105,6 @@ describe("suppliersDeleteService", () => {
 
     expect(mockDeleteSupplier.mock.calls).toHaveLength(1);
     expect(mockAuditLog.mock.calls).toHaveLength(1);
-    expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:suppliers:*");
+    expect(mockInvalidateCascadeCache).toHaveBeenCalledWith("suppliers");
   });
 });

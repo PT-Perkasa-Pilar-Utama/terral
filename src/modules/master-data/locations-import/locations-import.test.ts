@@ -20,10 +20,12 @@ mock.module("@/modules/audit/audit.service", () => ({
 }));
 
 const mockInvalidateCacheNamespace = mock((_pattern: string) => Promise.resolve());
+const mockInvalidateCascadeCache = mock((_entity: string) => Promise.resolve());
 mock.module("@/lib/cache", () => ({
   getCached: mock(() => Promise.resolve(null)),
   setCached: mock(() => Promise.resolve()),
   invalidateCacheNamespace: mockInvalidateCacheNamespace,
+  invalidateCascadeCache: mockInvalidateCascadeCache,
 }));
 
 const mockDb = {
@@ -64,6 +66,7 @@ describe("locationsImportService", () => {
     mockInsertLocation.mockClear();
     mockAuditLog.mockClear();
     mockInvalidateCacheNamespace.mockClear();
+    mockInvalidateCascadeCache.mockClear();
     mockFindLocationByCodeResult = null;
     mockFindLocationByNameResult = null;
   });
@@ -91,12 +94,12 @@ describe("locationsImportService", () => {
     expect(result.imported).toBe(2);
     expect(mockInsertLocation).toHaveBeenCalledTimes(2);
     expect(mockAuditLog).toHaveBeenCalledTimes(2);
-    expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:locations:*");
+    expect(mockInvalidateCascadeCache).toHaveBeenCalledWith("locations");
   });
 
   it("throws BadRequestError on empty file", async () => {
     const buffer = await exportToExcel("Sheet1", [], []);
-    expect(
+    await expect(
       locationsImportService({
         fileBuffer: buffer,
         actorId: "admin-uuid",
@@ -112,7 +115,7 @@ describe("locationsImportService", () => {
       { "Kode Lokasi": "CIAN", "Nama Lokasi": "Cianjur Baru" },
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
-    expect(
+    await expect(
       locationsImportService({
         fileBuffer: buffer,
         actorId: "admin-uuid",
@@ -141,7 +144,7 @@ describe("locationsImportService", () => {
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
 
-    expect(
+    await expect(
       locationsImportService({
         fileBuffer: buffer,
         actorId: "admin-uuid",

@@ -1,6 +1,7 @@
 import { db } from "@/db/client";
 import { vouchers, workOrders, drivers, vehicles, locations, users } from "@/db/schema";
 import { eq, and, desc } from "drizzle-orm";
+import { stripDeletedSuffix } from "@/lib/utils";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
@@ -226,9 +227,9 @@ export async function findWorkOrderPrintDetails(
   }
 
   return {
-    driverName: row.driverName,
-    vehiclePlate: row.vehiclePlate,
-    destinationName: row.destinationName,
+    driverName: stripDeletedSuffix(row.driverName),
+    vehiclePlate: stripDeletedSuffix(row.vehiclePlate),
+    destinationName: stripDeletedSuffix(row.destinationName),
   };
 }
 

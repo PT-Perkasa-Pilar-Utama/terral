@@ -10,7 +10,7 @@ import { loginSchema } from "./login.schema";
 import type { LoginInput } from "./login.schema";
 import { apiFetch } from "@/lib/api-client";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/hooks/use-auth";
+import { useAuth, resolvePostLoginDestination } from "@/hooks/use-auth";
 import type { Role } from "@terral/shared";
 
 type LoginUser = {
@@ -32,8 +32,20 @@ export type LoginPresenter = {
 export function useLoginPresenter(): LoginPresenter {
   const router = useRouter();
   const { toast } = useToast();
-
   const { user, isLoading, login } = useAuth();
+
+  useEffect(() => {
+    if (isLoading || user === null) return;
+    router.replace(resolvePostLoginDestination(user.role));
+  }, [isLoading, user, router]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("reason") === "session_revoked") {
+      toast.error("Sesi berakhir karena akun Anda login di perangkat lain");
+    }
+  }, [toast]);
 
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -42,16 +54,6 @@ export function useLoginPresenter(): LoginPresenter {
     resolver: zodResolver(loginSchema),
     defaultValues: { username: "", password: "" },
   });
-
-  useEffect(() => {
-    if (isLoading) return;
-    if (user === null) return;
-    if (user.role === "cashier") {
-      router.replace("/voucher-redemption");
-    } else {
-      router.replace("/work-orders/ongoing");
-    }
-  }, [isLoading, user, router]);
 
   const togglePasswordVisibility = (): void => setShowPassword((prev) => !prev);
 
