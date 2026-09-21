@@ -22,8 +22,8 @@ import {
 const formatTimestamp = (iso: string): string => {
   const date = new Date(iso);
   if (isNaN(date.getTime())) return iso;
-  return date.toLocaleString("en-GB", {
-    weekday: "short",
+  const days = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+  const rest = date.toLocaleString("en-GB", {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -31,6 +31,7 @@ const formatTimestamp = (iso: string): string => {
     minute: "2-digit",
     hour12: false,
   });
+  return `${days[date.getDay()]}, ${rest}`;
 };
 
 export function AuditTrailView({
