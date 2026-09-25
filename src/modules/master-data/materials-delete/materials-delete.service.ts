@@ -2,8 +2,7 @@ import { db } from "@/db/client";
 import { findMaterialById, deleteMaterial } from "../master-data.repository";
 import { NotFoundError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
-
-import { invalidateCacheNamespace } from "@/lib/cache";
+import { invalidateCascadeCache } from "@/lib/cache";
 
 export type MaterialsDeleteServiceInput = {
   id: string;
@@ -50,7 +49,7 @@ export async function materialsDeleteService(
     };
   });
 
-  await invalidateCacheNamespace("mdcache:materials:*");
+  await invalidateCascadeCache("materials");
 
   return result;
 }

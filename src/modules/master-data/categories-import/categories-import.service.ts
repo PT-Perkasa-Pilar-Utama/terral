@@ -2,7 +2,7 @@ import { db } from "@/db/client";
 import { findCategoryByTypeAndName, insertCategory } from "../master-data.repository";
 import { parseExcel, InvalidImportDataError, BadRequestError } from "../bulk/bulk.utils";
 import { auditService } from "@/modules/audit/audit.service";
-import { invalidateCacheNamespace } from "@/lib/cache";
+import { invalidateCascadeCache } from "@/lib/cache";
 import { categoryCreateSchema } from "../master-data.schema";
 
 export type CategoriesImportServiceInput = {
@@ -181,7 +181,7 @@ export async function categoriesImportService(
     };
   });
 
-  await invalidateCacheNamespace("mdcache:categories:*");
+  await invalidateCascadeCache("categories");
 
   return result;
 }

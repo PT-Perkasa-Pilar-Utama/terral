@@ -8,7 +8,7 @@ import {
 } from "../master-data.repository";
 import { NotFoundError, ConflictError, ValidationError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
-import { invalidateCacheNamespace } from "@/lib/cache";
+import { invalidateCascadeCache } from "@/lib/cache";
 import type { customersUpdateRequest } from "./customers-update.schema";
 import type { Customer } from "../master-data.schema";
 
@@ -127,7 +127,7 @@ export async function customersUpdateService(
     };
   });
 
-  await invalidateCacheNamespace("mdcache:customers:*");
+  await invalidateCascadeCache("customers");
 
   return result;
 }

@@ -12,6 +12,7 @@ import {
 import { eq, and, ne } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { workOrderStatusSchema, orderTypeSchema, vehicleTypeSchema } from "@terral/shared";
+import { stripDeletedSuffix } from "@/lib/utils";
 
 export type WorkOrderPrintRow = {
   id: string;
@@ -131,24 +132,29 @@ export async function getWorkOrderPrintDetail(
       name: row.customer.name ?? "",
     },
     material: row.material?.id
-      ? { id: row.material.id, code: row.material.code ?? "", name: row.material.name ?? "" }
+      ? {
+          id: row.material.id,
+          code: stripDeletedSuffix(row.material.code) ?? "",
+          name: row.material.name ?? "",
+        }
       : null,
     originLocation: {
       id: row.originLocation.id ?? "",
-      name: row.originLocation.name ?? "",
+      name: stripDeletedSuffix(row.originLocation.name) ?? "",
     },
     destinationLocation: {
       id: row.destinationLocation.id ?? "",
-      name: row.destinationLocation.name ?? "",
+      name: stripDeletedSuffix(row.destinationLocation.name) ?? "",
     },
     vehicle: {
       id: row.vehicle.id ?? "",
-      plateNumber: row.vehicle.plateNumber ?? "",
+      plateNumber: stripDeletedSuffix(row.vehicle.plateNumber) ?? "",
     },
     driver: {
       id: row.driver.id ?? "",
-      name: row.driver.name ?? "",
+      name: stripDeletedSuffix(row.driver.name) ?? "",
     },
+
     additionalVoucher: row.additionalVoucher?.id
       ? { id: row.additionalVoucher.id, amount: row.additionalVoucher.amount }
       : null,

@@ -1,4 +1,6 @@
-import type { JSX, ReactNode } from "react";
+"use client";
+
+import type { JSX, KeyboardEvent, ReactNode } from "react";
 import { useState, useRef, useEffect } from "react";
 import { Loader2 } from "lucide-react";
 import { useAutocomplete } from "./use-autocomplete";
@@ -50,6 +52,8 @@ export function AutocompleteField<
   const [activeIndex, setActiveIndex] = useState(-1);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
+  const isFocusedRef = useRef(false);
+
   const params: AutocompleteParams<TRow> = {
     query: inputValue,
   };
@@ -66,13 +70,15 @@ export function AutocompleteField<
   const { items, loading } = useAutocomplete<TRow>(params);
 
   useEffect(() => {
-    if (value === "") {
+    if (value === "" && !isFocusedRef.current) {
       setInputValue("");
     }
   }, [value]);
 
   useEffect(() => {
-    setInputValue(initialLabel);
+    if (!isFocusedRef.current) {
+      setInputValue(initialLabel);
+    }
   }, [initialLabel]);
 
   useEffect(() => {
@@ -89,7 +95,7 @@ export function AutocompleteField<
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const handleSelect = (item: TRow) => {
+  const handleSelect = (item: TRow): void => {
     const displayValue = item[displayKey] ? String(item[displayKey]) : "";
     setInputValue(displayValue);
     onChange(item.id, item);
@@ -97,7 +103,7 @@ export function AutocompleteField<
     setActiveIndex(-1);
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>): void => {
     if (!isOpen) return;
 
     if (e.key === "ArrowDown") {
@@ -194,10 +200,14 @@ export function AutocompleteField<
           value={inputValue}
           disabled={disabled}
           placeholder={placeholder}
-          onFocus={() => setIsOpen(true)}
+          onFocus={() => {
+            isFocusedRef.current = true;
+            setIsOpen(true);
+          }}
           onBlur={(e) => {
             const nextTarget = e.relatedTarget;
             if (!(nextTarget instanceof Node) || !wrapperRef.current?.contains(nextTarget)) {
+              isFocusedRef.current = false;
               setIsOpen(false);
             }
           }}

@@ -98,4 +98,26 @@ describe("listService", () => {
     expect(firstItem.created_at).toBe(mockItem.created_at.toISOString());
     expect(response.meta.total).toBe(1);
   });
+
+  it("strips soft delete suffixes from customer.code and plate_number", async () => {
+    mockWorkOrdersList = [
+      {
+        ...mockItem,
+        customer: {
+          ...mockItem.customer,
+          code: "PBI_d_1712345678",
+        },
+        plate_number: "B 9898 AKK_d_1712345678",
+      },
+    ];
+    const response = await listService({
+      page: 1,
+      limit: 20,
+      sort: "created_at",
+      order: "desc",
+    });
+    const item = response.data[0];
+    expect(item?.customer.code).toBe("PBI");
+    expect(item?.plate_number).toBe("B 9898 AKK");
+  });
 });

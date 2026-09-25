@@ -2,7 +2,7 @@ import { db } from "@/db/client";
 import { findDriverById, deleteDriver } from "../master-data.repository";
 import { NotFoundError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
-import { invalidateCacheNamespace } from "@/lib/cache";
+import { invalidateCascadeCache } from "@/lib/cache";
 
 export type DriversDeleteServiceInput = {
   id: string;
@@ -46,7 +46,7 @@ export async function driversDeleteService(
     });
   });
 
-  await invalidateCacheNamespace("mdcache:drivers:*");
+  await invalidateCascadeCache("drivers");
 
   return {
     success: true,

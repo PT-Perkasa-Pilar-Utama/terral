@@ -28,10 +28,12 @@ mock.module("@/modules/audit/audit.service", () => ({
 }));
 
 const mockInvalidateCacheNamespace = mock((_pattern: string) => Promise.resolve());
+const mockInvalidateCascadeCache = mock((_entity: string) => Promise.resolve());
 mock.module("@/lib/cache", () => ({
   getCached: mock(() => Promise.resolve(null)),
   setCached: mock(() => Promise.resolve()),
   invalidateCacheNamespace: mockInvalidateCacheNamespace,
+  invalidateCascadeCache: mockInvalidateCascadeCache,
 }));
 
 let mockCapturedWhereCond: unknown = null;
@@ -91,6 +93,7 @@ describe("customersCreateService", () => {
     mockInsertCustomer.mockClear();
     mockAuditLog.mockClear();
     mockInvalidateCacheNamespace.mockClear();
+    mockInvalidateCascadeCache.mockClear();
   });
 
   const validPayload = {
@@ -160,7 +163,7 @@ describe("customersCreateService", () => {
     expect(auditArgs.afterState?.code).toBe("CUST0043");
     expect(auditArgs.afterState?.name).toBe("PT PEMBANGUNAN BERKAH INDONESIA");
 
-    expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:customers:*");
+    expect(mockInvalidateCascadeCache).toHaveBeenCalledWith("customers");
   });
 
   it("starts at CUST0001 if no prior customer codes exist", async () => {
@@ -173,7 +176,7 @@ describe("customersCreateService", () => {
     });
 
     expect(result.code).toBe("CUST0001");
-    expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:customers:*");
+    expect(mockInvalidateCascadeCache).toHaveBeenCalledWith("customers");
   });
 
   it("getNextCustomerCode constructs regex query to filter out soft-deleted/suffixed codes", async () => {

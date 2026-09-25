@@ -2,8 +2,7 @@ import { db } from "@/db/client";
 import { findCustomerById, deleteCustomer } from "../master-data.repository";
 import { NotFoundError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
-
-import { invalidateCacheNamespace } from "@/lib/cache";
+import { invalidateCascadeCache } from "@/lib/cache";
 
 export type CustomersDeleteServiceInput = {
   id: string;
@@ -50,7 +49,7 @@ export async function customersDeleteService(
     };
   });
 
-  await invalidateCacheNamespace("mdcache:customers:*");
+  await invalidateCascadeCache("customers");
 
   return result;
 }

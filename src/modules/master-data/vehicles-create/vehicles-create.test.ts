@@ -32,10 +32,12 @@ mock.module("@/modules/audit/audit.service", () => ({
 }));
 
 const mockInvalidateCacheNamespace = mock((_pattern: string) => Promise.resolve());
+const mockInvalidateCascadeCache = mock((_entity: string) => Promise.resolve());
 mock.module("@/lib/cache", () => ({
   getCached: mock(() => Promise.resolve(null)),
   setCached: mock(() => Promise.resolve()),
   invalidateCacheNamespace: mockInvalidateCacheNamespace,
+  invalidateCascadeCache: mockInvalidateCascadeCache,
 }));
 
 const mockDb = {
@@ -105,6 +107,7 @@ describe("vehiclesCreateService", () => {
     mockInsertVehicle.mockClear();
     mockAuditLog.mockClear();
     mockInvalidateCacheNamespace.mockClear();
+    mockInvalidateCascadeCache.mockClear();
   });
 
   const validPayload = {
@@ -155,5 +158,6 @@ describe("vehiclesCreateService", () => {
     expect(result.volume_m3).toBe(25.568);
     expect(mockInsertVehicle.mock.calls).toHaveLength(1);
     expect(mockAuditLog.mock.calls).toHaveLength(1);
+    expect(mockInvalidateCascadeCache).toHaveBeenCalledWith("vehicles");
   });
 });

@@ -83,9 +83,10 @@ Set-Cookie: terral_access=<token>; HttpOnly; Secure; SameSite=Strict; Max-Age=36
 
 Errors:
 
-| Code           | HTTP | Condition                              |
-| -------------- | ---- | -------------------------------------- |
-| `UNAUTHORIZED` | 401  | Cookie absent, expired, or blacklisted |
+| Code              | HTTP | Condition                                                                                                     |
+| ----------------- | ---- | ------------------------------------------------------------------------------------------------------------- |
+| `UNAUTHORIZED`    | 401  | Cookie absent, expired, malformed, or blacklisted (force-logout / user-deleted / password-change)             |
+| `SESSION_REVOKED` | 401  | Session revoked because user logged in from another device/browser (single-session kick per AC-15 / BE-CR-26) |
 
 ## POST /auth/logout
 

@@ -15,6 +15,7 @@ import {
 } from "@/db/schema";
 import { eq, and, or, desc, gte, lte, inArray, sql, ilike } from "drizzle-orm";
 import type { SQL, Column } from "drizzle-orm";
+import { stripDeletedSuffix } from "@/lib/utils";
 import type { AuditListQuery } from "./list/list.schema";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -161,13 +162,23 @@ export async function resolveEntityNames(
   ]);
 
   const nameMap = new Map<string, string>();
-  for (const r of custRows) if (r.id && r.name) nameMap.set(r.id, r.name);
-  for (const r of matRows) if (r.id && r.name) nameMap.set(r.id, r.name);
-  for (const r of locRows) if (r.id && r.name) nameMap.set(r.id, r.name);
-  for (const r of drvRows) if (r.id && r.name) nameMap.set(r.id, r.name);
-  for (const r of splRows) if (r.id && r.name) nameMap.set(r.id, r.name);
-  for (const r of catRows) if (r.id && r.name) nameMap.set(r.id, r.name);
-  for (const r of vehRows) if (r.id && r.plateNumber) nameMap.set(r.id, r.plateNumber);
+  const addRows = (
+    rows: Array<{ id: string | null; name?: string | null; plateNumber?: string | null }>,
+  ) => {
+    for (const r of rows) {
+      const id = r.id;
+      const val = r.name ?? r.plateNumber;
+      if (id && val) nameMap.set(id, stripDeletedSuffix(val));
+    }
+  };
+
+  addRows(custRows);
+  addRows(matRows);
+  addRows(locRows);
+  addRows(drvRows);
+  addRows(splRows);
+  addRows(catRows);
+  addRows(vehRows);
   return nameMap;
 }
 

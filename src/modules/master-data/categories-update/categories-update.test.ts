@@ -23,10 +23,12 @@ mock.module("@/modules/audit/audit.service", () => ({
 }));
 
 const mockInvalidateCacheNamespace = mock((_pattern: string) => Promise.resolve());
+const mockInvalidateCascadeCache = mock((_entity: string) => Promise.resolve());
 mock.module("@/lib/cache", () => ({
   getCached: mock(() => Promise.resolve(null)),
   setCached: mock(() => Promise.resolve()),
   invalidateCacheNamespace: mockInvalidateCacheNamespace,
+  invalidateCascadeCache: mockInvalidateCascadeCache,
 }));
 
 let selectCalls = 0;
@@ -85,6 +87,7 @@ describe("categoriesUpdateService", () => {
     mockUpdateCategory.mockClear();
     mockAuditLog.mockClear();
     mockInvalidateCacheNamespace.mockClear();
+    mockInvalidateCascadeCache.mockClear();
   });
 
   const patchPayload = {
@@ -137,6 +140,6 @@ describe("categoriesUpdateService", () => {
 
     expect(mockUpdateCategory.mock.calls).toHaveLength(1);
     expect(mockAuditLog.mock.calls).toHaveLength(1);
-    expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:categories:*");
+    expect(mockInvalidateCascadeCache).toHaveBeenCalledWith("categories");
   });
 });

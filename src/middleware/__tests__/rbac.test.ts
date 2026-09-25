@@ -44,6 +44,7 @@ mock.module("@/lib/redis", () => ({
 const { withRbac, withHealthAuth, withAccessKeyAuth } = await import("@/middleware/rbac");
 const { signAccessToken, resetJwtKeyCache } = await import("@/lib/jwt");
 const { jsonOk } = await import("@/lib/http");
+const { config } = await import("@/lib/config");
 
 resetJwtKeyCache();
 
@@ -162,7 +163,7 @@ describe("withHealthAuth", () => {
     const route = withHealthAuth(innerHandler);
 
     const req = new Request("https://example.test/api/v1/health", {
-      headers: { "x-health-access-key": "dev-health-access-key" },
+      headers: { "x-health-access-key": config.HEALTH_ACCESS_KEY },
     });
 
     const res = await route(
@@ -178,7 +179,9 @@ describe("withHealthAuth", () => {
     const innerHandler = mock(async () => jsonOk({ health: "ok" }));
     const route = withHealthAuth(innerHandler);
 
-    const req = new Request("https://example.test/api/v1/health?access_key=dev-health-access-key");
+    const req = new Request(
+      `https://example.test/api/v1/health?access_key=${config.HEALTH_ACCESS_KEY}`,
+    );
 
     const res = await route(
       req as unknown as Parameters<typeof route>[0],
@@ -259,7 +262,7 @@ describe("withAccessKeyAuth", () => {
     const route = withAccessKeyAuth(innerHandler);
 
     const req = new Request("https://example.test/api/v1/docs", {
-      headers: { "x-docs-access-key": "dev-docs-access-key" },
+      headers: { "x-docs-access-key": config.DOCS_ACCESS_KEY },
     });
 
     const res = await route(
@@ -275,7 +278,9 @@ describe("withAccessKeyAuth", () => {
     const innerHandler = mock(async () => jsonOk({ docs: "ok" }));
     const route = withAccessKeyAuth(innerHandler);
 
-    const req = new Request("https://example.test/api/v1/docs?access_key=dev-docs-access-key");
+    const req = new Request(
+      `https://example.test/api/v1/docs?access_key=${config.DOCS_ACCESS_KEY}`,
+    );
 
     const res = await route(
       req as unknown as Parameters<typeof route>[0],

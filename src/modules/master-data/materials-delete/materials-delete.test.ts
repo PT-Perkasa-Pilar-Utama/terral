@@ -18,10 +18,12 @@ mock.module("@/modules/audit/audit.service", () => ({
 }));
 
 const mockInvalidateCacheNamespace = mock((_pattern: string) => Promise.resolve());
+const mockInvalidateCascadeCache = mock((_entity: string) => Promise.resolve());
 mock.module("@/lib/cache", () => ({
   getCached: mock(() => Promise.resolve(null)),
   setCached: mock(() => Promise.resolve()),
   invalidateCacheNamespace: mockInvalidateCacheNamespace,
+  invalidateCascadeCache: mockInvalidateCascadeCache,
 }));
 
 const mockDb = {
@@ -65,6 +67,7 @@ describe("materialsDeleteService", () => {
     mockDeleteMaterial.mockClear();
     mockAuditLog.mockClear();
     mockInvalidateCacheNamespace.mockClear();
+    mockInvalidateCascadeCache.mockClear();
   });
 
   it("throws NotFoundError if material is missing", async () => {
@@ -114,6 +117,6 @@ describe("materialsDeleteService", () => {
       code: "SCR-B_d_jpt6x5kw",
     });
 
-    expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:materials:*");
+    expect(mockInvalidateCascadeCache).toHaveBeenCalledWith("materials");
   });
 });

@@ -2,7 +2,7 @@ import { db } from "@/db/client";
 import { findVehicleById, deleteVehicle } from "../master-data.repository";
 import { NotFoundError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
-import { invalidateCacheNamespace } from "@/lib/cache";
+import { invalidateCascadeCache } from "@/lib/cache";
 
 export type VehiclesDeleteServiceInput = {
   id: string;
@@ -51,7 +51,7 @@ export async function vehiclesDeleteService(
     });
   });
 
-  await invalidateCacheNamespace("mdcache:vehicles:*");
+  await invalidateCascadeCache("vehicles");
 
   return {
     success: true,

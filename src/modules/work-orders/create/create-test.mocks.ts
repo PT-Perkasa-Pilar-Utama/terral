@@ -122,6 +122,7 @@ mock.module("@/lib/cache", () => ({
   getCached: mock(() => Promise.resolve(null)),
   setCached: mock(() => Promise.resolve()),
   invalidateCacheNamespace: mockInvalidateCacheNamespace,
+  invalidateCascadeCache: mock(() => Promise.resolve()),
 }));
 
 function getTableName(table: unknown): string {

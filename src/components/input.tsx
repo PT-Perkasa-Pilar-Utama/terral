@@ -1,5 +1,7 @@
+"use client";
+
 import type { InputHTMLAttributes, ReactNode, JSX } from "react";
-import { forwardRef } from "react";
+import { forwardRef, useEffect, useRef } from "react";
 
 export type InputProps = {
   label?: ReactNode;
@@ -8,6 +10,11 @@ export type InputProps = {
   layout?: "vertical" | "horizontal";
   disabledTooltip?: string | undefined;
 } & InputHTMLAttributes<HTMLInputElement>;
+
+const nativeInputValueSetter =
+  typeof window !== "undefined"
+    ? Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value")?.set
+    : undefined;
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   (
@@ -21,9 +28,38 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       disabledTooltip,
       ...props
     },
-    ref,
+    forwardedRef,
   ): JSX.Element => {
     const isHorizontal = layout === "horizontal";
+    const internalRef = useRef<HTMLInputElement | null>(null);
+    const hasSyncedRef = useRef(false);
+
+    const valuePropRef = useRef(props.value);
+    valuePropRef.current = props.value;
+
+    const setRefs = (node: HTMLInputElement | null): void => {
+      internalRef.current = node;
+      if (typeof forwardedRef === "function") {
+        forwardedRef(node);
+      } else if (forwardedRef) {
+        forwardedRef.current = node;
+      }
+    };
+
+    useEffect(() => {
+      if (hasSyncedRef.current) return;
+      hasSyncedRef.current = true;
+
+      if (valuePropRef.current === undefined) return;
+
+      const node = internalRef.current;
+      if (!node) return;
+
+      if (valuePropRef.current === "" && node.value !== "" && nativeInputValueSetter) {
+        nativeInputValueSetter.call(node, node.value);
+        node.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    }, []);
 
     return (
       <div
@@ -48,7 +84,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           title={disabled && disabledTooltip ? disabledTooltip : undefined}
         >
           <input
-            ref={ref}
+            ref={setRefs}
             disabled={disabled}
             className={`w-full border rounded px-3 py-2 text-sm transition-colors focus:outline-none focus:ring-1 ${
               error

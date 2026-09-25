@@ -17,10 +17,12 @@ mock.module("@/modules/audit/audit.service", () => ({
 }));
 
 const mockInvalidateCacheNamespace = mock((_pattern: string) => Promise.resolve());
+const mockInvalidateCascadeCache = mock((_entity: string) => Promise.resolve());
 mock.module("@/lib/cache", () => ({
   getCached: mock(() => Promise.resolve(null)),
   setCached: mock(() => Promise.resolve()),
   invalidateCacheNamespace: mockInvalidateCacheNamespace,
+  invalidateCascadeCache: mockInvalidateCascadeCache,
 }));
 
 const mockDb = {
@@ -52,6 +54,7 @@ describe("driversImportService", () => {
     mockInsertDriver.mockClear();
     mockAuditLog.mockClear();
     mockInvalidateCacheNamespace.mockClear();
+    mockInvalidateCascadeCache.mockClear();
     mockFindDriverResult = null;
   });
 
@@ -74,12 +77,12 @@ describe("driversImportService", () => {
     expect(result.imported).toBe(1);
     expect(mockInsertDriver).toHaveBeenCalledTimes(1);
     expect(mockAuditLog).toHaveBeenCalledTimes(1);
-    expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:drivers:*");
+    expect(mockInvalidateCascadeCache).toHaveBeenCalledWith("drivers");
   });
 
   it("throws BadRequestError on empty file", async () => {
     const buffer = await exportToExcel("Sheet1", [], []);
-    expect(
+    await expect(
       driversImportService({
         fileBuffer: buffer,
         actorId: "admin-uuid",
@@ -97,7 +100,7 @@ describe("driversImportService", () => {
       },
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
-    expect(
+    await expect(
       driversImportService({
         fileBuffer: buffer,
         actorId: "admin-uuid",
@@ -113,7 +116,7 @@ describe("driversImportService", () => {
       { "Kode ID Sopir": "D1", "Nama Sopir": "Driver Two" },
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
-    expect(
+    await expect(
       driversImportService({
         fileBuffer: buffer,
         actorId: "admin-uuid",
@@ -127,7 +130,7 @@ describe("driversImportService", () => {
     const headers = ["Kode ID Sopir", "Nama Sopir"];
     const data = [{ "Kode ID Sopir": "D1", "Nama Sopir": "Driver One" }];
     const buffer = await exportToExcel("Sheet1", headers, data);
-    expect(
+    await expect(
       driversImportService({
         fileBuffer: buffer,
         actorId: "admin-uuid",

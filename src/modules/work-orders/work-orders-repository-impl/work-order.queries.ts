@@ -13,6 +13,7 @@ import type { WorkOrderRow } from "@/db/schema";
 import { eq, and, ne, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { UnprocessableEntityError } from "@/lib/errors";
+import { stripDeletedSuffix } from "@/lib/utils";
 import type { Tx, QueryClient, NewWorkOrder, WorkOrderDetailRepositoryRow } from "./types";
 
 export async function checkDeliveryNoteNumberExists(
@@ -217,33 +218,34 @@ export async function findWorkOrderDetailById(
     vehicleType: row.vehicleType,
     customer: {
       id: row.customer.id ?? "",
-      code: row.customer.code ?? "",
+      code: stripDeletedSuffix(row.customer.code) ?? "",
       name: row.customer.name ?? "",
     },
     material:
       row.material && row.material.id
         ? {
             id: row.material.id,
-            code: row.material.code ?? "",
+            code: stripDeletedSuffix(row.material.code) ?? "",
             name: row.material.name ?? "",
           }
         : null,
     originLocation: {
       id: row.originLocation.id ?? "",
-      name: row.originLocation.name ?? "",
+      name: stripDeletedSuffix(row.originLocation.name) ?? "",
     },
     destinationLocation: {
       id: row.destinationLocation.id ?? "",
-      name: row.destinationLocation.name ?? "",
+      name: stripDeletedSuffix(row.destinationLocation.name) ?? "",
     },
     vehicle: {
       id: row.vehicle.id ?? "",
-      plateNumber: row.vehicle.plateNumber ?? "",
+      plateNumber: stripDeletedSuffix(row.vehicle.plateNumber) ?? "",
     },
     driver: {
       id: row.driver.id ?? "",
-      name: row.driver.name ?? "",
+      name: stripDeletedSuffix(row.driver.name) ?? "",
     },
+
     primaryVoucher:
       row.primaryVoucher && row.primaryVoucher.id
         ? {

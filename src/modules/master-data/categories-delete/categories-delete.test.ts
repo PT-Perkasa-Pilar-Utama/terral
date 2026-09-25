@@ -21,10 +21,12 @@ mock.module("@/modules/audit/audit.service", () => ({
 }));
 
 const mockInvalidateCacheNamespace = mock((_pattern: string) => Promise.resolve());
+const mockInvalidateCascadeCache = mock((_entity: string) => Promise.resolve());
 mock.module("@/lib/cache", () => ({
   getCached: mock(() => Promise.resolve(null)),
   setCached: mock(() => Promise.resolve()),
   invalidateCacheNamespace: mockInvalidateCacheNamespace,
+  invalidateCascadeCache: mockInvalidateCascadeCache,
 }));
 
 const mockDb = {
@@ -66,6 +68,7 @@ describe("categoriesDeleteService", () => {
     mockDeleteCategory.mockClear();
     mockAuditLog.mockClear();
     mockInvalidateCacheNamespace.mockClear();
+    mockInvalidateCascadeCache.mockClear();
   });
 
   it("throws NotFoundError if category does not exist or is already inactive", async () => {
@@ -92,6 +95,6 @@ describe("categoriesDeleteService", () => {
 
     expect(mockDeleteCategory.mock.calls).toHaveLength(1);
     expect(mockAuditLog.mock.calls).toHaveLength(1);
-    expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:categories:*");
+    expect(mockInvalidateCascadeCache).toHaveBeenCalledWith("categories");
   });
 });

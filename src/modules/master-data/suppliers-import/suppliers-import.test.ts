@@ -21,10 +21,12 @@ mock.module("@/modules/audit/audit.service", () => ({
 }));
 
 const mockInvalidateCacheNamespace = mock((_pattern: string) => Promise.resolve());
+const mockInvalidateCascadeCache = mock((_entity: string) => Promise.resolve());
 mock.module("@/lib/cache", () => ({
   getCached: mock(() => Promise.resolve(null)),
   setCached: mock(() => Promise.resolve()),
   invalidateCacheNamespace: mockInvalidateCacheNamespace,
+  invalidateCascadeCache: mockInvalidateCascadeCache,
 }));
 
 const mockDb = {
@@ -69,6 +71,7 @@ describe("suppliersImportService", () => {
     mockInsertSupplier.mockClear();
     mockAuditLog.mockClear();
     mockInvalidateCacheNamespace.mockClear();
+    mockInvalidateCascadeCache.mockClear();
     mockFindSupplierResult = null;
     mockFindCategoryResult = null;
   });
@@ -94,12 +97,12 @@ describe("suppliersImportService", () => {
     expect(result.imported).toBe(1);
     expect(mockInsertSupplier).toHaveBeenCalledTimes(1);
     expect(mockAuditLog).toHaveBeenCalledTimes(1);
-    expect(mockInvalidateCacheNamespace).toHaveBeenCalledWith("mdcache:suppliers:*");
+    expect(mockInvalidateCascadeCache).toHaveBeenCalledWith("suppliers");
   });
 
   it("throws BadRequestError on empty file", async () => {
     const buffer = await exportToExcel("Sheet1", [], []);
-    expect(
+    await expect(
       suppliersImportService({
         fileBuffer: buffer,
         actorId: "admin-uuid",
@@ -118,7 +121,7 @@ describe("suppliersImportService", () => {
       },
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
-    expect(
+    await expect(
       suppliersImportService({
         fileBuffer: buffer,
         actorId: "admin-uuid",
@@ -134,7 +137,7 @@ describe("suppliersImportService", () => {
       { "Nama Pemasok": "PT A", "Kategori Pemasok": "Perusahaan", "Inisial Pemasok": "B" },
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
-    expect(
+    await expect(
       suppliersImportService({
         fileBuffer: buffer,
         actorId: "admin-uuid",
@@ -150,7 +153,7 @@ describe("suppliersImportService", () => {
       { "Nama Pemasok": "PT A", "Kategori Pemasok": "NonExistent", "Inisial Pemasok": "A" },
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
-    expect(
+    await expect(
       suppliersImportService({
         fileBuffer: buffer,
         actorId: "admin-uuid",
@@ -167,7 +170,7 @@ describe("suppliersImportService", () => {
       { "Nama Pemasok": "PT A", "Kategori Pemasok": "Perusahaan", "Inisial Pemasok": "A" },
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
-    expect(
+    await expect(
       suppliersImportService({
         fileBuffer: buffer,
         actorId: "admin-uuid",

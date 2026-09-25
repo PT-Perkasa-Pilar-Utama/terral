@@ -8,7 +8,7 @@ import {
 } from "../master-data.repository";
 import { ConflictError, ValidationError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
-import { invalidateCacheNamespace } from "@/lib/cache";
+import { invalidateCascadeCache } from "@/lib/cache";
 import type { TravelAllowanceRatesCreateRequest } from "./travel-allowance-rates-create.schema";
 import type { TravelAllowanceRate } from "../master-data.schema";
 
@@ -132,7 +132,7 @@ export async function travelAllowanceRatesCreateService(
     };
   });
 
-  await invalidateCacheNamespace("mdcache:travel-allowance-rates:*");
+  await invalidateCascadeCache("travel-allowance-rates");
 
   return result;
 }
