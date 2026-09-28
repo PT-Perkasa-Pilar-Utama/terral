@@ -1,7 +1,7 @@
 /**
  * Docker healthcheck script.
  *
- * Runs inside the container via `bun dist/db/../healthcheck.js` (bundled at
+ * Runs inside the container via `bun dist/healthcheck.js` (bundled at
  * build time). Exits 0 when the app responds 2xx on /api/v1/health, 1
  * otherwise — which is exactly what Docker's HEALTHCHECK directive expects.
  */
