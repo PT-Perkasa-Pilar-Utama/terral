@@ -8,16 +8,16 @@ List audit log entries. Backs the Audit Trail page (AC-14.01, AC-14.02, AC-14.03
 
 Query parameters:
 
-| Param       | Type   | Description                                                                                                                                                                      |
-| ----------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `module`    | string | `work_orders`, `master_data`, `auth`, `storage`, `documents`. Defaults to all.                                                                                                   |
-| `action`    | string | `create`, `update`, `delete`, `submit`, `process`, `reprint_voucher`, `redeem_voucher`, `add_additional_allowance`, `audit_export`, `import`, `login`, `logout`, `force_logout`. |
-| `record_id` | string | Exact match on `entity_id` (UUID) or on related `work_order_number` / `display_number`.                                                                                          |
-| `date_from` | date   | Inclusive (`YYYY-MM-DD`)                                                                                                                                                         |
-| `date_to`   | date   | Inclusive (`YYYY-MM-DD`)                                                                                                                                                         |
-| `user_id`   | uuid   | Filter by actor                                                                                                                                                                  |
-| `page`      | int    | Default `1`                                                                                                                                                                      |
-| `limit`     | int    | Default `10`, max `100`                                                                                                                                                          |
+| Param       | Type   | Description                                                                                                                                                                                       |
+| ----------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `module`    | string | `work_orders`, `master_data`, `auth`, `storage`, `documents`, `reporting`. Defaults to all.                                                                                                       |
+| `action`    | string | `create`, `update`, `delete`, `submit`, `process`, `reprint_voucher`, `redeem_voucher`, `add_additional_allowance`, `audit_export`, `report_export`, `import`, `login`, `logout`, `force_logout`. |
+| `record_id` | string | Exact match on `entity_id` (UUID) or on related `work_order_number` / `display_number`.                                                                                                           |
+| `date_from` | date   | Inclusive (`YYYY-MM-DD`)                                                                                                                                                                          |
+| `date_to`   | date   | Inclusive (`YYYY-MM-DD`)                                                                                                                                                                          |
+| `user_id`   | uuid   | Filter by actor                                                                                                                                                                                   |
+| `page`      | int    | Default `1`                                                                                                                                                                                       |
+| `limit`     | int    | Default `10`, max `100`                                                                                                                                                                           |
 
 Response 200:
 

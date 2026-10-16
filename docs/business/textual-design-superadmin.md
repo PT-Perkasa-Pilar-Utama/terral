@@ -1031,3 +1031,129 @@ _(Default sort: Ascending)_
 - **Update Side Modal ("Edit Kategori"):** Pre-filled with existing data. Notification success: "Kategori berhasil diperbaharui".
 - **Delete Confirmation:** "Apa Anda yakin ingin menghapus kategori ini?" with "Iya, Hapus" and "Batal". Notification success: "Kategori berhasil dihapus". (Supports soft-delete: Menambahkan kembali data yang sama setelah dihapus akan membuat baris data baru, bukan me-restore data lama).
 - **Import:** Select Excel file (max 5 MB). Similar validations to Lokasi. (Duplicate checked by: Nama Kategori). Notification success: "Kategori baru berhasil ditambahkan".
+
+---
+
+## Reporting — Sidebar Menu (Superadmin only)
+
+**Spec:** `acceptance-criteria-breakdown/acceptance-criteria-sprint-5.md` (US-R01–US-R32).
+
+> Note: Deliberate decisions vs the raw ACs. (1) Column sorting (US-R31) is available but **only on non-relational columns** (TANGGAL, NO. DO BDS, NO. S/J BDS, QTY, UANG JALAN); the joined master-data name columns and NOPOL are not sortable, to avoid heavy join-sorts. (2) Loading uses the **standard list/master-data loading spinner** (Export button disabled while loading), not the "Loading Percentage" progress bar in the access ACs. (3) Pagination is fixed at **10 rows per page** (not customizable). (4) Export filename uses underscores (`Rekapitulasi_<Page>_<YYYYMMDD>_<HHMM>.xlsx`). (5) The report filter/column is labeled **"Kategori Kendaraan"** (not "Jenis Kendaraan") because its values are vehicle categories (DT TRONTON, etc.); "Jenis Kendaraan" stays the SPK form's internal/external field. The BA sheet still shows the progress bar, the space-separated filename, and the "Jenis Kendaraan" label; BA to reconcile those ACs.
+
+Sidebar "Reporting" group (menu label stays "Reporting"; page labels read "Rekapitulasi"):
+
+- **Rekapitulasi Pembelian** → "Rekapitulasi Pembelian Jasa Angkut", "Rekapitulasi Pembelian Material"
+- **Rekapitulasi Penjualan** → "Rekapitulasi Penjualan Jasa Angkut", "Rekapitulasi Penjualan Material"
+- **Rekapitulasi Uang Jalan**
+
+This sprint covers all **five** pages (BA v2 added Penjualan Jasa Angkut and Uang Jalan). The full layout is documented under **Rekapitulasi Pembelian Jasa Angkut**; the other four are described as deltas. Behaviour common to all five (data source, date validation, cascading, column auto-hide, dropdown, export) lives in **Aturan Umum Reporting** below.
+
+---
+
+## Rekapitulasi Pembelian Jasa Angkut Page (Superadmin only)
+
+**Pre-condition:** User clicks "Rekapitulasi Pembelian Jasa Angkut" from the sidebar.
+
+**Page title:** "Rekapitulasi Pembelian Jasa Angkut"
+
+### Loading
+
+Same loading behaviour as the master-data list pages (standard loading state while the table fetches; no bespoke progress bar). The "Export Report" button is enabled once the table has finished loading (see Aturan Umum Reporting).
+
+### Filter Bar
+
+- **Tanggal** — date-range picker. Default: current calendar month (day 1 to today). Rules in Aturan Umum Reporting.
+- **Nama Pemasok** — searchable autocomplete (list can be large). Default: semua.
+- **Lokasi Asal** — searchable autocomplete. Default: semua.
+- **Lokasi Tujuan** — searchable autocomplete. Default: semua.
+- **Kategori Kendaraan** — plain multi-select dropdown (small fixed category list, no search needed). Default: semua.
+
+Filter input rule (see Aturan Umum Reporting): large master lists use a searchable autocomplete; the small Kategori Kendaraan list uses a plain dropdown.
+
+Cascading order: Tanggal → Nama Pemasok → Lokasi Asal → Lokasi Tujuan (Kategori Kendaraan filters NOPOL).
+
+### Table
+
+**Columns:** NO | TANGGAL | NAMA PEMASOK | ASAL | TUJUAN | NO. S/J BDS | NOPOL | NAMA MATERIAL | QTY (TON) | QTY (M3) | HARSAT | DPP | PPN | TOTAL
+
+Sortable only on non-relational columns (TANGGAL, NO. S/J BDS, QTY (TON), QTY (M3), and financials once sourced); the name columns (NAMA PEMASOK, NAMA MATERIAL) and NOPOL are not sortable. Default order TANGGAL oldest first. 10 rows per page; Total row below the table. (`PPH21/23` was removed in BA v2.)
+
+- **Baris "Total":** sums QTY (TON), QTY (M3), DPP, PPN, TOTAL over the currently filtered rows (recalculates on every filter change).
+- **"Export Report"** button and **Pagination** (same component as existing list pages).
+
+**Column auto-hide (per MRTM):** NAMA PEMASOK, ASAL, and TUJUAN collapse when their filter resolves to a single value; NOPOL is always shown. Full matrix: [MRTM Kolom Tabel](acceptance-criteria-breakdown/mrtm-table-columns.md).
+
+---
+
+## Rekapitulasi Pembelian Material Page (Superadmin only)
+
+**Pre-condition:** User clicks "Rekapitulasi Pembelian Material" from the sidebar.
+
+**Page title:** "Rekapitulasi Pembelian Material"
+
+Same layout as Rekapitulasi Pembelian Jasa Angkut, with these differences:
+
+- **Filter Bar:** Tanggal | Nama Pemasok | Nama Material (no Lokasi Asal/Tujuan, no Kategori Kendaraan). All dropdowns default: semua. Cascading order: Tanggal → Nama Pemasok → Nama Material.
+- **Columns:** NO | TANGGAL | NAMA PEMASOK | NO. DO BDS | NO. S/J BDS | NOPOL | NAMA MATERIAL | QTY (TON) | QTY (M3) | HARSAT | DPP | PPN | TOTAL — adds **NO. DO BDS**; drops ASAL and TUJUAN.
+- **Column auto-hide (per MRTM):** NAMA PEMASOK and NAMA MATERIAL collapse when their filter resolves to a single value.
+
+---
+
+## Rekapitulasi Penjualan Material Page (Superadmin only)
+
+**Pre-condition:** User clicks "Rekapitulasi Penjualan Material" from the sidebar.
+
+**Page title:** "Rekapitulasi Penjualan Material"
+
+Same layout as Rekapitulasi Pembelian Jasa Angkut, with these differences:
+
+- **Filter Bar:** Tanggal | Nama Pelanggan | Kategori Kendaraan | Nama Material. All dropdowns default: semua. Cascading order: Tanggal → Nama Pelanggan → (Kategori Kendaraan, Nama Material).
+- **Columns:** NO | TANGGAL | NAMA PELANGGAN | NO. S/J BDS | NOPOL | NAMA MATERIAL | QTY (TON) | QTY (M3) | HARSAT | DPP | PPN | TOTAL — NAMA PELANGGAN replaces NAMA PEMASOK; no ASAL/TUJUAN.
+- **Column auto-hide (per MRTM):** by the value counts of Nama Pelanggan (per the sale matrix). Full matrix: [MRTM Kolom Tabel](acceptance-criteria-breakdown/mrtm-table-columns.md).
+
+---
+
+## Rekapitulasi Penjualan Jasa Angkut Page (Superadmin only)
+
+**Pre-condition:** User clicks "Rekapitulasi Penjualan Jasa Angkut" from the sidebar.
+
+**Page title:** "Rekapitulasi Penjualan Jasa Angkut"
+
+Same layout as Rekapitulasi Pembelian Jasa Angkut, with these differences:
+
+- **Filter Bar:** Tanggal | Nama Pelanggan | Lokasi Asal | Lokasi Tujuan | Kategori Kendaraan. All dropdowns default: semua. Cascading order: Tanggal → Nama Pelanggan → Lokasi Asal → Lokasi Tujuan (Kategori Kendaraan filters NOPOL).
+- **Columns:** NO | TANGGAL | NAMA PELANGGAN | ASAL | TUJUAN | NO. S/J BDS | NOPOL | NAMA MATERIAL | QTY (TON) | QTY (M3) | HARSAT | DPP | PPN | TOTAL — like Pembelian Jasa Angkut but NAMA PELANGGAN replaces NAMA PEMASOK.
+- **Column auto-hide (per MRTM):** NAMA PELANGGAN, ASAL, and TUJUAN collapse when their filter resolves to a single value; NOPOL always shown.
+
+---
+
+## Rekapitulasi Uang Jalan Page (Superadmin only)
+
+**Pre-condition:** User clicks "Rekapitulasi Uang Jalan" from the sidebar.
+
+**Page title:** "Rekapitulasi Uang Jalan"
+
+Same layout as Rekapitulasi Pembelian Jasa Angkut, with these differences:
+
+- **Filter Bar:** Tanggal | Nama Sopir | Kategori Kendaraan | Lokasi Asal | Lokasi Tujuan. All dropdowns default: semua.
+- **Columns:** NO | TANGGAL | NAMA SOPIR | NOPOL | KATEGORI KENDARAAN | NO. S/J BDS | NAMA MATERIAL | ASAL | TUJUAN | UANG JALAN — no QTY and no purchase/sale financial columns; KATEGORI KENDARAAN is a visible column here.
+- **Baris "Total":** sums **UANG JALAN** only.
+- **Real data:** the `"UANG JALAN"` value comes from the SPK's `travel_allowance_amount`, which exists today, so this report is not blocked by the next-phase finance module (unlike the four purchase/sale reports).
+
+---
+
+## Aturan Umum Reporting
+
+Applies to all five reporting pages above.
+
+- **Data source:** only SPK with status **done** appear. The TANGGAL column shows the **Tanggal SPK**.
+- **Empty values:** on the four purchase/sale reports, rows not yet filled show "-" for every financial column (HARSAT, DPP, PPN, TOTAL) pending the finance module. The Uang Jalan report's UANG JALAN column is sourced today.
+- **Row order & sorting:** default TANGGAL, oldest → newest. The user may click to sort, but **only non-relational columns** (TANGGAL, NO. DO BDS, NO. S/J BDS, QTY (TON), QTY (M3), UANG JALAN, and financials once sourced). The joined name columns (NAMA PEMASOK, NAMA PELANGGAN, NAMA SOPIR, NAMA MATERIAL, ASAL, TUJUAN, KATEGORI KENDARAAN) and NOPOL are not sortable.
+- **Pagination:** fixed at **10 rows per page** (not customizable, unlike the master-data lists). The Total row is shown **below** the table.
+- **Filter input:** large master lists (Nama Pemasok, Nama Pelanggan, Nama Material, Nama Sopir, Lokasi Asal, Lokasi Tujuan) use a searchable autocomplete (server-backed); the small Kategori Kendaraan list uses a plain multi-select dropdown.
+- **Total row:** always recalculated from the currently displayed (filtered) rows.
+- **Date range (Tanggal picker):** only the last 62 days are enabled (older dates are not clickable); month navigation via `<` / `>`. Max span 62 days; a single day (start = end) is allowed, both bounds inclusive. End earlier than start → message "Tanggal akhir tidak boleh lebih awal dari tanggal awal". Range with no transactions → "Data tidak ditemukan".
+- **Cascading filters:** changing a parent filter resets every descendant filter to its default; a child dropdown is disabled (nonaktif) until its parent holds a value. Detailed order matrix: [MRTM Urutan Filter](acceptance-criteria-breakdown/mrtm-filter-order.md).
+- **Column auto-hide:** a filter whose selection resolves to one value labels as "<nama> (SATU)" and its matching table column is hidden; otherwise the label reads "BEBERAPA / SEMUA <...>" and the column stays. NOPOL is never hidden.
+- **Filter dropdown:** contains a search bar, a "Semua <entity>" option, and the currently selected values as chips each with a ✕ (silang) to deselect. Removing the last selection returns the filter to "BEBERAPA / SEMUA". Search is partial/substring match, per-word (tokenized).
+- **Export Report:** disabled until the table has finished loading. Downloads `Rekapitulasi_<Page>_<YYYYMMDD>_<HHMM>.xlsx` (underscores between parts, example `Rekapitulasi_Penjualan_Material_20261026_1500.xlsx`) containing: two title rows ("PT. BANGUN DJAJA SENTOSA" and the report name in caps), one header line per active filter ("Tanggal : Semua", "Nama Pemasok : PT X", …), the full table, and the Total row. Honours the active filters and sort, and merges all pages into a single sheet. Excel only this phase (PDF pending re-confirmation).

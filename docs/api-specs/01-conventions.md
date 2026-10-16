@@ -133,10 +133,10 @@ User-facing messages are Bahasa Indonesia. Examples:
 
 ## Role Reference
 
-| Role code     | UI label        | Access level                                                    |
-| ------------- | --------------- | --------------------------------------------------------------- |
-| `fieldman_1`  | `"Fieldman 1"`  | `"Create SPK"`, print, reprint, edit Ongoing within field scope |
-| `fieldman_2`  | `"Fieldman 2"`  | `"Selesai"`, `"Proses SPK"`, edit Section II and III            |
-| `super_admin` | `"Super Admin"` | Full edit, `"Uang Jalan Tambahan"`, Audit Trail, Master Data    |
+| Role code     | UI label        | Access level                                                            |
+| ------------- | --------------- | ----------------------------------------------------------------------- |
+| `fieldman_1`  | `"Fieldman 1"`  | `"Create SPK"`, print, reprint, edit Ongoing within field scope         |
+| `fieldman_2`  | `"Fieldman 2"`  | `"Selesai"`, `"Proses SPK"`, edit Section II and III                    |
+| `super_admin` | `"Super Admin"` | Full edit, `"Uang Jalan Tambahan"`, Audit Trail, Master Data, Reporting |
 
 Post-login landing page for all roles: `/work-orders/ongoing`.
