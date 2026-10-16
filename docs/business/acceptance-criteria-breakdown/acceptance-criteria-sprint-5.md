@@ -182,8 +182,10 @@ Then sistem menampilkan kolom 'Tanggal' dengan value 'Tanggal SPK'
 Given saya adalah superadmin
   And saya sudah berhasil login
 When saya klik sub sub menu 'Rekapitulasi Pembelian Jasa Angkut'
-Then sistem menampilkan nilai "-" untuk semua baris mulai dari "HARSAT" hingga "TOTAL"
+Then sistem menampilkan nilai "-" untuk semua baris mulai dari "HARSAT" hingga ""
 ```
+
+> Note: BA sheet leaves the closing column name blank ("hingga \"\""). Carried verbatim pending BA clarification; sibling AC in other reports (e.g. AC-R19.06) reads "hingga \"TOTAL\"".
 
 ## US-R02 — Filter data di laman Rekapitulasi Pembelian jasa angkut (Superadmin)
 
@@ -608,8 +610,10 @@ Then sistem menampilkan kolom 'Tanggal' dengan value 'Tanggal SPK'
 Given saya adalah superadmin
   And saya sudah berhasil login
 When saya klik sub sub menu 'Rekapitulasi Pembelian Material'
-Then sistem menampilkan nilai "-" untuk semua baris mulai dari "HARSAT" hingga "TOTAL"
+Then sistem menampilkan nilai "-" untuk semua baris mulai dari "HARSAT" hingga ""
 ```
+
+> Note: BA sheet leaves the closing column name blank ("hingga \"\""). Carried verbatim pending BA clarification; sibling AC in other reports (e.g. AC-R19.06) reads "hingga \"TOTAL\"".
 
 ## US-R08 — Filter data di laman Rekapitulasi Pembelian Material (Superadmin)
 
@@ -978,8 +982,10 @@ Then sistem menampilkan kolom 'Tanggal' dengan value 'Tanggal SPK'
 Given saya adalah superadmin
   And saya sudah berhasil login
 When saya klik sub sub menu 'Rekapitulasi Penjualan Material'
-Then sistem menampilkan nilai "-" untuk semua baris mulai dari "HARSAT" hingga "TOTAL"
+Then sistem menampilkan nilai "-" untuk semua baris mulai dari "HARSAT" hingga ""
 ```
+
+> Note: BA sheet leaves the closing column name blank ("hingga \"\""). Carried verbatim pending BA clarification; sibling AC in other reports (e.g. AC-R19.06) reads "hingga \"TOTAL\"".
 
 ## US-R14 — Filter data di laman Rekapitulasi Penjualan material (Superadmin)
 
@@ -1824,14 +1830,16 @@ When saya klik sub sub menu 'Rekapitulasi Uang Jalan'
 Then sistem menampilkan kolom 'Tanggal' dengan value 'Tanggal SPK'
 ```
 
-### AC-R25.05 — melihat kolom Uang Jalan selalu terisi
+### AC-R25.05 — melihat data yang masih kosong
 
 ```gherkin
 Given saya adalah superadmin
   And saya sudah berhasil login
 When saya klik sub sub menu 'Rekapitulasi Uang Jalan'
-Then sistem menampilkan kolom 'Uang Jalan' dengan nilai uang jalan SPK, bukan tanda "-"
+Then sistem menampilkan nilai "-" untuk semua baris mulai dari "HARSAT" hingga "TOTAL"
 ```
+
+> Note: BA sheet appears to copy this scenario from the four purchase/sale reports. `Rekapitulasi Uang Jalan` has no HARSAT/DPP/PPN/TOTAL columns (see AC-R25.01/AC-R25.02, `textual-design-superadmin.md`, `api-specs/08-reporting.md`); its only numeric column is `UANG JALAN`, sourced from `travel_allowance_amount`. Carried verbatim pending BA clarification.
 
 ## US-R26 — Filter data di laman Rekapitulasi Uang jalan (Superadmin)
 
