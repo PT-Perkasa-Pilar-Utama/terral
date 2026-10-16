@@ -118,7 +118,6 @@ Then sistem menampilkan laman 'Rekapitulasi Pembelian Jasa Angkut' dengan kompon
     - "DPP" dengan fitur sort
     - "PPN" dengan fitur sort
     - "TOTAL" dengan fitur sort
-  And -
   - Baris "Total" untuk "QTY (TON)", "QTY (M3)", "DPP", "PPN", dan "TOTAL"
   - Tombol "Export Report"
   - Pagination, samakan dengan existing
@@ -154,7 +153,6 @@ Then sistem menampilkan laman 'Rekapitulasi Pembelian Jasa Angkut' dengan kompon
     - "DPP" dengan fitur sort
     - "PPN" dengan fitur sort
     - "TOTAL" dengan fitur sort
-  And -
   - Baris "Total" untuk "QTY (TON)", "QTY (M3)", "DPP", "PPN", dan "TOTAL"
   - Tombol "Export Report"
   - Pagination, samakan dengan existing
@@ -184,7 +182,7 @@ Then sistem menampilkan kolom 'Tanggal' dengan value 'Tanggal SPK'
 Given saya adalah superadmin
   And saya sudah berhasil login
 When saya klik sub sub menu 'Rekapitulasi Pembelian Jasa Angkut'
-Then sistem menampilkan nilai "-" untuk semua baris mulai dari "HARSAT" hingga ""
+Then sistem menampilkan nilai "-" untuk semua baris mulai dari "HARSAT" hingga "TOTAL"
 ```
 
 ## US-R02 — Filter data di laman Rekapitulasi Pembelian jasa angkut (Superadmin)
@@ -549,7 +547,6 @@ Then sistem menampilkan laman 'Rekapitulasi Pembelian Material' dengan komponen:
     - "DPP" dengan fitur sort
     - "PPN" dengan fitur sort
     - "TOTAL" dengan fitur sort
-  And -
   - Baris "Total" untuk "QTY (TON)", "QTY (M3)", "DPP", "PPN", dan "TOTAL"
   - Tombol "Export Report"
   - Pagination, samakan dengan existing
@@ -582,7 +579,6 @@ Then sistem menampilkan laman 'Rekapitulasi Pembelian Material' dengan komponen:
     - "DPP" dengan fitur sort
     - "PPN" dengan fitur sort
     - "TOTAL" dengan fitur sort
-  And -
   - Baris "Total" untuk "QTY (TON)", "QTY (M3)", "DPP", "PPN", dan "TOTAL"
   - Tombol "Export Report"
   - Pagination, samakan dengan existing
@@ -612,7 +608,7 @@ Then sistem menampilkan kolom 'Tanggal' dengan value 'Tanggal SPK'
 Given saya adalah superadmin
   And saya sudah berhasil login
 When saya klik sub sub menu 'Rekapitulasi Pembelian Material'
-Then sistem menampilkan nilai "-" untuk semua baris mulai dari "HARSAT" hingga ""
+Then sistem menampilkan nilai "-" untuk semua baris mulai dari "HARSAT" hingga "TOTAL"
 ```
 
 ## US-R08 — Filter data di laman Rekapitulasi Pembelian Material (Superadmin)
@@ -921,7 +917,6 @@ Then sistem menampilkan laman 'Rekapitulasi Penjualan Material' dengan komponen:
     - "DPP" dengan fitur sort
     - "PPN" dengan fitur sort
     - "TOTAL" dengan fitur sort
-  And -
   - Baris "Total" untuk "QTY (TON)", "QTY (M3)", "DPP", "PPN", dan "TOTAL"
   - Tombol "Export Report"
   - Pagination, samakan dengan existing
@@ -954,7 +949,6 @@ Then sistem menampilkan laman 'Rekapitulasi Penjualan Material' dengan komponen:
     - "DPP" dengan fitur sort
     - "PPN" dengan fitur sort
     - "TOTAL" dengan fitur sort
-  And -
   - Baris "Total" untuk "QTY (TON)", "QTY (M3)", "DPP", "PPN", dan "TOTAL"
   - Tombol "Export Report"
   - Pagination, samakan dengan existing
@@ -984,7 +978,7 @@ Then sistem menampilkan kolom 'Tanggal' dengan value 'Tanggal SPK'
 Given saya adalah superadmin
   And saya sudah berhasil login
 When saya klik sub sub menu 'Rekapitulasi Penjualan Material'
-Then sistem menampilkan nilai "-" untuk semua baris mulai dari "HARSAT" hingga ""
+Then sistem menampilkan nilai "-" untuk semua baris mulai dari "HARSAT" hingga "TOTAL"
 ```
 
 ## US-R14 — Filter data di laman Rekapitulasi Penjualan material (Superadmin)
@@ -1830,13 +1824,13 @@ When saya klik sub sub menu 'Rekapitulasi Uang Jalan'
 Then sistem menampilkan kolom 'Tanggal' dengan value 'Tanggal SPK'
 ```
 
-### AC-R25.05 — melihat data yang masih kosong
+### AC-R25.05 — melihat kolom Uang Jalan selalu terisi
 
 ```gherkin
 Given saya adalah superadmin
   And saya sudah berhasil login
 When saya klik sub sub menu 'Rekapitulasi Uang Jalan'
-Then sistem menampilkan nilai "-" untuk semua baris mulai dari "HARSAT" hingga "TOTAL"
+Then sistem menampilkan kolom 'Uang Jalan' dengan nilai uang jalan SPK, bukan tanda "-"
 ```
 
 ## US-R26 — Filter data di laman Rekapitulasi Uang jalan (Superadmin)
@@ -2266,7 +2260,6 @@ Then sistem mengunduh file 'Rekapitulasi Penjualan Material 20261026 1500.xlsx' 
     - "DPP" dengan fitur sort
     - "PPN" dengan fitur sort
     - "TOTAL" dengan fitur sort
-  And -
   - Baris "Total" untuk "QTY (TON)", "QTY (M3)", "DPP", "PPN", dan "TOTAL"
 ```
 
@@ -2298,7 +2291,6 @@ Then sistem mengunduh file 'Rekapitulasi Pembelian Material 20261026 1500.xlsx' 
     - "DPP" dengan fitur sort
     - "PPN" dengan fitur sort
     - "TOTAL" dengan fitur sort
-  And -
   - Baris "Total" untuk "QTY (TON)", "QTY (M3)", "DPP", "PPN", dan "TOTAL"
 ```
 
@@ -2401,7 +2393,6 @@ Then sistem mengunduh file 'Rekapitulasi Pembelian Material 20261026 1500.xlsx' 
     - "DPP" dengan fitur sort
     - "PPN" dengan fitur sort
     - "TOTAL" dengan fitur sort
-  And -
 ```
 
 > Note: BA added the scope note "untuk semua kolom, filter, dan laman" to this AC. Meaning unconfirmed; carried verbatim pending clarification.
@@ -2435,7 +2426,6 @@ Then sistem mengunduh file 'Rekapitulasi Penjualan Material 20261026 1500.xlsx' 
     - "DPP" dengan fitur sort
     - "PPN" dengan fitur sort
     - "TOTAL" dengan fitur sort
-  And -
   - Baris "Total" untuk "QTY (TON)", "QTY (M3)", "DPP", "PPN", dan "TOTAL"
   - semua halaman disatukan menjadi 1 sheets
 ```
