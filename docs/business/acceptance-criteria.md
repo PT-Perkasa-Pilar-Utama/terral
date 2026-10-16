@@ -652,7 +652,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-R25.02 — mengakses laman Rekapitulasi Uang Jalan, data sudah semua muncul
 - AC-R25.03 — melihat data SPK berstatus done pada tabel Rekapitulasi Penjualan
 - AC-R25.04 — melihat tanggal SPK
-- AC-R25.05 — melihat data yang masih kosong
+- AC-R25.05 — melihat kolom Uang Jalan selalu terisi
 
 ### US-R26 — Filter data di laman Rekapitulasi Uang jalan (Superadmin)
 
