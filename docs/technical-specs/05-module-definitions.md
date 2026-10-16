@@ -335,17 +335,20 @@ Rules:
 
 ## 5.5 Module Inventory
 
-| Service     | Folder                 | Responsibilities                                                                                                       |
-| ----------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Auth        | `modules/auth/`        | Login, logout, refresh, cookie handling                                                                                |
-| Work Orders | `modules/work-orders/` | SPK CRUD, status transitions, work-order-number generation, travel allowance lookup, additional allowance, attachments |
-| Audit       | `modules/audit/`       | Audit log helper (imported by other services), Audit Trail query, XLSX export                                          |
-| Storage     | `modules/storage/`     | S3 upload, presigned download                                                                                          |
-| Documents   | `modules/documents/`   | QR token lifecycle, SPK + voucher print HTML, Cashier scan lookup + redeem, global `"Riwayat Pencairan"` list          |
-| Master Data | `modules/master-data/` | Sub-modules for customers, materials, locations, vehicles, drivers, travel-allowance-rates, users                      |
-| Health      | `modules/health/`      | `/health`, `/health/db`, `/health/redis`, `/health/s3`, `/health/services`                                             |
+| Service     | Folder                 | Responsibilities                                                                                                                                                                                                                                                                       |
+| ----------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Auth        | `modules/auth/`        | Login, logout, refresh, cookie handling                                                                                                                                                                                                                                                |
+| Work Orders | `modules/work-orders/` | SPK CRUD, status transitions, work-order-number generation, travel allowance lookup, additional allowance, attachments                                                                                                                                                                 |
+| Audit       | `modules/audit/`       | Audit log helper (imported by other services), Audit Trail query, XLSX export                                                                                                                                                                                                          |
+| Storage     | `modules/storage/`     | S3 upload, presigned download                                                                                                                                                                                                                                                          |
+| Documents   | `modules/documents/`   | QR token lifecycle, SPK + voucher print HTML, Cashier scan lookup + redeem, global `"Riwayat Pencairan"` list                                                                                                                                                                          |
+| Master Data | `modules/master-data/` | Sub-modules for customers, materials, locations, vehicles, drivers, travel-allowance-rates, users                                                                                                                                                                                      |
+| Reporting   | `modules/reporting/`   | Read-only report queries over `done` SPKs for five `"Rekapitulasi"` reports (pembelian jasa angkut, pembelian material, penjualan material, penjualan jasa angkut, uang jalan), cascading filter-option resolution, Total aggregation, and single-sheet XLSX export. Super Admin only. |
+| Health      | `modules/health/`      | `/health`, `/health/db`, `/health/redis`, `/health/s3`, `/health/services`                                                                                                                                                                                                             |
 
 Master Data sub-modules (e.g. `modules/master-data/customers/`) follow the same root-plus-endpoint-folders layout.
+
+**Reporting** is a deep read module: callers hit a small surface (per-report list, filter-options, export) while the module hides the SPK-join, the `done`-only + date-window scoping, cascading dependency between filters, the `(SATU)` vs `BEBERAPA / SEMUA` column-collapse rule, and Total recomputation. It owns no tables; it reads `work_orders`, `work_order_volumes`, and master data, and reuses the Audit module's XLSX writer for export (writing a `report_export` audit entry per export). Purchase/sale financial columns are emitted empty pending the next-phase finance module; the Uang Jalan report instead shows `work_orders.travel_allowance_amount`, which is sourced today. The full interface (filter contract, date-window validation, column-hide semantics, export shape) is specified in [13-reporting-strategy.md](13-reporting-strategy.md); other docs cite it rather than restate it.
 
 ## 5.6 Work Order Status State Machine
 
@@ -495,4 +498,4 @@ Fieldman 1, Fieldman 2, and Super Admin land on `/work-orders/ongoing` after log
 - `GET /api/v1/health/db`, `/redis`, `/s3` each check one dependency.
 - `GET /api/v1/health/services` returns per-module status. Each module exposes a small `probe()` in its service layer for the aggregator to call.
 
-Health returns HTTP 200 when healthy, HTTP 503 when any critical dependency is unreachable. Full shape in [../api-specs/08-system.md](../api-specs/08-system.md).
+Health returns HTTP 200 when healthy, HTTP 503 when any critical dependency is unreachable. Full shape in [../api-specs/09-system.md](../api-specs/09-system.md).

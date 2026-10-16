@@ -1,0 +1,138 @@
+# 13. Reporting Strategy
+
+The five Sprint 5 report pages (`"Rekapitulasi Pembelian Jasa Angkut"`,
+`"Rekapitulasi Pembelian Material"`, `"Rekapitulasi Penjualan Material"`,
+`"Rekapitulasi Penjualan Jasa Angkut"`, `"Rekapitulasi Uang Jalan"`) share one
+behaviour set: a `done`-only read model, cascading filters that fire on change
+(no submit button), a 62-day date window, filter-driven column auto-hide,
+whitelisted column sorting, recomputed Total rows, and a single-sheet XLSX
+export. This document is the single source of truth for that behaviour. The
+sidebar menu group stays `"Reporting"`; only the page labels read
+`"Rekapitulasi"`. The backend lives in `modules/reporting/`; the read model is
+defined in [06-data-model.md §6.8](06-data-model.md); the Superadmin page design
+is in `../business/textual-design-superadmin.md`; the acceptance criteria are
+`../business/acceptance-criteria-breakdown/acceptance-criteria-sprint-5.md`
+(US-R01–US-R32).
+
+> If a behaviour appears in this document, do **not** repeat it in a card.
+> Cards cite this section. If a decision changes, update this file first and
+> link the PR.
+
+## 13.1 Decision matrix
+
+| Concern           | Decision                                                                                                                                                                                                                                                                                                                      | Rationale                                                                                                                                                                                                            |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rows included     | Only `work_orders.status = 'done'`. `purchase-haulage` additionally includes only external-vehicle SPKs                                                                                                                                                                                                                       | Reporting is a record of completed work; purchase-haulage is buying haulage from an external supplier, so internal-vehicle rows (no supplier) are excluded (AC-R01.04, R07.03, R13.03, R19.03, R25.03; grooming E4). |
+| Date basis        | `work_orders.order_date` (Tanggal SPK), not `created_at`                                                                                                                                                                                                                                                                      | The Tanggal column is the SPK date (AC-R01.05, R07.04, R13.04, R19.04, R25.04).                                                                                                                                      |
+| Filter trigger    | Every filter change re-fetches immediately; there is **no** "Terapkan"/submit button                                                                                                                                                                                                                                          | The AC go straight from "pilih di dropdown" to "sistem menampilkan tabel" (US-R02 etc.).                                                                                                                             |
+| Default row order | Tanggal, oldest to newest                                                                                                                                                                                                                                                                                                     | AC-R31.01.                                                                                                                                                                                                           |
+| Column sorting    | User may sort, but **only non-relational columns**: TANGGAL, NO. DO BDS, NO. S/J BDS, QTY (TON), QTY (M3), UANG JALAN (and HARSAT/DPP/PPN/TOTAL once sourced). The joined master-data name columns (NAMA PEMASOK, NAMA PELANGGAN, NAMA SOPIR, NAMA MATERIAL, ASAL, TUJUAN, KATEGORI KENDARAAN) and NOPOL are **not** sortable | Sorting a joined column over the full filtered set is the expensive case; restrict to columns native to `work_orders` / `work_order_volumes` (grooming E5, US-R31).                                                  |
+| Date default      | Current calendar month, day 1 to today, in Asia/Jakarta                                                                                                                                                                                                                                                                       | AC-R01.02 / R07.01 / R13.01 / R19.02 / R25.02.                                                                                                                                                                       |
+| Date window       | Only the last 62 days selectable; max span 62 days; single day allowed (inclusive); computed in Asia/Jakarta                                                                                                                                                                                                                  | AC-R03.\*, R09.\*, R15.\*, R21.\*, R27.\* (grooming T4).                                                                                                                                                             |
+| Date errors       | End before start -> "Tanggal akhir tidak boleh lebih awal dari tanggal awal"; empty range -> "Data tidak ditemukan"                                                                                                                                                                                                           | AC-R03.05, AC-R03.06.                                                                                                                                                                                                |
+| Filter model      | Cascading: a child dropdown is disabled until its parent holds a value; changing a parent resets all descendants to default AND rescopes the child's options to the parent (the child only lists values that occur under the selected parent)                                                                                 | AC-R04.\*, R10.\*, R16.\*, R22.\*, R28.\*; order matrix in `mrtm-filter-order.md`.                                                                                                                                   |
+| Filter input      | Large master lists (Nama Pemasok, Nama Pelanggan, Nama Material, Nama Sopir, Lokasi Asal, Lokasi Tujuan) use a searchable **autocomplete** (server-backed). The small fixed **Kategori Kendaraan** list uses a plain multi-select dropdown. Tanggal is a date-range picker                                                    | Avoid shipping thousands of options to the browser; small lists do not need search (grooming T5).                                                                                                                    |
+| Filter search     | Per-word tokenized, case-insensitive, substring per word (AC-R06.06). Intended to reuse the UAT card BE-CR-04 `tokenizeSearch`; that CR has not run yet, so reporting implements the same behaviour and consolidates later                                                                                                    | grooming T5.                                                                                                                                                                                                         |
+| Column auto-hide  | A filter resolving to one value labels `<nama> (SATU)` and hides its table column; otherwise `BEBERAPA / SEMUA <...>` and the column shows. NOPOL never hides                                                                                                                                                                 | AC-R05.01, R11.01, R17.01, R23.01, R29.01; matrix in `mrtm-table-columns.md`.                                                                                                                                        |
+| Pagination        | Fixed **10 rows per page**, not customizable (unlike the master-data lists). The Total row is shown **below** the table                                                                                                                                                                                                       | grooming E5, T6.                                                                                                                                                                                                     |
+| Total row         | Recomputed over the full filtered set (not just the page). Empty financial cells show `-`                                                                                                                                                                                                                                     | AC-R02.06, R08.05, R14.06, R20.06, R26.06; grooming T7.                                                                                                                                                              |
+| Financial columns | `HARSAT`, `DPP`, `PPN`, `TOTAL` rendered `-` on the four purchase/sale reports; no source this phase. `PPH21/23` removed in v2                                                                                                                                                                                                | Deferred to the next-phase finance module (AC-R01.06, R07.05, R13.05, R19.06, R25.05; grooming E2).                                                                                                                  |
+| Uang Jalan values | The `UANG JALAN` column and its Total are real (`work_orders.travel_allowance_amount`)                                                                                                                                                                                                                                        | Not a purchase/sale financial; sourced today.                                                                                                                                                                        |
+| Loading           | Standard loading spinner (same as master-data lists); the Export button is disabled while loading. No bespoke progress bar                                                                                                                                                                                                    | grooming E1/T3.                                                                                                                                                                                                      |
+| Export gate       | `"Export Report"` disabled until the table has finished loading                                                                                                                                                                                                                                                               | AC-R32.01.                                                                                                                                                                                                           |
+| Export format     | Single `.xlsx` sheet, all pages merged, two title rows (`PT. BANGUN DJAJA SENTOSA` + report name), filter-value header lines, table, Total row. Filename uses underscores between parts: `Rekapitulasi_<Page>_<YYYYMMDD>_<HHMM>.xlsx`                                                                                         | AC-R32.02–R32.07; grooming T9. PDF export is not in scope (Excel only; PDF pending re-confirmation, grooming E7).                                                                                                    |
+| Export audit      | Every export writes an `audit_logs` row (`module = reporting`, `action = report_export`) with report type + applied filters, in the same transaction as the fetch                                                                                                                                                             | Security: data egress is traced (grooming V1). Same pattern as `audit_export`.                                                                                                                                       |
+
+## 13.2 Per-report filters and columns
+
+Cascading order is left to right; the first filter is always Tanggal.
+
+| Report                | Filters (cascading order)                                               | Auto-hide columns (when filter = one value)                                       |
+| --------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Pembelian Jasa Angkut | Tanggal, Nama Pemasok, Lokasi Asal, Lokasi Tujuan, Kategori Kendaraan   | NAMA PEMASOK, ASAL, TUJUAN (NOPOL always shown; Kategori Kendaraan filters NOPOL) |
+| Pembelian Material    | Tanggal, Nama Pemasok, Nama Material                                    | NAMA PEMASOK, NAMA MATERIAL                                                       |
+| Penjualan Material    | Tanggal, Nama Pelanggan, Kategori Kendaraan, Nama Material              | by value counts of Nama Pelanggan (per MRTM)                                      |
+| Penjualan Jasa Angkut | Tanggal, Nama Pelanggan, Lokasi Asal, Lokasi Tujuan, Kategori Kendaraan | NAMA PELANGGAN, ASAL, TUJUAN (NOPOL always shown)                                 |
+| Uang Jalan            | Tanggal, Nama Sopir, Kategori Kendaraan, Lokasi Asal, Lokasi Tujuan     | per MRTM (NOPOL + KATEGORI KENDARAAN columns always shown)                        |
+
+Each dropdown's option list is fetched lazily from `GET /reporting/{report}/filter-options` when the dropdown opens and re-fetched whenever an ancestor changes; a filter is disabled until every filter earlier in its cascade order holds a value (the first filter after Tanggal is always enabled). The `"Kategori Kendaraan"` filter holds the **vehicle category** (DT TRONTON, etc.) via `vehicles.vehicle_category_id`; the report uses this label, not the SPK form's `"Jenis Kendaraan"` (internal/external `vehicle_type`), to avoid the collision. On the Uang Jalan report, `KATEGORI KENDARAAN` is also a visible (category) column. Uang Jalan columns are distinct: NO, TANGGAL, NAMA SOPIR, NOPOL, KATEGORI KENDARAAN, NO. S/J BDS, NAMA MATERIAL, ASAL, TUJUAN, UANG JALAN (no QTY, no purchase/sale financials). Full column source mapping is in [06-data-model.md §6.8](06-data-model.md).
+
+## 13.3 Request shape
+
+```
+GET /api/v1/reporting/{report}
+  report = purchase-haulage | purchase-material | sale-material | sale-haulage | travel-allowance
+  query:
+    date_from  (date, required)   # inclusive; >= today-62d
+    date_to    (date, required)   # inclusive; date_to >= date_from; (date_to - date_from) <= 62d
+    supplier_id[] | customer_id[] | driver_id[]   # multi-select, per report
+    origin_id[] | destination_id[] | vehicle_category_id[] | material_id[]
+    sort   (enum, optional)       # one of the non-relational sortable columns; default tanggal
+    order  (asc|desc, optional)   # default asc
+    page                          # limit is fixed server-side at 10
+  -> 200 { data[], totals, visible_columns[], meta }
+
+GET /api/v1/reporting/{report}/filter-options
+    filter + parent filter values + q (tokenized) -> only child values valid under the cascade
+
+GET /api/v1/reporting/{report}/export   # same filters/sort; no pagination
+  -> 200 application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+     Content-Disposition: attachment; filename="Rekapitulasi_<Page>_<YYYYMMDD>_<HHMM>.xlsx"
+```
+
+The exact endpoint contracts are in [../api-specs/08-reporting.md](../api-specs/08-reporting.md); this section fixes the inputs they must carry.
+
+### Pagination and totals
+
+Pagination and the Total row are computed by two separate queries that share the same `WHERE` (filters + `status = 'done'` + date window):
+
+1. **Page query** returns the filtered rows for the current page: `ORDER BY <sort col> <order>, order_date` with `LIMIT 10 OFFSET <n>`. Page size is fixed at 10 and is not client-adjustable.
+2. **Totals query** runs `SUM(...)` over the full filtered set, no `LIMIT`, returning one row.
+
+So the Total always reflects every filtered row, not just the visible page, and is rendered below the table. Consequences:
+
+- The Total changes on a filter change, never on page navigation or re-sort (AC-R02.06). `SUM` is order-independent.
+- The server computes the Total; the client never sums client-side (it only holds one page of 10). The value is carried in the response `totals` field alongside `data` and `meta` (see [../api-specs/08-reporting.md §8.1](../api-specs/08-reporting.md)).
+- Purchase/sale totals sum the QTY columns (and the financial sums `dpp`/`ppn`/`total`, which are `null` this phase). The Uang Jalan total sums `uang_jalan`, which is sourced today.
+- `sort` is validated against the per-report non-relational whitelist; a request to sort a relational column is rejected (`VALIDATION_ERROR`) rather than silently ignored.
+- Do not fetch all rows into the application to sum them; let the database aggregate. This keeps a wide (62-day) window cheap: the browser renders 10 rows, and the Total is a single aggregate scan over the `(status, order_date)` index.
+
+## 13.4 Performance targets
+
+| Metric                                                      | Target                  | Source                                                                      |
+| ----------------------------------------------------------- | ----------------------- | --------------------------------------------------------------------------- |
+| Report list query (one page of 10, filtered, 62-day window) | <= 500 ms for ~1 k rows | [08-non-functional-requirements.md §8.1](08-non-functional-requirements.md) |
+| Report XLSX export (all pages, one sheet)                   | <= 5 s for ~1 k rows    | §8.1                                                                        |
+| Filter-options query                                        | <= 300 ms               | §8.1 (same class as autocomplete miss)                                      |
+
+Backed by the `ix_work_orders_status_order_date` index ([06-data-model.md §6.2](06-data-model.md)).
+
+## 13.5 What reporting does NOT do
+
+- **No writes.** Reporting never mutates a row; it owns no tables. Any mutation belongs to work-orders or master-data.
+- **No financial computation.** It does not compute or store HARSAT/DPP/PPN/TOTAL for the purchase/sale reports; those arrive from the next-phase finance module. Until then the columns are `-`. (Uang Jalan's `UANG JALAN` is read directly from `travel_allowance_amount`.)
+- **No sorting on relational columns.** Only the non-relational columns in §13.1 are sortable; master-data name columns and NOPOL are not.
+- **No custom page size.** Fixed 10 rows per page.
+- **No PDF export** this phase (Excel only; PDF pending re-confirmation).
+- **No audit log on view.** Opening a report is not logged. Export **is** logged (see §13.1 Export audit) for security; viewing is not (grooming V2).
+
+## 13.6 Cross-references
+
+| Concern                     | Source                                                                                             |
+| --------------------------- | -------------------------------------------------------------------------------------------------- |
+| Read model + column sources | [06-data-model.md §6.8](06-data-model.md)                                                          |
+| Module boundary + interface | [05-module-definitions.md §5.5](05-module-definitions.md)                                          |
+| Role + sidebar              | [06-data-model.md §6.3, §6.4](06-data-model.md), [09-authentication.md §9.4](09-authentication.md) |
+| Export authorization        | [07-security.md §7.3](07-security.md)                                                              |
+| Performance targets         | [08-non-functional-requirements.md §8.1](08-non-functional-requirements.md)                        |
+| Filter-order matrix         | `../business/acceptance-criteria-breakdown/mrtm-filter-order.md`                                   |
+| Column-hide matrix          | `../business/acceptance-criteria-breakdown/mrtm-table-columns.md`                                  |
+| Page design                 | `../business/textual-design-superadmin.md`                                                         |
+| Acceptance criteria         | `../business/acceptance-criteria-breakdown/acceptance-criteria-sprint-5.md`                        |
+
+## 13.7 Open follow-ups
+
+1. **Finance module (next phase).** Supplies HARSAT, DPP, PPN, TOTAL for the four purchase/sale reports. Trigger: finance-module stories are groomed. Until then the columns stay `-`.
+2. **Nama Pemasok source (E3) — resolved (interim).** `"Nama Pemasok"` is sourced from the Pemasok (suppliers) master, resolved per-SPK via `work_orders.vehicle -> vehicles.supplier_id` (external). No new column needed now. A dedicated per-SPK supplier (esp. the material vendor, which the vehicle link does not represent) may be added later with the finance module.
+3. **PDF export (E7).** Excel ships first; PDF is pending client re-confirmation. If confirmed it needs its own AC, card, and layout spec.
+4. **Sortable-column whitelist.** The exact per-report list of sortable (non-relational) columns is set in §13.1; refine with the BA/TL if any relational column is later deemed worth the join-sort cost.

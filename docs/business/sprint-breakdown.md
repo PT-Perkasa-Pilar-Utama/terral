@@ -41,6 +41,43 @@
 9. US-28 — Melihat Riwayat Pencairan Voucher Uang Jalan (Kasir)
 10. US-29 — Scan Voucher Uang Jalan (Kasir)
 
+## Sprint 5 — Rekapitulasi (Pembelian, Penjualan, Uang Jalan) + Export
+
+> IDs carry an `R` (Reporting) prefix, mapping 1:1 to the BA reporting requirements (strip the `R`); the prefix keeps them from colliding with US-01..US-29 above.
+
+1. US-R01 — Mengakses laman Rekapitulasi Pembelian jasa angkut (Superadmin)
+2. US-R02 — Filter data di laman Rekapitulasi Pembelian jasa angkut (Superadmin)
+3. US-R03 — Validasi rentang tanggal di laman Rekapitulasi Pembelian jasa angkut (Superadmin)
+4. US-R04 — Filter bertingkat (cascading) di laman Rekapitulasi Pembelian jasa angkut (Superadmin)
+5. US-R05 — Penyesuaian kolom tabel berdasarkan filter di laman Rekapitulasi Pembelian jasa angkut (Superadmin)
+6. US-R06 — Mengelola pilihan pada dropdown filter di laman Rekapitulasi Pembelian jasa angkut (Superadmin)
+7. US-R07 — Mengakses laman Rekapitulasi Pembelian material (Superadmin)
+8. US-R08 — Filter data di laman Rekapitulasi Pembelian Material (Superadmin)
+9. US-R09 — Validasi rentang tanggal di laman Rekapitulasi Pembelian material (Superadmin)
+10. US-R10 — Filter bertingkat (cascading) di laman Rekapitulasi Pembelian material (Superadmin)
+11. US-R11 — Penyesuaian kolom tabel berdasarkan filter di laman Rekapitulasi Pembelian material (Superadmin)
+12. US-R12 — Mengelola pilihan pada dropdown filter di laman Rekapitulasi Pembelian material (Superadmin)
+13. US-R13 — Mengakses laman Rekapitulasi Penjualan material (Superadmin)
+14. US-R14 — Filter data di laman Rekapitulasi Penjualan material (Superadmin)
+15. US-R15 — Validasi rentang tanggal di laman Rekapitulasi Penjualan material (Superadmin)
+16. US-R16 — Filter bertingkat (cascading) di laman Rekapitulasi Penjualan material (Superadmin)
+17. US-R17 — Penyesuaian kolom tabel berdasarkan filter di laman Rekapitulasi Penjualan material (Superadmin)
+18. US-R18 — Mengelola pilihan pada dropdown filter di laman Rekapitulasi Penjualan material (Superadmin)
+19. US-R19 — Mengakses laman Rekapitulasi Penjualan jasa angkut (Superadmin)
+20. US-R20 — Filter data di laman Rekapitulasi Penjualan jasa angkut (Superadmin)
+21. US-R21 — Validasi rentang tanggal di laman Rekapitulasi Penjualan jasa angkut (Superadmin)
+22. US-R22 — Filter bertingkat (cascading) di laman Rekapitulasi Penjualan jasa angkut (Superadmin)
+23. US-R23 — Penyesuaian kolom tabel berdasarkan filter di laman Rekapitulasi Penjualan jasa angkut (Superadmin)
+24. US-R24 — Mengelola pilihan pada dropdown filter di laman Rekapitulasi Penjualan jasa angkut (Superadmin)
+25. US-R25 — Mengakses laman Rekapitulasi Uang jalan (Superadmin)
+26. US-R26 — Filter data di laman Rekapitulasi Uang jalan (Superadmin)
+27. US-R27 — Validasi rentang tanggal di laman Rekapitulasi Uang jalan (Superadmin)
+28. US-R28 — Filter bertingkat (cascading) di laman Rekapitulasi Uang jalan (Superadmin)
+29. US-R29 — Penyesuaian kolom tabel berdasarkan filter di laman Rekapitulasi Uang jalan (Superadmin)
+30. US-R30 — Mengelola pilihan pada dropdown filter di laman Rekapitulasi Uang jalan (Superadmin)
+31. US-R31 — Mengurutkan tabel berdasarkan kolom (Superadmin)
+32. US-R32 — Export ke format xlsx (Superadmin)
+
 ## Engineer Composition
 
 - 1 Backend developer

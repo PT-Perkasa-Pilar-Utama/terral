@@ -206,3 +206,227 @@ Format per entry: `### US-XX — <Title>` then `Persona`, `Action`, `Business va
 - **Action:** Memindai QR Code pada voucher fisik untuk melakukan verifikasi dan mencairkan dana
 - **Business value:** Mencegah pencairan ganda (double-claim) dan mempercepat proses layanan kasir
 - **Sprint:** Sprint 4
+
+### US-R01 — Mengakses laman Rekapitulasi Pembelian jasa angkut
+
+- **Persona:** Superadmin
+- **Action:** mengunjungi laman yang menampilkan data terkait pembelian jasa angkut
+- **Business value:** operasional bisnis dapat terpantau dengan jelas karena adanya rekam jejak pembelian jasa angkut tertulis yang sistematis
+- **Sprint:** Sprint 5
+
+### US-R02 — Filter data di laman Rekapitulasi Pembelian jasa angkut
+
+- **Persona:** Superadmin
+- **Action:** menyaring data pada tabel laporan pembelian jasa angkut berdasarkan kriteria tertentu (misalnya rentang tanggal atau pemasok)
+- **Business value:** data pembelian jasa angkut yang relevan dapat ditemukan dengan cepat dan tepat, tanpa harus menelusuri seluruh catatan transaksi secara manual
+- **Sprint:** Sprint 5
+
+### US-R03 — Validasi rentang tanggal di laman Rekapitulasi Pembelian jasa angkut
+
+- **Persona:** Superadmin
+- **Action:** memilih periode tanggal laporan yang ingin dilihat, dan mendapat peringatan jika periode yang dipilih tidak sesuai
+- **Business value:** periode laporan pembelian jasa angkut yang dipilih selalu sesuai dan kesalahan pemilihan tanggal dapat segera diketahui, sehingga data yang ditampilkan dapat dipercaya
+- **Sprint:** Sprint 5
+
+### US-R04 — Filter bertingkat (cascading) di laman Rekapitulasi Pembelian jasa angkut
+
+- **Persona:** Superadmin
+- **Action:** mempersempit data laporan secara bertahap berdasarkan tanggal, pemasok, lokasi asal, dan lokasi tujuan, di mana setiap pilihan baru menyesuaikan dengan pilihan sebelumnya
+- **Business value:** kombinasi pilihan yang dipakai selalu masuk akal, sehingga pencarian data pembelian jasa angkut lebih terarah
+- **Sprint:** Sprint 5
+
+### US-R05 — Penyesuaian kolom tabel berdasarkan filter di laman Rekapitulasi Pembelian jasa angkut
+
+- **Persona:** Superadmin
+- **Action:** melihat tabel laporan yang tidak menampilkan kolom pemasok, asal, dan tujuan ketika data yang disaring hanya mencakup satu pemasok, satu asal, atau satu tujuan
+- **Business value:** tabel laporan lebih ringkas dan mudah dibaca karena tidak menampilkan informasi yang berulang
+- **Sprint:** Sprint 5
+
+### US-R06 — Mengelola pilihan pada dropdown filter di laman Rekapitulasi Pembelian jasa angkut
+
+- **Persona:** Superadmin
+- **Action:** mengubah pilihan filter dengan mudah, misalnya menghapus salah satu pilihan, memilih semua, atau mencari pilihan dengan mengetik sebagian nama
+- **Business value:** pilihan filter dapat diubah dan dicari dengan cepat tanpa harus mengulang pengaturan dari awal
+- **Sprint:** Sprint 5
+
+### US-R07 — Mengakses laman Rekapitulasi Pembelian material
+
+- **Persona:** Superadmin
+- **Action:** mengunjungi laman yang menampilkan data terkait pembelian material
+- **Business value:** operasional bisnis dapat terpantau dengan jelas karena adanya rekam jejak pembelian material tertulis yang sistematis
+- **Sprint:** Sprint 5
+
+### US-R08 — Filter data di laman Rekapitulasi Pembelian Material
+
+- **Persona:** Superadmin
+- **Action:** menyaring data pada tabel laporan pembelian material berdasarkan kriteria tertentu (misalnya rentang tanggal, pemasok, atau jenis material)
+- **Business value:** data pembelian material yang relevan dapat ditemukan dengan cepat dan tepat, sehingga analisis pengadaan material lebih efisien
+- **Sprint:** Sprint 5
+
+### US-R09 — Validasi rentang tanggal di laman Rekapitulasi Pembelian material
+
+- **Persona:** Superadmin
+- **Action:** memilih periode tanggal laporan yang ingin dilihat, dan mendapat peringatan jika periode yang dipilih tidak sesuai
+- **Business value:** periode laporan pembelian material yang dipilih selalu sesuai dan kesalahan pemilihan tanggal dapat segera diketahui, sehingga data yang ditampilkan dapat dipercaya
+- **Sprint:** Sprint 5
+
+### US-R10 — Filter bertingkat (cascading) di laman Rekapitulasi Pembelian material
+
+- **Persona:** Superadmin
+- **Action:** mempersempit data laporan secara bertahap berdasarkan tanggal, pemasok, dan material, di mana setiap pilihan baru menyesuaikan dengan pilihan sebelumnya
+- **Business value:** kombinasi pilihan yang dipakai selalu masuk akal, sehingga pencarian data pembelian material lebih terarah
+- **Sprint:** Sprint 5
+
+### US-R11 — Penyesuaian kolom tabel berdasarkan filter di laman Rekapitulasi Pembelian material
+
+- **Persona:** Superadmin
+- **Action:** melihat tabel laporan yang tidak menampilkan kolom pemasok dan material ketika data yang disaring hanya mencakup satu pemasok atau satu material
+- **Business value:** tabel laporan lebih ringkas dan mudah dibaca karena tidak menampilkan informasi yang berulang
+- **Sprint:** Sprint 5
+
+### US-R12 — Mengelola pilihan pada dropdown filter di laman Rekapitulasi Pembelian material
+
+- **Persona:** Superadmin
+- **Action:** mengubah pilihan filter dengan mudah, misalnya menghapus salah satu pilihan, memilih semua, atau mencari pilihan dengan mengetik sebagian nama
+- **Business value:** pilihan filter dapat diubah dan dicari dengan cepat tanpa harus mengulang pengaturan dari awal
+- **Sprint:** Sprint 5
+
+### US-R13 — Mengakses laman Rekapitulasi Penjualan material
+
+- **Persona:** Superadmin
+- **Action:** mengunjungi laman yang menampilkan data terkait penjualan material
+- **Business value:** operasional bisnis dapat terpantau dengan jelas karena adanya rekam jejak penjualan material tertulis yang sistematis
+- **Sprint:** Sprint 5
+
+### US-R14 — Filter data di laman Rekapitulasi Penjualan material
+
+- **Persona:** Superadmin
+- **Action:** menyaring data pada tabel laporan penjualan material berdasarkan kriteria tertentu (misalnya rentang tanggal, pelanggan, jenis kendaraan, atau material)
+- **Business value:** data penjualan material yang relevan dapat ditemukan dengan cepat dan tepat, sehingga analisis lebih efisien
+- **Sprint:** Sprint 5
+
+### US-R15 — Validasi rentang tanggal di laman Rekapitulasi Penjualan material
+
+- **Persona:** Superadmin
+- **Action:** memilih periode tanggal laporan yang ingin dilihat, dan mendapat peringatan jika periode yang dipilih tidak sesuai
+- **Business value:** periode laporan penjualan material yang dipilih selalu sesuai dan kesalahan pemilihan tanggal dapat segera diketahui, sehingga data yang ditampilkan dapat dipercaya
+- **Sprint:** Sprint 5
+
+### US-R16 — Filter bertingkat (cascading) di laman Rekapitulasi Penjualan material
+
+- **Persona:** Superadmin
+- **Action:** mempersempit data laporan secara bertahap berdasarkan tanggal, pelanggan, jenis kendaraan, dan material, di mana setiap pilihan baru menyesuaikan dengan pilihan sebelumnya
+- **Business value:** kombinasi pilihan yang dipakai selalu masuk akal, sehingga pencarian data penjualan material lebih terarah
+- **Sprint:** Sprint 5
+
+### US-R17 — Penyesuaian kolom tabel berdasarkan filter di laman Rekapitulasi Penjualan material
+
+- **Persona:** Superadmin
+- **Action:** melihat tabel laporan yang kolomnya menyesuaikan dengan pilihan pelanggan, jenis kendaraan, dan material yang sedang aktif
+- **Business value:** tabel laporan lebih ringkas dan mudah dibaca karena tidak menampilkan informasi yang berulang
+- **Sprint:** Sprint 5
+
+### US-R18 — Mengelola pilihan pada dropdown filter di laman Rekapitulasi Penjualan material
+
+- **Persona:** Superadmin
+- **Action:** mengubah pilihan filter dengan mudah, misalnya menghapus salah satu pilihan, memilih semua, atau mencari pilihan dengan mengetik sebagian nama
+- **Business value:** pilihan filter dapat diubah dan dicari dengan cepat tanpa harus mengulang pengaturan dari awal
+- **Sprint:** Sprint 5
+
+### US-R19 — Mengakses laman Rekapitulasi Penjualan jasa angkut
+
+- **Persona:** Superadmin
+- **Action:** mengunjungi laman yang menampilkan data terkait Penjualan jasa angkut
+- **Business value:** operasional bisnis dapat terpantau dengan jelas karena adanya rekam jejak Penjualan jasa angkut tertulis yang sistematis
+- **Sprint:** Sprint 5
+
+### US-R20 — Filter data di laman Rekapitulasi Penjualan jasa angkut
+
+- **Persona:** Superadmin
+- **Action:** menyaring data pada tabel laporan Penjualan jasa angkut berdasarkan kriteria tertentu (misalnya rentang tanggal atau pemasok)
+- **Business value:** data Penjualan jasa angkut yang relevan dapat ditemukan dengan cepat dan tepat, tanpa harus menelusuri seluruh catatan transaksi secara manual
+- **Sprint:** Sprint 5
+
+### US-R21 — Validasi rentang tanggal di laman Rekapitulasi Penjualan jasa angkut
+
+- **Persona:** Superadmin
+- **Action:** memilih periode tanggal laporan yang ingin dilihat, dan mendapat peringatan jika periode yang dipilih tidak sesuai
+- **Business value:** periode laporan Penjualan jasa angkut yang dipilih selalu sesuai dan kesalahan pemilihan tanggal dapat segera diketahui, sehingga data yang ditampilkan dapat dipercaya
+- **Sprint:** Sprint 5
+
+### US-R22 — Filter bertingkat (cascading) di laman Rekapitulasi Penjualan jasa angkut
+
+- **Persona:** Superadmin
+- **Action:** mempersempit data laporan secara bertahap berdasarkan tanggal, pemasok, lokasi asal, dan lokasi tujuan, di mana setiap pilihan baru menyesuaikan dengan pilihan sebelumnya
+- **Business value:** kombinasi pilihan yang dipakai selalu masuk akal, sehingga pencarian data Penjualan jasa angkut lebih terarah
+- **Sprint:** Sprint 5
+
+### US-R23 — Penyesuaian kolom tabel berdasarkan filter di laman Rekapitulasi Penjualan jasa angkut
+
+- **Persona:** Superadmin
+- **Action:** melihat tabel laporan yang tidak menampilkan kolom pemasok, asal, dan tujuan ketika data yang disaring hanya mencakup satu pemasok, satu asal, atau satu tujuan
+- **Business value:** tabel laporan lebih ringkas dan mudah dibaca karena tidak menampilkan informasi yang berulang
+- **Sprint:** Sprint 5
+
+### US-R24 — Mengelola pilihan pada dropdown filter di laman Rekapitulasi Penjualan jasa angkut
+
+- **Persona:** Superadmin
+- **Action:** mengubah pilihan filter dengan mudah, misalnya menghapus salah satu pilihan, memilih semua, atau mencari pilihan dengan mengetik sebagian nama
+- **Business value:** pilihan filter dapat diubah dan dicari dengan cepat tanpa harus mengulang pengaturan dari awal
+- **Sprint:** Sprint 5
+
+### US-R25 — Mengakses laman Rekapitulasi Uang jalan
+
+- **Persona:** Superadmin
+- **Action:** mengunjungi laman yang menampilkan data terkait Uang jalan
+- **Business value:** operasional bisnis dapat terpantau dengan jelas karena adanya rekam jejak Uang jalan tertulis yang sistematis
+- **Sprint:** Sprint 5
+
+### US-R26 — Filter data di laman Rekapitulasi Uang jalan
+
+- **Persona:** Superadmin
+- **Action:** menyaring data pada tabel laporan Uang jalan berdasarkan kriteria tertentu (misalnya rentang tanggal, nama sopir, jenis kendaraan, atau lokasi)
+- **Business value:** data Uang jalan yang relevan dapat ditemukan dengan cepat dan tepat, sehingga analisis lebih efisien
+- **Sprint:** Sprint 5
+
+### US-R27 — Validasi rentang tanggal di laman Rekapitulasi Uang jalan
+
+- **Persona:** Superadmin
+- **Action:** memilih periode tanggal laporan yang ingin dilihat, dan mendapat peringatan jika periode yang dipilih tidak sesuai
+- **Business value:** periode laporan Uang jalan yang dipilih selalu sesuai dan kesalahan pemilihan tanggal dapat segera diketahui, sehingga data yang ditampilkan dapat dipercaya
+- **Sprint:** Sprint 5
+
+### US-R28 — Filter bertingkat (cascading) di laman Rekapitulasi Uang jalan
+
+- **Persona:** Superadmin
+- **Action:** mempersempit data laporan secara bertahap berdasarkan filter, di mana setiap pilihan baru menyesuaikan dengan pilihan sebelumnya
+- **Business value:** kombinasi pilihan yang dipakai selalu masuk akal, sehingga pencarian data Uang jalan lebih terarah
+- **Sprint:** Sprint 5
+
+### US-R29 — Penyesuaian kolom tabel berdasarkan filter di laman Rekapitulasi Uang jalan
+
+- **Persona:** Superadmin
+- **Action:** melihat tabel laporan yang kolomnya menyesuaikan dengan pilihan
+- **Business value:** tabel laporan lebih ringkas dan mudah dibaca karena tidak menampilkan informasi yang berulang
+- **Sprint:** Sprint 5
+
+### US-R30 — Mengelola pilihan pada dropdown filter di laman Rekapitulasi Uang jalan
+
+- **Persona:** Superadmin
+- **Action:** mengubah pilihan filter dengan mudah, misalnya menghapus salah satu pilihan, memilih semua, atau mencari pilihan dengan mengetik sebagian nama
+- **Business value:** pilihan filter dapat diubah dan dicari dengan cepat tanpa harus mengulang pengaturan dari awal
+- **Sprint:** Sprint 5
+
+### US-R31 — Mengurutkan tabel berdasarkan kolom
+
+- **Persona:** Superadmin
+- **Action:** mengurutkan (sort) tabel pada laman reporting berdasarkan kolom tertentu
+- **Business value:** saya dapat menemukan data dengan cepat (misalnya melihat kuantitas tertinggi/terendah atau tanggal terbaru/terlama).
+- **Sprint:** Sprint 5
+
+### US-R32 — Export ke format xlsx
+
+- **Persona:** Superadmin
+- **Action:** mengunduh laporan ke dalam format excel
+- **Business value:** informasi terkait laporan dapat disebarluaskan dengan cepat ke berbagai pemangku kepentingan
+- **Sprint:** Sprint 5

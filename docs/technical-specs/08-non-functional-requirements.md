@@ -10,6 +10,8 @@
 | Print HTML generation                                                        | <= 400 ms                                                        |
 | Audit trail list query                                                       | <= 500 ms for typical date ranges (1 month, <= 10 k rows)        |
 | Audit XLSX export                                                            | <= 5 s for 10 k rows                                             |
+| Reporting list query (one page, filtered, 62-day window)                     | <= 500 ms for a typical ~1 k-row dataset                         |
+| Reporting XLSX export (all pages, single sheet)                              | <= 5 s for ~1 k rows                                             |
 | Initial SPA load on a typical office network                                 | <= 2.5 s to interactive                                          |
 
 Targets assume the capacity in [8.2](#82-capacity-and-scale). They are design guardrails, not contractual SLAs.
