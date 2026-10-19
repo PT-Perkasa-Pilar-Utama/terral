@@ -13,17 +13,8 @@ export type ReportType = (typeof REPORT_TYPES)[number];
 export const SORT_ORDER_ENUM = ["asc", "desc"] as const;
 export type SortOrder = (typeof SORT_ORDER_ENUM)[number];
 
-// Non-relational sort whitelist for purchase-haulage
-export const PURCHASE_HAULAGE_SORT_COLUMNS = [
-  "tanggal",
-  "no_sj_bds",
-  "qty_ton",
-  "qty_m3",
-  "harsat",
-  "dpp",
-  "ppn",
-  "total",
-] as const;
+// Non-relational sort whitelist for purchase-haulage (financial columns deferred until sourced)
+export const PURCHASE_HAULAGE_SORT_COLUMNS = ["tanggal", "no_sj_bds", "qty_ton", "qty_m3"] as const;
 
 export type PurchaseHaulageSortColumn = (typeof PURCHASE_HAULAGE_SORT_COLUMNS)[number];
 

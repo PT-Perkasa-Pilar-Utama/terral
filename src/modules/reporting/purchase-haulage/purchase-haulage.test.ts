@@ -321,6 +321,20 @@ describe("Reporting: Purchase Haulage", () => {
       );
     });
 
+    it.each(["harsat", "dpp", "ppn", "total"])(
+      "rejects sorting on unsourced financial column '%s' with ValidationError",
+      async (col) => {
+        const today = getTodayInJakarta();
+        const req = new NextRequest(
+          `http://localhost:3000/api/v1/reporting/purchase-haulage?date_from=${today}&date_to=${today}&sort=${col}`,
+        );
+
+        await expect(purchaseHaulageHandler(req)).rejects.toThrow(
+          new ValidationError("Kolom pengurutan tidak valid"),
+        );
+      },
+    );
+
     it("rejects request missing date_from with ValidationError", async () => {
       const today = getTodayInJakarta();
       const req = new NextRequest(
