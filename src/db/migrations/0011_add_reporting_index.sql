@@ -1,0 +1,1 @@
+CREATE INDEX "ix_work_orders_status_order_date" ON "work_orders" USING btree ("status","order_date");
