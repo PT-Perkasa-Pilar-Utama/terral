@@ -77,6 +77,7 @@ export const workOrders = pgTable(
       .on(t.deliveryOrderNumber)
       .where(sql`${t.deliveryOrderNumber} IS NOT NULL`),
     statusCreatedIx: index("ix_work_orders_status_created_at").on(t.status, t.createdAt.desc()),
+    statusOrderDateIx: index("ix_work_orders_status_order_date").on(t.status, t.orderDate),
   }),
 );
 
