@@ -3547,6 +3547,28 @@
       "numericString": {
         "type": "string"
       },
+      "paginationMetaSchema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "page",
+          "limit",
+          "total"
+        ]
+      },
       "paramsSchema": {
         "type": "object",
         "properties": {
@@ -3718,6 +3740,216 @@
       },
       "processWorkOrderResponseSchema": {
         "type": "object"
+      },
+      "purchaseHaulageQuerySchema": {
+        "type": "object",
+        "properties": {
+          "date_from": {
+            "type": "string",
+            "minLength": 1
+          },
+          "date_to": {
+            "type": "string",
+            "minLength": 1
+          },
+          "supplier_id": {
+            "$ref": "#/components/schemas/uuidArrayTransform"
+          },
+          "origin_id": {
+            "$ref": "#/components/schemas/uuidArrayTransform"
+          },
+          "destination_id": {
+            "$ref": "#/components/schemas/uuidArrayTransform"
+          },
+          "vehicle_category_id": {
+            "$ref": "#/components/schemas/uuidArrayTransform"
+          },
+          "sort": {
+            "type": "string",
+            "default": "tanggal"
+          },
+          "order": {
+            "type": "string",
+            "default": "asc"
+          },
+          "page": {
+            "default": 1,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "date_from",
+          "date_to",
+          "supplier_id",
+          "origin_id",
+          "destination_id",
+          "vehicle_category_id"
+        ]
+      },
+      "PurchaseHaulageResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/purchaseHaulageRowSchema"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/paginationMetaSchema"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/purchaseHaulageTotalsSchema"
+          },
+          "visible_columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "meta",
+          "totals",
+          "visible_columns"
+        ]
+      },
+      "purchaseHaulageResponseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/purchaseHaulageRowSchema"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/paginationMetaSchema"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/purchaseHaulageTotalsSchema"
+          },
+          "visible_columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "meta",
+          "totals",
+          "visible_columns"
+        ]
+      },
+      "purchaseHaulageRowSchema": {
+        "type": "object",
+        "properties": {
+          "no": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "tanggal": {
+            "type": "string"
+          },
+          "nama_pemasok": {
+            "type": "string"
+          },
+          "asal": {
+            "type": "string"
+          },
+          "tujuan": {
+            "type": "string"
+          },
+          "no_sj_bds": {
+            "type": "string"
+          },
+          "nopol": {
+            "type": "string"
+          },
+          "nama_material": {
+            "type": "string"
+          },
+          "qty_ton": {
+            "type": "string"
+          },
+          "qty_m3": {
+            "type": "string"
+          },
+          "harsat": {
+            "type": "null"
+          },
+          "dpp": {
+            "type": "null"
+          },
+          "ppn": {
+            "type": "null"
+          },
+          "total": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "no",
+          "tanggal",
+          "nama_pemasok",
+          "asal",
+          "tujuan",
+          "no_sj_bds",
+          "nopol",
+          "nama_material",
+          "qty_ton",
+          "qty_m3",
+          "harsat",
+          "dpp",
+          "ppn",
+          "total"
+        ]
+      },
+      "purchaseHaulageTotalsSchema": {
+        "type": "object",
+        "properties": {
+          "qty_ton": {
+            "type": "string"
+          },
+          "qty_m3": {
+            "type": "string"
+          },
+          "dpp": {
+            "type": "null"
+          },
+          "ppn": {
+            "type": "null"
+          },
+          "total": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "qty_ton",
+          "qty_m3",
+          "dpp",
+          "ppn",
+          "total"
+        ]
       },
       "RedisProbeResponse": {
         "oneOf": [
@@ -5560,6 +5792,14 @@
           "success",
           "data"
         ]
+      },
+      "uuidArrayTransform": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        }
       },
       "vehicleCreateSchema": {
         "type": "object",
@@ -10437,6 +10677,40 @@
         }
       }
     },
+    "/v1/reporting/purchase-haulage": {
+      "get": {
+        "operationId": "get-v1-reporting-purchase-haulage",
+        "summary": "Rekapitulasi Pembelian Jasa Angkut list (US-R01–R06, AC-R01.02–R01.06)",
+        "description": "",
+        "tags": [
+          "reporting"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseHaulageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
     "/v1/storage/upload": {
       "post": {
         "operationId": "post-v1-storage-upload",
@@ -11091,6 +11365,9 @@
     },
     {
       "name": "master-data"
+    },
+    {
+      "name": "reporting"
     },
     {
       "name": "storage"
