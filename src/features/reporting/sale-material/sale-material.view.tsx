@@ -22,15 +22,17 @@ export default function SaleMaterialView(): JSX.Element {
     dateTo,
     setDateTo,
     handleExport,
+    hasActiveFilters,
   } = useSaleMaterialPresenter();
 
   return (
     <ReportPageShell
-      title="Rekapitulasi Penjualan Material"
+      title="REKAPITULASI PENJUALAN MATERIAL"
       isLoading={isLoading}
       isExporting={isExporting}
       onExport={handleExport}
       isEmpty={data.length === 0}
+      hasActiveFilters={hasActiveFilters}
       filters={
         <div className="px-4 sm:px-6 pt-4 mb-4 flex flex-col sm:flex-row sm:items-center gap-2">
           <span className="font-medium text-sm text-gray-600 mr-1">Tanggal:</span>
@@ -62,9 +64,7 @@ export default function SaleMaterialView(): JSX.Element {
           <TableHead>NO</TableHead>
           <TableHead>TANGGAL</TableHead>
           <TableHead>NAMA PELANGGAN</TableHead>
-          <TableHead>ASAL</TableHead>
-          <TableHead>TUJUAN</TableHead>
-          <TableHead>NO. S/J BDS</TableHead>
+          <TableHead>NO. SJ BDS</TableHead>
           <TableHead>NOPOL</TableHead>
           <TableHead>NAMA MATERIAL</TableHead>
           <TableHead>QTY (TON)</TableHead>
@@ -82,8 +82,6 @@ export default function SaleMaterialView(): JSX.Element {
           </TableCell>
           <TableCell>{row.tanggal}</TableCell>
           <TableCell>{row.nama_pelanggan}</TableCell>
-          <TableCell>{row.asal}</TableCell>
-          <TableCell>{row.tujuan}</TableCell>
           <TableCell>{row.no_sj_bds}</TableCell>
           <TableCell>{row.nopol}</TableCell>
           <TableCell>{row.nama_material}</TableCell>
@@ -97,7 +95,7 @@ export default function SaleMaterialView(): JSX.Element {
       ))}
       totalsRow={
         <TableRow>
-          <TableCell colSpan={8} className="text-left font-bold">
+          <TableCell colSpan={6} className="text-left font-bold">
             TOTAL
           </TableCell>
           <TableCell className="font-bold">{totals?.qty_ton ?? "0.000"}</TableCell>
@@ -109,15 +107,13 @@ export default function SaleMaterialView(): JSX.Element {
         </TableRow>
       }
       pagination={
-        totalCount > 0 && (
-          <Pagination
-            page={page}
-            limit={limit}
-            totalCount={totalCount}
-            onPageChange={setPage}
-            hideLimitChanger
-          />
-        )
+        <Pagination
+          page={page}
+          limit={limit}
+          totalCount={totalCount}
+          onPageChange={setPage}
+          hideLimitChanger
+        />
       }
     />
   );

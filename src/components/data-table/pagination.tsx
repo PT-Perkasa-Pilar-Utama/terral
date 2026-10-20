@@ -9,6 +9,7 @@ export type PaginationProps = {
   onPageChange: (page: number) => void;
   onLimitChange?: ((limit: number) => void) | undefined;
   hideLimitChanger?: boolean | undefined;
+  limitOptions?: { label: string; value: string }[] | undefined;
 };
 
 export default function Pagination({
@@ -18,6 +19,11 @@ export default function Pagination({
   onPageChange,
   onLimitChange,
   hideLimitChanger = false,
+  limitOptions = [
+    { label: "10", value: "10" },
+    { label: "20", value: "20" },
+    { label: "50", value: "50" },
+  ],
 }: PaginationProps): JSX.Element {
   const totalPages = Math.max(1, Math.ceil(totalCount / limit));
   const displayPage = Math.min(page, totalPages);
@@ -33,18 +39,16 @@ export default function Pagination({
                 onLimitChange?.(Number(e.target.value));
                 onPageChange(1);
               }}
-              options={[
-                { label: "10", value: "10" },
-                { label: "20", value: "20" },
-                { label: "50", value: "50" },
-              ]}
+              options={limitOptions}
             />
           </div>
           <span>baris</span>
         </div>
       )}
 
-      <div className={`flex items-center gap-2${hideLimitChanger ? " ml-auto" : ""}`}>
+      <div
+        className={`flex items-center justify-center gap-2 w-full sm:w-auto${hideLimitChanger ? " sm:ml-auto" : ""}`}
+      >
         <button
           type="button"
           onClick={() => onPageChange(page - 1)}

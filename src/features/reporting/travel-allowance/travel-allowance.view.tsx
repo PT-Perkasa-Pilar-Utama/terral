@@ -22,15 +22,17 @@ export default function TravelAllowanceView(): JSX.Element {
     dateTo,
     setDateTo,
     handleExport,
+    hasActiveFilters,
   } = useTravelAllowancePresenter();
 
   return (
     <ReportPageShell
-      title="Rekapitulasi Uang Jalan"
+      title="REKAPITULASI UANG JALAN"
       isLoading={isLoading}
       isExporting={isExporting}
       onExport={handleExport}
       isEmpty={data.length === 0}
+      hasActiveFilters={hasActiveFilters}
       filters={
         <div className="px-4 sm:px-6 pt-4 mb-4 flex flex-col sm:flex-row sm:items-center gap-2">
           <span className="font-medium text-sm text-gray-600 mr-1">Tanggal:</span>
@@ -64,7 +66,7 @@ export default function TravelAllowanceView(): JSX.Element {
           <TableHead>NAMA SOPIR</TableHead>
           <TableHead>NOPOL</TableHead>
           <TableHead>JENIS KENDARAAN</TableHead>
-          <TableHead>NO. S/J BDS</TableHead>
+          <TableHead>NO. SJ BDS</TableHead>
           <TableHead>NAMA MATERIAL</TableHead>
           <TableHead>ASAL</TableHead>
           <TableHead>TUJUAN</TableHead>
@@ -79,30 +81,32 @@ export default function TravelAllowanceView(): JSX.Element {
           <TableCell>{row.tanggal}</TableCell>
           <TableCell>{row.nama_sopir}</TableCell>
           <TableCell>{row.nopol}</TableCell>
+          <TableCell>{row.jenis_kendaraan ?? row.kategori_kendaraan}</TableCell>
+          <TableCell>{row.no_sj_bds}</TableCell>
+          <TableCell>{row.nama_material}</TableCell>
           <TableCell>{row.asal}</TableCell>
           <TableCell>{row.tujuan}</TableCell>
-          <TableCell>{row.kategori_kendaraan}</TableCell>
-          <TableCell className="font-medium">{row.nominal ?? "-"}</TableCell>
+          <TableCell className="font-medium">{row.uang_jalan ?? row.nominal ?? "-"}</TableCell>
         </TableRow>
       ))}
       totalsRow={
         <TableRow>
-          <TableCell colSpan={7} className="text-left font-bold">
-            TOTAL NOMINAL UANG JALAN
+          <TableCell colSpan={9} className="text-left font-bold">
+            TOTAL
           </TableCell>
-          <TableCell className="font-bold">{totals?.nominal ?? "-"}</TableCell>
+          <TableCell className="font-bold">
+            {totals?.uang_jalan ?? totals?.nominal ?? "-"}
+          </TableCell>
         </TableRow>
       }
       pagination={
-        totalCount > 0 && (
-          <Pagination
-            page={page}
-            limit={limit}
-            totalCount={totalCount}
-            onPageChange={setPage}
-            hideLimitChanger
-          />
-        )
+        <Pagination
+          page={page}
+          limit={limit}
+          totalCount={totalCount}
+          onPageChange={setPage}
+          hideLimitChanger
+        />
       }
     />
   );

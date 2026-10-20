@@ -28,7 +28,10 @@ export type SaleMaterialPresenterReturn = {
   setDestinationIds: (ids: string[]) => void;
   vehicleCategoryIds: string[];
   setVehicleCategoryIds: (ids: string[]) => void;
+  materialIds: string[];
+  setMaterialIds: (ids: string[]) => void;
   handleExport: () => Promise<void>;
+  hasActiveFilters: boolean;
 };
 
 function formatDateInput(d: Date): string {
@@ -49,6 +52,7 @@ export function useSaleMaterialPresenter(): SaleMaterialPresenterReturn {
   const [originIds, setOriginIds] = useState<string[]>([]);
   const [destinationIds, setDestinationIds] = useState<string[]>([]);
   const [vehicleCategoryIds, setVehicleCategoryIds] = useState<string[]>([]);
+  const [materialIds, setMaterialIds] = useState<string[]>([]);
 
   const [page, setPage] = useState(1);
   const [limit] = useState(10);
@@ -89,6 +93,7 @@ export function useSaleMaterialPresenter(): SaleMaterialPresenterReturn {
       ...(originIds.length > 0 ? { origin_id: originIds } : {}),
       ...(destinationIds.length > 0 ? { destination_id: destinationIds } : {}),
       ...(vehicleCategoryIds.length > 0 ? { vehicle_category_id: vehicleCategoryIds } : {}),
+      ...(materialIds.length > 0 ? { material_id: materialIds } : {}),
       page,
     });
 
@@ -101,7 +106,17 @@ export function useSaleMaterialPresenter(): SaleMaterialPresenterReturn {
       toast?.error(result.error.message || "Gagal memuat laporan");
     }
     setIsLoading(false);
-  }, [dateFrom, dateTo, customerIds, originIds, destinationIds, vehicleCategoryIds, page, toast]);
+  }, [
+    dateFrom,
+    dateTo,
+    customerIds,
+    originIds,
+    destinationIds,
+    vehicleCategoryIds,
+    materialIds,
+    page,
+    toast,
+  ]);
 
   useEffect(() => {
     void fetchReport();
@@ -119,6 +134,7 @@ export function useSaleMaterialPresenter(): SaleMaterialPresenterReturn {
       ...(originIds.length > 0 ? { origin_id: originIds } : {}),
       ...(destinationIds.length > 0 ? { destination_id: destinationIds } : {}),
       ...(vehicleCategoryIds.length > 0 ? { vehicle_category_id: vehicleCategoryIds } : {}),
+      ...(materialIds.length > 0 ? { material_id: materialIds } : {}),
     });
     setIsExporting(false);
 
@@ -168,6 +184,17 @@ export function useSaleMaterialPresenter(): SaleMaterialPresenterReturn {
       setVehicleCategoryIds(ids);
       setPage(1);
     },
+    materialIds,
+    setMaterialIds: (ids: string[]) => {
+      setMaterialIds(ids);
+      setPage(1);
+    },
     handleExport,
+    hasActiveFilters:
+      customerIds.length > 0 ||
+      originIds.length > 0 ||
+      destinationIds.length > 0 ||
+      vehicleCategoryIds.length > 0 ||
+      materialIds.length > 0,
   };
 }

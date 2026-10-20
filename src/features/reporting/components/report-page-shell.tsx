@@ -17,6 +17,9 @@ export type ReportPageShellProps = {
   totalsRow: React.ReactNode;
   pagination: React.ReactNode;
   isEmpty?: boolean;
+  emptyMessage?: string;
+  emptySubMessage?: string;
+  hasActiveFilters?: boolean;
 };
 
 export function ReportPageShell({
@@ -30,12 +33,25 @@ export function ReportPageShell({
   totalsRow,
   pagination,
   isEmpty = false,
+  emptyMessage,
+  emptySubMessage,
+  hasActiveFilters = false,
 }: ReportPageShellProps): React.JSX.Element {
+  const resolvedEmptyMessage =
+    emptyMessage ?? (hasActiveFilters ? "Data tidak ditemukan" : "Belum ada data yang ditampilkan");
+
+  const resolvedEmptySubMessage =
+    emptySubMessage ??
+    (hasActiveFilters
+      ? "Tidak ada data yang sesuai dengan kriteria filter yang dipilih."
+      : "Silakan pilih filter terlebih dahulu untuk menampilkan data.");
+
   const exportButton = (
     <Button
       variant="outline"
       onClick={onExport}
       disabled={isLoading || isExporting || isEmpty}
+      title={isLoading || isExporting ? "Sedang memproses" : undefined}
       className="w-full sm:w-auto whitespace-nowrap"
     >
       <Download size={16} /> {isExporting ? "Mengekspor..." : "Export Report"}
@@ -44,7 +60,12 @@ export function ReportPageShell({
 
   return (
     <PageContainer>
-      <PageHeader parentTitle="REPORTING" title={title} hideBackButton rightSlot={exportButton} />
+      <PageHeader
+        parentTitle="REKAPITULASI"
+        title={title}
+        hideBackButton
+        rightSlot={exportButton}
+      />
 
       <PageContent>
         {filters}
@@ -53,7 +74,13 @@ export function ReportPageShell({
           <TableHeader>{tableHead}</TableHeader>
           <TableBody>
             {isLoading && <TableLoading colSpan={100} />}
-            {!isLoading && isEmpty && <TableEmpty colSpan={100} message="Data tidak ditemukan" />}
+            {!isLoading && isEmpty && (
+              <TableEmpty
+                colSpan={100}
+                message={resolvedEmptyMessage}
+                subMessage={resolvedEmptySubMessage}
+              />
+            )}
             {!isLoading && !isEmpty && tableBody}
           </TableBody>
           {!isLoading && !isEmpty && (

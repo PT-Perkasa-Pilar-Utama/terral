@@ -22,15 +22,17 @@ export default function PurchaseMaterialView(): JSX.Element {
     dateTo,
     setDateTo,
     handleExport,
+    hasActiveFilters,
   } = usePurchaseMaterialPresenter();
 
   return (
     <ReportPageShell
-      title="Rekapitulasi Pembelian Material"
+      title="REKAPITULASI PEMBELIAN MATERIAL"
       isLoading={isLoading}
       isExporting={isExporting}
       onExport={handleExport}
       isEmpty={data.length === 0}
+      hasActiveFilters={hasActiveFilters}
       filters={
         <div className="px-4 sm:px-6 pt-4 mb-4 flex flex-col sm:flex-row sm:items-center gap-2">
           <span className="font-medium text-sm text-gray-600 mr-1">Tanggal:</span>
@@ -62,9 +64,8 @@ export default function PurchaseMaterialView(): JSX.Element {
           <TableHead>NO</TableHead>
           <TableHead>TANGGAL</TableHead>
           <TableHead>NAMA PEMASOK</TableHead>
-          <TableHead>ASAL</TableHead>
-          <TableHead>TUJUAN</TableHead>
-          <TableHead>NO. S/J BDS</TableHead>
+          <TableHead>NO. DO BDS</TableHead>
+          <TableHead>NO. SJ BDS</TableHead>
           <TableHead>NOPOL</TableHead>
           <TableHead>NAMA MATERIAL</TableHead>
           <TableHead>QTY (TON)</TableHead>
@@ -82,8 +83,7 @@ export default function PurchaseMaterialView(): JSX.Element {
           </TableCell>
           <TableCell>{row.tanggal}</TableCell>
           <TableCell>{row.nama_pemasok}</TableCell>
-          <TableCell>{row.asal}</TableCell>
-          <TableCell>{row.tujuan}</TableCell>
+          <TableCell>{row.no_do_bds}</TableCell>
           <TableCell>{row.no_sj_bds}</TableCell>
           <TableCell>{row.nopol}</TableCell>
           <TableCell>{row.nama_material}</TableCell>
@@ -97,7 +97,7 @@ export default function PurchaseMaterialView(): JSX.Element {
       ))}
       totalsRow={
         <TableRow>
-          <TableCell colSpan={8} className="text-left font-bold">
+          <TableCell colSpan={7} className="text-left font-bold">
             TOTAL
           </TableCell>
           <TableCell className="font-bold">{totals?.qty_ton ?? "0.000"}</TableCell>
@@ -109,15 +109,13 @@ export default function PurchaseMaterialView(): JSX.Element {
         </TableRow>
       }
       pagination={
-        totalCount > 0 && (
-          <Pagination
-            page={page}
-            limit={limit}
-            totalCount={totalCount}
-            onPageChange={setPage}
-            hideLimitChanger
-          />
-        )
+        <Pagination
+          page={page}
+          limit={limit}
+          totalCount={totalCount}
+          onPageChange={setPage}
+          hideLimitChanger
+        />
       }
     />
   );

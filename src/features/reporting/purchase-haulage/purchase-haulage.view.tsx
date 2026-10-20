@@ -22,15 +22,17 @@ export default function PurchaseHaulageView(): JSX.Element {
     dateTo,
     setDateTo,
     handleExport,
+    hasActiveFilters,
   } = usePurchaseHaulagePresenter();
 
   return (
     <ReportPageShell
-      title="Rekapitulasi Pembelian Jasa Angkut"
+      title="REKAPITULASI PEMBELIAN JASA ANGKUT KENDARAAN EKSTERNAL"
       isLoading={isLoading}
       isExporting={isExporting}
       onExport={handleExport}
       isEmpty={data.length === 0}
+      hasActiveFilters={hasActiveFilters}
       filters={
         <div className="px-4 sm:px-6 pt-4 mb-4 flex flex-col sm:flex-row sm:items-center gap-2">
           <span className="font-medium text-sm text-gray-600 mr-1">Tanggal:</span>
@@ -64,7 +66,7 @@ export default function PurchaseHaulageView(): JSX.Element {
           <TableHead>NAMA PEMASOK</TableHead>
           <TableHead>ASAL</TableHead>
           <TableHead>TUJUAN</TableHead>
-          <TableHead>NO. S/J BDS</TableHead>
+          <TableHead>NO. SJ BDS</TableHead>
           <TableHead>NOPOL</TableHead>
           <TableHead>NAMA MATERIAL</TableHead>
           <TableHead>QTY (TON)</TableHead>
@@ -109,15 +111,13 @@ export default function PurchaseHaulageView(): JSX.Element {
         </TableRow>
       }
       pagination={
-        totalCount > 0 && (
-          <Pagination
-            page={page}
-            limit={limit}
-            totalCount={totalCount}
-            onPageChange={setPage}
-            hideLimitChanger
-          />
-        )
+        <Pagination
+          page={page}
+          limit={limit}
+          totalCount={totalCount}
+          onPageChange={setPage}
+          hideLimitChanger
+        />
       }
     />
   );
