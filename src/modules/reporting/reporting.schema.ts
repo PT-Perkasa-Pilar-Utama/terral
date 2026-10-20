@@ -27,7 +27,10 @@ export const PURCHASE_MATERIAL_SORT_COLUMNS = [
   "qty_m3",
 ] as const;
 
-export type PurchaseMaterialSortColumn = (typeof PURCHASE_MATERIAL_SORT_COLUMNS)[number];
+// Non-relational sort whitelist for travel-allowance
+export const TRAVEL_ALLOWANCE_SORT_COLUMNS = ["tanggal", "no_sj_bds", "uang_jalan"] as const;
+
+export type TravelAllowanceSortColumn = (typeof TRAVEL_ALLOWANCE_SORT_COLUMNS)[number];
 
 // Non-relational sort whitelist for sale-material (financial columns deferred until sourced)
 export const SALE_MATERIAL_SORT_COLUMNS = ["tanggal", "no_sj_bds", "qty_ton", "qty_m3"] as const;
