@@ -31,9 +31,6 @@ export async function purchaseHaulageHandler(req: NextRequest): Promise<Response
       }
     }
 
-    if (fieldErrors.sort) {
-      throw new ValidationError("Kolom pengurutan tidak valid", details);
-    }
     throw new ValidationError("Data filter tidak valid", details);
   }
 

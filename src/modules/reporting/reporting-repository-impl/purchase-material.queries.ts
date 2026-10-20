@@ -1,6 +1,6 @@
 import { db } from "@/db/client";
 import { workOrders, workOrderVolumes, vehicles, locations, materials } from "@/db/schema";
-import { eq, and, gte, lte, inArray, sql, asc, desc } from "drizzle-orm";
+import { eq, and, gte, lte, inArray, sql, asc } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import type { PurchaseMaterialQueryInput } from "../purchase-material/purchase-material.schema";
 import type { QueryClient } from "./types";
@@ -49,30 +49,12 @@ export function buildPurchaseMaterialConditions(params: {
   return and(...conditions);
 }
 
-function getPurchaseMaterialSortColumn(sort?: string) {
-  switch (sort) {
-    case "no_do_bds":
-      return workOrders.deliveryOrderNumber;
-    case "no_sj_bds":
-      return workOrders.deliveryNoteNumber;
-    case "qty_ton":
-      return workOrderVolumes.loadingVolumeTons;
-    case "qty_m3":
-      return workOrderVolumes.loadingVolumeM3;
-    case "tanggal":
-    default:
-      return workOrders.orderDate;
-  }
-}
-
 export async function findPurchaseMaterialRows(
   params: PurchaseMaterialQueryInput,
   client: QueryClient = db,
 ): Promise<PurchaseMaterialDbRow[]> {
   const whereConditions = buildPurchaseMaterialConditions(params);
-  const sortCol = getPurchaseMaterialSortColumn(params.sort);
-  const direction = params.order === "desc" ? desc(sortCol) : asc(sortCol);
-  const orderBy = [direction, asc(workOrders.orderDate), asc(workOrders.id)];
+  const orderBy = [asc(workOrders.orderDate), asc(workOrders.id)];
 
   const page = params.page ?? 1;
   const limit = 10;

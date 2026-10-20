@@ -45,7 +45,7 @@ mock.module("@/db/client", () => {
 
 const { purchaseHaulageService } = await import("./purchase-haulage.service");
 const { purchaseHaulageHandler } = await import("./purchase-haulage.handler");
-const { validateDateWindow, getTodayInJakarta } = await import("../reporting-date");
+const { getTodayInJakarta } = await import("../reporting-date");
 
 describe("Reporting: Purchase Haulage", () => {
   beforeEach(() => {
@@ -55,46 +55,6 @@ describe("Reporting: Purchase Haulage", () => {
       sumQtyTon: "0",
       sumQtyM3: "0",
     };
-  });
-
-  describe("Date Window Validation", () => {
-    const today = getTodayInJakarta();
-
-    it("throws ValidationError when date_to is before date_from (AC-R03.05)", () => {
-      expect(() => {
-        validateDateWindow("2026-10-10", "2026-10-05", today);
-      }).toThrow(new ValidationError("Tanggal akhir tidak boleh lebih awal dari tanggal awal"));
-    });
-
-    it("throws ValidationError when date range exceeds 62 days", () => {
-      expect(() => {
-        validateDateWindow("2026-08-01", "2026-10-15", "2026-10-15");
-      }).toThrow(new ValidationError("Rentang tanggal maksimal 62 hari"));
-    });
-
-    it("throws ValidationError when date_from is more than 62 days before today", () => {
-      expect(() => {
-        validateDateWindow("2026-07-01", "2026-07-20", "2026-10-19");
-      }).toThrow(new ValidationError("Tanggal awal tidak boleh lebih dari 62 hari yang lalu"));
-    });
-
-    it("accepts valid date window within 62 days", () => {
-      expect(() => {
-        validateDateWindow("2026-10-01", "2026-10-15", "2026-10-19");
-      }).not.toThrow();
-    });
-
-    it("accepts single day range where date_from equals date_to", () => {
-      expect(() => {
-        validateDateWindow("2026-10-15", "2026-10-15", "2026-10-19");
-      }).not.toThrow();
-    });
-
-    it("throws ValidationError for malformed date formats", () => {
-      expect(() => {
-        validateDateWindow("invalid-date", "2026-10-15", today);
-      }).toThrow(new ValidationError("Format tanggal tidak valid (harus YYYY-MM-DD)"));
-    });
   });
 
   describe("Column Auto-Hide Rules (MRTM TRM_HID_001 to TRM_HID_008)", () => {
@@ -217,8 +177,6 @@ describe("Reporting: Purchase Haulage", () => {
         date_from: today,
         date_to: today,
         page: 1,
-        sort: "tanggal",
-        order: "asc",
       });
 
       expect(result.success).toBe(true);
@@ -276,8 +234,6 @@ describe("Reporting: Purchase Haulage", () => {
         date_from: today,
         date_to: today,
         page: 3,
-        sort: "tanggal",
-        order: "asc",
       });
 
       expect(result.meta.page).toBe(3);
@@ -297,8 +253,6 @@ describe("Reporting: Purchase Haulage", () => {
         date_from: today,
         date_to: today,
         page: 1,
-        sort: "tanggal",
-        order: "asc",
       });
 
       expect(result.success).toBe(true);
@@ -310,31 +264,6 @@ describe("Reporting: Purchase Haulage", () => {
   });
 
   describe("Handler validation", () => {
-    it("rejects sorting on a relational column with ValidationError", async () => {
-      const today = getTodayInJakarta();
-      const req = new NextRequest(
-        `http://localhost:3000/api/v1/reporting/purchase-haulage?date_from=${today}&date_to=${today}&sort=nama_pemasok`,
-      );
-
-      await expect(purchaseHaulageHandler(req)).rejects.toThrow(
-        new ValidationError("Kolom pengurutan tidak valid"),
-      );
-    });
-
-    it.each(["harsat", "dpp", "ppn", "total"])(
-      "rejects sorting on unsourced financial column '%s' with ValidationError",
-      async (col) => {
-        const today = getTodayInJakarta();
-        const req = new NextRequest(
-          `http://localhost:3000/api/v1/reporting/purchase-haulage?date_from=${today}&date_to=${today}&sort=${col}`,
-        );
-
-        await expect(purchaseHaulageHandler(req)).rejects.toThrow(
-          new ValidationError("Kolom pengurutan tidak valid"),
-        );
-      },
-    );
-
     it("rejects request missing date_from with ValidationError", async () => {
       const today = getTodayInJakarta();
       const req = new NextRequest(

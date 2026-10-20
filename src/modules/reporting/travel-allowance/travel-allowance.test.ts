@@ -85,8 +85,6 @@ describe("Reporting: Travel Allowance", () => {
   describe("Service execution", () => {
     const baseInput = {
       page: 1,
-      sort: "tanggal" as const,
-      order: "asc" as const,
     };
 
     it("returns paginated report rows, computed totals, and visible columns", async () => {
@@ -157,24 +155,6 @@ describe("Reporting: Travel Allowance", () => {
 
   describe("Handler validation", () => {
     const today = getTodayInJakarta();
-    const sortCols = ["tanggal", "no_sj_bds", "uang_jalan"];
-
-    it.each(sortCols)("accepts whitelisted sort column '%s'", async (col) => {
-      const req = new NextRequest(
-        `http://localhost:3000/api/v1/reporting/travel-allowance?date_from=${today}&date_to=${today}&sort=${col}`,
-      );
-      const res = await travelAllowanceHandler(req);
-      expect(res.status).toBe(200);
-    });
-
-    it("rejects non-whitelisted sort column", async () => {
-      const req = new NextRequest(
-        `http://localhost:3000/api/v1/reporting/travel-allowance?date_from=${today}&date_to=${today}&sort=nama_sopir`,
-      );
-      await expect(travelAllowanceHandler(req)).rejects.toThrow(
-        new ValidationError("Kolom pengurutan tidak valid"),
-      );
-    });
 
     it("rejects missing date_from with ValidationError", async () => {
       const req = new NextRequest(

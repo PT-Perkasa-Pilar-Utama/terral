@@ -1,6 +1,6 @@
 import { db } from "@/db/client";
 import { workOrders, drivers, vehicles, categories, locations, materials } from "@/db/schema";
-import { eq, and, gte, lte, inArray, sql, asc, desc } from "drizzle-orm";
+import { eq, and, gte, lte, inArray, sql, asc } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { TravelAllowanceQueryInput } from "../travel-allowance/travel-allowance.schema";
@@ -62,26 +62,12 @@ export function buildTravelAllowanceConditions(params: {
   return and(...conditions);
 }
 
-function getTravelAllowanceSortColumn(sort?: string) {
-  switch (sort) {
-    case "no_sj_bds":
-      return workOrders.deliveryNoteNumber;
-    case "uang_jalan":
-      return workOrders.travelAllowanceAmount;
-    case "tanggal":
-    default:
-      return workOrders.orderDate;
-  }
-}
-
 export async function findTravelAllowanceRows(
   params: TravelAllowanceQueryInput,
   client: QueryClient = db,
 ): Promise<TravelAllowanceDbRow[]> {
   const whereConditions = buildTravelAllowanceConditions(params);
-  const sortCol = getTravelAllowanceSortColumn(params.sort);
-  const direction = params.order === "desc" ? desc(sortCol) : asc(sortCol);
-  const orderBy = [direction, asc(workOrders.orderDate), asc(workOrders.id)];
+  const orderBy = [asc(workOrders.orderDate), asc(workOrders.id)];
 
   const page = params.page ?? 1;
   const limit = 10;

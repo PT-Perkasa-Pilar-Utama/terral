@@ -103,8 +103,6 @@ describe("Reporting: Sale Haulage", () => {
   describe("Service execution", () => {
     const baseInput = {
       page: 1,
-      sort: "tanggal" as const,
-      order: "asc" as const,
       quantity_type: "all" as const,
     };
 
@@ -198,33 +196,6 @@ describe("Reporting: Sale Haulage", () => {
 
   describe("Handler validation", () => {
     const today = getTodayInJakarta();
-    const sortCols = [
-      "tanggal",
-      "no_sj_bds",
-      "qty_loading_ton",
-      "qty_loading_m3",
-      "qty_unloading_ton",
-      "qty_unloading_m3",
-      "selisih_ton",
-      "selisih_m3",
-    ];
-
-    it.each(sortCols)("accepts whitelisted sort column '%s'", async (col) => {
-      const req = new NextRequest(
-        `http://localhost:3000/api/v1/reporting/sale-haulage?date_from=${today}&date_to=${today}&sort=${col}`,
-      );
-      const res = await saleHaulageHandler(req);
-      expect(res.status).toBe(200);
-    });
-
-    it("rejects non-whitelisted sort column", async () => {
-      const req = new NextRequest(
-        `http://localhost:3000/api/v1/reporting/sale-haulage?date_from=${today}&date_to=${today}&sort=invalid`,
-      );
-      await expect(saleHaulageHandler(req)).rejects.toThrow(
-        new ValidationError("Kolom pengurutan tidak valid"),
-      );
-    });
 
     it("rejects missing date_from with ValidationError", async () => {
       const req = new NextRequest(

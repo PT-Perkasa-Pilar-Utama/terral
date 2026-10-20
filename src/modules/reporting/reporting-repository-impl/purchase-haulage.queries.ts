@@ -7,7 +7,7 @@ import {
   locations,
   materials,
 } from "@/db/schema";
-import { eq, and, gte, lte, inArray, sql, asc, desc } from "drizzle-orm";
+import { eq, and, gte, lte, inArray, sql, asc } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { PurchaseHaulageQueryInput } from "../purchase-haulage/purchase-haulage.schema";
@@ -63,28 +63,12 @@ export function buildPurchaseHaulageConditions(params: PurchaseHaulageQueryInput
   return and(...conditions);
 }
 
-function getPurchaseHaulageSortColumn(sort?: string) {
-  switch (sort) {
-    case "no_sj_bds":
-      return workOrders.deliveryNoteNumber;
-    case "qty_ton":
-      return workOrderVolumes.loadingVolumeTons;
-    case "qty_m3":
-      return workOrderVolumes.loadingVolumeM3;
-    case "tanggal":
-    default:
-      return workOrders.orderDate;
-  }
-}
-
 export async function findPurchaseHaulageRows(
   params: PurchaseHaulageQueryInput,
   client: QueryClient = db,
 ): Promise<PurchaseHaulageDbRow[]> {
   const whereConditions = buildPurchaseHaulageConditions(params);
-  const sortCol = getPurchaseHaulageSortColumn(params.sort);
-  const direction = params.order === "desc" ? desc(sortCol) : asc(sortCol);
-  const orderBy = [direction, asc(workOrders.orderDate), asc(workOrders.id)];
+  const orderBy = [asc(workOrders.orderDate), asc(workOrders.id)];
 
   const page = params.page ?? 1;
   const limit = 10;

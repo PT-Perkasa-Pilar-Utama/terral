@@ -54,16 +54,12 @@ export const saleHaulageApi = {
     origin_id?: string[];
     destination_id?: string[];
     vehicle_category_id?: string[];
-    sort?: string;
-    order?: "asc" | "desc";
     page?: number;
   }): Promise<ApiResult<SaleHaulageResponse>> {
     const searchParams = new URLSearchParams();
     searchParams.set("date_from", params.date_from);
     searchParams.set("date_to", params.date_to);
     if (params.page) searchParams.set("page", String(params.page));
-    if (params.sort) searchParams.set("sort", params.sort);
-    if (params.order) searchParams.set("order", params.order);
 
     params.customer_id?.forEach((id) => searchParams.append("customer_id", id));
     params.origin_id?.forEach((id) => searchParams.append("origin_id", id));

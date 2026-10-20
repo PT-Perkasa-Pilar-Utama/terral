@@ -1,6 +1,6 @@
 import { db } from "@/db/client";
 import { workOrders, workOrderVolumes, vehicles, customers, materials } from "@/db/schema";
-import { eq, and, gte, lte, inArray, sql, asc, desc } from "drizzle-orm";
+import { eq, and, gte, lte, inArray, sql, asc } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import type { SaleMaterialQueryInput } from "../sale-material/sale-material.schema";
 import type { QueryClient } from "./types";
@@ -53,28 +53,12 @@ export function buildSaleMaterialConditions(params: {
   return and(...conditions);
 }
 
-function getSaleMaterialSortColumn(sort?: string) {
-  switch (sort) {
-    case "no_sj_bds":
-      return workOrders.deliveryNoteNumber;
-    case "qty_ton":
-      return workOrderVolumes.loadingVolumeTons;
-    case "qty_m3":
-      return workOrderVolumes.loadingVolumeM3;
-    case "tanggal":
-    default:
-      return workOrders.orderDate;
-  }
-}
-
 export async function findSaleMaterialRows(
   params: SaleMaterialQueryInput,
   client: QueryClient = db,
 ): Promise<SaleMaterialDbRow[]> {
   const whereConditions = buildSaleMaterialConditions(params);
-  const sortCol = getSaleMaterialSortColumn(params.sort);
-  const direction = params.order === "desc" ? desc(sortCol) : asc(sortCol);
-  const orderBy = [direction, asc(workOrders.orderDate), asc(workOrders.id)];
+  const orderBy = [asc(workOrders.orderDate), asc(workOrders.id)];
 
   const page = params.page ?? 1;
   const limit = 10;

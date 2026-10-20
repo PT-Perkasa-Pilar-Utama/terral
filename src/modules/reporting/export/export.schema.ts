@@ -28,8 +28,6 @@ export const reportingExportQuerySchema = z.object({
   vehicle_category_id: uuidArrayPreprocessor,
   material_id: uuidArrayPreprocessor,
   quantity_type: z.enum(["loading", "unloading", "all"]).optional(),
-  sort: z.string().optional(),
-  order: z.enum(["asc", "desc"]).optional(),
 });
 
 export type ReportingExportQuery = z.infer<typeof reportingExportQuerySchema>;

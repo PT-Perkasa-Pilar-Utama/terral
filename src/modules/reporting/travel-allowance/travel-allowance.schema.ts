@@ -1,9 +1,5 @@
 import { z } from "zod";
-import {
-  TRAVEL_ALLOWANCE_SORT_COLUMNS,
-  SORT_ORDER_ENUM,
-  paginationMetaSchema,
-} from "../reporting.schema";
+import { paginationMetaSchema } from "../reporting.schema";
 
 const uuidArrayTransform = z
   .union([z.string(), z.array(z.string())])
@@ -31,8 +27,6 @@ export const travelAllowanceQuerySchema = z.object({
   origin_id: uuidArrayTransform,
   destination_id: uuidArrayTransform,
   vehicle_category_id: uuidArrayTransform,
-  sort: z.enum(TRAVEL_ALLOWANCE_SORT_COLUMNS).optional().default("tanggal"),
-  order: z.enum(SORT_ORDER_ENUM).optional().default("asc"),
   page: z.coerce.number().int().min(1).optional().default(1),
 });
 
