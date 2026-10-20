@@ -1,10 +1,13 @@
 import React from "react";
-import { Loader2, Upload } from "lucide-react";
-import { TableLoading, TableEmpty } from "@/components/table";
+import { Download } from "lucide-react";
+import { Table, TableHeader, TableBody, TableLoading, TableEmpty } from "@/components/table";
+import { PageContainer } from "@/components/page-container";
+import { PageHeader } from "@/components/page-header";
+import { PageContent } from "@/components/page-content";
+import Button from "@/components/button";
 
 export type ReportPageShellProps = {
   title: string;
-  description?: string;
   isLoading: boolean;
   isExporting?: boolean;
   onExport: () => void;
@@ -18,7 +21,6 @@ export type ReportPageShellProps = {
 
 export function ReportPageShell({
   title,
-  description,
   isLoading,
   isExporting = false,
   onExport,
@@ -29,54 +31,40 @@ export function ReportPageShell({
   pagination,
   isEmpty = false,
 }: ReportPageShellProps): React.JSX.Element {
+  const exportButton = (
+    <Button
+      variant="outline"
+      onClick={onExport}
+      disabled={isLoading || isExporting || isEmpty}
+      className="w-full sm:w-auto whitespace-nowrap"
+    >
+      <Download size={16} /> {isExporting ? "Mengekspor..." : "Export Report"}
+    </Button>
+  );
+
   return (
-    <div className="flex flex-col gap-6 p-6 h-full max-w-[1600px] mx-auto w-full">
-      {/* Header, Deskripsi & Export Button */}
-      <div className="flex flex-col gap-4">
-        <h1 className="text-xl font-bold uppercase text-primary">{title}</h1>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          {description ? <p className="text-sm text-slate-600">{description}</p> : <span />}
-          <button
-            onClick={onExport}
-            disabled={isLoading || isExporting || isEmpty}
-            className="flex items-center justify-center gap-2 px-4 py-2 bg-white text-slate-800 border border-slate-300 rounded-md text-sm font-medium hover:bg-slate-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {isExporting ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <Upload className="w-4 h-4" />
-            )}
-            {isExporting ? "Mengekspor..." : "Export Report"}
-          </button>
-        </div>
-      </div>
+    <PageContainer>
+      <PageHeader parentTitle="REPORTING" title={title} hideBackButton rightSlot={exportButton} />
 
-      {/* Filter Bar Slot */}
-      <div className="bg-white p-4 rounded-lg shadow-sm border border-slate-200">{filters}</div>
+      <PageContent>
+        {filters}
 
-      {/* Table Area */}
-      <div className="bg-white flex flex-col flex-1 min-h-0 rounded-lg shadow-sm border border-slate-200 overflow-hidden">
-        <div className="flex-1 overflow-auto">
-          <table className="w-full text-sm text-left whitespace-nowrap">
-            <thead className="text-xs text-slate-600 bg-slate-50 uppercase sticky top-0 z-10 shadow-sm">
-              {tableHead}
-            </thead>
-            <tbody className="divide-y divide-slate-200">
-              {isLoading && <TableLoading colSpan={100} />}
-              {!isLoading && isEmpty && <TableEmpty colSpan={100} message="Data tidak ditemukan" />}
-              {!isLoading && !isEmpty && tableBody}
-            </tbody>
-            {!isLoading && !isEmpty && (
-              <tfoot className="bg-slate-50 font-semibold text-slate-800 sticky bottom-0 z-10 shadow-[0_-1px_2px_rgba(0,0,0,0.05)]">
-                {totalsRow}
-              </tfoot>
-            )}
-          </table>
-        </div>
+        <Table>
+          <TableHeader>{tableHead}</TableHeader>
+          <TableBody>
+            {isLoading && <TableLoading colSpan={100} />}
+            {!isLoading && isEmpty && <TableEmpty colSpan={100} message="Data tidak ditemukan" />}
+            {!isLoading && !isEmpty && tableBody}
+          </TableBody>
+          {!isLoading && !isEmpty && (
+            <tfoot className="bg-gray-100 border-t border-gray-200 font-semibold">
+              {totalsRow}
+            </tfoot>
+          )}
+        </Table>
 
-        {/* Pagination Slot */}
-        <div className="p-4 border-t border-slate-200 bg-white">{pagination}</div>
-      </div>
-    </div>
+        {pagination}
+      </PageContent>
+    </PageContainer>
   );
 }

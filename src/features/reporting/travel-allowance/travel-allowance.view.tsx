@@ -1,17 +1,11 @@
 "use client";
 
 import type { JSX } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpDown } from "lucide-react";
 import { useTravelAllowancePresenter } from "./travel-allowance.presenter";
 import { ReportPageShell } from "../components/report-page-shell";
-
-const PAGE_WINDOW_SIZE = 5;
-
-function getPageNumbers(page: number, totalPages: number): number[] {
-  const start = Math.max(1, Math.min(page - 2, totalPages - PAGE_WINDOW_SIZE + 1));
-  const end = Math.min(totalPages, start + PAGE_WINDOW_SIZE - 1);
-  return Array.from({ length: end - start + 1 }, (_, i) => start + i);
-}
+import { Input } from "@/components/input";
+import Pagination from "@/components/data-table/pagination";
+import { TableRow, TableHead, TableCell } from "@/components/table";
 
 export default function TravelAllowanceView(): JSX.Element {
   const {
@@ -27,125 +21,88 @@ export default function TravelAllowanceView(): JSX.Element {
     setDateFrom,
     dateTo,
     setDateTo,
-    handleSort,
     handleExport,
   } = useTravelAllowancePresenter();
-
-  const totalPages = Math.max(1, Math.ceil(totalCount / limit));
-  const rangeStart = totalCount === 0 ? 0 : (page - 1) * limit + 1;
-  const rangeEnd = Math.min(page * limit, totalCount);
 
   return (
     <ReportPageShell
       title="Rekapitulasi Uang Jalan"
-      description="Halaman ini memungkinkan Anda untuk memantau rekapitulasi data uang jalan kendaraan secara menyeluruh."
       isLoading={isLoading}
       isExporting={isExporting}
       onExport={handleExport}
       isEmpty={data.length === 0}
       filters={
-        <div className="grid grid-cols-1 md:grid-cols-3 border border-slate-200 rounded-md overflow-hidden">
-          <div className="flex items-stretch border-b border-slate-200 md:border-r">
-            <span className="w-36 shrink-0 bg-slate-50 px-4 py-3 text-sm text-slate-700 border-r border-slate-200">
-              Tanggal Awal
-            </span>
-            <div className="flex flex-1 items-center gap-2 px-3 py-2">
-              <input
+        <div className="px-4 sm:px-6 pt-4 mb-4 flex flex-col sm:flex-row sm:items-center gap-2">
+          <span className="font-medium text-sm text-gray-600 mr-1">Tanggal:</span>
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <div className="flex-1 sm:w-36">
+              <Input
                 type="date"
                 aria-label="Tanggal Mulai"
                 value={dateFrom}
                 onChange={(e) => setDateFrom(e.target.value)}
-                className="border border-slate-300 rounded px-2 py-1 text-sm"
+                className="text-sm w-full"
               />
-              <span className="text-slate-400">-</span>
-              <input
+            </div>
+            <span className="text-gray-400 shrink-0">-</span>
+            <div className="flex-1 sm:w-36">
+              <Input
                 type="date"
                 aria-label="Tanggal Akhir"
                 value={dateTo}
                 onChange={(e) => setDateTo(e.target.value)}
-                className="border border-slate-300 rounded px-2 py-1 text-sm"
+                className="text-sm w-full"
               />
             </div>
           </div>
         </div>
       }
       tableHead={
-        <tr>
-          <th className="px-4 py-3">NO</th>
-          <th className="px-4 py-3 cursor-pointer" onClick={() => handleSort("tanggal")}>
-            TANGGAL <ArrowUpDown className="inline w-3 h-3" aria-hidden />
-          </th>
-          <th className="px-4 py-3">NAMA SOPIR</th>
-          <th className="px-4 py-3">NOPOL</th>
-          <th className="px-4 py-3">JENIS KENDARAAN</th>
-          <th className="px-4 py-3">NO. S/J BDS</th>
-          <th className="px-4 py-3">NAMA MATERIAL</th>
-          <th className="px-4 py-3">ASAL</th>
-          <th className="px-4 py-3">TUJUAN</th>
-          <th className="px-4 py-3 cursor-pointer" onClick={() => handleSort("nominal")}>
-            UANG JALAN <ArrowUpDown className="inline w-3 h-3" aria-hidden />
-          </th>
-        </tr>
+        <TableRow>
+          <TableHead>NO</TableHead>
+          <TableHead>TANGGAL</TableHead>
+          <TableHead>NAMA SOPIR</TableHead>
+          <TableHead>NOPOL</TableHead>
+          <TableHead>JENIS KENDARAAN</TableHead>
+          <TableHead>NO. S/J BDS</TableHead>
+          <TableHead>NAMA MATERIAL</TableHead>
+          <TableHead>ASAL</TableHead>
+          <TableHead>TUJUAN</TableHead>
+          <TableHead>UANG JALAN</TableHead>
+        </TableRow>
       }
       tableBody={data.map((row, index) => (
-        <tr key={index} className="hover:bg-slate-50">
-          <td className="px-4 py-3 font-medium text-slate-900">{(page - 1) * limit + index + 1}</td>
-          <td className="px-4 py-3">{row.tanggal}</td>
-          <td className="px-4 py-3">{row.nama_sopir}</td>
-          <td className="px-4 py-3">{row.nopol}</td>
-          <td className="px-4 py-3">{row.asal}</td>
-          <td className="px-4 py-3">{row.tujuan}</td>
-          <td className="px-4 py-3">{row.kategori_kendaraan}</td>
-          <td className="px-4 py-3 font-medium">{row.nominal ?? "-"}</td>
-        </tr>
+        <TableRow key={index}>
+          <TableCell className="font-medium text-gray-900">
+            {(page - 1) * limit + index + 1}
+          </TableCell>
+          <TableCell>{row.tanggal}</TableCell>
+          <TableCell>{row.nama_sopir}</TableCell>
+          <TableCell>{row.nopol}</TableCell>
+          <TableCell>{row.asal}</TableCell>
+          <TableCell>{row.tujuan}</TableCell>
+          <TableCell>{row.kategori_kendaraan}</TableCell>
+          <TableCell className="font-medium">{row.nominal ?? "-"}</TableCell>
+        </TableRow>
       ))}
       totalsRow={
-        <tr>
-          <td colSpan={7} className="px-4 py-3 text-left font-bold">
+        <TableRow>
+          <TableCell colSpan={7} className="text-left font-bold">
             TOTAL NOMINAL UANG JALAN
-          </td>
-          <td className="px-4 py-3 font-bold">{totals?.nominal ?? "-"}</td>
-        </tr>
+          </TableCell>
+          <TableCell className="font-bold">{totals?.nominal ?? "-"}</TableCell>
+        </TableRow>
       }
       pagination={
-        <div className="flex items-center justify-between text-sm text-slate-600">
-          <span>
-            {rangeStart} to {rangeEnd} from {totalCount} records
-          </span>
-          <div className="flex border border-slate-200 rounded-md overflow-hidden divide-x divide-slate-200">
-            <button
-              aria-label="Halaman sebelumnya"
-              onClick={() => setPage(Math.max(1, page - 1))}
-              disabled={page === 1 || isLoading}
-              className="px-3 py-1.5 disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              <ArrowLeft className="w-4 h-4" />
-            </button>
-            {getPageNumbers(page, totalPages).map((n) => (
-              <button
-                key={n}
-                onClick={() => setPage(n)}
-                disabled={isLoading}
-                aria-current={n === page ? "page" : undefined}
-                className={
-                  n === page
-                    ? "px-3 py-1.5 font-semibold text-primary bg-primary/5"
-                    : "px-3 py-1.5 hover:bg-slate-50"
-                }
-              >
-                {n}
-              </button>
-            ))}
-            <button
-              aria-label="Halaman berikutnya"
-              onClick={() => setPage(page + 1)}
-              disabled={page >= totalPages || isLoading}
-              className="px-3 py-1.5 disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
+        totalCount > 0 && (
+          <Pagination
+            page={page}
+            limit={limit}
+            totalCount={totalCount}
+            onPageChange={setPage}
+            hideLimitChanger
+          />
+        )
       }
     />
   );
