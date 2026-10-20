@@ -60,26 +60,90 @@ export default function SaleHaulageView(): JSX.Element {
         </div>
       }
       tableHead={
-        <TableRow>
-          <TableHead>NO</TableHead>
-          <TableHead>TANGGAL</TableHead>
-          <TableHead>NAMA PELANGGAN</TableHead>
-          <TableHead>ASAL</TableHead>
-          <TableHead>TUJUAN</TableHead>
-          <TableHead>NO. SJ BDS</TableHead>
-          <TableHead>NOPOL</TableHead>
-          <TableHead>NAMA MATERIAL</TableHead>
-          <TableHead>QTY LOADING (TON)</TableHead>
-          <TableHead>QTY LOADING (M3)</TableHead>
-          <TableHead>QTY UNLOADING (TON)</TableHead>
-          <TableHead>QTY UNLOADING (M3)</TableHead>
-          <TableHead>SELISIH LOAD-UNLOAD (TON)</TableHead>
-          <TableHead>SELISIH LOAD-UNLOAD (M3)</TableHead>
-          <TableHead>HARSAT</TableHead>
-          <TableHead>DPP</TableHead>
-          <TableHead>PPN</TableHead>
-          <TableHead>TOTAL</TableHead>
-        </TableRow>
+        <>
+          <TableRow>
+            <TableHead rowSpan={2} className="align-middle">
+              NO
+            </TableHead>
+            <TableHead rowSpan={2} className="align-middle">
+              TANGGAL
+            </TableHead>
+            <TableHead rowSpan={2} className="align-middle">
+              NAMA PELANGGAN
+            </TableHead>
+            <TableHead rowSpan={2} className="align-middle">
+              ASAL
+            </TableHead>
+            <TableHead rowSpan={2} className="align-middle">
+              TUJUAN
+            </TableHead>
+            <TableHead rowSpan={2} className="align-middle">
+              NO. SJ BDS
+            </TableHead>
+            <TableHead rowSpan={2} className="align-middle">
+              NOPOL
+            </TableHead>
+            <TableHead rowSpan={2} className="align-middle">
+              NAMA MATERIAL
+            </TableHead>
+            <TableHead colSpan={2} className="text-center border-b border-gray-200">
+              QTY LOADING
+            </TableHead>
+            <TableHead colSpan={2} className="text-center border-b border-gray-200">
+              QTY UNLOADING
+            </TableHead>
+            <TableHead colSpan={2} className="text-center border-b border-gray-200">
+              SELISIH LOAD-UNLOAD
+            </TableHead>
+            <TableHead rowSpan={2} className="align-middle">
+              HARSAT
+            </TableHead>
+            <TableHead rowSpan={2} className="align-middle">
+              DPP
+            </TableHead>
+            <TableHead rowSpan={2} className="align-middle">
+              PPN
+            </TableHead>
+            <TableHead rowSpan={2} className="align-middle">
+              TOTAL
+            </TableHead>
+          </TableRow>
+          <TableRow>
+            <TableHead
+              className="text-center border-r border-gray-200/50"
+              aria-label="QTY LOADING (TON)"
+            >
+              TON
+            </TableHead>
+            <TableHead
+              className="text-center border-r border-gray-200"
+              aria-label="QTY LOADING (M3)"
+            >
+              M3
+            </TableHead>
+            <TableHead
+              className="text-center border-r border-gray-200/50"
+              aria-label="QTY UNLOADING (TON)"
+            >
+              TON
+            </TableHead>
+            <TableHead
+              className="text-center border-r border-gray-200"
+              aria-label="QTY UNLOADING (M3)"
+            >
+              M3
+            </TableHead>
+            <TableHead
+              className="text-center border-r border-gray-200/50"
+              aria-label="SELISIH LOAD-UNLOAD (TON)"
+            >
+              TON
+            </TableHead>
+            <TableHead className="text-center" aria-label="SELISIH LOAD-UNLOAD (M3)">
+              M3
+            </TableHead>
+          </TableRow>
+        </>
       }
       tableBody={data.map((row, index) => (
         <TableRow key={index}>
