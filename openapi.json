@@ -4445,6 +4445,204 @@
           }
         ]
       },
+      "saleMaterialQuerySchema": {
+        "type": "object",
+        "properties": {
+          "date_from": {
+            "type": "string",
+            "minLength": 1
+          },
+          "date_to": {
+            "type": "string",
+            "minLength": 1
+          },
+          "customer_id": {
+            "$ref": "#/components/schemas/uuidArrayTransform"
+          },
+          "vehicle_category_id": {
+            "$ref": "#/components/schemas/uuidArrayTransform"
+          },
+          "material_id": {
+            "$ref": "#/components/schemas/uuidArrayTransform"
+          },
+          "sort": {
+            "type": "string",
+            "default": "tanggal"
+          },
+          "order": {
+            "type": "string",
+            "default": "asc"
+          },
+          "page": {
+            "default": 1,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "date_from",
+          "date_to",
+          "customer_id",
+          "vehicle_category_id",
+          "material_id"
+        ]
+      },
+      "SaleMaterialResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/saleMaterialRowSchema"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/paginationMetaSchema"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/saleMaterialTotalsSchema"
+          },
+          "visible_columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "meta",
+          "totals",
+          "visible_columns"
+        ]
+      },
+      "saleMaterialResponseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/saleMaterialRowSchema"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/paginationMetaSchema"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/saleMaterialTotalsSchema"
+          },
+          "visible_columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "meta",
+          "totals",
+          "visible_columns"
+        ]
+      },
+      "saleMaterialRowSchema": {
+        "type": "object",
+        "properties": {
+          "no": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "tanggal": {
+            "type": "string"
+          },
+          "nama_pelanggan": {
+            "type": "string"
+          },
+          "no_sj_bds": {
+            "type": "string"
+          },
+          "nopol": {
+            "type": "string"
+          },
+          "nama_material": {
+            "type": "string"
+          },
+          "qty_ton": {
+            "type": "string"
+          },
+          "qty_m3": {
+            "type": "string"
+          },
+          "harsat": {
+            "type": "null"
+          },
+          "dpp": {
+            "type": "null"
+          },
+          "ppn": {
+            "type": "null"
+          },
+          "total": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "no",
+          "tanggal",
+          "nama_pelanggan",
+          "no_sj_bds",
+          "nopol",
+          "nama_material",
+          "qty_ton",
+          "qty_m3",
+          "harsat",
+          "dpp",
+          "ppn",
+          "total"
+        ]
+      },
+      "saleMaterialTotalsSchema": {
+        "type": "object",
+        "properties": {
+          "qty_ton": {
+            "type": "string"
+          },
+          "qty_m3": {
+            "type": "string"
+          },
+          "dpp": {
+            "type": "null"
+          },
+          "ppn": {
+            "type": "null"
+          },
+          "total": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "qty_ton",
+          "qty_m3",
+          "dpp",
+          "ppn",
+          "total"
+        ]
+      },
       "ServicesProbeResponse": {
         "type": "object",
         "properties": {
@@ -10930,6 +11128,40 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/purchaseMaterialResponseSchema"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/reporting/sale-material": {
+      "get": {
+        "operationId": "get-v1-reporting-sale-material",
+        "summary": "Rekapitulasi Penjualan Material list (US-R13–R18, AC-R13.01–R13.05, AC-R14.01–R14.06, AC-R15.01–R15.06, AC-R17.01)",
+        "description": "",
+        "tags": [
+          "reporting"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/saleMaterialResponseSchema"
                 }
               }
             }

@@ -6,14 +6,21 @@ import {
   findPurchaseMaterialRows,
   countAndSumPurchaseMaterial,
 } from "./reporting-repository-impl/purchase-material.queries";
+import {
+  findSaleMaterialRows,
+  countAndSumSaleMaterial,
+} from "./reporting-repository-impl/sale-material.queries";
 
 export * from "./reporting-repository-impl/types";
 export * from "./reporting-repository-impl/purchase-haulage.queries";
 export * from "./reporting-repository-impl/purchase-material.queries";
+export * from "./reporting-repository-impl/sale-material.queries";
 
 export const reportingRepository = {
   findPurchaseHaulageRows,
   countAndSumPurchaseHaulage,
   findPurchaseMaterialRows,
   countAndSumPurchaseMaterial,
+  findSaleMaterialRows,
+  countAndSumSaleMaterial,
 };

@@ -29,6 +29,11 @@ export const PURCHASE_MATERIAL_SORT_COLUMNS = [
 
 export type PurchaseMaterialSortColumn = (typeof PURCHASE_MATERIAL_SORT_COLUMNS)[number];
 
+// Non-relational sort whitelist for sale-material (financial columns deferred until sourced)
+export const SALE_MATERIAL_SORT_COLUMNS = ["tanggal", "no_sj_bds", "qty_ton", "qty_m3"] as const;
+
+export type SaleMaterialSortColumn = (typeof SALE_MATERIAL_SORT_COLUMNS)[number];
+
 export const paginationMetaSchema = z.object({
   page: z.number().int().min(1),
   limit: z.number().int().min(1),
