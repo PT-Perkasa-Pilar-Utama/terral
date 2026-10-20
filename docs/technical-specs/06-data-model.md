@@ -633,7 +633,7 @@ Five reports share this read model (purchase jasa angkut, purchase material, sal
 | QTY UNLOADING (TON) / (M3)       | `work_order_volumes.unloading_volume_tons` / `unloading_volume_m3` (penjualan jasa angkut only)                                                                                                                                              |
 | SELISIH LOAD-UNLOAD (TON) / (M3) | `work_order_volumes.volume_difference_tons` / `volume_difference_m3` (penjualan jasa angkut only; Loading − Unloading)                                                                                                                       |
 | UANG JALAN                       | `work_orders.travel_allowance_amount` (uang jalan report; **real data today**)                                                                                                                                                               |
-| HARSAT, DPP, PPN, TOTAL          | **No source yet.** Rendered `-` on the four purchase/sale reports (AC-R01.06, AC-R07.05, AC-R13.05, AC-R19.06, AC-R25.05). A next-phase finance module supplies these. `PPH21/23` is not a column.                                           |
+| HARSAT, DPP, PPN, TOTAL          | **No source yet.** Rendered `-` on the four purchase/sale reports (AC-R01.06, AC-R07.05, AC-R13.05, AC-R19.06). A next-phase finance module supplies these. `PPH21/23` is not a column.                                                      |
 
 Notes carried from the business docs:
 
