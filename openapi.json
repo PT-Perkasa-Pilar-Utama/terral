@@ -11823,6 +11823,41 @@
         }
       }
     },
+    "/v1/reporting/{report}/export": {
+      "get": {
+        "operationId": "get-v1-reporting-{report}-export",
+        "summary": "Export report as XLSX (AC-R32.01–R32.06)",
+        "description": "",
+        "tags": [
+          "reporting"
+        ],
+        "parameters": [
+          {
+            "name": "report",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "example",
+            "description": "Path parameter: report"
+          }
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
     "/v1/reporting/{report}/filter-options": {
       "get": {
         "operationId": "get-v1-reporting-{report}-filter-options",
