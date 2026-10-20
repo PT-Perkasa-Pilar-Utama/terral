@@ -5,7 +5,7 @@ type DrizzleClient = Pick<typeof db, "insert">;
 
 export type AuditLogInput = {
   userId: string | null;
-  module: "work_orders" | "auth" | "documents" | "master_data" | "audit" | "storage";
+  module: "work_orders" | "auth" | "documents" | "master_data" | "audit" | "storage" | "reporting";
   entityType: string;
   entityId: string;
   action:
@@ -19,6 +19,7 @@ export type AuditLogInput = {
     | "regenerate_voucher"
     | "add_additional_allowance"
     | "audit_export"
+    | "report_export"
     | "import"
     | "login"
     | "logout"
