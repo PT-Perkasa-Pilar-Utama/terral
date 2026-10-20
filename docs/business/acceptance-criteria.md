@@ -8,13 +8,13 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 
 ## Sprints at a Glance
 
-| Sprint   | User Stories                                                                                                                                                                                                                                                   | AC Count |
-| :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------- |
-| Sprint 1 | US-01, US-02, US-03, US-04, US-13, US-15, US-16                                                                                                                                                                                                                | 57       |
-| Sprint 2 | US-06, US-07, US-08, US-09, US-14                                                                                                                                                                                                                              | 40       |
-| Sprint 3 | US-05, US-10, US-12, US-17, US-18, US-19, US-26                                                                                                                                                                                                                | 81       |
-| Sprint 4 | US-11, US-20, US-21, US-22, US-23, US-24, US-25, US-27, US-28, US-29                                                                                                                                                                                           | 144      |
-| Sprint 5 | US-R01, US-R02, US-R03, US-R04, US-R05, US-R06, US-R07, US-R08, US-R09, US-R10, US-R11, US-R12, US-R13, US-R14, US-R15, US-R16, US-R17, US-R18, US-R19, US-R20, US-R21, US-R22, US-R23, US-R24, US-R25, US-R26, US-R27, US-R28, US-R29, US-R30, US-R31, US-R32 | 160      |
+| Sprint   | User Stories                                                                                                                                                                                                                                                           | AC Count |
+| :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------- |
+| Sprint 1 | US-01, US-02, US-03, US-04, US-13, US-15, US-16                                                                                                                                                                                                                        | 57       |
+| Sprint 2 | US-06, US-07, US-08, US-09, US-14                                                                                                                                                                                                                                      | 40       |
+| Sprint 3 | US-05, US-10, US-12, US-17, US-18, US-19, US-26                                                                                                                                                                                                                        | 81       |
+| Sprint 4 | US-11, US-20, US-21, US-22, US-23, US-24, US-25, US-27, US-28, US-29                                                                                                                                                                                                   | 144      |
+| Sprint 5 | US-R00, US-R01, US-R02, US-R03, US-R04, US-R05, US-R06, US-R07, US-R08, US-R09, US-R10, US-R11, US-R12, US-R13, US-R14, US-R15, US-R16, US-R17, US-R18, US-R19, US-R20, US-R21, US-R22, US-R23, US-R24, US-R25, US-R26, US-R27, US-R28, US-R29, US-R30, US-R31, US-R32 | 163      |
 
 ## Sprint 1
 
@@ -452,9 +452,13 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 
 ## Sprint 5
 
-**Goal:** Rekapitulasi pembelian & penjualan (jasa angkut + material) dan uang jalan: akses laman, filter cascading, validasi rentang tanggal, penyesuaian kolom, sort, dan export xlsx (Super Admin).
+**Goal:** Rekapitulasi pembelian & penjualan (jasa angkut + material) dan uang jalan: akses laman, filter cascading, Jenis Kuantitas (loading/unloading/selisih), validasi rentang tanggal, penyesuaian kolom, dan export xlsx (Super Admin).
 
 [Full bodies →](acceptance-criteria-breakdown/acceptance-criteria-sprint-5.md)
+
+### US-R00 — Mengakses laman Data Kendaraan terbaru (Superadmin)
+
+- AC-R00.01 — mengakses laman Data Kendaraan terbaru
 
 ### US-R01 — Mengakses laman Rekapitulasi Pembelian jasa angkut (Superadmin)
 
@@ -464,6 +468,8 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-R01.04 — melihat data SPK berstatus done pada tabel Rekapitulasi Pembelian
 - AC-R01.05 — melihat tanggal SPK
 - AC-R01.06 — melihat data yang masih kosong
+- AC-R01.07 — melihat kategori kendaraan yang berkategori eksternal
+- AC-R01.08 — melihat kuantitas jenis yang berkategori unloading
 
 ### US-R02 — Filter data di laman Rekapitulasi Pembelian jasa angkut (Superadmin)
 
@@ -512,6 +518,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-R07.03 — melihat data SPK berstatus done pada tabel Rekapitulasi Pembelian
 - AC-R07.04 — kolom tanggal merupakan tanggal SPK
 - AC-R07.05 — melihat data yang masih kosong
+- AC-R07.06 — melihat data kuantitas berjenis loading
 
 ### US-R08 — Filter data di laman Rekapitulasi Pembelian Material (Superadmin)
 
@@ -556,6 +563,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-R13.03 — melihat data SPK berstatus done pada tabel Rekapitulasi Penjualan
 - AC-R13.04 — kolom tanggal merupakan tanggal SPK
 - AC-R13.05 — melihat data yang masih kosong
+- AC-R13.06 — melihat data kuantitas berkategori unloading pada tabel
 
 ### US-R14 — Filter data di laman Rekapitulasi Penjualan material (Superadmin)
 
@@ -632,10 +640,14 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-R22.05 — Lokasi Tujuan tidak dapat dipilih sebelum Lokasi Asal dipilih
 - AC-R22.06 — [MRTM] Urutan pemilihan filter mengikuti aturan cascading (Tanggal, Nama Pelanggan, Lokasi Asal, Lokasi Tujuan, Jenis Kendaraan)
 - AC-R22.07 — Jenis Kendaraan tidak dapat dipilih sebelum Lokasi Tujuan dipilih
+- AC-R22.08 — Jenis Kuantitas tidak dapat dipilih sebelum Jenis Kendaraan dipilih
 
 ### US-R23 — Penyesuaian kolom tabel berdasarkan filter di laman Rekapitulasi Penjualan jasa angkut (Superadmin)
 
 - AC-R23.01 — [MRTM] Kolom tabel yang disembunyikan berdasarkan jumlah nilai pada filter Nama Pelanggan, Lokasi Asal, dan Lokasi Tujuan
+- AC-R23.02 — menghilangkan kolom kuantitas unloading
+- AC-R23.03 — menghilangkan kolom kuantitas loading
+- AC-R23.04 — melihat kembali semua kolom kuantitas
 
 ### US-R24 — Mengelola pilihan pada dropdown filter di laman Rekapitulasi Penjualan jasa angkut (Superadmin)
 
@@ -645,6 +657,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-R24.04 — Membatalkan satu-satunya opsi Nama Pelanggan yang dipilih
 - AC-R24.05 — Memilih semua pelanggan
 - AC-R24.06 — Mendapat hasil pencarian partial match / substring search pada dropdown Lokasi Asal
+- AC-R24.07 — hanya bisa memilih satu nilai pada filter Jenis Kuantitas
 
 ### US-R25 — Mengakses laman Rekapitulasi Uang jalan (Superadmin)
 
@@ -652,7 +665,6 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-R25.02 — mengakses laman Rekapitulasi Uang Jalan, data sudah semua muncul
 - AC-R25.03 — melihat data SPK berstatus done pada tabel Rekapitulasi Penjualan
 - AC-R25.04 — melihat tanggal SPK
-- AC-R25.05 — melihat data yang masih kosong
 
 ### US-R26 — Filter data di laman Rekapitulasi Uang jalan (Superadmin)
 
@@ -696,18 +708,11 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 
 ### US-R31 — Mengurutkan tabel berdasarkan kolom (Superadmin)
 
-- AC-R31.01 — Mengakses tabel dengan urutan default
-- AC-R31.02 — Mengurutkan tabel berdasarkan suatu kolom secara ascending
-- AC-R31.03 — Mengurutkan tabel berdasarkan suatu kolom secara descending
-- AC-R31.04 — ganti sort jadi based by kolom lain
-- AC-R31.05 — kembalikan sort ke nilai default
-
 ### US-R32 — Export ke format xlsx (Superadmin)
 
 - AC-R32.01 — mencoba export laporan ke format Excel, belum semua muncul
 - AC-R32.02 — export laporan 'Rekapitulasi Penjualan Material', data sudah semua muncul
 - AC-R32.03 — export laporan 'Rekapitulasi Pembelian Material', data sudah semua muncul
-- AC-R32.04 — export laporan 'Rekapitulasi Pembelian Jasa Angkut', data sudah semua muncul
-- AC-R32.05 — export laporan dengan ada kolom yang disort
-- AC-R32.06 — export laporan dengan ada filter aktif
-- AC-R32.07 — export laporan dengan pagination
+- AC-R32.04 — export laporan 'Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal', data sudah semua muncul
+- AC-R32.05 — export laporan dengan ada filter aktif
+- AC-R32.06 — export laporan dengan pagination

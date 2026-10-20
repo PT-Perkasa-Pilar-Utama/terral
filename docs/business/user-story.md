@@ -207,6 +207,13 @@ Format per entry: `### US-XX — <Title>` then `Persona`, `Action`, `Business va
 - **Business value:** Mencegah pencairan ganda (double-claim) dan mempercepat proses layanan kasir
 - **Sprint:** Sprint 4
 
+### US-R00 — Mengakses laman Data Kendaraan terbaru
+
+- **Persona:** Superadmin
+- **Action:** mengunjungi laman yang menampilkan data terkait kendaraan
+- **Business value:** operasional bisnis dapat terpantau dengan jelas karena adanya master kendaraan tertulis yang sistematis
+- **Sprint:** Sprint 5
+
 ### US-R01 — Mengakses laman Rekapitulasi Pembelian jasa angkut
 
 - **Persona:** Superadmin
