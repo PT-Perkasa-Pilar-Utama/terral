@@ -235,7 +235,7 @@ export function AdminMenu({ collapsed }: { collapsed: boolean }): React.JSX.Elem
                     href="/reporting/purchase-haulage"
                     className={`w-full py-1.5 transition-colors ${isPurchaseHaulage ? "text-primary font-bold" : "text-slate-500 hover:text-slate-900"}`}
                   >
-                    Rekapitulasi Pembelian Jasa Angkut
+                    Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal
                   </Link>
                 </li>
                 <li className="flex items-center text-sm">

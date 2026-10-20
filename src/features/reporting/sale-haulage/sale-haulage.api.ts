@@ -4,14 +4,18 @@ import type { ApiResult } from "@/lib/api-client";
 export type SaleHaulageRow = {
   no: number;
   tanggal: string;
-  nama_pelanggan: string; // Diubah dari pemasok ke pelanggan
+  nama_pelanggan: string;
   asal: string;
   tujuan: string;
   no_sj_bds: string;
   nopol: string;
   nama_material: string;
-  qty_ton: string;
-  qty_m3: string;
+  qty_loading_ton: number | string | null;
+  qty_loading_m3: number | string | null;
+  qty_unloading_ton: number | string | null;
+  qty_unloading_m3: number | string | null;
+  selisih_load_unload_ton: number | string | null;
+  selisih_load_unload_m3: number | string | null;
   harsat: string | null;
   dpp: string | null;
   ppn: string | null;
@@ -19,8 +23,12 @@ export type SaleHaulageRow = {
 };
 
 export type SaleHaulageTotals = {
-  qty_ton: string;
-  qty_m3: string;
+  qty_loading_ton: number | string | null;
+  qty_loading_m3: number | string | null;
+  qty_unloading_ton: number | string | null;
+  qty_unloading_m3: number | string | null;
+  selisih_load_unload_ton: number | string | null;
+  selisih_load_unload_m3: number | string | null;
   dpp: string | null;
   ppn: string | null;
   total: string | null;
@@ -38,7 +46,7 @@ export const saleHaulageApi = {
   async getReport(params: {
     date_from: string;
     date_to: string;
-    customer_id?: string[]; // Diubah ke customer_id
+    customer_id?: string[];
     origin_id?: string[];
     destination_id?: string[];
     vehicle_category_id?: string[];

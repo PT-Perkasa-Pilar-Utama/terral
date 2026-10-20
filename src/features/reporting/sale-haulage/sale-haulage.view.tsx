@@ -78,17 +78,15 @@ export default function SaleHaulageView(): JSX.Element {
           <th className="px-4 py-3">NAMA PELANGGAN</th>
           <th className="px-4 py-3">ASAL</th>
           <th className="px-4 py-3">TUJUAN</th>
-          <th className="px-4 py-3 cursor-pointer" onClick={() => handleSort("no_sj_bds")}>
-            NO. S/J BDS <ArrowUpDown className="inline w-3 h-3" aria-hidden />
-          </th>
+          <th className="px-4 py-3">NO. S/J BDS</th>
           <th className="px-4 py-3">NOPOL</th>
           <th className="px-4 py-3">NAMA MATERIAL</th>
-          <th className="px-4 py-3 cursor-pointer" onClick={() => handleSort("qty_ton")}>
-            QTY (TON) <ArrowUpDown className="inline w-3 h-3" aria-hidden />
-          </th>
-          <th className="px-4 py-3 cursor-pointer" onClick={() => handleSort("qty_m3")}>
-            QTY (M3) <ArrowUpDown className="inline w-3 h-3" aria-hidden />
-          </th>
+          <th className="px-4 py-3">QTY LOADING (TON)</th>
+          <th className="px-4 py-3">QTY LOADING (M3)</th>
+          <th className="px-4 py-3">QTY UNLOADING (TON)</th>
+          <th className="px-4 py-3">QTY UNLOADING (M3)</th>
+          <th className="px-4 py-3">SELISIH LOAD-UNLOAD (TON)</th>
+          <th className="px-4 py-3">SELISIH LOAD-UNLOAD (M3)</th>
           <th className="px-4 py-3">HARSAT</th>
           <th className="px-4 py-3">DPP</th>
           <th className="px-4 py-3">PPN</th>
@@ -105,8 +103,12 @@ export default function SaleHaulageView(): JSX.Element {
           <td className="px-4 py-3">{row.no_sj_bds}</td>
           <td className="px-4 py-3">{row.nopol}</td>
           <td className="px-4 py-3">{row.nama_material}</td>
-          <td className="px-4 py-3">{row.qty_ton}</td>
-          <td className="px-4 py-3">{row.qty_m3}</td>
+          <td className="px-4 py-3">{row.qty_loading_ton ?? "-"}</td>
+          <td className="px-4 py-3">{row.qty_loading_m3 ?? "-"}</td>
+          <td className="px-4 py-3">{row.qty_unloading_ton ?? "-"}</td>
+          <td className="px-4 py-3">{row.qty_unloading_m3 ?? "-"}</td>
+          <td className="px-4 py-3">{row.selisih_load_unload_ton ?? "-"}</td>
+          <td className="px-4 py-3">{row.selisih_load_unload_m3 ?? "-"}</td>
           <td className="px-4 py-3">{row.harsat ?? "-"}</td>
           <td className="px-4 py-3">{row.dpp ?? "-"}</td>
           <td className="px-4 py-3">{row.ppn ?? "-"}</td>
@@ -118,8 +120,12 @@ export default function SaleHaulageView(): JSX.Element {
           <td colSpan={8} className="px-4 py-3 text-left font-bold">
             TOTAL
           </td>
-          <td className="px-4 py-3 font-bold">{totals?.qty_ton ?? "0.000"}</td>
-          <td className="px-4 py-3 font-bold">{totals?.qty_m3 ?? "0.000"}</td>
+          <td className="px-4 py-3 font-bold">{totals?.qty_loading_ton ?? "-"}</td>
+          <td className="px-4 py-3 font-bold">{totals?.qty_loading_m3 ?? "-"}</td>
+          <td className="px-4 py-3 font-bold">{totals?.qty_unloading_ton ?? "-"}</td>
+          <td className="px-4 py-3 font-bold">{totals?.qty_unloading_m3 ?? "-"}</td>
+          <td className="px-4 py-3 font-bold">{totals?.selisih_load_unload_ton ?? "-"}</td>
+          <td className="px-4 py-3 font-bold">{totals?.selisih_load_unload_m3 ?? "-"}</td>
           <td className="px-4 py-3 font-bold">-</td>
           <td className="px-4 py-3 font-bold">{totals?.dpp ?? "-"}</td>
           <td className="px-4 py-3 font-bold">{totals?.ppn ?? "-"}</td>

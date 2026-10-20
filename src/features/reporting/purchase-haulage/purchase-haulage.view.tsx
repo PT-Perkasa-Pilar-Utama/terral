@@ -38,7 +38,7 @@ export default function PurchaseHaulageView(): JSX.Element {
 
   return (
     <ReportPageShell
-      title="Rekapitulasi Pembelian Jasa Angkut"
+      title="Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal"
       description="Halaman ini memungkinkan Anda untuk memantau perubahan data pembelian jasa angkut kendaraan eksternal secara menyeluruh."
       isLoading={isLoading}
       isExporting={isExporting}
