@@ -225,7 +225,7 @@ export function AdminMenu({ collapsed }: { collapsed: boolean }): React.JSX.Elem
           <li>
             <AccordionMenu
               icon={ShoppingCart}
-              label="Rekapitulasi Pembelian"
+              label="Pembelian"
               isActive={isPurchaseActive}
               collapsed={collapsed}
             >
@@ -235,7 +235,7 @@ export function AdminMenu({ collapsed }: { collapsed: boolean }): React.JSX.Elem
                     href="/reporting/purchase-haulage"
                     className={`w-full py-1.5 transition-colors ${isPurchaseHaulage ? "text-primary font-bold" : "text-slate-500 hover:text-slate-900"}`}
                   >
-                    Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal
+                    Jasa Angkut Eksternal
                   </Link>
                 </li>
                 <li className="flex items-center text-sm">
@@ -243,7 +243,7 @@ export function AdminMenu({ collapsed }: { collapsed: boolean }): React.JSX.Elem
                     href="/reporting/purchase-material"
                     className={`w-full py-1.5 transition-colors ${isPurchaseMaterial ? "text-primary font-bold" : "text-slate-500 hover:text-slate-900"}`}
                   >
-                    Rekapitulasi Pembelian Material
+                    Material
                   </Link>
                 </li>
               </ul>
@@ -253,7 +253,7 @@ export function AdminMenu({ collapsed }: { collapsed: boolean }): React.JSX.Elem
           <li>
             <AccordionMenu
               icon={Tags}
-              label="Rekapitulasi Penjualan"
+              label="Penjualan"
               isActive={isSaleActive}
               collapsed={collapsed}
             >
@@ -263,7 +263,7 @@ export function AdminMenu({ collapsed }: { collapsed: boolean }): React.JSX.Elem
                     href="/reporting/sale-haulage"
                     className={`w-full py-1.5 transition-colors ${isSaleHaulage ? "text-primary font-bold" : "text-slate-500 hover:text-slate-900"}`}
                   >
-                    Rekapitulasi Penjualan Jasa Angkut
+                    Jasa Angkut
                   </Link>
                 </li>
                 <li className="flex items-center text-sm">
@@ -271,7 +271,7 @@ export function AdminMenu({ collapsed }: { collapsed: boolean }): React.JSX.Elem
                     href="/reporting/sale-material"
                     className={`w-full py-1.5 transition-colors ${isSaleMaterial ? "text-primary font-bold" : "text-slate-500 hover:text-slate-900"}`}
                   >
-                    Rekapitulasi Penjualan Material
+                    Material
                   </Link>
                 </li>
               </ul>
@@ -286,7 +286,7 @@ export function AdminMenu({ collapsed }: { collapsed: boolean }): React.JSX.Elem
               <Wallet
                 className={`w-5 h-5 flex-shrink-0 ${isReportTravelAllowance ? "text-primary" : "text-slate-400"}`}
               />
-              <span className="text-sm whitespace-nowrap">Rekapitulasi Uang Jalan</span>
+              <span className="text-sm whitespace-nowrap">Uang Jalan</span>
             </Link>
           </li>
         </ul>
