@@ -34,6 +34,20 @@ export const SALE_MATERIAL_SORT_COLUMNS = ["tanggal", "no_sj_bds", "qty_ton", "q
 
 export type SaleMaterialSortColumn = (typeof SALE_MATERIAL_SORT_COLUMNS)[number];
 
+// Non-relational sort whitelist for sale-haulage (financial columns deferred until sourced)
+export const SALE_HAULAGE_SORT_COLUMNS = [
+  "tanggal",
+  "no_sj_bds",
+  "qty_loading_ton",
+  "qty_loading_m3",
+  "qty_unloading_ton",
+  "qty_unloading_m3",
+  "selisih_ton",
+  "selisih_m3",
+] as const;
+
+export type SaleHaulageSortColumn = (typeof SALE_HAULAGE_SORT_COLUMNS)[number];
+
 export const paginationMetaSchema = z.object({
   page: z.number().int().min(1),
   limit: z.number().int().min(1),
