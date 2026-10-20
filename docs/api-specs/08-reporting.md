@@ -14,7 +14,7 @@ The `{report}` path segment is an enum with five values; one operation shape ser
 
 The sidebar menu group is still `"Reporting"`; only the page/submenu labels read `"Rekapitulasi ..."`. The backend module stays `reporting`.
 
-> Financial fields (`harsat`, `dpp`, `ppn`, `total`) are returned as `null` this phase for the four purchase/sale reports and rendered `-` in the UI (AC-R01.06, AC-R07.05, AC-R13.05, AC-R19.06, AC-R25.05). A next-phase finance module supplies them. See [../technical-specs/01-overview.md §1.5](../technical-specs/01-overview.md). `pph_21_23` is not a column.
+> Financial fields (`harsat`, `dpp`, `ppn`, `total`) are returned as `null` this phase for the four purchase/sale reports and rendered `-` in the UI (AC-R01.06, AC-R07.05, AC-R13.05, AC-R19.06). A next-phase finance module supplies them. See [../technical-specs/01-overview.md §1.5](../technical-specs/01-overview.md). `pph_21_23` is not a column.
 
 > The `travel-allowance` report is the exception: it has no purchase/sale financial columns. Its `uang_jalan` column is `work_orders.travel_allowance_amount`, which exists today, so this report carries real values now.
 
@@ -178,7 +178,7 @@ Behavior:
 
 1. Validate the window as in §8.1.
 2. Fetch all matching rows and render the XLSX, reusing the Audit module's ExcelJS writer (same binary-stream pattern as [05-audit.md `POST /audit/export`](05-audit.md); see [../technical-specs/05-module-definitions.md §5.5](../technical-specs/05-module-definitions.md)).
-3. The workbook carries two title rows (`"PT. BANGUN DJAJA SENTOSA"` and the report name in caps, e.g. `"REKAPITULASI PEMBELIAN JASA ANGKUT"`), then one header line per active filter (e.g. `"Tanggal : Semua"`, `"Nama Pemasok : PT X"`), then the table, then the Total row (AC-R32.02–R32.04). All report pages are merged into a single sheet (AC-R32.07).
+3. The workbook carries two title rows (`"PT. BANGUN DJAJA SENTOSA"` and the report name in caps, e.g. `"REKAPITULASI PEMBELIAN JASA ANGKUT"`), then one header line per active filter (e.g. `"Tanggal : Semua"`, `"Nama Pemasok : PT X"`), then the table, then the Total row (AC-R32.02–R32.04). All report pages are merged into a single sheet (AC-R32.06).
 4. Write an audit log entry `module = reporting`, `action = report_export` capturing the report type and the applied filters, in the same `db.transaction()` as the fetch (security: every data export is traced). Same pattern as `audit_export`.
 
 Response 200: the XLSX is streamed as a binary attachment; no JSON envelope, no S3 round-trip.
