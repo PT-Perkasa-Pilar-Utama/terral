@@ -77,11 +77,13 @@ export default function TravelAllowanceView(): JSX.Element {
           </th>
           <th className="px-4 py-3">NAMA SOPIR</th>
           <th className="px-4 py-3">NOPOL</th>
+          <th className="px-4 py-3">JENIS KENDARAAN</th>
+          <th className="px-4 py-3">NO. S/J BDS</th>
+          <th className="px-4 py-3">NAMA MATERIAL</th>
           <th className="px-4 py-3">ASAL</th>
           <th className="px-4 py-3">TUJUAN</th>
-          <th className="px-4 py-3">KATEGORI KENDARAAN</th>
           <th className="px-4 py-3 cursor-pointer" onClick={() => handleSort("nominal")}>
-            NOMINAL UANG JALAN <ArrowUpDown className="inline w-3 h-3" aria-hidden />
+            UANG JALAN <ArrowUpDown className="inline w-3 h-3" aria-hidden />
           </th>
         </tr>
       }
