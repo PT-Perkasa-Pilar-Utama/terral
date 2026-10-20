@@ -18,8 +18,6 @@ export type SaleHaulageRow = {
   selisih_load_unload_m3?: number | string | null;
   selisih_ton?: number | string | null;
   selisih_m3?: number | string | null;
-  qty_ton?: string;
-  qty_m3?: string;
   harsat: string | null;
   dpp: string | null;
   ppn: string | null;
@@ -35,8 +33,6 @@ export type SaleHaulageTotals = {
   selisih_load_unload_m3?: number | string | null;
   selisih_ton?: number | string | null;
   selisih_m3?: number | string | null;
-  qty_ton?: string;
-  qty_m3?: string;
   dpp: string | null;
   ppn: string | null;
   total: string | null;
@@ -58,7 +54,6 @@ export const saleHaulageApi = {
     origin_id?: string[];
     destination_id?: string[];
     vehicle_category_id?: string[];
-    quantity_type?: "loading" | "unloading" | "all";
     sort?: string;
     order?: "asc" | "desc";
     page?: number;
@@ -69,7 +64,6 @@ export const saleHaulageApi = {
     if (params.page) searchParams.set("page", String(params.page));
     if (params.sort) searchParams.set("sort", params.sort);
     if (params.order) searchParams.set("order", params.order);
-    if (params.quantity_type) searchParams.set("quantity_type", params.quantity_type);
 
     params.customer_id?.forEach((id) => searchParams.append("customer_id", id));
     params.origin_id?.forEach((id) => searchParams.append("origin_id", id));
@@ -98,12 +92,10 @@ export const saleHaulageApi = {
     origin_id?: string[];
     destination_id?: string[];
     vehicle_category_id?: string[];
-    quantity_type?: "loading" | "unloading" | "all";
   }): Promise<ApiResult<Blob>> {
     const searchParams = new URLSearchParams();
     searchParams.set("date_from", params.date_from);
     searchParams.set("date_to", params.date_to);
-    if (params.quantity_type) searchParams.set("quantity_type", params.quantity_type);
     params.customer_id?.forEach((id) => searchParams.append("customer_id", id));
     params.origin_id?.forEach((id) => searchParams.append("origin_id", id));
     params.destination_id?.forEach((id) => searchParams.append("destination_id", id));
