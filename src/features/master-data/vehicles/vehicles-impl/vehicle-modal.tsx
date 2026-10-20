@@ -201,9 +201,9 @@ export default function VehicleModal({
         />
 
         <Select
-          label="Kategori Kendaraan"
+          label="Jenis Kendaraan"
           mandatory
-          placeholder="Pilih Kategori"
+          placeholder="Pilih Jenis"
           options={categories.map((c) => ({ label: c.name, value: c.id }))}
           {...register("vehicle_category")}
           error={errors.vehicle_category?.message}
@@ -211,9 +211,9 @@ export default function VehicleModal({
         />
 
         <Select
-          label="Jenis Kendaraan"
+          label="Kategori Kendaraan"
           mandatory
-          placeholder="Pilih Tipe"
+          placeholder="Pilih Kategori"
           options={[
             { label: "Internal", value: "internal" },
             { label: "External", value: "external" },
