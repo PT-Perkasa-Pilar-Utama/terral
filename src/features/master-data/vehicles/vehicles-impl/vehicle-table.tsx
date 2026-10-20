@@ -37,8 +37,8 @@ export default function VehicleTable({
             <TableHead>L (CM)</TableHead>
             <TableHead>T (CM)</TableHead>
             <TableHead>Volume (M3)</TableHead>
-            <TableHead>Jenis Kendaraan</TableHead>
             <TableHead>Kategori Kendaraan</TableHead>
+            <TableHead>Jenis Kendaraan</TableHead>
             <TableHead>Nama Pemasok Kendaraan</TableHead>
             <TableHead className="w-[80px]">Action</TableHead>
           </TableRow>
