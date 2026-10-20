@@ -52,7 +52,7 @@ function AccordionMenu({
           setIsOpen(!isOpen);
         }}
         className={`
-          flex items-center justify-between mx-2 px-4 py-3 rounded-md transition-colors w-[calc(100%-1rem)]
+          flex items-center justify-between mx-2 px-4 py-3 rounded-md transition-colors w-[calc(100%-1rem)] cursor-pointer
           ${isActive ? "bg-primary/10 text-primary" : "text-slate-700 hover:bg-slate-50"}
         `}
       >

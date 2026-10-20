@@ -28,9 +28,6 @@ export type PurchaseMaterialPresenterReturn = {
   setDestinationIds: (ids: string[]) => void;
   vehicleCategoryIds: string[];
   setVehicleCategoryIds: (ids: string[]) => void;
-  handleSort: (field: string) => void;
-  sortField: string;
-  sortOrder: "asc" | "desc";
   handleExport: () => Promise<void>;
 };
 
@@ -52,9 +49,6 @@ export function usePurchaseMaterialPresenter(): PurchaseMaterialPresenterReturn 
   const [originIds, setOriginIds] = useState<string[]>([]);
   const [destinationIds, setDestinationIds] = useState<string[]>([]);
   const [vehicleCategoryIds, setVehicleCategoryIds] = useState<string[]>([]);
-
-  const [sortField, setSortField] = useState<string>("tanggal");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
 
   const [page, setPage] = useState(1);
   const [limit] = useState(10);
@@ -95,8 +89,6 @@ export function usePurchaseMaterialPresenter(): PurchaseMaterialPresenterReturn 
       ...(originIds.length > 0 ? { origin_id: originIds } : {}),
       ...(destinationIds.length > 0 ? { destination_id: destinationIds } : {}),
       ...(vehicleCategoryIds.length > 0 ? { vehicle_category_id: vehicleCategoryIds } : {}),
-      sort: sortField,
-      order: sortOrder,
       page,
     });
 
@@ -109,31 +101,11 @@ export function usePurchaseMaterialPresenter(): PurchaseMaterialPresenterReturn 
       toast?.error(result.error.message || "Gagal memuat laporan");
     }
     setIsLoading(false);
-  }, [
-    dateFrom,
-    dateTo,
-    supplierIds,
-    originIds,
-    destinationIds,
-    vehicleCategoryIds,
-    sortField,
-    sortOrder,
-    page,
-    toast,
-  ]);
+  }, [dateFrom, dateTo, supplierIds, originIds, destinationIds, vehicleCategoryIds, page, toast]);
 
   useEffect(() => {
     void fetchReport();
   }, [fetchReport]);
-
-  const handleSort = (field: string) => {
-    if (sortField === field) {
-      setSortOrder(sortOrder === "asc" ? "desc" : "asc");
-    } else {
-      setSortField(field);
-      setSortOrder("asc");
-    }
-  };
 
   const handleExport = async (): Promise<void> => {
     const safeDateFrom = dateFrom.trim() || formatDateInput(new Date());
@@ -196,9 +168,6 @@ export function usePurchaseMaterialPresenter(): PurchaseMaterialPresenterReturn 
       setVehicleCategoryIds(ids);
       setPage(1);
     },
-    handleSort,
-    sortField,
-    sortOrder,
     handleExport,
   };
 }
