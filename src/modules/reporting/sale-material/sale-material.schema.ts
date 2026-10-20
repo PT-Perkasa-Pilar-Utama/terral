@@ -1,9 +1,5 @@
 import { z } from "zod";
-import {
-  SALE_MATERIAL_SORT_COLUMNS,
-  SORT_ORDER_ENUM,
-  paginationMetaSchema,
-} from "../reporting.schema";
+import { paginationMetaSchema } from "../reporting.schema";
 
 const uuidArrayTransform = z
   .union([z.string(), z.array(z.string())])
@@ -30,8 +26,6 @@ export const saleMaterialQuerySchema = z.object({
   customer_id: uuidArrayTransform,
   vehicle_category_id: uuidArrayTransform,
   material_id: uuidArrayTransform,
-  sort: z.enum(SALE_MATERIAL_SORT_COLUMNS).optional().default("tanggal"),
-  order: z.enum(SORT_ORDER_ENUM).optional().default("asc"),
   page: z.coerce.number().int().min(1).optional().default(1),
 });
 

@@ -3909,14 +3909,6 @@
           "vehicle_category_id": {
             "$ref": "#/components/schemas/uuidArrayTransform"
           },
-          "sort": {
-            "type": "string",
-            "default": "tanggal"
-          },
-          "order": {
-            "type": "string",
-            "default": "asc"
-          },
           "page": {
             "default": 1,
             "type": "integer",
@@ -4112,14 +4104,6 @@
           },
           "material_id": {
             "$ref": "#/components/schemas/uuidArrayTransform"
-          },
-          "sort": {
-            "type": "string",
-            "default": "tanggal"
-          },
-          "order": {
-            "type": "string",
-            "default": "asc"
           },
           "page": {
             "default": 1,
@@ -4622,14 +4606,6 @@
             ],
             "default": "all"
           },
-          "sort": {
-            "type": "string",
-            "default": "tanggal"
-          },
-          "order": {
-            "type": "string",
-            "default": "asc"
-          },
           "page": {
             "default": 1,
             "type": "integer",
@@ -4866,14 +4842,6 @@
           },
           "material_id": {
             "$ref": "#/components/schemas/uuidArrayTransform"
-          },
-          "sort": {
-            "type": "string",
-            "default": "tanggal"
-          },
-          "order": {
-            "type": "string",
-            "default": "asc"
           },
           "page": {
             "default": 1,
@@ -5586,14 +5554,6 @@
           },
           "vehicle_category_id": {
             "$ref": "#/components/schemas/uuidArrayTransform"
-          },
-          "sort": {
-            "type": "string",
-            "default": "tanggal"
-          },
-          "order": {
-            "type": "string",
-            "default": "asc"
           },
           "page": {
             "default": 1,

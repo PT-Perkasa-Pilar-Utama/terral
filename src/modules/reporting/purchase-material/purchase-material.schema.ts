@@ -1,9 +1,5 @@
 import { z } from "zod";
-import {
-  PURCHASE_MATERIAL_SORT_COLUMNS,
-  SORT_ORDER_ENUM,
-  paginationMetaSchema,
-} from "../reporting.schema";
+import { paginationMetaSchema } from "../reporting.schema";
 
 const uuidArrayTransform = z
   .union([z.string(), z.array(z.string())])
@@ -29,8 +25,6 @@ export const purchaseMaterialQuerySchema = z.object({
   date_to: z.string().min(1, "Tanggal akhir wajib diisi"),
   origin_id: uuidArrayTransform,
   material_id: uuidArrayTransform,
-  sort: z.enum(PURCHASE_MATERIAL_SORT_COLUMNS).optional().default("tanggal"),
-  order: z.enum(SORT_ORDER_ENUM).optional().default("asc"),
   page: z.coerce.number().int().min(1).optional().default(1),
 });
 

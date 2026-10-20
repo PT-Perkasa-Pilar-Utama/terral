@@ -7,7 +7,7 @@ import {
   locations,
   materials,
 } from "@/db/schema";
-import { eq, and, gte, lte, inArray, sql, asc, desc } from "drizzle-orm";
+import { eq, and, gte, lte, inArray, sql, asc } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { SaleHaulageQueryInput } from "../sale-haulage/sale-haulage.schema";
@@ -78,36 +78,12 @@ export function buildSaleHaulageConditions(params: {
   return and(...conditions);
 }
 
-function getSaleHaulageSortColumn(sort?: string) {
-  switch (sort) {
-    case "no_sj_bds":
-      return workOrders.deliveryNoteNumber;
-    case "qty_loading_ton":
-      return workOrderVolumes.loadingVolumeTons;
-    case "qty_loading_m3":
-      return workOrderVolumes.loadingVolumeM3;
-    case "qty_unloading_ton":
-      return workOrderVolumes.unloadingVolumeTons;
-    case "qty_unloading_m3":
-      return workOrderVolumes.unloadingVolumeM3;
-    case "selisih_ton":
-      return workOrderVolumes.volumeDifferenceTons;
-    case "selisih_m3":
-      return workOrderVolumes.volumeDifferenceM3;
-    case "tanggal":
-    default:
-      return workOrders.orderDate;
-  }
-}
-
 export async function findSaleHaulageRows(
   params: SaleHaulageQueryInput,
   client: QueryClient = db,
 ): Promise<SaleHaulageDbRow[]> {
   const whereConditions = buildSaleHaulageConditions(params);
-  const sortCol = getSaleHaulageSortColumn(params.sort);
-  const direction = params.order === "desc" ? desc(sortCol) : asc(sortCol);
-  const orderBy = [direction, asc(workOrders.orderDate), asc(workOrders.id)];
+  const orderBy = [asc(workOrders.orderDate), asc(workOrders.id)];
 
   const page = params.page ?? 1;
   const limit = 10;

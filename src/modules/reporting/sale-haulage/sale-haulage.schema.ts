@@ -1,9 +1,5 @@
 import { z } from "zod";
-import {
-  SALE_HAULAGE_SORT_COLUMNS,
-  SORT_ORDER_ENUM,
-  paginationMetaSchema,
-} from "../reporting.schema";
+import { paginationMetaSchema } from "../reporting.schema";
 
 export const QUANTITY_TYPES = ["loading", "unloading", "all"] as const;
 export type QuantityType = (typeof QUANTITY_TYPES)[number];
@@ -35,8 +31,6 @@ export const saleHaulageQuerySchema = z.object({
   destination_id: uuidArrayTransform,
   vehicle_category_id: uuidArrayTransform,
   quantity_type: z.enum(QUANTITY_TYPES).optional().default("all"),
-  sort: z.enum(SALE_HAULAGE_SORT_COLUMNS).optional().default("tanggal"),
-  order: z.enum(SORT_ORDER_ENUM).optional().default("asc"),
   page: z.coerce.number().int().min(1).optional().default(1),
 });
 

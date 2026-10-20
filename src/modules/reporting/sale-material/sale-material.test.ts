@@ -107,8 +107,6 @@ describe("Reporting: Sale Material", () => {
         date_from: today,
         date_to: today,
         page: 1,
-        sort: "tanggal",
-        order: "asc",
       });
 
       expect(result.success).toBe(true);
@@ -159,8 +157,6 @@ describe("Reporting: Sale Material", () => {
         date_from: today,
         date_to: today,
         page: 2,
-        sort: "tanggal",
-        order: "asc",
       });
       expect(result.data[0]?.no).toBe(11);
     });
@@ -171,8 +167,6 @@ describe("Reporting: Sale Material", () => {
         date_from: today,
         date_to: today,
         page: 1,
-        sort: "tanggal",
-        order: "asc",
       });
       expect(result.success).toBe(true);
       expect(result.data).toHaveLength(0);
@@ -183,31 +177,6 @@ describe("Reporting: Sale Material", () => {
   });
 
   describe("Handler validation", () => {
-    it.each(["tanggal", "no_sj_bds", "qty_ton", "qty_m3"])(
-      "accepts whitelisted sort column '%s'",
-      async (col) => {
-        const today = getTodayInJakarta();
-        const req = new NextRequest(
-          `http://localhost:3000/api/v1/reporting/sale-material?date_from=${today}&date_to=${today}&sort=${col}`,
-        );
-        const res = await saleMaterialHandler(req);
-        expect(res.status).toBe(200);
-      },
-    );
-
-    it.each(["nama_pelanggan", "nama_material", "nopol", "no_do_bds"])(
-      "rejects non-whitelisted sort column '%s'",
-      async (col) => {
-        const today = getTodayInJakarta();
-        const req = new NextRequest(
-          `http://localhost:3000/api/v1/reporting/sale-material?date_from=${today}&date_to=${today}&sort=${col}`,
-        );
-        await expect(saleMaterialHandler(req)).rejects.toThrow(
-          new ValidationError("Kolom pengurutan tidak valid"),
-        );
-      },
-    );
-
     it("rejects request missing date_from with ValidationError", async () => {
       const today = getTodayInJakarta();
       const req = new NextRequest(
