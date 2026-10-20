@@ -5419,6 +5419,53 @@
           "data"
         ]
       },
+      "travelAllowanceQuerySchema": {
+        "type": "object",
+        "properties": {
+          "date_from": {
+            "type": "string",
+            "minLength": 1
+          },
+          "date_to": {
+            "type": "string",
+            "minLength": 1
+          },
+          "driver_id": {
+            "$ref": "#/components/schemas/uuidArrayTransform"
+          },
+          "origin_id": {
+            "$ref": "#/components/schemas/uuidArrayTransform"
+          },
+          "destination_id": {
+            "$ref": "#/components/schemas/uuidArrayTransform"
+          },
+          "vehicle_category_id": {
+            "$ref": "#/components/schemas/uuidArrayTransform"
+          },
+          "sort": {
+            "type": "string",
+            "default": "tanggal"
+          },
+          "order": {
+            "type": "string",
+            "default": "asc"
+          },
+          "page": {
+            "default": 1,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "date_from",
+          "date_to",
+          "driver_id",
+          "origin_id",
+          "destination_id",
+          "vehicle_category_id"
+        ]
+      },
       "travelAllowanceRateCreateSchema": {
         "type": "object",
         "properties": {
@@ -6010,6 +6057,137 @@
         "required": [
           "success",
           "data"
+        ]
+      },
+      "TravelAllowanceResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/travelAllowanceRowSchema"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/paginationMetaSchema"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/travelAllowanceTotalsSchema"
+          },
+          "visible_columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "meta",
+          "totals",
+          "visible_columns"
+        ]
+      },
+      "travelAllowanceResponseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/travelAllowanceRowSchema"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/paginationMetaSchema"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/travelAllowanceTotalsSchema"
+          },
+          "visible_columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "meta",
+          "totals",
+          "visible_columns"
+        ]
+      },
+      "travelAllowanceRowSchema": {
+        "type": "object",
+        "properties": {
+          "no": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "tanggal": {
+            "type": "string"
+          },
+          "nama_sopir": {
+            "type": "string"
+          },
+          "nopol": {
+            "type": "string"
+          },
+          "jenis_kendaraan": {
+            "type": "string"
+          },
+          "no_sj_bds": {
+            "type": "string"
+          },
+          "nama_material": {
+            "type": "string"
+          },
+          "asal": {
+            "type": "string"
+          },
+          "tujuan": {
+            "type": "string"
+          },
+          "uang_jalan": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "no",
+          "tanggal",
+          "nama_sopir",
+          "nopol",
+          "jenis_kendaraan",
+          "no_sj_bds",
+          "nama_material",
+          "asal",
+          "tujuan",
+          "uang_jalan"
+        ]
+      },
+      "travelAllowanceTotalsSchema": {
+        "type": "object",
+        "properties": {
+          "uang_jalan": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "uang_jalan"
         ]
       },
       "updateWorkOrderParamsSchema": {
@@ -11453,6 +11631,40 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/saleMaterialResponseSchema"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/reporting/travel-allowance": {
+      "get": {
+        "operationId": "get-v1-reporting-travel-allowance",
+        "summary": "Rekapitulasi Uang Jalan list (US-R25–R30, AC-R25.01–R25.04, AC-R26.01–R26.05, AC-R27.01–R27.06, AC-R29.01)",
+        "description": "",
+        "tags": [
+          "reporting"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/travelAllowanceResponseSchema"
                 }
               }
             }
