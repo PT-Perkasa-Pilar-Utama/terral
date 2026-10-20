@@ -27,7 +27,7 @@ const uuidArrayTransform = z
 export const purchaseMaterialQuerySchema = z.object({
   date_from: z.string().min(1, "Tanggal awal wajib diisi"),
   date_to: z.string().min(1, "Tanggal akhir wajib diisi"),
-  supplier_id: uuidArrayTransform,
+  origin_id: uuidArrayTransform,
   material_id: uuidArrayTransform,
   sort: z.enum(PURCHASE_MATERIAL_SORT_COLUMNS).optional().default("tanggal"),
   order: z.enum(SORT_ORDER_ENUM).optional().default("asc"),

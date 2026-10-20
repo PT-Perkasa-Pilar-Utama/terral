@@ -1,8 +1,11 @@
 import { describe, it, expect, mock, beforeEach } from "bun:test";
 import { NextRequest } from "next/server";
+import { PgDialect } from "drizzle-orm/pg-core";
 import { ValidationError } from "@/lib/errors";
 import { ALL_PURCHASE_MATERIAL_COLUMNS } from "./purchase-material.schema";
 import { computePurchaseMaterialVisibleColumns } from "./purchase-material.service";
+
+const pgDialect = new PgDialect();
 
 let mockRows: Array<Record<string, unknown>> = [];
 let mockAggregates = {
@@ -45,6 +48,8 @@ mock.module("@/db/client", () => {
 
 const { purchaseMaterialService } = await import("./purchase-material.service");
 const { purchaseMaterialHandler } = await import("./purchase-material.handler");
+const { buildPurchaseMaterialConditions } =
+  await import("../reporting-repository-impl/purchase-material.queries");
 const { validateDateWindow, getTodayInJakarta } = await import("../reporting-date");
 
 describe("Reporting: Purchase Material", () => {
@@ -112,10 +117,7 @@ describe("Reporting: Purchase Material", () => {
 
     it("shows all columns when both filters have multiple values (TRM_HID_012)", () => {
       const visible = computePurchaseMaterialVisibleColumns({
-        supplier_id: [
-          "11111111-1111-1111-1111-111111111111",
-          "22222222-2222-2222-2222-222222222222",
-        ],
+        origin_id: ["11111111-1111-1111-1111-111111111111", "22222222-2222-2222-2222-222222222222"],
         material_id: [
           "33333333-3333-3333-3333-333333333333",
           "44444444-4444-4444-4444-444444444444",
@@ -126,7 +128,7 @@ describe("Reporting: Purchase Material", () => {
 
     it("hides nama_pemasok and nama_material when both have exactly 1 value (TRM_HID_009)", () => {
       const visible = computePurchaseMaterialVisibleColumns({
-        supplier_id: ["11111111-1111-1111-1111-111111111111"],
+        origin_id: ["11111111-1111-1111-1111-111111111111"],
         material_id: ["33333333-3333-3333-3333-333333333333"],
       });
 
@@ -139,9 +141,9 @@ describe("Reporting: Purchase Material", () => {
       expect(visible).toContain("qty_m3");
     });
 
-    it("hides nama_pemasok, keeps nama_material when supplier has 1 value and material has multiple (TRM_HID_010)", () => {
+    it("hides nama_pemasok, keeps nama_material when origin has 1 value and material has multiple (TRM_HID_010)", () => {
       const visible = computePurchaseMaterialVisibleColumns({
-        supplier_id: ["11111111-1111-1111-1111-111111111111"],
+        origin_id: ["11111111-1111-1111-1111-111111111111"],
         material_id: [
           "33333333-3333-3333-3333-333333333333",
           "44444444-4444-4444-4444-444444444444",
@@ -154,12 +156,9 @@ describe("Reporting: Purchase Material", () => {
       expect(visible).toContain("no_do_bds");
     });
 
-    it("hides nama_material, keeps nama_pemasok when material has 1 value and supplier has multiple (TRM_HID_011)", () => {
+    it("hides nama_material, keeps nama_pemasok when material has 1 value and origin has multiple (TRM_HID_011)", () => {
       const visible = computePurchaseMaterialVisibleColumns({
-        supplier_id: [
-          "11111111-1111-1111-1111-111111111111",
-          "22222222-2222-2222-2222-222222222222",
-        ],
+        origin_id: ["11111111-1111-1111-1111-111111111111", "22222222-2222-2222-2222-222222222222"],
         material_id: ["33333333-3333-3333-3333-333333333333"],
       });
 
@@ -180,7 +179,7 @@ describe("Reporting: Purchase Material", () => {
           deliveryOrderNumber: "DO-5001",
           deliveryNoteNumber: "SJ-1001",
           plateNumber: "B 9123 XYZ",
-          supplierName: "BMI, PT",
+          originLocationName: "BMI, PT",
           materialName: "SPLIT 5-25 EX BMI",
           loadingVolumeTons: "35.000",
           loadingVolumeM3: "25.000",
@@ -239,7 +238,7 @@ describe("Reporting: Purchase Material", () => {
           deliveryOrderNumber: "DO-5011",
           deliveryNoteNumber: "SJ-1011",
           plateNumber: "B 1234 ABC",
-          supplierName: "TBM, PT",
+          originLocationName: "TBM, PT",
           materialName: "PASIR 0-5",
           loadingVolumeTons: "30.000",
           loadingVolumeM3: "20.000",
@@ -350,6 +349,84 @@ describe("Reporting: Purchase Material", () => {
       await expect(purchaseMaterialHandler(req)).rejects.toThrow(
         new ValidationError("Data filter tidak valid"),
       );
+    });
+
+    it("accepts valid origin_id and material_id query parameters", async () => {
+      const today = getTodayInJakarta();
+      const originId = "c0a14e10-2c8b-4a01-9a0d-1d2f00000001";
+      const materialId = "d2a4e10f-2c8b-4a01-9a0d-1d2f00002001";
+      const req = new NextRequest(
+        `http://localhost:3000/api/v1/reporting/purchase-material?date_from=${today}&date_to=${today}&origin_id=${originId}&material_id=${materialId}`,
+      );
+
+      const res = await purchaseMaterialHandler(req);
+      expect(res.status).toBe(200);
+    });
+  });
+
+  describe("Query Conditions & Cascading Scope", () => {
+    it("scopes rows to status = 'done', order_type = 'trucking_material', and date window", () => {
+      const sqlConditions = buildPurchaseMaterialConditions({
+        date_from: "2026-10-01",
+        date_to: "2026-10-10",
+      });
+
+      expect(sqlConditions).toBeDefined();
+      const compiled = pgDialect.sqlToQuery(sqlConditions!);
+      expect(compiled.sql).toContain('"work_orders"."status" = $');
+      expect(compiled.sql).toContain('"work_orders"."order_type" = $');
+      expect(compiled.sql).toContain('"work_orders"."order_date" >= $');
+      expect(compiled.sql).toContain('"work_orders"."order_date" <= $');
+      expect(compiled.params).toContain("done");
+      expect(compiled.params).toContain("trucking_material");
+      expect(compiled.params).toContain("2026-10-01");
+      expect(compiled.params).toContain("2026-10-10");
+    });
+
+    it("includes origin_location_id filter when origin_id is provided", () => {
+      const originId = "c0a14e10-2c8b-4a01-9a0d-1d2f00000001";
+      const sqlConditions = buildPurchaseMaterialConditions({
+        date_from: "2026-10-01",
+        date_to: "2026-10-10",
+        origin_id: [originId],
+      });
+
+      expect(sqlConditions).toBeDefined();
+      const compiled = pgDialect.sqlToQuery(sqlConditions!);
+      expect(compiled.sql).toContain('"work_orders"."origin_location_id" in');
+      expect(compiled.params).toContain(originId);
+    });
+
+    it("ignores material_id when parent origin_id is not set (cascade rule)", () => {
+      const materialId = "d2a4e10f-2c8b-4a01-9a0d-1d2f00002001";
+      const sqlConditions = buildPurchaseMaterialConditions({
+        date_from: "2026-10-01",
+        date_to: "2026-10-10",
+        material_id: [materialId],
+      });
+
+      expect(sqlConditions).toBeDefined();
+      const compiled = pgDialect.sqlToQuery(sqlConditions!);
+      expect(compiled.sql).not.toContain('"work_orders"."material_id" in');
+      expect(compiled.params).not.toContain(materialId);
+    });
+
+    it("includes material_id filter when parent origin_id is set", () => {
+      const originId = "c0a14e10-2c8b-4a01-9a0d-1d2f00000001";
+      const materialId = "d2a4e10f-2c8b-4a01-9a0d-1d2f00002001";
+      const sqlConditions = buildPurchaseMaterialConditions({
+        date_from: "2026-10-01",
+        date_to: "2026-10-10",
+        origin_id: [originId],
+        material_id: [materialId],
+      });
+
+      expect(sqlConditions).toBeDefined();
+      const compiled = pgDialect.sqlToQuery(sqlConditions!);
+      expect(compiled.sql).toContain('"work_orders"."origin_location_id" in');
+      expect(compiled.sql).toContain('"work_orders"."material_id" in');
+      expect(compiled.params).toContain(originId);
+      expect(compiled.params).toContain(materialId);
     });
   });
 });

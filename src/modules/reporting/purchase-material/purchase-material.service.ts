@@ -9,12 +9,12 @@ import type {
 } from "./purchase-material.schema";
 
 export function computePurchaseMaterialVisibleColumns(filters: {
-  supplier_id?: string[] | undefined;
+  origin_id?: string[] | undefined;
   material_id?: string[] | undefined;
 }): string[] {
   const hidden = new Set<string>();
 
-  if (filters.supplier_id && filters.supplier_id.length === 1) {
+  if (filters.origin_id && filters.origin_id.length === 1) {
     hidden.add("nama_pemasok");
   }
   if (filters.material_id && filters.material_id.length === 1) {
@@ -41,7 +41,7 @@ export async function purchaseMaterialService(
 
   // 3. Compute visible columns according to MRTM auto-hide rules
   const visibleColumns = computePurchaseMaterialVisibleColumns({
-    supplier_id: input.supplier_id,
+    origin_id: input.origin_id,
     material_id: input.material_id,
   });
 
@@ -51,7 +51,7 @@ export async function purchaseMaterialService(
     return {
       no: rowNumber,
       tanggal: row.orderDate,
-      nama_pemasok: stripDeletedSuffix(row.supplierName) || "-",
+      nama_pemasok: stripDeletedSuffix(row.originLocationName) || "-",
       no_do_bds: row.deliveryOrderNumber || "-",
       no_sj_bds: row.deliveryNoteNumber,
       nopol: row.plateNumber,

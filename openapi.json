@@ -3962,7 +3962,7 @@
             "type": "string",
             "minLength": 1
           },
-          "supplier_id": {
+          "origin_id": {
             "$ref": "#/components/schemas/uuidArrayTransform"
           },
           "material_id": {
@@ -3986,7 +3986,7 @@
         "required": [
           "date_from",
           "date_to",
-          "supplier_id",
+          "origin_id",
           "material_id"
         ]
       },
