@@ -52,7 +52,7 @@ export default function Sidebar({
         border-divider border-gray-200 bg-white shadow-sm
         transition-all duration-200
         absolute md:relative z-40
-        ${collapsed ? "w-0 md:w-16 border-r-0 md:border-r opacity-0 md:opacity-100 -translate-x-full md:translate-x-0" : "w-[250px] border-r opacity-100 translate-x-0"}
+        ${collapsed ? "w-0 md:w-16 border-r-0 md:border-r opacity-0 md:opacity-100 -translate-x-full md:translate-x-0" : "w-[260px] border-r opacity-100 translate-x-0"}
         overflow-y-auto overflow-x-hidden
         [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]
       `}

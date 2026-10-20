@@ -5,8 +5,7 @@ export type PurchaseMaterialRow = {
   no: number;
   tanggal: string;
   nama_pemasok: string;
-  asal: string;
-  tujuan: string;
+  no_do_bds: string;
   no_sj_bds: string;
   nopol: string;
   nama_material: string;
@@ -42,6 +41,7 @@ export const purchaseMaterialApi = {
     origin_id?: string[];
     destination_id?: string[];
     vehicle_category_id?: string[];
+    material_id?: string[];
     sort?: string;
     order?: "asc" | "desc";
     page?: number;
@@ -57,6 +57,7 @@ export const purchaseMaterialApi = {
     params.origin_id?.forEach((id) => searchParams.append("origin_id", id));
     params.destination_id?.forEach((id) => searchParams.append("destination_id", id));
     params.vehicle_category_id?.forEach((id) => searchParams.append("vehicle_category_id", id));
+    params.material_id?.forEach((id) => searchParams.append("material_id", id));
 
     const res = await apiFetchText(`/reporting/purchase-material?${searchParams.toString()}`);
     if (!res.ok) return res;
@@ -80,6 +81,7 @@ export const purchaseMaterialApi = {
     origin_id?: string[];
     destination_id?: string[];
     vehicle_category_id?: string[];
+    material_id?: string[];
   }): Promise<ApiResult<Blob>> {
     const searchParams = new URLSearchParams();
     searchParams.set("date_from", params.date_from);
@@ -88,6 +90,7 @@ export const purchaseMaterialApi = {
     params.origin_id?.forEach((id) => searchParams.append("origin_id", id));
     params.destination_id?.forEach((id) => searchParams.append("destination_id", id));
     params.vehicle_category_id?.forEach((id) => searchParams.append("vehicle_category_id", id));
+    params.material_id?.forEach((id) => searchParams.append("material_id", id));
 
     return apiFetchBlob(`/reporting/purchase-material/export?${searchParams.toString()}`, {
       method: "GET",

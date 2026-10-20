@@ -6,15 +6,20 @@ export type TravelAllowanceRow = {
   tanggal: string;
   nama_sopir: string;
   nopol: string;
+  jenis_kendaraan?: string;
+  kategori_kendaraan?: string;
+  no_sj_bds: string;
+  nama_material: string;
   asal: string;
   tujuan: string;
-  kategori_kendaraan: string;
-  nominal: string | null;
+  uang_jalan?: string | number | null;
+  nominal?: string | number | null;
   keterangan?: string;
 };
 
 export type TravelAllowanceTotals = {
-  nominal: string | null;
+  uang_jalan?: string | number | null;
+  nominal?: string | number | null;
 };
 
 export type TravelAllowanceResponse = {

@@ -22,15 +22,17 @@ export default function SaleHaulageView(): JSX.Element {
     dateTo,
     setDateTo,
     handleExport,
+    hasActiveFilters,
   } = useSaleHaulagePresenter();
 
   return (
     <ReportPageShell
-      title="Rekapitulasi Penjualan Jasa Angkut"
+      title="REKAPITULASI PENJUALAN JASA ANGKUT"
       isLoading={isLoading}
       isExporting={isExporting}
       onExport={handleExport}
       isEmpty={data.length === 0}
+      hasActiveFilters={hasActiveFilters}
       filters={
         <div className="px-4 sm:px-6 pt-4 mb-4 flex flex-col sm:flex-row sm:items-center gap-2">
           <span className="font-medium text-sm text-gray-600 mr-1">Tanggal:</span>
@@ -64,7 +66,7 @@ export default function SaleHaulageView(): JSX.Element {
           <TableHead>NAMA PELANGGAN</TableHead>
           <TableHead>ASAL</TableHead>
           <TableHead>TUJUAN</TableHead>
-          <TableHead>NO. S/J BDS</TableHead>
+          <TableHead>NO. SJ BDS</TableHead>
           <TableHead>NOPOL</TableHead>
           <TableHead>NAMA MATERIAL</TableHead>
           <TableHead>QTY LOADING (TON)</TableHead>
@@ -95,8 +97,8 @@ export default function SaleHaulageView(): JSX.Element {
           <TableCell>{row.qty_loading_m3 ?? "-"}</TableCell>
           <TableCell>{row.qty_unloading_ton ?? "-"}</TableCell>
           <TableCell>{row.qty_unloading_m3 ?? "-"}</TableCell>
-          <TableCell>{row.selisih_load_unload_ton ?? "-"}</TableCell>
-          <TableCell>{row.selisih_load_unload_m3 ?? "-"}</TableCell>
+          <TableCell>{row.selisih_load_unload_ton ?? row.selisih_ton ?? "-"}</TableCell>
+          <TableCell>{row.selisih_load_unload_m3 ?? row.selisih_m3 ?? "-"}</TableCell>
           <TableCell>{row.harsat ?? "-"}</TableCell>
           <TableCell>{row.dpp ?? "-"}</TableCell>
           <TableCell>{row.ppn ?? "-"}</TableCell>
@@ -112,8 +114,12 @@ export default function SaleHaulageView(): JSX.Element {
           <TableCell className="font-bold">{totals?.qty_loading_m3 ?? "-"}</TableCell>
           <TableCell className="font-bold">{totals?.qty_unloading_ton ?? "-"}</TableCell>
           <TableCell className="font-bold">{totals?.qty_unloading_m3 ?? "-"}</TableCell>
-          <TableCell className="font-bold">{totals?.selisih_load_unload_ton ?? "-"}</TableCell>
-          <TableCell className="font-bold">{totals?.selisih_load_unload_m3 ?? "-"}</TableCell>
+          <TableCell className="font-bold">
+            {totals?.selisih_load_unload_ton ?? totals?.selisih_ton ?? "-"}
+          </TableCell>
+          <TableCell className="font-bold">
+            {totals?.selisih_load_unload_m3 ?? totals?.selisih_m3 ?? "-"}
+          </TableCell>
           <TableCell className="font-bold">-</TableCell>
           <TableCell className="font-bold">{totals?.dpp ?? "-"}</TableCell>
           <TableCell className="font-bold">{totals?.ppn ?? "-"}</TableCell>
@@ -121,15 +127,13 @@ export default function SaleHaulageView(): JSX.Element {
         </TableRow>
       }
       pagination={
-        totalCount > 0 && (
-          <Pagination
-            page={page}
-            limit={limit}
-            totalCount={totalCount}
-            onPageChange={setPage}
-            hideLimitChanger
-          />
-        )
+        <Pagination
+          page={page}
+          limit={limit}
+          totalCount={totalCount}
+          onPageChange={setPage}
+          hideLimitChanger
+        />
       }
     />
   );

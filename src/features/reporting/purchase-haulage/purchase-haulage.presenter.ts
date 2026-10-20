@@ -29,6 +29,7 @@ export type PurchaseHaulagePresenterReturn = {
   vehicleCategoryIds: string[];
   setVehicleCategoryIds: (ids: string[]) => void;
   handleExport: () => Promise<void>;
+  hasActiveFilters: boolean;
 };
 
 function formatDateInput(d: Date): string {
@@ -169,5 +170,10 @@ export function usePurchaseHaulagePresenter(): PurchaseHaulagePresenterReturn {
       setPage(1);
     },
     handleExport,
+    hasActiveFilters:
+      supplierIds.length > 0 ||
+      originIds.length > 0 ||
+      destinationIds.length > 0 ||
+      vehicleCategoryIds.length > 0,
   };
 }

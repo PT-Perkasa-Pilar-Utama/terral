@@ -29,6 +29,7 @@ export type TravelAllowancePresenterReturn = {
   vehicleCategoryIds: string[];
   setVehicleCategoryIds: (ids: string[]) => void;
   handleExport: () => Promise<void>;
+  hasActiveFilters: boolean;
 };
 
 function formatDateInput(d: Date): string {
@@ -169,5 +170,10 @@ export function useTravelAllowancePresenter(): TravelAllowancePresenterReturn {
       setPage(1);
     },
     handleExport,
+    hasActiveFilters:
+      driverIds.length > 0 ||
+      originIds.length > 0 ||
+      destinationIds.length > 0 ||
+      vehicleCategoryIds.length > 0,
   };
 }
