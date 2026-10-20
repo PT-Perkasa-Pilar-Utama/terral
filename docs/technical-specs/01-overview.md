@@ -61,7 +61,7 @@ Phase 1 in-scope items grouped by the module that owns them. Out-of-scope items 
 ### Reporting (Sprint 5, Super Admin)
 
 - Five read-only `"Rekapitulasi"` report pages, each over `done` SPKs (the sidebar menu group is still `"Reporting"`; only the page labels read `"Rekapitulasi"`): Pembelian Jasa Angkut (US-R01–R06), Pembelian Material (US-R07–R12), Penjualan Material (US-R13–R18), Penjualan Jasa Angkut (US-R19–R24), and Uang Jalan (US-R25–R30).
-- Cross-cutting on all five: default row order by Tanggal SPK with user sorting limited to non-relational columns (US-R31), 10 rows per page, and `"Export Report"` to a single-sheet XLSX (US-R32).
+- Cross-cutting on all five: default row order by Tanggal SPK (ascending; US-R31 column sorting carries no acceptance criteria and is deferred), 10 rows per page, and `"Export Report"` to a single-sheet XLSX (US-R32).
 - Cascading filters (Tanggal, then entity dropdowns), a 62-day max date window, filter-driven column auto-hide, and recomputed Total rows. Resolved in [13-reporting-strategy.md](13-reporting-strategy.md); the filter-order and column-hide matrices live in `../business/acceptance-criteria-breakdown/mrtm-filter-order.md` and `mrtm-table-columns.md`.
 - The purchase/sale financial columns (`HARSAT`, `DPP`, `PPN`, `TOTAL`) render empty (`-`) in this phase; see Out of Scope and Assumption 12. The Uang Jalan report is the exception: its `"UANG JALAN"` column is `work_orders.travel_allowance_amount`, which exists today, so that report carries real values now.
 
@@ -76,7 +76,7 @@ Phase 1 in-scope items grouped by the module that owns them. Out-of-scope items 
 - Mobile native app.
 - SMS or WhatsApp notifications.
 - Finance or ERP integration.
-- Reporting purchase/sale financial values (`HARSAT`, `DPP`, `PPN`, `TOTAL`) and their source: deferred to a next-phase finance module. The columns exist in the four purchase/sale report tables but stay empty (`-`) until then. (`PPH21/23` was dropped in the v2 requirements.) The Uang Jalan report is not affected: its `UANG JALAN` value is sourced today.
+- Reporting purchase/sale financial values (`HARSAT`, `DPP`, `PPN`, `TOTAL`) and their source: deferred to a next-phase finance module. The columns exist in the four purchase/sale report tables but stay empty (`-`) until then. (`PPH21/23` is not a reporting column.) The Uang Jalan report is not affected: its `UANG JALAN` value is sourced today.
 - PDF-templated print output. Phase 1 uses the browser print dialog.
 - Full-text search over the SPK archive.
 

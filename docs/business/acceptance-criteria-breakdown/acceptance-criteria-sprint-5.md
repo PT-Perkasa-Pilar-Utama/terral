@@ -8,6 +8,7 @@ The `[MRTM]` acceptance criteria below reference two test matrices: [MRTM Urutan
 
 ## User Stories in Scope
 
+- **US-R00** Mengakses laman Data Kendaraan terbaru — Superadmin
 - **US-R01** Mengakses laman Rekapitulasi Pembelian jasa angkut — Superadmin
 - **US-R02** Filter data di laman Rekapitulasi Pembelian jasa angkut — Superadmin
 - **US-R03** Validasi rentang tanggal di laman Rekapitulasi Pembelian jasa angkut — Superadmin
@@ -43,6 +44,35 @@ The `[MRTM]` acceptance criteria below reference two test matrices: [MRTM Urutan
 
 ---
 
+## US-R00 — Mengakses laman Data Kendaraan terbaru (Superadmin)
+
+### AC-R00.01 — mengakses laman Data Kendaraan terbaru
+
+```gherkin
+Given saya adalah superadmin
+  And saya sudah berhasil login
+When saya klik tombol 'Data Kendaraan' di navigasi
+Then sistem menampilkan "Master Data / Data Kendaraan" yang berisikan:
+  - Keterangan "Halaman ini memungkinkan Anda untuk memantau perubahan data kendaraan secara menyeluruh."
+  - Search bar "Cari nopol, Kategori, atau Nama Pemasok"
+  - Tombol "Download Template"
+  - Tombol "Export Data Kendaraan"
+  - Tombol "Import Data Kendaraan"
+  - Tombol "Tambah Kendaraan"
+  - Tabe "Master Kendaraan" yang berisikan:
+    - Nopol Kendaraan "B 9334 TIS"
+      - P (CM) "600"
+      - L (CM) "235"
+      - T (CM) "170"
+      - Volume (M3) "23.97"
+      - Kategori Kendaraan  "External"
+      - Jenis Kendaraan" DT TRONTON 2"
+      - Nama Pemasok Kendaraan "YUDI ISKANDAR, BPK"
+      - Action dengan opsi:
+        - Tombol "Edit Kendaraan"
+        - Tombol "Hapus Kendaraan"
+```
+
 ## US-R01 — Mengakses laman Rekapitulasi Pembelian jasa angkut (Superadmin)
 
 ### AC-R01.01 — mengakses navigation bar
@@ -50,6 +80,7 @@ The `[MRTM]` acceptance criteria below reference two test matrices: [MRTM Urutan
 ```gherkin
 Given saya adalah superadmin
   And saya berada di laman login
+  And saya belum login
 When saya mengisi username 'admin2'
   And password 'Password345!'
   And klik tombol 'Login'
@@ -76,7 +107,7 @@ Then sistem menampilkan:
       - Sub Menu 'Manajemen Kategori'
     - Menu 'Reporting'
       - Sub Menu 'Rekapitulasi Pembelian'
-        - Sub Sub Menu 'Rekapitulasi Pembelian Jasa Angkut'
+        - Sub Sub Menu 'Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal'
         - Sub Sub Menu 'Rekapitulasi Pembelian Material'
       - Sub Menu 'Rekapitulasi Penjualan'
         - Sub Sub Menu 'Rekapitulasi Penjualan Jasa Angkut'
@@ -92,35 +123,16 @@ Given saya adalah superadmin
   And saya sudah berhasil login
   And data baru muncul 90%
   And sekarang tanggal 13 Oktober
-When saya klik sub sub menu 'Rekapitulasi Pembelian Jasa Angkut'
-Then sistem menampilkan laman 'Rekapitulasi Pembelian Jasa Angkut' dengan komponen:
-  - Section "Loading Percentage" yang terdiri dari:
-    - Grafik Progress Bar
-    - Label Keterangan "90% dari 100% data ditampilkan (900 dari 1000 baris)"
+When saya klik sub sub menu 'Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal'
+Then sistem menampilkan laman 'Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal' dengan komponen:
   - Section "Filter" yang terdiri dari:
     - Filter date "Tanggal" default: bulan kalender berjalan (1-13 Oktober)
     - Filter dropdown and search "Nama Pemasok" default: semua
     - Filter dropdown and search "Lokasi Asal" default: semua
     - Filter dropdown and search "Lokasi Tujuan" default: semua
     - Filter dropdown and search "Jenis Kendaraan" default: semua
-  - Tabel Reporting yang terdiri dari:
-    - "NO"
-    - "TANGGAL" dengan fitur sort
-    - "NAMA PEMASOK" dengan fitur sort
-    - "ASAL" dengan fitur sort
-    - "TUJUAN" dengan fitur sort
-    - "NO. S/J BDS" dengan fitur sort
-    - "NOPOL" dengan fitur sort
-    - "NAMA MATERIAL" dengan fitur sort
-    - "QTY (TON)" dengan fitur sort
-    - "QTY (M3)" dengan fitur sort
-    - "HARSAT" dengan fitur sort
-    - "DPP" dengan fitur sort
-    - "PPN" dengan fitur sort
-    - "TOTAL" dengan fitur sort
-  - Baris "Total" untuk "QTY (TON)", "QTY (M3)", "DPP", "PPN", dan "TOTAL"
-  - Tombol "Export Report"
-  - Pagination, samakan dengan existing
+  - Spinner loading
+  - Tombol "Export Report" yang masih disabled
 ```
 
 ### AC-R01.03 — mengakses laman Rekapitulasi Pembelian jasa angkut, data sudah semua muncul
@@ -130,8 +142,8 @@ Given saya adalah superadmin
   And saya sudah berhasil login
   And data sudah muncul semua
   And sekarang tanggal 13 Oktober
-When saya klik sub sub menu 'Rekapitulasi Pembelian Jasa Angkut'
-Then sistem menampilkan laman 'Rekapitulasi Pembelian Jasa Angkut' dengan komponen:
+When saya klik sub sub menu 'Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal'
+Then sistem menampilkan laman 'Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal' dengan komponen:
   - Section "Filter" yang terdiri dari:
     - Filter date "Tanggal" default: bulan kalender berjalan (1-13 Oktober)
     - Filter dropdown and search "Nama Pemasok" default: semua
@@ -140,19 +152,19 @@ Then sistem menampilkan laman 'Rekapitulasi Pembelian Jasa Angkut' dengan kompon
     - Filter dropdown and search "Jenis Kendaraan" default: semua
   - Tabel Reporting yang terdiri dari:
     - "NO"
-    - "TANGGAL" dengan fitur sort
-    - "NAMA PEMASOK" dengan fitur sort
-    - "ASAL" dengan fitur sort
-    - "TUJUAN" dengan fitur sort
-    - "NO. S/J BDS" dengan fitur sort
-    - "NOPOL" dengan fitur sort
-    - "NAMA MATERIAL" dengan fitur sort
-    - "QTY (TON)" dengan fitur sort
-    - "QTY (M3)" dengan fitur sort
-    - "HARSAT" dengan fitur sort
-    - "DPP" dengan fitur sort
-    - "PPN" dengan fitur sort
-    - "TOTAL" dengan fitur sort
+    - "TANGGAL"
+    - "NAMA PEMASOK"
+    - "ASAL"
+    - "TUJUAN"
+    - "NO. S/J BDS"
+    - "NOPOL"
+    - "NAMA MATERIAL"
+    - "QTY (TON)"
+    - "QTY (M3)"
+    - "HARSAT"
+    - "DPP"
+    - "PPN"
+    - "TOTAL"
   - Baris "Total" untuk "QTY (TON)", "QTY (M3)", "DPP", "PPN", dan "TOTAL"
   - Tombol "Export Report"
   - Pagination, samakan dengan existing
@@ -163,7 +175,7 @@ Then sistem menampilkan laman 'Rekapitulasi Pembelian Jasa Angkut' dengan kompon
 ```gherkin
 Given saya adalah superadmin
   And saya sudah berhasil login
-When saya klik sub sub menu 'Rekapitulasi Pembelian Jasa Angkut'
+When saya klik sub sub menu 'Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal'
 Then sistem hanya menampilkan data SPK yang sudah berstatus done
 ```
 
@@ -172,7 +184,7 @@ Then sistem hanya menampilkan data SPK yang sudah berstatus done
 ```gherkin
 Given saya adalah superadmin
   And saya sudah berhasil login
-When saya klik sub sub menu 'Rekapitulasi Pembelian Jasa Angkut'
+When saya klik sub sub menu 'Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal'
 Then sistem menampilkan kolom 'Tanggal' dengan value 'Tanggal SPK'
 ```
 
@@ -181,11 +193,27 @@ Then sistem menampilkan kolom 'Tanggal' dengan value 'Tanggal SPK'
 ```gherkin
 Given saya adalah superadmin
   And saya sudah berhasil login
-When saya klik sub sub menu 'Rekapitulasi Pembelian Jasa Angkut'
-Then sistem menampilkan nilai "-" untuk semua baris mulai dari "HARSAT" hingga ""
+When saya klik sub sub menu 'Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal'
+Then sistem menampilkan nilai "-" untuk semua baris mulai dari "HARSAT" hingga "TOTAL"
 ```
 
-> Note: BA sheet leaves the closing column name blank ("hingga \"\""). Carried verbatim pending BA clarification; sibling AC in other reports (e.g. AC-R19.06) reads "hingga \"TOTAL\"".
+### AC-R01.07 — melihat kategori kendaraan yang berkategori eksternal
+
+```gherkin
+Given saya adalah superadmin
+  And saya sudah berhasil login
+When saya klik sub sub menu 'Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal'
+Then sistem hanya menampilkan data kendaraan dengan kategori 'Eksternal'
+```
+
+### AC-R01.08 — melihat kuantitas jenis yang berkategori unloading
+
+```gherkin
+Given saya adalah superadmin
+  And saya sudah berhasil login
+When saya klik sub sub menu 'Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal'
+Then sistem hanya menampilkan QTY (TON), QTY (M3) dengan jenis 'Unloaded'
+```
 
 ## US-R02 — Filter data di laman Rekapitulasi Pembelian jasa angkut (Superadmin)
 
@@ -193,7 +221,7 @@ Then sistem menampilkan nilai "-" untuk semua baris mulai dari "HARSAT" hingga "
 
 ```gherkin
 Given Saya seorang Superadmin
-  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut"
+  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal"
   And filter "Tanggal" bernilai "12/08/26 - 12/10/26"
 When Saya pilih "BBSR, PT" di dropdown Nama Pemasok
 Then sistem menampilkan tabel yang hanya menampilkan transaksi dengan pemasok "BBSR, PT" pada rentang "12/08/26 - 12/10/26"
@@ -204,7 +232,7 @@ Then sistem menampilkan tabel yang hanya menampilkan transaksi dengan pemasok "B
 
 ```gherkin
 Given Saya seorang Superadmin
-  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut"
+  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal"
   And filter "Tanggal" bernilai "12/08/26 - 12/10/26"
 When Saya pilih "BBSR, PT" dan "PAS, PT" di dropdown Nama Pemasok
 Then sistem menampilkan tabel yang hanya menampilkan baris transaksi dengan pemasok "BBSR, PT" dan "PAS, PT"
@@ -215,7 +243,7 @@ Then sistem menampilkan tabel yang hanya menampilkan baris transaksi dengan pema
 
 ```gherkin
 Given Saya seorang Superadmin
-  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut"
+  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal"
 When Saya pilih "01/10/26 - 10/10/26" pada filter "Tanggal"
 Then sistem menampilkan tabel yang hanya menampilkan baris dengan TANGGAL dari 01/10/26 sampai 10/10/26 (termasuk kedua tanggal tersebut)
 ```
@@ -224,7 +252,7 @@ Then sistem menampilkan tabel yang hanya menampilkan baris dengan TANGGAL dari 0
 
 ```gherkin
 Given Saya seorang Superadmin
-  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut"
+  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal"
 When Saya mengatur filter:
   - "01/10/26 - 10/10/26" di date picker "Tanggal"
   - "BBSR, PT" di dropdown "Nama Pemasok"
@@ -240,7 +268,7 @@ Then sistem menampilkan tabel yang hanya menampilkan baris yang memenuhi seluruh
 
 ```gherkin
 Given Saya seorang Superadmin
-  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut"
+  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal"
   And filter "Tanggal" bernilai "01/10/26 - 12/10/26"
   And filter "Nama Pemasok" bernilai "BBSR, PT (SATU)"
   And filter "Jenis Kendaraan" bernilai "BEBERAPA / SEMUA JENIS"
@@ -254,7 +282,7 @@ Then sistem menampilkan tabel  yang hanya menampilkan baris dengan NOPOL kendara
 
 ```gherkin
 Given Saya seorang Superadmin
-  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut"
+  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal"
   And filter "Tanggal" bernilai "01/09/26 - 30/09/26"
   And filter "Nama Pemasok" bernilai "BEBERAPA / SEMUA PEMASOK"
   And baris "TOTAL" menjumlahkan kolom "QTY (TON)", "QTY (M3)", "DPP", "PPN", dan "TOTAL" dari seluruh baris yang tampil
@@ -269,7 +297,7 @@ Then sistem menampilkan baris "TOTAL" untuk kolom "QTY (TON)", "QTY (M3)", "DPP"
 ```gherkin
 Given saya adalah superadmin
   And saat ini tanggal 13 Oktober
-  And berada di laman 'Rekapitulasi Pembelian Jasa Angkut'
+  And berada di laman 'Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal'
 When saya klik kolom 'Filter Tanggal'
 Then sistem menampilkan fitur "Date Picker" dengan ketentuan:
   - hanya enabled pada tanggal 62 hari terakhir (12 Agustus - 13 Oktober 2026)
@@ -293,7 +321,7 @@ Then sistem melarang klik pada tanggal tersebut
 
 ```gherkin
 Given Saya seorang Superadmin
-  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut"
+  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal"
 When Saya pilih "12/08/26" - "13/10/26" (rentang 62 hari) pada date picker "Tanggal"
 Then sistem menampilkan tabel yang hanya menampilkan baris dengan TANGGAL dari 12/10/26 sampai 13/10/26 (termasuk kedua tanggal tersebut)
 ```
@@ -302,7 +330,7 @@ Then sistem menampilkan tabel yang hanya menampilkan baris dengan TANGGAL dari 1
 
 ```gherkin
 Given Saya seorang Superadmin
-  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut"
+  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal"
 When Saya pilih "12/10/26 - 12/10/26" pada date picker "Tanggal"
 Then sistem menampilkan tabel yang hanya menampilkan baris dengan TANGGAL 12/10/26
 ```
@@ -311,7 +339,7 @@ Then sistem menampilkan tabel yang hanya menampilkan baris dengan TANGGAL 12/10/
 
 ```gherkin
 Given Saya seorang Superadmin
-  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut"
+  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal"
 When Saya pilih pada date picker "Tanggal":
   - tanggal awal "10/10/26"
   - tanggal akhir "05/10/26"
@@ -322,7 +350,7 @@ Then sistem menampilkan pesan "Tanggal akhir tidak boleh lebih awal dari tanggal
 
 ```gherkin
 Given Saya seorang Superadmin
-  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut"
+  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal"
   And pada tanggal 7 Oktober tidak ada transaksi
 When Saya pilih "07/10/26" pada date picker "Tanggal"
 Then sistem menampilkan teks "Data tidak ditemukan"
@@ -334,7 +362,7 @@ Then sistem menampilkan teks "Data tidak ditemukan"
 
 ```gherkin
 Given Saya seorang Superadmin
-  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut"
+  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal"
   And filter "Tanggal" bernilai "01/09/26 - 30/09/26"
   And filter "Nama Pemasok" bernilai "BBSR, PT (SATU)"
   And filter "Lokasi Asal" bernilai "BMI (SATU)"
@@ -343,7 +371,7 @@ Given Saya seorang Superadmin
 When Saya mengisi pada filter "Tanggal":
   - tanggal awal "01/10/26"
   - tanggal akhir "05/10/26"
-Then sistem menampilkan laman "Rekapitulasi Pembelian Jasa Angkut" dengan komponen:
+Then sistem menampilkan laman "Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal" dengan komponen:
   - Filter "Tanggal" bernilai "01/10/26 - 05/10/26"
   - Filter "Nama Pemasok", "Lokasi Asal", "Lokasi Tujuan", dan "Jenis Kendaraan" kembali bernilai default
   - tabel menampilkan seluruh data pada rentang "01/10/26 - 05/10/26"
@@ -353,14 +381,14 @@ Then sistem menampilkan laman "Rekapitulasi Pembelian Jasa Angkut" dengan kompon
 
 ```gherkin
 Given Saya seorang Superadmin
-  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut"
+  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal"
   And filter "Tanggal" bernilai "01/09/26 - 30/09/26"
   And filter "Nama Pemasok" bernilai "BBSR, PT (SATU)"
   And filter "Lokasi Asal" bernilai "BMI (SATU)"
   And filter "Lokasi Tujuan" bernilai "PBI A (SATU)"
   And filter "Jenis Kendaraan" bernilai "DT TRONTON (SATU)"
 When Saya mengganti pilihan dari "BBSR, PT" ke "PAS, PT" pada dropdown "Nama Pemasok"
-Then sistem menampilkan laman "Rekapitulasi Pembelian Jasa Angkut" dengan komponen:
+Then sistem menampilkan laman "Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal" dengan komponen:
   - Filter "Tanggal" bernilai "01/09/26 - 30/09/26"
   - Filter "Nama Pemasok" bernilai "PAS, PT (SATU)"
   - Filter "Lokasi Asal", "Lokasi Tujuan", dan "Jenis Kendaraan" kembali bernilai default
@@ -371,7 +399,7 @@ Then sistem menampilkan laman "Rekapitulasi Pembelian Jasa Angkut" dengan kompon
 
 ```gherkin
 Given Saya seorang Superadmin
-  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut"
+  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal"
   And filter "Tanggal" bernilai "01/09/26 - 30/09/26"
   And filter "Nama Pemasok" bernilai "BBSR, PT (SATU)"
   And filter "Lokasi Asal" bernilai "BMI (SATU)"
@@ -379,7 +407,7 @@ Given Saya seorang Superadmin
   And filter "Jenis Kendaraan" bernilai "DT TRONTON (SATU)"
   And tersedia transaksi dengan pemasok "BBSR, PT" dan asal "TBM"
 When Saya mengganti pilihan dari "BMI" ke "TBM" pada dropdown "Lokasi Asal"
-Then sistem menampilkan laman "Rekapitulasi Pembelian Jasa Angkut" dengan komponen:
+Then sistem menampilkan laman "Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal" dengan komponen:
   - filter "Tanggal", "Nama Pemasok", dan "Jenis Kendaraan" tetap bernilai "01/09/26 - 30/09/26", "BBSR, PT (SATU)", dan "DT TRONTON (SATU)"
   - Filter "Lokasi Asal" bernilai "TBM (SATU)"
   - filter "Lokasi Tujuan" kembali bernilai "BEBERAPA / SEMUA TUJUAN"
@@ -390,7 +418,7 @@ Then sistem menampilkan laman "Rekapitulasi Pembelian Jasa Angkut" dengan kompon
 
 ```gherkin
 Given Saya seorang Superadmin
-  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut"
+  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal"
   And filter "Tanggal" bernilai "01/09/26 - 30/09/26"
   And filter "Nama Pemasok" bernilai "BEBERAPA / SEMUA PEMASOK" dan belum ada pemasok yang dipilih
 When Saya mengarahkan kursor ke dropdown "Lokasi Asal"
@@ -401,7 +429,7 @@ Then sistem menampilkan dropdown "Lokasi Asal" yang nonaktif
 
 ```gherkin
 Given Saya seorang Superadmin
-  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut"
+  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal"
   And filter "Tanggal" bernilai "01/09/26 - 30/09/26"
   And filter "Nama Pemasok" bernilai "BBSR, PT (SATU)"
   And filter "Lokasi Asal" bernilai "BEBERAPA / SEMUA ASAL" dan belum ada asal yang dipilih
@@ -413,7 +441,7 @@ Then sistem menampilkan dropdown "Lokasi Tujuan" yang nonaktif
 
 ```gherkin
 Given Saya seorang Superadmin
-  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut"
+  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal"
   And kondisi filter "Tanggal", "Nama Pemasok", dan "Lokasi Asal" sesuai baris MRTM yang diuji
 When Saya mengoperasikan filter pada kolom "Filter yang Dioperasikan" sesuai "Urutan Pemilihan Filter" di baris MRTM yang diuji
 Then sistem menampilkan hasil sesuai dengan isian dalam MRTM Urutan Filter
@@ -425,7 +453,7 @@ Then sistem menampilkan hasil sesuai dengan isian dalam MRTM Urutan Filter
 
 ```gherkin
 Given Saya seorang Superadmin
-  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut"
+  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal"
   And tabel menampilkan data transaksi pada rentang "01/09/26 - 30/09/26"
 When Saya memilih nilai pada filter "Nama Pemasok", "Lokasi Asal", dan "Lokasi Tujuan" sesuai kombinasi pada baris MRTM yang diuji
 Then sistem menampilkan hasil sesuai dengan isian dalam "MRTM Kolom Tabel"
@@ -437,7 +465,7 @@ Then sistem menampilkan hasil sesuai dengan isian dalam "MRTM Kolom Tabel"
 
 ```gherkin
 Given Saya seorang Superadmin
-  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut"
+  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal"
   And filter "Tanggal" bernilai "12/08/26 - 12/10/26"
   And filter "Nama Pemasok" bernilai "BEBERAPA / SEMUA PEMASOK"
   And saya sudah memilih "BBSR, PT"
@@ -455,7 +483,7 @@ Then sistem menampilkan dropdown "Nama Pemasok" yang berisi:
 
 ```gherkin
 Given Saya seorang Superadmin
-  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut"
+  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal"
   And filter "Tanggal" bernilai "12/08/26 - 12/10/26"
   And filter "Nama Pemasok" bernilai "BEBERAPA / SEMUA PEMASOK"
   And saya sudah memilih "BBSR, PT"
@@ -470,7 +498,7 @@ Then sistem menampilkan filter "Nama Pemasok" bernilai "PAS, PT (SATU)"
 
 ```gherkin
 Given Saya seorang Superadmin
-  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut"
+  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal"
   And filter "Tanggal" bernilai "12/08/26 - 12/10/26"
   And filter "Nama Pemasok" bernilai "PAS, PT (SATU)"
 When Saya mengklik dropdown "Nama Pemasok"
@@ -485,7 +513,7 @@ Then sistem menampilkan dropdown "Nama Pemasok" yang berisi:
 
 ```gherkin
 Given Saya seorang Superadmin
-  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut"
+  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal"
   And filter "Tanggal" bernilai "12/08/26 - 12/10/26"
   And filter "Nama Pemasok" bernilai "PAS, PT (SATU)"
 When saya mengklik tombol silang pada opsi "PAS, PT" di dropdown "Nama Pemasok"
@@ -498,7 +526,7 @@ Then sistem menampilkan filter "Nama Pemasok" bernilai "BEBERAPA / SEMUA PEMASOK
 
 ```gherkin
 Given Saya seorang Superadmin
-  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut"
+  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal"
   And filter "Tanggal" bernilai "12/08/26 - 12/10/26"
 When saya memilih opsi "Semua Pemasok" di dropdown "Nama Pemasok"
 Then sistem menampilkan filter "Nama Pemasok" bernilai "BEBERAPA / SEMUA PEMASOK"
@@ -510,7 +538,7 @@ Then sistem menampilkan filter "Nama Pemasok" bernilai "BEBERAPA / SEMUA PEMASOK
 
 ```gherkin
 Given Saya seorang Superadmin
-  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut"
+  And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal"
   And filter "Tanggal" bernilai "12/08/26 - 12/10/26"
   And filter "Nama Pemasok" bernilai "TARABATUH MANUNGGAL, PT (SATU)"
 When saya mengetik "Selatan Jakarta" pada search bar dropdown "Lokasi Asal"
@@ -528,29 +556,12 @@ Given saya adalah superadmin
   And sekarang tanggal 13 Oktober
 When saya klik sub sub menu 'Rekapitulasi Pembelian Material'
 Then sistem menampilkan laman 'Rekapitulasi Pembelian Material' dengan komponen:
-  - Section "Loading Percentage" yang terdiri dari:
-    - Grafik Progress Bar
-    - Label Keterangan "90% dari 100% data ditampilkan (900 dari 1000 baris)"
   - Section "Filter" yang terdiri dari:
     - Filter date "Tanggal" default: bulan kalender berjalan (1-13 Oktober)
     - Filter dropdown and search "Nama Pemasok" default: semua
     - Filter dropdown and search "Nama Material" default: semua
-  - Tabel Reporting yang terdiri dari:
-    - "NO"
-    - "TANGGAL" dengan fitur sort
-    - "NAMA PEMASOK" dengan fitur sort
-    - "NO. DO BDS" dengan fitur sort
-    - "NO. S/J BDS" dengan fitur sort
-    - "NOPOL" dengan fitur sort
-    - "NAMA MATERIAL" dengan fitur sort
-    - "QTY (TON)" dengan fitur sort
-    - "QTY (M3)" dengan fitur sort
-    - "HARSAT" dengan fitur sort
-    - "DPP" dengan fitur sort
-    - "PPN" dengan fitur sort
-    - "TOTAL" dengan fitur sort
-  - Baris "Total" untuk "QTY (TON)", "QTY (M3)", "DPP", "PPN", dan "TOTAL"
-  - Tombol "Export Report"
+  - Spinner loading
+  - Tombol "Export Report" yang masih disabled
   - Pagination, samakan dengan existing
 ```
 
@@ -569,18 +580,18 @@ Then sistem menampilkan laman 'Rekapitulasi Pembelian Material' dengan komponen:
     - Filter dropdown and search "Nama Material" default: semua
   - Tabel Reporting yang terdiri dari:
     - "NO"
-    - "TANGGAL" dengan fitur sort
-    - "NAMA PEMASOK" dengan fitur sort
-    - "NO. DO BDS" dengan fitur sort
-    - "NO. S/J BDS" dengan fitur sort
-    - "NOPOL" dengan fitur sort
-    - "NAMA MATERIAL" dengan fitur sort
-    - "QTY (TON)" dengan fitur sort
-    - "QTY (M3)" dengan fitur sort
-    - "HARSAT" dengan fitur sort
-    - "DPP" dengan fitur sort
-    - "PPN" dengan fitur sort
-    - "TOTAL" dengan fitur sort
+    - "TANGGAL"
+    - "NAMA PEMASOK"
+    - "NO. DO BDS"
+    - "NO. S/J BDS"
+    - "NOPOL"
+    - "NAMA MATERIAL"
+    - "QTY (TON)"
+    - "QTY (M3)"
+    - "HARSAT"
+    - "DPP"
+    - "PPN"
+    - "TOTAL"
   - Baris "Total" untuk "QTY (TON)", "QTY (M3)", "DPP", "PPN", dan "TOTAL"
   - Tombol "Export Report"
   - Pagination, samakan dengan existing
@@ -610,10 +621,17 @@ Then sistem menampilkan kolom 'Tanggal' dengan value 'Tanggal SPK'
 Given saya adalah superadmin
   And saya sudah berhasil login
 When saya klik sub sub menu 'Rekapitulasi Pembelian Material'
-Then sistem menampilkan nilai "-" untuk semua baris mulai dari "HARSAT" hingga ""
+Then sistem menampilkan nilai "-" untuk semua baris mulai dari "HARSAT" hingga "TOTAL"
 ```
 
-> Note: BA sheet leaves the closing column name blank ("hingga \"\""). Carried verbatim pending BA clarification; sibling AC in other reports (e.g. AC-R19.06) reads "hingga \"TOTAL\"".
+### AC-R07.06 — melihat data kuantitas berjenis loading
+
+```gherkin
+Given saya adalah superadmin
+  And saya sudah berhasil login
+When saya klik sub sub menu 'Rekapitulasi Pembelian Material'
+Then sistem menampilkan kolom 'QTY (TON)', 'QTY (M3)' dengan kategori 'Loading'
+```
 
 ## US-R08 — Filter data di laman Rekapitulasi Pembelian Material (Superadmin)
 
@@ -900,30 +918,12 @@ Given saya adalah superadmin
   And sekarang tanggal 13 Oktober
 When saya klik sub sub menu 'Rekapitulasi Penjualan Material'
 Then sistem menampilkan laman 'Rekapitulasi Penjualan Material' dengan komponen:
-  - Section "Loading Percentage" yang terdiri dari:
-    - Grafik Progress Bar
-    - Label Keterangan "90% dari 100% data ditampilkan (900 dari 1000 baris)"
   - Section "Filter" yang terdiri dari:
     - Filter date "Tanggal" default: bulan kalender berjalan (1-13 Oktober)
     - Filter dropdown and search "Nama Pelanggan" default: semua
     - Filter dropdown and search "Jenis Kendaraan" default: semua
-    - Filter dropdown and search "Nama Material" default: semua
-  - Tabel Reporting yang terdiri dari:
-    - "NO"
-    - "TANGGAL" dengan fitur sort
-    - "NAMA PELANGGAN" dengan fitur sort
-    - "NO. S/J BDS" dengan fitur sort
-    - "NOPOL" dengan fitur sort
-    - "NAMA MATERIAL" dengan fitur sort
-    - "QTY (TON)" dengan fitur sort
-    - "QTY (M3)" dengan fitur sort
-    - "HARSAT" dengan fitur sort
-    - "DPP" dengan fitur sort
-    - "PPN" dengan fitur sort
-    - "TOTAL" dengan fitur sort
-  - Baris "Total" untuk "QTY (TON)", "QTY (M3)", "DPP", "PPN", dan "TOTAL"
-  - Tombol "Export Report"
-  - Pagination, samakan dengan existing
+  - Spinner loading
+  - Tombol "Export Report" yang masih disabled
 ```
 
 ### AC-R13.02 — mengakses laman Rekapitulasi Penjualan material, data sudah semua muncul
@@ -938,21 +938,21 @@ Then sistem menampilkan laman 'Rekapitulasi Penjualan Material' dengan komponen:
   - Section "Filter" yang terdiri dari:
     - Filter date "Tanggal" default: bulan kalender berjalan (1-13 Oktober)
     - Filter dropdown and search "Nama Pelanggan" default: semua
-    - Filter dropdown and search "Jenis Kendaraan" default: semua
     - Filter dropdown and search "Nama Material" default: semua
+    - Filter dropdown and search "Jenis Kendaraan" default: semua
   - Tabel Reporting yang terdiri dari:
     - "NO"
-    - "TANGGAL" dengan fitur sort
-    - "NAMA PELANGGAN" dengan fitur sort
-    - "NO. S/J BDS" dengan fitur sort
-    - "NOPOL" dengan fitur sort
-    - "NAMA MATERIAL" dengan fitur sort
-    - "QTY (TON)" dengan fitur sort
-    - "QTY (M3)" dengan fitur sort
-    - "HARSAT" dengan fitur sort
-    - "DPP" dengan fitur sort
-    - "PPN" dengan fitur sort
-    - "TOTAL" dengan fitur sort
+    - "TANGGAL"
+    - "NAMA PELANGGAN"
+    - "NO. S/J BDS"
+    - "NOPOL"
+    - "NAMA MATERIAL"
+    - "QTY (TON)"
+    - "QTY (M3)"
+    - "HARSAT"
+    - "DPP"
+    - "PPN"
+    - "TOTAL"
   - Baris "Total" untuk "QTY (TON)", "QTY (M3)", "DPP", "PPN", dan "TOTAL"
   - Tombol "Export Report"
   - Pagination, samakan dengan existing
@@ -982,10 +982,17 @@ Then sistem menampilkan kolom 'Tanggal' dengan value 'Tanggal SPK'
 Given saya adalah superadmin
   And saya sudah berhasil login
 When saya klik sub sub menu 'Rekapitulasi Penjualan Material'
-Then sistem menampilkan nilai "-" untuk semua baris mulai dari "HARSAT" hingga ""
+Then sistem menampilkan nilai "-" untuk semua baris mulai dari "HARSAT" hingga "TOTAL"
 ```
 
-> Note: BA sheet leaves the closing column name blank ("hingga \"\""). Carried verbatim pending BA clarification; sibling AC in other reports (e.g. AC-R19.06) reads "hingga \"TOTAL\"".
+### AC-R13.06 — melihat data kuantitas berkategori unloading pada tabel
+
+```gherkin
+Given saya adalah superadmin
+  And saya sudah berhasil login
+When saya klik sub sub menu 'Rekapitulasi Penjualan Material'
+Then sistem menampilkan kolom 'QTY (TON)', 'QTY (M3)' dengan jenis 'Unloading'
+```
 
 ## US-R14 — Filter data di laman Rekapitulasi Penjualan material (Superadmin)
 
@@ -1304,33 +1311,15 @@ Given saya adalah superadmin
   And sekarang tanggal 13 Oktober
 When saya klik sub sub menu 'Rekapitulasi Penjualan Jasa Angkut'
 Then sistem menampilkan laman 'Rekapitulasi Penjualan Jasa Angkut' dengan komponen:
-  - Section "Loading Percentage" yang terdiri dari:
-    - Grafik Progress Bar
-    - Label Keterangan "90% dari 100% data ditampilkan (900 dari 1000 baris)"
   - Section "Filter" yang terdiri dari:
     - Filter date "Tanggal" default: bulan kalender berjalan (1-13 Oktober)
     - Filter dropdown and search "Nama Pelanggan" default: semua
     - Filter dropdown and search "Lokasi Asal" default: semua
     - Filter dropdown and search "Lokasi Tujuan" default: semua
     - Filter dropdown and search "Jenis Kendaraan" default: semua
-  - Tabel Reporting yang terdiri dari:
-    - "NO"
-    - "TANGGAL" dengan fitur sort
-    - "NAMA PELANGGAN" dengan fitur sort
-    - "ASAL" dengan fitur sort
-    - "TUJUAN" dengan fitur sort
-    - "NO. S/J BDS" dengan fitur sort
-    - "NOPOL" dengan fitur sort
-    - "NAMA MATERIAL" dengan fitur sort
-    - "QTY (TON)" dengan fitur sort
-    - "QTY (M3)" dengan fitur sort
-    - "HARSAT" dengan fitur sort
-    - "DPP" dengan fitur sort
-    - "PPN" dengan fitur sort
-    - "TOTAL" dengan fitur sort
-  - Baris "Total" untuk "QTY (TON)", "QTY (M3)", "DPP", "PPN", dan "TOTAL"
-  - Tombol "Export Report"
-  - Pagination, samakan dengan existing
+    - Filter dropdown and search "Jenis Kuantitas" default: semua
+  - Spinner loading
+  - Tombol "Export Report" yang masih disabled
 ```
 
 ### AC-R19.02 — mengakses laman Rekapitulasi Penjualan jasa angkut, data sudah semua muncul
@@ -1348,22 +1337,27 @@ Then sistem menampilkan laman 'Rekapitulasi Penjualan Jasa Angkut' dengan kompon
     - Filter dropdown and search "Lokasi Asal" default: semua
     - Filter dropdown and search "Lokasi Tujuan" default: semua
     - Filter dropdown and search "Jenis Kendaraan" default: semua
+    - Filter dropdown and search "Jenis Kuantitas" default: semua
   - Tabel Reporting yang terdiri dari:
     - "NO"
-    - "TANGGAL" dengan fitur sort
-    - "NAMA PELANGGAN" dengan fitur sort
-    - "ASAL" dengan fitur sort
-    - "TUJUAN" dengan fitur sort
-    - "NO. S/J BDS" dengan fitur sort
-    - "NOPOL" dengan fitur sort
-    - "NAMA MATERIAL" dengan fitur sort
-    - "QTY (TON)" dengan fitur sort
-    - "QTY (M3)" dengan fitur sort
-    - "HARSAT" dengan fitur sort
-    - "DPP" dengan fitur sort
-    - "PPN" dengan fitur sort
-    - "TOTAL" dengan fitur sort
-  - Baris "Total" untuk "QTY (TON)", "QTY (M3)", "DPP", "PPN", dan "TOTAL"
+    - "TANGGAL"
+    - "NAMA PELANGGAN"
+    - "ASAL"
+    - "TUJUAN"
+    - "NO. S/J BDS"
+    - "NOPOL"
+    - "NAMA MATERIAL"
+    - "QTY LOADING (TON)"
+    - "QTY LOADING (M3)"
+    - "QTY UNLOADING (TON)"
+    - "QTY UNLOADING (M3)"
+    - "SELISIH LOAD-UNLOAD (TON)"
+    - "SELISIH LOAD-UNLOAD (M3)"
+    - "HARSAT"
+    - "DPP"
+    - "PPN"
+    - "TOTAL"
+  - Baris "Total" untuk "QTY LOADING (TON)", "QTY LOADING (M3)", "QTY UNLOADING (TON)", "QTY UNLOADING (M3)", "SELISIH LOAD-UNLOAD (TON)", "SELISIH LOAD-UNLOAD (M3)", "DPP", "PPN", dan "TOTAL"
   - Tombol "Export Report"
   - Pagination, samakan dengan existing
 ```
@@ -1448,9 +1442,12 @@ When Saya mengatur filter:
   - "TBM" di dropdown "Lokasi Asal"
   - "PBI A" di dropdown "Lokasi Tujuan"
   - "DT TRONTON" di dropdown "Jenis Kendaraan"
+  - "QTY LOADING" di dropdown "Jenis Kuantitas"
 Then sistem menampilkan tabel yang hanya menampilkan baris yang memenuhi seluruh filter
   And kolom "NAMA PELANGGAN", "ASAL", "TUJUAN" tidak ditampilkan
   And kolom "NOPOL" tetap ditampilkan dan hanya berisi nopol berjenis "DT TRONTON"
+  And kolom "QTY UNLOADING" dihilangkan
+  And kolom "SELISIH LOAD-UNLOAD" dihilangkan
 ```
 
 ### AC-R20.05 — Menyaring data berdasarkan Jenis Kendaraan (hasil terfilter di kolom NOPOL)
@@ -1577,11 +1574,12 @@ Given Saya seorang Superadmin
   And filter "Lokasi Asal" bernilai "BMI (SATU)"
   And filter "Lokasi Tujuan" bernilai "STOCKPILE A (SATU)"
   And filter "Jenis Kendaraan" bernilai "DT TRONTON (SATU)"
+  And filter "Jenis Kuantitas" bernilai "QTY UNLOADING"
 When Saya mengganti pilihan dari "YUDI" ke "MSS, PT" pada dropdown "Nama Pelanggan"
 Then sistem menampilkan laman "Rekapitulasi Penjualan Jasa Angkut" dengan komponen:
   - Filter "Tanggal" bernilai "01/09/26 - 30/09/26"
   - Filter "Nama Pelanggan" bernilai "MSS, PT (SATU)"
-  - Filter "Lokasi Asal", "Lokasi Tujuan", dan "Jenis Kendaraan" kembali bernilai default
+  - Filter "Lokasi Asal", "Lokasi Tujuan", "Jenis Kendaraan", dan "Jenis Kuantitas" kembali bernilai default
   - tabel menampilkan seluruh baris pelanggan "MSS, PT" pada rentang "01/09/26 - 30/09/26"
 ```
 
@@ -1649,6 +1647,20 @@ When Saya mengarahkan kursor ke dropdown "Jenis Kendaraan"
 Then sistem menampilkan dropdown "Jenis Kendaraan" yang nonaktif
 ```
 
+### AC-R22.08 — Jenis Kuantitas tidak dapat dipilih sebelum Jenis Kendaraan dipilih
+
+```gherkin
+Given Saya seorang Superadmin
+  And saya berada di halaman "Rekapitulasi Penjualan Jasa Angkut"
+  And filter "Tanggal" bernilai "01/09/26 - 30/09/26"
+  And filter "Nama Pelanggan" bernilai "YUDI (SATU)"
+  And filter "Lokasi Asal" bernilai "PBI"
+  And filter "Lokasi Tujuan" bernilai "TBM"
+  And filter "Jenis Kendaraan" belum dipilih
+When Saya mengarahkan kursor ke dropdown "Jenis Kuantitas"
+Then sistem menampilkan dropdown "Jenis Kuantitas" yang nonaktif
+```
+
 ## US-R23 — Penyesuaian kolom tabel berdasarkan filter di laman Rekapitulasi Penjualan jasa angkut (Superadmin)
 
 ### AC-R23.01 — [MRTM] Kolom tabel yang disembunyikan berdasarkan jumlah nilai pada filter Nama Pelanggan, Lokasi Asal, dan Lokasi Tujuan
@@ -1659,6 +1671,62 @@ Given Saya seorang Superadmin
   And tabel menampilkan data transaksi pada rentang "01/09/26 - 30/09/26"
 When Saya memilih nilai pada filter "Nama Pelanggan", "Lokasi Asal", dan "Lokasi Tujuan" sesuai kombinasi pada baris MRTM yang diuji
 Then sistem menampilkan hasil sesuai dengan isian dalam "MRTM Kolom Tabel"
+```
+
+### AC-R23.02 — menghilangkan kolom kuantitas unloading
+
+```gherkin
+Given Saya seorang Superadmin
+  And saya berada di halaman "Rekapitulasi Penjualan Jasa Angkut"
+  And filter "Tanggal" bernilai "01/09/26 - 30/09/26"
+  And filter "Nama Pelanggan" bernilai "YUDI (SATU)"
+  And filter "Lokasi Asal" bernilai "PBI"
+  And filter "Lokasi Tujuan" bernilai "TBM"
+  And filter "Jenis Kendaraan" bernilai "DT Tronton"
+When saya memilih "QTY LOADING" di dropdown "Jenis Kuantitas"
+Then sistem menghilangkan kolom-kolom berikut:
+  - "QTY UNLOADING (TON)"
+  - "QTY UNLOADING (M3)"
+  - "SELISIH LOAD-UNLOAD (TON)"
+  - "SELISIH LOAD-UNLOAD (M3)"
+```
+
+### AC-R23.03 — menghilangkan kolom kuantitas loading
+
+```gherkin
+Given Saya seorang Superadmin
+  And saya berada di halaman "Rekapitulasi Penjualan Jasa Angkut"
+  And filter "Tanggal" bernilai "01/09/26 - 30/09/26"
+  And filter "Nama Pelanggan" bernilai "YUDI (SATU)"
+  And filter "Lokasi Asal" bernilai "PBI"
+  And filter "Lokasi Tujuan" bernilai "TBM"
+  And filter "Jenis Kendaraan" bernilai "DT Tronton"
+When saya memilih "QTY UNLOADING" di dropdown "Jenis Kuantitas"
+Then sistem menghilangkan kolom-kolom berikut:
+  - "QTY LOADING (TON)"
+  - "QTY LOADING (M3)"
+  - "SELISIH LOAD-UNLOAD (TON)"
+  - "SELISIH LOAD-UNLOAD (M3)"
+```
+
+### AC-R23.04 — melihat kembali semua kolom kuantitas
+
+```gherkin
+Given Saya seorang Superadmin
+  And saya berada di halaman "Rekapitulasi Penjualan Jasa Angkut"
+  And filter "Tanggal" bernilai "01/09/26 - 30/09/26"
+  And filter "Nama Pelanggan" bernilai "YUDI (SATU)"
+  And filter "Lokasi Asal" bernilai "PBI"
+  And filter "Lokasi Tujuan" bernilai "TBM"
+  And filter "Jenis Kendaraan" bernilai "DT Tronton"
+When saya memilih "SEMUA JENIS" di dropdown "Jenis Kuantitas"
+Then sistem menampilkan kembali semua kolom-kolom berikut:
+  - "QTY LOADING (TON)"
+  - "QTY LOADING (M3)"
+  - "QTY UNLOADING (TON)"
+  - "QTY UNLOADING (M3)"
+  - "SELISIH LOAD-UNLOAD (TON)"
+  - "SELISIH LOAD-UNLOAD (M3)"
 ```
 
 ## US-R24 — Mengelola pilihan pada dropdown filter di laman Rekapitulasi Penjualan jasa angkut (Superadmin)
@@ -1745,6 +1813,21 @@ When saya mengetik "Selatan Jakarta" pada search bar dropdown "Lokasi Asal"
 Then sistem menampilkan seluruh lokasi asal yang mengandung kata "Selatan" dan "Jakarta" dalam nama lokasi asal yang sama
 ```
 
+### AC-R24.07 — hanya bisa memilih satu nilai pada filter Jenis Kuantitas
+
+```gherkin
+Given Saya seorang Superadmin
+  And saya berada di halaman "Rekapitulasi Penjualan Jasa Angkut"
+  And filter "Jenis Kuantitas" bernilai "QTY (LOADING)"
+When saya memilih opsi "QTY UNLOADING" di dropdown "Jenis Kuantitas"
+Then sistem menampilkan filter "Nama Pelanggan" bernilai "QTY UNLOADING"
+  And tabel menghilangkan kolom-kolom berikut:
+  - "QTY LOADING (TON)"
+  - "QTY LOADING (M3)"
+  - "SELISIH LOAD-UNLOAD (TON)"
+  - "SELISIH LOAD-UNLOAD (M3)"
+```
+
 ## US-R25 — Mengakses laman Rekapitulasi Uang jalan (Superadmin)
 
 ### AC-R25.01 — mengakses laman Rekapitulasi uang jalan, data belum semua muncul
@@ -1756,29 +1839,14 @@ Given saya adalah superadmin
   And sekarang tanggal 13 Oktober
 When saya klik sub sub menu 'Rekapitulasi Uang Jalan'
 Then sistem menampilkan laman 'Rekapitulasi Uang Jalan' dengan komponen:
-  - Section "Loading Percentage" yang terdiri dari:
-    - Grafik Progress Bar
-    - Label Keterangan "90% dari 100% data ditampilkan (900 dari 1000 baris)"
   - Section "Filter" yang terdiri dari:
     - Filter date "Tanggal" default: bulan kalender berjalan (1-13 Oktober)
     - Filter dropdown and search "Nama Sopir" default: semua
     - Filter dropdown and search "Jenis Kendaraan" default: semua
     - Filter dropdown and search "Lokasi Asal" default: semua
     - Filter dropdown and search "Lokasi Tujuan" default: semua
-  - Tabel Reporting yang terdiri dari:
-    - "NO"
-    - "TANGGAL" dengan fitur sort
-    - "NAMA SOPIR" dengan fitur sort
-    - "NOPOL" dengan fitur sort
-    - "JENIS KENDARAAN" dengan fitur sort
-    - "NO. S/J BDS" dengan fitur sort
-    - "NAMA MATERIAL" dengan fitur sort
-    - "ASAL" dengan fitur sort
-    - "TUJUAN" dengan fitur sort
-    - "UANG JALAN" dengan fitur sort
-  - Baris "Total" untuk "UANG JALAN"
-  - Tombol "Export Report"
-  - Pagination, samakan dengan existing
+  - Spinner loading
+  - Tombol "Export Report" yang masih disabled
 ```
 
 ### AC-R25.02 — mengakses laman Rekapitulasi Uang Jalan, data sudah semua muncul
@@ -1798,15 +1866,15 @@ Then sistem menampilkan laman 'Rekapitulasi Uang Jalan' dengan komponen:
     - Filter dropdown and search "Lokasi Tujuan" default: semua
   - Tabel Reporting yang terdiri dari:
     - "NO"
-    - "TANGGAL" dengan fitur sort
-    - "NAMA SOPIR" dengan fitur sort
-    - "NOPOL" dengan fitur sort
-    - "JENIS KENDARAAN" dengan fitur sort
-    - "NO. S/J BDS" dengan fitur sort
-    - "NAMA MATERIAL" dengan fitur sort
-    - "ASAL" dengan fitur sort
-    - "TUJUAN" dengan fitur sort
-    - "UANG JALAN" dengan fitur sort
+    - "TANGGAL"
+    - "NAMA SOPIR"
+    - "NOPOL"
+    - "JENIS KENDARAAN"
+    - "NO. S/J BDS"
+    - "NAMA MATERIAL"
+    - "ASAL"
+    - "TUJUAN"
+    - "UANG JALAN"
   - Baris "Total" untuk "UANG JALAN"
   - Tombol "Export Report"
   - Pagination, samakan dengan existing
@@ -1829,17 +1897,6 @@ Given saya adalah superadmin
 When saya klik sub sub menu 'Rekapitulasi Uang Jalan'
 Then sistem menampilkan kolom 'Tanggal' dengan value 'Tanggal SPK'
 ```
-
-### AC-R25.05 — melihat data yang masih kosong
-
-```gherkin
-Given saya adalah superadmin
-  And saya sudah berhasil login
-When saya klik sub sub menu 'Rekapitulasi Uang Jalan'
-Then sistem menampilkan nilai "-" untuk semua baris mulai dari "HARSAT" hingga "TOTAL"
-```
-
-> Note: BA sheet appears to copy this scenario from the four purchase/sale reports. `Rekapitulasi Uang Jalan` has no HARSAT/DPP/PPN/TOTAL columns (see AC-R25.01/AC-R25.02, `textual-design-superadmin.md`, `api-specs/08-reporting.md`); its only numeric column is `UANG JALAN`, sourced from `travel_allowance_amount`. Carried verbatim pending BA clarification.
 
 ## US-R26 — Filter data di laman Rekapitulasi Uang jalan (Superadmin)
 
@@ -1899,7 +1956,7 @@ Given Saya seorang Superadmin
   And filter "Nama Sopir" bernilai "BEBERAPA / SEMUA SOPIR"
   And baris "TOTAL" menjumlahkan kolom "TOTAL" dari seluruh baris yang tampil
 When saya memilih "AYUB" di "Nama Sopir"
-Then sistem menampilkan baris "TOTAL" untuk kolom "TOTAL" hanya berdasarkan baris "AYUB"
+Then sistem menampilkan baris "TOTAL" untuk kolom "UANG JALAN" hanya berdasarkan baris "AYUB"
 ```
 
 ## US-R27 — Validasi rentang tanggal di laman Rekapitulasi Uang jalan (Superadmin)
@@ -2166,64 +2223,6 @@ Then sistem menampilkan seluruh lokasi asal yang mengandung kata "Selatan" dan "
 
 ## US-R31 — Mengurutkan tabel berdasarkan kolom (Superadmin)
 
-### AC-R31.01 — Mengakses tabel dengan urutan default
-
-```gherkin
-Given saya adalah superadmin
-  And saya sudah berhasil login
-When saya klik laman 'Rekapitulasi Penjualan Material'
-  And OR 'Rekapitulasi Pembelian Material'
-  And OR 'Rekapitulasi Pembelian Jasa Angkut'
-Then sistem secara otomatis mengurutkan tabel berdasarkan nilai kolom "TANGGAL" dari terlama hingga terbaru
-```
-
-### AC-R31.02 — Mengurutkan tabel berdasarkan suatu kolom secara ascending
-
-```gherkin
-Given saya adalah superadmin
-  And berada di laman 'Rekapitulasi Penjualan Material'
-  And OR 'Rekapitulasi Pembelian Material'
-  And OR 'Rekapitulasi Pembelian Jasa Angkut'
-When saya klik fitur sort di sebelah kolom 'QTY (TON)'
-Then sistem mengurutkan tabel berdasarkan nilai pada kolom 'QTY (TON)' dari kecil ke besar
-```
-
-### AC-R31.03 — Mengurutkan tabel berdasarkan suatu kolom secara descending
-
-```gherkin
-Given saya adalah superadmin
-  And berada di laman 'Rekapitulasi Penjualan Material'
-  And OR 'Rekapitulasi Pembelian Material'
-  And OR 'Rekapitulasi Pembelian Jasa Angkut'
-  And saya sudah klik fitur sort di sebelah kolom 'QTY (TON)'
-When saya klik fitur sort di sebelah kolom 'QTY (TON)' sekali lagi
-Then sistem mengurutkan tabel berdasarkan nilai pada kolom 'QTY (TON)' dari besar ke kecil
-```
-
-### AC-R31.04 — ganti sort jadi based by kolom lain
-
-```gherkin
-Given saya adalah superadmin
-  And berada di laman 'Rekapitulasi Penjualan Material'
-  And OR 'Rekapitulasi Pembelian Material'
-  And OR 'Rekapitulasi Pembelian Jasa Angkut'
-  And tabel sedang diurutkan berdasarkan kolom 'QTY (TON)'
-When saya klik fitur sort di sebelah kolom 'QTY (M3)'
-Then sistem mengurutkan tabel berdasarkan nilai pada kolom 'QTY (M3)' dari kecil ke besar
-```
-
-### AC-R31.05 — kembalikan sort ke nilai default
-
-```gherkin
-Given saya adalah superadmin
-  And berada di laman 'Rekapitulasi Penjualan Material'
-  And OR 'Rekapitulasi Pembelian Material'
-  And OR 'Rekapitulasi Pembelian Jasa Angkut'
-  And tabel sedang diurutkan berdasarkan kolom 'QTY (M3)'
-When saya klik fitur sort di sebelah kolom 'Tanggal'
-Then sistem mengurutkan tabel berdasarkan nilai pada kolom 'Tanggal' dari kecil ke besar
-```
-
 ## US-R32 — Export ke format xlsx (Superadmin)
 
 ### AC-R32.01 — mencoba export laporan ke format Excel, belum semua muncul
@@ -2232,7 +2231,7 @@ Then sistem mengurutkan tabel berdasarkan nilai pada kolom 'Tanggal' dari kecil 
 Given saya adalah superadmin
   And berada di laman 'Rekapitulasi Penjualan Material'
   And OR 'Rekapitulasi Pembelian Material'
-  And OR 'Rekapitulasi Pembelian Jasa Angkut'
+  And OR 'Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal'
   And OR "Rekapitulasi Penjualan Jasa Angkut"
   And OR "Rekapitulasi Uang Jalan"
   And data belum semua muncul
@@ -2257,17 +2256,17 @@ Then sistem mengunduh file 'Rekapitulasi Penjualan Material 20261026 1500.xlsx' 
   - "Nama Material : Semua"
   - Tabel Reporting yang terdiri dari:
     - "NO"
-    - "TANGGAL" dengan fitur sort
-    - "NAMA PELANGGAN" dengan fitur sort
-    - "NO. S/J BDS" dengan fitur sort
-    - "NOPOL" dengan fitur sort
-    - "NAMA MATERIAL" dengan fitur sort
-    - "QTY (TON)" dengan fitur sort
-    - "QTY (M3)" dengan fitur sort
-    - "HARSAT" dengan fitur sort
-    - "DPP" dengan fitur sort
-    - "PPN" dengan fitur sort
-    - "TOTAL" dengan fitur sort
+    - "TANGGAL"
+    - "NAMA PELANGGAN"
+    - "NO. S/J BDS"
+    - "NOPOL"
+    - "NAMA MATERIAL"
+    - "QTY (TON)"
+    - "QTY (M3)"
+    - "HARSAT"
+    - "DPP"
+    - "PPN"
+    - "TOTAL"
   - Baris "Total" untuk "QTY (TON)", "QTY (M3)", "DPP", "PPN", dan "TOTAL"
 ```
 
@@ -2287,32 +2286,32 @@ Then sistem mengunduh file 'Rekapitulasi Pembelian Material 20261026 1500.xlsx' 
   - "Nama Material : Semua"
   - Tabel Reporting yang terdiri dari:
     - "NO"
-    - "TANGGAL" dengan fitur sort
-    - "NAMA PEMASOK" dengan fitur sort
-    - "NO. DO BDS" dengan fitur sort
-    - "NO. S/J BDS" dengan fitur sort
-    - "NOPOL" dengan fitur sort
-    - "NAMA MATERIAL" dengan fitur sort
-    - "QTY (TON)" dengan fitur sort
-    - "QTY (M3)" dengan fitur sort
-    - "HARSAT" dengan fitur sort
-    - "DPP" dengan fitur sort
-    - "PPN" dengan fitur sort
-    - "TOTAL" dengan fitur sort
+    - "TANGGAL"
+    - "NAMA PEMASOK"
+    - "NO. DO BDS"
+    - "NO. S/J BDS"
+    - "NOPOL"
+    - "NAMA MATERIAL"
+    - "QTY (TON)"
+    - "QTY (M3)"
+    - "HARSAT"
+    - "DPP"
+    - "PPN"
+    - "TOTAL"
   - Baris "Total" untuk "QTY (TON)", "QTY (M3)", "DPP", "PPN", dan "TOTAL"
 ```
 
-### AC-R32.04 — export laporan 'Rekapitulasi Pembelian Jasa Angkut', data sudah semua muncul
+### AC-R32.04 — export laporan 'Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal', data sudah semua muncul
 
 ```gherkin
 Given saya adalah superadmin
-  And berada di laman 'Rekapitulasi Pembelian Jasa Angkut'
+  And berada di laman 'Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal'
   And data sudah semua muncul
   And sekarang tanggal 26 Oktober 2026 15:00
 When saya klik tombol "Export Report"
-Then sistem mengunduh file 'Rekapitulasi Pembelian Jasa Angkut 20261026 1500.xlsx' dengan komponen:
+Then sistem mengunduh file 'Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal 20261026 1500.xlsx' dengan komponen:
   - "PT. BANGUN DJAJA SENTOSA"
-  - "REKAPITULASI PEMBELIAN JASA ANGKUT"
+  - "REKAPITULASI PEMBELIAN JASA ANGKUT KENDARAAN EKSTERNAL"
   - "Tanggal : Semua"
   - "Nama Pemasok : Semua"
   - "Lokasi Asal : Semua"
@@ -2320,60 +2319,23 @@ Then sistem mengunduh file 'Rekapitulasi Pembelian Jasa Angkut 20261026 1500.xls
   - "Jenis Kendaraan : Semua"
   - Tabel Reporting yang terdiri dari:
     - "NO"
-    - "TANGGAL" dengan fitur sort
-    - "NAMA PEMASOK" dengan fitur sort
-    - "ASAL" dengan fitur sort
-    - "TUJUAN" dengan fitur sort
-    - "NO. S/J BDS" dengan fitur sort
-    - "NOPOL" dengan fitur sort
-    - "NAMA MATERIAL" dengan fitur sort
-    - "QTY (TON)" dengan fitur sort
-    - "QTY (M3)" dengan fitur sort
-    - "HARSAT" dengan fitur sort
-    - "DPP" dengan fitur sort
-    - "PPN" dengan fitur sort
-    - "TOTAL" dengan fitur sort
+    - "TANGGAL"
+    - "NAMA PEMASOK"
+    - "ASAL"
+    - "TUJUAN"
+    - "NO. S/J BDS"
+    - "NOPOL"
+    - "NAMA MATERIAL"
+    - "QTY (TON)"
+    - "QTY (M3)"
+    - "HARSAT"
+    - "DPP"
+    - "PPN"
+    - "TOTAL"
   - Baris "Total" untuk "QTY (TON)", "QTY (M3)", "DPP", "PPN", dan "TOTAL"
 ```
 
-### AC-R32.05 — export laporan dengan ada kolom yang disort
-
-```gherkin
-Given saya adalah superadmin
-  And berada di laman 'Rekapitulasi Pembelian Jasa Angkut'
-  And data sudah semua muncul
-  And sekarang tanggal 26 Oktober 2026 15:00
-  And saya sort berdasarkan "NOPOL" descending
-When saya klik tombol "Export Report"
-Then sistem mengunduh file 'Rekapitulasi Pembelian Jasa Angkut 20261026 1500.xlsx' dengan komponen:
-  - "PT. BANGUN DJAJA SENTOSA"
-  - "REKAPITULASI PEMBELIAN JASA ANGKUT"
-  - "Tanggal : Semua"
-  - "Nama Pemasok : Semua"
-  - "Lokasi Asal : Semua"
-  - "Lokasi Tujuan : Semua"
-  - "Jenis Kendaraan : Semua"
-  - Tabel Reporting yang terdiri dari:
-    - "NO"
-    - "TANGGAL" dengan fitur sort
-    - "NAMA PEMASOK" dengan fitur sort
-    - "ASAL" dengan fitur sort
-    - "TUJUAN" dengan fitur sort
-    - "NO. S/J BDS" dengan fitur sort
-    - "NOPOL" dengan fitur sort
-    - "NAMA MATERIAL" dengan fitur sort
-    - "QTY (TON)" dengan fitur sort
-    - "QTY (M3)" dengan fitur sort
-    - "HARSAT" dengan fitur sort
-    - "DPP" dengan fitur sort
-    - "PPN" dengan fitur sort
-    - "TOTAL" dengan fitur sort
-  And diurutkan berdasarkan nomor polisi, dari besar ke kecil
-```
-
-> Note: BA added the scope note "untuk semua kolom dan laman" to this AC. Meaning unconfirmed; carried verbatim pending clarification.
-
-### AC-R32.06 — export laporan dengan ada filter aktif
+### AC-R32.05 — export laporan dengan ada filter aktif
 
 ```gherkin
 Given saya adalah superadmin
@@ -2390,22 +2352,20 @@ Then sistem mengunduh file 'Rekapitulasi Pembelian Material 20261026 1500.xlsx' 
   - "Nama Material : Semua"
   - Tabel Reporting yang terdiri dari:
     - "NO"
-    - "TANGGAL" dengan fitur sort
-    - "NO. DO BDS" dengan fitur sort
-    - "NO. S/J BDS" dengan fitur sort
-    - "NOPOL" dengan fitur sort
-    - "NAMA MATERIAL" dengan fitur sort
-    - "QTY (TON)" dengan fitur sort
-    - "QTY (M3)" dengan fitur sort
-    - "HARSAT" dengan fitur sort
-    - "DPP" dengan fitur sort
-    - "PPN" dengan fitur sort
-    - "TOTAL" dengan fitur sort
+    - "TANGGAL"
+    - "NO. DO BDS"
+    - "NO. S/J BDS"
+    - "NOPOL"
+    - "NAMA MATERIAL"
+    - "QTY (TON)"
+    - "QTY (M3)"
+    - "HARSAT"
+    - "DPP"
+    - "PPN"
+    - "TOTAL"
 ```
 
-> Note: BA added the scope note "untuk semua kolom, filter, dan laman" to this AC. Meaning unconfirmed; carried verbatim pending clarification.
-
-### AC-R32.07 — export laporan dengan pagination
+### AC-R32.06 — export laporan dengan pagination
 
 ```gherkin
 Given saya adalah superadmin
@@ -2423,17 +2383,17 @@ Then sistem mengunduh file 'Rekapitulasi Penjualan Material 20261026 1500.xlsx' 
   - "Nama Material : Semua"
   - Tabel Reporting yang terdiri dari:
     - "NO"
-    - "TANGGAL" dengan fitur sort
-    - "NAMA PELANGGAN" dengan fitur sort
-    - "NO. S/J BDS" dengan fitur sort
-    - "NOPOL" dengan fitur sort
-    - "NAMA MATERIAL" dengan fitur sort
-    - "QTY (TON)" dengan fitur sort
-    - "QTY (M3)" dengan fitur sort
-    - "HARSAT" dengan fitur sort
-    - "DPP" dengan fitur sort
-    - "PPN" dengan fitur sort
-    - "TOTAL" dengan fitur sort
+    - "TANGGAL"
+    - "NAMA PELANGGAN"
+    - "NO. S/J BDS"
+    - "NOPOL"
+    - "NAMA MATERIAL"
+    - "QTY (TON)"
+    - "QTY (M3)"
+    - "HARSAT"
+    - "DPP"
+    - "PPN"
+    - "TOTAL"
   - Baris "Total" untuk "QTY (TON)", "QTY (M3)", "DPP", "PPN", dan "TOTAL"
   - semua halaman disatukan menjadi 1 sheets
 ```
