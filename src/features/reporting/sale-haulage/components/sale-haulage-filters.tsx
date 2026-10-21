@@ -12,6 +12,7 @@ type SaleHaulageFiltersProps = {
   setDateFrom: (d: string) => void;
   dateTo: string;
   setDateTo: (d: string) => void;
+  maxDateTo?: string;
   customerIds: string[];
   setCustomerIds: (ids: string[]) => void;
   originIds: string[];
@@ -29,6 +30,7 @@ export function SaleHaulageFilters({
   setDateFrom,
   dateTo,
   setDateTo,
+  maxDateTo,
   customerIds,
   setCustomerIds,
   originIds,
@@ -60,6 +62,7 @@ export function SaleHaulageFilters({
               type="date"
               aria-label="Tanggal Akhir"
               value={dateTo}
+              max={maxDateTo}
               onChange={(e) => setDateTo(e.target.value)}
               className="text-sm w-full"
             />

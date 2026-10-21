@@ -102,24 +102,17 @@ export function CascadingFilterSelect({
     setIsOpen(false);
   };
 
-  const getBadgeText = (): string | null => {
-    if (selectedIds.length === 0) return null;
+  const getBadgeText = (): string => {
     if (selectedIds.length === 1) return "(SATU)";
-    // Use the cache so the "(SEMUA)" badge stays correct after dropdown closes.
-    const knownTotal = cachedOptionsRef.current.length;
-    if (knownTotal > 0 && selectedIds.length === knownTotal) return "(SEMUA)";
-    return "(BEBERAPA)";
+    return `(BEBERAPA / ${allLabel.toUpperCase()})`;
   };
 
   const getDisplayText = (): string => {
-    if (selectedIds.length === 0) return allLabel;
     if (selectedIds.length === 1) {
-      const selectedItem =
-        options.find((o) => o.id === selectedIds[0]) ??
-        cachedOptionsRef.current.find((o) => o.id === selectedIds[0]);
-      return selectedItem ? selectedItem.name : "1 Dipilih";
+      const selectedItem = options.find((o) => o.id === selectedIds[0]);
+      return selectedItem ? selectedItem.name : allLabel;
     }
-    return `${selectedIds.length} Dipilih`;
+    return allLabel;
   };
 
   const renderOptionsContent = () => {

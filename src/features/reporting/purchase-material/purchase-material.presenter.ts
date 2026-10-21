@@ -164,8 +164,7 @@ export function usePurchaseMaterialPresenter(): PurchaseMaterialPresenterReturn 
     supplierIds,
     setSupplierIds: (ids: string[]) => {
       setSupplierIds(ids);
-      setOriginIds([]);
-      setDestinationIds([]);
+      setMaterialIds([]);
       setPage(1);
     },
     originIds,

@@ -29,6 +29,8 @@ export default function PurchaseHaulageView(): JSX.Element {
     setOriginIds,
     destinationIds,
     setDestinationIds,
+    vehicleCategoryIds,
+    setVehicleCategoryIds,
     handleExport,
     hasActiveFilters,
   } = usePurchaseHaulagePresenter();
@@ -118,6 +120,27 @@ export default function PurchaseHaulageView(): JSX.Element {
                 date_to: dateTo,
                 supplier_id: supplierIds,
                 origin_id: originIds,
+                q,
+              })
+            }
+          />
+
+          <CascadingFilterSelect
+            label="Jenis Kendaraan"
+            allLabel="Semua Jenis Kendaraan"
+            selectedIds={vehicleCategoryIds}
+            isDisabled={destinationIds.length === 0}
+            disabledTooltip="Pilih Lokasi Tujuan terlebih dahulu"
+            onChange={setVehicleCategoryIds}
+            fetcher={(q) =>
+              getFilterOptions({
+                report: "purchase-haulage",
+                filter: "vehicle_category",
+                date_from: dateFrom,
+                date_to: dateTo,
+                supplier_id: supplierIds,
+                origin_id: originIds,
+                destination_id: destinationIds,
                 q,
               })
             }

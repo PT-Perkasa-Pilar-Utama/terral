@@ -107,8 +107,8 @@ export default function SaleMaterialView(): JSX.Element {
             label="Nama Material"
             allLabel="Semua Material"
             selectedIds={materialIds}
-            isDisabled={vehicleCategoryIds.length === 0}
-            disabledTooltip="Pilih Jenis Kendaraan terlebih dahulu"
+            isDisabled={customerIds.length === 0}
+            disabledTooltip="Pilih Pelanggan terlebih dahulu"
             onChange={setMaterialIds}
             fetcher={(q) =>
               getFilterOptions({
@@ -117,7 +117,6 @@ export default function SaleMaterialView(): JSX.Element {
                 date_from: dateFrom,
                 date_to: dateTo,
                 customer_id: customerIds,
-                vehicle_category_id: vehicleCategoryIds,
                 q,
               })
             }

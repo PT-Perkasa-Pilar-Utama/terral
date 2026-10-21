@@ -80,6 +80,20 @@ export function useSaleHaulagePresenter(): SaleHaulagePresenterReturn {
     const safeDateFrom = dateFrom.trim() || formatDateInput(new Date());
     const safeDateTo = dateTo.trim() || formatDateInput(new Date());
 
+    const start = new Date(safeDateFrom);
+    const end = new Date(safeDateTo);
+    const diffTime = Math.abs(end.getTime() - start.getTime());
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+    if (end < start) {
+      toast?.error("Tanggal akhir tidak boleh lebih awal dari tanggal awal");
+      return;
+    }
+    if (diffDays > 62) {
+      toast?.error("Rentang tanggal maksimal adalah 62 hari");
+      return;
+    }
+
     setIsLoading(true);
     const result = await saleHaulageApi.getReport({
       date_from: safeDateFrom,
