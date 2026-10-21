@@ -58,7 +58,7 @@ export default function PurchaseMaterialView(): JSX.Element {
 
             <CascadingFilterSelect
               label="Nama Pemasok"
-              allLabel="Semua"
+              allLabel="Semua Pemasok"
               selectedIds={supplierIds}
               onChange={setSupplierIds}
               fetcher={(q) =>
@@ -74,7 +74,7 @@ export default function PurchaseMaterialView(): JSX.Element {
 
             <CascadingFilterSelect
               label="Nama Material"
-              allLabel="Semua"
+              allLabel="Semua Material"
               selectedIds={materialIds}
               isDisabled={supplierIds.length === 0}
               disabledTooltip="Pilih Pemasok terlebih dahulu"

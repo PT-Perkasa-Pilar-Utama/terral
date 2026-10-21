@@ -1,36 +1,12 @@
 import { apiFetchBlob, apiFetchText } from "@/lib/api-client";
 import type { ApiResult } from "@/lib/api-client";
+import type {
+  SaleMaterialRow,
+  SaleMaterialTotals,
+  SaleMaterialResponse,
+} from "@/modules/reporting/sale-material/sale-material.schema";
 
-export type SaleMaterialRow = {
-  no: number;
-  tanggal: string;
-  nama_pelanggan: string;
-  no_sj_bds: string;
-  nopol: string;
-  nama_material: string;
-  qty_ton: string;
-  qty_m3: string;
-  harsat: string | null;
-  dpp: string | null;
-  ppn: string | null;
-  total: string | null;
-};
-
-export type SaleMaterialTotals = {
-  qty_ton: string;
-  qty_m3: string;
-  dpp: string | null;
-  ppn: string | null;
-  total: string | null;
-};
-
-export type SaleMaterialResponse = {
-  success: boolean;
-  data: SaleMaterialRow[];
-  meta: { page: number; limit: number; total: number };
-  totals: SaleMaterialTotals;
-  visible_columns: string[];
-};
+export type { SaleMaterialRow, SaleMaterialTotals, SaleMaterialResponse };
 
 export const saleMaterialApi = {
   async getReport(params: {

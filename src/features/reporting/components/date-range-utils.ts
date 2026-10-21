@@ -44,3 +44,12 @@ export function toIsoDate(year: number, month: number, day: number): string {
   const dd = String(day).padStart(2, "0");
   return `${year}-${mm}-${dd}`;
 }
+
+export const MAX_DATE_RANGE_DAYS = 62;
+
+export function diffInDays(dateFrom: string, dateTo: string): number {
+  const start = new Date(dateFrom);
+  const end = new Date(dateTo);
+  const diffMs = Math.abs(end.getTime() - start.getTime());
+  return Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+}

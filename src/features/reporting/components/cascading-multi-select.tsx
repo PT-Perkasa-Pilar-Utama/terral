@@ -4,11 +4,9 @@ import type { JSX } from "react";
 import { useState, useEffect, useRef } from "react";
 import { ChevronDown, X } from "lucide-react";
 import { CascadingFilterPopover } from "./cascading-filter-popover";
+import type { FilterOptionItem } from "@/modules/reporting/filter-options/filter-options.schema";
 
-export type FilterOption = {
-  id: string;
-  name: string;
-};
+export type FilterOption = FilterOptionItem;
 
 export type CascadingFilterSelectProps = {
   label: string;

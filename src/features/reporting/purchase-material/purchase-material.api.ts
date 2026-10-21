@@ -1,37 +1,12 @@
 import { apiFetchBlob, apiFetchText } from "@/lib/api-client";
 import type { ApiResult } from "@/lib/api-client";
+import type {
+  PurchaseMaterialRow,
+  PurchaseMaterialTotals,
+  PurchaseMaterialResponse,
+} from "@/modules/reporting/purchase-material/purchase-material.schema";
 
-export type PurchaseMaterialRow = {
-  no: number;
-  tanggal: string;
-  nama_pemasok: string;
-  no_do_bds: string;
-  no_sj_bds: string;
-  nopol: string;
-  nama_material: string;
-  qty_ton: string;
-  qty_m3: string;
-  harsat: string | null;
-  dpp: string | null;
-  ppn: string | null;
-  total: string | null;
-};
-
-export type PurchaseMaterialTotals = {
-  qty_ton: string;
-  qty_m3: string;
-  dpp: string | null;
-  ppn: string | null;
-  total: string | null;
-};
-
-export type PurchaseMaterialResponse = {
-  success: boolean;
-  data: PurchaseMaterialRow[];
-  meta: { page: number; limit: number; total: number };
-  totals: PurchaseMaterialTotals;
-  visible_columns: string[];
-};
+export type { PurchaseMaterialRow, PurchaseMaterialTotals, PurchaseMaterialResponse };
 
 export const purchaseMaterialApi = {
   async getReport(params: {

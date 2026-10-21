@@ -64,7 +64,7 @@ export default function TravelAllowanceView(): JSX.Element {
 
             <CascadingFilterSelect
               label="Nama Sopir"
-              allLabel="Semua"
+              allLabel="Semua Sopir"
               selectedIds={driverIds}
               onChange={setDriverIds}
               fetcher={(q) =>
@@ -80,7 +80,7 @@ export default function TravelAllowanceView(): JSX.Element {
 
             <CascadingFilterSelect
               label="Jenis Kendaraan"
-              allLabel="Semua"
+              allLabel="Semua Jenis Kendaraan"
               selectedIds={vehicleCategoryIds}
               isDisabled={driverIds.length === 0}
               disabledTooltip="Pilih Sopir terlebih dahulu"
@@ -102,7 +102,7 @@ export default function TravelAllowanceView(): JSX.Element {
           <ReportFilterRow>
             <CascadingFilterSelect
               label="Lokasi Asal"
-              allLabel="Semua"
+              allLabel="Semua Asal"
               selectedIds={originIds}
               isDisabled={driverIds.length === 0}
               disabledTooltip="Pilih Sopir terlebih dahulu"
@@ -121,7 +121,7 @@ export default function TravelAllowanceView(): JSX.Element {
 
             <CascadingFilterSelect
               label="Lokasi Tujuan"
-              allLabel="Semua"
+              allLabel="Semua Tujuan"
               selectedIds={destinationIds}
               isDisabled={originIds.length === 0}
               disabledTooltip="Pilih Lokasi Asal terlebih dahulu"
@@ -166,12 +166,12 @@ export default function TravelAllowanceView(): JSX.Element {
           <TableCell>{row.tanggal}</TableCell>
           <TableCell>{row.nama_sopir}</TableCell>
           <TableCell>{row.nopol}</TableCell>
-          <TableCell>{row.jenis_kendaraan ?? row.kategori_kendaraan}</TableCell>
+          <TableCell>{row.jenis_kendaraan}</TableCell>
           <TableCell>{row.no_sj_bds}</TableCell>
           <TableCell>{row.nama_material}</TableCell>
           <TableCell>{row.asal}</TableCell>
           <TableCell>{row.tujuan}</TableCell>
-          <TableCell className="font-medium">{row.uang_jalan ?? row.nominal ?? "-"}</TableCell>
+          <TableCell className="font-medium">{row.uang_jalan}</TableCell>
         </TableRow>
       ))}
       totalsRow={
@@ -179,9 +179,7 @@ export default function TravelAllowanceView(): JSX.Element {
           <TableCell colSpan={9} className="text-left font-bold">
             TOTAL
           </TableCell>
-          <TableCell className="font-bold">
-            {totals?.uang_jalan ?? totals?.nominal ?? "-"}
-          </TableCell>
+          <TableCell className="font-bold">{totals?.uang_jalan ?? "-"}</TableCell>
         </TableRow>
       }
       pagination={

@@ -1,38 +1,12 @@
 import { apiFetchBlob, apiFetchText } from "@/lib/api-client";
 import type { ApiResult } from "@/lib/api-client";
+import type {
+  PurchaseHaulageRow,
+  PurchaseHaulageTotals,
+  PurchaseHaulageResponse,
+} from "@/modules/reporting/purchase-haulage/purchase-haulage.schema";
 
-export type PurchaseHaulageRow = {
-  no: number;
-  tanggal: string;
-  nama_pemasok: string;
-  asal: string;
-  tujuan: string;
-  no_sj_bds: string;
-  nopol: string;
-  nama_material: string;
-  qty_ton: string;
-  qty_m3: string;
-  harsat: string | null;
-  dpp: string | null;
-  ppn: string | null;
-  total: string | null;
-};
-
-export type PurchaseHaulageTotals = {
-  qty_ton: string;
-  qty_m3: string;
-  dpp: string | null;
-  ppn: string | null;
-  total: string | null;
-};
-
-export type PurchaseHaulageResponse = {
-  success: boolean;
-  data: PurchaseHaulageRow[];
-  meta: { page: number; limit: number; total: number };
-  totals: PurchaseHaulageTotals;
-  visible_columns: string[];
-};
+export type { PurchaseHaulageRow, PurchaseHaulageTotals, PurchaseHaulageResponse };
 
 export const purchaseHaulageApi = {
   async getReport(params: {

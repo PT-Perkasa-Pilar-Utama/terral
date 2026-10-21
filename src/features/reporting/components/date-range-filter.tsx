@@ -15,6 +15,8 @@ export type DateRangeFilterProps = {
 import {
   MONTH_NAMES,
   DAY_NAMES,
+  MAX_DATE_RANGE_DAYS,
+  diffInDays,
   formatDisplayDate,
   parseYearMonth,
   toIsoDate,
@@ -89,6 +91,16 @@ export function DateRangeFilter({
     }
     return "Pilih tanggal";
   };
+
+  const rangeError =
+    dateFrom && dateTo
+      ? (() => {
+          if (dateTo < dateFrom) return "Tanggal akhir tidak boleh lebih awal dari tanggal awal";
+          if (diffInDays(dateFrom, dateTo) > MAX_DATE_RANGE_DAYS)
+            return `Rentang tanggal maksimal adalah ${MAX_DATE_RANGE_DAYS} hari`;
+          return null;
+        })()
+      : null;
 
   const getDayClassName = (isStartOrEnd: boolean, isInRange: boolean): string => {
     if (isStartOrEnd) {
@@ -185,6 +197,8 @@ export function DateRangeFilter({
           className="border border-gray-200 rounded px-1.5 py-1 text-xs w-full text-gray-700 outline-none"
         />
       </div>
+
+      {rangeError && <p className="text-xs text-red-600">{rangeError}</p>}
     </div>
   );
 

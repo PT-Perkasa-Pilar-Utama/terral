@@ -15,7 +15,7 @@ export type QuantityTypeSelectProps = {
 };
 
 const OPTIONS: { value: QuantityType; label: string }[] = [
-  { value: "all", label: "Semua" },
+  { value: "all", label: "Semua Jenis" },
   { value: "loading", label: "Qty Loading" },
   { value: "unloading", label: "Qty Unloading" },
 ];
@@ -57,7 +57,7 @@ export function QuantityTypeSelect({
     >
       <div className="flex items-center min-w-0 flex-1">
         {isDefault ? (
-          <span className="text-gray-400 font-normal">Semua</span>
+          <span className="text-gray-400 font-normal">{selectedOption?.label}</span>
         ) : (
           <span className="text-gray-700 font-medium truncate">{selectedOption?.label}</span>
         )}
