@@ -3,8 +3,8 @@
 import type { JSX } from "react";
 import { usePurchaseHaulagePresenter } from "./purchase-haulage.presenter";
 import { ReportPageShell } from "../components/report-page-shell";
-import { CascadingFilterSelect } from "../components/cascading-multi-select";
-import { getFilterOptions } from "../reporting-filter.api";
+import { CascadingFilterSelect } from "@/features/reporting/components/cascading-multi-select";
+import { getFilterOptions } from "@/features/reporting/reporting-filter.api";
 import { Input } from "@/components/input";
 import Pagination from "@/components/data-table/pagination";
 import { TableRow, TableHead, TableCell } from "@/components/table";
@@ -72,11 +72,7 @@ export default function PurchaseHaulageView(): JSX.Element {
             label="Nama Pemasok"
             allLabel="Semua Pemasok"
             selectedIds={supplierIds}
-            onChange={(ids) => {
-              setSupplierIds(ids);
-              setOriginIds([]);
-              setDestinationIds([]);
-            }}
+            onChange={setSupplierIds}
             fetcher={(q) =>
               getFilterOptions({
                 report: "purchase-haulage",
@@ -94,10 +90,7 @@ export default function PurchaseHaulageView(): JSX.Element {
             selectedIds={originIds}
             isDisabled={supplierIds.length === 0}
             disabledTooltip="Pilih Pemasok terlebih dahulu"
-            onChange={(ids) => {
-              setOriginIds(ids);
-              setDestinationIds([]);
-            }}
+            onChange={setOriginIds}
             fetcher={(q) =>
               getFilterOptions({
                 report: "purchase-haulage",

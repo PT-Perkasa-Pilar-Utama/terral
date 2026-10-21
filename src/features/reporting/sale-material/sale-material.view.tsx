@@ -3,8 +3,8 @@
 import type { JSX } from "react";
 import { useSaleMaterialPresenter } from "./sale-material.presenter";
 import { ReportPageShell } from "../components/report-page-shell";
-import { CascadingFilterSelect } from "../components/cascading-multi-select";
-import { getFilterOptions } from "../reporting-filter.api";
+import { CascadingFilterSelect } from "@/features/reporting/components/cascading-multi-select";
+import { getFilterOptions } from "@/features/reporting/reporting-filter.api";
 import { Input } from "@/components/input";
 import Pagination from "@/components/data-table/pagination";
 import { TableRow, TableHead, TableCell } from "@/components/table";
@@ -72,11 +72,7 @@ export default function SaleMaterialView(): JSX.Element {
             label="Nama Pelanggan"
             allLabel="Semua Pelanggan"
             selectedIds={customerIds}
-            onChange={(ids) => {
-              setCustomerIds(ids);
-              setVehicleCategoryIds([]);
-              setMaterialIds([]);
-            }}
+            onChange={setCustomerIds}
             fetcher={(q) =>
               getFilterOptions({
                 report: "sale-material",
@@ -94,10 +90,7 @@ export default function SaleMaterialView(): JSX.Element {
             selectedIds={vehicleCategoryIds}
             isDisabled={customerIds.length === 0}
             disabledTooltip="Pilih Pelanggan terlebih dahulu"
-            onChange={(ids) => {
-              setVehicleCategoryIds(ids);
-              setMaterialIds([]);
-            }}
+            onChange={setVehicleCategoryIds}
             fetcher={(q) =>
               getFilterOptions({
                 report: "sale-material",

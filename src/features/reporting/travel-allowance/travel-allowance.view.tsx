@@ -3,8 +3,8 @@
 import type { JSX } from "react";
 import { useTravelAllowancePresenter } from "./travel-allowance.presenter";
 import { ReportPageShell } from "../components/report-page-shell";
-import { CascadingFilterSelect } from "../components/cascading-multi-select";
-import { getFilterOptions } from "../reporting-filter.api";
+import { CascadingFilterSelect } from "@/features/reporting/components/cascading-multi-select";
+import { getFilterOptions } from "@/features/reporting/reporting-filter.api";
 import { Input } from "@/components/input";
 import Pagination from "@/components/data-table/pagination";
 import { TableRow, TableHead, TableCell } from "@/components/table";
@@ -74,12 +74,7 @@ export default function TravelAllowanceView(): JSX.Element {
             label="Nama Sopir"
             allLabel="Semua Sopir"
             selectedIds={driverIds}
-            onChange={(ids) => {
-              setDriverIds(ids);
-              setVehicleCategoryIds([]);
-              setOriginIds([]);
-              setDestinationIds([]);
-            }}
+            onChange={setDriverIds}
             fetcher={(q) =>
               getFilterOptions({
                 report: "travel-allowance",
@@ -97,11 +92,7 @@ export default function TravelAllowanceView(): JSX.Element {
             selectedIds={vehicleCategoryIds}
             isDisabled={driverIds.length === 0}
             disabledTooltip="Pilih Sopir terlebih dahulu"
-            onChange={(ids) => {
-              setVehicleCategoryIds(ids);
-              setOriginIds([]);
-              setDestinationIds([]);
-            }}
+            onChange={setVehicleCategoryIds}
             fetcher={(q) =>
               getFilterOptions({
                 report: "travel-allowance",
@@ -120,10 +111,7 @@ export default function TravelAllowanceView(): JSX.Element {
             selectedIds={originIds}
             isDisabled={vehicleCategoryIds.length === 0}
             disabledTooltip="Pilih Jenis Kendaraan terlebih dahulu"
-            onChange={(ids) => {
-              setOriginIds(ids);
-              setDestinationIds([]);
-            }}
+            onChange={setOriginIds}
             fetcher={(q) =>
               getFilterOptions({
                 report: "travel-allowance",

@@ -8,7 +8,7 @@ export type FilterOption = {
   name: string;
 };
 
-export type CascadingMultiSelectProps = {
+export type CascadingFilterSelectProps = {
   label: string;
   allLabel?: string;
   selectedIds: string[];
@@ -18,7 +18,7 @@ export type CascadingMultiSelectProps = {
   disabledTooltip?: string;
 };
 
-export function CascadingMultiSelect({
+export function CascadingFilterSelect({
   label,
   allLabel = "Semua",
   selectedIds,
@@ -26,12 +26,23 @@ export function CascadingMultiSelect({
   fetcher,
   isDisabled = false,
   disabledTooltip = "Pilih filter induk terlebih dahulu",
-}: CascadingMultiSelectProps): React.JSX.Element {
+}: CascadingFilterSelectProps): React.JSX.Element {
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [options, setOptions] = useState<FilterOption[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  // Keep a stable ref to the latest fetcher to avoid triggering the
+  // options-fetch effect on every parent re-render (inline arrow functions
+  // create a new reference each render).
+  const fetcherRef = useRef(fetcher);
+  fetcherRef.current = fetcher;
+
+  // Cache loaded options so the badge text stays correct after the dropdown
+  // is closed (selectedIds.length vs options.length comparison is accurate
+  // only while options are populated).
+  const cachedOptionsRef = useRef<FilterOption[]>([]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -52,9 +63,11 @@ export function CascadingMultiSelect({
     const timer = setTimeout(() => {
       void (async () => {
         try {
-          const res = await fetcher(search);
+          const res = await fetcherRef.current(search);
           if (isMounted) {
-            setOptions(res || []);
+            const safeRes = res ?? [];
+            setOptions(safeRes);
+            cachedOptionsRef.current = safeRes;
             setIsLoading(false);
           }
         } catch {
@@ -70,7 +83,9 @@ export function CascadingMultiSelect({
       isMounted = false;
       clearTimeout(timer);
     };
-  }, [isOpen, search, fetcher, isDisabled]);
+    // fetcherRef is intentionally excluded — it is a ref, not a reactive value.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, search, isDisabled]);
 
   const handleToggleSelect = (id: string) => {
     if (selectedIds.includes(id)) {
@@ -87,17 +102,21 @@ export function CascadingMultiSelect({
     setIsOpen(false);
   };
 
-  const getBadgeText = () => {
+  const getBadgeText = (): string | null => {
     if (selectedIds.length === 0) return null;
     if (selectedIds.length === 1) return "(SATU)";
-    if (selectedIds.length === options.length && options.length > 0) return "(SEMUA)";
+    // Use the cache so the "(SEMUA)" badge stays correct after dropdown closes.
+    const knownTotal = cachedOptionsRef.current.length;
+    if (knownTotal > 0 && selectedIds.length === knownTotal) return "(SEMUA)";
     return "(BEBERAPA)";
   };
 
-  const getDisplayText = () => {
+  const getDisplayText = (): string => {
     if (selectedIds.length === 0) return allLabel;
     if (selectedIds.length === 1) {
-      const selectedItem = options.find((o) => o.id === selectedIds[0]);
+      const selectedItem =
+        options.find((o) => o.id === selectedIds[0]) ??
+        cachedOptionsRef.current.find((o) => o.id === selectedIds[0]);
       return selectedItem ? selectedItem.name : "1 Dipilih";
     }
     return `${selectedIds.length} Dipilih`;
@@ -130,6 +149,8 @@ export function CascadingMultiSelect({
     });
   };
 
+  const badgeText = getBadgeText();
+
   return (
     <div className="flex flex-col gap-1.5 min-w-[200px]" ref={containerRef}>
       <label className="text-xs font-medium text-slate-700">{label}</label>
@@ -152,9 +173,9 @@ export function CascadingMultiSelect({
             >
               {getDisplayText()}
             </span>
-            {getBadgeText() && (
+            {badgeText && (
               <span className="text-[10px] font-semibold text-primary bg-primary/10 px-1.5 py-0.5 rounded">
-                {getBadgeText()}
+                {badgeText}
               </span>
             )}
           </div>
@@ -216,5 +237,3 @@ export function CascadingMultiSelect({
     </div>
   );
 }
-
-export { CascadingMultiSelect as CascadingFilterSelect };

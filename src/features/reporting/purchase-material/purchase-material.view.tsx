@@ -3,8 +3,8 @@
 import type { JSX } from "react";
 import { usePurchaseMaterialPresenter } from "./purchase-material.presenter";
 import { ReportPageShell } from "../components/report-page-shell";
-import { CascadingFilterSelect } from "../components/cascading-multi-select";
-import { getFilterOptions } from "../reporting-filter.api";
+import { CascadingFilterSelect } from "@/features/reporting/components/cascading-multi-select";
+import { getFilterOptions } from "@/features/reporting/reporting-filter.api";
 import { Input } from "@/components/input";
 import Pagination from "@/components/data-table/pagination";
 import { TableRow, TableHead, TableCell } from "@/components/table";
@@ -70,10 +70,7 @@ export default function PurchaseMaterialView(): JSX.Element {
             label="Nama Pemasok"
             allLabel="Semua Pemasok"
             selectedIds={supplierIds}
-            onChange={(ids) => {
-              setSupplierIds(ids);
-              setMaterialIds([]);
-            }}
+            onChange={setSupplierIds}
             fetcher={(q) =>
               getFilterOptions({
                 report: "purchase-material",
