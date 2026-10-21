@@ -106,8 +106,8 @@ describe("vehiclesImportService", () => {
     const data = [
       {
         "Nopol Kendaraan": "B 1234 CD",
-        "Jenis Kendaraan": "external",
-        "Kategori Kendaraan": "Tronton",
+        "Jenis Kendaraan": "Tronton",
+        "Kategori Kendaraan": "external",
         "Kapasitas (ton)": "15",
         "P (CM)": "640",
         "L (CM)": "235",
@@ -163,8 +163,8 @@ describe("vehiclesImportService", () => {
     const data = [
       {
         "Nopol Kendaraan": "B 1234 CD",
-        "Jenis Kendaraan": "external",
-        "Kategori Kendaraan": "Tronton",
+        "Jenis Kendaraan": "Tronton",
+        "Kategori Kendaraan": "external",
         "Nama Pemasok Kendaraan": "", // empty for external
       },
     ];
@@ -184,8 +184,8 @@ describe("vehiclesImportService", () => {
     const data = [
       {
         "Nopol Kendaraan": "B 1234 CD",
-        "Jenis Kendaraan": "internal",
-        "Kategori Kendaraan": "Tronton",
+        "Jenis Kendaraan": "Tronton",
+        "Kategori Kendaraan": "internal",
       },
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);

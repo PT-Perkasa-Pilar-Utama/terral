@@ -34,8 +34,8 @@ export async function vehiclesExportService(input: VehiclesExportServiceInput): 
       "L (CM)",
       "T (CM)",
       "Volume (M3)",
-      "Kategori Kendaraan",
       "Jenis Kendaraan",
+      "Kategori Kendaraan",
       "Nama Pemasok Kendaraan",
     ];
     const rows = list.map((item) => ({

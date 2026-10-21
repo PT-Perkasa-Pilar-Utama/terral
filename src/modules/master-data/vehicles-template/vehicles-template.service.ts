@@ -17,8 +17,8 @@ export async function vehiclesTemplateService(): Promise<Buffer> {
     "L (CM)",
     "T (CM)",
     "Volume (M3)",
-    "Kategori Kendaraan",
     "Jenis Kendaraan",
+    "Kategori Kendaraan",
     "Nama Pemasok Kendaraan",
   ];
 
@@ -30,27 +30,27 @@ export async function vehiclesTemplateService(): Promise<Buffer> {
     ws.getCell(1, 3).note = "Lebar kendaraan dalam CM (Opsional).";
     ws.getCell(1, 4).note = "Tinggi kendaraan dalam CM (Opsional).";
     ws.getCell(1, 5).note = "Volume kendaraan dalam M3 (Opsional).\nGunakan titik untuk desimal.";
-    ws.getCell(1, 6).note = "Wajib diisi. Pilih antara Internal / External.";
-    ws.getCell(1, 7).note =
+    ws.getCell(1, 6).note =
       "Wajib diisi. Pilih jenis kendaraan dari opsi dropdown yang disediakan.";
+    ws.getCell(1, 7).note = "Wajib diisi. Pilih antara Internal / External.";
     ws.getCell(1, 8).note = "Wajib diisi HANYA JIKA kendaraan External. Dikosongkan jika Internal.";
 
     addDropdownValidation(
       ws,
-      ["Internal", "External"],
+      vehicleCategories.map((c) => c.name),
       6,
       "A",
-      "Kategori Kendaraan",
-      "Pilih 'Internal' atau 'External' dari daftar.",
+      "Jenis Kendaraan",
+      "Pilih jenis kendaraan dari daftar.",
     );
 
     addDropdownValidation(
       ws,
-      vehicleCategories.map((c) => c.name),
+      ["Internal", "External"],
       7,
       "B",
-      "Jenis Kendaraan",
-      "Pilih jenis kendaraan dari daftar.",
+      "Kategori Kendaraan",
+      "Pilih 'Internal' atau 'External' dari daftar.",
     );
   });
 }
