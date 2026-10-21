@@ -64,7 +64,7 @@ export default function PurchaseHaulageView(): JSX.Element {
 
             <CascadingFilterSelect
               label="Nama Pemasok"
-              allLabel="Semua"
+              allLabel="Semua Pemasok"
               selectedIds={supplierIds}
               onChange={setSupplierIds}
               fetcher={(q) =>
@@ -80,7 +80,7 @@ export default function PurchaseHaulageView(): JSX.Element {
 
             <CascadingFilterSelect
               label="Lokasi Asal"
-              allLabel="Semua"
+              allLabel="Semua Asal"
               selectedIds={originIds}
               isDisabled={supplierIds.length === 0}
               disabledTooltip="Pilih Pemasok terlebih dahulu"
@@ -102,7 +102,7 @@ export default function PurchaseHaulageView(): JSX.Element {
           <ReportFilterRow>
             <CascadingFilterSelect
               label="Lokasi Tujuan"
-              allLabel="Semua"
+              allLabel="Semua Tujuan"
               selectedIds={destinationIds}
               isDisabled={originIds.length === 0}
               disabledTooltip="Pilih Lokasi Asal terlebih dahulu"
@@ -123,7 +123,7 @@ export default function PurchaseHaulageView(): JSX.Element {
 
             <CascadingFilterSelect
               label="Jenis Kendaraan"
-              allLabel="Semua"
+              allLabel="Semua Jenis Kendaraan"
               selectedIds={vehicleCategoryIds}
               isDisabled={destinationIds.length === 0}
               disabledTooltip="Pilih Lokasi Tujuan terlebih dahulu"

@@ -133,8 +133,8 @@ export default function SaleHaulageView(): JSX.Element {
           <TableCell>{row.qty_loading_m3 ?? "-"}</TableCell>
           <TableCell>{row.qty_unloading_ton ?? "-"}</TableCell>
           <TableCell>{row.qty_unloading_m3 ?? "-"}</TableCell>
-          <TableCell>{row.selisih_load_unload_ton ?? row.selisih_ton ?? "-"}</TableCell>
-          <TableCell>{row.selisih_load_unload_m3 ?? row.selisih_m3 ?? "-"}</TableCell>
+          <TableCell>{row.selisih_ton}</TableCell>
+          <TableCell>{row.selisih_m3}</TableCell>
           <TableCell>{row.harsat ?? "-"}</TableCell>
           <TableCell>{row.dpp ?? "-"}</TableCell>
           <TableCell>{row.ppn ?? "-"}</TableCell>
@@ -150,12 +150,8 @@ export default function SaleHaulageView(): JSX.Element {
           <TableCell className="font-bold">{totals?.qty_loading_m3 ?? "-"}</TableCell>
           <TableCell className="font-bold">{totals?.qty_unloading_ton ?? "-"}</TableCell>
           <TableCell className="font-bold">{totals?.qty_unloading_m3 ?? "-"}</TableCell>
-          <TableCell className="font-bold">
-            {totals?.selisih_load_unload_ton ?? totals?.selisih_ton ?? "-"}
-          </TableCell>
-          <TableCell className="font-bold">
-            {totals?.selisih_load_unload_m3 ?? totals?.selisih_m3 ?? "-"}
-          </TableCell>
+          <TableCell className="font-bold">{totals?.selisih_ton ?? "-"}</TableCell>
+          <TableCell className="font-bold">{totals?.selisih_m3 ?? "-"}</TableCell>
           <TableCell className="font-bold">-</TableCell>
           <TableCell className="font-bold">{totals?.dpp ?? "-"}</TableCell>
           <TableCell className="font-bold">{totals?.ppn ?? "-"}</TableCell>

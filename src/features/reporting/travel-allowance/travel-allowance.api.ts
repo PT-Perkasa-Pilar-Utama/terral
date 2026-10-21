@@ -1,34 +1,12 @@
 import { apiFetchBlob, apiFetchText } from "@/lib/api-client";
 import type { ApiResult } from "@/lib/api-client";
+import type {
+  TravelAllowanceRow,
+  TravelAllowanceTotals,
+  TravelAllowanceResponse,
+} from "@/modules/reporting/travel-allowance/travel-allowance.schema";
 
-export type TravelAllowanceRow = {
-  no: number;
-  tanggal: string;
-  nama_sopir: string;
-  nopol: string;
-  jenis_kendaraan?: string;
-  kategori_kendaraan?: string;
-  no_sj_bds: string;
-  nama_material: string;
-  asal: string;
-  tujuan: string;
-  uang_jalan?: string | number | null;
-  nominal?: string | number | null;
-  keterangan?: string;
-};
-
-export type TravelAllowanceTotals = {
-  uang_jalan?: string | number | null;
-  nominal?: string | number | null;
-};
-
-export type TravelAllowanceResponse = {
-  success: boolean;
-  data: TravelAllowanceRow[];
-  meta: { page: number; limit: number; total: number };
-  totals: TravelAllowanceTotals;
-  visible_columns: string[];
-};
+export type { TravelAllowanceRow, TravelAllowanceTotals, TravelAllowanceResponse };
 
 export const travelAllowanceApi = {
   async getReport(params: {

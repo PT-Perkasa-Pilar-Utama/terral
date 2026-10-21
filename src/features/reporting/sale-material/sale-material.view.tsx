@@ -61,8 +61,8 @@ export default function SaleMaterialView(): JSX.Element {
             />
 
             <CascadingFilterSelect
-              label="Pelanggan"
-              allLabel="Semua"
+              label="Nama Pelanggan"
+              allLabel="Semua Pelanggan"
               selectedIds={customerIds}
               onChange={setCustomerIds}
               fetcher={(q) =>
@@ -78,7 +78,7 @@ export default function SaleMaterialView(): JSX.Element {
 
             <CascadingFilterSelect
               label="Nama Material"
-              allLabel="Semua"
+              allLabel="Semua Material"
               selectedIds={materialIds}
               isDisabled={customerIds.length === 0}
               disabledTooltip="Pilih Pelanggan terlebih dahulu"
@@ -100,7 +100,7 @@ export default function SaleMaterialView(): JSX.Element {
           <ReportFilterRow>
             <CascadingFilterSelect
               label="Jenis Kendaraan"
-              allLabel="Semua"
+              allLabel="Semua Jenis Kendaraan"
               selectedIds={vehicleCategoryIds}
               isDisabled={customerIds.length === 0}
               disabledTooltip="Pilih Pelanggan terlebih dahulu"

@@ -20,7 +20,6 @@ export type SaleHaulagePresenterReturn = {
   setDateFrom: (date: string) => void;
   dateTo: string;
   setDateTo: (date: string) => void;
-  maxDateTo: string;
   customerIds: string[];
   setCustomerIds: (ids: string[]) => void;
   originIds: string[];
@@ -66,15 +65,6 @@ export function useSaleHaulagePresenter(): SaleHaulagePresenterReturn {
   const [isExporting, setIsExporting] = useState(false);
 
   const toast = useContext(ToastContext);
-
-  const maxDateTo = (() => {
-    if (!dateFrom) return "";
-    const start = new Date(dateFrom);
-    if (isNaN(start.getTime())) return "";
-    const maxDate = new Date(start);
-    maxDate.setDate(maxDate.getDate() + 62);
-    return formatDateInput(maxDate);
-  })();
 
   const fetchReport = useCallback(async () => {
     const safeDateFrom = dateFrom.trim() || formatDateInput(new Date());
@@ -181,7 +171,6 @@ export function useSaleHaulagePresenter(): SaleHaulagePresenterReturn {
       setDateTo(d);
       setPage(1);
     },
-    maxDateTo,
     customerIds,
     setCustomerIds: (ids: string[]) => {
       setCustomerIds(ids);

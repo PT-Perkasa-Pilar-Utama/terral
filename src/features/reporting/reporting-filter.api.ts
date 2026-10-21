@@ -1,21 +1,11 @@
 import { apiFetch } from "@/lib/api-client";
 import type { FilterOption } from "./components/cascading-multi-select";
+import type { ReportType } from "@/modules/reporting/reporting.schema";
+import type { FilterType } from "@/modules/reporting/filter-options/filter-options.schema";
 
 export type FilterOptionsParams = {
-  report:
-    | "purchase-haulage"
-    | "purchase-material"
-    | "sale-material"
-    | "sale-haulage"
-    | "travel-allowance";
-  filter:
-    | "supplier"
-    | "origin"
-    | "destination"
-    | "material"
-    | "customer"
-    | "vehicle_category"
-    | "driver";
+  report: ReportType;
+  filter: FilterType;
   date_from: string;
   date_to: string;
   supplier_id?: string[];

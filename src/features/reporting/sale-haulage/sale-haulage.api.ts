@@ -1,50 +1,12 @@
 import { apiFetchBlob, apiFetchText } from "@/lib/api-client";
 import type { ApiResult } from "@/lib/api-client";
+import type {
+  SaleHaulageRow,
+  SaleHaulageTotals,
+  SaleHaulageResponse,
+} from "@/modules/reporting/sale-haulage/sale-haulage.schema";
 
-export type SaleHaulageRow = {
-  no: number;
-  tanggal: string;
-  nama_pelanggan: string;
-  asal: string;
-  tujuan: string;
-  no_sj_bds: string;
-  nopol: string;
-  nama_material: string;
-  qty_loading_ton: number | string | null;
-  qty_loading_m3: number | string | null;
-  qty_unloading_ton: number | string | null;
-  qty_unloading_m3: number | string | null;
-  selisih_load_unload_ton?: number | string | null;
-  selisih_load_unload_m3?: number | string | null;
-  selisih_ton?: number | string | null;
-  selisih_m3?: number | string | null;
-  harsat: string | null;
-  dpp: string | null;
-  ppn: string | null;
-  total: string | null;
-};
-
-export type SaleHaulageTotals = {
-  qty_loading_ton: number | string | null;
-  qty_loading_m3: number | string | null;
-  qty_unloading_ton: number | string | null;
-  qty_unloading_m3: number | string | null;
-  selisih_load_unload_ton?: number | string | null;
-  selisih_load_unload_m3?: number | string | null;
-  selisih_ton?: number | string | null;
-  selisih_m3?: number | string | null;
-  dpp: string | null;
-  ppn: string | null;
-  total: string | null;
-};
-
-export type SaleHaulageResponse = {
-  success: boolean;
-  data: SaleHaulageRow[];
-  meta: { page: number; limit: number; total: number };
-  totals: SaleHaulageTotals;
-  visible_columns: string[];
-};
+export type { SaleHaulageRow, SaleHaulageTotals, SaleHaulageResponse };
 
 export const saleHaulageApi = {
   async getReport(params: {
