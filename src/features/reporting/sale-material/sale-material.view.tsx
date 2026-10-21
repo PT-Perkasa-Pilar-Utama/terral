@@ -4,7 +4,7 @@ import type { JSX } from "react";
 import { useSaleMaterialPresenter } from "./sale-material.presenter";
 import { ReportPageShell } from "../components/report-page-shell";
 import { CascadingFilterSelect } from "@/features/reporting/components/cascading-multi-select";
-import { DateRangeFilter } from "@/features/reporting/components/date-range-filter";
+import { ReportDateRangePicker } from "../components/report-date-range-picker";
 import { getFilterOptions } from "@/features/reporting/reporting-filter.api";
 import {
   ReportFilterGrid,
@@ -48,16 +48,13 @@ export default function SaleMaterialView(): JSX.Element {
       hasActiveFilters={hasActiveFilters}
       filters={
         <ReportFilterGrid>
-          {/* Row 1: Tanggal Awal | Pelanggan | Nama Material */}
+          {/* Row 1: Tanggal | Pelanggan | Nama Material */}
           <ReportFilterRow>
-            <DateRangeFilter
-              label="Tanggal Awal"
+            <ReportDateRangePicker
               dateFrom={dateFrom}
+              setDateFrom={setDateFrom}
               dateTo={dateTo}
-              onDateChange={(from, to) => {
-                setDateFrom(from);
-                setDateTo(to);
-              }}
+              setDateTo={setDateTo}
             />
 
             <CascadingFilterSelect

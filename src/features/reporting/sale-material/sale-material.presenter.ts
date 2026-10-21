@@ -34,19 +34,13 @@ export type SaleMaterialPresenterReturn = {
   hasActiveFilters: boolean;
 };
 
-function formatDateInput(d: Date): string {
-  const yyyy = d.getFullYear();
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const dd = String(d.getDate()).padStart(2, "0");
-  return `${yyyy}-${mm}-${dd}`;
-}
+import { getDefaultReportingDateRange, validateDateRange } from "../utils/date-helpers";
 
 export function useSaleMaterialPresenter(): SaleMaterialPresenterReturn {
-  const today = new Date();
-  const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+  const defaultDates = getDefaultReportingDateRange();
 
-  const [dateFrom, setDateFrom] = useState<string>(() => formatDateInput(firstDayOfMonth));
-  const [dateTo, setDateTo] = useState<string>(() => formatDateInput(today));
+  const [dateFrom, setDateFrom] = useState<string>(() => defaultDates.dateFrom);
+  const [dateTo, setDateTo] = useState<string>(() => defaultDates.dateTo);
 
   const [customerIds, setCustomerIds] = useState<string[]>([]);
   const [originIds, setOriginIds] = useState<string[]>([]);
@@ -68,20 +62,13 @@ export function useSaleMaterialPresenter(): SaleMaterialPresenterReturn {
   const toast = useContext(ToastContext);
 
   const fetchReport = useCallback(async () => {
-    const safeDateFrom = dateFrom.trim() || formatDateInput(new Date());
-    const safeDateTo = dateTo.trim() || formatDateInput(new Date());
+    const safeDateFrom = dateFrom.trim() || defaultDates.dateFrom;
+    const safeDateTo = dateTo.trim() || defaultDates.dateTo;
 
-    const start = new Date(safeDateFrom);
-    const end = new Date(safeDateTo);
-    const diffTime = Math.abs(end.getTime() - start.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-    if (end < start) {
-      toast?.error("Tanggal akhir tidak boleh lebih awal dari tanggal awal");
-      return;
-    }
-    if (diffDays > 62) {
-      toast?.error("Rentang tanggal maksimal adalah 62 hari");
+    const dateError = validateDateRange(safeDateFrom, safeDateTo);
+    if (dateError) {
+      setIsLoading(false);
+      toast?.error(dateError);
       return;
     }
 
@@ -109,6 +96,8 @@ export function useSaleMaterialPresenter(): SaleMaterialPresenterReturn {
   }, [
     dateFrom,
     dateTo,
+    defaultDates.dateFrom,
+    defaultDates.dateTo,
     customerIds,
     originIds,
     destinationIds,
@@ -123,8 +112,14 @@ export function useSaleMaterialPresenter(): SaleMaterialPresenterReturn {
   }, [fetchReport]);
 
   const handleExport = async (): Promise<void> => {
-    const safeDateFrom = dateFrom.trim() || formatDateInput(new Date());
-    const safeDateTo = dateTo.trim() || formatDateInput(new Date());
+    const safeDateFrom = dateFrom.trim() || defaultDates.dateFrom;
+    const safeDateTo = dateTo.trim() || defaultDates.dateTo;
+
+    const dateError = validateDateRange(safeDateFrom, safeDateTo);
+    if (dateError) {
+      toast?.error(dateError);
+      return;
+    }
 
     setIsExporting(true);
     const result = await saleMaterialApi.exportReport({

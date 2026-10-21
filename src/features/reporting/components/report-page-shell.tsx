@@ -35,16 +35,11 @@ export function ReportPageShell({
   isEmpty = false,
   emptyMessage,
   emptySubMessage,
-  hasActiveFilters = false,
 }: ReportPageShellProps): React.JSX.Element {
-  const resolvedEmptyMessage =
-    emptyMessage ?? (hasActiveFilters ? "Data tidak ditemukan" : "Belum ada data yang ditampilkan");
+  const resolvedEmptyMessage = emptyMessage ?? "Data tidak ditemukan";
 
   const resolvedEmptySubMessage =
-    emptySubMessage ??
-    (hasActiveFilters
-      ? "Tidak ada data yang sesuai dengan kriteria filter yang dipilih."
-      : "Silakan pilih filter terlebih dahulu untuk menampilkan data.");
+    emptySubMessage ?? "Tidak ada data yang sesuai dengan kriteria filter yang dipilih.";
 
   const isExportDisabled = isLoading || isExporting || isEmpty;
   let exportTooltip: string | undefined;

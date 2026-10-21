@@ -4,7 +4,7 @@ import type { JSX } from "react";
 import { usePurchaseHaulagePresenter } from "./purchase-haulage.presenter";
 import { ReportPageShell } from "../components/report-page-shell";
 import { CascadingFilterSelect } from "@/features/reporting/components/cascading-multi-select";
-import { DateRangeFilter } from "@/features/reporting/components/date-range-filter";
+import { ReportDateRangePicker } from "../components/report-date-range-picker";
 import {
   ReportFilterGrid,
   ReportFilterRow,
@@ -50,16 +50,13 @@ export default function PurchaseHaulageView(): JSX.Element {
       hasActiveFilters={hasActiveFilters}
       filters={
         <ReportFilterGrid>
-          {/* Row 1: Tanggal Awal | Nama Pemasok | Lokasi Asal */}
+          {/* Row 1: Tanggal | Nama Pemasok | Lokasi Asal */}
           <ReportFilterRow>
-            <DateRangeFilter
-              label="Tanggal Awal"
+            <ReportDateRangePicker
               dateFrom={dateFrom}
+              setDateFrom={setDateFrom}
               dateTo={dateTo}
-              onDateChange={(from, to) => {
-                setDateFrom(from);
-                setDateTo(to);
-              }}
+              setDateTo={setDateTo}
             />
 
             <CascadingFilterSelect
