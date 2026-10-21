@@ -35,40 +35,40 @@ export default function SaleHaulageView(): JSX.Element {
         <>
           <TableRow>
             <TableHead rowSpan={2} className="align-middle">
-              NO
+              No
             </TableHead>
             <TableHead rowSpan={2} className="align-middle">
-              TANGGAL
+              Tanggal
             </TableHead>
             <TableHead rowSpan={2} className="align-middle">
-              NAMA PELANGGAN
+              Nama Pelanggan
             </TableHead>
             <TableHead rowSpan={2} className="align-middle">
-              ASAL
+              Asal
             </TableHead>
             <TableHead rowSpan={2} className="align-middle">
-              TUJUAN
+              Tujuan
             </TableHead>
             <TableHead rowSpan={2} className="align-middle">
-              NO. SJ BDS
+              No. SJ BDS
             </TableHead>
             <TableHead rowSpan={2} className="align-middle">
-              NOPOL
+              Nopol
             </TableHead>
             <TableHead rowSpan={2} className="align-middle">
-              NAMA MATERIAL
+              Nama Material
             </TableHead>
             <TableHead colSpan={2} className="text-center border-b border-gray-200">
-              QTY LOADING
+              Qty Loading
             </TableHead>
             <TableHead colSpan={2} className="text-center border-b border-gray-200">
-              QTY UNLOADING
+              Qty Unloading
             </TableHead>
             <TableHead colSpan={2} className="text-center border-b border-gray-200">
-              SELISIH LOAD-UNLOAD
+              Selisih Load-Unload
             </TableHead>
             <TableHead rowSpan={2} className="align-middle">
-              HARSAT
+              Harsat
             </TableHead>
             <TableHead rowSpan={2} className="align-middle">
               DPP
@@ -77,41 +77,41 @@ export default function SaleHaulageView(): JSX.Element {
               PPN
             </TableHead>
             <TableHead rowSpan={2} className="align-middle">
-              TOTAL
+              Total
             </TableHead>
           </TableRow>
           <TableRow>
             <TableHead
               className="text-center border-r border-gray-200/50"
-              aria-label="QTY LOADING (TON)"
+              aria-label="Qty Loading (Ton)"
             >
-              TON
+              Ton
             </TableHead>
             <TableHead
               className="text-center border-r border-gray-200"
-              aria-label="QTY LOADING (M3)"
+              aria-label="Qty Loading (M3)"
             >
               M3
             </TableHead>
             <TableHead
               className="text-center border-r border-gray-200/50"
-              aria-label="QTY UNLOADING (TON)"
+              aria-label="Qty Unloading (Ton)"
             >
-              TON
+              Ton
             </TableHead>
             <TableHead
               className="text-center border-r border-gray-200"
-              aria-label="QTY UNLOADING (M3)"
+              aria-label="Qty Unloading (M3)"
             >
               M3
             </TableHead>
             <TableHead
               className="text-center border-r border-gray-200/50"
-              aria-label="SELISIH LOAD-UNLOAD (TON)"
+              aria-label="Selisih Load-Unload (Ton)"
             >
-              TON
+              Ton
             </TableHead>
-            <TableHead className="text-center" aria-label="SELISIH LOAD-UNLOAD (M3)">
+            <TableHead className="text-center" aria-label="Selisih Load-Unload (M3)">
               M3
             </TableHead>
           </TableRow>

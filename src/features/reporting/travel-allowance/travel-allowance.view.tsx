@@ -4,8 +4,13 @@ import type { JSX } from "react";
 import { useTravelAllowancePresenter } from "./travel-allowance.presenter";
 import { ReportPageShell } from "../components/report-page-shell";
 import { CascadingFilterSelect } from "@/features/reporting/components/cascading-multi-select";
+import { DateRangeFilter } from "@/features/reporting/components/date-range-filter";
+import {
+  ReportFilterGrid,
+  ReportFilterRow,
+  ReportFilterEmptyCell,
+} from "@/features/reporting/components/report-filter-grid";
 import { getFilterOptions } from "@/features/reporting/reporting-filter.api";
-import { Input } from "@/components/input";
 import Pagination from "@/components/data-table/pagination";
 import { TableRow, TableHead, TableCell } from "@/components/table";
 
@@ -44,119 +49,113 @@ export default function TravelAllowanceView(): JSX.Element {
       isEmpty={data.length === 0}
       hasActiveFilters={hasActiveFilters}
       filters={
-        <div className="px-4 sm:px-6 pt-4 mb-4 flex flex-wrap items-end gap-3">
-          <div className="flex flex-col gap-1.5">
-            <span className="font-medium text-xs text-gray-600">Tanggal:</span>
-            <div className="flex items-center gap-2">
-              <div className="w-36">
-                <Input
-                  type="date"
-                  aria-label="Tanggal Mulai"
-                  value={dateFrom}
-                  onChange={(e) => setDateFrom(e.target.value)}
-                  className="text-sm w-full"
-                />
-              </div>
-              <span className="text-gray-400 shrink-0">-</span>
-              <div className="w-36">
-                <Input
-                  type="date"
-                  aria-label="Tanggal Akhir"
-                  value={dateTo}
-                  onChange={(e) => setDateTo(e.target.value)}
-                  className="text-sm w-full"
-                />
-              </div>
-            </div>
-          </div>
+        <ReportFilterGrid>
+          {/* Row 1: Tanggal Awal | Nama Sopir | Jenis Kendaraan */}
+          <ReportFilterRow>
+            <DateRangeFilter
+              label="Tanggal Awal"
+              dateFrom={dateFrom}
+              dateTo={dateTo}
+              onDateChange={(from, to) => {
+                setDateFrom(from);
+                setDateTo(to);
+              }}
+            />
 
-          <CascadingFilterSelect
-            label="Nama Sopir"
-            allLabel="Semua Sopir"
-            selectedIds={driverIds}
-            onChange={setDriverIds}
-            fetcher={(q) =>
-              getFilterOptions({
-                report: "travel-allowance",
-                filter: "driver",
-                date_from: dateFrom,
-                date_to: dateTo,
-                q,
-              })
-            }
-          />
+            <CascadingFilterSelect
+              label="Nama Sopir"
+              allLabel="Semua"
+              selectedIds={driverIds}
+              onChange={setDriverIds}
+              fetcher={(q) =>
+                getFilterOptions({
+                  report: "travel-allowance",
+                  filter: "driver",
+                  date_from: dateFrom,
+                  date_to: dateTo,
+                  q,
+                })
+              }
+            />
 
-          <CascadingFilterSelect
-            label="Jenis Kendaraan"
-            allLabel="Semua Jenis Kendaraan"
-            selectedIds={vehicleCategoryIds}
-            isDisabled={driverIds.length === 0}
-            disabledTooltip="Pilih Sopir terlebih dahulu"
-            onChange={setVehicleCategoryIds}
-            fetcher={(q) =>
-              getFilterOptions({
-                report: "travel-allowance",
-                filter: "vehicle_category",
-                date_from: dateFrom,
-                date_to: dateTo,
-                driver_id: driverIds,
-                q,
-              })
-            }
-          />
+            <CascadingFilterSelect
+              label="Jenis Kendaraan"
+              allLabel="Semua"
+              selectedIds={vehicleCategoryIds}
+              isDisabled={driverIds.length === 0}
+              disabledTooltip="Pilih Sopir terlebih dahulu"
+              onChange={setVehicleCategoryIds}
+              fetcher={(q) =>
+                getFilterOptions({
+                  report: "travel-allowance",
+                  filter: "vehicle_category",
+                  date_from: dateFrom,
+                  date_to: dateTo,
+                  driver_id: driverIds,
+                  q,
+                })
+              }
+            />
+          </ReportFilterRow>
 
-          <CascadingFilterSelect
-            label="Lokasi Asal"
-            allLabel="Semua Asal"
-            selectedIds={originIds}
-            isDisabled={driverIds.length === 0}
-            disabledTooltip="Pilih Sopir terlebih dahulu"
-            onChange={setOriginIds}
-            fetcher={(q) =>
-              getFilterOptions({
-                report: "travel-allowance",
-                filter: "origin",
-                date_from: dateFrom,
-                date_to: dateTo,
-                driver_id: driverIds,
-                q,
-              })
-            }
-          />
+          {/* Row 2: Lokasi Asal | Lokasi Tujuan | Empty */}
+          <ReportFilterRow>
+            <CascadingFilterSelect
+              label="Lokasi Asal"
+              allLabel="Semua"
+              selectedIds={originIds}
+              isDisabled={driverIds.length === 0}
+              disabledTooltip="Pilih Sopir terlebih dahulu"
+              onChange={setOriginIds}
+              fetcher={(q) =>
+                getFilterOptions({
+                  report: "travel-allowance",
+                  filter: "origin",
+                  date_from: dateFrom,
+                  date_to: dateTo,
+                  driver_id: driverIds,
+                  q,
+                })
+              }
+            />
 
-          <CascadingFilterSelect
-            label="Lokasi Tujuan"
-            allLabel="Semua Tujuan"
-            selectedIds={destinationIds}
-            isDisabled={originIds.length === 0}
-            disabledTooltip="Pilih Lokasi Asal terlebih dahulu"
-            onChange={setDestinationIds}
-            fetcher={(q) =>
-              getFilterOptions({
-                report: "travel-allowance",
-                filter: "destination",
-                date_from: dateFrom,
-                date_to: dateTo,
-                driver_id: driverIds,
-                origin_id: originIds,
-                q,
-              })
-            }
-          />
-        </div>
+            <CascadingFilterSelect
+              label="Lokasi Tujuan"
+              allLabel="Semua"
+              selectedIds={destinationIds}
+              isDisabled={originIds.length === 0}
+              disabledTooltip="Pilih Lokasi Asal terlebih dahulu"
+              onChange={setDestinationIds}
+              fetcher={(q) =>
+                getFilterOptions({
+                  report: "travel-allowance",
+                  filter: "destination",
+                  date_from: dateFrom,
+                  date_to: dateTo,
+                  driver_id: driverIds,
+                  origin_id: originIds,
+                  vehicle_category_id: vehicleCategoryIds,
+                  q,
+                })
+              }
+            />
+
+            <ReportFilterEmptyCell />
+          </ReportFilterRow>
+        </ReportFilterGrid>
       }
       tableHead={
         <TableRow>
-          <TableHead>NO</TableHead>
-          <TableHead>TANGGAL</TableHead>
-          <TableHead>NAMA SOPIR</TableHead>
-          <TableHead>NOPOL</TableHead>
-          <TableHead>JENIS KENDARAAN</TableHead>
-          <TableHead>NO. SJ BDS</TableHead>
-          <TableHead>NAMA MATERIAL</TableHead>
-          <TableHead>ASAL</TableHead>
-          <TableHead>TUJUAN</TableHead>
-          <TableHead>UANG JALAN</TableHead>
+          <TableHead>No</TableHead>
+          <TableHead>Tanggal</TableHead>
+          <TableHead>Nama Sopir</TableHead>
+          <TableHead>Nopol</TableHead>
+          <TableHead>Jenis Kendaraan</TableHead>
+          <TableHead>No. SJ BDS</TableHead>
+          <TableHead>Nama Material</TableHead>
+          <TableHead>Asal</TableHead>
+          <TableHead>Tujuan</TableHead>
+          <TableHead>Uang Jalan</TableHead>
         </TableRow>
       }
       tableBody={data.map((row, index) => (

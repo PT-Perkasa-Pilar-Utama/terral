@@ -46,16 +46,28 @@ export function ReportPageShell({
       ? "Tidak ada data yang sesuai dengan kriteria filter yang dipilih."
       : "Silakan pilih filter terlebih dahulu untuk menampilkan data.");
 
+  const isExportDisabled = isLoading || isExporting || isEmpty;
+  let exportTooltip: string | undefined;
+  if (isExporting) {
+    exportTooltip = "Sedang mengekspor laporan...";
+  } else if (isLoading) {
+    exportTooltip = "Sedang memuat data...";
+  } else if (isEmpty) {
+    exportTooltip = "Tidak ada data untuk diekspor";
+  }
+
   const exportButton = (
-    <Button
-      variant="outline"
-      onClick={onExport}
-      disabled={isLoading || isExporting || isEmpty}
-      title={isLoading || isExporting ? "Sedang memproses" : undefined}
-      className="w-full sm:w-auto whitespace-nowrap"
-    >
-      <Download size={16} /> {isExporting ? "Mengekspor..." : "Export Report"}
-    </Button>
+    <span title={exportTooltip} className="inline-block w-full sm:w-auto">
+      <Button
+        variant="primary"
+        onClick={onExport}
+        disabled={isExportDisabled}
+        title={exportTooltip}
+        className="w-full sm:w-auto whitespace-nowrap"
+      >
+        <Download size={16} /> {isExporting ? "Mengekspor..." : "Export Report"}
+      </Button>
+    </span>
   );
 
   return (
