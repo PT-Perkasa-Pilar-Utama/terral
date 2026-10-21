@@ -3,6 +3,8 @@
 import type { JSX } from "react";
 import { useTravelAllowancePresenter } from "./travel-allowance.presenter";
 import { ReportPageShell } from "../components/report-page-shell";
+import { CascadingFilterSelect } from "../components/cascading-multi-select";
+import { getFilterOptions } from "../reporting-filter.api";
 import { Input } from "@/components/input";
 import Pagination from "@/components/data-table/pagination";
 import { TableRow, TableHead, TableCell } from "@/components/table";
@@ -21,6 +23,14 @@ export default function TravelAllowanceView(): JSX.Element {
     setDateFrom,
     dateTo,
     setDateTo,
+    driverIds,
+    setDriverIds,
+    vehicleCategoryIds,
+    setVehicleCategoryIds,
+    originIds,
+    setOriginIds,
+    destinationIds,
+    setDestinationIds,
     handleExport,
     hasActiveFilters,
   } = useTravelAllowancePresenter();
@@ -34,29 +44,119 @@ export default function TravelAllowanceView(): JSX.Element {
       isEmpty={data.length === 0}
       hasActiveFilters={hasActiveFilters}
       filters={
-        <div className="px-4 sm:px-6 pt-4 mb-4 flex flex-col sm:flex-row sm:items-center gap-2">
-          <span className="font-medium text-sm text-gray-600 mr-1">Tanggal:</span>
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <div className="flex-1 sm:w-36">
-              <Input
-                type="date"
-                aria-label="Tanggal Mulai"
-                value={dateFrom}
-                onChange={(e) => setDateFrom(e.target.value)}
-                className="text-sm w-full"
-              />
-            </div>
-            <span className="text-gray-400 shrink-0">-</span>
-            <div className="flex-1 sm:w-36">
-              <Input
-                type="date"
-                aria-label="Tanggal Akhir"
-                value={dateTo}
-                onChange={(e) => setDateTo(e.target.value)}
-                className="text-sm w-full"
-              />
+        <div className="px-4 sm:px-6 pt-4 mb-4 flex flex-wrap items-end gap-3">
+          <div className="flex flex-col gap-1.5">
+            <span className="font-medium text-xs text-gray-600">Tanggal:</span>
+            <div className="flex items-center gap-2">
+              <div className="w-36">
+                <Input
+                  type="date"
+                  aria-label="Tanggal Mulai"
+                  value={dateFrom}
+                  onChange={(e) => setDateFrom(e.target.value)}
+                  className="text-sm w-full"
+                />
+              </div>
+              <span className="text-gray-400 shrink-0">-</span>
+              <div className="w-36">
+                <Input
+                  type="date"
+                  aria-label="Tanggal Akhir"
+                  value={dateTo}
+                  onChange={(e) => setDateTo(e.target.value)}
+                  className="text-sm w-full"
+                />
+              </div>
             </div>
           </div>
+
+          <CascadingFilterSelect
+            label="Nama Sopir"
+            allLabel="Semua Sopir"
+            selectedIds={driverIds}
+            onChange={(ids) => {
+              setDriverIds(ids);
+              setVehicleCategoryIds([]);
+              setOriginIds([]);
+              setDestinationIds([]);
+            }}
+            fetcher={(q) =>
+              getFilterOptions({
+                report: "travel-allowance",
+                filter: "driver",
+                date_from: dateFrom,
+                date_to: dateTo,
+                q,
+              })
+            }
+          />
+
+          <CascadingFilterSelect
+            label="Jenis Kendaraan"
+            allLabel="Semua Jenis Kendaraan"
+            selectedIds={vehicleCategoryIds}
+            isDisabled={driverIds.length === 0}
+            disabledTooltip="Pilih Sopir terlebih dahulu"
+            onChange={(ids) => {
+              setVehicleCategoryIds(ids);
+              setOriginIds([]);
+              setDestinationIds([]);
+            }}
+            fetcher={(q) =>
+              getFilterOptions({
+                report: "travel-allowance",
+                filter: "vehicle_category",
+                date_from: dateFrom,
+                date_to: dateTo,
+                driver_id: driverIds,
+                q,
+              })
+            }
+          />
+
+          <CascadingFilterSelect
+            label="Lokasi Asal"
+            allLabel="Semua Asal"
+            selectedIds={originIds}
+            isDisabled={vehicleCategoryIds.length === 0}
+            disabledTooltip="Pilih Jenis Kendaraan terlebih dahulu"
+            onChange={(ids) => {
+              setOriginIds(ids);
+              setDestinationIds([]);
+            }}
+            fetcher={(q) =>
+              getFilterOptions({
+                report: "travel-allowance",
+                filter: "origin",
+                date_from: dateFrom,
+                date_to: dateTo,
+                driver_id: driverIds,
+                vehicle_category_id: vehicleCategoryIds,
+                q,
+              })
+            }
+          />
+
+          <CascadingFilterSelect
+            label="Lokasi Tujuan"
+            allLabel="Semua Tujuan"
+            selectedIds={destinationIds}
+            isDisabled={originIds.length === 0}
+            disabledTooltip="Pilih Lokasi Asal terlebih dahulu"
+            onChange={setDestinationIds}
+            fetcher={(q) =>
+              getFilterOptions({
+                report: "travel-allowance",
+                filter: "destination",
+                date_from: dateFrom,
+                date_to: dateTo,
+                driver_id: driverIds,
+                vehicle_category_id: vehicleCategoryIds,
+                origin_id: originIds,
+                q,
+              })
+            }
+          />
         </div>
       }
       tableHead={

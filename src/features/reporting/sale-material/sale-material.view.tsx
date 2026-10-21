@@ -3,6 +3,8 @@
 import type { JSX } from "react";
 import { useSaleMaterialPresenter } from "./sale-material.presenter";
 import { ReportPageShell } from "../components/report-page-shell";
+import { CascadingFilterSelect } from "../components/cascading-multi-select";
+import { getFilterOptions } from "../reporting-filter.api";
 import { Input } from "@/components/input";
 import Pagination from "@/components/data-table/pagination";
 import { TableRow, TableHead, TableCell } from "@/components/table";
@@ -21,6 +23,12 @@ export default function SaleMaterialView(): JSX.Element {
     setDateFrom,
     dateTo,
     setDateTo,
+    customerIds,
+    setCustomerIds,
+    vehicleCategoryIds,
+    setVehicleCategoryIds,
+    materialIds,
+    setMaterialIds,
     handleExport,
     hasActiveFilters,
   } = useSaleMaterialPresenter();
@@ -34,29 +42,93 @@ export default function SaleMaterialView(): JSX.Element {
       isEmpty={data.length === 0}
       hasActiveFilters={hasActiveFilters}
       filters={
-        <div className="px-4 sm:px-6 pt-4 mb-4 flex flex-col sm:flex-row sm:items-center gap-2">
-          <span className="font-medium text-sm text-gray-600 mr-1">Tanggal:</span>
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <div className="flex-1 sm:w-36">
-              <Input
-                type="date"
-                aria-label="Tanggal Mulai"
-                value={dateFrom}
-                onChange={(e) => setDateFrom(e.target.value)}
-                className="text-sm w-full"
-              />
-            </div>
-            <span className="text-gray-400 shrink-0">-</span>
-            <div className="flex-1 sm:w-36">
-              <Input
-                type="date"
-                aria-label="Tanggal Akhir"
-                value={dateTo}
-                onChange={(e) => setDateTo(e.target.value)}
-                className="text-sm w-full"
-              />
+        <div className="px-4 sm:px-6 pt-4 mb-4 flex flex-wrap items-end gap-3">
+          <div className="flex flex-col gap-1.5">
+            <span className="font-medium text-xs text-gray-600">Tanggal:</span>
+            <div className="flex items-center gap-2">
+              <div className="w-36">
+                <Input
+                  type="date"
+                  aria-label="Tanggal Mulai"
+                  value={dateFrom}
+                  onChange={(e) => setDateFrom(e.target.value)}
+                  className="text-sm w-full"
+                />
+              </div>
+              <span className="text-gray-400 shrink-0">-</span>
+              <div className="w-36">
+                <Input
+                  type="date"
+                  aria-label="Tanggal Akhir"
+                  value={dateTo}
+                  onChange={(e) => setDateTo(e.target.value)}
+                  className="text-sm w-full"
+                />
+              </div>
             </div>
           </div>
+
+          <CascadingFilterSelect
+            label="Nama Pelanggan"
+            allLabel="Semua Pelanggan"
+            selectedIds={customerIds}
+            onChange={(ids) => {
+              setCustomerIds(ids);
+              setVehicleCategoryIds([]);
+              setMaterialIds([]);
+            }}
+            fetcher={(q) =>
+              getFilterOptions({
+                report: "sale-material",
+                filter: "customer",
+                date_from: dateFrom,
+                date_to: dateTo,
+                q,
+              })
+            }
+          />
+
+          <CascadingFilterSelect
+            label="Jenis Kendaraan"
+            allLabel="Semua Jenis Kendaraan"
+            selectedIds={vehicleCategoryIds}
+            isDisabled={customerIds.length === 0}
+            disabledTooltip="Pilih Pelanggan terlebih dahulu"
+            onChange={(ids) => {
+              setVehicleCategoryIds(ids);
+              setMaterialIds([]);
+            }}
+            fetcher={(q) =>
+              getFilterOptions({
+                report: "sale-material",
+                filter: "vehicle_category",
+                date_from: dateFrom,
+                date_to: dateTo,
+                customer_id: customerIds,
+                q,
+              })
+            }
+          />
+
+          <CascadingFilterSelect
+            label="Nama Material"
+            allLabel="Semua Material"
+            selectedIds={materialIds}
+            isDisabled={vehicleCategoryIds.length === 0}
+            disabledTooltip="Pilih Jenis Kendaraan terlebih dahulu"
+            onChange={setMaterialIds}
+            fetcher={(q) =>
+              getFilterOptions({
+                report: "sale-material",
+                filter: "material",
+                date_from: dateFrom,
+                date_to: dateTo,
+                customer_id: customerIds,
+                vehicle_category_id: vehicleCategoryIds,
+                q,
+              })
+            }
+          />
         </div>
       }
       tableHead={
