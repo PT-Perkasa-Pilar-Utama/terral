@@ -3,6 +3,8 @@
 import type { JSX } from "react";
 import { usePurchaseHaulagePresenter } from "./purchase-haulage.presenter";
 import { ReportPageShell } from "../components/report-page-shell";
+import { CascadingFilterSelect } from "../components/cascading-multi-select";
+import { getFilterOptions } from "../reporting-filter.api";
 import { Input } from "@/components/input";
 import Pagination from "@/components/data-table/pagination";
 import { TableRow, TableHead, TableCell } from "@/components/table";
@@ -21,6 +23,12 @@ export default function PurchaseHaulageView(): JSX.Element {
     setDateFrom,
     dateTo,
     setDateTo,
+    supplierIds,
+    setSupplierIds,
+    originIds,
+    setOriginIds,
+    destinationIds,
+    setDestinationIds,
     handleExport,
     hasActiveFilters,
   } = usePurchaseHaulagePresenter();
@@ -34,29 +42,93 @@ export default function PurchaseHaulageView(): JSX.Element {
       isEmpty={data.length === 0}
       hasActiveFilters={hasActiveFilters}
       filters={
-        <div className="px-4 sm:px-6 pt-4 mb-4 flex flex-col sm:flex-row sm:items-center gap-2">
-          <span className="font-medium text-sm text-gray-600 mr-1">Tanggal:</span>
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <div className="flex-1 sm:w-36">
-              <Input
-                type="date"
-                aria-label="Tanggal Mulai"
-                value={dateFrom}
-                onChange={(e) => setDateFrom(e.target.value)}
-                className="text-sm w-full"
-              />
-            </div>
-            <span className="text-gray-400 shrink-0">-</span>
-            <div className="flex-1 sm:w-36">
-              <Input
-                type="date"
-                aria-label="Tanggal Akhir"
-                value={dateTo}
-                onChange={(e) => setDateTo(e.target.value)}
-                className="text-sm w-full"
-              />
+        <div className="px-4 sm:px-6 pt-4 mb-4 flex flex-wrap items-end gap-3">
+          <div className="flex flex-col gap-1.5">
+            <span className="font-medium text-xs text-gray-600">Tanggal:</span>
+            <div className="flex items-center gap-2">
+              <div className="w-36">
+                <Input
+                  type="date"
+                  aria-label="Tanggal Mulai"
+                  value={dateFrom}
+                  onChange={(e) => setDateFrom(e.target.value)}
+                  className="text-sm w-full"
+                />
+              </div>
+              <span className="text-gray-400 shrink-0">-</span>
+              <div className="w-36">
+                <Input
+                  type="date"
+                  aria-label="Tanggal Akhir"
+                  value={dateTo}
+                  onChange={(e) => setDateTo(e.target.value)}
+                  className="text-sm w-full"
+                />
+              </div>
             </div>
           </div>
+
+          <CascadingFilterSelect
+            label="Nama Pemasok"
+            allLabel="Semua Pemasok"
+            selectedIds={supplierIds}
+            onChange={(ids) => {
+              setSupplierIds(ids);
+              setOriginIds([]);
+              setDestinationIds([]);
+            }}
+            fetcher={(q) =>
+              getFilterOptions({
+                report: "purchase-haulage",
+                filter: "supplier",
+                date_from: dateFrom,
+                date_to: dateTo,
+                q,
+              })
+            }
+          />
+
+          <CascadingFilterSelect
+            label="Lokasi Asal"
+            allLabel="Semua Asal"
+            selectedIds={originIds}
+            isDisabled={supplierIds.length === 0}
+            disabledTooltip="Pilih Pemasok terlebih dahulu"
+            onChange={(ids) => {
+              setOriginIds(ids);
+              setDestinationIds([]);
+            }}
+            fetcher={(q) =>
+              getFilterOptions({
+                report: "purchase-haulage",
+                filter: "origin",
+                date_from: dateFrom,
+                date_to: dateTo,
+                supplier_id: supplierIds,
+                q,
+              })
+            }
+          />
+
+          <CascadingFilterSelect
+            label="Lokasi Tujuan"
+            allLabel="Semua Tujuan"
+            selectedIds={destinationIds}
+            isDisabled={originIds.length === 0}
+            disabledTooltip="Pilih Lokasi Asal terlebih dahulu"
+            onChange={setDestinationIds}
+            fetcher={(q) =>
+              getFilterOptions({
+                report: "purchase-haulage",
+                filter: "destination",
+                date_from: dateFrom,
+                date_to: dateTo,
+                supplier_id: supplierIds,
+                origin_id: originIds,
+                q,
+              })
+            }
+          />
         </div>
       }
       tableHead={

@@ -3,11 +3,12 @@
 import type { JSX } from "react";
 import { useSaleHaulagePresenter } from "./sale-haulage.presenter";
 import { ReportPageShell } from "../components/report-page-shell";
-import { Input } from "@/components/input";
+import { SaleHaulageFilters } from "./components/sale-haulage-filters";
 import Pagination from "@/components/data-table/pagination";
 import { TableRow, TableHead, TableCell } from "@/components/table";
 
 export default function SaleHaulageView(): JSX.Element {
+  const presenter = useSaleHaulagePresenter();
   const {
     data,
     totals,
@@ -17,13 +18,9 @@ export default function SaleHaulageView(): JSX.Element {
     limit,
     totalCount,
     setPage,
-    dateFrom,
-    setDateFrom,
-    dateTo,
-    setDateTo,
     handleExport,
     hasActiveFilters,
-  } = useSaleHaulagePresenter();
+  } = presenter;
 
   return (
     <ReportPageShell
@@ -33,32 +30,7 @@ export default function SaleHaulageView(): JSX.Element {
       onExport={handleExport}
       isEmpty={data.length === 0}
       hasActiveFilters={hasActiveFilters}
-      filters={
-        <div className="px-4 sm:px-6 pt-4 mb-4 flex flex-col sm:flex-row sm:items-center gap-2">
-          <span className="font-medium text-sm text-gray-600 mr-1">Tanggal:</span>
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <div className="flex-1 sm:w-36">
-              <Input
-                type="date"
-                aria-label="Tanggal Mulai"
-                value={dateFrom}
-                onChange={(e) => setDateFrom(e.target.value)}
-                className="text-sm w-full"
-              />
-            </div>
-            <span className="text-gray-400 shrink-0">-</span>
-            <div className="flex-1 sm:w-36">
-              <Input
-                type="date"
-                aria-label="Tanggal Akhir"
-                value={dateTo}
-                onChange={(e) => setDateTo(e.target.value)}
-                className="text-sm w-full"
-              />
-            </div>
-          </div>
-        </div>
-      }
+      filters={<SaleHaulageFilters {...presenter} />}
       tableHead={
         <>
           <TableRow>
