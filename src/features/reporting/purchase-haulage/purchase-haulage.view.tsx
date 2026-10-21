@@ -4,8 +4,13 @@ import type { JSX } from "react";
 import { usePurchaseHaulagePresenter } from "./purchase-haulage.presenter";
 import { ReportPageShell } from "../components/report-page-shell";
 import { CascadingFilterSelect } from "@/features/reporting/components/cascading-multi-select";
+import { DateRangeFilter } from "@/features/reporting/components/date-range-filter";
+import {
+  ReportFilterGrid,
+  ReportFilterRow,
+  ReportFilterEmptyCell,
+} from "@/features/reporting/components/report-filter-grid";
 import { getFilterOptions } from "@/features/reporting/reporting-filter.api";
-import { Input } from "@/components/input";
 import Pagination from "@/components/data-table/pagination";
 import { TableRow, TableHead, TableCell } from "@/components/table";
 
@@ -44,125 +49,119 @@ export default function PurchaseHaulageView(): JSX.Element {
       isEmpty={data.length === 0}
       hasActiveFilters={hasActiveFilters}
       filters={
-        <div className="px-4 sm:px-6 pt-4 mb-4 flex flex-wrap items-end gap-3">
-          <div className="flex flex-col gap-1.5">
-            <span className="font-medium text-xs text-gray-600">Tanggal:</span>
-            <div className="flex items-center gap-2">
-              <div className="w-36">
-                <Input
-                  type="date"
-                  aria-label="Tanggal Mulai"
-                  value={dateFrom}
-                  onChange={(e) => setDateFrom(e.target.value)}
-                  className="text-sm w-full"
-                />
-              </div>
-              <span className="text-gray-400 shrink-0">-</span>
-              <div className="w-36">
-                <Input
-                  type="date"
-                  aria-label="Tanggal Akhir"
-                  value={dateTo}
-                  onChange={(e) => setDateTo(e.target.value)}
-                  className="text-sm w-full"
-                />
-              </div>
-            </div>
-          </div>
+        <ReportFilterGrid>
+          {/* Row 1: Tanggal Awal | Nama Pemasok | Lokasi Asal */}
+          <ReportFilterRow>
+            <DateRangeFilter
+              label="Tanggal Awal"
+              dateFrom={dateFrom}
+              dateTo={dateTo}
+              onDateChange={(from, to) => {
+                setDateFrom(from);
+                setDateTo(to);
+              }}
+            />
 
-          <CascadingFilterSelect
-            label="Nama Pemasok"
-            allLabel="Semua Pemasok"
-            selectedIds={supplierIds}
-            onChange={setSupplierIds}
-            fetcher={(q) =>
-              getFilterOptions({
-                report: "purchase-haulage",
-                filter: "supplier",
-                date_from: dateFrom,
-                date_to: dateTo,
-                q,
-              })
-            }
-          />
+            <CascadingFilterSelect
+              label="Nama Pemasok"
+              allLabel="Semua"
+              selectedIds={supplierIds}
+              onChange={setSupplierIds}
+              fetcher={(q) =>
+                getFilterOptions({
+                  report: "purchase-haulage",
+                  filter: "supplier",
+                  date_from: dateFrom,
+                  date_to: dateTo,
+                  q,
+                })
+              }
+            />
 
-          <CascadingFilterSelect
-            label="Lokasi Asal"
-            allLabel="Semua Asal"
-            selectedIds={originIds}
-            isDisabled={supplierIds.length === 0}
-            disabledTooltip="Pilih Pemasok terlebih dahulu"
-            onChange={setOriginIds}
-            fetcher={(q) =>
-              getFilterOptions({
-                report: "purchase-haulage",
-                filter: "origin",
-                date_from: dateFrom,
-                date_to: dateTo,
-                supplier_id: supplierIds,
-                q,
-              })
-            }
-          />
+            <CascadingFilterSelect
+              label="Lokasi Asal"
+              allLabel="Semua"
+              selectedIds={originIds}
+              isDisabled={supplierIds.length === 0}
+              disabledTooltip="Pilih Pemasok terlebih dahulu"
+              onChange={setOriginIds}
+              fetcher={(q) =>
+                getFilterOptions({
+                  report: "purchase-haulage",
+                  filter: "origin",
+                  date_from: dateFrom,
+                  date_to: dateTo,
+                  supplier_id: supplierIds,
+                  q,
+                })
+              }
+            />
+          </ReportFilterRow>
 
-          <CascadingFilterSelect
-            label="Lokasi Tujuan"
-            allLabel="Semua Tujuan"
-            selectedIds={destinationIds}
-            isDisabled={originIds.length === 0}
-            disabledTooltip="Pilih Lokasi Asal terlebih dahulu"
-            onChange={setDestinationIds}
-            fetcher={(q) =>
-              getFilterOptions({
-                report: "purchase-haulage",
-                filter: "destination",
-                date_from: dateFrom,
-                date_to: dateTo,
-                supplier_id: supplierIds,
-                origin_id: originIds,
-                q,
-              })
-            }
-          />
+          {/* Row 2: Lokasi Tujuan | Jenis Kendaraan | Empty */}
+          <ReportFilterRow>
+            <CascadingFilterSelect
+              label="Lokasi Tujuan"
+              allLabel="Semua"
+              selectedIds={destinationIds}
+              isDisabled={originIds.length === 0}
+              disabledTooltip="Pilih Lokasi Asal terlebih dahulu"
+              onChange={setDestinationIds}
+              fetcher={(q) =>
+                getFilterOptions({
+                  report: "purchase-haulage",
+                  filter: "destination",
+                  date_from: dateFrom,
+                  date_to: dateTo,
+                  supplier_id: supplierIds,
+                  origin_id: originIds,
+                  vehicle_category_id: vehicleCategoryIds,
+                  q,
+                })
+              }
+            />
 
-          <CascadingFilterSelect
-            label="Jenis Kendaraan"
-            allLabel="Semua Jenis Kendaraan"
-            selectedIds={vehicleCategoryIds}
-            isDisabled={destinationIds.length === 0}
-            disabledTooltip="Pilih Lokasi Tujuan terlebih dahulu"
-            onChange={setVehicleCategoryIds}
-            fetcher={(q) =>
-              getFilterOptions({
-                report: "purchase-haulage",
-                filter: "vehicle_category",
-                date_from: dateFrom,
-                date_to: dateTo,
-                supplier_id: supplierIds,
-                origin_id: originIds,
-                destination_id: destinationIds,
-                q,
-              })
-            }
-          />
-        </div>
+            <CascadingFilterSelect
+              label="Jenis Kendaraan"
+              allLabel="Semua"
+              selectedIds={vehicleCategoryIds}
+              isDisabled={destinationIds.length === 0}
+              disabledTooltip="Pilih Lokasi Tujuan terlebih dahulu"
+              onChange={setVehicleCategoryIds}
+              fetcher={(q) =>
+                getFilterOptions({
+                  report: "purchase-haulage",
+                  filter: "vehicle_category",
+                  date_from: dateFrom,
+                  date_to: dateTo,
+                  supplier_id: supplierIds,
+                  origin_id: originIds,
+                  destination_id: destinationIds,
+                  q,
+                })
+              }
+            />
+
+            <ReportFilterEmptyCell />
+          </ReportFilterRow>
+        </ReportFilterGrid>
       }
       tableHead={
         <TableRow>
-          <TableHead>NO</TableHead>
-          <TableHead>TANGGAL</TableHead>
-          <TableHead>NAMA PEMASOK</TableHead>
-          <TableHead>ASAL</TableHead>
-          <TableHead>TUJUAN</TableHead>
-          <TableHead>NO. SJ BDS</TableHead>
-          <TableHead>NOPOL</TableHead>
-          <TableHead>NAMA MATERIAL</TableHead>
-          <TableHead>QTY (TON)</TableHead>
-          <TableHead>QTY (M3)</TableHead>
-          <TableHead>HARSAT</TableHead>
+          <TableHead>No</TableHead>
+          <TableHead>Tanggal</TableHead>
+          <TableHead>Nama Pemasok</TableHead>
+          <TableHead>Asal</TableHead>
+          <TableHead>Tujuan</TableHead>
+          <TableHead>No. SJ BDS</TableHead>
+          <TableHead>Nopol</TableHead>
+          <TableHead>Nama Material</TableHead>
+          <TableHead>Qty (Ton)</TableHead>
+          <TableHead>Qty (M3)</TableHead>
+          <TableHead>Harsat</TableHead>
           <TableHead>DPP</TableHead>
           <TableHead>PPN</TableHead>
-          <TableHead>TOTAL</TableHead>
+          <TableHead>Total</TableHead>
         </TableRow>
       }
       tableBody={data.map((row, index) => (
