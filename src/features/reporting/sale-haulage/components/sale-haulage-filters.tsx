@@ -1,9 +1,9 @@
 "use client";
 
 import type { JSX } from "react";
-import { CascadingFilterSelect } from "../../components/cascading-multi-select";
+import { CascadingFilterSelect } from "@/features/reporting/components/cascading-multi-select";
 import { QuantityTypeSelect } from "./quantity-type-select";
-import { getFilterOptions } from "../../reporting-filter.api";
+import { getFilterOptions } from "@/features/reporting/reporting-filter.api";
 import { Input } from "@/components/input";
 import type { QuantityType } from "./quantity-type-select";
 
@@ -71,13 +71,7 @@ export function SaleHaulageFilters({
         label="Nama Pelanggan"
         allLabel="Semua Pelanggan"
         selectedIds={customerIds}
-        onChange={(ids) => {
-          setCustomerIds(ids);
-          setOriginIds([]);
-          setDestinationIds([]);
-          setVehicleCategoryIds([]);
-          setQuantityType("all");
-        }}
+        onChange={setCustomerIds}
         fetcher={(q) =>
           getFilterOptions({
             report: "sale-haulage",
@@ -95,12 +89,7 @@ export function SaleHaulageFilters({
         selectedIds={originIds}
         isDisabled={customerIds.length === 0}
         disabledTooltip="Pilih Pelanggan terlebih dahulu"
-        onChange={(ids) => {
-          setOriginIds(ids);
-          setDestinationIds([]);
-          setVehicleCategoryIds([]);
-          setQuantityType("all");
-        }}
+        onChange={setOriginIds}
         fetcher={(q) =>
           getFilterOptions({
             report: "sale-haulage",
@@ -119,11 +108,7 @@ export function SaleHaulageFilters({
         selectedIds={destinationIds}
         isDisabled={originIds.length === 0}
         disabledTooltip="Pilih Lokasi Asal terlebih dahulu"
-        onChange={(ids) => {
-          setDestinationIds(ids);
-          setVehicleCategoryIds([]);
-          setQuantityType("all");
-        }}
+        onChange={setDestinationIds}
         fetcher={(q) =>
           getFilterOptions({
             report: "sale-haulage",
@@ -143,10 +128,7 @@ export function SaleHaulageFilters({
         selectedIds={vehicleCategoryIds}
         isDisabled={destinationIds.length === 0}
         disabledTooltip="Pilih Lokasi Tujuan terlebih dahulu"
-        onChange={(ids) => {
-          setVehicleCategoryIds(ids);
-          setQuantityType("all");
-        }}
+        onChange={setVehicleCategoryIds}
         fetcher={(q) =>
           getFilterOptions({
             report: "sale-haulage",
