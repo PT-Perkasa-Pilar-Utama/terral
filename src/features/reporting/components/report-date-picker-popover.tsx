@@ -151,7 +151,7 @@ export function ReportDatePickerPopover({
       );
     }
 
-    const bounds = getReportingDateBounds("");
+    const bounds = getReportingDateBounds();
     const effectiveMin = minDate || bounds.minAllowedDate;
     const effectiveMax = maxDate || bounds.maxAllowedDate;
 

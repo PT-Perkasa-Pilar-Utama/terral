@@ -6,7 +6,7 @@ import {
   ReportFilterRow,
 } from "@/features/reporting/components/report-filter-grid";
 import { CascadingFilterSelect } from "@/features/reporting/components/cascading-multi-select";
-import { DateRangeFilter } from "@/features/reporting/components/date-range-filter";
+import { ReportDateRangePicker } from "@/features/reporting/components/report-date-range-picker";
 import { QuantityTypeSelect } from "./quantity-type-select";
 import { getFilterOptions } from "@/features/reporting/reporting-filter.api";
 import type { QuantityType } from "./quantity-type-select";
@@ -48,14 +48,11 @@ export function SaleHaulageFilters({
     <ReportFilterGrid>
       {/* Row 1: Tanggal Awal | Nama Pelanggan | Lokasi Asal */}
       <ReportFilterRow>
-        <DateRangeFilter
-          label="Tanggal Awal"
+        <ReportDateRangePicker
           dateFrom={dateFrom}
+          setDateFrom={setDateFrom}
           dateTo={dateTo}
-          onDateChange={(from, to) => {
-            setDateFrom(from);
-            setDateTo(to);
-          }}
+          setDateTo={setDateTo}
         />
 
         <CascadingFilterSelect
