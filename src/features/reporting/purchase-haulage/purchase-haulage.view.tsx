@@ -50,7 +50,7 @@ export default function PurchaseHaulageView(): JSX.Element {
       hasActiveFilters={hasActiveFilters}
       filters={
         <ReportFilterGrid>
-          {/* Row 1: Tanggal Awal | Nama Pemasok | Lokasi Asal */}
+          {/* Row 1: Tanggal | Nama Pemasok | Lokasi Asal */}
           <ReportFilterRow>
             <DateRangeFilter
               label="Tanggal"

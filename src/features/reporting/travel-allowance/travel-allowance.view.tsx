@@ -50,7 +50,7 @@ export default function TravelAllowanceView(): JSX.Element {
       hasActiveFilters={hasActiveFilters}
       filters={
         <ReportFilterGrid>
-          {/* Row 1: Tanggal Awal | Nama Sopir | Jenis Kendaraan */}
+          {/* Row 1: Tanggal | Nama Sopir | Jenis Kendaraan */}
           <ReportFilterRow>
             <DateRangeFilter
               label="Tanggal"

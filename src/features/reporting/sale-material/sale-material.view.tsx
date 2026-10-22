@@ -48,7 +48,7 @@ export default function SaleMaterialView(): JSX.Element {
       hasActiveFilters={hasActiveFilters}
       filters={
         <ReportFilterGrid>
-          {/* Row 1: Tanggal Awal | Pelanggan | Nama Material */}
+          {/* Row 1: Tanggal | Pelanggan | Nama Material */}
           <ReportFilterRow>
             <DateRangeFilter
               label="Tanggal"
