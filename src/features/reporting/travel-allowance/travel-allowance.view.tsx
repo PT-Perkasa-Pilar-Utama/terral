@@ -13,11 +13,14 @@ import {
 import { getFilterOptions } from "@/features/reporting/reporting-filter.api";
 import Pagination from "@/components/data-table/pagination";
 import { TableRow, TableHead, TableCell } from "@/components/table";
+import { isReportColumnVisible } from "@/features/reporting/reporting-columns";
+import { formatDate, formatCurrency } from "@/lib/utils";
 
 export default function TravelAllowanceView(): JSX.Element {
   const {
     data,
     totals,
+    visibleColumns,
     isLoading,
     isExporting,
     page,
@@ -40,6 +43,10 @@ export default function TravelAllowanceView(): JSX.Element {
     hasActiveFilters,
   } = useTravelAllowancePresenter();
 
+  const showDriver = isReportColumnVisible(visibleColumns, "nama_sopir");
+  const showOrigin = isReportColumnVisible(visibleColumns, "asal");
+  const showDestination = isReportColumnVisible(visibleColumns, "tujuan");
+  const totalsLabelColSpan = 6 + [showDriver, showOrigin, showDestination].filter(Boolean).length;
   return (
     <ReportPageShell
       title="REKAPITULASI UANG JALAN"
@@ -153,13 +160,13 @@ export default function TravelAllowanceView(): JSX.Element {
         <TableRow>
           <TableHead>No</TableHead>
           <TableHead>Tanggal</TableHead>
-          <TableHead>Nama Sopir</TableHead>
+          {showDriver && <TableHead>Nama Sopir</TableHead>}
           <TableHead>Nopol</TableHead>
           <TableHead>Jenis Kendaraan</TableHead>
           <TableHead>No. SJ BDS</TableHead>
           <TableHead>Nama Material</TableHead>
-          <TableHead>Asal</TableHead>
-          <TableHead>Tujuan</TableHead>
+          {showOrigin && <TableHead>Asal</TableHead>}
+          {showDestination && <TableHead>Tujuan</TableHead>}
           <TableHead>Uang Jalan</TableHead>
         </TableRow>
       }
@@ -168,23 +175,25 @@ export default function TravelAllowanceView(): JSX.Element {
           <TableCell className="font-medium text-gray-900">
             {(page - 1) * limit + index + 1}
           </TableCell>
-          <TableCell>{row.tanggal}</TableCell>
-          <TableCell>{row.nama_sopir}</TableCell>
+          <TableCell>{formatDate(row.tanggal, false)}</TableCell>
+          {showDriver && <TableCell>{row.nama_sopir}</TableCell>}
           <TableCell>{row.nopol}</TableCell>
           <TableCell>{row.jenis_kendaraan}</TableCell>
           <TableCell>{row.no_sj_bds}</TableCell>
           <TableCell>{row.nama_material}</TableCell>
-          <TableCell>{row.asal}</TableCell>
-          <TableCell>{row.tujuan}</TableCell>
-          <TableCell className="font-medium">{row.uang_jalan}</TableCell>
+          {showOrigin && <TableCell>{row.asal}</TableCell>}
+          {showDestination && <TableCell>{row.tujuan}</TableCell>}
+          <TableCell className="font-medium">{formatCurrency(Number(row.uang_jalan))}</TableCell>
         </TableRow>
       ))}
       totalsRow={
         <TableRow>
-          <TableCell colSpan={9} className="text-left font-bold">
+          <TableCell colSpan={totalsLabelColSpan} className="text-left font-bold">
             TOTAL
           </TableCell>
-          <TableCell className="font-bold">{totals?.uang_jalan ?? "-"}</TableCell>
+          <TableCell className="font-bold">
+            {totals ? formatCurrency(Number(totals.uang_jalan)) : "-"}
+          </TableCell>
         </TableRow>
       }
       pagination={

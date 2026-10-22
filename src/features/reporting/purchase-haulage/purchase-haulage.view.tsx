@@ -13,11 +13,14 @@ import {
 import { getFilterOptions } from "@/features/reporting/reporting-filter.api";
 import Pagination from "@/components/data-table/pagination";
 import { TableRow, TableHead, TableCell } from "@/components/table";
+import { isReportColumnVisible } from "@/features/reporting/reporting-columns";
+import { formatDate } from "@/lib/utils";
 
 export default function PurchaseHaulageView(): JSX.Element {
   const {
     data,
     totals,
+    visibleColumns,
     isLoading,
     isExporting,
     page,
@@ -40,6 +43,10 @@ export default function PurchaseHaulageView(): JSX.Element {
     hasActiveFilters,
   } = usePurchaseHaulagePresenter();
 
+  const showSupplier = isReportColumnVisible(visibleColumns, "nama_pemasok");
+  const showOrigin = isReportColumnVisible(visibleColumns, "asal");
+  const showDestination = isReportColumnVisible(visibleColumns, "tujuan");
+  const totalsLabelColSpan = 5 + [showSupplier, showOrigin, showDestination].filter(Boolean).length;
   return (
     <ReportPageShell
       title="REKAPITULASI PEMBELIAN JASA ANGKUT KENDARAAN EKSTERNAL"
@@ -155,9 +162,9 @@ export default function PurchaseHaulageView(): JSX.Element {
         <TableRow>
           <TableHead>No</TableHead>
           <TableHead>Tanggal</TableHead>
-          <TableHead>Nama Pemasok</TableHead>
-          <TableHead>Asal</TableHead>
-          <TableHead>Tujuan</TableHead>
+          {showSupplier && <TableHead>Nama Pemasok</TableHead>}
+          {showOrigin && <TableHead>Asal</TableHead>}
+          {showDestination && <TableHead>Tujuan</TableHead>}
           <TableHead>No. SJ BDS</TableHead>
           <TableHead>Nopol</TableHead>
           <TableHead>Nama Material</TableHead>
@@ -174,10 +181,10 @@ export default function PurchaseHaulageView(): JSX.Element {
           <TableCell className="font-medium text-gray-900">
             {(page - 1) * limit + index + 1}
           </TableCell>
-          <TableCell>{row.tanggal}</TableCell>
-          <TableCell>{row.nama_pemasok}</TableCell>
-          <TableCell>{row.asal}</TableCell>
-          <TableCell>{row.tujuan}</TableCell>
+          <TableCell>{formatDate(row.tanggal, false)}</TableCell>
+          {showSupplier && <TableCell>{row.nama_pemasok}</TableCell>}
+          {showOrigin && <TableCell>{row.asal}</TableCell>}
+          {showDestination && <TableCell>{row.tujuan}</TableCell>}
           <TableCell>{row.no_sj_bds}</TableCell>
           <TableCell>{row.nopol}</TableCell>
           <TableCell>{row.nama_material}</TableCell>
@@ -191,7 +198,7 @@ export default function PurchaseHaulageView(): JSX.Element {
       ))}
       totalsRow={
         <TableRow>
-          <TableCell colSpan={8} className="text-left font-bold">
+          <TableCell colSpan={totalsLabelColSpan} className="text-left font-bold">
             TOTAL
           </TableCell>
           <TableCell className="font-bold">{totals?.qty_ton ?? "0.000"}</TableCell>

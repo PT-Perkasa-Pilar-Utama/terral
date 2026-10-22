@@ -13,11 +13,14 @@ import {
 } from "@/features/reporting/components/report-filter-grid";
 import Pagination from "@/components/data-table/pagination";
 import { TableRow, TableHead, TableCell } from "@/components/table";
+import { isReportColumnVisible } from "@/features/reporting/reporting-columns";
+import { formatDate } from "@/lib/utils";
 
 export default function SaleMaterialView(): JSX.Element {
   const {
     data,
     totals,
+    visibleColumns,
     isLoading,
     isExporting,
     page,
@@ -38,6 +41,8 @@ export default function SaleMaterialView(): JSX.Element {
     hasActiveFilters,
   } = useSaleMaterialPresenter();
 
+  const showCustomer = isReportColumnVisible(visibleColumns, "nama_pelanggan");
+  const totalsLabelColSpan = 5 + (showCustomer ? 1 : 0);
   return (
     <ReportPageShell
       title="REKAPITULASI PENJUALAN MATERIAL"
@@ -129,7 +134,7 @@ export default function SaleMaterialView(): JSX.Element {
         <TableRow>
           <TableHead>No</TableHead>
           <TableHead>Tanggal</TableHead>
-          <TableHead>Nama Pelanggan</TableHead>
+          {showCustomer && <TableHead>Nama Pelanggan</TableHead>}
           <TableHead>No. SJ BDS</TableHead>
           <TableHead>Nopol</TableHead>
           <TableHead>Nama Material</TableHead>
@@ -146,8 +151,8 @@ export default function SaleMaterialView(): JSX.Element {
           <TableCell className="font-medium text-gray-900">
             {(page - 1) * limit + index + 1}
           </TableCell>
-          <TableCell>{row.tanggal}</TableCell>
-          <TableCell>{row.nama_pelanggan}</TableCell>
+          <TableCell>{formatDate(row.tanggal, false)}</TableCell>
+          {showCustomer && <TableCell>{row.nama_pelanggan}</TableCell>}
           <TableCell>{row.no_sj_bds}</TableCell>
           <TableCell>{row.nopol}</TableCell>
           <TableCell>{row.nama_material}</TableCell>
@@ -161,7 +166,7 @@ export default function SaleMaterialView(): JSX.Element {
       ))}
       totalsRow={
         <TableRow>
-          <TableCell colSpan={6} className="text-left font-bold">
+          <TableCell colSpan={totalsLabelColSpan} className="text-left font-bold">
             TOTAL
           </TableCell>
           <TableCell className="font-bold">{totals?.qty_ton ?? "0.000"}</TableCell>

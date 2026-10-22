@@ -12,11 +12,14 @@ import {
 import { getFilterOptions } from "@/features/reporting/reporting-filter.api";
 import Pagination from "@/components/data-table/pagination";
 import { TableRow, TableHead, TableCell } from "@/components/table";
+import { isReportColumnVisible } from "@/features/reporting/reporting-columns";
+import { formatDate } from "@/lib/utils";
 
 export default function PurchaseMaterialView(): JSX.Element {
   const {
     data,
     totals,
+    visibleColumns,
     isLoading,
     isExporting,
     page,
@@ -34,6 +37,10 @@ export default function PurchaseMaterialView(): JSX.Element {
     handleExport,
     hasActiveFilters,
   } = usePurchaseMaterialPresenter();
+
+  const showSupplier = isReportColumnVisible(visibleColumns, "nama_pemasok");
+  const showMaterial = isReportColumnVisible(visibleColumns, "nama_material");
+  const totalsLabelColSpan = 5 + [showSupplier, showMaterial].filter(Boolean).length;
 
   return (
     <ReportPageShell
@@ -100,11 +107,11 @@ export default function PurchaseMaterialView(): JSX.Element {
         <TableRow>
           <TableHead>No</TableHead>
           <TableHead>Tanggal</TableHead>
-          <TableHead>Nama Pemasok</TableHead>
+          {showSupplier && <TableHead>Nama Pemasok</TableHead>}
           <TableHead>No. DO BDS</TableHead>
           <TableHead>No. SJ BDS</TableHead>
           <TableHead>Nopol</TableHead>
-          <TableHead>Nama Material</TableHead>
+          {showMaterial && <TableHead>Nama Material</TableHead>}
           <TableHead>Qty (Ton)</TableHead>
           <TableHead>Qty (M3)</TableHead>
           <TableHead>Harsat</TableHead>
@@ -118,12 +125,12 @@ export default function PurchaseMaterialView(): JSX.Element {
           <TableCell className="font-medium text-gray-900">
             {(page - 1) * limit + index + 1}
           </TableCell>
-          <TableCell>{row.tanggal}</TableCell>
-          <TableCell>{row.nama_pemasok}</TableCell>
+          <TableCell>{formatDate(row.tanggal, false)}</TableCell>
+          {showSupplier && <TableCell>{row.nama_pemasok}</TableCell>}
           <TableCell>{row.no_do_bds}</TableCell>
           <TableCell>{row.no_sj_bds}</TableCell>
           <TableCell>{row.nopol}</TableCell>
-          <TableCell>{row.nama_material}</TableCell>
+          {showMaterial && <TableCell>{row.nama_material}</TableCell>}
           <TableCell>{row.qty_ton}</TableCell>
           <TableCell>{row.qty_m3}</TableCell>
           <TableCell>{row.harsat ?? "-"}</TableCell>
@@ -134,7 +141,7 @@ export default function PurchaseMaterialView(): JSX.Element {
       ))}
       totalsRow={
         <TableRow>
-          <TableCell colSpan={7} className="text-left font-bold">
+          <TableCell colSpan={totalsLabelColSpan} className="text-left font-bold">
             TOTAL
           </TableCell>
           <TableCell className="font-bold">{totals?.qty_ton ?? "0.000"}</TableCell>
