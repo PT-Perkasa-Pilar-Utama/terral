@@ -49,12 +49,17 @@ export function SaleHaulageFilters({
       {/* Row 1: Tanggal Awal | Nama Pelanggan | Lokasi Asal */}
       <ReportFilterRow>
         <DateRangeFilter
-          label="Tanggal Awal"
+          label="Tanggal"
           dateFrom={dateFrom}
           dateTo={dateTo}
           onDateChange={(from, to) => {
             setDateFrom(from);
             setDateTo(to);
+            setCustomerIds([]);
+            setOriginIds([]);
+            setDestinationIds([]);
+            setVehicleCategoryIds([]);
+            setQuantityType("all");
           }}
         />
 

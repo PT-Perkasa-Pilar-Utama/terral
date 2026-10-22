@@ -53,12 +53,17 @@ export default function PurchaseHaulageView(): JSX.Element {
           {/* Row 1: Tanggal Awal | Nama Pemasok | Lokasi Asal */}
           <ReportFilterRow>
             <DateRangeFilter
-              label="Tanggal Awal"
+              label="Tanggal"
               dateFrom={dateFrom}
               dateTo={dateTo}
               onDateChange={(from, to) => {
                 setDateFrom(from);
                 setDateTo(to);
+                setSupplierIds([]);
+                setOriginIds([]);
+                setDestinationIds([]);
+                setVehicleCategoryIds([]);
+                setPage(1);
               }}
             />
 

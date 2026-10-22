@@ -47,12 +47,15 @@ export default function PurchaseMaterialView(): JSX.Element {
         <ReportFilterGrid>
           <ReportFilterRow>
             <DateRangeFilter
-              label="Tanggal Awal"
+              label="Tanggal"
               dateFrom={dateFrom}
               dateTo={dateTo}
               onDateChange={(from, to) => {
                 setDateFrom(from);
                 setDateTo(to);
+                setSupplierIds([]);
+                setMaterialIds([]);
+                setPage(1);
               }}
             />
 
