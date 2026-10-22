@@ -61,7 +61,7 @@ describe("date-range-utils (FE-S5-02 / AC-R03.*)", () => {
 
     it("rejects a span exceeding 62 days", () => {
       const error = validateDateRange("2026-08-01", "2026-10-15", "2026-10-15");
-      expect(error).toBe("Rentang tanggal maksimal 62 hari");
+      expect(error).toBe("Rentang tanggal maksimal adalah 62 hari");
     });
   });
 

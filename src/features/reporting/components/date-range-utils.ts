@@ -80,10 +80,6 @@ export function calculateDaysBetween(fromStr: string, toStr: string): number {
   return Math.round((utc2 - utc1) / (1000 * 60 * 60 * 24));
 }
 
-export function diffInDays(dateFrom: string, dateTo: string): number {
-  return Math.abs(calculateDaysBetween(dateFrom, dateTo));
-}
-
 export function getEarliestSelectableDate(referenceToday?: string): string {
   const todayStr = referenceToday ?? getTodayInJakarta();
   const [y, m, d] = todayStr.split("-").map(Number);
@@ -112,7 +108,7 @@ export function validateDateRange(
     return "Tanggal akhir tidak boleh lebih awal dari tanggal awal";
   }
   if (days > MAX_DATE_RANGE_DAYS) {
-    return "Rentang tanggal maksimal 62 hari";
+    return "Rentang tanggal maksimal adalah 62 hari";
   }
   const todayStr = referenceToday ?? getTodayInJakarta();
   const daysFromToday = calculateDaysBetween(fromStr, todayStr);

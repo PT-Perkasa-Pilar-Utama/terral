@@ -26,6 +26,7 @@ type SaleHaulageFiltersProps = {
   setVehicleCategoryIds: (ids: string[]) => void;
   quantityType: QuantityType;
   setQuantityType: (t: QuantityType) => void;
+  setPage: (n: number) => void;
 };
 
 export function SaleHaulageFilters({
@@ -43,10 +44,11 @@ export function SaleHaulageFilters({
   setVehicleCategoryIds,
   quantityType,
   setQuantityType,
+  setPage,
 }: SaleHaulageFiltersProps): JSX.Element {
   return (
     <ReportFilterGrid>
-      {/* Row 1: Tanggal Awal | Nama Pelanggan | Lokasi Asal */}
+      {/* Row 1: Tanggal | Nama Pelanggan | Lokasi Asal */}
       <ReportFilterRow>
         <DateRangeFilter
           label="Tanggal"
@@ -60,6 +62,7 @@ export function SaleHaulageFilters({
             setDestinationIds([]);
             setVehicleCategoryIds([]);
             setQuantityType("all");
+            setPage(1);
           }}
         />
 
