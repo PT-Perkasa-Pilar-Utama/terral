@@ -15,6 +15,7 @@ import {
 export type SaleHaulagePresenterReturn = {
   data: SaleHaulageRow[];
   totals: SaleHaulageTotals | null;
+  visibleColumns: string[];
   isLoading: boolean;
   isExporting: boolean;
   page: number;
@@ -56,6 +57,7 @@ export function useSaleHaulagePresenter(): SaleHaulagePresenterReturn {
 
   const [data, setData] = useState<SaleHaulageRow[]>([]);
   const [totals, setTotals] = useState<SaleHaulageTotals | null>(null);
+  const [visibleColumns, setVisibleColumns] = useState<string[]>([]);
   const [totalCount, setTotalCount] = useState(0);
 
   const [isLoading, setIsLoading] = useState(true);
@@ -96,6 +98,7 @@ export function useSaleHaulagePresenter(): SaleHaulagePresenterReturn {
     if (result.ok) {
       setData(result.data.data);
       setTotals(result.data.totals);
+      setVisibleColumns(result.data.visible_columns);
       setTotalCount(result.data.meta.total);
     } else {
       toast?.error(result.error.message || "Gagal memuat laporan");
@@ -157,6 +160,7 @@ export function useSaleHaulagePresenter(): SaleHaulagePresenterReturn {
   return {
     data,
     totals,
+    visibleColumns,
     isLoading,
     isExporting,
     page,

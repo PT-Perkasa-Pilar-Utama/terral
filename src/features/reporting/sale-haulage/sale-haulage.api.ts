@@ -4,6 +4,7 @@ import type {
   SaleHaulageRow,
   SaleHaulageTotals,
   SaleHaulageResponse,
+  QuantityType,
 } from "@/modules/reporting/sale-haulage/sale-haulage.schema";
 
 export type { SaleHaulageRow, SaleHaulageTotals, SaleHaulageResponse };
@@ -16,12 +17,14 @@ export const saleHaulageApi = {
     origin_id?: string[];
     destination_id?: string[];
     vehicle_category_id?: string[];
+    quantity_type?: QuantityType;
     page?: number;
   }): Promise<ApiResult<SaleHaulageResponse>> {
     const searchParams = new URLSearchParams();
     searchParams.set("date_from", params.date_from);
     searchParams.set("date_to", params.date_to);
     if (params.page) searchParams.set("page", String(params.page));
+    if (params.quantity_type) searchParams.set("quantity_type", params.quantity_type);
 
     params.customer_id?.forEach((id) => searchParams.append("customer_id", id));
     params.origin_id?.forEach((id) => searchParams.append("origin_id", id));
@@ -50,10 +53,12 @@ export const saleHaulageApi = {
     origin_id?: string[];
     destination_id?: string[];
     vehicle_category_id?: string[];
+    quantity_type?: QuantityType;
   }): Promise<ApiResult<Blob>> {
     const searchParams = new URLSearchParams();
     searchParams.set("date_from", params.date_from);
     searchParams.set("date_to", params.date_to);
+    if (params.quantity_type) searchParams.set("quantity_type", params.quantity_type);
     params.customer_id?.forEach((id) => searchParams.append("customer_id", id));
     params.origin_id?.forEach((id) => searchParams.append("origin_id", id));
     params.destination_id?.forEach((id) => searchParams.append("destination_id", id));
