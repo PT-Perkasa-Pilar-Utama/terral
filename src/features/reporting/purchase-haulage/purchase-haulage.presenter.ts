@@ -5,6 +5,11 @@ import { purchaseHaulageApi } from "./purchase-haulage.api";
 import type { PurchaseHaulageRow, PurchaseHaulageTotals } from "./purchase-haulage.api";
 import { ToastContext } from "@/components/toast";
 import { downloadBlob } from "@/lib/excel-helpers";
+import {
+  getDefaultDateRange,
+  calculateDaysBetween,
+  MAX_DATE_RANGE_DAYS,
+} from "@/features/reporting/components/date-range-utils";
 
 export type PurchaseHaulagePresenterReturn = {
   data: PurchaseHaulageRow[];
@@ -32,19 +37,11 @@ export type PurchaseHaulagePresenterReturn = {
   hasActiveFilters: boolean;
 };
 
-function formatDateInput(d: Date): string {
-  const yyyy = d.getFullYear();
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const dd = String(d.getDate()).padStart(2, "0");
-  return `${yyyy}-${mm}-${dd}`;
-}
-
 export function usePurchaseHaulagePresenter(): PurchaseHaulagePresenterReturn {
-  const today = new Date();
-  const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+  const defaultDates = getDefaultDateRange();
 
-  const [dateFrom, setDateFrom] = useState<string>(() => formatDateInput(firstDayOfMonth));
-  const [dateTo, setDateTo] = useState<string>(() => formatDateInput(today));
+  const [dateFrom, setDateFrom] = useState<string>(() => defaultDates.dateFrom);
+  const [dateTo, setDateTo] = useState<string>(() => defaultDates.dateTo);
 
   const [supplierIds, setSupplierIds] = useState<string[]>([]);
   const [originIds, setOriginIds] = useState<string[]>([]);
@@ -65,19 +62,19 @@ export function usePurchaseHaulagePresenter(): PurchaseHaulagePresenterReturn {
   const toast = useContext(ToastContext);
 
   const fetchReport = useCallback(async () => {
-    const safeDateFrom = dateFrom.trim() || formatDateInput(new Date());
-    const safeDateTo = dateTo.trim() || formatDateInput(new Date());
+    if (!dateFrom || !dateTo) {
+      return;
+    }
 
-    const start = new Date(safeDateFrom);
-    const end = new Date(safeDateTo);
-    const diffTime = Math.abs(end.getTime() - start.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    const safeDateFrom = dateFrom.trim();
+    const safeDateTo = dateTo.trim();
 
-    if (end < start) {
+    if (safeDateTo < safeDateFrom) {
       toast?.error("Tanggal akhir tidak boleh lebih awal dari tanggal awal");
       return;
     }
-    if (diffDays > 62) {
+    const diffDays = calculateDaysBetween(safeDateFrom, safeDateTo);
+    if (diffDays > MAX_DATE_RANGE_DAYS) {
       toast?.error("Rentang tanggal maksimal adalah 62 hari");
       return;
     }
@@ -109,8 +106,12 @@ export function usePurchaseHaulagePresenter(): PurchaseHaulagePresenterReturn {
   }, [fetchReport]);
 
   const handleExport = async (): Promise<void> => {
-    const safeDateFrom = dateFrom.trim() || formatDateInput(new Date());
-    const safeDateTo = dateTo.trim() || formatDateInput(new Date());
+    if (!dateFrom || !dateTo) {
+      toast?.error("Pilih rentang tanggal terlebih dahulu");
+      return;
+    }
+    const safeDateFrom = dateFrom.trim();
+    const safeDateTo = dateTo.trim();
 
     setIsExporting(true);
     const result = await purchaseHaulageApi.exportReport({

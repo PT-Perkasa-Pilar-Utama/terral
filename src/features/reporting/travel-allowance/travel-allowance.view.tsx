@@ -53,12 +53,17 @@ export default function TravelAllowanceView(): JSX.Element {
           {/* Row 1: Tanggal Awal | Nama Sopir | Jenis Kendaraan */}
           <ReportFilterRow>
             <DateRangeFilter
-              label="Tanggal Awal"
+              label="Tanggal"
               dateFrom={dateFrom}
               dateTo={dateTo}
               onDateChange={(from, to) => {
                 setDateFrom(from);
                 setDateTo(to);
+                setDriverIds([]);
+                setVehicleCategoryIds([]);
+                setOriginIds([]);
+                setDestinationIds([]);
+                setPage(1);
               }}
             />
 

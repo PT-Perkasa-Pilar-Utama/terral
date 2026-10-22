@@ -51,12 +51,16 @@ export default function SaleMaterialView(): JSX.Element {
           {/* Row 1: Tanggal Awal | Pelanggan | Nama Material */}
           <ReportFilterRow>
             <DateRangeFilter
-              label="Tanggal Awal"
+              label="Tanggal"
               dateFrom={dateFrom}
               dateTo={dateTo}
               onDateChange={(from, to) => {
                 setDateFrom(from);
                 setDateTo(to);
+                setCustomerIds([]);
+                setVehicleCategoryIds([]);
+                setMaterialIds([]);
+                setPage(1);
               }}
             />
 
