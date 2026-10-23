@@ -11,6 +11,7 @@ import {
   calculateDaysBetween,
   MAX_DATE_RANGE_DAYS,
 } from "@/features/reporting/components/date-range-utils";
+import { getReportErrorMessage } from "@/features/reporting/reporting-errors";
 
 export type SaleHaulagePresenterReturn = {
   data: SaleHaulageRow[];
@@ -101,7 +102,7 @@ export function useSaleHaulagePresenter(): SaleHaulagePresenterReturn {
       setVisibleColumns(result.data.visible_columns);
       setTotalCount(result.data.meta.total);
     } else {
-      toast?.error(result.error.message || "Gagal memuat laporan");
+      toast?.error(getReportErrorMessage(result.error, "Gagal memuat laporan"));
     }
     setIsLoading(false);
   }, [
@@ -146,7 +147,7 @@ export function useSaleHaulagePresenter(): SaleHaulagePresenterReturn {
       const timestamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}_${String(now.getHours()).padStart(2, "0")}${String(now.getMinutes()).padStart(2, "0")}`;
       downloadBlob(result.data, `Rekapitulasi_Penjualan_Jasa_Angkut_${timestamp}.xlsx`);
     } else {
-      toast?.error("Gagal mengekspor laporan");
+      toast?.error(getReportErrorMessage(result.error, "Gagal mengekspor laporan"));
     }
   };
 
@@ -156,6 +157,15 @@ export function useSaleHaulagePresenter(): SaleHaulagePresenterReturn {
     destinationIds.length > 0 ||
     vehicleCategoryIds.length > 0 ||
     quantityType !== "all";
+
+  const resetDependentFilters = (): void => {
+    setCustomerIds([]);
+    setOriginIds([]);
+    setDestinationIds([]);
+    setVehicleCategoryIds([]);
+    setQuantityType("all");
+    setPage(1);
+  };
 
   return {
     data,
@@ -170,12 +180,12 @@ export function useSaleHaulagePresenter(): SaleHaulagePresenterReturn {
     dateFrom,
     setDateFrom: (d: string) => {
       setDateFrom(d);
-      setPage(1);
+      resetDependentFilters();
     },
     dateTo,
     setDateTo: (d: string) => {
       setDateTo(d);
-      setPage(1);
+      resetDependentFilters();
     },
     customerIds,
     setCustomerIds: (ids: string[]) => {

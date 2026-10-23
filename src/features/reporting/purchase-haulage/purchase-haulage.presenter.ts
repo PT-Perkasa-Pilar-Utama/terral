@@ -10,6 +10,7 @@ import {
   calculateDaysBetween,
   MAX_DATE_RANGE_DAYS,
 } from "@/features/reporting/components/date-range-utils";
+import { getReportErrorMessage } from "@/features/reporting/reporting-errors";
 
 export type PurchaseHaulagePresenterReturn = {
   data: PurchaseHaulageRow[];
@@ -96,7 +97,7 @@ export function usePurchaseHaulagePresenter(): PurchaseHaulagePresenterReturn {
       setVisibleColumns(result.data.visible_columns);
       setTotalCount(result.data.meta.total);
     } else {
-      toast?.error(result.error.message || "Gagal memuat laporan");
+      toast?.error(getReportErrorMessage(result.error, "Gagal memuat laporan"));
     }
     setIsLoading(false);
   }, [dateFrom, dateTo, supplierIds, originIds, destinationIds, vehicleCategoryIds, page, toast]);
@@ -129,8 +130,16 @@ export function usePurchaseHaulagePresenter(): PurchaseHaulagePresenterReturn {
       const timestamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}_${String(now.getHours()).padStart(2, "0")}${String(now.getMinutes()).padStart(2, "0")}`;
       downloadBlob(result.data, `Rekapitulasi_Pembelian_Jasa_Angkut_${timestamp}.xlsx`);
     } else {
-      toast?.error("Gagal mengekspor laporan");
+      toast?.error(getReportErrorMessage(result.error, "Gagal mengekspor laporan"));
     }
+  };
+
+  const resetDependentFilters = (): void => {
+    setSupplierIds([]);
+    setOriginIds([]);
+    setDestinationIds([]);
+    setVehicleCategoryIds([]);
+    setPage(1);
   };
 
   return {
@@ -144,9 +153,15 @@ export function usePurchaseHaulagePresenter(): PurchaseHaulagePresenterReturn {
     totalCount,
     setPage,
     dateFrom,
-    setDateFrom,
+    setDateFrom: (date: string) => {
+      setDateFrom(date);
+      resetDependentFilters();
+    },
     dateTo,
-    setDateTo,
+    setDateTo: (date: string) => {
+      setDateTo(date);
+      resetDependentFilters();
+    },
     supplierIds,
     setSupplierIds: (ids: string[]) => {
       setSupplierIds(ids);
