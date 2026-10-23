@@ -131,12 +131,12 @@ export default function PurchaseMaterialView(): JSX.Element {
           <TableCell>{row.no_sj_bds}</TableCell>
           <TableCell>{row.nopol}</TableCell>
           {showMaterial && <TableCell>{row.nama_material}</TableCell>}
-          <TableCell>{row.qty_ton}</TableCell>
-          <TableCell>{row.qty_m3}</TableCell>
-          <TableCell>{row.harsat ?? "-"}</TableCell>
-          <TableCell>{row.dpp ?? "-"}</TableCell>
-          <TableCell>{row.ppn ?? "-"}</TableCell>
-          <TableCell>{row.total ?? "-"}</TableCell>
+          <TableCell className="text-right">{row.qty_ton}</TableCell>
+          <TableCell className="text-right">{row.qty_m3}</TableCell>
+          <TableCell className="text-right">{row.harsat ?? "-"}</TableCell>
+          <TableCell className="text-right">{row.dpp ?? "-"}</TableCell>
+          <TableCell className="text-right">{row.ppn ?? "-"}</TableCell>
+          <TableCell className="text-right">{row.total ?? "-"}</TableCell>
         </TableRow>
       ))}
       totalsRow={
@@ -144,12 +144,12 @@ export default function PurchaseMaterialView(): JSX.Element {
           <TableCell colSpan={totalsLabelColSpan} className="text-left font-bold">
             TOTAL
           </TableCell>
-          <TableCell className="font-bold">{totals?.qty_ton ?? "0.000"}</TableCell>
-          <TableCell className="font-bold">{totals?.qty_m3 ?? "0.000"}</TableCell>
-          <TableCell className="font-bold">-</TableCell>
-          <TableCell className="font-bold">{totals?.dpp ?? "-"}</TableCell>
-          <TableCell className="font-bold">{totals?.ppn ?? "-"}</TableCell>
-          <TableCell className="font-bold">{totals?.total ?? "-"}</TableCell>
+          <TableCell className="font-bold text-right">{totals?.qty_ton ?? "0.000"}</TableCell>
+          <TableCell className="font-bold text-right">{totals?.qty_m3 ?? "0.000"}</TableCell>
+          <TableCell className="font-bold text-right">-</TableCell>
+          <TableCell className="font-bold text-right">{totals?.dpp ?? "-"}</TableCell>
+          <TableCell className="font-bold text-right">{totals?.ppn ?? "-"}</TableCell>
+          <TableCell className="font-bold text-right">{totals?.total ?? "-"}</TableCell>
         </TableRow>
       }
       pagination={

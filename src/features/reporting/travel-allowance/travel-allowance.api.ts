@@ -5,7 +5,6 @@ import type {
   TravelAllowanceTotals,
   TravelAllowanceResponse,
 } from "@/modules/reporting/travel-allowance/travel-allowance.schema";
-
 export type { TravelAllowanceRow, TravelAllowanceTotals, TravelAllowanceResponse };
 
 export const travelAllowanceApi = {

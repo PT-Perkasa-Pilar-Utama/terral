@@ -10,6 +10,7 @@ import {
   calculateDaysBetween,
   MAX_DATE_RANGE_DAYS,
 } from "@/features/reporting/components/date-range-utils";
+import { getReportErrorMessage } from "@/features/reporting/reporting-errors";
 
 export type SaleMaterialPresenterReturn = {
   data: SaleMaterialRow[];
@@ -100,7 +101,7 @@ export function useSaleMaterialPresenter(): SaleMaterialPresenterReturn {
       setVisibleColumns(result.data.visible_columns);
       setTotalCount(result.data.meta.total);
     } else {
-      toast?.error(result.error.message || "Gagal memuat laporan");
+      toast?.error(getReportErrorMessage(result.error, "Gagal memuat laporan"));
     }
     setIsLoading(false);
   }, [
@@ -145,8 +146,15 @@ export function useSaleMaterialPresenter(): SaleMaterialPresenterReturn {
       const timestamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}_${String(now.getHours()).padStart(2, "0")}${String(now.getMinutes()).padStart(2, "0")}`;
       downloadBlob(result.data, `Rekapitulasi_Penjualan_Material_${timestamp}.xlsx`);
     } else {
-      toast?.error("Gagal mengekspor laporan");
+      toast?.error(getReportErrorMessage(result.error, "Gagal mengekspor laporan"));
     }
+  };
+
+  const resetDependentFilters = (): void => {
+    setCustomerIds([]);
+    setVehicleCategoryIds([]);
+    setMaterialIds([]);
+    setPage(1);
   };
 
   return {
@@ -160,9 +168,15 @@ export function useSaleMaterialPresenter(): SaleMaterialPresenterReturn {
     totalCount,
     setPage,
     dateFrom,
-    setDateFrom,
+    setDateFrom: (date: string) => {
+      setDateFrom(date);
+      resetDependentFilters();
+    },
     dateTo,
-    setDateTo,
+    setDateTo: (date: string) => {
+      setDateTo(date);
+      resetDependentFilters();
+    },
     customerIds,
     setCustomerIds: (ids: string[]) => {
       setCustomerIds(ids);

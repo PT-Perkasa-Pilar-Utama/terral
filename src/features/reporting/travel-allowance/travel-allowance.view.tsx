@@ -167,7 +167,7 @@ export default function TravelAllowanceView(): JSX.Element {
           <TableHead>Nama Material</TableHead>
           {showOrigin && <TableHead>Asal</TableHead>}
           {showDestination && <TableHead>Tujuan</TableHead>}
-          <TableHead>Uang Jalan</TableHead>
+          <TableHead className="text-right">Uang Jalan</TableHead>
         </TableRow>
       }
       tableBody={data.map((row, index) => (
@@ -183,7 +183,9 @@ export default function TravelAllowanceView(): JSX.Element {
           <TableCell>{row.nama_material}</TableCell>
           {showOrigin && <TableCell>{row.asal}</TableCell>}
           {showDestination && <TableCell>{row.tujuan}</TableCell>}
-          <TableCell className="font-medium">{formatCurrency(Number(row.uang_jalan))}</TableCell>
+          <TableCell className="font-medium text-right">
+            {formatCurrency(Number(row.uang_jalan))}
+          </TableCell>
         </TableRow>
       ))}
       totalsRow={
@@ -191,7 +193,7 @@ export default function TravelAllowanceView(): JSX.Element {
           <TableCell colSpan={totalsLabelColSpan} className="text-left font-bold">
             TOTAL
           </TableCell>
-          <TableCell className="font-bold">
+          <TableCell className="font-bold text-right">
             {totals ? formatCurrency(Number(totals.uang_jalan)) : "-"}
           </TableCell>
         </TableRow>
