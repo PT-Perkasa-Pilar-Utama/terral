@@ -18,7 +18,7 @@ export { EXPORT_RATE_LIMIT_MAX, EXPORT_RATE_LIMIT_WINDOW_SECONDS } from "@/lib/r
 export const QUANTITY_TYPE_LABELS: Record<"loading" | "unloading" | "all", string> = {
   loading: "QTY LOADING",
   unloading: "QTY UNLOADING",
-  all: "QTY LOADING / QTY UNLOADING / SEMUA JENIS",
+  all: "SEMUA JENIS",
 };
 
 type EntityFilterKey =
@@ -31,7 +31,7 @@ type EntityFilterKey =
   | "material_id";
 
 // `allValue` is the text shown when the filter has no selection, mirroring
-// the client template ("BEBERAPA / SEMUA PEMASOK", "BEBERAPA / SEMUA ASAL", ...).
+// the client template ("SEMUA PEMASOK", "SEMUA ASAL", ...).
 type FilterDef =
   | { kind: "date"; label: string }
   | { kind: "quantity_type"; label: string }
@@ -54,44 +54,39 @@ function entityFilter(
   return { kind: "entity", key, label, entityType, allValue };
 }
 
-const ORIGIN_FILTER = entityFilter("origin_id", "Lokasi Asal", "origin", "BEBERAPA / SEMUA ASAL");
+const ORIGIN_FILTER = entityFilter("origin_id", "Lokasi Asal", "origin", "SEMUA ASAL");
 const DESTINATION_FILTER = entityFilter(
   "destination_id",
   "Lokasi Tujuan",
   "destination",
-  "BEBERAPA / SEMUA TUJUAN",
+  "SEMUA TUJUAN",
 );
 const VEHICLE_CATEGORY_FILTER = entityFilter(
   "vehicle_category_id",
   "Jenis Kendaraan",
   "vehicle_category",
-  "BEBERAPA / SEMUA JENIS",
+  "SEMUA JENIS",
 );
-const MATERIAL_FILTER = entityFilter(
-  "material_id",
-  "Nama Material",
-  "material",
-  "BEBERAPA / SEMUA MATERIAL",
-);
+const MATERIAL_FILTER = entityFilter("material_id", "Nama Material", "material", "SEMUA MATERIAL");
 const CUSTOMER_FILTER = entityFilter(
   "customer_id",
   "Nama Pelanggan",
   "customer",
-  "BEBERAPA / SEMUA PELANGGAN",
+  "SEMUA PELANGGAN",
 );
 
 // Filter rows in the order the client template lists them per sheet.
 export const REPORT_FILTER_DEFS: Record<ReportType, FilterDef[]> = {
   "purchase-haulage": [
     DATE_FILTER,
-    entityFilter("supplier_id", "Nama Pemasok", "supplier", "BEBERAPA / SEMUA PEMASOK"),
+    entityFilter("supplier_id", "Nama Pemasok", "supplier", "SEMUA PEMASOK"),
     ORIGIN_FILTER,
     DESTINATION_FILTER,
     VEHICLE_CATEGORY_FILTER,
   ],
   "purchase-material": [
     DATE_FILTER,
-    entityFilter("origin_id", "Nama Pemasok", "origin", "BEBERAPA / SEMUA PEMASOK"),
+    entityFilter("origin_id", "Nama Pemasok", "origin", "SEMUA PEMASOK"),
     MATERIAL_FILTER,
   ],
   "sale-material": [DATE_FILTER, CUSTOMER_FILTER, VEHICLE_CATEGORY_FILTER, MATERIAL_FILTER],
@@ -105,7 +100,7 @@ export const REPORT_FILTER_DEFS: Record<ReportType, FilterDef[]> = {
   ],
   "travel-allowance": [
     DATE_FILTER,
-    entityFilter("driver_id", "Nama Sopir", "driver", "BEBERAPA / SEMUA SOPIR"),
+    entityFilter("driver_id", "Nama Sopir", "driver", "SEMUA SOPIR"),
     VEHICLE_CATEGORY_FILTER,
     ORIGIN_FILTER,
     DESTINATION_FILTER,
