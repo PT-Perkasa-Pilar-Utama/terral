@@ -21,10 +21,11 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   /* Retry on CI only */
   retries: process.env.CI ? 2 : 0,
-  /* 2 workers on CI: the 3 independent setup logins (auth.setup.ts) run
-   * concurrently instead of serially. Capped at 2 (not full fullyParallel)
-   * to leave headroom for the webServer's own Next.js dev compile. */
-  workers: process.env.CI ? 2 : undefined,
+  /* Opt out of parallel tests on CI. Tried workers: 2 to run the 3
+   * independent setup logins concurrently, but it made the super_admin
+   * login flaky (likely racing the dev server's on-demand webpack compile
+   * of /login) and the retry wiped out the time saved — not worth it. */
+  workers: process.env.CI ? 1 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: "html",
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
