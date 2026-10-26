@@ -1,9 +1,12 @@
 import { db } from "@/db/client";
 import { workOrders, workOrderVolumes, vehicles, customers, materials } from "@/db/schema";
-import { eq, and, gte, lte, inArray, sql, asc } from "drizzle-orm";
+import { eq, and, gte, lte, inArray, sql } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
+import { REPORT_PAGE_SIZE } from "../reporting.schema";
 import type { SaleMaterialQueryInput } from "../sale-material/sale-material.schema";
+import { saleMaterialCascade } from "../reporting-cascade";
 import type { QueryClient } from "./types";
+import { REPORT_ROW_ORDER } from "./shared";
 
 export type SaleMaterialDbRow = {
   id: string | null;
@@ -22,13 +25,10 @@ export type SaleMaterialAggregates = {
   sumQtyM3: string;
 };
 
-export function buildSaleMaterialConditions(params: {
-  date_from: string;
-  date_to: string;
-  customer_id?: string[] | undefined;
-  vehicle_category_id?: string[] | undefined;
-  material_id?: string[] | undefined;
-}): SQL | undefined {
+export type SaleMaterialFilters = Omit<SaleMaterialQueryInput, "page">;
+
+export function buildSaleMaterialConditions(params: SaleMaterialFilters): SQL | undefined {
+  const cascaded = saleMaterialCascade(params);
   const conditions: SQL[] = [
     eq(workOrders.status, "done"),
     eq(workOrders.orderType, "trucking_material"),
@@ -36,35 +36,17 @@ export function buildSaleMaterialConditions(params: {
     lte(workOrders.orderDate, params.date_to),
   ];
 
-  // Cascading filters: child is only honored when its parent is set
-  // On sale-material, "Nama Pelanggan" (customer_id) gates "Jenis Kendaraan" and "Nama Material"
-  if (params.customer_id && params.customer_id.length > 0) {
-    conditions.push(inArray(workOrders.customerId, params.customer_id));
-
-    if (params.vehicle_category_id && params.vehicle_category_id.length > 0) {
-      conditions.push(inArray(vehicles.vehicleCategoryId, params.vehicle_category_id));
-    }
-
-    if (params.material_id && params.material_id.length > 0) {
-      conditions.push(inArray(workOrders.materialId, params.material_id));
-    }
+  if (cascaded.customer_id) conditions.push(inArray(workOrders.customerId, cascaded.customer_id));
+  if (cascaded.vehicle_category_id) {
+    conditions.push(inArray(vehicles.vehicleCategoryId, cascaded.vehicle_category_id));
   }
+  if (cascaded.material_id) conditions.push(inArray(workOrders.materialId, cascaded.material_id));
 
   return and(...conditions);
 }
 
-export async function findSaleMaterialRows(
-  params: SaleMaterialQueryInput,
-  client: QueryClient = db,
-): Promise<SaleMaterialDbRow[]> {
-  const whereConditions = buildSaleMaterialConditions(params);
-  const orderBy = [asc(workOrders.orderDate), asc(workOrders.id)];
-
-  const page = params.page ?? 1;
-  const limit = 10;
-  const offset = (page - 1) * limit;
-
-  return await client
+function selectSaleMaterialRows(client: QueryClient, whereConditions: SQL | undefined) {
+  return client
     .select({
       id: workOrders.id,
       orderDate: workOrders.orderDate,
@@ -81,13 +63,30 @@ export async function findSaleMaterialRows(
     .leftJoin(materials, eq(workOrders.materialId, materials.id))
     .leftJoin(workOrderVolumes, eq(workOrders.id, workOrderVolumes.workOrderId))
     .where(whereConditions)
-    .orderBy(...orderBy)
-    .limit(limit)
+    .orderBy(...REPORT_ROW_ORDER);
+}
+
+export async function findSaleMaterialRows(
+  params: SaleMaterialQueryInput,
+  client: QueryClient = db,
+): Promise<SaleMaterialDbRow[]> {
+  const offset = ((params.page ?? 1) - 1) * REPORT_PAGE_SIZE;
+
+  return await selectSaleMaterialRows(client, buildSaleMaterialConditions(params))
+    .limit(REPORT_PAGE_SIZE)
     .offset(offset);
 }
 
+/** Every matching row, unpaged. Used by the export. */
+export async function findAllSaleMaterialRows(
+  params: SaleMaterialFilters,
+  client: QueryClient = db,
+): Promise<SaleMaterialDbRow[]> {
+  return await selectSaleMaterialRows(client, buildSaleMaterialConditions(params));
+}
+
 export async function countAndSumSaleMaterial(
-  params: SaleMaterialQueryInput,
+  params: SaleMaterialFilters,
   client: QueryClient = db,
 ): Promise<SaleMaterialAggregates> {
   const whereConditions = buildSaleMaterialConditions(params);

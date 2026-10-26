@@ -1,10 +1,11 @@
 import { REPORT_TYPES } from "../reporting.schema";
 import type { ReportType } from "../reporting.schema";
+import type { EntityNameKind } from "../reporting-repository-impl/entity-names.queries";
 
 export { REPORT_TYPES };
 export type { ReportType };
 
-export const REPORT_PAGE_NAMES: Record<ReportType, string> = {
+const REPORT_PAGE_NAMES: Record<ReportType, string> = {
   "purchase-haulage": "Pembelian_Jasa_Angkut_Kendaraan_Eksternal",
   "purchase-material": "Pembelian_Material",
   "sale-material": "Penjualan_Material",
@@ -12,96 +13,103 @@ export const REPORT_PAGE_NAMES: Record<ReportType, string> = {
   "travel-allowance": "Uang_Jalan",
 };
 
-export const REPORT_TITLES: Record<ReportType, string> = {
-  "purchase-haulage": "REKAPITULASI PEMBELIAN JASA ANGKUT KENDARAAN EKSTERNAL",
-  "purchase-material": "REKAPITULASI PEMBELIAN MATERIAL",
-  "sale-material": "REKAPITULASI PENJUALAN MATERIAL",
-  "sale-haulage": "REKAPITULASI PENJUALAN JASA ANGKUT",
-  "travel-allowance": "REKAPITULASI UANG JALAN",
-};
+export const EXPORT_RATE_LIMIT_MAX = 5;
+export const EXPORT_RATE_LIMIT_WINDOW_SECONDS = 60;
 
-export const REPORT_COLUMN_HEADER_LABELS: Record<string, string> = {
-  no: "NO",
-  tanggal: "TANGGAL",
-  nama_pemasok: "NAMA PEMASOK",
-  nama_pelanggan: "NAMA PELANGGAN",
-  nama_sopir: "NAMA SOPIR",
-  asal: "ASAL",
-  tujuan: "TUJUAN",
-  no_do_bds: "NO. DO BDS",
-  no_sj_bds: "NO. S/J BDS",
-  nopol: "NOPOL",
-  jenis_kendaraan: "JENIS KENDARAAN",
-  nama_material: "NAMA MATERIAL",
-  qty_ton: "QTY (TON)",
-  qty_m3: "QTY (M3)",
-  qty_loading_ton: "QTY LOADING (TON)",
-  qty_loading_m3: "QTY LOADING (M3)",
-  qty_unloading_ton: "QTY UNLOADING (TON)",
-  qty_unloading_m3: "QTY UNLOADING (M3)",
-  selisih_ton: "SELISIH (TON)",
-  selisih_m3: "SELISIH (M3)",
-  harsat: "HARSAT",
-  dpp: "DPP",
-  ppn: "PPN",
-  total: "TOTAL",
-  uang_jalan: "UANG JALAN",
-};
-
-export const QUANTITY_TYPE_LABELS: Record<string, string> = {
+export const QUANTITY_TYPE_LABELS: Record<"loading" | "unloading" | "all", string> = {
   loading: "QTY LOADING",
   unloading: "QTY UNLOADING",
-  all: "Semua",
+  all: "QTY LOADING / QTY UNLOADING / SEMUA JENIS",
 };
 
-export type FilterEntityKey =
-  | "supplier"
-  | "customer"
-  | "driver"
-  | "origin"
-  | "destination"
-  | "vehicle_category"
-  | "material";
+type EntityFilterKey =
+  | "supplier_id"
+  | "customer_id"
+  | "driver_id"
+  | "origin_id"
+  | "destination_id"
+  | "vehicle_category_id"
+  | "material_id";
 
-export type FilterDef = {
-  key: string;
-  label: string;
-  entityType?: FilterEntityKey | undefined;
-};
+// `allValue` is the text shown when the filter has no selection, mirroring
+// the client template ("BEBERAPA / SEMUA PEMASOK", "BEBERAPA / SEMUA ASAL", ...).
+type FilterDef =
+  | { kind: "date"; label: string }
+  | { kind: "quantity_type"; label: string }
+  | {
+      kind: "entity";
+      key: EntityFilterKey;
+      label: string;
+      entityType: EntityNameKind;
+      allValue: string;
+    };
 
+const DATE_FILTER: FilterDef = { kind: "date", label: "Tanggal" };
+
+function entityFilter(
+  key: EntityFilterKey,
+  label: string,
+  entityType: EntityNameKind,
+  allValue: string,
+): FilterDef {
+  return { kind: "entity", key, label, entityType, allValue };
+}
+
+const ORIGIN_FILTER = entityFilter("origin_id", "Lokasi Asal", "origin", "BEBERAPA / SEMUA ASAL");
+const DESTINATION_FILTER = entityFilter(
+  "destination_id",
+  "Lokasi Tujuan",
+  "destination",
+  "BEBERAPA / SEMUA TUJUAN",
+);
+const VEHICLE_CATEGORY_FILTER = entityFilter(
+  "vehicle_category_id",
+  "Jenis Kendaraan",
+  "vehicle_category",
+  "BEBERAPA / SEMUA JENIS",
+);
+const MATERIAL_FILTER = entityFilter(
+  "material_id",
+  "Nama Material",
+  "material",
+  "BEBERAPA / SEMUA MATERIAL",
+);
+const CUSTOMER_FILTER = entityFilter(
+  "customer_id",
+  "Nama Pelanggan",
+  "customer",
+  "BEBERAPA / SEMUA PELANGGAN",
+);
+
+// Filter rows in the order the client template lists them per sheet.
 export const REPORT_FILTER_DEFS: Record<ReportType, FilterDef[]> = {
   "purchase-haulage": [
-    { key: "date", label: "Tanggal" },
-    { key: "supplier_id", label: "Nama Pemasok", entityType: "supplier" },
-    { key: "origin_id", label: "Lokasi Asal", entityType: "origin" },
-    { key: "destination_id", label: "Lokasi Tujuan", entityType: "destination" },
-    { key: "vehicle_category_id", label: "Jenis Kendaraan", entityType: "vehicle_category" },
+    DATE_FILTER,
+    entityFilter("supplier_id", "Nama Pemasok", "supplier", "BEBERAPA / SEMUA PEMASOK"),
+    ORIGIN_FILTER,
+    DESTINATION_FILTER,
+    VEHICLE_CATEGORY_FILTER,
   ],
   "purchase-material": [
-    { key: "date", label: "Tanggal" },
-    { key: "origin_id", label: "Nama Pemasok", entityType: "origin" },
-    { key: "material_id", label: "Nama Material", entityType: "material" },
+    DATE_FILTER,
+    entityFilter("origin_id", "Nama Pemasok", "origin", "BEBERAPA / SEMUA PEMASOK"),
+    MATERIAL_FILTER,
   ],
-  "sale-material": [
-    { key: "date", label: "Tanggal" },
-    { key: "customer_id", label: "Nama Pelanggan", entityType: "customer" },
-    { key: "vehicle_category_id", label: "Jenis Kendaraan", entityType: "vehicle_category" },
-    { key: "material_id", label: "Nama Material", entityType: "material" },
-  ],
+  "sale-material": [DATE_FILTER, CUSTOMER_FILTER, MATERIAL_FILTER, VEHICLE_CATEGORY_FILTER],
   "sale-haulage": [
-    { key: "date", label: "Tanggal" },
-    { key: "customer_id", label: "Nama Pelanggan", entityType: "customer" },
-    { key: "origin_id", label: "Lokasi Asal", entityType: "origin" },
-    { key: "destination_id", label: "Lokasi Tujuan", entityType: "destination" },
-    { key: "vehicle_category_id", label: "Jenis Kendaraan", entityType: "vehicle_category" },
-    { key: "quantity_type", label: "Jenis Kuantitas" },
+    DATE_FILTER,
+    CUSTOMER_FILTER,
+    ORIGIN_FILTER,
+    DESTINATION_FILTER,
+    VEHICLE_CATEGORY_FILTER,
+    { kind: "quantity_type", label: "Jenis Kuantitas" },
   ],
   "travel-allowance": [
-    { key: "date", label: "Tanggal" },
-    { key: "driver_id", label: "Nama Sopir", entityType: "driver" },
-    { key: "vehicle_category_id", label: "Jenis Kendaraan", entityType: "vehicle_category" },
-    { key: "origin_id", label: "Lokasi Asal", entityType: "origin" },
-    { key: "destination_id", label: "Lokasi Tujuan", entityType: "destination" },
+    DATE_FILTER,
+    entityFilter("driver_id", "Nama Sopir", "driver", "BEBERAPA / SEMUA SOPIR"),
+    VEHICLE_CATEGORY_FILTER,
+    ORIGIN_FILTER,
+    DESTINATION_FILTER,
   ],
 };
 

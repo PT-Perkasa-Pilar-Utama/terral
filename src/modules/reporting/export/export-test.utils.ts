@@ -1,23 +1,19 @@
 import ExcelJS from "exceljs";
+import type { Worksheet } from "exceljs";
 
-export async function parseSheetContent(buffer: Buffer): Promise<{
-  sheetName: string;
-  rows: string[][];
-}> {
+export async function loadFirstSheet(buffer: Buffer): Promise<Worksheet> {
   const wb = new ExcelJS.Workbook();
   // @ts-expect-error bun-types and node buffer declaration compatibility
   await wb.xlsx.load(buffer);
   const ws = wb.worksheets[0];
   if (!ws) throw new Error("No worksheet found");
+  return ws;
+}
 
-  const rows: string[][] = [];
-  ws.eachRow({ includeEmpty: false }, (row) => {
-    const rowValues: string[] = [];
-    row.eachCell({ includeEmpty: true }, (cell) => {
-      rowValues.push(cell.value !== null && cell.value !== undefined ? String(cell.value) : "");
-    });
-    rows.push(rowValues);
+export function rowTexts(ws: Worksheet, rowNumber: number): string[] {
+  const values: string[] = [];
+  ws.getRow(rowNumber).eachCell({ includeEmpty: false }, (cell) => {
+    values.push(cell.text);
   });
-
-  return { sheetName: ws.name, rows };
+  return values;
 }

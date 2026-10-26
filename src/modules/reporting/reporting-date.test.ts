@@ -29,6 +29,18 @@ describe("Reporting: Date Window Validation", () => {
     }).not.toThrow();
   });
 
+  it("accepts a window that starts exactly 62 days before today (AC-R03.02)", () => {
+    expect(() => {
+      validateDateWindow("2026-08-15", "2026-10-15", "2026-10-16");
+    }).not.toThrow();
+  });
+
+  it("throws ValidationError when date_to is in the future", () => {
+    expect(() => {
+      validateDateWindow("2026-10-10", "2026-10-20", "2026-10-19");
+    }).toThrow(new ValidationError("Tanggal akhir tidak boleh melebihi hari ini"));
+  });
+
   it("accepts single day range where date_from equals date_to (AC-R09.04)", () => {
     expect(() => {
       validateDateWindow("2026-10-15", "2026-10-15", "2026-10-19");

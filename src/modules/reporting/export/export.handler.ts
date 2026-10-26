@@ -1,12 +1,12 @@
 import type { NextRequest } from "next/server";
-import { RateLimitedError, ValidationError } from "@/lib/errors";
-import { redis } from "@/lib/redis";
-import { logger } from "@/lib/logger";
+import { ValidationError } from "@/lib/errors";
+import { enforceRateLimit } from "@/lib/rate-limit";
+import { ipFromRequest } from "@/lib/http";
 import type { AuthUser } from "@/middleware/auth";
 import type { RouteContext } from "@/middleware/rbac";
 import { reportTypeSchema, reportingExportQuerySchema } from "./export.schema";
+import { EXPORT_RATE_LIMIT_MAX, EXPORT_RATE_LIMIT_WINDOW_SECONDS } from "./export.constants";
 import { reportingExportService } from "./export.service";
-import { validateDateWindow } from "../reporting-date";
 
 /**
  * Handle GET /api/v1/reporting/{report}/export
@@ -26,7 +26,7 @@ export async function reportingExportHandler(
 
   const { searchParams } = new URL(req.url);
 
-  // Extract query parameters, supporting multi-values and bracket suffixes like `supplier_id[]`
+  // Repeated keys become arrays; bracket suffixes like `supplier_id[]` are normalised.
   const rawQuery: Record<string, unknown> = {};
   for (const key of searchParams.keys()) {
     const normalizedKey = key.endsWith("[]") ? key.slice(0, -2) : key;
@@ -50,39 +50,18 @@ export async function reportingExportHandler(
     throw new ValidationError("Data filter tidak valid", details);
   }
 
-  // Report-specific validation rules
-  if (parsedQuery.data.quantity_type && parsedReport.data !== "sale-haulage") {
-    throw new ValidationError("Jenis kuantitas hanya berlaku untuk laporan penjualan jasa angkut");
-  }
-
-  // Validate 62-day date window
-  validateDateWindow(parsedQuery.data.date_from, parsedQuery.data.date_to);
-
-  const actorId = user.id;
-  const ipAddress = req.headers.get("x-forwarded-for") ?? null;
-
-  // Rate Limiting: max 5 exports per minute per user (reusing Audit pattern)
-  try {
-    const redisKey = `rate-limit:reporting-export:${actorId}`;
-    const count = await redis.incr(redisKey);
-    if (count === 1) {
-      await redis.expire(redisKey, 60);
-    }
-    if (count > 5) {
-      throw new RateLimitedError("Ekspor terlalu sering. Maksimal 5 kali per menit.");
-    }
-  } catch (redisErr) {
-    if (redisErr instanceof RateLimitedError) {
-      throw redisErr;
-    }
-    logger.warn({ err: redisErr }, "Redis rate limiting failed. Bypassing.");
-  }
+  await enforceRateLimit({
+    key: `rate-limit:reporting-export:${user.id}`,
+    maxRequests: EXPORT_RATE_LIMIT_MAX,
+    windowSeconds: EXPORT_RATE_LIMIT_WINDOW_SECONDS,
+    message: `Ekspor terlalu sering. Maksimal ${EXPORT_RATE_LIMIT_MAX} kali per menit.`,
+  });
 
   const { buffer, filename, row_count } = await reportingExportService({
     ...parsedQuery.data,
     report: parsedReport.data,
-    actorId,
-    ipAddress,
+    actorId: user.id,
+    ipAddress: ipFromRequest(req) || null,
   });
 
   return new Response(new Uint8Array(buffer), {

@@ -1,6 +1,10 @@
 import { ValidationError } from "@/lib/errors";
 
 const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+const MONTHS_PER_YEAR = 12;
+const DAYS_PER_MONTH_MAX = 31;
+export const REPORT_MAX_WINDOW_DAYS = 62;
 
 export function getTodayInJakarta(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
@@ -20,9 +24,9 @@ export function parseUtcDate(dateStr: string): Date {
     Number.isNaN(month) ||
     Number.isNaN(day) ||
     month < 1 ||
-    month > 12 ||
+    month > MONTHS_PER_YEAR ||
     day < 1 ||
-    day > 31
+    day > DAYS_PER_MONTH_MAX
   ) {
     throw new ValidationError("Format tanggal tidak valid (harus YYYY-MM-DD)");
   }
@@ -43,7 +47,7 @@ export function daysBetween(fromStr: string, toStr: string): number {
   const from = parseUtcDate(fromStr);
   const to = parseUtcDate(toStr);
   const diffMs = to.getTime() - from.getTime();
-  return Math.round(diffMs / (1000 * 60 * 60 * 24));
+  return Math.round(diffMs / MS_PER_DAY);
 }
 
 /**
@@ -67,12 +71,19 @@ export function validateDateWindow(
     throw new ValidationError("Tanggal akhir tidak boleh lebih awal dari tanggal awal");
   }
 
-  if (spanDays > 62) {
-    throw new ValidationError("Rentang tanggal maksimal 62 hari");
+  if (spanDays > REPORT_MAX_WINDOW_DAYS) {
+    throw new ValidationError(`Rentang tanggal maksimal ${REPORT_MAX_WINDOW_DAYS} hari`);
+  }
+
+  // The date picker only enables the last 62 days, so a window cannot end in the future.
+  if (daysBetween(referenceToday, dateTo) > 0) {
+    throw new ValidationError("Tanggal akhir tidak boleh melebihi hari ini");
   }
 
   const daysFromToday = daysBetween(dateFrom, referenceToday);
-  if (daysFromToday > 62) {
-    throw new ValidationError("Tanggal awal tidak boleh lebih dari 62 hari yang lalu");
+  if (daysFromToday > REPORT_MAX_WINDOW_DAYS) {
+    throw new ValidationError(
+      `Tanggal awal tidak boleh lebih dari ${REPORT_MAX_WINDOW_DAYS} hari yang lalu`,
+    );
   }
 }

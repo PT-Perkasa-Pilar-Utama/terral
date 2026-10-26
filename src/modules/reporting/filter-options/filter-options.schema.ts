@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { REPORT_TYPES } from "../reporting.schema";
+import { REPORT_TYPES, uuidArrayTransform } from "../reporting.schema";
 import type { ReportType } from "../reporting.schema";
 
 export { REPORT_TYPES };
@@ -66,25 +66,6 @@ export const REQUIRED_ANCESTORS_PER_REPORT_FILTER: Record<
     destination: ["driver_id", "origin_id"],
   },
 };
-
-const uuidArrayTransform = z
-  .union([z.string(), z.array(z.string())])
-  .transform((val): string[] => {
-    if (Array.isArray(val)) {
-      return val.flatMap((v) =>
-        v
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean),
-      );
-    }
-    return val
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean);
-  })
-  .pipe(z.array(z.string().uuid()))
-  .optional();
 
 export const filterOptionsQuerySchema = z.object({
   filter: z.enum(FILTER_TYPES, {

@@ -1,24 +1,19 @@
-import ExcelJS from "exceljs";
 import { db } from "@/db/client";
+import { ValidationError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
-import { validateDateWindow, getTodayInJakarta } from "../reporting-date";
-import {
-  REPORT_TITLES,
-  REPORT_COLUMN_HEADER_LABELS,
-  REPORT_FILTER_DEFS,
-  QUANTITY_TYPE_LABELS,
-  getReportExportFilename,
-} from "./export.constants";
-import type { ReportingExportServiceInput } from "./export.schema";
-import { computeExportVisibleColumns } from "./export-columns";
-import { resolveFilterEntityNames } from "./export-entity.queries";
-import {
-  fetchPurchaseHaulageExportRows,
-  fetchPurchaseMaterialExportRows,
-  fetchSaleMaterialExportRows,
-  fetchSaleHaulageExportRows,
-  fetchTravelAllowanceExportRows,
-} from "./export.queries";
+import { validateDateWindow } from "../reporting-date";
+import { cascadeEntityFilters } from "../reporting-cascade";
+import { reportingRepository } from "../reporting.repository";
+import { computePurchaseHaulageVisibleColumns } from "../purchase-haulage/purchase-haulage.service";
+import { computePurchaseMaterialVisibleColumns } from "../purchase-material/purchase-material.service";
+import { computeSaleHaulageVisibleColumns } from "../sale-haulage/sale-haulage.service";
+import { computeSaleMaterialVisibleColumns } from "../sale-material/sale-material.service";
+import { computeTravelAllowanceVisibleColumns } from "../travel-allowance/travel-allowance.service";
+import { getReportExportFilename } from "./export.constants";
+import type { ReportType } from "./export.constants";
+import type { ReportingExportQuery, ReportingExportServiceInput } from "./export.schema";
+import { buildExportFilterLines } from "./export-filter-lines";
+import { REPORT_LAYOUTS } from "./export-layouts";
 import {
   mapPurchaseHaulageRows,
   mapPurchaseMaterialRows,
@@ -26,108 +21,77 @@ import {
   mapSaleHaulageRows,
   mapTravelAllowanceRows,
 } from "./export-mappers";
-import type { MappedExportResult } from "./export-mappers";
+import { renderReportWorkbook } from "./export-workbook";
+import type { ExportRow } from "./export-workbook.types";
 import type { QueryClient } from "../reporting-repository-impl/types";
 
-function isDefaultDateRange(dateFrom: string, dateTo: string): boolean {
-  const today = getTodayInJakarta();
-  const yearMonth = today.slice(0, 7);
-  const defaultFrom = `${yearMonth}-01`;
-  return dateFrom === defaultFrom && dateTo === today;
+const QUANTITY_TYPE_NOT_APPLICABLE_MESSAGE =
+  "Jenis kuantitas hanya berlaku untuk laporan penjualan jasa angkut";
+
+async function fetchExportRows(
+  input: ReportingExportServiceInput,
+  tx: QueryClient,
+): Promise<ExportRow[]> {
+  switch (input.report) {
+    case "purchase-haulage":
+      return mapPurchaseHaulageRows(
+        await reportingRepository.findAllPurchaseHaulageRows(input, tx),
+      );
+    case "purchase-material":
+      return mapPurchaseMaterialRows(
+        await reportingRepository.findAllPurchaseMaterialRows(input, tx),
+      );
+    case "sale-material":
+      return mapSaleMaterialRows(await reportingRepository.findAllSaleMaterialRows(input, tx));
+    case "sale-haulage":
+      return mapSaleHaulageRows(await reportingRepository.findAllSaleHaulageRows(input, tx));
+    case "travel-allowance":
+      return mapTravelAllowanceRows(
+        await reportingRepository.findAllTravelAllowanceRows(input, tx),
+      );
+  }
+}
+
+// Same auto-hide rules the list endpoints use, so both show the same columns.
+function computeVisibleColumns(report: ReportType, filters: ReportingExportQuery): string[] {
+  switch (report) {
+    case "purchase-haulage":
+      return computePurchaseHaulageVisibleColumns(filters);
+    case "purchase-material":
+      return computePurchaseMaterialVisibleColumns(filters);
+    case "sale-material":
+      return computeSaleMaterialVisibleColumns(filters);
+    case "sale-haulage":
+      return computeSaleHaulageVisibleColumns(filters);
+    case "travel-allowance":
+      return computeTravelAllowanceVisibleColumns(filters);
+  }
 }
 
 export async function reportingExportService(
   input: ReportingExportServiceInput,
 ): Promise<{ buffer: Buffer; filename: string; row_count: number }> {
   validateDateWindow(input.date_from, input.date_to);
+  if (input.quantity_type !== undefined && input.report !== "sale-haulage") {
+    throw new ValidationError(QUANTITY_TYPE_NOT_APPLICABLE_MESSAGE);
+  }
+
+  // The header and hidden columns read the same applied selection as the rows.
+  const filters = { ...input, ...cascadeEntityFilters(input.report, input) };
 
   return await db.transaction(async (tx: QueryClient) => {
-    const visibleColumns = computeExportVisibleColumns(input.report, input);
+    const filterLines = await buildExportFilterLines(input.report, filters, tx);
+    const rows = await fetchExportRows(input, tx);
 
-    // 1. Build filter header lines
-    const filterDefs = REPORT_FILTER_DEFS[input.report];
-    const filterLines: string[] = [];
-
-    for (const def of filterDefs) {
-      if (def.key === "date") {
-        if (isDefaultDateRange(input.date_from, input.date_to)) {
-          filterLines.push("Tanggal : Semua");
-        } else {
-          filterLines.push(`Tanggal : ${input.date_from} s/d ${input.date_to}`);
-        }
-        continue;
-      }
-
-      if (def.key === "quantity_type") {
-        const qtyLabel =
-          input.quantity_type && QUANTITY_TYPE_LABELS[input.quantity_type]
-            ? QUANTITY_TYPE_LABELS[input.quantity_type]
-            : "Semua";
-        filterLines.push(`${def.label} : ${qtyLabel}`);
-        continue;
-      }
-
-      const rawVal = (input as unknown as Record<string, string[] | undefined>)[def.key];
-      if (!rawVal || rawVal.length === 0) {
-        filterLines.push(`${def.label} : Semua`);
-      } else if (def.entityType) {
-        const names = await resolveFilterEntityNames(def.entityType, rawVal, tx);
-        filterLines.push(`${def.label} : ${names.join(", ")}`);
-      }
-    }
-
-    // 2. Fetch rows and map to table rows & totals
-    let mapped: MappedExportResult;
-    switch (input.report) {
-      case "purchase-haulage":
-        mapped = mapPurchaseHaulageRows(await fetchPurchaseHaulageExportRows(input, tx));
-        break;
-      case "purchase-material":
-        mapped = mapPurchaseMaterialRows(await fetchPurchaseMaterialExportRows(input, tx));
-        break;
-      case "sale-material":
-        mapped = mapSaleMaterialRows(await fetchSaleMaterialExportRows(input, tx));
-        break;
-      case "sale-haulage":
-        mapped = mapSaleHaulageRows(await fetchSaleHaulageExportRows(input, tx));
-        break;
-      case "travel-allowance":
-        mapped = mapTravelAllowanceRows(await fetchTravelAllowanceExportRows(input, tx));
-        break;
-    }
-
-    const { tableRows, totalMap } = mapped;
-
-    // 3. Render XLSX with ExcelJS
-    const wb = new ExcelJS.Workbook();
-    const ws = wb.addWorksheet("Rekapitulasi");
-
-    const title1 = ws.addRow(["PT. BANGUN DJAJA SENTOSA"]);
-    title1.font = { bold: true };
-    const title2 = ws.addRow([REPORT_TITLES[input.report]]);
-    title2.font = { bold: true };
-
-    for (const line of filterLines) {
-      ws.addRow([line]);
-    }
-
-    const headerLabels = visibleColumns.map((col) => REPORT_COLUMN_HEADER_LABELS[col] ?? col);
-    const headerRow = ws.addRow(headerLabels);
-    headerRow.font = { bold: true };
-
-    for (const row of tableRows) {
-      const values = visibleColumns.map((col) => row[col] ?? "-");
-      ws.addRow(values);
-    }
-
-    const totalValues = visibleColumns.map((col) => totalMap[col] ?? "");
-    const totalRow = ws.addRow(totalValues);
-    totalRow.font = { bold: true };
-
-    const buffer = Buffer.from(await wb.xlsx.writeBuffer());
+    const buffer = await renderReportWorkbook({
+      layout: REPORT_LAYOUTS[input.report],
+      visibleColumns: computeVisibleColumns(input.report, filters),
+      filterLines,
+      rows,
+    });
     const filename = getReportExportFilename(input.report, input.now ?? new Date());
 
-    // 4. Audit log entry in the same transaction
+    // Audit log entry in the same transaction
     await auditService.log(tx, {
       userId: input.actorId,
       module: "reporting",
@@ -156,7 +120,7 @@ export async function reportingExportService(
     return {
       buffer,
       filename,
-      row_count: tableRows.length,
+      row_count: rows.length,
     };
   });
 }

@@ -1,20 +1,12 @@
 import { db } from "@/db/client";
-import {
-  workOrders,
-  workOrderVolumes,
-  vehicles,
-  customers,
-  locations,
-  materials,
-} from "@/db/schema";
-import { eq, and, gte, lte, inArray, sql, asc } from "drizzle-orm";
+import { workOrders, workOrderVolumes, vehicles, customers, materials } from "@/db/schema";
+import { eq, and, gte, lte, inArray, sql } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
-import { alias } from "drizzle-orm/pg-core";
+import { REPORT_PAGE_SIZE } from "../reporting.schema";
 import type { SaleHaulageQueryInput } from "../sale-haulage/sale-haulage.schema";
+import { saleHaulageCascade } from "../reporting-cascade";
 import type { QueryClient } from "./types";
-
-const originLocation = alias(locations, "origin_location");
-const destinationLocation = alias(locations, "destination_location");
+import { REPORT_ROW_ORDER, destinationLocation, originLocation } from "./shared";
 
 export type SaleHaulageDbRow = {
   id: string | null;
@@ -43,14 +35,10 @@ export type SaleHaulageAggregates = {
   sumSelisihM3: string;
 };
 
-export function buildSaleHaulageConditions(params: {
-  date_from: string;
-  date_to: string;
-  customer_id?: string[] | undefined;
-  origin_id?: string[] | undefined;
-  destination_id?: string[] | undefined;
-  vehicle_category_id?: string[] | undefined;
-}): SQL | undefined {
+export type SaleHaulageFilters = Omit<SaleHaulageQueryInput, "page" | "quantity_type">;
+
+export function buildSaleHaulageConditions(params: SaleHaulageFilters): SQL | undefined {
+  const cascaded = saleHaulageCascade(params);
   const conditions: SQL[] = [
     eq(workOrders.status, "done"),
     eq(workOrders.orderType, "trucking_only"),
@@ -58,38 +46,22 @@ export function buildSaleHaulageConditions(params: {
     lte(workOrders.orderDate, params.date_to),
   ];
 
-  // Cascading chain: customer_id -> origin_id -> destination_id -> vehicle_category_id
-  if (params.customer_id && params.customer_id.length > 0) {
-    conditions.push(inArray(workOrders.customerId, params.customer_id));
-
-    if (params.origin_id && params.origin_id.length > 0) {
-      conditions.push(inArray(workOrders.originLocationId, params.origin_id));
-
-      if (params.destination_id && params.destination_id.length > 0) {
-        conditions.push(inArray(workOrders.destinationLocationId, params.destination_id));
-
-        if (params.vehicle_category_id && params.vehicle_category_id.length > 0) {
-          conditions.push(inArray(vehicles.vehicleCategoryId, params.vehicle_category_id));
-        }
-      }
-    }
+  if (cascaded.customer_id) conditions.push(inArray(workOrders.customerId, cascaded.customer_id));
+  if (cascaded.origin_id) {
+    conditions.push(inArray(workOrders.originLocationId, cascaded.origin_id));
+  }
+  if (cascaded.destination_id) {
+    conditions.push(inArray(workOrders.destinationLocationId, cascaded.destination_id));
+  }
+  if (cascaded.vehicle_category_id) {
+    conditions.push(inArray(vehicles.vehicleCategoryId, cascaded.vehicle_category_id));
   }
 
   return and(...conditions);
 }
 
-export async function findSaleHaulageRows(
-  params: SaleHaulageQueryInput,
-  client: QueryClient = db,
-): Promise<SaleHaulageDbRow[]> {
-  const whereConditions = buildSaleHaulageConditions(params);
-  const orderBy = [asc(workOrders.orderDate), asc(workOrders.id)];
-
-  const page = params.page ?? 1;
-  const limit = 10;
-  const offset = (page - 1) * limit;
-
-  return await client
+function selectSaleHaulageRows(client: QueryClient, whereConditions: SQL | undefined) {
+  return client
     .select({
       id: workOrders.id,
       orderDate: workOrders.orderDate,
@@ -114,13 +86,30 @@ export async function findSaleHaulageRows(
     .leftJoin(materials, eq(workOrders.materialId, materials.id))
     .leftJoin(workOrderVolumes, eq(workOrders.id, workOrderVolumes.workOrderId))
     .where(whereConditions)
-    .orderBy(...orderBy)
-    .limit(limit)
+    .orderBy(...REPORT_ROW_ORDER);
+}
+
+export async function findSaleHaulageRows(
+  params: SaleHaulageQueryInput,
+  client: QueryClient = db,
+): Promise<SaleHaulageDbRow[]> {
+  const offset = ((params.page ?? 1) - 1) * REPORT_PAGE_SIZE;
+
+  return await selectSaleHaulageRows(client, buildSaleHaulageConditions(params))
+    .limit(REPORT_PAGE_SIZE)
     .offset(offset);
 }
 
+/** Every matching row, unpaged. Used by the export. */
+export async function findAllSaleHaulageRows(
+  params: SaleHaulageFilters,
+  client: QueryClient = db,
+): Promise<SaleHaulageDbRow[]> {
+  return await selectSaleHaulageRows(client, buildSaleHaulageConditions(params));
+}
+
 export async function countAndSumSaleHaulage(
-  params: SaleHaulageQueryInput,
+  params: SaleHaulageFilters,
   client: QueryClient = db,
 ): Promise<SaleHaulageAggregates> {
   const whereConditions = buildSaleHaulageConditions(params);
