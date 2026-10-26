@@ -26,8 +26,9 @@ export function displayName(value: string | null): string {
 
 // The stored volume difference is unloading - loading (AC-08.05), but the
 // report column is headed "SELISIH LOAD - UNLOAD" and the client template
-// shows loading - unloading, so the export flips the sign. `0 - n` keeps a
-// zero difference as +0 instead of -0.
+// shows loading - unloading, so the export flips the sign (approved TL
+// decision in PR #303; see 06-data-model.md §6.8). `0 - n` keeps a zero
+// difference as +0 instead of -0.
 function loadMinusUnload(storedDifference: string | null): number | null {
   const parsed = toNumberOrNull(storedDifference);
   return parsed === null ? null : 0 - parsed;

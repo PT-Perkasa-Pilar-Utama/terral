@@ -60,7 +60,7 @@ const PURCHASE_MATERIAL_PLACEMENT = {
 const PURCHASE_HAULAGE: ReportLayout = {
   ...DEFAULT_PLACEMENT,
   sheetName: "Rekap Pembelian Jasa Angkut",
-  title: "REKAPITULASI PEMBELIAN JASA ANGKUTAN KENDARAAN EKSTERNAL",
+  title: "REKAPITULASI PEMBELIAN JASA ANGKUT KENDARAAN EKSTERNAL",
   totalAlign: "center",
   columns: [
     noColumn(),

@@ -3,11 +3,12 @@ import { exportService } from "./export.service";
 import { auditExportRequestSchema } from "./export.schema";
 import { ValidationError } from "@/lib/errors";
 import { ipFromRequest } from "@/lib/http";
-import { enforceRateLimit } from "@/lib/rate-limit";
+import {
+  enforceRateLimit,
+  EXPORT_RATE_LIMIT_MAX,
+  EXPORT_RATE_LIMIT_WINDOW_SECONDS,
+} from "@/lib/rate-limit";
 import type { AuthUser } from "@/middleware/auth";
-
-const AUDIT_EXPORT_RATE_LIMIT_MAX = 5;
-const AUDIT_EXPORT_RATE_LIMIT_WINDOW_SECONDS = 60;
 
 /**
  * Handle POST /audit/export requests to export audit logs as XLSX.
@@ -38,9 +39,9 @@ export async function exportHandler(req: NextRequest, user: AuthUser): Promise<R
   // Rate Limiting: max 5 exports per minute per user
   await enforceRateLimit({
     key: `rate-limit:audit-export:${actorId}`,
-    maxRequests: AUDIT_EXPORT_RATE_LIMIT_MAX,
-    windowSeconds: AUDIT_EXPORT_RATE_LIMIT_WINDOW_SECONDS,
-    message: `Ekspor terlalu sering. Maksimal ${AUDIT_EXPORT_RATE_LIMIT_MAX} kali per menit.`,
+    maxRequests: EXPORT_RATE_LIMIT_MAX,
+    windowSeconds: EXPORT_RATE_LIMIT_WINDOW_SECONDS,
+    message: `Ekspor terlalu sering. Maksimal ${EXPORT_RATE_LIMIT_MAX} kali per menit.`,
   });
 
   const { buffer, row_count } = await exportService({

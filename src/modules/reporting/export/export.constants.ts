@@ -13,8 +13,7 @@ const REPORT_PAGE_NAMES: Record<ReportType, string> = {
   "travel-allowance": "Uang_Jalan",
 };
 
-export const EXPORT_RATE_LIMIT_MAX = 5;
-export const EXPORT_RATE_LIMIT_WINDOW_SECONDS = 60;
+export { EXPORT_RATE_LIMIT_MAX, EXPORT_RATE_LIMIT_WINDOW_SECONDS } from "@/lib/rate-limit";
 
 export const QUANTITY_TYPE_LABELS: Record<"loading" | "unloading" | "all", string> = {
   loading: "QTY LOADING",
@@ -95,7 +94,7 @@ export const REPORT_FILTER_DEFS: Record<ReportType, FilterDef[]> = {
     entityFilter("origin_id", "Nama Pemasok", "origin", "BEBERAPA / SEMUA PEMASOK"),
     MATERIAL_FILTER,
   ],
-  "sale-material": [DATE_FILTER, CUSTOMER_FILTER, MATERIAL_FILTER, VEHICLE_CATEGORY_FILTER],
+  "sale-material": [DATE_FILTER, CUSTOMER_FILTER, VEHICLE_CATEGORY_FILTER, MATERIAL_FILTER],
   "sale-haulage": [
     DATE_FILTER,
     CUSTOMER_FILTER,

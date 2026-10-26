@@ -102,15 +102,15 @@ describe("reportingExportService: sales reports", () => {
     expect(ws.getCell("M16").numFmt).toBe(NUM_FMT.difference);
   });
 
-  it("lists sale-material filters in the template order", async () => {
+  it("lists sale-material filters in AC-R32.02 order", async () => {
     const result = await reportingExportService({ ...BASE_INPUT, report: "sale-material" });
     const ws = await loadFirstSheet(result.buffer);
 
     expect(ws.getCell("A6").value).toBe("Tanggal");
     expect(ws.getCell("A7").value).toBe("Nama Pelanggan");
-    expect(ws.getCell("A8").value).toBe("Nama Material");
-    expect(ws.getCell("A9").value).toBe("Jenis Kendaraan");
-    expect(ws.getCell("D9").value).toBe("BEBERAPA / SEMUA JENIS");
+    expect(ws.getCell("A8").value).toBe("Jenis Kendaraan");
+    expect(ws.getCell("D8").value).toBe("BEBERAPA / SEMUA JENIS");
+    expect(ws.getCell("A9").value).toBe("Nama Material");
   });
 
   it("exports travel-allowance with the UANG JALAN total", async () => {
