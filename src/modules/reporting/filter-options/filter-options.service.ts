@@ -9,8 +9,27 @@ import {
 import type {
   FilterOptionsQueryInput,
   FilterOptionsResponse,
+  FilterParamKey,
   ReportType,
 } from "./filter-options.schema";
+
+// Keeps the selections of the given ancestors and clears every other filter id.
+function scopeToAncestors(
+  params: FilterOptionsQueryInput,
+  ancestors: readonly FilterParamKey[],
+): Pick<FilterOptionsQueryInput, FilterParamKey> {
+  return {
+    supplier_id: ancestors.includes("supplier_id") ? params.supplier_id : undefined,
+    customer_id: ancestors.includes("customer_id") ? params.customer_id : undefined,
+    driver_id: ancestors.includes("driver_id") ? params.driver_id : undefined,
+    origin_id: ancestors.includes("origin_id") ? params.origin_id : undefined,
+    destination_id: ancestors.includes("destination_id") ? params.destination_id : undefined,
+    vehicle_category_id: ancestors.includes("vehicle_category_id")
+      ? params.vehicle_category_id
+      : undefined,
+    material_id: ancestors.includes("material_id") ? params.material_id : undefined,
+  };
+}
 
 /**
  * Service to resolve cascading filter options for reporting dropdowns.
@@ -47,8 +66,11 @@ export async function filterOptionsService(
     };
   }
 
+  // Options narrow only by the parents that gate this filter, so a selection on
+  // an unrelated filter cannot hide valid options.
   const options = await reportingRepository.findFilterOptions({
     ...params,
+    ...scopeToAncestors(params, requiredAncestors),
     report,
   });
 
