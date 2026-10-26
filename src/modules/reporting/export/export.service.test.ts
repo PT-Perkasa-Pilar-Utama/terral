@@ -48,7 +48,7 @@ describe("reportingExportService", () => {
     expect(result.row_count).toBe(1);
     expect(dbState.transactions).toBe(1);
     expect(ws.getCell("D7").value).toBe("01/10/26 - 20/10/26");
-    expect(ws.getCell("D8").value).toBe("BEBERAPA / SEMUA PEMASOK");
+    expect(ws.getCell("D8").value).toBe("SEMUA PEMASOK");
     expect(ws.getCell("C15").value).toBe("TARABATUH MANUNGGAL, PT");
     expect(ws.getCell("I15").value).toBe(35);
     expect(ws.getCell("A17").value).toBe("TOTAL");
@@ -97,7 +97,7 @@ describe("reportingExportService", () => {
     });
     const ws = await loadFirstSheet(result.buffer);
 
-    expect(ws.getCell("D9").value).toBe("BEBERAPA / SEMUA ASAL");
+    expect(ws.getCell("D9").value).toBe("SEMUA ASAL");
     expect(rowTexts(ws, 14)).toContain("ASAL");
   });
 

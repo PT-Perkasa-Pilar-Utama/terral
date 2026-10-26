@@ -109,7 +109,7 @@ describe("reportingExportService: sales reports", () => {
     expect(ws.getCell("A6").value).toBe("Tanggal");
     expect(ws.getCell("A7").value).toBe("Nama Pelanggan");
     expect(ws.getCell("A8").value).toBe("Jenis Kendaraan");
-    expect(ws.getCell("D8").value).toBe("BEBERAPA / SEMUA JENIS");
+    expect(ws.getCell("D8").value).toBe("SEMUA JENIS");
     expect(ws.getCell("A9").value).toBe("Nama Material");
   });
 

@@ -11,10 +11,10 @@ const SALE_HAULAGE_COLUMNS = REPORT_LAYOUTS["sale-haulage"].columns.map((c) => c
 
 const PURCHASE_FILTERS: FilterLine[] = [
   { label: "Tanggal", value: "01/10/26 - 20/10/26" },
-  { label: "Nama Pemasok", value: "BEBERAPA / SEMUA PEMASOK" },
-  { label: "Lokasi Asal", value: "BEBERAPA / SEMUA ASAL" },
-  { label: "Lokasi Tujuan", value: "BEBERAPA / SEMUA TUJUAN" },
-  { label: "Jenis Kendaraan", value: "BEBERAPA / SEMUA JENIS" },
+  { label: "Nama Pemasok", value: "SEMUA PEMASOK" },
+  { label: "Lokasi Asal", value: "SEMUA ASAL" },
+  { label: "Lokasi Tujuan", value: "SEMUA TUJUAN" },
+  { label: "Jenis Kendaraan", value: "SEMUA JENIS" },
 ];
 
 const HAULAGE_ROW: ExportRow = {
@@ -57,7 +57,7 @@ describe("renderReportWorkbook", () => {
     expect(ws.getCell("A7").value).toBe("Tanggal");
     expect(ws.getCell("C7").value).toBe(":");
     expect(ws.getCell("D7").value).toBe("01/10/26 - 20/10/26");
-    expect(ws.getCell("D11").value).toBe("BEBERAPA / SEMUA JENIS");
+    expect(ws.getCell("D11").value).toBe("SEMUA JENIS");
   });
 
   it("writes the styled header row three rows below the last filter", async () => {
@@ -191,8 +191,8 @@ describe("export filter formatting", () => {
   });
 
   it("formats no, one and many selections like the template", () => {
-    expect(formatSelection([], "BEBERAPA / SEMUA PEMASOK")).toBe("BEBERAPA / SEMUA PEMASOK");
-    expect(formatSelection(["BBSR, PT"], "BEBERAPA / SEMUA PEMASOK")).toBe("BBSR, PT (SATU)");
-    expect(formatSelection(["AYUB", "BABAN"], "BEBERAPA / SEMUA SOPIR")).toBe("AYUB, BABAN");
+    expect(formatSelection([], "SEMUA PEMASOK")).toBe("SEMUA PEMASOK");
+    expect(formatSelection(["BBSR, PT"], "SEMUA PEMASOK")).toBe("BBSR, PT (SATU)");
+    expect(formatSelection(["AYUB", "BABAN"], "SEMUA SOPIR")).toBe("AYUB, BABAN");
   });
 });
