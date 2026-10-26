@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, mock } from "bun:test";
+import { describe, it, expect, beforeEach, mock, spyOn } from "bun:test";
 import { NextRequest } from "next/server";
 import { RateLimitedError, ValidationError } from "@/lib/errors";
 import type { AuthUser } from "@/middleware/auth";
@@ -16,6 +16,7 @@ const dbState = fakeDbState;
 mock.module("@/db/client", () => ({ db: createFakeDb(dbState) }));
 
 const { reportingExportHandler } = await import("./export.handler");
+const { auditService } = await import("@/modules/audit/audit.service");
 
 const mockUser: AuthUser = {
   id: "user-uuid-1",
@@ -28,8 +29,11 @@ const VALID_QUERY = "date_from=2026-10-01&date_to=2026-10-20";
 function exportRequest(
   report: string,
   query: string,
+  headers: Record<string, string> = {},
 ): { req: NextRequest; ctx: { params: Promise<{ report: string }> } } {
-  const req = new NextRequest(`http://localhost:3000/api/v1/reporting/${report}/export?${query}`);
+  const req = new NextRequest(`http://localhost:3000/api/v1/reporting/${report}/export?${query}`, {
+    headers,
+  });
   return { req, ctx: { params: Promise.resolve({ report }) } };
 }
 
@@ -87,6 +91,25 @@ describe("reportingExportHandler", () => {
       'filename="Rekapitulasi_Penjualan_Material_',
     );
     expect(response.headers.get("X-Row-Count")).toBe("0");
+  });
+
+  it("passes the first forwarded client IP to the audit entry", async () => {
+    const log = spyOn(auditService, "log");
+    log.mockClear();
+    try {
+      const { req, ctx } = exportRequest("sale-material", VALID_QUERY, {
+        "x-forwarded-for": "10.0.0.7, 10.0.0.1",
+      });
+
+      await reportingExportHandler(req, mockUser, ctx);
+
+      expect(log).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ ipAddress: "10.0.0.7" }),
+      );
+    } finally {
+      log.mockRestore();
+    }
   });
 
   it("still exports when Redis is unavailable for the rate limiter", async () => {
