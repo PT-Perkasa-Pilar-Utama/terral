@@ -26,14 +26,8 @@ export type PurchaseMaterialPresenterReturn = {
   setDateFrom: (date: string) => void;
   dateTo: string;
   setDateTo: (date: string) => void;
-  supplierIds: string[];
-  setSupplierIds: (ids: string[]) => void;
   originIds: string[];
   setOriginIds: (ids: string[]) => void;
-  destinationIds: string[];
-  setDestinationIds: (ids: string[]) => void;
-  vehicleCategoryIds: string[];
-  setVehicleCategoryIds: (ids: string[]) => void;
   materialIds: string[];
   setMaterialIds: (ids: string[]) => void;
   handleExport: () => Promise<void>;
@@ -46,10 +40,7 @@ export function usePurchaseMaterialPresenter(): PurchaseMaterialPresenterReturn 
   const [dateFrom, setDateFrom] = useState<string>(() => defaultDates.dateFrom);
   const [dateTo, setDateTo] = useState<string>(() => defaultDates.dateTo);
 
-  const [supplierIds, setSupplierIds] = useState<string[]>([]);
   const [originIds, setOriginIds] = useState<string[]>([]);
-  const [destinationIds, setDestinationIds] = useState<string[]>([]);
-  const [vehicleCategoryIds, setVehicleCategoryIds] = useState<string[]>([]);
   const [materialIds, setMaterialIds] = useState<string[]>([]);
 
   const [page, setPage] = useState(1);
@@ -87,10 +78,7 @@ export function usePurchaseMaterialPresenter(): PurchaseMaterialPresenterReturn 
     const result = await purchaseMaterialApi.getReport({
       date_from: safeDateFrom,
       date_to: safeDateTo,
-      ...(supplierIds.length > 0 ? { supplier_id: supplierIds } : {}),
       ...(originIds.length > 0 ? { origin_id: originIds } : {}),
-      ...(destinationIds.length > 0 ? { destination_id: destinationIds } : {}),
-      ...(vehicleCategoryIds.length > 0 ? { vehicle_category_id: vehicleCategoryIds } : {}),
       ...(materialIds.length > 0 ? { material_id: materialIds } : {}),
       page,
     });
@@ -104,17 +92,7 @@ export function usePurchaseMaterialPresenter(): PurchaseMaterialPresenterReturn 
       toast?.error(getReportErrorMessage(result.error, "Gagal memuat laporan"));
     }
     setIsLoading(false);
-  }, [
-    dateFrom,
-    dateTo,
-    supplierIds,
-    originIds,
-    destinationIds,
-    vehicleCategoryIds,
-    materialIds,
-    page,
-    toast,
-  ]);
+  }, [dateFrom, dateTo, originIds, materialIds, page, toast]);
 
   useEffect(() => {
     void fetchReport();
@@ -133,10 +111,7 @@ export function usePurchaseMaterialPresenter(): PurchaseMaterialPresenterReturn 
     const result = await purchaseMaterialApi.exportReport({
       date_from: safeDateFrom,
       date_to: safeDateTo,
-      ...(supplierIds.length > 0 ? { supplier_id: supplierIds } : {}),
       ...(originIds.length > 0 ? { origin_id: originIds } : {}),
-      ...(destinationIds.length > 0 ? { destination_id: destinationIds } : {}),
-      ...(vehicleCategoryIds.length > 0 ? { vehicle_category_id: vehicleCategoryIds } : {}),
       ...(materialIds.length > 0 ? { material_id: materialIds } : {}),
     });
     setIsExporting(false);
@@ -151,7 +126,7 @@ export function usePurchaseMaterialPresenter(): PurchaseMaterialPresenterReturn 
   };
 
   const resetDependentFilters = (): void => {
-    setSupplierIds([]);
+    setOriginIds([]);
     setMaterialIds([]);
     setPage(1);
   };
@@ -176,26 +151,10 @@ export function usePurchaseMaterialPresenter(): PurchaseMaterialPresenterReturn 
       setDateTo(date);
       resetDependentFilters();
     },
-    supplierIds,
-    setSupplierIds: (ids: string[]) => {
-      setSupplierIds(ids);
-      setMaterialIds([]);
-      setPage(1);
-    },
     originIds,
     setOriginIds: (ids: string[]) => {
       setOriginIds(ids);
-      setDestinationIds([]);
-      setPage(1);
-    },
-    destinationIds,
-    setDestinationIds: (ids: string[]) => {
-      setDestinationIds(ids);
-      setPage(1);
-    },
-    vehicleCategoryIds,
-    setVehicleCategoryIds: (ids: string[]) => {
-      setVehicleCategoryIds(ids);
+      setMaterialIds([]);
       setPage(1);
     },
     materialIds,
@@ -204,11 +163,6 @@ export function usePurchaseMaterialPresenter(): PurchaseMaterialPresenterReturn 
       setPage(1);
     },
     handleExport,
-    hasActiveFilters:
-      supplierIds.length > 0 ||
-      originIds.length > 0 ||
-      destinationIds.length > 0 ||
-      vehicleCategoryIds.length > 0 ||
-      materialIds.length > 0,
+    hasActiveFilters: originIds.length > 0 || materialIds.length > 0,
   };
 }
