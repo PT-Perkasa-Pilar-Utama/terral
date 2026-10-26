@@ -133,6 +133,26 @@ function writeTotalRow(
   ws.getRow(totalRowNumber).height = ROW_HEIGHT.total;
 }
 
+function computeRenderedLength(value: unknown, column: ColumnLayout): number {
+  if (value === null || value === undefined) return 1;
+  if (column.valueType === "date") return 9;
+  if (typeof value === "number") {
+    return Math.round(value).toLocaleString("en-US").length;
+  }
+  return String(value).length;
+}
+
+function computeColumnWidth(column: ColumnLayout, rows: ReportWorkbookInput["rows"]): number {
+  let maxLength = column.label.length;
+  for (const row of rows) {
+    const len = computeRenderedLength(row[column.key], column);
+    if (len > maxLength) {
+      maxLength = len;
+    }
+  }
+  return Math.max(column.width, maxLength + 3);
+}
+
 /**
  * Renders one report into a single-sheet workbook laid out like the client's
  * "LAPORAN PROGRAM" template: company + title rows, filter block, table
@@ -150,7 +170,7 @@ export async function renderReportWorkbook(input: ReportWorkbookInput): Promise<
     views: [{ zoomScale: SHEET_ZOOM_SCALE, zoomScaleNormal: SHEET_ZOOM_SCALE }],
   });
   columns.forEach((column, index) => {
-    ws.getColumn(index + 1).width = column.width;
+    ws.getColumn(index + 1).width = computeColumnWidth(column, rows);
   });
   // The title is merged across the layout's title span (the template's sale-haulage
   // sheet merges A:N even though its table runs to R), capped at the visible columns.

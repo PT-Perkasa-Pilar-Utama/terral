@@ -90,11 +90,14 @@ export function bodyFont(bold: boolean): Partial<Font> {
   };
 }
 
-export const DIFFERENCE_FONT: Partial<Font> = {
-  name: BODY_FONT_NAME,
-  size: TABLE_FONT_SIZE,
-  color: { argb: DIFFERENCE_TEXT_ARGB },
-};
+export function differenceFont(bold: boolean): Partial<Font> {
+  return {
+    name: BODY_FONT_NAME,
+    size: TABLE_FONT_SIZE,
+    bold,
+    color: { argb: DIFFERENCE_TEXT_ARGB },
+  };
+}
 
 export const HEADER_BORDER: Partial<Borders> = {
   left: { style: "hair" },

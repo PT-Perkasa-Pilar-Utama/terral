@@ -28,7 +28,7 @@ export type ReportLayout = {
   // depending on the sheet, so each report carries its own pair.
   companyVertical: "middle" | "bottom";
   titleVertical: "middle" | "bottom";
-  totalAlign: "left" | "center";
+  totalAlign: "left" | "center" | "right";
   // Last column the title is merged across, when narrower than the table.
   titleLastColumn?: number | undefined;
   columns: ColumnLayout[];
@@ -47,6 +47,7 @@ export function noColumn(): ColumnLayout {
     width: 6.83,
     valueType: "number",
     numFmt: NUM_FMT.integer,
+    align: "center",
     sumInTotal: false,
   };
 }
