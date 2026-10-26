@@ -1,13 +1,12 @@
 import { db } from "@/db/client";
-import { workOrders, drivers, vehicles, categories, locations, materials } from "@/db/schema";
-import { eq, and, gte, lte, inArray, sql, asc } from "drizzle-orm";
+import { workOrders, drivers, vehicles, categories, materials } from "@/db/schema";
+import { eq, and, gte, lte, inArray, sql } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
-import { alias } from "drizzle-orm/pg-core";
+import { REPORT_PAGE_SIZE } from "../reporting.schema";
 import type { TravelAllowanceQueryInput } from "../travel-allowance/travel-allowance.schema";
+import { travelAllowanceCascade } from "../reporting-cascade";
 import type { QueryClient } from "./types";
-
-const originLocation = alias(locations, "origin_location");
-const destinationLocation = alias(locations, "destination_location");
+import { REPORT_ROW_ORDER, destinationLocation, originLocation } from "./shared";
 
 export type TravelAllowanceDbRow = {
   id: string | null;
@@ -27,14 +26,10 @@ export type TravelAllowanceAggregates = {
   sumTravelAllowance: string;
 };
 
-export function buildTravelAllowanceConditions(params: {
-  date_from: string;
-  date_to: string;
-  driver_id?: string[] | undefined;
-  origin_id?: string[] | undefined;
-  destination_id?: string[] | undefined;
-  vehicle_category_id?: string[] | undefined;
-}): SQL | undefined {
+export type TravelAllowanceFilters = Omit<TravelAllowanceQueryInput, "page">;
+
+export function buildTravelAllowanceConditions(params: TravelAllowanceFilters): SQL | undefined {
+  const cascaded = travelAllowanceCascade(params);
   const conditions: SQL[] = [
     eq(workOrders.status, "done"),
     eq(workOrders.hasTravelAllowance, true),
@@ -42,38 +37,22 @@ export function buildTravelAllowanceConditions(params: {
     lte(workOrders.orderDate, params.date_to),
   ];
 
-  // Cascading chain: driver_id gates origin_id & vehicle_category_id; origin_id gates destination_id
-  if (params.driver_id && params.driver_id.length > 0) {
-    conditions.push(inArray(workOrders.driverId, params.driver_id));
-
-    if (params.origin_id && params.origin_id.length > 0) {
-      conditions.push(inArray(workOrders.originLocationId, params.origin_id));
-
-      if (params.destination_id && params.destination_id.length > 0) {
-        conditions.push(inArray(workOrders.destinationLocationId, params.destination_id));
-      }
-    }
-
-    if (params.vehicle_category_id && params.vehicle_category_id.length > 0) {
-      conditions.push(inArray(vehicles.vehicleCategoryId, params.vehicle_category_id));
-    }
+  if (cascaded.driver_id) conditions.push(inArray(workOrders.driverId, cascaded.driver_id));
+  if (cascaded.origin_id) {
+    conditions.push(inArray(workOrders.originLocationId, cascaded.origin_id));
+  }
+  if (cascaded.destination_id) {
+    conditions.push(inArray(workOrders.destinationLocationId, cascaded.destination_id));
+  }
+  if (cascaded.vehicle_category_id) {
+    conditions.push(inArray(vehicles.vehicleCategoryId, cascaded.vehicle_category_id));
   }
 
   return and(...conditions);
 }
 
-export async function findTravelAllowanceRows(
-  params: TravelAllowanceQueryInput,
-  client: QueryClient = db,
-): Promise<TravelAllowanceDbRow[]> {
-  const whereConditions = buildTravelAllowanceConditions(params);
-  const orderBy = [asc(workOrders.orderDate), asc(workOrders.id)];
-
-  const page = params.page ?? 1;
-  const limit = 10;
-  const offset = (page - 1) * limit;
-
-  return await client
+function selectTravelAllowanceRows(client: QueryClient, whereConditions: SQL | undefined) {
+  return client
     .select({
       id: workOrders.id,
       orderDate: workOrders.orderDate,
@@ -94,13 +73,30 @@ export async function findTravelAllowanceRows(
     .leftJoin(destinationLocation, eq(workOrders.destinationLocationId, destinationLocation.id))
     .leftJoin(materials, eq(workOrders.materialId, materials.id))
     .where(whereConditions)
-    .orderBy(...orderBy)
-    .limit(limit)
+    .orderBy(...REPORT_ROW_ORDER);
+}
+
+export async function findTravelAllowanceRows(
+  params: TravelAllowanceQueryInput,
+  client: QueryClient = db,
+): Promise<TravelAllowanceDbRow[]> {
+  const offset = ((params.page ?? 1) - 1) * REPORT_PAGE_SIZE;
+
+  return await selectTravelAllowanceRows(client, buildTravelAllowanceConditions(params))
+    .limit(REPORT_PAGE_SIZE)
     .offset(offset);
 }
 
+/** Every matching row, unpaged. Used by the export. */
+export async function findAllTravelAllowanceRows(
+  params: TravelAllowanceFilters,
+  client: QueryClient = db,
+): Promise<TravelAllowanceDbRow[]> {
+  return await selectTravelAllowanceRows(client, buildTravelAllowanceConditions(params));
+}
+
 export async function countAndSumTravelAllowance(
-  params: TravelAllowanceQueryInput,
+  params: TravelAllowanceFilters,
   client: QueryClient = db,
 ): Promise<TravelAllowanceAggregates> {
   const whereConditions = buildTravelAllowanceConditions(params);

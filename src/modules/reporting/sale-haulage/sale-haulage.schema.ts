@@ -1,27 +1,8 @@
 import { z } from "zod";
-import { paginationMetaSchema } from "../reporting.schema";
+import { paginationMetaSchema, uuidArrayTransform } from "../reporting.schema";
 
 export const QUANTITY_TYPES = ["loading", "unloading", "all"] as const;
 export type QuantityType = (typeof QUANTITY_TYPES)[number];
-
-const uuidArrayTransform = z
-  .union([z.string(), z.array(z.string())])
-  .transform((val): string[] => {
-    if (Array.isArray(val)) {
-      return val.flatMap((v) =>
-        v
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean),
-      );
-    }
-    return val
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean);
-  })
-  .pipe(z.array(z.string().uuid()))
-  .optional();
 
 export const saleHaulageQuerySchema = z.object({
   date_from: z.string().min(1, "Tanggal awal wajib diisi"),

@@ -1,33 +1,25 @@
 import { z } from "zod";
 import { REPORT_TYPES } from "./export.constants";
 import type { ReportType } from "./export.constants";
+import { uuidArrayTransform } from "../reporting.schema";
+import { QUANTITY_TYPES } from "../sale-haulage/sale-haulage.schema";
 
 export { REPORT_TYPES };
 export type { ReportType };
 
 export const reportTypeSchema = z.enum(REPORT_TYPES);
 
-const uuidArrayPreprocessor = z.preprocess((val) => {
-  if (val === undefined || val === null || val === "") {
-    return undefined;
-  }
-  if (Array.isArray(val)) {
-    return val;
-  }
-  return [val];
-}, z.array(z.string().uuid("ID harus berupa UUID yang valid")).optional());
-
 export const reportingExportQuerySchema = z.object({
   date_from: z.string().min(1, "Tanggal awal wajib diisi"),
   date_to: z.string().min(1, "Tanggal akhir wajib diisi"),
-  supplier_id: uuidArrayPreprocessor,
-  customer_id: uuidArrayPreprocessor,
-  driver_id: uuidArrayPreprocessor,
-  origin_id: uuidArrayPreprocessor,
-  destination_id: uuidArrayPreprocessor,
-  vehicle_category_id: uuidArrayPreprocessor,
-  material_id: uuidArrayPreprocessor,
-  quantity_type: z.enum(["loading", "unloading", "all"]).optional(),
+  supplier_id: uuidArrayTransform,
+  customer_id: uuidArrayTransform,
+  driver_id: uuidArrayTransform,
+  origin_id: uuidArrayTransform,
+  destination_id: uuidArrayTransform,
+  vehicle_category_id: uuidArrayTransform,
+  material_id: uuidArrayTransform,
+  quantity_type: z.enum(QUANTITY_TYPES).optional(),
 });
 
 export type ReportingExportQuery = z.infer<typeof reportingExportQuerySchema>;

@@ -1,3 +1,4 @@
+import { REPORT_PAGE_SIZE } from "../reporting.schema";
 import { stripDeletedSuffix } from "@/lib/utils";
 import { validateDateWindow } from "../reporting-date";
 import { reportingRepository } from "../reporting.repository";
@@ -29,7 +30,7 @@ export async function saleMaterialService(
   validateDateWindow(input.date_from, input.date_to);
 
   const page = input.page ?? 1;
-  const limit = 10;
+  const limit = REPORT_PAGE_SIZE;
 
   // 2. Fetch page rows and totals in parallel
   const [rows, aggregates] = await Promise.all([

@@ -1,205 +1,116 @@
 import { stripDeletedSuffix } from "@/lib/utils";
 import type {
-  PurchaseHaulageExportDbRow,
-  PurchaseMaterialExportDbRow,
-  SaleMaterialExportDbRow,
-  SaleHaulageExportDbRow,
-  TravelAllowanceExportDbRow,
-} from "./export-queries.types";
+  PurchaseHaulageDbRow,
+  PurchaseMaterialDbRow,
+  SaleMaterialDbRow,
+  SaleHaulageDbRow,
+  TravelAllowanceDbRow,
+} from "../reporting.repository";
+import { EMPTY_VALUE } from "./export-styles";
+import type { ExportRow } from "./export-workbook.types";
 
-export type MappedExportResult = {
-  tableRows: Record<string, string | number>[];
-  totalMap: Record<string, string>;
-};
+// Rows carry real numbers (not pre-formatted strings) so the workbook can
+// apply the template's number formats and SUM formulas. `null` renders as
+// "-". Price columns stay null until a price source exists, matching the
+// list endpoints.
 
-export function mapPurchaseHaulageRows(rows: PurchaseHaulageExportDbRow[]): MappedExportResult {
-  let sumTon = 0;
-  let sumM3 = 0;
-  const tableRows = rows.map((r, idx) => {
-    if (r.loadingVolumeTons !== null) sumTon += Number(r.loadingVolumeTons);
-    if (r.loadingVolumeM3 !== null) sumM3 += Number(r.loadingVolumeM3);
-    return {
-      no: idx + 1,
-      tanggal: r.orderDate,
-      nama_pemasok: stripDeletedSuffix(r.supplierName) || "-",
-      asal: stripDeletedSuffix(r.originName) || "-",
-      tujuan: stripDeletedSuffix(r.destinationName) || "-",
-      no_sj_bds: r.deliveryNoteNumber,
-      nopol: r.plateNumber,
-      nama_material: stripDeletedSuffix(r.materialName) || "-",
-      qty_ton: r.loadingVolumeTons !== null ? Number(r.loadingVolumeTons).toFixed(3) : "-",
-      qty_m3: r.loadingVolumeM3 !== null ? Number(r.loadingVolumeM3).toFixed(3) : "-",
-      harsat: "-",
-      dpp: "-",
-      ppn: "-",
-      total: "-",
-    };
-  });
-
-  return {
-    tableRows,
-    totalMap: {
-      no: "Total",
-      qty_ton: sumTon.toFixed(3),
-      qty_m3: sumM3.toFixed(3),
-      dpp: "-",
-      ppn: "-",
-      total: "-",
-    },
-  };
+function toNumberOrNull(value: string | null): number | null {
+  if (value === null) return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
 }
 
-export function mapPurchaseMaterialRows(rows: PurchaseMaterialExportDbRow[]): MappedExportResult {
-  let sumTon = 0;
-  let sumM3 = 0;
-  const tableRows = rows.map((r, idx) => {
-    if (r.loadingVolumeTons !== null) sumTon += Number(r.loadingVolumeTons);
-    if (r.loadingVolumeM3 !== null) sumM3 += Number(r.loadingVolumeM3);
-    return {
-      no: idx + 1,
-      tanggal: r.orderDate,
-      nama_pemasok: stripDeletedSuffix(r.originLocationName) || "-",
-      no_do_bds: r.deliveryOrderNumber || "-",
-      no_sj_bds: r.deliveryNoteNumber,
-      nopol: r.plateNumber,
-      nama_material: stripDeletedSuffix(r.materialName) || "-",
-      qty_ton: r.loadingVolumeTons !== null ? Number(r.loadingVolumeTons).toFixed(3) : "-",
-      qty_m3: r.loadingVolumeM3 !== null ? Number(r.loadingVolumeM3).toFixed(3) : "-",
-      harsat: "-",
-      dpp: "-",
-      ppn: "-",
-      total: "-",
-    };
-  });
-
-  return {
-    tableRows,
-    totalMap: {
-      no: "Total",
-      qty_ton: sumTon.toFixed(3),
-      qty_m3: sumM3.toFixed(3),
-      dpp: "-",
-      ppn: "-",
-      total: "-",
-    },
-  };
+export function displayName(value: string | null): string {
+  return stripDeletedSuffix(value) || EMPTY_VALUE;
 }
 
-export function mapSaleMaterialRows(rows: SaleMaterialExportDbRow[]): MappedExportResult {
-  let sumTon = 0;
-  let sumM3 = 0;
-  const tableRows = rows.map((r, idx) => {
-    if (r.loadingVolumeTons !== null) sumTon += Number(r.loadingVolumeTons);
-    if (r.loadingVolumeM3 !== null) sumM3 += Number(r.loadingVolumeM3);
-    return {
-      no: idx + 1,
-      tanggal: r.orderDate,
-      nama_pelanggan: stripDeletedSuffix(r.customerName) || "-",
-      no_sj_bds: r.deliveryNoteNumber,
-      nopol: r.plateNumber,
-      nama_material: stripDeletedSuffix(r.materialName) || "-",
-      qty_ton: r.loadingVolumeTons !== null ? Number(r.loadingVolumeTons).toFixed(3) : "-",
-      qty_m3: r.loadingVolumeM3 !== null ? Number(r.loadingVolumeM3).toFixed(3) : "-",
-      harsat: "-",
-      dpp: "-",
-      ppn: "-",
-      total: "-",
-    };
-  });
-
-  return {
-    tableRows,
-    totalMap: {
-      no: "Total",
-      qty_ton: sumTon.toFixed(3),
-      qty_m3: sumM3.toFixed(3),
-      dpp: "-",
-      ppn: "-",
-      total: "-",
-    },
-  };
+// The stored volume difference is unloading - loading (AC-08.05), but the
+// report column is headed "SELISIH LOAD - UNLOAD" and the client template
+// shows loading - unloading, so the export flips the sign. `0 - n` keeps a
+// zero difference as +0 instead of -0.
+function loadMinusUnload(storedDifference: string | null): number | null {
+  const parsed = toNumberOrNull(storedDifference);
+  return parsed === null ? null : 0 - parsed;
 }
 
-export function mapSaleHaulageRows(rows: SaleHaulageExportDbRow[]): MappedExportResult {
-  let sLoadTon = 0;
-  let sLoadM3 = 0;
-  let sUnloadTon = 0;
-  let sUnloadM3 = 0;
-  let sDiffTon = 0;
-  let sDiffM3 = 0;
+const NO_PRICE = { harsat: null, dpp: null, ppn: null, total: null } as const;
 
-  const tableRows = rows.map((r, idx) => {
-    if (r.loadingVolumeTons !== null) sLoadTon += Number(r.loadingVolumeTons);
-    if (r.loadingVolumeM3 !== null) sLoadM3 += Number(r.loadingVolumeM3);
-    if (r.unloadingVolumeTons !== null) sUnloadTon += Number(r.unloadingVolumeTons);
-    if (r.unloadingVolumeM3 !== null) sUnloadM3 += Number(r.unloadingVolumeM3);
-    if (r.volumeDifferenceTons !== null) sDiffTon += Number(r.volumeDifferenceTons);
-    if (r.volumeDifferenceM3 !== null) sDiffM3 += Number(r.volumeDifferenceM3);
-
-    return {
-      no: idx + 1,
-      tanggal: r.orderDate,
-      nama_pelanggan: stripDeletedSuffix(r.customerName) || "-",
-      asal: stripDeletedSuffix(r.originName) || "-",
-      tujuan: stripDeletedSuffix(r.destinationName) || "-",
-      no_sj_bds: r.deliveryNoteNumber,
-      nopol: r.plateNumber,
-      nama_material: stripDeletedSuffix(r.materialName) || "-",
-      qty_loading_ton: r.loadingVolumeTons !== null ? Number(r.loadingVolumeTons).toFixed(3) : "-",
-      qty_loading_m3: r.loadingVolumeM3 !== null ? Number(r.loadingVolumeM3).toFixed(3) : "-",
-      qty_unloading_ton:
-        r.unloadingVolumeTons !== null ? Number(r.unloadingVolumeTons).toFixed(3) : "-",
-      qty_unloading_m3: r.unloadingVolumeM3 !== null ? Number(r.unloadingVolumeM3).toFixed(3) : "-",
-      selisih_ton:
-        r.volumeDifferenceTons !== null ? Number(r.volumeDifferenceTons).toFixed(3) : "-",
-      selisih_m3: r.volumeDifferenceM3 !== null ? Number(r.volumeDifferenceM3).toFixed(3) : "-",
-      harsat: "-",
-      dpp: "-",
-      ppn: "-",
-      total: "-",
-    };
-  });
-
-  return {
-    tableRows,
-    totalMap: {
-      no: "Total",
-      qty_loading_ton: sLoadTon.toFixed(3),
-      qty_loading_m3: sLoadM3.toFixed(3),
-      qty_unloading_ton: sUnloadTon.toFixed(3),
-      qty_unloading_m3: sUnloadM3.toFixed(3),
-      selisih_ton: sDiffTon.toFixed(3),
-      selisih_m3: sDiffM3.toFixed(3),
-      dpp: "-",
-      ppn: "-",
-      total: "-",
-    },
-  };
+export function mapPurchaseHaulageRows(rows: PurchaseHaulageDbRow[]): ExportRow[] {
+  return rows.map((r, idx) => ({
+    no: idx + 1,
+    tanggal: r.orderDate,
+    nama_pemasok: displayName(r.supplierName),
+    asal: displayName(r.originName),
+    tujuan: displayName(r.destinationName),
+    no_sj_bds: r.deliveryNoteNumber,
+    nopol: r.plateNumber,
+    nama_material: displayName(r.materialName),
+    qty_ton: toNumberOrNull(r.loadingVolumeTons),
+    qty_m3: toNumberOrNull(r.loadingVolumeM3),
+    ...NO_PRICE,
+  }));
 }
 
-export function mapTravelAllowanceRows(rows: TravelAllowanceExportDbRow[]): MappedExportResult {
-  let sUangJalan = 0;
-  const tableRows = rows.map((r, idx) => {
-    if (r.travelAllowanceAmount !== null) sUangJalan += Number(r.travelAllowanceAmount);
-    return {
-      no: idx + 1,
-      tanggal: r.orderDate,
-      nama_sopir: stripDeletedSuffix(r.driverName) || "-",
-      nopol: r.plateNumber,
-      jenis_kendaraan: stripDeletedSuffix(r.vehicleCategoryName) || "-",
-      no_sj_bds: r.deliveryNoteNumber,
-      nama_material: stripDeletedSuffix(r.materialName) || "-",
-      asal: stripDeletedSuffix(r.originName) || "-",
-      tujuan: stripDeletedSuffix(r.destinationName) || "-",
-      uang_jalan: Number(r.travelAllowanceAmount).toFixed(2),
-    };
-  });
+export function mapPurchaseMaterialRows(rows: PurchaseMaterialDbRow[]): ExportRow[] {
+  return rows.map((r, idx) => ({
+    no: idx + 1,
+    tanggal: r.orderDate,
+    nama_pemasok: displayName(r.originLocationName),
+    no_do_bds: r.deliveryOrderNumber || EMPTY_VALUE,
+    no_sj_bds: r.deliveryNoteNumber,
+    nopol: r.plateNumber,
+    nama_material: displayName(r.materialName),
+    qty_ton: toNumberOrNull(r.loadingVolumeTons),
+    qty_m3: toNumberOrNull(r.loadingVolumeM3),
+    ...NO_PRICE,
+  }));
+}
 
-  return {
-    tableRows,
-    totalMap: {
-      no: "Total",
-      uang_jalan: sUangJalan.toFixed(2),
-    },
-  };
+export function mapSaleMaterialRows(rows: SaleMaterialDbRow[]): ExportRow[] {
+  return rows.map((r, idx) => ({
+    no: idx + 1,
+    tanggal: r.orderDate,
+    nama_pelanggan: displayName(r.customerName),
+    no_sj_bds: r.deliveryNoteNumber,
+    nopol: r.plateNumber,
+    nama_material: displayName(r.materialName),
+    qty_ton: toNumberOrNull(r.loadingVolumeTons),
+    qty_m3: toNumberOrNull(r.loadingVolumeM3),
+    ...NO_PRICE,
+  }));
+}
+
+export function mapSaleHaulageRows(rows: SaleHaulageDbRow[]): ExportRow[] {
+  return rows.map((r, idx) => ({
+    no: idx + 1,
+    tanggal: r.orderDate,
+    nama_pelanggan: displayName(r.customerName),
+    asal: displayName(r.originName),
+    tujuan: displayName(r.destinationName),
+    no_sj_bds: r.deliveryNoteNumber,
+    nopol: r.plateNumber,
+    nama_material: displayName(r.materialName),
+    qty_loading_ton: toNumberOrNull(r.loadingVolumeTons),
+    qty_loading_m3: toNumberOrNull(r.loadingVolumeM3),
+    qty_unloading_ton: toNumberOrNull(r.unloadingVolumeTons),
+    qty_unloading_m3: toNumberOrNull(r.unloadingVolumeM3),
+    selisih_ton: loadMinusUnload(r.volumeDifferenceTons),
+    selisih_m3: loadMinusUnload(r.volumeDifferenceM3),
+    ...NO_PRICE,
+  }));
+}
+
+export function mapTravelAllowanceRows(rows: TravelAllowanceDbRow[]): ExportRow[] {
+  return rows.map((r, idx) => ({
+    no: idx + 1,
+    tanggal: r.orderDate,
+    nama_sopir: displayName(r.driverName),
+    nopol: r.plateNumber,
+    jenis_kendaraan: displayName(r.vehicleCategoryName),
+    no_sj_bds: r.deliveryNoteNumber,
+    nama_material: displayName(r.materialName),
+    asal: displayName(r.originName),
+    tujuan: displayName(r.destinationName),
+    uang_jalan: toNumberOrNull(r.travelAllowanceAmount),
+  }));
 }

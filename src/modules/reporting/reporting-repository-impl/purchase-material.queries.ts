@@ -1,9 +1,12 @@
 import { db } from "@/db/client";
-import { workOrders, workOrderVolumes, vehicles, locations, materials } from "@/db/schema";
-import { eq, and, gte, lte, inArray, sql, asc } from "drizzle-orm";
+import { workOrders, workOrderVolumes, vehicles, materials } from "@/db/schema";
+import { eq, and, gte, lte, inArray, sql } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
+import { REPORT_PAGE_SIZE } from "../reporting.schema";
 import type { PurchaseMaterialQueryInput } from "../purchase-material/purchase-material.schema";
+import { purchaseMaterialCascade } from "../reporting-cascade";
 import type { QueryClient } from "./types";
+import { REPORT_ROW_ORDER, originLocation } from "./shared";
 
 export type PurchaseMaterialDbRow = {
   id: string | null;
@@ -23,12 +26,10 @@ export type PurchaseMaterialAggregates = {
   sumQtyM3: string;
 };
 
-export function buildPurchaseMaterialConditions(params: {
-  date_from: string;
-  date_to: string;
-  origin_id?: string[] | undefined;
-  material_id?: string[] | undefined;
-}): SQL | undefined {
+export type PurchaseMaterialFilters = Omit<PurchaseMaterialQueryInput, "page">;
+
+export function buildPurchaseMaterialConditions(params: PurchaseMaterialFilters): SQL | undefined {
+  const cascaded = purchaseMaterialCascade(params);
   const conditions: SQL[] = [
     eq(workOrders.status, "done"),
     eq(workOrders.orderType, "trucking_material"),
@@ -36,55 +37,55 @@ export function buildPurchaseMaterialConditions(params: {
     lte(workOrders.orderDate, params.date_to),
   ];
 
-  // Cascading filters: child is only honored when its parent is set
-  // On purchase-material, "Nama Pemasok" is backed by origin_id (origin locations)
-  if (params.origin_id && params.origin_id.length > 0) {
-    conditions.push(inArray(workOrders.originLocationId, params.origin_id));
-
-    if (params.material_id && params.material_id.length > 0) {
-      conditions.push(inArray(workOrders.materialId, params.material_id));
-    }
-  }
+  if (cascaded.origin_id) conditions.push(inArray(workOrders.originLocationId, cascaded.origin_id));
+  if (cascaded.material_id) conditions.push(inArray(workOrders.materialId, cascaded.material_id));
 
   return and(...conditions);
 }
 
-export async function findPurchaseMaterialRows(
-  params: PurchaseMaterialQueryInput,
-  client: QueryClient = db,
-): Promise<PurchaseMaterialDbRow[]> {
-  const whereConditions = buildPurchaseMaterialConditions(params);
-  const orderBy = [asc(workOrders.orderDate), asc(workOrders.id)];
-
-  const page = params.page ?? 1;
-  const limit = 10;
-  const offset = (page - 1) * limit;
-
-  return await client
+function selectPurchaseMaterialRows(client: QueryClient, whereConditions: SQL | undefined) {
+  return client
     .select({
       id: workOrders.id,
       orderDate: workOrders.orderDate,
       deliveryOrderNumber: workOrders.deliveryOrderNumber,
       deliveryNoteNumber: workOrders.deliveryNoteNumber,
       plateNumber: vehicles.plateNumber,
-      originLocationName: locations.name,
+      originLocationName: originLocation.name,
       materialName: materials.name,
       loadingVolumeTons: workOrderVolumes.loadingVolumeTons,
       loadingVolumeM3: workOrderVolumes.loadingVolumeM3,
     })
     .from(workOrders)
     .innerJoin(vehicles, eq(workOrders.vehicleId, vehicles.id))
-    .leftJoin(locations, eq(workOrders.originLocationId, locations.id))
+    .leftJoin(originLocation, eq(workOrders.originLocationId, originLocation.id))
     .leftJoin(materials, eq(workOrders.materialId, materials.id))
     .leftJoin(workOrderVolumes, eq(workOrders.id, workOrderVolumes.workOrderId))
     .where(whereConditions)
-    .orderBy(...orderBy)
-    .limit(limit)
+    .orderBy(...REPORT_ROW_ORDER);
+}
+
+export async function findPurchaseMaterialRows(
+  params: PurchaseMaterialQueryInput,
+  client: QueryClient = db,
+): Promise<PurchaseMaterialDbRow[]> {
+  const offset = ((params.page ?? 1) - 1) * REPORT_PAGE_SIZE;
+
+  return await selectPurchaseMaterialRows(client, buildPurchaseMaterialConditions(params))
+    .limit(REPORT_PAGE_SIZE)
     .offset(offset);
 }
 
+/** Every matching row, unpaged. Used by the export. */
+export async function findAllPurchaseMaterialRows(
+  params: PurchaseMaterialFilters,
+  client: QueryClient = db,
+): Promise<PurchaseMaterialDbRow[]> {
+  return await selectPurchaseMaterialRows(client, buildPurchaseMaterialConditions(params));
+}
+
 export async function countAndSumPurchaseMaterial(
-  params: PurchaseMaterialQueryInput,
+  params: PurchaseMaterialFilters,
   client: QueryClient = db,
 ): Promise<PurchaseMaterialAggregates> {
   const whereConditions = buildPurchaseMaterialConditions(params);
@@ -97,7 +98,7 @@ export async function countAndSumPurchaseMaterial(
     })
     .from(workOrders)
     .innerJoin(vehicles, eq(workOrders.vehicleId, vehicles.id))
-    .leftJoin(locations, eq(workOrders.originLocationId, locations.id))
+    .leftJoin(originLocation, eq(workOrders.originLocationId, originLocation.id))
     .leftJoin(materials, eq(workOrders.materialId, materials.id))
     .leftJoin(workOrderVolumes, eq(workOrders.id, workOrderVolumes.workOrderId))
     .where(whereConditions);

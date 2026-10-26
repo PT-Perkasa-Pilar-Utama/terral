@@ -1,24 +1,5 @@
 import { z } from "zod";
-import { paginationMetaSchema } from "../reporting.schema";
-
-const uuidArrayTransform = z
-  .union([z.string(), z.array(z.string())])
-  .transform((val): string[] => {
-    if (Array.isArray(val)) {
-      return val.flatMap((v) =>
-        v
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean),
-      );
-    }
-    return val
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean);
-  })
-  .pipe(z.array(z.string().uuid()))
-  .optional();
+import { paginationMetaSchema, uuidArrayTransform } from "../reporting.schema";
 
 export const saleMaterialQuerySchema = z.object({
   date_from: z.string().min(1, "Tanggal awal wajib diisi"),
