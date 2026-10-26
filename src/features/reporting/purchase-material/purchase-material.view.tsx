@@ -30,8 +30,8 @@ export default function PurchaseMaterialView(): JSX.Element {
     setDateFrom,
     dateTo,
     setDateTo,
-    supplierIds,
-    setSupplierIds,
+    originIds,
+    setOriginIds,
     materialIds,
     setMaterialIds,
     handleExport,
@@ -60,7 +60,7 @@ export default function PurchaseMaterialView(): JSX.Element {
               onDateChange={(from, to) => {
                 setDateFrom(from);
                 setDateTo(to);
-                setSupplierIds([]);
+                setOriginIds([]);
                 setMaterialIds([]);
                 setPage(1);
               }}
@@ -69,12 +69,12 @@ export default function PurchaseMaterialView(): JSX.Element {
             <CascadingFilterSelect
               label="Nama Pemasok"
               allLabel="Semua Pemasok"
-              selectedIds={supplierIds}
-              onChange={setSupplierIds}
+              selectedIds={originIds}
+              onChange={setOriginIds}
               fetcher={(q) =>
                 getFilterOptions({
                   report: "purchase-material",
-                  filter: "supplier",
+                  filter: "origin",
                   date_from: dateFrom,
                   date_to: dateTo,
                   q,
@@ -86,7 +86,7 @@ export default function PurchaseMaterialView(): JSX.Element {
               label="Nama Material"
               allLabel="Semua Material"
               selectedIds={materialIds}
-              isDisabled={supplierIds.length === 0}
+              isDisabled={originIds.length === 0}
               disabledTooltip="Pilih Pemasok terlebih dahulu"
               onChange={setMaterialIds}
               fetcher={(q) =>
@@ -95,7 +95,7 @@ export default function PurchaseMaterialView(): JSX.Element {
                   filter: "material",
                   date_from: dateFrom,
                   date_to: dateTo,
-                  supplier_id: supplierIds,
+                  origin_id: originIds,
                   q,
                 })
               }
@@ -122,7 +122,7 @@ export default function PurchaseMaterialView(): JSX.Element {
       }
       tableBody={data.map((row, index) => (
         <TableRow key={index}>
-          <TableCell className="font-medium text-gray-900">
+          <TableCell className="text-center text-gray-900">
             {(page - 1) * limit + index + 1}
           </TableCell>
           <TableCell>{formatDate(row.tanggal, false)}</TableCell>
