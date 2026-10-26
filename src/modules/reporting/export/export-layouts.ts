@@ -11,12 +11,19 @@ import {
   unitPrice,
 } from "./export-layout-columns";
 import type { ReportLayout } from "./export-layout-columns";
+import {
+  PURCHASE_HAULAGE_WIDTHS,
+  PURCHASE_MATERIAL_WIDTHS,
+  SALE_HAULAGE_WIDTHS,
+  SALE_MATERIAL_WIDTHS,
+  TRAVEL_ALLOWANCE_WIDTHS,
+} from "./export-layout-widths";
 
 // Per-report sheet layout mirroring the client's "LAPORAN PROGRAM" workbook:
 // sheet name, title, column order, header labels, widths, number formats and
 // the Total-row treatment of each column. Column keys match the keys the
-// list endpoints' `compute*VisibleColumns` already use. Widths and row numbers
-// are the template's measured values, so they stay as table data.
+// list endpoints' `compute*VisibleColumns` already use. Widths live per sheet
+// in export-layout-widths.ts.
 
 const DEFAULT_PLACEMENT = {
   companyRow: 2,
@@ -40,6 +47,16 @@ const SALE_MATERIAL_PLACEMENT = {
   titleVertical: "bottom",
 } as const;
 
+// The "Rekap Pembelian Material" sheet has 30pt title rows, bottom-aligned,
+// not the 41/33 of the others.
+const PURCHASE_MATERIAL_PLACEMENT = {
+  ...DEFAULT_PLACEMENT,
+  companyRowHeight: 30,
+  titleRowHeight: 30,
+  companyVertical: "bottom",
+  titleVertical: "bottom",
+} as const;
+
 const PURCHASE_HAULAGE: ReportLayout = {
   ...DEFAULT_PLACEMENT,
   sheetName: "Rekap Pembelian Jasa Angkut",
@@ -47,46 +64,41 @@ const PURCHASE_HAULAGE: ReportLayout = {
   totalAlign: "center",
   columns: [
     noColumn(),
-    dateColumn(20.83),
-    textColumn("nama_pemasok", "NAMA PEMASOK", 23.83),
-    textColumn("asal", "ASAL", 16.5),
-    textColumn("tujuan", "TUJUAN", 18.16, "center"),
-    textColumn("no_sj_bds", "NO. SJ BDS", 24.66, "center"),
-    textColumn("nopol", "NOPOL", 22.5, "left"),
-    textColumn("nama_material", "NAMA MATERIAL", 38.66, "left"),
-    quantity("qty_ton", "QTY (TON)", 14.5, true),
-    quantity("qty_m3", "QTY (M3)", 14.5, false),
-    unitPrice(13.5),
-    amount("dpp", "DPP", 16.83, NUM_FMT.amount),
-    amount("ppn", "PPN", 18.16, NUM_FMT.amount),
-    amount("total", "TOTAL", 14.83, NUM_FMT.amount),
+    dateColumn(PURCHASE_HAULAGE_WIDTHS.tanggal),
+    textColumn("nama_pemasok", "NAMA PEMASOK", PURCHASE_HAULAGE_WIDTHS.nama_pemasok),
+    textColumn("asal", "ASAL", PURCHASE_HAULAGE_WIDTHS.asal),
+    textColumn("tujuan", "TUJUAN", PURCHASE_HAULAGE_WIDTHS.tujuan, "center"),
+    textColumn("no_sj_bds", "NO. SJ BDS", PURCHASE_HAULAGE_WIDTHS.no_sj_bds, "center"),
+    textColumn("nopol", "NOPOL", PURCHASE_HAULAGE_WIDTHS.nopol, "left"),
+    textColumn("nama_material", "NAMA MATERIAL", PURCHASE_HAULAGE_WIDTHS.nama_material, "left"),
+    quantity("qty_ton", "QTY (TON)", PURCHASE_HAULAGE_WIDTHS.qty_ton, true),
+    quantity("qty_m3", "QTY (M3)", PURCHASE_HAULAGE_WIDTHS.qty_m3, false),
+    unitPrice(PURCHASE_HAULAGE_WIDTHS.harsat),
+    amount("dpp", "DPP", PURCHASE_HAULAGE_WIDTHS.dpp, NUM_FMT.amount),
+    amount("ppn", "PPN", PURCHASE_HAULAGE_WIDTHS.ppn, NUM_FMT.amount),
+    amount("total", "TOTAL", PURCHASE_HAULAGE_WIDTHS.total, NUM_FMT.amount),
   ],
 };
 
-// The "Rekap Pembelian Material" sheet has 30pt title rows, bottom-aligned, not the 41/33 of the others.
 const PURCHASE_MATERIAL: ReportLayout = {
-  ...DEFAULT_PLACEMENT,
-  companyRowHeight: 30,
-  titleRowHeight: 30,
-  companyVertical: "bottom",
-  titleVertical: "bottom",
+  ...PURCHASE_MATERIAL_PLACEMENT,
   sheetName: "Rekap Pembelian Material",
   title: "REKAPITULASI PEMBELIAN MATERIAL",
   totalAlign: "center",
   columns: [
     noColumn(),
-    dateColumn(15.66),
-    textColumn("nama_pemasok", "NAMA PEMASOK", 23.83),
-    textColumn("no_do_bds", "NO. DO BDS", 16.5, "center"),
-    textColumn("no_sj_bds", "NO. SJ BDS", 18.16, "center"),
-    textColumn("nopol", "NOPOL", 23.66, "left"),
-    textColumn("nama_material", "NAMA MATERIAL", 26.33, "left"),
-    quantity("qty_ton", "QTY (TON)", 22.33, true),
-    quantity("qty_m3", "QTY (M3)", 14.5, false),
-    unitPrice(14.5),
-    amount("dpp", "DPP", 14.5, NUM_FMT.plainAmount),
-    amount("ppn", "PPN", 16.83, NUM_FMT.plainAmount),
-    amount("total", "TOTAL", 18.16, NUM_FMT.plainAmount),
+    dateColumn(PURCHASE_MATERIAL_WIDTHS.tanggal),
+    textColumn("nama_pemasok", "NAMA PEMASOK", PURCHASE_MATERIAL_WIDTHS.nama_pemasok),
+    textColumn("no_do_bds", "NO. DO BDS", PURCHASE_MATERIAL_WIDTHS.no_do_bds, "center"),
+    textColumn("no_sj_bds", "NO. SJ BDS", PURCHASE_MATERIAL_WIDTHS.no_sj_bds, "center"),
+    textColumn("nopol", "NOPOL", PURCHASE_MATERIAL_WIDTHS.nopol, "left"),
+    textColumn("nama_material", "NAMA MATERIAL", PURCHASE_MATERIAL_WIDTHS.nama_material, "left"),
+    quantity("qty_ton", "QTY (TON)", PURCHASE_MATERIAL_WIDTHS.qty_ton, true),
+    quantity("qty_m3", "QTY (M3)", PURCHASE_MATERIAL_WIDTHS.qty_m3, false),
+    unitPrice(PURCHASE_MATERIAL_WIDTHS.harsat),
+    amount("dpp", "DPP", PURCHASE_MATERIAL_WIDTHS.dpp, NUM_FMT.plainAmount),
+    amount("ppn", "PPN", PURCHASE_MATERIAL_WIDTHS.ppn, NUM_FMT.plainAmount),
+    amount("total", "TOTAL", PURCHASE_MATERIAL_WIDTHS.total, NUM_FMT.plainAmount),
   ],
 };
 
@@ -97,22 +109,22 @@ const SALE_MATERIAL: ReportLayout = {
   totalAlign: "left",
   columns: [
     noColumn(),
-    dateColumn(15.66),
-    textColumn("nama_pelanggan", "NAMA PELANGGAN", 25),
-    textColumn("no_sj_bds", "NO. SJ BDS", 16.5, "center"),
-    textColumn("nopol", "NOPOL", 24.83, "left"),
-    textColumn("nama_material", "NAMA MATERIAL", 26.33, "left"),
-    quantity("qty_ton", "QTY (TON)", 18.66, false),
-    quantity("qty_m3", "QTY (M3)", 18.66, true),
-    unitPrice(26.33),
-    numberColumn("dpp", "DPP", 26.33, {
+    dateColumn(SALE_MATERIAL_WIDTHS.tanggal),
+    textColumn("nama_pelanggan", "NAMA PELANGGAN", SALE_MATERIAL_WIDTHS.nama_pelanggan),
+    textColumn("no_sj_bds", "NO. SJ BDS", SALE_MATERIAL_WIDTHS.no_sj_bds, "center"),
+    textColumn("nopol", "NOPOL", SALE_MATERIAL_WIDTHS.nopol, "left"),
+    textColumn("nama_material", "NAMA MATERIAL", SALE_MATERIAL_WIDTHS.nama_material, "left"),
+    quantity("qty_ton", "QTY (TON)", SALE_MATERIAL_WIDTHS.qty_ton, false),
+    quantity("qty_m3", "QTY (M3)", SALE_MATERIAL_WIDTHS.qty_m3, true),
+    unitPrice(SALE_MATERIAL_WIDTHS.harsat),
+    numberColumn("dpp", "DPP", SALE_MATERIAL_WIDTHS.dpp, {
       numFmt: NUM_FMT.amount,
       sumInTotal: true,
       totalNumFmt: NUM_FMT.quantity,
       align: "left",
     }),
-    amount("ppn", "PPN", 22.33, NUM_FMT.quantity),
-    amount("total", "TOTAL", 22.16, NUM_FMT.quantity),
+    amount("ppn", "PPN", SALE_MATERIAL_WIDTHS.ppn, NUM_FMT.quantity),
+    amount("total", "TOTAL", SALE_MATERIAL_WIDTHS.total, NUM_FMT.quantity),
   ],
 };
 
@@ -124,23 +136,35 @@ const SALE_HAULAGE: ReportLayout = {
   titleLastColumn: 14,
   columns: [
     noColumn(),
-    dateColumn(20.83),
-    textColumn("nama_pelanggan", "NAMA PELANGGAN", 26.66),
-    textColumn("asal", "ASAL", 16.5),
-    textColumn("tujuan", "TUJUAN", 18.16, "center"),
-    textColumn("no_sj_bds", "NO. SJ BDS", 24.66, "center"),
-    textColumn("nopol", "NOPOL", 22.5, "left"),
-    textColumn("nama_material", "NAMA MATERIAL", 38.66, "left"),
-    groupedQuantity("qty_loading_ton", "TON", 14.33, "loading", true),
-    groupedQuantity("qty_loading_m3", "M3", 14.33, "loading", false),
-    groupedQuantity("qty_unloading_ton", "TON", 14.33, "unloading", true),
-    groupedQuantity("qty_unloading_m3", "M3", 14.33, "unloading", false),
-    groupedQuantity("selisih_ton", "TON", 17, "difference", false),
-    groupedQuantity("selisih_m3", "M3", 17, "difference", false),
-    unitPrice(14),
-    amount("dpp", "DPP", 15, NUM_FMT.amount),
-    amount("ppn", "PPN", 14, NUM_FMT.amount),
-    amount("total", "TOTAL", 15, NUM_FMT.amount),
+    dateColumn(SALE_HAULAGE_WIDTHS.tanggal),
+    textColumn("nama_pelanggan", "NAMA PELANGGAN", SALE_HAULAGE_WIDTHS.nama_pelanggan),
+    textColumn("asal", "ASAL", SALE_HAULAGE_WIDTHS.asal),
+    textColumn("tujuan", "TUJUAN", SALE_HAULAGE_WIDTHS.tujuan, "center"),
+    textColumn("no_sj_bds", "NO. SJ BDS", SALE_HAULAGE_WIDTHS.no_sj_bds, "center"),
+    textColumn("nopol", "NOPOL", SALE_HAULAGE_WIDTHS.nopol, "left"),
+    textColumn("nama_material", "NAMA MATERIAL", SALE_HAULAGE_WIDTHS.nama_material, "left"),
+    groupedQuantity("qty_loading_ton", "TON", SALE_HAULAGE_WIDTHS.qty_loading_ton, "loading", true),
+    groupedQuantity("qty_loading_m3", "M3", SALE_HAULAGE_WIDTHS.qty_loading_m3, "loading", false),
+    groupedQuantity(
+      "qty_unloading_ton",
+      "TON",
+      SALE_HAULAGE_WIDTHS.qty_unloading_ton,
+      "unloading",
+      true,
+    ),
+    groupedQuantity(
+      "qty_unloading_m3",
+      "M3",
+      SALE_HAULAGE_WIDTHS.qty_unloading_m3,
+      "unloading",
+      false,
+    ),
+    groupedQuantity("selisih_ton", "TON", SALE_HAULAGE_WIDTHS.selisih_ton, "difference", false),
+    groupedQuantity("selisih_m3", "M3", SALE_HAULAGE_WIDTHS.selisih_m3, "difference", false),
+    unitPrice(SALE_HAULAGE_WIDTHS.harsat),
+    amount("dpp", "DPP", SALE_HAULAGE_WIDTHS.dpp, NUM_FMT.amount),
+    amount("ppn", "PPN", SALE_HAULAGE_WIDTHS.ppn, NUM_FMT.amount),
+    amount("total", "TOTAL", SALE_HAULAGE_WIDTHS.total, NUM_FMT.amount),
   ],
 };
 
@@ -151,15 +175,20 @@ const TRAVEL_ALLOWANCE: ReportLayout = {
   totalAlign: "center",
   columns: [
     noColumn(),
-    dateColumn(20.83),
-    textColumn("nama_sopir", "NAMA SOPIR", 26.5),
-    textColumn("nopol", "NOPOL", 16.5, "left"),
-    textColumn("jenis_kendaraan", "JENIS KENDARAAN", 25.5, "left"),
-    textColumn("no_sj_bds", "NO. SJ BDS", 24.66, "center"),
-    textColumn("nama_material", "NAMA MATERIAL", 25.66, "left"),
-    textColumn("asal", "ASAL", 26.83),
-    textColumn("tujuan", "TUJUAN", 28.5, "center"),
-    numberColumn("uang_jalan", "UANG JALAN", 17.5, {
+    dateColumn(TRAVEL_ALLOWANCE_WIDTHS.tanggal),
+    textColumn("nama_sopir", "NAMA SOPIR", TRAVEL_ALLOWANCE_WIDTHS.nama_sopir),
+    textColumn("nopol", "NOPOL", TRAVEL_ALLOWANCE_WIDTHS.nopol, "left"),
+    textColumn(
+      "jenis_kendaraan",
+      "JENIS KENDARAAN",
+      TRAVEL_ALLOWANCE_WIDTHS.jenis_kendaraan,
+      "left",
+    ),
+    textColumn("no_sj_bds", "NO. SJ BDS", TRAVEL_ALLOWANCE_WIDTHS.no_sj_bds, "center"),
+    textColumn("nama_material", "NAMA MATERIAL", TRAVEL_ALLOWANCE_WIDTHS.nama_material, "left"),
+    textColumn("asal", "ASAL", TRAVEL_ALLOWANCE_WIDTHS.asal),
+    textColumn("tujuan", "TUJUAN", TRAVEL_ALLOWANCE_WIDTHS.tujuan, "center"),
+    numberColumn("uang_jalan", "UANG JALAN", TRAVEL_ALLOWANCE_WIDTHS.uang_jalan, {
       numFmt: NUM_FMT.integer,
       sumInTotal: true,
       totalNumFmt: NUM_FMT.plainAmount,
