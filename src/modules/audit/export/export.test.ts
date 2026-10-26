@@ -1,10 +1,11 @@
-import { describe, it, expect, beforeEach, mock } from "bun:test";
+import { describe, it, expect, beforeEach, mock, spyOn } from "bun:test";
 import ExcelJS from "exceljs";
 import { createFakeDb, fakeDbState } from "@/db/__tests__/fake-db";
 
 mock.module("@/db/client", () => ({ db: createFakeDb(fakeDbState) }));
 
 const { exportService } = await import("./export.service");
+const { auditService } = await import("@/modules/audit/audit.service");
 
 const BASE_INPUT = {
   actorId: "actor-uuid-123",
@@ -35,31 +36,40 @@ describe("exportService", () => {
 
   it("successfully exports audit logs and creates an audit entry for the export itself", async () => {
     fakeDbState.reportRows = [AUDIT_ROW];
+    const log = spyOn(auditService, "log");
+    log.mockClear();
 
-    const result = await exportService(BASE_INPUT);
+    try {
+      const result = await exportService(BASE_INPUT);
 
-    expect(result.row_count).toBe(1);
-    expect(result.buffer).toBeInstanceOf(Buffer);
-    expect(fakeDbState.transactions).toBe(1);
+      expect(result.row_count).toBe(1);
+      expect(result.buffer).toBeInstanceOf(Buffer);
+      expect(fakeDbState.transactions).toBe(1);
 
-    // Parse generated Excel workbook using exceljs
-    const rows = await parseExcelRows(result.buffer);
-    expect(rows.length).toBe(1);
-    expect(rows[0]?.["Pengguna"]).toBe("Pengguna Satu");
-    expect(rows[0]?.["Tanggal & Waktu"]).toBe("05/06/2026 17:00:00");
-    expect(rows[0]?.["Modul"]).toBe("work_orders");
-    expect(rows[0]?.["Aksi"]).toBe("submit");
-    expect(rows[0]?.["Alamat IP"]).toBe("127.0.0.1");
+      // Parse generated Excel workbook using exceljs
+      const rows = await parseExcelRows(result.buffer);
+      expect(rows.length).toBe(1);
+      expect(rows[0]?.["Pengguna"]).toBe("Pengguna Satu");
+      expect(rows[0]?.["Tanggal & Waktu"]).toBe("05/06/2026 17:00:00");
+      expect(rows[0]?.["Modul"]).toBe("work_orders");
+      expect(rows[0]?.["Aksi"]).toBe("submit");
+      expect(rows[0]?.["Alamat IP"]).toBe("127.0.0.1");
 
-    // Verify the audit entry written in the same transaction
-    expect(fakeDbState.auditValues).toHaveLength(1);
-    expect(fakeDbState.auditValues[0]).toMatchObject({
-      userId: "actor-uuid-123",
-      module: "audit",
-      entityType: "audit",
-      action: "audit_export",
-      ipAddress: "192.168.1.1",
-    });
+      // Verify the audit entry written in the same transaction
+      expect(log).toHaveBeenCalledTimes(1);
+      expect(log).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({
+          userId: "actor-uuid-123",
+          module: "audit",
+          entityType: "audit",
+          action: "audit_export",
+          ipAddress: "192.168.1.1",
+        }),
+      );
+    } finally {
+      log.mockRestore();
+    }
   });
 
   it("includes raw data columns in Excel sheet if include_raw is true", async () => {
