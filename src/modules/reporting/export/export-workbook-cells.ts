@@ -2,13 +2,13 @@ import type { Cell, Worksheet } from "exceljs";
 import type { ColumnLayout } from "./export-layout-columns";
 import {
   BODY_BORDER,
-  DIFFERENCE_FONT,
   EMPTY_VALUE,
   HEADER_ALIGNMENT,
   HEADER_FILL,
   HEADER_FONT,
   ROW_HEIGHT,
   bodyFont,
+  differenceFont,
 } from "./export-styles";
 import type { ExportCellValue, ExportRow } from "./export-workbook.types";
 
@@ -74,7 +74,9 @@ export function writeDataRow(
     // SELISIH keeps the template's blue text; it gets the same border as the
     // rest of the table (the template leaves it borderless).
     const isDifference = column.group === "difference";
-    cell.font = isDifference ? DIFFERENCE_FONT : bodyFont(column.bold === true);
+    cell.font = isDifference
+      ? differenceFont(column.bold === true)
+      : bodyFont(column.bold === true);
     cell.border = BODY_BORDER;
     // A column's own alignment (the template's left-aligned DPP) wins over the default right edge.
     const horizontal = column.align ?? (emptyNumber ? "right" : undefined);

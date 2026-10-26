@@ -90,9 +90,12 @@ describe("renderReportWorkbook", () => {
     const dateCell = ws.getCell("B15");
     expect(dateCell.value).toEqual(new Date(Date.UTC(2026, 9, 2)));
     expect(dateCell.numFmt).toBe(NUM_FMT.date);
+    expect(ws.getCell("A15").alignment.horizontal).toBe("center");
+    expect(ws.getCell("E15").alignment.horizontal).toBe("left");
     expect(ws.getCell("I15").value).toBe(37);
     expect(ws.getCell("I15").numFmt).toBe(NUM_FMT.quantity);
     expect(ws.getCell("I15").font.bold).toBe(true);
+    expect(ws.getCell("J15").font.bold).toBe(true);
     expect(ws.getCell("K15").value).toBe("-");
   });
 
@@ -113,7 +116,14 @@ describe("renderReportWorkbook", () => {
     expect(rowTexts(ws, 17)).toEqual([]);
     expect(ws.getCell("A18").value).toBe("TOTAL");
     expect(ws.getCell("I18").value).toEqual({ formula: "SUM(I15:I16)", result: 75 });
+    expect(ws.getCell("I18").alignment.horizontal).toBe("right");
     expect(ws.getCell("K18").value).toBeNull();
+  });
+
+  it("expands column width beyond template default when rendered content is wider", async () => {
+    const longName = "PT. BANGUN DJAJA SENTOSA ABADI MAKMUR SEJAHTERA INDONESIA";
+    const ws = await renderPurchaseHaulage([{ ...HAULAGE_ROW, nama_material: longName }]);
+    expect(ws.getColumn("H").width).toBe(longName.length + 3);
   });
 
   it("writes a zero TOTAL without formula when there are no rows", async () => {

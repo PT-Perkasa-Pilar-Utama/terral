@@ -72,10 +72,10 @@ export const TRAVEL_ALLOWANCE_WIDTHS = {
   tanggal: 20.83,
   nama_sopir: 26.5,
   nopol: 16.5,
-  jenis_kendaraan: 25.5,
+  jenis_kendaraan: 30,
   no_sj_bds: 24.66,
   nama_material: 25.66,
   asal: 26.83,
   tujuan: 28.5,
-  uang_jalan: 17.5,
+  uang_jalan: 21,
 } as const;
