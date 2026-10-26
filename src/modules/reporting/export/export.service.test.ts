@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, mock } from "bun:test";
+import { describe, it, expect, beforeEach, mock, spyOn } from "bun:test";
 import { ValidationError } from "@/lib/errors";
 import { getReportExportFilename } from "./export.constants";
 import { createFakeDb, fakeDbState } from "@/db/__tests__/fake-db";
@@ -9,6 +9,7 @@ const dbState = fakeDbState;
 mock.module("@/db/client", () => ({ db: createFakeDb(dbState) }));
 
 const { reportingExportService } = await import("./export.service");
+const { auditService } = await import("@/modules/audit/audit.service");
 
 const BASE_INPUT = {
   actorId: "superadmin-uuid-1",
@@ -115,6 +116,28 @@ describe("reportingExportService", () => {
     await reportingExportService({ ...BASE_INPUT, report: "sale-material" });
 
     expect(dbState.transactions).toBe(1);
+  });
+
+  it("records a report_export audit entry with the report and the client IP", async () => {
+    const log = spyOn(auditService, "log");
+    log.mockClear();
+    try {
+      await reportingExportService({ ...BASE_INPUT, report: "sale-material" });
+
+      expect(log).toHaveBeenCalledTimes(1);
+      expect(log).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({
+          userId: BASE_INPUT.actorId,
+          module: "reporting",
+          action: "report_export",
+          ipAddress: BASE_INPUT.ipAddress,
+          afterState: expect.objectContaining({ report: "sale-material" }),
+        }),
+      );
+    } finally {
+      log.mockRestore();
+    }
   });
 
   it("formats filename correctly according to Asia/Jakarta timezone", () => {
