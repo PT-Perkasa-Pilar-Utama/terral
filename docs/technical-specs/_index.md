@@ -2,8 +2,8 @@
 
 ## Terral: Logistic Mine App (PT Bangun Djaya Sentosa)
 
-**Version:** 3.0.0
-**Date:** 2026-06-22
+**Version:** 3.1.0
+**Date:** 2026-10-13
 **Author:** Tech Lead
 **Status:** Active
 **Phase:** 1
@@ -24,6 +24,7 @@
 10. [Integration Points](10-integration-points.md)
 11. [Environment Configuration](11-environment-configuration.md)
 12. [Master-Data Autocomplete Strategy](12-autocomplete-strategy.md)
+13. [Reporting Strategy](13-reporting-strategy.md)
 
 ---
 

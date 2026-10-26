@@ -36,6 +36,7 @@ Details in [09-authentication.md](09-authentication.md). Summary:
 - Roles: `fieldman_1`, `fieldman_2`, `super_admin`.
 - `middleware/rbac.ts` is applied per route handler. A handler without it fails CI.
 - Phase 1 does not use object-scoped or field-scoped permissions beyond the Edit-SPK matrix enforced at the service layer. See [06-data-model.md §6.5](06-data-model.md).
+- Reporting routes (`modules/reporting/`) are `super_admin`-only, read-only, and have no write path. The `"Export Report"` XLSX reuses the Audit module's writer; the download is served inline and is not persisted to S3. Every export writes an audit entry (`module = reporting`, `action = report_export`, with report type + filters) so data egress is traced; viewing a report is not logged.
 
 ## 7.4 Input Validation
 

@@ -133,4 +133,13 @@ jobs:
         run: bun run db:seed
 
       - name: Run tests with coverage
-        run: bun test --coverage
+        run: bun test src --coverage && bun test packages --coverage
+
+      - name: Install Playwright OS dependencies
+        # playwright.config.ts sets channel: "chrome" on CI, so tests run
+        # against the Chrome preinstalled on ubuntu-latest runners, not a
+        # downloaded Chromium build — skip `playwright install` entirely.
+        run: bunx playwright install-deps chromium
+
+      - name: Run Playwright tests
+        run: bun run test:e2e:playwright

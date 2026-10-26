@@ -25,9 +25,8 @@ export async function parseAndValidateVehicles(
   for (const raw of rawRows) {
     const rowNum = Number(raw._rowNumber);
     const rawPlate = typeof raw["Nopol Kendaraan"] === "string" ? raw["Nopol Kendaraan"] : "";
-    const rawType = typeof raw["Jenis Kendaraan"] === "string" ? raw["Jenis Kendaraan"] : "";
-    const rawCategory =
-      typeof raw["Kategori Kendaraan"] === "string" ? raw["Kategori Kendaraan"] : "";
+    const rawCategory = typeof raw["Jenis Kendaraan"] === "string" ? raw["Jenis Kendaraan"] : "";
+    const rawType = typeof raw["Kategori Kendaraan"] === "string" ? raw["Kategori Kendaraan"] : "";
     const rawCapacity = typeof raw["Kapasitas (ton)"] === "string" ? raw["Kapasitas (ton)"] : "";
     const rawLength = typeof raw["P (CM)"] === "string" ? raw["P (CM)"] : "";
     const rawWidth = typeof raw["L (CM)"] === "string" ? raw["L (CM)"] : "";

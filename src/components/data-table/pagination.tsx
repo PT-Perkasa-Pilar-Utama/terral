@@ -7,7 +7,8 @@ export type PaginationProps = {
   limit: number;
   totalCount: number;
   onPageChange: (page: number) => void;
-  onLimitChange: (limit: number) => void;
+  onLimitChange?: ((limit: number) => void) | undefined;
+  hideLimitChanger?: boolean | undefined;
 };
 
 export default function Pagination({
@@ -16,31 +17,36 @@ export default function Pagination({
   totalCount,
   onPageChange,
   onLimitChange,
+  hideLimitChanger = false,
 }: PaginationProps): JSX.Element {
   const totalPages = Math.max(1, Math.ceil(totalCount / limit));
   const displayPage = Math.min(page, totalPages);
   return (
     <div className="px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 mt-4 mb-8 text-sm text-gray-600">
-      <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-start">
-        <span>Tampilkan</span>
-        <div className="w-20">
-          <Select
-            value={String(limit)}
-            onChange={(e) => {
-              onLimitChange(Number(e.target.value));
-              onPageChange(1);
-            }}
-            options={[
-              { label: "10", value: "10" },
-              { label: "20", value: "20" },
-              { label: "50", value: "50" },
-            ]}
-          />
+      {!hideLimitChanger && (
+        <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-start">
+          <span>Tampilkan</span>
+          <div className="w-20">
+            <Select
+              value={String(limit)}
+              onChange={(e) => {
+                onLimitChange?.(Number(e.target.value));
+                onPageChange(1);
+              }}
+              options={[
+                { label: "10", value: "10" },
+                { label: "20", value: "20" },
+                { label: "50", value: "50" },
+              ]}
+            />
+          </div>
+          <span>baris</span>
         </div>
-        <span>baris</span>
-      </div>
+      )}
 
-      <div className="flex items-center gap-2">
+      <div
+        className={`flex items-center justify-center gap-2 w-full sm:w-auto${hideLimitChanger ? " sm:ml-auto" : ""}`}
+      >
         <button
           type="button"
           onClick={() => onPageChange(page - 1)}

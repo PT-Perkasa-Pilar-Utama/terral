@@ -34,8 +34,8 @@ export async function vehiclesExportService(input: VehiclesExportServiceInput): 
       "L (CM)",
       "T (CM)",
       "Volume (M3)",
-      "Kategori Kendaraan",
       "Jenis Kendaraan",
+      "Kategori Kendaraan",
       "Nama Pemasok Kendaraan",
     ];
     const rows = list.map((item) => ({
@@ -44,8 +44,8 @@ export async function vehiclesExportService(input: VehiclesExportServiceInput): 
       "L (CM)": item.width || "",
       "T (CM)": item.height || "",
       "Volume (M3)": item.volume ? Number(item.volume).toFixed(2) : "",
-      "Kategori Kendaraan": stripDeletedSuffix(item.category),
-      "Jenis Kendaraan": item.vehicleType.toUpperCase(),
+      "Jenis Kendaraan": stripDeletedSuffix(item.category),
+      "Kategori Kendaraan": item.vehicleType.toUpperCase(),
       "Nama Pemasok Kendaraan": item.supplierName ? stripDeletedSuffix(item.supplierName) : "",
     }));
 

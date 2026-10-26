@@ -15,6 +15,13 @@ const nextConfig: NextConfig = {
   // + `public/` and runs the server with Bun. Source code, tests, and dev
   // dependencies never reach the runtime image.
   output: "standalone",
+  // `pino` (and its optional `pino-pretty` transport) uses dynamic
+  // `require()` internally for its transport system, which Turbopack's
+  // bundler cannot statically resolve. Without this, `next dev` (used as
+  // Playwright's webServer in CI) throws "Failed to load external module
+  // pino-xxxx" on first import of `src/lib/logger.ts`, crashing every route
+  // that logs — including /api/v1/auth/login and /api/v1/auth/refresh.
+  serverExternalPackages: ["pino", "pino-pretty"],
   turbopack: {
     root: REPO_ROOT,
   },

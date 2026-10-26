@@ -2,7 +2,7 @@
 
 ## Terral: Logistic Mine App
 
-**Version:** 2.0.0 | **Base URL:** `/api/v1`
+**Version:** 2.1.0 | **Base URL:** `/api/v1`
 
 ---
 
@@ -146,6 +146,16 @@ SCAFFOLD PATCH  /master-data/categories/:id
 SCAFFOLD DELETE /master-data/categories/:id
 ```
 
+### Reporting (Sprint 5, Super Admin)
+
+`{report}` = `purchase-haulage` | `purchase-material` | `sale-material` | `sale-haulage` | `travel-allowance` (5 "Rekapitulasi" pages). Not yet built. See [08-reporting.md](08-reporting.md).
+
+```
+TODO GET /reporting/:report                    # list rows + totals + visible columns (done SPKs, 62-day window)
+TODO GET /reporting/:report/filter-options     # cascading dropdown values (AC-R04.*, R06.*)
+TODO GET /reporting/:report/export             # XLSX binary, all pages one sheet (US-R32)
+```
+
 There is no `/send` endpoint. In `"Create SPK"`, `"Simpan"` is a client-side localStorage draft save only (no API call, no validation). `"Kirim"` maps to `POST /work-orders` and is where uniqueness validation runs (AC-01.19, AC-01.20, AC-01.21). In `"Edit SPK"`, `"Kirim"` maps to `PATCH /work-orders/:id`. See [../technical-specs/05-module-definitions.md §5.8](../technical-specs/05-module-definitions.md).
 
 ---
@@ -161,4 +171,5 @@ There is no `/send` endpoint. In `"Create SPK"`, `"Simpan"` is a client-side loc
 | [05-audit.md](05-audit.md)                   | Edit History list and XLSX export                                                                                                                           |
 | [06-storage.md](06-storage.md)               | File upload and presigned download                                                                                                                          |
 | [07-master-data.md](07-master-data.md)       | CRUD, import/export/template, and autocomplete for customers, materials, locations, travel allowance rates, suppliers, vehicles, drivers, users, categories |
-| [08-system.md](08-system.md)                 | Health endpoints (aggregate and per-dependency and per-module)                                                                                              |
+| [08-reporting.md](08-reporting.md)           | Read-only purchase/sale reports over `done` SPKs: list, cascading filter-options, XLSX export (Super Admin, Sprint 5)                                       |
+| [09-system.md](09-system.md)                 | Health endpoints (aggregate and per-dependency and per-module)                                                                                              |

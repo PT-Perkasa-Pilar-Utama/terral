@@ -385,6 +385,7 @@ Indexes:
 - `ux_work_orders_delivery_note` UNIQUE on `delivery_note_number`
 - `ux_work_orders_delivery_order` UNIQUE on `delivery_order_number` where `delivery_order_number IS NOT NULL`
 - `ix_work_orders_status_created_at` on `(status, created_at DESC)` for list pagination
+- `ix_work_orders_status_order_date` on `(status, order_date)` for the reporting scans (`done` only, filtered by the Tanggal-SPK date window). See [13-reporting-strategy.md](13-reporting-strategy.md).
 
 ### WORK_ORDER_VOLUMES (UI: Section II "Detail SPK 2")
 
@@ -402,8 +403,8 @@ One row per work order, written when Fieldman 2 completes Section II (AC-08.02).
 | `unloading_volume_tons`  | numeric(10,3) | No       | UI label: `"Volume Unloading"` (Tonase column).                                  | `34.000`                 |
 | `loading_volume_m3`      | numeric(10,3) | No       | Computed `loading_volume_tons * density_m3 / density_tons`. AC-08.03.            | `25.000`                 |
 | `unloading_volume_m3`    | numeric(10,3) | No       | Computed `unloading_volume_tons * density_m3 / density_tons`. AC-08.04.          | `24.286`                 |
-| `volume_difference_tons` | numeric(10,3) | No       | `loading_volume_tons - unloading_volume_tons`. AC-08.05.                         | `1.000`                  |
-| `volume_difference_m3`   | numeric(10,3) | No       | `volume_difference_tons * density_m3 / density_tons`. AC-08.05.                  | `0.714`                  |
+| `volume_difference_tons` | numeric(10,3) | No       | `unloading_volume_tons - loading_volume_tons`. AC-08.05.                         | `-1.000`                 |
+| `volume_difference_m3`   | numeric(10,3) | No       | `volume_difference_tons * density_m3 / density_tons`. AC-08.05.                  | `-0.714`                 |
 | `created_at`             | timestamptz   | No       |                                                                                  | `2026-01-11 16:00:00+07` |
 | `updated_at`             | timestamptz   | No       |                                                                                  | `2026-01-11 16:00:00+07` |
 
@@ -471,18 +472,18 @@ Append-only. Backs both `"Riwayat Pencairan"` views: per-SPK from Detail SPK (AC
 
 Append-only. Database role used by the app has `INSERT, SELECT` only on this table.
 
-| Column         | Type        | Nullable | Description                                                                                                                                                     | Example                              |
-| -------------- | ----------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| `id`           | uuid        | No       | Primary key                                                                                                                                                     | `66667777-...`                       |
-| `user_id`      | uuid FK     | No       | Actor                                                                                                                                                           | `9c5d1a24-...`                       |
-| `module`       | varchar(50) | No       | Service label for filter                                                                                                                                        | `work_orders`                        |
-| `entity_type`  | varchar(50) | No       | Table name in singular form                                                                                                                                     | `work_order`                         |
-| `entity_id`    | uuid        | No       | Changed row id                                                                                                                                                  | `11112222-...`                       |
-| `action`       | varchar(50) | No       | `create`, `update`, `delete`, `submit`, `process`, `reprint_voucher`, `redeem_voucher`, `add_additional_allowance`, `audit_export`, `import`, `login`, `logout` | `update`                             |
-| `before_state` | jsonb       | Yes      | Changed fields before write. `null` for create.                                                                                                                 | `{"destination_location_id": "..."}` |
-| `after_state`  | jsonb       | Yes      | Changed fields after write. `null` for delete.                                                                                                                  | `{"destination_location_id": "..."}` |
-| `ip_address`   | varchar(45) | Yes      | From `X-Forwarded-For` or socket peer                                                                                                                           | `10.10.2.42`                         |
-| `created_at`   | timestamptz | No       |                                                                                                                                                                 | `2026-01-10 09:30:00+07`             |
+| Column         | Type        | Nullable | Description                                                                                                                                                                      | Example                              |
+| -------------- | ----------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `id`           | uuid        | No       | Primary key                                                                                                                                                                      | `66667777-...`                       |
+| `user_id`      | uuid FK     | No       | Actor                                                                                                                                                                            | `9c5d1a24-...`                       |
+| `module`       | varchar(50) | No       | Service label for filter                                                                                                                                                         | `work_orders`                        |
+| `entity_type`  | varchar(50) | No       | Table name in singular form                                                                                                                                                      | `work_order`                         |
+| `entity_id`    | uuid        | No       | Changed row id                                                                                                                                                                   | `11112222-...`                       |
+| `action`       | varchar(50) | No       | `create`, `update`, `delete`, `submit`, `process`, `reprint_voucher`, `redeem_voucher`, `add_additional_allowance`, `audit_export`, `report_export`, `import`, `login`, `logout` | `update`                             |
+| `before_state` | jsonb       | Yes      | Changed fields before write. `null` for create.                                                                                                                                  | `{"destination_location_id": "..."}` |
+| `after_state`  | jsonb       | Yes      | Changed fields after write. `null` for delete.                                                                                                                                   | `{"destination_location_id": "..."}` |
+| `ip_address`   | varchar(45) | Yes      | From `X-Forwarded-For` or socket peer                                                                                                                                            | `10.10.2.42`                         |
+| `created_at`   | timestamptz | No       |                                                                                                                                                                                  | `2026-01-10 09:30:00+07`             |
 
 Indexes: `ix_audit_entity` on `(entity_type, entity_id, created_at DESC)`, `ix_audit_module_created` on `(module, created_at DESC)`.
 
@@ -497,12 +498,12 @@ Postgres fallback for the Redis-based daily counter.
 
 ## 6.3 Role Definitions
 
-| Role code     | UI label        | Default landing page     | Sidebar                                    |
-| ------------- | --------------- | ------------------------ | ------------------------------------------ |
-| `fieldman_1`  | `"Fieldman 1"`  | `/work-orders/ongoing`   | Work Order (SPK)                           |
-| `fieldman_2`  | `"Fieldman 2"`  | `/work-orders/ongoing`   | Work Order (SPK)                           |
-| `super_admin` | `"Super Admin"` | `/work-orders/ongoing`   | Work Order (SPK), Audit Trail, Master Data |
-| `cashier`     | `"Kasir"`       | `"Pencairan Uang Jalan"` | Pencairan Uang Jalan (AC-27.01)            |
+| Role code     | UI label        | Default landing page     | Sidebar                                               |
+| ------------- | --------------- | ------------------------ | ----------------------------------------------------- |
+| `fieldman_1`  | `"Fieldman 1"`  | `/work-orders/ongoing`   | Work Order (SPK)                                      |
+| `fieldman_2`  | `"Fieldman 2"`  | `/work-orders/ongoing`   | Work Order (SPK)                                      |
+| `super_admin` | `"Super Admin"` | `/work-orders/ongoing`   | Work Order (SPK), Audit Trail, Master Data, Reporting |
+| `cashier`     | `"Kasir"`       | `"Pencairan Uang Jalan"` | Pencairan Uang Jalan (AC-27.01)                       |
 
 ## 6.4 Action Permission Matrix (AC-referenced)
 
@@ -526,6 +527,7 @@ Every row cites the Acceptance Criterion that authorizes it.
 | Add `"Uang Jalan Tambahan"`                               | No         | No         | Yes         | AC-05.01, AC-05.02, AC-13.07                               |
 | View Audit Trail                                          | No         | No         | Yes         | AC-14.01                                                   |
 | Manage master data                                        | No         | No         | Yes         | US-17, US-18, US-19, US-20, US-21, US-22, US-23 (Sprint 4) |
+| View reporting pages + Export Report                      | No         | No         | Yes         | US-R01, US-R07, US-R13, US-R19, US-R25, US-R32 (Sprint 5)  |
 
 Cashier actions are scoped to voucher redemption only — Cashier has no row in the work-order or master-data actions above (all `No`).
 
@@ -607,3 +609,37 @@ Source of truth: AC-10.04 (Super Admin Section I), AC-10.07 (Fieldman 2 Section 
 4. Section II volume fields are computed per the formulas in §5.10.4.
 5. Four of the five attachment categories are mandatory to transition `ready_to_process -> done`. `others` is optional and accepts multiple files (AC-09.02).
 6. Voucher reprint behavior (AC-26.02): Simple reprint does NOT change the QR token — only increments `reprint_count`. QR token is refreshed (invalidate old, issue new) only when QR-relevant fields change: Nominal Uang Jalan, Nama Sopir, Nomor Kendaraan, Alamat Asal, Alamat Tujuan.
+
+## 6.8 Reporting Read Model (Sprint 5)
+
+Reporting adds **no tables and no write path**. Each report is a query over `work_orders` filtered to `status = 'done'`, joined to master data for display names, with `work_order_volumes` for QTY. The reporting module owns none of these rows; it only reads them.
+
+Five reports share this read model (purchase jasa angkut, purchase material, sale material, sale jasa angkut, uang jalan); they differ only in which columns show. Column-to-source mapping:
+
+| Report column                    | Source                                                                                                                                                                                                                                                                            |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TANGGAL                          | `work_orders.order_date` (Tanggal SPK). Default row order, oldest first.                                                                                                                                                                                                          |
+| NAMA PEMASOK                     | Pembelian Jasa Angkut: `work_orders.vehicle_id -> vehicles.supplier_id -> suppliers.name` (external). Pembelian Material: `work_orders.origin_location_id -> locations.name` (origin = material vendor). Label stays "Nama Pemasok" on both.                                      |
+| NAMA PELANGGAN                   | `work_orders.customer_id -> customers.name` (sale reports)                                                                                                                                                                                                                        |
+| NAMA SOPIR                       | `work_orders.driver_id -> drivers.name` (uang jalan report)                                                                                                                                                                                                                       |
+| JENIS KENDARAAN                  | `work_orders.vehicle_id -> vehicles.vehicle_category_id -> categories.name` (uang jalan column). The master-data Kendaraan page labels this field "Jenis Kendaraan" (US-R00); the column name `vehicle_category_id` is unchanged.                                                 |
+| ASAL / TUJUAN                    | `origin_location_id` / `destination_location_id -> locations.name`                                                                                                                                                                                                                |
+| NO. DO BDS                       | `work_orders.delivery_order_number` (pembelian material)                                                                                                                                                                                                                          |
+| NO. S/J BDS                      | `work_orders.delivery_note_number`                                                                                                                                                                                                                                                |
+| NOPOL                            | `work_orders.vehicle_id -> vehicles.plate_number`                                                                                                                                                                                                                                 |
+| NAMA MATERIAL                    | `work_orders.material_id -> materials.name`. Usually empty on Penjualan Jasa Angkut (trucking_only SPKs carry no material); rendered blank/`-`.                                                                                                                                   |
+| QTY (TON) / QTY (M3)             | `work_order_volumes.loading_volume_tons` / `loading_volume_m3` (pembelian jasa angkut, pembelian material, penjualan material; not on uang jalan)                                                                                                                                 |
+| QTY LOADING (TON) / (M3)         | `work_order_volumes.loading_volume_tons` / `loading_volume_m3` (penjualan jasa angkut only)                                                                                                                                                                                       |
+| QTY UNLOADING (TON) / (M3)       | `work_order_volumes.unloading_volume_tons` / `unloading_volume_m3` (penjualan jasa angkut only)                                                                                                                                                                                   |
+| SELISIH LOAD-UNLOAD (TON) / (M3) | `work_order_volumes.volume_difference_tons` / `volume_difference_m3` (penjualan jasa angkut only; export intentionally shows Loading − Unloading per the client template, while the on-screen list endpoint shows the stored Unloading − Loading per AC-08.05; see Note 4 below). |
+| UANG JALAN                       | `work_orders.travel_allowance_amount` (uang jalan report; **real data today**)                                                                                                                                                                                                    |
+| HARSAT, DPP, PPN, TOTAL          | **No source yet.** Rendered `-` on the four purchase/sale reports (AC-R01.06, AC-R07.05, AC-R13.05, AC-R19.06). A next-phase finance module supplies these. `PPH21/23` is not a column.                                                                                           |
+
+Notes carried from the business docs:
+
+1. The Total row on the purchase/sale reports sums the QTY columns plus DPP, PPN, TOTAL over the filtered rows; while the financial columns are empty, only the QTY totals carry values. Penjualan Jasa Angkut sums every visible Loading/Unloading/Selisih column (see the Jenis Kuantitas filter in [13-reporting-strategy.md §13.2](13-reporting-strategy.md)). The Uang Jalan report's Total sums only `UANG JALAN`, which is sourced today.
+2. `"Nama Pemasok"` differs by report: Pembelian Jasa Angkut uses the external vehicle's supplier (`vehicles.supplier_id -> suppliers.name`); Pembelian Material uses the origin location (`origin_location_id -> locations.name`). The label stays "Nama Pemasok" on both. Per-report row scope (beyond `status = 'done'`): the material reports include only `order_type = 'trucking_material'`; Penjualan Jasa Angkut only `order_type = 'trucking_only'`; Pembelian Jasa Angkut only external-vehicle SPKs (grooming E4). Full behaviour in [13-reporting-strategy.md §13.2](13-reporting-strategy.md).
+3. Column sorting (US-R31) carries no acceptance criteria and is deferred; the table ships Tanggal-ascending with no sort control. Pagination is fixed at 10 rows per page. See [13-reporting-strategy.md §13.1](13-reporting-strategy.md).
+4. Sign difference on SELISIH LOAD-UNLOAD: On the Penjualan Jasa Angkut report, the SELISIH LOAD-UNLOAD column sign differs deliberately between the on-screen list and the XLSX export (approved Tech Lead decision in PR #303). The list endpoint shows the database-stored `Unloading − Loading` (AC-08.05), whereas the export flips the sign to `Loading − Unloading` to follow the client's verified physical Excel template.
+
+Query scoping, cascading filter-option resolution, the 62-day date window, and column auto-hide are specified once in [13-reporting-strategy.md](13-reporting-strategy.md).

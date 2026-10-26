@@ -123,6 +123,7 @@ terral/                                   # git@github.com:PT-Perkasa-Pilar-Utam
 │   │   │   ├── drivers/
 │   │   │   ├── travel-allowance-rates/   # list/ create/ update/ delete/ lookup/
 │   │   │   └── users/
+│   │   ├── reporting/                    # reporting.{route,repository,schema}.ts + list/ filter-options/ export/ endpoints keyed by {report}: purchase-haulage, purchase-material, sale-material, sale-haulage, travel-allowance (Super Admin, read-only)
 │   │   └── health/                       # health.{route,repository,schema}.ts + aggregate/ db/ redis/ s3/ services/
 │   ├── features/                         # Frontend features. MVP pattern: api + presenter + view per feature.
 │   │   ├── auth/
@@ -144,7 +145,8 @@ terral/                                   # git@github.com:PT-Perkasa-Pilar-Utam
 │   │   │   ├── additional-travel-allowance.presenter.ts
 │   │   │   └── additional-travel-allowance.view.tsx
 │   │   ├── audit/                        # audit-trail.{api,presenter,view}
-│   │   └── master-data/                  # one api+presenter+view triplet per entity
+│   │   ├── master-data/                  # one api+presenter+view triplet per entity
+│   │   └── reporting/                    # one api+presenter+view triplet per report page
 │   ├── components/                       # shared UI primitives
 │   ├── hooks/                            # shared React hooks
 │   ├── lib/
