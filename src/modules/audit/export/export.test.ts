@@ -1,159 +1,69 @@
-import { describe, it, expect, beforeEach, afterEach, mock } from "bun:test";
-import { exportService } from "./export.service";
+import { describe, it, expect, beforeEach, mock } from "bun:test";
 import ExcelJS from "exceljs";
+import { createFakeDb, fakeDbState } from "@/db/__tests__/fake-db";
 
-type QueryNode = Promise<unknown> & {
-  from: () => QueryNode;
-  leftJoin: () => QueryNode;
-  where: () => QueryNode;
-  orderBy: () => QueryNode;
+mock.module("@/db/client", () => ({ db: createFakeDb(fakeDbState) }));
+
+const { exportService } = await import("./export.service");
+
+const BASE_INPUT = {
+  actorId: "actor-uuid-123",
+  ipAddress: "192.168.1.1",
+  include_raw: false,
 };
 
-declare global {
-  var __useAuditExportMocks: boolean | undefined;
-}
-
-const mockAuditLog = mock(async (_tx: unknown, _input: unknown) => {});
-mock.module("@/modules/audit/audit.service", () => ({
-  auditService: {
-    log: mockAuditLog,
-  },
-}));
-
-// Set toggle to true for this test suite
-globalThis.__useAuditExportMocks = true;
-
-// Mock Database Client using the global toggle delegator pattern
-let mockAuditLogsData: Array<Record<string, unknown>> = [];
-let dbTransactionCalled = false;
-
-// Every terminal in the export query resolves to the same rows, so the node is
-// a real Promise carrying the rows with chain methods returning itself.
-const selectMock = (_fields?: unknown): QueryNode => {
-  const node: QueryNode = Object.assign(Promise.resolve(mockAuditLogsData), {
-    from: () => node,
-    leftJoin: () => node,
-    where: () => node,
-    orderBy: () => node,
-    limit: () => node,
-  });
-  return node;
+const AUDIT_ROW = {
+  id: "log-uuid-1",
+  module: "work_orders",
+  entityType: "work_order",
+  entityId: "wo-uuid-999",
+  action: "submit",
+  beforeState: null,
+  afterState: { status: "ready_to_process" },
+  ipAddress: "127.0.0.1",
+  createdAt: new Date("2026-06-05T10:00:00Z"),
+  user: { id: "user-uuid", name: "Pengguna Satu", username: "user1" },
 };
-
-const insertMock = (_table: unknown) => {
-  return {
-    values: async () => ({}),
-  };
-};
-
-const dbMock = {
-  select: selectMock,
-  insert: insertMock,
-  transaction: async <T>(cb: (tx: unknown) => Promise<T>): Promise<T> => {
-    dbTransactionCalled = true;
-    const txMock = {
-      select: selectMock,
-      insert: insertMock,
-    };
-    return cb(txMock);
-  },
-};
-
-mock.module("@/db/client", () => {
-  return {
-    get db() {
-      if (!globalThis.__useAuditExportMocks) {
-        const original = require("../../../db/client?original");
-        return original.db;
-      }
-      return dbMock;
-    },
-    get sql() {
-      const original = require("../../../db/client?original");
-      return original.sql;
-    },
-    get schema() {
-      const original = require("../../../db/client?original");
-      return original.schema;
-    },
-  };
-});
 
 describe("exportService", () => {
   beforeEach(() => {
-    globalThis.__useAuditExportMocks = true;
-    mockAuditLogsData = [];
-    dbTransactionCalled = false;
-    mockAuditLog.mockClear();
+    fakeDbState.entityRows = [];
+    fakeDbState.reportRows = [];
+    fakeDbState.auditValues = [];
+    fakeDbState.transactions = 0;
   });
-
-  afterEach(() => {
-    // Reset toggle to prevent leakage to other test files
-    globalThis.__useAuditExportMocks = false;
-  });
-
-  const BASE_INPUT = {
-    actorId: "actor-uuid-123",
-    ipAddress: "192.168.1.1",
-    include_raw: false,
-  };
 
   it("successfully exports audit logs and creates an audit entry for the export itself", async () => {
-    mockAuditLogsData = [
-      {
-        id: "log-uuid-1",
-        module: "work_orders",
-        entityType: "work_order",
-        entityId: "wo-uuid-999",
-        action: "submit",
-        beforeState: null,
-        afterState: { status: "ready_to_process" },
-        ipAddress: "127.0.0.1",
-        createdAt: new Date("2026-06-05T10:00:00Z"),
-        user: { id: "user-uuid", name: "Pengguna Satu", username: "user1" },
-      },
-    ];
+    fakeDbState.reportRows = [AUDIT_ROW];
 
     const result = await exportService(BASE_INPUT);
 
     expect(result.row_count).toBe(1);
     expect(result.buffer).toBeInstanceOf(Buffer);
-    expect(dbTransactionCalled).toBe(true);
+    expect(fakeDbState.transactions).toBe(1);
 
     // Parse generated Excel workbook using exceljs
     const rows = await parseExcelRows(result.buffer);
     expect(rows.length).toBe(1);
-    expect(rows[0]!["Pengguna"]).toBe("Pengguna Satu");
-    expect(rows[0]!["Tanggal & Waktu"]).toBe("05/06/2026 17:00:00");
-    expect(rows[0]!["Modul"]).toBe("work_orders");
-    expect(rows[0]!["Aksi"]).toBe("submit");
-    expect(rows[0]!["Alamat IP"]).toBe("127.0.0.1");
+    expect(rows[0]?.["Pengguna"]).toBe("Pengguna Satu");
+    expect(rows[0]?.["Tanggal & Waktu"]).toBe("05/06/2026 17:00:00");
+    expect(rows[0]?.["Modul"]).toBe("work_orders");
+    expect(rows[0]?.["Aksi"]).toBe("submit");
+    expect(rows[0]?.["Alamat IP"]).toBe("127.0.0.1");
 
-    // Verify audit log entry
-    expect(mockAuditLog).toHaveBeenCalledTimes(1);
-    const auditPayload = mockAuditLog.mock.calls[0]![1] as Record<string, unknown>;
-    expect(auditPayload.userId).toBe("actor-uuid-123");
-    expect(auditPayload.module).toBe("audit");
-    expect(auditPayload.entityType).toBe("audit");
-    expect(auditPayload.action).toBe("audit_export");
-    expect(auditPayload.ipAddress).toBe("192.168.1.1");
+    // Verify the audit entry written in the same transaction
+    expect(fakeDbState.auditValues).toHaveLength(1);
+    expect(fakeDbState.auditValues[0]).toMatchObject({
+      userId: "actor-uuid-123",
+      module: "audit",
+      entityType: "audit",
+      action: "audit_export",
+      ipAddress: "192.168.1.1",
+    });
   });
 
   it("includes raw data columns in Excel sheet if include_raw is true", async () => {
-    mockAuditLogsData = [
-      {
-        id: "log-uuid-1",
-        module: "work_orders",
-        entityType: "work_order",
-        entityId: "wo-uuid-999",
-        action: "submit",
-        beforeState: { status: "ongoing" },
-        afterState: { status: "ready_to_process" },
-        ipAddress: "127.0.0.1",
-        createdAt: new Date("2026-06-05T10:00:00Z"),
-        user: { id: "user-uuid", name: "Pengguna Satu", username: "user1" },
-      },
-    ];
+    fakeDbState.reportRows = [{ ...AUDIT_ROW, beforeState: { status: "ongoing" } }];
 
     const result = await exportService({
       ...BASE_INPUT,
@@ -161,12 +71,11 @@ describe("exportService", () => {
     });
 
     const rows = await parseExcelRows(result.buffer);
-    expect(rows[0]!["Data Sebelum (Raw)"]).toBe('{"status":"ongoing"}');
-    expect(rows[0]!["Data Sesudah (Raw)"]).toBe('{"status":"ready_to_process"}');
+    expect(rows[0]?.["Data Sebelum (Raw)"]).toBe('{"status":"ongoing"}');
+    expect(rows[0]?.["Data Sesudah (Raw)"]).toBe('{"status":"ready_to_process"}');
   });
 
   it("handles empty results by exporting a spreadsheet with no data rows", async () => {
-    mockAuditLogsData = [];
     const result = await exportService(BASE_INPUT);
     expect(result.row_count).toBe(0);
     expect(result.buffer).toBeInstanceOf(Buffer);
