@@ -178,7 +178,7 @@ export default function PurchaseHaulageView(): JSX.Element {
       }
       tableBody={data.map((row, index) => (
         <TableRow key={index}>
-          <TableCell className="font-medium text-gray-900">
+          <TableCell className="text-center text-gray-900">
             {(page - 1) * limit + index + 1}
           </TableCell>
           <TableCell>{formatDate(row.tanggal, false)}</TableCell>

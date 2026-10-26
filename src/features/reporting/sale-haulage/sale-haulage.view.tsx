@@ -153,7 +153,7 @@ export default function SaleHaulageView(): JSX.Element {
       }
       tableBody={data.map((row, index) => (
         <TableRow key={index}>
-          <TableCell className="font-medium text-gray-900">
+          <TableCell className="text-center text-gray-900">
             {(page - 1) * limit + index + 1}
           </TableCell>
           <TableCell>{formatDate(row.tanggal, false)}</TableCell>
@@ -165,26 +165,26 @@ export default function SaleHaulageView(): JSX.Element {
           <TableCell>{row.nama_material}</TableCell>
           {showLoading && (
             <>
-              <TableCell>{row.qty_loading_ton ?? "-"}</TableCell>
-              <TableCell>{row.qty_loading_m3 ?? "-"}</TableCell>
+              <TableCell className="text-right">{row.qty_loading_ton ?? "-"}</TableCell>
+              <TableCell className="text-right">{row.qty_loading_m3 ?? "-"}</TableCell>
             </>
           )}
           {showUnloading && (
             <>
-              <TableCell>{row.qty_unloading_ton ?? "-"}</TableCell>
-              <TableCell>{row.qty_unloading_m3 ?? "-"}</TableCell>
+              <TableCell className="text-right">{row.qty_unloading_ton ?? "-"}</TableCell>
+              <TableCell className="text-right">{row.qty_unloading_m3 ?? "-"}</TableCell>
             </>
           )}
           {showSelisih && (
             <>
-              <TableCell>{row.selisih_ton}</TableCell>
-              <TableCell>{row.selisih_m3}</TableCell>
+              <TableCell className="text-right">{row.selisih_ton}</TableCell>
+              <TableCell className="text-right">{row.selisih_m3}</TableCell>
             </>
           )}
-          <TableCell>{row.harsat ?? "-"}</TableCell>
-          <TableCell>{row.dpp ?? "-"}</TableCell>
-          <TableCell>{row.ppn ?? "-"}</TableCell>
-          <TableCell>{row.total ?? "-"}</TableCell>
+          <TableCell className="text-right">{row.harsat ?? "-"}</TableCell>
+          <TableCell className="text-right">{row.dpp ?? "-"}</TableCell>
+          <TableCell className="text-right">{row.ppn ?? "-"}</TableCell>
+          <TableCell className="text-right">{row.total ?? "-"}</TableCell>
         </TableRow>
       ))}
       totalsRow={
@@ -194,26 +194,34 @@ export default function SaleHaulageView(): JSX.Element {
           </TableCell>
           {showLoading && (
             <>
-              <TableCell className="font-bold">{totals?.qty_loading_ton ?? "-"}</TableCell>
-              <TableCell className="font-bold">{totals?.qty_loading_m3 ?? "-"}</TableCell>
+              <TableCell className="font-bold text-right">
+                {totals?.qty_loading_ton ?? "-"}
+              </TableCell>
+              <TableCell className="font-bold text-right">
+                {totals?.qty_loading_m3 ?? "-"}
+              </TableCell>
             </>
           )}
           {showUnloading && (
             <>
-              <TableCell className="font-bold">{totals?.qty_unloading_ton ?? "-"}</TableCell>
-              <TableCell className="font-bold">{totals?.qty_unloading_m3 ?? "-"}</TableCell>
+              <TableCell className="font-bold text-right">
+                {totals?.qty_unloading_ton ?? "-"}
+              </TableCell>
+              <TableCell className="font-bold text-right">
+                {totals?.qty_unloading_m3 ?? "-"}
+              </TableCell>
             </>
           )}
           {showSelisih && (
             <>
-              <TableCell className="font-bold">{totals?.selisih_ton ?? "-"}</TableCell>
-              <TableCell className="font-bold">{totals?.selisih_m3 ?? "-"}</TableCell>
+              <TableCell className="font-bold text-right">{totals?.selisih_ton ?? "-"}</TableCell>
+              <TableCell className="font-bold text-right">{totals?.selisih_m3 ?? "-"}</TableCell>
             </>
           )}
-          <TableCell className="font-bold">-</TableCell>
-          <TableCell className="font-bold">{totals?.dpp ?? "-"}</TableCell>
-          <TableCell className="font-bold">{totals?.ppn ?? "-"}</TableCell>
-          <TableCell className="font-bold">{totals?.total ?? "-"}</TableCell>
+          <TableCell className="font-bold text-right">-</TableCell>
+          <TableCell className="font-bold text-right">{totals?.dpp ?? "-"}</TableCell>
+          <TableCell className="font-bold text-right">{totals?.ppn ?? "-"}</TableCell>
+          <TableCell className="font-bold text-right">{totals?.total ?? "-"}</TableCell>
         </TableRow>
       }
       pagination={
