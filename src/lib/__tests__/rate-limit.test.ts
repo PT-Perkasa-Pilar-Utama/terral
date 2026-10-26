@@ -19,7 +19,7 @@ const POLICY = {
 describe("enforceRateLimit", () => {
   beforeEach(() => {
     counterIncr = async () => 1;
-    counterExpire.mockClear();
+    counterExpire.mockReset();
   });
 
   it("allows a request that stays within the limit", async () => {

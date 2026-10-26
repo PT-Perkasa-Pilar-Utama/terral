@@ -9,6 +9,9 @@ export type RateLimitPolicy = {
   message: string;
 };
 
+export const EXPORT_RATE_LIMIT_MAX = 5;
+export const EXPORT_RATE_LIMIT_WINDOW_SECONDS = 60;
+
 // The subset of the Redis client the limiter uses. Callers may pass their own
 // counter; the default is the shared Redis client.
 export type RateLimitCounter = {

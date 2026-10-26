@@ -38,7 +38,7 @@ describe("Reporting: export row mappers", () => {
     expect(row?.qty_loading_m3).toBeNull();
   });
 
-  it("writes SELISIH as loading minus unloading, and a zero difference as +0", () => {
+  it("writes SELISIH as loading minus unloading per client template, and a zero difference as +0", () => {
     const [flipped, zero] = mapSaleHaulageRows([
       { ...SALE_HAULAGE_ROW, volumeDifferenceTons: "1.000" },
       { ...SALE_HAULAGE_ROW, volumeDifferenceTons: "0.000" },

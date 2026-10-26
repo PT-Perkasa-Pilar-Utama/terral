@@ -52,7 +52,7 @@ describe("renderReportWorkbook", () => {
 
     expect(ws.name).toBe("Rekap Pembelian Jasa Angkut");
     expect(ws.getCell("A2").value).toBe("PT. BANGUN DJAJA SENTOSA");
-    expect(ws.getCell("A5").value).toBe("REKAPITULASI PEMBELIAN JASA ANGKUTAN KENDARAAN EKSTERNAL");
+    expect(ws.getCell("A5").value).toBe("REKAPITULASI PEMBELIAN JASA ANGKUT KENDARAAN EKSTERNAL");
     expect(ws.getCell("N5").isMerged).toBe(true);
     expect(ws.getCell("A7").value).toBe("Tanggal");
     expect(ws.getCell("C7").value).toBe(":");
