@@ -20,6 +20,10 @@ export type CascadingFilterSelectProps = {
   initialOptions?: FilterOption[];
 };
 
+function toFilterSlug(label: string): string {
+  return label.trim().toLowerCase().replace(/\s+/g, "-");
+}
+
 export function CascadingFilterSelect({
   label,
   allLabel = "Semua",
@@ -31,6 +35,7 @@ export function CascadingFilterSelect({
   layout = "table",
   initialOptions,
 }: CascadingFilterSelectProps): JSX.Element {
+  const filterSlug = toFilterSlug(label);
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [options, setOptions] = useState<FilterOption[]>(() => initialOptions ?? []);
@@ -145,6 +150,8 @@ export function CascadingFilterSelect({
     <div
       role="button"
       tabIndex={isDisabled ? -1 : 0}
+      aria-disabled={isDisabled}
+      data-testid={`filter-${filterSlug}-trigger`}
       title={isDisabled ? disabledTooltip : undefined}
       onClick={() => {
         if (!isDisabled) setIsOpen(!isOpen);
@@ -205,7 +212,11 @@ export function CascadingFilterSelect({
 
   if (layout === "stacked") {
     return (
-      <div className="flex flex-col gap-1.5 min-w-[200px]" ref={containerRef}>
+      <div
+        className="flex flex-col gap-1.5 min-w-[200px]"
+        ref={containerRef}
+        data-testid={`filter-${filterSlug}`}
+      >
         <label className="text-xs font-medium text-slate-700">{label}</label>
         <div
           className={`relative border rounded-md px-3 py-1.5 transition-colors ${
@@ -227,6 +238,7 @@ export function CascadingFilterSelect({
         isDisabled ? "bg-gray-50/50" : "bg-white"
       }`}
       ref={containerRef}
+      data-testid={`filter-${filterSlug}`}
     >
       <div className="w-28 sm:w-36 px-3 sm:px-4 py-2 text-gray-700 font-medium text-xs sm:text-sm bg-gray-100/70 border-r border-gray-200 flex items-center shrink-0 select-none">
         {label}
