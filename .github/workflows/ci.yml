@@ -52,7 +52,7 @@ jobs:
         run: bun run db:generate
 
   test:
-    name: Tests
+    name: Tests & E2E
     runs-on: ubuntu-latest
     timeout-minutes: 15
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
@@ -94,6 +94,7 @@ jobs:
       S3_REGION: ap-southeast-1
       S3_ACCESS_KEY: ci-access
       S3_SECRET_KEY: ci-secret
+      NEXT_TELEMETRY_DISABLED: 1
 
     steps:
       - uses: actions/checkout@v5
@@ -110,14 +111,18 @@ jobs:
           restore-keys: |
             bun-${{ runner.os }}-
 
+      - name: Cache Next.js build
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/.next/cache
+          key: ${{ runner.os }}-nextjs-${{ hashFiles('bun.lock') }}-${{ hashFiles('**.[jt]s', '**.[jt]sx') }}
+          restore-keys: |
+            ${{ runner.os }}-nextjs-${{ hashFiles('bun.lock') }}-
+
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
       - name: Generate test JWT keys
-        # The app reads JWT_PRIVATE_KEY/JWT_PUBLIC_KEY as base64-encoded PKCS#8 /
-        # SPKI PEM (see lib/config.ts decodeBase64Pem + lib/jwt.ts importPKCS8).
-        # genpkey yields PKCS#8 ("BEGIN PRIVATE KEY"); base64 -w0 keeps it a
-        # single env line. genrsa (PKCS#1) + raw PEM would not import.
         run: |
           openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out /tmp/jwt_private.pem
           openssl pkey -in /tmp/jwt_private.pem -pubout -out /tmp/jwt_public.pem
@@ -132,8 +137,14 @@ jobs:
       - name: Seed base data
         run: bun run db:seed
 
-      - name: Run tests with coverage
+      - name: Run unit & integration tests
         run: bun test src --coverage && bun test packages --coverage
+
+      # Runs after the unit/integration tests on purpose: they share this database, and the
+      # QA rows (SEED-RPT-*) would change counts those tests assert. The seed anchors its dates
+      # on today, so it must run in the same job as the e2e tests that read it.
+      - name: Seed reporting QA data
+        run: bun src/db/seed-reporting-qa.ts
 
       - name: Run Playwright tests
         run: bun run test:e2e:playwright
