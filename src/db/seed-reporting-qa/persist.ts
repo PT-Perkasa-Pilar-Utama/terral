@@ -1,7 +1,7 @@
 import { and, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import { vehicles, workOrderVolumes, workOrders } from "../schema";
 import { differenceM3, differenceTon } from "./builders";
-import { SEED_PREFIX, WINDOW_DAYS } from "./constants";
+import { SEED_PREFIX, MAX_DATE_DIFF_DAYS } from "./constants";
 import { orderDateFor } from "./dates";
 import type { SeedTx } from "./db-types";
 import { loadIds, requireId, toMap } from "./refs";
@@ -129,7 +129,7 @@ export async function countForeignDoneRows(tx: SeedTx, today: string): Promise<n
     .where(
       and(
         eq(workOrders.status, "done"),
-        gte(workOrders.orderDate, orderDateFor(today, WINDOW_DAYS)),
+        gte(workOrders.orderDate, orderDateFor(today, MAX_DATE_DIFF_DAYS)),
         lte(workOrders.orderDate, today),
         sql`${workOrders.deliveryNoteNumber} not like ${`${SEED_PREFIX}%`}`,
       ),

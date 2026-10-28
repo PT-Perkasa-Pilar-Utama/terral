@@ -1,5 +1,5 @@
 export const JAKARTA_TIME_ZONE = "Asia/Jakarta";
-export const MAX_RANGE_DAYS = 62;
+export const MAX_DATE_DIFF_DAYS = 61;
 
 const MS_PER_DAY = 86_400_000;
 const MONTHS_PER_YEAR = 12;
