@@ -294,13 +294,15 @@ Then sistem menampilkan baris "TOTAL" untuk kolom "QTY (TON)", "QTY (M3)", "DPP"
 
 ### AC-R03.01 — mengakses filter Date Picker
 
+> Note: boundary corrected in PR #309 (FE-S5-02, SIT finding) — window is 62 calendar days inclusive of both ends, not a 62-day date difference.
+
 ```gherkin
 Given saya adalah superadmin
   And saat ini tanggal 13 Oktober
   And berada di laman 'Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal'
 When saya klik kolom 'Filter Tanggal'
 Then sistem menampilkan fitur "Date Picker" dengan ketentuan:
-  - hanya enabled pada tanggal 62 hari terakhir (12 Agustus - 13 Oktober 2026)
+  - hanya enabled pada tanggal 62 hari terakhir (13 Agustus - 13 Oktober 2026)
   - tombol bulan sebelumnya '<'
   - keterangan bulan 'Oktober 2026'
   - tombol bulan selanjutnya '>'
@@ -319,10 +321,12 @@ Then sistem melarang klik pada tanggal tersebut
 
 ### AC-R03.03 — Rentang Tanggal tepat 62 hari (batas maksimum) diterima
 
+> Note: boundary corrected in PR #309 (FE-S5-02, SIT finding) — window is 62 calendar days inclusive of both ends, not a 62-day date difference.
+
 ```gherkin
 Given Saya seorang Superadmin
   And saya berada di halaman "Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal"
-When Saya pilih "12/08/26" - "13/10/26" (rentang 62 hari) pada date picker "Tanggal"
+When Saya pilih "13/08/26" - "13/10/26" (rentang 62 hari) pada date picker "Tanggal"
 Then sistem menampilkan tabel yang hanya menampilkan baris dengan TANGGAL dari 12/10/26 sampai 13/10/26 (termasuk kedua tanggal tersebut)
 ```
 
@@ -688,13 +692,15 @@ Then sistem menampilkan baris "TOTAL" untuk kolom "QTY (TON)", "QTY (M3)", "DPP"
 
 ### AC-R09.01 — mengakses filter Date Picker
 
+> Note: boundary corrected in PR #309 (FE-S5-02, SIT finding) — window is 62 calendar days inclusive of both ends, not a 62-day date difference.
+
 ```gherkin
 Given saya adalah superadmin
   And saat ini tanggal 13 Oktober
   And berada di laman 'Rekapitulasi Pembelian Material"
 When saya klik kolom 'Filter Tanggal'
 Then sistem menampilkan fitur "Date Picker" dengan ketentuan:
-  - hanya enabled pada tanggal 62 hari terakhir (12 Agustus - 13 Oktober 2026)
+  - hanya enabled pada tanggal 62 hari terakhir (13 Agustus - 13 Oktober 2026)
   - tombol bulan sebelumnya '<'
   - keterangan bulan 'Oktober 2026'
   - tombol bulan selanjutnya '>'
@@ -1076,13 +1082,15 @@ Then sistem menampilkan baris "TOTAL" untuk kolom "QTY (TON)", "QTY (M3)", "DPP"
 
 ### AC-R15.01 — mengakses filter Date Picker
 
+> Note: boundary corrected in PR #309 (FE-S5-02, SIT finding) — window is 62 calendar days inclusive of both ends, not a 62-day date difference.
+
 ```gherkin
 Given saya adalah superadmin
   And saat ini tanggal 13 Oktober
   And berada di laman 'Rekapitulasi Penjualan Material"
 When saya klik kolom 'Filter Tanggal'
 Then sistem menampilkan fitur "Date Picker" dengan ketentuan:
-  - hanya enabled pada tanggal 62 hari terakhir (12 Agustus - 13 Oktober 2026)
+  - hanya enabled pada tanggal 62 hari terakhir (13 Agustus - 13 Oktober 2026)
   - tombol bulan sebelumnya '<'
   - keterangan bulan 'Oktober 2026'
   - tombol bulan selanjutnya '>'
@@ -1101,10 +1109,12 @@ Then sistem melarang klik pada tanggal tersebut
 
 ### AC-R15.03 — Rentang Tanggal tepat 62 hari (batas maksimum) diterima
 
+> Note: boundary corrected in PR #309 (FE-S5-02, SIT finding) — window is 62 calendar days inclusive of both ends, not a 62-day date difference.
+
 ```gherkin
 Given Saya seorang Superadmin
   And saya berada di halaman "Rekapitulasi Penjualan Material"
-When saya memilih tanggal "11/08/26" - tanggal akhir "12/10/26" (rentang 62 hari)
+When saya memilih tanggal "12/08/26" - tanggal akhir "12/10/26" (rentang 62 hari)
 Then sistem menampilkan tabel yang hanya terdiri dari baris dengan TANGGAL dari 11/10/26 sampai 12/10/26
 ```
 
@@ -1481,13 +1491,15 @@ Then sistem menampilkan baris "TOTAL" untuk kolom "QTY (TON)", "QTY (M3)", "DPP"
 
 ### AC-R21.01 — mengakses filter Date Picker
 
+> Note: boundary corrected in PR #309 (FE-S5-02, SIT finding) — window is 62 calendar days inclusive of both ends, not a 62-day date difference.
+
 ```gherkin
 Given saya adalah superadmin
   And saat ini tanggal 13 Oktober
   And berada di laman 'Rekapitulasi Penjualan Jasa Angkut'
 When saya klik kolom 'Filter Tanggal'
 Then sistem menampilkan fitur "Date Picker" dengan ketentuan:
-  - hanya enabled pada tanggal 62 hari terakhir (12 Agustus - 13 Oktober 2026)
+  - hanya enabled pada tanggal 62 hari terakhir (13 Agustus - 13 Oktober 2026)
   - tombol bulan sebelumnya '<'
   - keterangan bulan 'Oktober 2026'
   - tombol bulan selanjutnya '>'
@@ -1506,11 +1518,13 @@ Then sistem melarang klik pada tanggal tersebut
 
 ### AC-R21.03 — Rentang Tanggal tepat 62 hari (batas maksimum) diterima
 
+> Note: boundary corrected in PR #309 (FE-S5-02, SIT finding) — window is 62 calendar days inclusive of both ends, not a 62-day date difference.
+
 ```gherkin
 Given Saya seorang Superadmin
   And saya berada di halaman "Rekapitulasi Penjualan Jasa Angkut"
-When Saya pilih "12/08/26" - "13/10/26" (rentang 62 hari) pada date picker "Tanggal"
-Then sistem menampilkan tabel yang hanya menampilkan baris dengan TANGGAL dari 12/08/26 sampai 13/10/26 (termasuk kedua tanggal tersebut)
+When Saya pilih "13/08/26" - "13/10/26" (rentang 62 hari) pada date picker "Tanggal"
+Then sistem menampilkan tabel yang hanya menampilkan baris dengan TANGGAL dari 13/08/26 sampai 13/10/26 (termasuk kedua tanggal tersebut)
 ```
 
 ### AC-R21.04 — Rentang Tanggal 1 hari (tanggal awal sama dengan tanggal akhir) diterima
@@ -1963,13 +1977,15 @@ Then sistem menampilkan baris "TOTAL" untuk kolom "UANG JALAN" hanya berdasarkan
 
 ### AC-R27.01 — mengakses filter Date Picker
 
+> Note: boundary corrected in PR #309 (FE-S5-02, SIT finding) — window is 62 calendar days inclusive of both ends, not a 62-day date difference.
+
 ```gherkin
 Given saya adalah superadmin
   And saat ini tanggal 13 Oktober
   And berada di laman 'Rekapitulasi Uang Jalan'
 When saya klik kolom 'Filter Tanggal'
 Then sistem menampilkan fitur "Date Picker" dengan ketentuan:
-  - hanya enabled pada tanggal 62 hari terakhir (12 Agustus - 13 Oktober 2026)
+  - hanya enabled pada tanggal 62 hari terakhir (13 Agustus - 13 Oktober 2026)
   - tombol bulan sebelumnya '<'
   - keterangan bulan 'Oktober 2026'
   - tombol bulan selanjutnya '>'
@@ -1988,11 +2004,13 @@ Then sistem melarang klik pada tanggal tersebut
 
 ### AC-R27.03 — Rentang Tanggal tepat 62 hari (batas maksimum) diterima
 
+> Note: boundary corrected in PR #309 (FE-S5-02, SIT finding) — window is 62 calendar days inclusive of both ends, not a 62-day date difference.
+
 ```gherkin
 Given Saya seorang Superadmin
   And saya berada di halaman "Rekapitulasi Uang Jalan"
-When Saya pilih "12/08/26" - "13/10/26" (rentang 62 hari) pada date picker "Tanggal"
-Then sistem menampilkan tabel yang hanya menampilkan baris dengan TANGGAL dari 12/08/26 sampai 13/10/26 (termasuk kedua tanggal tersebut)
+When Saya pilih "13/08/26" - "13/10/26" (rentang 62 hari) pada date picker "Tanggal"
+Then sistem menampilkan tabel yang hanya menampilkan baris dengan TANGGAL dari 13/08/26 sampai 13/10/26 (termasuk kedua tanggal tersebut)
 ```
 
 ### AC-R27.04 — Rentang Tanggal 1 hari (tanggal awal sama dengan tanggal akhir) diterima
