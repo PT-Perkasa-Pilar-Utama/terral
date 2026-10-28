@@ -144,7 +144,7 @@ jobs:
       # QA rows (SEED-RPT-*) would change counts those tests assert. The seed anchors its dates
       # on today, so it must run in the same job as the e2e tests that read it.
       - name: Seed reporting QA data
-        run: bun src/db/seed-reporting-qa.ts
+        run: bun src/db/seed-reporting-qa/seed-reporting-qa.ts
 
       - name: Run Playwright tests
         run: bun run test:e2e:playwright
