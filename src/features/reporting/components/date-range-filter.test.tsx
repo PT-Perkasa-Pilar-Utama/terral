@@ -26,7 +26,21 @@ describe("DateRangeFilter and DateRangePopover (FE-S5-02 / AC-R03.*)", () => {
     expect(html).toContain("01/10/26 - 13/10/26");
   });
 
-  it("renders 62-day date range in trigger display (AC-R03.03)", () => {
+  it("renders 62-day (inclusive) date range in trigger display without error (AC-R03.03)", () => {
+    const html = renderToString(
+      <DateRangeFilter
+        dateFrom="2026-08-13"
+        dateTo="2026-10-13"
+        onDateChange={() => {}}
+        referenceToday={referenceToday}
+      />,
+    );
+
+    expect(html).toContain("13/08/26 - 13/10/26");
+    expect(html).not.toContain('role="alert"');
+  });
+
+  it("renders error for a 63-day (inclusive) date range (AC-R03.03 boundary)", () => {
     const html = renderToString(
       <DateRangeFilter
         dateFrom="2026-08-12"
@@ -37,6 +51,8 @@ describe("DateRangeFilter and DateRangePopover (FE-S5-02 / AC-R03.*)", () => {
     );
 
     expect(html).toContain("12/08/26 - 13/10/26");
+    expect(html).toContain("Rentang tanggal maksimal adalah 62 hari");
+    expect(html).toContain('role="alert"');
   });
 
   it("renders single day date range format '12/10/26 - 12/10/26' (AC-R03.04)", () => {
@@ -138,7 +154,7 @@ describe("DateRangeFilter and DateRangePopover (FE-S5-02 / AC-R03.*)", () => {
       expect(july31).toContain("cursor-not-allowed");
     });
 
-    it("enables 12 Agustus 2026 and disables 11 Agustus 2026", () => {
+    it("enables 13 Agustus 2026 and disables 12 Agustus 2026 (off-by-one boundary)", () => {
       const html = renderToString(
         <DateRangePopover
           viewYear={2026}
@@ -155,13 +171,38 @@ describe("DateRangeFilter and DateRangePopover (FE-S5-02 / AC-R03.*)", () => {
       );
 
       expect(html).toContain("Agustus 2026");
-      const aug12 = getDayButtonTag(html, "2026-08-12");
-      expect(aug12).not.toContain('disabled=""');
-      expect(aug12).toContain('aria-disabled="false"');
+      const aug13 = getDayButtonTag(html, "2026-08-13");
+      expect(aug13).not.toContain('disabled=""');
+      expect(aug13).toContain('aria-disabled="false"');
 
-      const aug11 = getDayButtonTag(html, "2026-08-11");
-      expect(aug11).toContain('disabled=""');
-      expect(aug11).toContain('aria-disabled="true"');
+      const aug12 = getDayButtonTag(html, "2026-08-12");
+      expect(aug12).toContain('disabled=""');
+      expect(aug12).toContain('aria-disabled="true"');
+    });
+
+    it("enables 28 Agustus 2026 and disables 27 Agustus 2026 when today is 28 Oktober (QA case)", () => {
+      const html = renderToString(
+        <DateRangePopover
+          viewYear={2026}
+          viewMonth={7} // Agustus (0-indexed)
+          dateFrom=""
+          dateTo=""
+          referenceToday="2026-10-28"
+          rangeError={null}
+          onPrevMonth={() => {}}
+          onNextMonth={() => {}}
+          onDayClick={() => {}}
+          onDateChange={() => {}}
+        />,
+      );
+
+      const aug28 = getDayButtonTag(html, "2026-08-28");
+      expect(aug28).not.toContain('disabled=""');
+      expect(aug28).toContain('aria-disabled="false"');
+
+      const aug27 = getDayButtonTag(html, "2026-08-27");
+      expect(aug27).toContain('disabled=""');
+      expect(aug27).toContain('aria-disabled="true"');
     });
 
     it("restricts native date input min and max to the 62-day window", () => {
@@ -180,8 +221,28 @@ describe("DateRangeFilter and DateRangePopover (FE-S5-02 / AC-R03.*)", () => {
         />,
       );
 
-      expect(html).toContain('min="2026-08-12"');
+      expect(html).toContain('min="2026-08-13"');
       expect(html).toContain('max="2026-10-13"');
+    });
+
+    it("restricts native date input min to 28 Agustus when today is 28 Oktober (QA case)", () => {
+      const html = renderToString(
+        <DateRangePopover
+          viewYear={2026}
+          viewMonth={9}
+          dateFrom=""
+          dateTo=""
+          referenceToday="2026-10-28"
+          rangeError={null}
+          onPrevMonth={() => {}}
+          onNextMonth={() => {}}
+          onDayClick={() => {}}
+          onDateChange={() => {}}
+        />,
+      );
+
+      expect(html).toContain('min="2026-08-28"');
+      expect(html).toContain('max="2026-10-28"');
     });
 
     it("displays error message in popover when rangeError is provided (AC-R03.05)", () => {

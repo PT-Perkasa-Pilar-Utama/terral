@@ -4,7 +4,7 @@ import type { JSX } from "react";
 import { useState, useRef, useEffect } from "react";
 import { Calendar as CalendarIcon } from "lucide-react";
 import {
-  MAX_DATE_RANGE_DAYS,
+  MAX_DATE_DIFF_DAYS,
   formatDisplayDate,
   parseYearMonth,
   toIsoDate,
@@ -77,7 +77,7 @@ export function DateRangeFilter({
     } else {
       onDateChange(dateFrom, clickedDate);
       const span = calculateDaysBetween(dateFrom, clickedDate);
-      if (span >= 0 && span <= MAX_DATE_RANGE_DAYS) {
+      if (span >= 0 && span <= MAX_DATE_DIFF_DAYS) {
         setIsOpen(false);
       }
     }

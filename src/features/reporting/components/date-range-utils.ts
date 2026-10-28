@@ -15,7 +15,10 @@ export const MONTH_NAMES = [
 
 export const DAY_NAMES = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 
+// Jumlah hari inklusif (kedua ujung dihitung)
 export const MAX_DATE_RANGE_DAYS = 62;
+// Selisih maksimal (to - from) = 61
+export const MAX_DATE_DIFF_DAYS = MAX_DATE_RANGE_DAYS - 1;
 
 export function getTodayInJakarta(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
@@ -87,7 +90,7 @@ export function getEarliestSelectableDate(referenceToday?: string): string {
     return todayStr;
   }
   const date = new Date(Date.UTC(y, m - 1, d));
-  date.setUTCDate(date.getUTCDate() - MAX_DATE_RANGE_DAYS);
+  date.setUTCDate(date.getUTCDate() - MAX_DATE_DIFF_DAYS);
   return toIsoDate(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
 }
 
@@ -107,12 +110,12 @@ export function validateDateRange(
   if (days < 0) {
     return "Tanggal akhir tidak boleh lebih awal dari tanggal awal";
   }
-  if (days > MAX_DATE_RANGE_DAYS) {
+  if (days > MAX_DATE_DIFF_DAYS) {
     return "Rentang tanggal maksimal adalah 62 hari";
   }
   const todayStr = referenceToday ?? getTodayInJakarta();
   const daysFromToday = calculateDaysBetween(fromStr, todayStr);
-  if (daysFromToday > MAX_DATE_RANGE_DAYS) {
+  if (daysFromToday > MAX_DATE_DIFF_DAYS) {
     return "Tanggal awal tidak boleh lebih dari 62 hari yang lalu";
   }
   return null;
