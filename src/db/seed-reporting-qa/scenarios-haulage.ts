@@ -174,7 +174,7 @@ function exclusionRows(next: SeqSource): WorkOrderSpec[] {
   return [...internal, notDone("ongoing", 8), notDone("ready_to_process", 7), ...noAllowance];
 }
 
-// S5: rows exactly on the window edges (today and today - 62 days). Both are
+// S5: rows exactly on the window edges (today and today - 61 days). Both are
 // inclusive, and nothing else is seeded on those two days.
 function boundaryRows(next: SeqSource): WorkOrderSpec[] {
   return [0, MAX_DATE_DIFF_DAYS].map((daysAgo) =>

@@ -32,8 +32,8 @@ import {
  *
  * Data precondition (@needs-data): run `bun run db:seed`, then the reporting QA seed
  * (seed-reporting-qa.ts) on the same day as the test run. It anchors every SPK on
- * today, so a seed from yesterday pushes the day-62 boundary row out of the window.
- * For sale-haulage it leaves days 31-61 empty and puts rows on day 0 and day 62.
+ * today, so a seed from yesterday pushes the day-61 boundary row out of the window.
+ * For sale-haulage it leaves days 31-60 empty and puts rows on day 0 and day 62.
  */
 export const MAX_DATE_DIFF_DAYS = 61;
 // Seed view SH/TA "empty range" covers 40-50 days ago; day 45 sits in the middle of it.
