@@ -35,10 +35,10 @@ import {
  * today, so a seed from yesterday pushes the day-62 boundary row out of the window.
  * For sale-haulage it leaves days 31-61 empty and puts rows on day 0 and day 62.
  */
-const MAX_RANGE_DAYS = 62;
+export const MAX_DATE_DIFF_DAYS = 61;
 // Seed view SH/TA "empty range" covers 40-50 days ago; day 45 sits in the middle of it.
 const EMPTY_DAY_OFFSET = -45;
-const DAY_OUTSIDE_WINDOW_OFFSET = -(MAX_RANGE_DAYS + 1);
+const DAY_OUTSIDE_WINDOW_OFFSET = -(MAX_DATE_DIFF_DAYS + 1);
 const SHORT_RANGE_START_OFFSET = -6;
 const SHORT_RANGE_END_OFFSET = -1;
 const REVERSED_START_OFFSET = -2;
@@ -55,7 +55,7 @@ test.describe("Sale Haulage Report — date range and filters", () => {
   test.use({ storageState: AUTH_FILES.superAdmin });
 
   const today = jakartaToday();
-  const earliestAllowed = toIso(shiftDays(today, -MAX_RANGE_DAYS));
+  const earliestAllowed = toIso(shiftDays(today, -MAX_DATE_DIFF_DAYS));
 
   test(
     "AC-R21.01 — date picker shows the month header, navigation and the 62-day window",

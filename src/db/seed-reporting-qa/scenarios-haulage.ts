@@ -1,4 +1,4 @@
-import { CUSTOMER, DRIVER, LOCATION, MATERIAL } from "./constants";
+import { CUSTOMER, DRIVER, LOCATION, MATERIAL, MAX_DATE_DIFF_DAYS } from "./constants";
 import { repeat, spec, volume } from "./builders";
 import type { SeqSource } from "./builders";
 import { VEH } from "./vehicles";
@@ -177,7 +177,7 @@ function exclusionRows(next: SeqSource): WorkOrderSpec[] {
 // S5: rows exactly on the window edges (today and today - 62 days). Both are
 // inclusive, and nothing else is seeded on those two days.
 function boundaryRows(next: SeqSource): WorkOrderSpec[] {
-  return [0, 62].map((daysAgo) =>
+  return [0, MAX_DATE_DIFF_DAYS].map((daysAgo) =>
     spec(next, {
       ...FIXED,
       scenario: `S5 batas hari ke-${daysAgo}`,

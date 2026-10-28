@@ -2,7 +2,7 @@
 // is the only handle `--clean` uses to find the rows again.
 export const SEED_PREFIX = "SEED-RPT-";
 
-export const WINDOW_DAYS = 62;
+export const MAX_DATE_DIFF_DAYS = 61;
 
 export const REPORT_PAGE_SIZE = 10;
 

@@ -1,7 +1,7 @@
-import { CUSTOMER, DRIVER, LOCATION, MATERIAL, WINDOW_DAYS } from "./constants";
+import { CUSTOMER, DRIVER, LOCATION, MATERIAL, MAX_DATE_DIFF_DAYS } from "./constants";
 import type { ReportView } from "./types";
 
-const ALL = { fromDaysAgo: WINDOW_DAYS, toDaysAgo: 0 } as const;
+const ALL = { fromDaysAgo: MAX_DATE_DIFF_DAYS, toDaysAgo: 0 } as const;
 const EMPTY = { fromDaysAgo: 50, toDaysAgo: 40 } as const;
 
 export const saleMaterialViews: ReportView[] = [

@@ -1,7 +1,7 @@
-import { LOCATION, MATERIAL, SUPPLIER, WINDOW_DAYS } from "./constants";
+import { LOCATION, MATERIAL, SUPPLIER, MAX_DATE_DIFF_DAYS } from "./constants";
 import type { ReportView } from "./types";
 
-const ALL = { fromDaysAgo: WINDOW_DAYS, toDaysAgo: 0 } as const;
+const ALL = { fromDaysAgo: MAX_DATE_DIFF_DAYS, toDaysAgo: 0 } as const;
 const EMPTY = { fromDaysAgo: 50, toDaysAgo: 40 } as const;
 
 export const purchaseHaulageViews: ReportView[] = [
@@ -113,9 +113,9 @@ export const purchaseHaulageViews: ReportView[] = [
   {
     id: "PH-11",
     report: "purchase-haulage",
-    title: "Satu hari: hari ke-62 (batas bawah date_from)",
-    fromDaysAgo: WINDOW_DAYS,
-    toDaysAgo: WINDOW_DAYS,
+    title: "Satu hari: hari ke-61 (batas bawah date_from untuk 62 hari inklusif)",
+    fromDaysAgo: MAX_DATE_DIFF_DAYS,
+    toDaysAgo: MAX_DATE_DIFF_DAYS,
     filters: {},
     expectCount: 1,
   },
