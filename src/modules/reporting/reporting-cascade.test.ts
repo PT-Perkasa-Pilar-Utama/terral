@@ -1,5 +1,9 @@
 import { describe, it, expect } from "bun:test";
 import {
+  FILTER_PARAM_TO_TYPE,
+  NARROWING_FILTERS_PER_REPORT_FILTER,
+  REQUIRED_ANCESTORS_PER_REPORT_FILTER,
+  VALID_FILTERS_PER_REPORT,
   cascadeEntityFilters,
   purchaseHaulageCascade,
   purchaseMaterialCascade,
@@ -7,6 +11,8 @@ import {
   saleMaterialCascade,
   travelAllowanceCascade,
 } from "./reporting-cascade";
+import type { FilterParamKey, FilterType } from "./reporting-cascade";
+import type { ReportType } from "./reporting.schema";
 
 const ID_A = ["11111111-1111-4111-8111-111111111111"];
 const ID_B = ["22222222-2222-4222-8222-222222222222"];
@@ -109,6 +115,13 @@ describe("Reporting: cascading entity filters", () => {
       expect(applied.vehicle_category_id).toEqual(ID_A);
       expect(noOrigin.destination_id).toBeUndefined();
     });
+
+    it("ignores vehicle category when no driver is selected", () => {
+      const applied = travelAllowanceCascade({ vehicle_category_id: ID_A, origin_id: ID_B });
+
+      expect(applied.vehicle_category_id).toBeUndefined();
+      expect(applied.origin_id).toBeUndefined();
+    });
   });
 
   describe("cascadeEntityFilters", () => {
@@ -120,6 +133,74 @@ describe("Reporting: cascading entity filters", () => {
 
       expect(applied.material_id).toBeUndefined();
       expect(applied.vehicle_category_id).toBeUndefined();
+    });
+  });
+
+  describe("NARROWING_FILTERS_PER_REPORT_FILTER (dropdown options match report rows)", () => {
+    it("makes travel-allowance origin and destination options honor vehicle category", () => {
+      const rules = NARROWING_FILTERS_PER_REPORT_FILTER["travel-allowance"];
+
+      expect(rules.origin).toEqual(["vehicle_category_id"]);
+      expect(rules.destination).toEqual(["vehicle_category_id"]);
+      expect(rules.vehicle_category).toBeUndefined();
+      expect(rules.driver).toBeUndefined();
+    });
+
+    it("defines no extra narrowing for the other reports", () => {
+      const others: ReportType[] = [
+        "purchase-haulage",
+        "purchase-material",
+        "sale-material",
+        "sale-haulage",
+      ];
+
+      for (const report of others) {
+        expect(NARROWING_FILTERS_PER_REPORT_FILTER[report]).toEqual({});
+      }
+    });
+
+    it("only narrows valid filters, never by the filter's own param or its required ancestors", () => {
+      const reports = Object.keys(NARROWING_FILTERS_PER_REPORT_FILTER) as ReportType[];
+
+      for (const report of reports) {
+        const rules = NARROWING_FILTERS_PER_REPORT_FILTER[report];
+        for (const [filterType, narrowing] of Object.entries(rules) as [
+          FilterType,
+          readonly FilterParamKey[],
+        ][]) {
+          expect(VALID_FILTERS_PER_REPORT[report]).toContain(filterType);
+
+          const required = REQUIRED_ANCESTORS_PER_REPORT_FILTER[report][filterType] ?? [];
+          for (const param of narrowing) {
+            expect(FILTER_PARAM_TO_TYPE[param]).not.toBe(filterType);
+            expect(required).not.toContain(param);
+          }
+        }
+      }
+    });
+
+    it("only narrows by filters the report cascade also honors for the same selection", () => {
+      // If the options applied a filter that the report drops (its own ancestors
+      // unmet), the dropdown would hide values the report still returns.
+      const reports = Object.keys(NARROWING_FILTERS_PER_REPORT_FILTER) as ReportType[];
+
+      for (const report of reports) {
+        const rules = NARROWING_FILTERS_PER_REPORT_FILTER[report];
+        for (const [filterType, narrowing] of Object.entries(rules) as [
+          FilterType,
+          readonly FilterParamKey[],
+        ][]) {
+          const targetRequired = REQUIRED_ANCESTORS_PER_REPORT_FILTER[report][filterType] ?? [];
+          for (const param of narrowing) {
+            const narrowingType = FILTER_PARAM_TO_TYPE[param];
+            const narrowingRequired =
+              REQUIRED_ANCESTORS_PER_REPORT_FILTER[report][narrowingType] ?? [];
+            for (const ancestor of narrowingRequired) {
+              expect(targetRequired).toContain(ancestor);
+            }
+          }
+        }
+      }
     });
   });
 });
