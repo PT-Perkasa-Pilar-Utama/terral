@@ -203,7 +203,7 @@ describe("Reporting: Filter Options - Service & Cascading", () => {
     });
   });
 
-  describe("Option scoping matches report rows (AC-26.04: destination must not offer values the report rejects)", () => {
+  describe("Option scoping matches report rows (AC-R26.04: destination must not offer values the report rejects)", () => {
     // UUID_1 = driver, UUID_2 = vehicle category, UUID_3 = origin
     it("narrows travel-allowance destination by driver, origin and vehicle category", async () => {
       mockRows = [{ id: UUID_1, name: "Plant Farika Cikarang" }];
