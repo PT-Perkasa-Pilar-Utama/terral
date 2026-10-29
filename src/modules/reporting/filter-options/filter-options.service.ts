@@ -1,6 +1,7 @@
 import { ValidationError } from "@/lib/errors";
 import { validateDateWindow } from "../reporting-date";
 import { reportingRepository } from "../reporting.repository";
+import { NARROWING_FILTERS_PER_REPORT_FILTER } from "../reporting-cascade";
 import {
   REPORT_TYPES,
   VALID_FILTERS_PER_REPORT,
@@ -66,11 +67,14 @@ export async function filterOptionsService(
     };
   }
 
-  // Options narrow only by the parents that gate this filter, so a selection on
-  // an unrelated filter cannot hide valid options.
+  // Options narrow by the parents that gate this filter, plus the filters the
+  // report itself applies to the same rows (NARROWING_FILTERS_PER_REPORT_FILTER),
+  // so a dropdown never offers a value the report would show as "Data tidak
+  // ditemukan". A selection on an unrelated filter still cannot hide valid options.
+  const narrowing = NARROWING_FILTERS_PER_REPORT_FILTER[report]?.[params.filter] ?? [];
   const options = await reportingRepository.findFilterOptions({
     ...params,
-    ...scopeToAncestors(params, requiredAncestors),
+    ...scopeToAncestors(params, [...requiredAncestors, ...narrowing]),
     report,
   });
 
