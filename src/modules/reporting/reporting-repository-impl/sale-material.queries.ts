@@ -15,8 +15,8 @@ export type SaleMaterialDbRow = {
   plateNumber: string;
   customerName: string | null;
   materialName: string | null;
-  loadingVolumeTons: string | null;
-  loadingVolumeM3: string | null;
+  unloadingVolumeTons: string | null;
+  unloadingVolumeM3: string | null;
 };
 
 export type SaleMaterialAggregates = {
@@ -54,8 +54,8 @@ function selectSaleMaterialRows(client: QueryClient, whereConditions: SQL | unde
       plateNumber: vehicles.plateNumber,
       customerName: customers.name,
       materialName: materials.name,
-      loadingVolumeTons: workOrderVolumes.loadingVolumeTons,
-      loadingVolumeM3: workOrderVolumes.loadingVolumeM3,
+      unloadingVolumeTons: workOrderVolumes.unloadingVolumeTons,
+      unloadingVolumeM3: workOrderVolumes.unloadingVolumeM3,
     })
     .from(workOrders)
     .innerJoin(vehicles, eq(workOrders.vehicleId, vehicles.id))
@@ -94,8 +94,8 @@ export async function countAndSumSaleMaterial(
   const [agg] = await client
     .select({
       totalCount: sql<number>`count(*)::int`,
-      sumQtyTon: sql<string>`coalesce(sum(${workOrderVolumes.loadingVolumeTons}), 0)::text`,
-      sumQtyM3: sql<string>`coalesce(sum(${workOrderVolumes.loadingVolumeM3}), 0)::text`,
+      sumQtyTon: sql<string>`coalesce(sum(${workOrderVolumes.unloadingVolumeTons}), 0)::text`,
+      sumQtyM3: sql<string>`coalesce(sum(${workOrderVolumes.unloadingVolumeM3}), 0)::text`,
     })
     .from(workOrders)
     .innerJoin(vehicles, eq(workOrders.vehicleId, vehicles.id))

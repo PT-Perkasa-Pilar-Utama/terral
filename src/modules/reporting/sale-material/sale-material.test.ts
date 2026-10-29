@@ -97,8 +97,8 @@ describe("Reporting: Sale Material", () => {
           plateNumber: "B 9123 XYZ",
           customerName: "WASKITA, PT",
           materialName: "SPLIT 5-25 EX BMI",
-          loadingVolumeTons: "35.000",
-          loadingVolumeM3: "25.000",
+          unloadingVolumeTons: "35.000",
+          unloadingVolumeM3: "25.000",
         },
       ];
       mockAggregates = { totalCount: 1, sumQtyTon: "35.000", sumQtyM3: "25.000" };
@@ -120,8 +120,8 @@ describe("Reporting: Sale Material", () => {
       expect(row?.no_sj_bds).toBe("SJ-1001");
       expect(row?.nopol).toBe("B 9123 XYZ");
       expect(row?.nama_material).toBe("SPLIT 5-25 EX BMI");
-      expect(row?.qty_ton).toBe("35.000");
-      expect(row?.qty_m3).toBe("25.000");
+      expect(row?.qty_ton).toBe("35.000"); // AC-R13.06: unloading volume
+      expect(row?.qty_m3).toBe("25.000"); // AC-R13.06: unloading volume
       expect(row?.harsat).toBeNull();
       expect(row?.dpp).toBeNull();
       expect(row?.ppn).toBeNull();
@@ -147,8 +147,8 @@ describe("Reporting: Sale Material", () => {
           plateNumber: "B 1234 ABC",
           customerName: "BRIK, PT",
           materialName: "PASIR 0-5",
-          loadingVolumeTons: "30.000",
-          loadingVolumeM3: "20.000",
+          unloadingVolumeTons: "30.000",
+          unloadingVolumeM3: "20.000",
         },
       ];
       mockAggregates = { totalCount: 15, sumQtyTon: "450.000", sumQtyM3: "300.000" };
