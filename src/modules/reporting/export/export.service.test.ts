@@ -37,8 +37,8 @@ describe("reportingExportService", () => {
         originName: "BMI",
         destinationName: "PBI A",
         materialName: "PASIR",
-        loadingVolumeTons: "35.000",
-        loadingVolumeM3: "25.000",
+        unloadingVolumeTons: "35.000",
+        unloadingVolumeM3: "25.000",
       },
     ];
 
