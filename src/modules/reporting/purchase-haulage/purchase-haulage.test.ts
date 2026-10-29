@@ -163,8 +163,8 @@ describe("Reporting: Purchase Haulage", () => {
           originName: "BMI",
           destinationName: "PBI A",
           materialName: "PASIR 0-5",
-          loadingVolumeTons: "35.000",
-          loadingVolumeM3: "25.000",
+          unloadingVolumeTons: "35.000",
+          unloadingVolumeM3: "25.000",
         },
       ];
       mockAggregates = {
@@ -194,8 +194,8 @@ describe("Reporting: Purchase Haulage", () => {
       expect(row?.no_sj_bds).toBe("SJ-1001");
       expect(row?.nopol).toBe("B 9123 XYZ");
       expect(row?.nama_material).toBe("PASIR 0-5");
-      expect(row?.qty_ton).toBe("35.000");
-      expect(row?.qty_m3).toBe("25.000");
+      expect(row?.qty_ton).toBe("35.000"); // AC-R01.08: unloading volume
+      expect(row?.qty_m3).toBe("25.000"); // AC-R01.08: unloading volume
       expect(row?.harsat).toBeNull();
       expect(row?.dpp).toBeNull();
       expect(row?.ppn).toBeNull();
@@ -220,8 +220,8 @@ describe("Reporting: Purchase Haulage", () => {
           originName: "QUARRY",
           destinationName: "PLANT",
           materialName: "SPLIT",
-          loadingVolumeTons: "12.000",
-          loadingVolumeM3: "8.000",
+          unloadingVolumeTons: "12.000",
+          unloadingVolumeM3: "8.000",
         },
       ];
       mockAggregates = {
