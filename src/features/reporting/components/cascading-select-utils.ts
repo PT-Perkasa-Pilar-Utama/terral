@@ -3,6 +3,10 @@
 // one-value filter (it also drives column auto-hide), not "all".
 export const MIN_OPTIONS_FOR_ALL = 2;
 
+export function toFilterSlug(label: string): string {
+  return label.trim().toLowerCase().replace(/\s+/g, "-");
+}
+
 /**
  * True when the selection covers every option listed in the dropdown.
  * Picking all listed options applies no filter, so it is treated exactly like

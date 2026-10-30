@@ -1,5 +1,13 @@
 import { describe, it, expect } from "bun:test";
-import { MIN_OPTIONS_FOR_ALL, selectsAllOptions } from "./cascading-select-utils";
+import { MIN_OPTIONS_FOR_ALL, selectsAllOptions, toFilterSlug } from "./cascading-select-utils";
+
+describe("toFilterSlug", () => {
+  it("converts multi-word labels to kebab-case slugs", () => {
+    expect(toFilterSlug("Nama Pemasok")).toBe("nama-pemasok");
+    expect(toFilterSlug("Lokasi Asal")).toBe("lokasi-asal");
+    expect(toFilterSlug(" Jenis Kendaraan ")).toBe("jenis-kendaraan");
+  });
+});
 
 const opt = (id: string) => ({ id });
 
