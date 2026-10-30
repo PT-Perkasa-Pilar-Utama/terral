@@ -218,7 +218,7 @@ export default function SaleHaulageView(): JSX.Element {
               <TableCell className="font-bold text-right">{totals?.selisih_m3 ?? "-"}</TableCell>
             </>
           )}
-          <TableCell className="font-bold text-right">-</TableCell>
+          <TableCell className="font-bold text-right"></TableCell>
           <TableCell className="font-bold text-right">{totals?.dpp ?? "-"}</TableCell>
           <TableCell className="font-bold text-right">{totals?.ppn ?? "-"}</TableCell>
           <TableCell className="font-bold text-right">{totals?.total ?? "-"}</TableCell>
