@@ -1,3 +1,4 @@
+import * as fs from "node:fs";
 import { test, expect } from "@playwright/test";
 import { AUTH_FILES } from "../helpers/roles";
 import { filterTrigger, filterPopover, closeFilter } from "../helpers/reporting";
@@ -124,13 +125,20 @@ test.describe("Rekapitulasi Uang Jalan — Cascading Filter Verification", () =>
     await expect(vehicleOptions.first()).toBeVisible();
 
     // 7. Capture screenshot as visual evidence
-    await page.screenshot({
-      path: "docs/reports/travel-allowance-filter-cascade-evidence.png",
-      fullPage: true,
-    });
-    console.log(
-      "[E2E] Screenshot saved to docs/reports/travel-allowance-filter-cascade-evidence.png",
-    );
+    try {
+      if (!fs.existsSync("docs/reports")) {
+        fs.mkdirSync("docs/reports", { recursive: true });
+      }
+      await page.screenshot({
+        path: "docs/reports/travel-allowance-filter-cascade-evidence.png",
+        fullPage: true,
+      });
+      console.log(
+        "[E2E] Screenshot saved to docs/reports/travel-allowance-filter-cascade-evidence.png",
+      );
+    } catch {
+      // Non-blocking in CI or environments without write access
+    }
 
     await closeFilter(page, "jenis-kendaraan");
 
