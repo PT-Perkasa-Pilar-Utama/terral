@@ -146,13 +146,16 @@ describe("Reporting: cascading entity filters", () => {
       expect(rules.driver).toBeUndefined();
     });
 
+    it("makes sale-material material options honor vehicle category", () => {
+      const rules = NARROWING_FILTERS_PER_REPORT_FILTER["sale-material"];
+
+      expect(rules.material).toEqual(["vehicle_category_id"]);
+      expect(rules.vehicle_category).toBeUndefined();
+      expect(rules.customer).toBeUndefined();
+    });
+
     it("defines no extra narrowing for the other reports", () => {
-      const others: ReportType[] = [
-        "purchase-haulage",
-        "purchase-material",
-        "sale-material",
-        "sale-haulage",
-      ];
+      const others: ReportType[] = ["purchase-haulage", "purchase-material", "sale-haulage"];
 
       for (const report of others) {
         expect(NARROWING_FILTERS_PER_REPORT_FILTER[report]).toEqual({});

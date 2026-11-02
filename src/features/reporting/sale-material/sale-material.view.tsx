@@ -99,6 +99,7 @@ export default function SaleMaterialView(): JSX.Element {
                   date_from: dateFrom,
                   date_to: dateTo,
                   customer_id: customerIds,
+                  vehicle_category_id: vehicleCategoryIds,
                   q,
                 })
               }
