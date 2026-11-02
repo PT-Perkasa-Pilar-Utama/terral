@@ -14,6 +14,7 @@ export const NARROWING_FILTERS_PER_REPORT_FILTER: Record<
   },
   "sale-haulage": {},
   "travel-allowance": {
+    vehicle_category: ["origin_id"],
     origin: ["vehicle_category_id"],
     destination: ["vehicle_category_id"],
   },

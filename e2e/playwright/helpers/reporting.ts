@@ -10,6 +10,7 @@ const MAX_MONTH_STEPS = 6;
 export type FilterSlug =
   | "nama-pemasok"
   | "nama-pelanggan"
+  | "nama-sopir"
   | "lokasi-asal"
   | "lokasi-tujuan"
   | "jenis-kendaraan";

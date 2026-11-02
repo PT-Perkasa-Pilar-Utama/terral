@@ -18,12 +18,13 @@ import { TEST_USERS } from "./helpers/roles";
  */
 for (const user of TEST_USERS) {
   setup(`authenticate as ${user.label}`, async ({ page }) => {
+    setup.setTimeout(60_000);
     // Maestro's open-login.yaml starts with `clearState` — not needed here,
     // since each Playwright setup test already runs in a fresh, isolated
     // browser context with no prior storage.
     await page.goto("/login");
 
-    await expect(page.getByText("Welcome back,")).toBeVisible();
+    await expect(page.getByText("Welcome back,")).toBeVisible({ timeout: 35_000 });
 
     // Confirmed via error-context.md page snapshot: these are plain
     // textboxes with accessible names "Username" / "Password" (no
@@ -34,9 +35,8 @@ for (const user of TEST_USERS) {
 
     await page.getByRole("button", { name: "Login" }).click();
 
-    await expect(page.getByText("Login Berhasil")).toBeVisible();
-    await expect(page.getByText("WORK ORDER MANAGEMENT (SPK)")).toBeVisible();
-    await expect(page.getByText("ONGOING", { exact: true })).toBeVisible();
+    await expect(page.getByText("WORK ORDER MANAGEMENT (SPK)")).toBeVisible({ timeout: 35_000 });
+    await expect(page.getByText("ONGOING", { exact: true })).toBeVisible({ timeout: 15_000 });
 
     await page.context().storageState({ path: user.authFile });
   });

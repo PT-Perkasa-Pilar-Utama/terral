@@ -240,7 +240,7 @@ describe("Reporting: Filter Options - Service & Cascading", () => {
       expect(args?.destination_id).toBeUndefined();
     });
 
-    it("does not narrow travel-allowance vehicle_category by origin or destination", async () => {
+    it("narrows travel-allowance vehicle_category by driver and origin (not destination)", async () => {
       const args = await callAndCaptureRepoArgs("travel-allowance", "vehicle_category", {
         driver_id: [UUID_1],
         origin_id: [UUID_3],
@@ -248,7 +248,7 @@ describe("Reporting: Filter Options - Service & Cascading", () => {
       });
 
       expect(args?.driver_id).toEqual([UUID_1]);
-      expect(args?.origin_id).toBeUndefined();
+      expect(args?.origin_id).toEqual([UUID_3]);
       expect(args?.destination_id).toBeUndefined();
     });
 

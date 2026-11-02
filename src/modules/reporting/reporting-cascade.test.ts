@@ -137,12 +137,12 @@ describe("Reporting: cascading entity filters", () => {
   });
 
   describe("NARROWING_FILTERS_PER_REPORT_FILTER (dropdown options match report rows)", () => {
-    it("makes travel-allowance origin and destination options honor vehicle category", () => {
+    it("makes travel-allowance origin and destination options honor vehicle category, and vehicle category honor origin", () => {
       const rules = NARROWING_FILTERS_PER_REPORT_FILTER["travel-allowance"];
 
       expect(rules.origin).toEqual(["vehicle_category_id"]);
       expect(rules.destination).toEqual(["vehicle_category_id"]);
-      expect(rules.vehicle_category).toBeUndefined();
+      expect(rules.vehicle_category).toEqual(["origin_id"]);
       expect(rules.driver).toBeUndefined();
     });
 
