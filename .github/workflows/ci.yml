@@ -163,11 +163,11 @@ jobs:
         run: bun run test:e2e:playwright
 
       - name: Upload Playwright results
-        if: ${{ !cancelled() }}
+        if: ${{ failure() }}
         uses: actions/upload-artifact@v4
         with:
           name: playwright-test-results
           path: |
             test-results/
             playwright-report/
-          retention-days: 7
+          retention-days: 2
