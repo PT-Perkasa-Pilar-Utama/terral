@@ -115,7 +115,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ github.workspace }}/.next/cache
-          key: ${{ runner.os }}-nextjs-${{ hashFiles('bun.lock') }}-${{ hashFiles('**.[jt]s', '**.[jt]sx') }}
+          key: ${{ runner.os }}-nextjs-${{ hashFiles('bun.lock') }}-${{ hashFiles('**/*.js', '**/*.jsx', '**/*.ts', '**/*.tsx') }}
           restore-keys: |
             ${{ runner.os }}-nextjs-${{ hashFiles('bun.lock') }}-
 
@@ -149,6 +149,12 @@ jobs:
       # on today, so it must run in the same job as the e2e tests that read it.
       - name: Seed reporting QA data
         run: bun src/db/seed-reporting-qa/seed-reporting-qa.ts
+
+      # Built after the JWT keys exist (the app validates its config on import) and
+      # reuses .next/cache. Playwright then serves it with `bun run start`, so pages
+      # are pre-compiled instead of being compiled on first request during the tests.
+      - name: Build app for E2E
+        run: bun run build
 
       - name: Run Playwright tests
         run: bun run test:e2e:playwright

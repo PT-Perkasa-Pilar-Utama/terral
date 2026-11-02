@@ -148,6 +148,9 @@ test.describe("Sale Haulage Report — date range and filters", () => {
     { tag: ["@reporting", "@ac-R21", "@needs-data"] },
     async ({ page }) => {
       await openSaleHaulage(page);
+      // The default range has seed rows, so Export enables only once its response has landed.
+      // Changing the date earlier lets that slower response overwrite the new range with stale rows.
+      await expect(exportButton(page)).toBeEnabled({ timeout: DATA_TIMEOUT_MS });
 
       const emptyDay = toIso(shiftDays(today, EMPTY_DAY_OFFSET));
 
@@ -182,17 +185,23 @@ test.describe("Sale Haulage Report — date range and filters", () => {
     { tag: ["@reporting", "@ac-R20", "@needs-data"] },
     async ({ page }) => {
       await openSaleHaulage(page);
+      // Let the default-range response land first so it cannot overwrite the widened range.
+      await expect(exportButton(page)).toBeEnabled({ timeout: DATA_TIMEOUT_MS });
+      // Early in the month the default range lists only two customers, and picking every listed
+      // option collapses to "Semua" (FE-S5-03), so widen the window first.
+      await pickRange(page, earliestAllowed, toIso(today));
+      await filterTrigger(page, "nama-pelanggan").click();
+      const options = filterPopover(page, "nama-pelanggan").getByTestId("filter-option");
+      // The list refreshes once the wider range loads; wait for it before picking.
+      await expect.poll(() => options.count()).toBeGreaterThan(MULTI_SELECT_COUNT);
       const request = waitForReportRequest(
         page,
         (url) => url.searchParams.getAll("customer_id").length === MULTI_SELECT_COUNT,
       );
 
-      await selectNthOption(page, "nama-pelanggan", FIRST_OPTION);
+      await options.nth(FIRST_OPTION).click();
       // The trigger toggles the popover, so the second pick clicks inside the already-open list.
-      await filterPopover(page, "nama-pelanggan")
-        .getByTestId("filter-option")
-        .nth(SECOND_OPTION)
-        .click();
+      await options.nth(SECOND_OPTION).click();
       await closeFilter(page, "nama-pelanggan");
 
       await request;

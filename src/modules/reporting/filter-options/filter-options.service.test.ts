@@ -260,6 +260,26 @@ describe("Reporting: Filter Options - Service & Cascading", () => {
       expect(args).toBeUndefined();
     });
 
+    it("narrows sale-material material options by the selected vehicle category", async () => {
+      mockRows = [{ id: UUID_3, name: "SPLIT 5-25 EX BMI" }];
+      const args = await callAndCaptureRepoArgs("sale-material", "material", {
+        customer_id: [UUID_1],
+        vehicle_category_id: [UUID_2],
+      });
+
+      expect(args?.report).toBe("sale-material");
+      expect(args?.customer_id).toEqual([UUID_1]);
+      expect(args?.vehicle_category_id).toEqual([UUID_2]);
+    });
+
+    it("does not query sale-material material options while the customer is 'Semua'", async () => {
+      const args = await callAndCaptureRepoArgs("sale-material", "material", {
+        vehicle_category_id: [UUID_2],
+      });
+
+      expect(args).toBeUndefined();
+    });
+
     it("leaves other reports on ancestor-only scoping", async () => {
       const haulage = await callAndCaptureRepoArgs("purchase-haulage", "origin", {
         supplier_id: [UUID_1],
