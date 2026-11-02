@@ -1,4 +1,3 @@
-import * as fs from "node:fs";
 import { test, expect } from "@playwright/test";
 import { AUTH_FILES } from "../helpers/roles";
 import { filterTrigger, filterPopover, closeFilter } from "../helpers/reporting";
@@ -56,8 +55,6 @@ test.describe("Rekapitulasi Uang Jalan — Cascading Filter Verification", () =>
       .getByTestId("filter-option")
       .first();
     await expect(firstDriverOption).toBeVisible();
-    const selectedDriverName = (await firstDriverOption.innerText()).trim();
-    console.log(`[E2E] Selected Driver: ${selectedDriverName}`);
     await firstDriverOption.click();
 
     // Close driver popover
@@ -86,8 +83,6 @@ test.describe("Rekapitulasi Uang Jalan — Cascading Filter Verification", () =>
       .getByTestId("filter-option")
       .first();
     await expect(firstOriginOption).toBeVisible();
-    const selectedOriginName = (await firstOriginOption.innerText()).trim();
-    console.log(`[E2E] Selected Origin: ${selectedOriginName}`);
     await firstOriginOption.click();
 
     // Close origin popover
@@ -108,13 +103,11 @@ test.describe("Rekapitulasi Uang Jalan — Cascading Filter Verification", () =>
 
     const vehicleRes = await vehicleOptionsPromise;
     const vehicleReqUrl = new URL(vehicleRes.url());
-    console.log(`[E2E] Vehicle Category filter-options URL: ${vehicleReqUrl.toString()}`);
 
     // Verify request URL includes origin_id
     expect(vehicleReqUrl.searchParams.getAll("origin_id").length).toBeGreaterThan(0);
 
     const vehicleJson = await vehicleRes.json();
-    console.log(`[E2E] Vehicle Category options count: ${vehicleJson.data.length}`);
     expect(vehicleJson.success).toBe(true);
     expect(vehicleJson.data.length).toBeGreaterThan(0);
 
@@ -124,25 +117,9 @@ test.describe("Rekapitulasi Uang Jalan — Cascading Filter Verification", () =>
     const vehicleOptions = vehiclePopover.getByTestId("filter-option");
     await expect(vehicleOptions.first()).toBeVisible();
 
-    // 7. Capture screenshot as visual evidence
-    try {
-      if (!fs.existsSync("docs/reports")) {
-        fs.mkdirSync("docs/reports", { recursive: true });
-      }
-      await page.screenshot({
-        path: "docs/reports/travel-allowance-filter-cascade-evidence.png",
-        fullPage: true,
-      });
-      console.log(
-        "[E2E] Screenshot saved to docs/reports/travel-allowance-filter-cascade-evidence.png",
-      );
-    } catch {
-      // Non-blocking in CI or environments without write access
-    }
-
     await closeFilter(page, "jenis-kendaraan");
 
-    // 8. Open Lokasi Tujuan dropdown and verify it requests with driver_id and origin_id
+    // 7. Open Lokasi Tujuan dropdown and verify it requests with driver_id and origin_id
     const destOptionsPromise = page.waitForResponse(
       (response) =>
         response.url().includes("/reporting/travel-allowance/filter-options") &&
@@ -157,7 +134,6 @@ test.describe("Rekapitulasi Uang Jalan — Cascading Filter Verification", () =>
     expect(destReqUrl.searchParams.getAll("origin_id").length).toBeGreaterThan(0);
     const destJson = await destRes.json();
     expect(destJson.success).toBe(true);
-    console.log(`[E2E] Destination options count: ${destJson.data.length}`);
 
     await closeFilter(page, "lokasi-tujuan");
   });
