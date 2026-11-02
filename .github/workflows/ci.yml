@@ -154,7 +154,10 @@ jobs:
       # reuses .next/cache. Playwright then serves it with `bun run start`, so pages
       # are pre-compiled instead of being compiled on first request during the tests.
       - name: Build app for E2E
-        run: bun run build
+        run: |
+          bun run build
+          cp -r .next/static .next/standalone/.next/
+          cp -r public .next/standalone/
 
       - name: Run Playwright tests
         run: bun run test:e2e:playwright
