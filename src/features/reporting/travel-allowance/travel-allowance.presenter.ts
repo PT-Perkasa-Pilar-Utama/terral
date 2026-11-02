@@ -185,8 +185,6 @@ export function useTravelAllowancePresenter(): TravelAllowancePresenterReturn {
     vehicleCategoryIds,
     setVehicleCategoryIds: (ids: string[]) => {
       setVehicleCategoryIds(ids);
-      setOriginIds([]);
-      setDestinationIds([]);
       setPage(1);
     },
     handleExport,
