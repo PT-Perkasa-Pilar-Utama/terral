@@ -8,7 +8,7 @@ import { downloadBlob } from "@/lib/excel-helpers";
 import {
   getDefaultDateRange,
   calculateDaysBetween,
-  MAX_DATE_RANGE_DAYS,
+  MAX_DATE_DIFF_DAYS,
 } from "@/features/reporting/components/date-range-utils";
 import { getReportErrorMessage } from "@/features/reporting/reporting-errors";
 
@@ -78,7 +78,7 @@ export function useSaleMaterialPresenter(): SaleMaterialPresenterReturn {
       return;
     }
     const diffDays = calculateDaysBetween(safeDateFrom, safeDateTo);
-    if (diffDays > MAX_DATE_RANGE_DAYS) {
+    if (diffDays > MAX_DATE_DIFF_DAYS) {
       toast?.error("Rentang tanggal maksimal adalah 62 hari");
       return;
     }
