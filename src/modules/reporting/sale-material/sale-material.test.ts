@@ -73,16 +73,25 @@ describe("Reporting: Sale Material", () => {
       expect(visible).toContain("nama_material");
     });
 
-    it("keeps other columns when vehicle and material are set (TRM_HID_015, TRM_HID_016)", () => {
+    it("hides nama_material too when exactly one material is set, keeping the other columns (TRM_HID_015, TRM_HID_016)", () => {
       const visible = computeSaleMaterialVisibleColumns({
         customer_id: ["cust-1"],
         vehicle_category_id: ["veh-1"],
         material_id: ["mat-1"],
       });
       expect(visible).not.toContain("nama_pelanggan");
-      expect(visible).toContain("nama_material");
+      expect(visible).not.toContain("nama_material");
       expect(visible).toContain("nopol");
       expect(visible).toContain("no_sj_bds");
+    });
+
+    it("keeps nama_material when several materials are set", () => {
+      const visible = computeSaleMaterialVisibleColumns({
+        customer_id: ["cust-1"],
+        material_id: ["mat-1", "mat-2"],
+      });
+      expect(visible).not.toContain("nama_pelanggan");
+      expect(visible).toContain("nama_material");
     });
   });
 
@@ -173,6 +182,31 @@ describe("Reporting: Sale Material", () => {
       expect(result.meta.total).toBe(0);
       expect(result.totals.qty_ton).toBe("0.000");
       expect(result.totals.qty_m3).toBe("0.000");
+    });
+
+    it("hides nama_material in the response when exactly one material is applied under a customer", async () => {
+      const today = getTodayInJakarta();
+      const result = await saleMaterialService({
+        date_from: today,
+        date_to: today,
+        customer_id: ["c0a14e10-2c8b-4a01-9a0d-1d2f00000001"],
+        material_id: ["d2a4e10f-2c8b-4a01-9a0d-1d2f00002001"],
+        page: 1,
+      });
+      expect(result.visible_columns).not.toContain("nama_pelanggan");
+      expect(result.visible_columns).not.toContain("nama_material");
+      expect(result.visible_columns).toContain("nopol");
+    });
+
+    it("keeps nama_material visible when a material is sent without a customer (the query ignores it)", async () => {
+      const today = getTodayInJakarta();
+      const result = await saleMaterialService({
+        date_from: today,
+        date_to: today,
+        material_id: ["d2a4e10f-2c8b-4a01-9a0d-1d2f00002001"],
+        page: 1,
+      });
+      expect(result.visible_columns).toContain("nama_material");
     });
   });
 
