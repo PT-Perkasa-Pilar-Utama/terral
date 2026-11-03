@@ -45,10 +45,11 @@ Set-Cookie: terral_refresh=<token>; HttpOnly; Secure; SameSite=Strict; Max-Age=6
 
 Errors:
 
-| Code               | HTTP | Condition                                                                                                                                                         |
-| ------------------ | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `VALIDATION_ERROR` | 400  | Missing `username` or `password`. Message `"Field ini wajib diisi"` per offending field.                                                                          |
-| `UNAUTHORIZED`     | 401  | Wrong username, wrong password, or inactive user. Same body in all three cases to prevent enumeration. Message: `"Username atau Password Anda Salah"` (AC-15.03). |
+| Code               | HTTP | Condition                                                                                                                                                                                                                                                                                                                   |
+| ------------------ | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VALIDATION_ERROR` | 400  | Missing `username` or `password`. Message `"Field ini wajib diisi"` per offending field.                                                                                                                                                                                                                                    |
+| `UNAUTHORIZED`     | 401  | Wrong username, wrong password, or inactive user. Same body in all three cases to prevent enumeration. Message: `"Username atau Password Anda Salah"` (AC-15.03).                                                                                                                                                           |
+| `RATE_LIMITED`     | 429  | More than `RATE_LIMIT_LOGIN_IP_PER_15M` (default 10) attempts from one client IP in 15 minutes. Valid and invalid attempts both count, and the check runs before the body is parsed. Message: `"Terlalu banyak percobaan login. Coba lagi nanti."`. Carries `Retry-After`, `X-RateLimit-Limit` and `X-RateLimit-Remaining`. |
 
 ## POST /auth/refresh
 

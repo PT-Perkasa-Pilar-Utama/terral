@@ -2,8 +2,8 @@ import { describe, it, expect, beforeEach, afterEach, afterAll } from "bun:test"
 import { NextRequest } from "next/server";
 import { decodeJwt } from "jose";
 import {
-  originalEnv,
   ACTIVE_USER,
+  loginRequest,
   mockRedisState,
   mockRedisSend,
   mockRedisSmembers,
@@ -12,6 +12,7 @@ import {
   resetLoginMockState,
   resetMockToEmpty,
   resetMockToReturn,
+  restoreLoginEnv,
   setCookieHeader,
 } from "./login-test.mocks";
 
@@ -22,11 +23,15 @@ resetJwtKeyCache();
 const { loginService } = await import("./login.service");
 const { loginHandler } = await import("./login.handler");
 const { ACCESS_COOKIE_NAME, REFRESH_COOKIE_NAME } = await import("@terral/shared");
+const { LOGIN_RATE_LIMIT_WINDOW_SECONDS } = await import("@/lib/rate-limit");
+
+const CLIENT_IP = "203.0.113.10";
+const LOGIN_ATTEMPT_LIMIT = 10;
+const CORRECT_PASSWORD = "Admin123!";
+const WRONG_PASSWORD = "wrong-password";
 
 afterAll(() => {
-  for (const key of Object.keys(Bun.env)) {
-    if (!(key in originalEnv)) delete Bun.env[key];
-  }
+  restoreLoginEnv();
 });
 
 describe("loginService", () => {
@@ -187,5 +192,46 @@ describe("loginService", () => {
     expect(setCookie).toContain(`${REFRESH_COOKIE_NAME}=`);
     expect(setCookie).toContain("Max-Age=604800");
     expect(setCookie).toContain("Path=/api/v1/auth");
+  });
+});
+
+describe("loginHandler rate limiting", () => {
+  beforeEach(() => {
+    resetLoginMockState();
+  });
+
+  afterEach(() => {
+    globalThis.__useLoginMocks = false;
+  });
+
+  it("rejects the 11th attempt from one IP with 429 RATE_LIMITED and the quota headers", async () => {
+    for (let attempt = 0; attempt < LOGIN_ATTEMPT_LIMIT; attempt++) {
+      const passed = await loginHandler(loginRequest(CORRECT_PASSWORD, CLIENT_IP));
+      expect(passed.status).toBe(200);
+    }
+
+    const rejected = await loginHandler(loginRequest(CORRECT_PASSWORD, CLIENT_IP));
+
+    expect(rejected.status).toBe(429);
+    await expect(rejected.json()).resolves.toMatchObject({ error: { code: "RATE_LIMITED" } });
+    expect(rejected.headers.get("X-RateLimit-Limit")).toBe(String(LOGIN_ATTEMPT_LIMIT));
+    expect(rejected.headers.get("X-RateLimit-Remaining")).toBe("0");
+    expect(rejected.headers.get("Retry-After")).toBe(String(LOGIN_RATE_LIMIT_WINDOW_SECONDS));
+  });
+
+  it("counts failed logins, so wrong-password attempts use up the quota to a 429", async () => {
+    for (let attempt = 1; attempt <= LOGIN_ATTEMPT_LIMIT; attempt++) {
+      const failed = await loginHandler(loginRequest(WRONG_PASSWORD, CLIENT_IP));
+
+      expect(failed.status).toBe(401);
+      expect(failed.headers.get("X-RateLimit-Remaining")).toBe(
+        String(LOGIN_ATTEMPT_LIMIT - attempt),
+      );
+    }
+
+    const rejected = await loginHandler(loginRequest(WRONG_PASSWORD, CLIENT_IP));
+
+    expect(rejected.status).toBe(429);
+    expect(rejected.headers.get("Retry-After")).toBe(String(LOGIN_RATE_LIMIT_WINDOW_SECONDS));
   });
 });

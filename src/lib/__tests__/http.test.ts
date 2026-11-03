@@ -1,5 +1,6 @@
 import { describe, it, expect } from "bun:test";
 import {
+  applyHeaders,
   jsonOk,
   jsonError,
   jsonFromDomainError,
@@ -7,7 +8,7 @@ import {
   ipFromRequest,
   requestIdFromRequest,
 } from "@/lib/http";
-import { NotFoundError, ConflictError, ValidationError } from "@/lib/errors";
+import { NotFoundError, ConflictError, RateLimitedError, ValidationError } from "@/lib/errors";
 
 describe("jsonOk", () => {
   it("wraps data in the success envelope and defaults to 200", async () => {
@@ -86,6 +87,38 @@ describe("jsonFromDomainError", () => {
     );
     const body = await res.json();
     expect(body.error.details).toEqual([{ field: "delivery_note_number", message: "Required" }]);
+  });
+
+  it("maps RateLimitedError to a 429 with the quota headers", async () => {
+    const res = jsonFromDomainError(
+      new RateLimitedError("Terlalu banyak percobaan login. Coba lagi nanti.", {
+        limit: 10,
+        retryAfterSeconds: 900,
+      }),
+    );
+    expect(res.status).toBe(429);
+    expect(res.headers.get("X-RateLimit-Limit")).toBe("10");
+    expect(res.headers.get("X-RateLimit-Remaining")).toBe("0");
+    expect(res.headers.get("Retry-After")).toBe("900");
+    const body = await res.json();
+    expect(body.error.code).toBe("RATE_LIMITED");
+  });
+
+  it("omits the quota headers when the RateLimitedError carries no quota", () => {
+    const res = jsonFromDomainError(new RateLimitedError());
+    expect(res.status).toBe(429);
+    expect(res.headers.get("Retry-After")).toBeNull();
+  });
+});
+
+describe("applyHeaders", () => {
+  it("copies every header onto the response", () => {
+    const res = jsonOk({ id: "abc" });
+
+    applyHeaders(res, { "X-RateLimit-Limit": "10", "X-RateLimit-Remaining": "9" });
+
+    expect(res.headers.get("X-RateLimit-Limit")).toBe("10");
+    expect(res.headers.get("X-RateLimit-Remaining")).toBe("9");
   });
 });
 

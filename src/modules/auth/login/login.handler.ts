@@ -2,14 +2,33 @@ import type { NextRequest } from "next/server";
 import { accessCookieHeader, refreshCookieHeader } from "../auth.cookies";
 import { loginRequestSchema } from "./login.schema";
 import { loginService } from "./login.service";
-import { jsonOk, jsonError, jsonFromUnknown } from "@/lib/http";
+import { config } from "@/lib/config";
+import { applyHeaders, ipFromRequest, jsonOk, jsonError, jsonFromUnknown } from "@/lib/http";
 import { requestLogger } from "@/lib/logger";
+import {
+  enforceRateLimit,
+  LOGIN_RATE_LIMIT_WINDOW_SECONDS,
+  rateLimitHeaders,
+  UNKNOWN_CLIENT_IP,
+} from "@/lib/rate-limit";
 
 export async function loginHandler(req: NextRequest): Promise<Response> {
   const requestId = req.headers.get("x-request-id") ?? "";
   const reqLog = requestLogger(requestId);
+  // Declared outside the try so the catch can attach them to failed logins too.
+  let quotaHeaders: Record<string, string> = {};
 
   try {
+    // Every attempt counts, valid or not, so guessing is capped per client IP.
+    const clientIp = ipFromRequest(req) || UNKNOWN_CLIENT_IP;
+    const quota = await enforceRateLimit({
+      key: `rate-limit:login:ip:${clientIp}`,
+      maxRequests: config.RATE_LIMIT_LOGIN_IP_PER_15M,
+      windowSeconds: LOGIN_RATE_LIMIT_WINDOW_SECONDS,
+      message: "Terlalu banyak percobaan login. Coba lagi nanti.",
+    });
+    quotaHeaders = rateLimitHeaders(quota);
+
     const body = await req.json().catch(() => null);
     const parsed = loginRequestSchema.safeParse(body);
 
@@ -22,7 +41,9 @@ export async function loginHandler(req: NextRequest): Promise<Response> {
         }
       }
       reqLog.warn({ reason: "validation_error" }, "login failed");
-      return jsonError("VALIDATION_ERROR", "Data tidak valid", 400, details);
+      const validationError = jsonError("VALIDATION_ERROR", "Data tidak valid", 400, details);
+      applyHeaders(validationError, quotaHeaders);
+      return validationError;
     }
 
     const result = await loginService(parsed.data);
@@ -34,6 +55,7 @@ export async function loginHandler(req: NextRequest): Promise<Response> {
       expires_in: result.expires_in,
       user: result.user,
     });
+    applyHeaders(response, quotaHeaders);
 
     response.headers.append("Set-Cookie", accessCookieHeader(result.access_token));
     response.headers.append("Set-Cookie", refreshCookieHeader(result.refresh_token));
@@ -41,6 +63,10 @@ export async function loginHandler(req: NextRequest): Promise<Response> {
     return response;
   } catch (err) {
     reqLog.warn({ username: "unknown", success: false, err }, "login failed");
-    return jsonFromUnknown(err);
+    const errorResponse = jsonFromUnknown(err);
+    // A 429 from the limiter leaves quotaHeaders empty, because RateLimitedError
+    // already carries its own headers.
+    applyHeaders(errorResponse, quotaHeaders);
+    return errorResponse;
   }
 }
