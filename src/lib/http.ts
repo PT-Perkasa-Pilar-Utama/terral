@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import type { DomainError, ErrorDetails } from "./errors";
-import { InternalError, isDomainError } from "./errors";
+import { InternalError, RateLimitedError, isDomainError } from "./errors";
 import { logger } from "@/lib/logger";
 
 // Response envelope (docs/api-specs/01-conventions.md):
@@ -49,7 +49,16 @@ export function jsonError(
 }
 
 export function jsonFromDomainError(err: DomainError): NextResponse {
-  return jsonError(err.code, err.message, err.status, err.details);
+  const response = jsonError(err.code, err.message, err.status, err.details);
+  if (err instanceof RateLimitedError) applyHeaders(response, err.headers);
+  return response;
+}
+
+// Copies headers onto a response. Quota headers go on 429 and success responses alike.
+export function applyHeaders(response: Response, headers: Record<string, string>): void {
+  for (const [name, value] of Object.entries(headers)) {
+    response.headers.set(name, value);
+  }
 }
 
 // Convert any thrown value into a response. Unknown errors become 500 without
