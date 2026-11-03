@@ -1,10 +1,13 @@
 import type { NextRequest } from "next/server";
-import { ACCESS_COOKIE_NAME } from "@terral/shared";
 import type { Role } from "@terral/shared";
 import { verifyAccessToken } from "@/lib/jwt";
 import { UnauthorizedError, SessionRevokedError } from "@/lib/errors";
 import { authRepository } from "@/modules/auth/auth.repository";
 import { redis } from "@/lib/redis";
+import { accessTokenFromCookie, bearerTokenFromRequest } from "./auth-token";
+
+// Token helpers live in auth-token.ts. They are re-exported here for existing callers.
+export { accessTokenFromCookie, bearerTokenFromRequest };
 
 // AuthUser is the minimal identity attached to authenticated requests by
 // `withRbac`. Handlers receive this as their second argument.
@@ -13,36 +16,6 @@ export type AuthUser = {
   role: Role;
   jti: string;
 };
-
-// Extract the bearer token from the Authorization header. Returns null when
-// the header is missing or malformed — callers translate this to a 401.
-export function bearerTokenFromRequest(req: NextRequest | Request): string | null {
-  const header = req.headers.get("authorization");
-  if (!header) return null;
-  const match = /^Bearer (.+)$/i.exec(header);
-  if (!match) return null;
-  return match[1] ?? null;
-}
-
-export function accessTokenFromCookie(req: NextRequest | Request): string | null {
-  if ("cookies" in req) {
-    return req.cookies.get(ACCESS_COOKIE_NAME)?.value ?? null;
-  }
-
-  const cookieHeader = req.headers.get("cookie");
-  if (cookieHeader === null) return null;
-
-  const cookies = cookieHeader.split(";").map((cookie) => cookie.trim());
-  for (const cookie of cookies) {
-    const separatorIndex = cookie.indexOf("=");
-    if (separatorIndex === -1) continue;
-    const name = cookie.slice(0, separatorIndex);
-    if (name !== ACCESS_COOKIE_NAME) continue;
-    return cookie.slice(separatorIndex + 1) || null;
-  }
-
-  return null;
-}
 
 // Verify the request's access token and return the authenticated user. Throws
 // `UnauthorizedError` for missing/expired/invalid tokens. Does NOT check role

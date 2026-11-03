@@ -46,13 +46,20 @@ Details in [09-authentication.md](09-authentication.md). Summary:
 
 ## 7.5 Rate Limiting
 
-| Endpoint group           | Limit             | Key                |
-| ------------------------ | ----------------- | ------------------ |
-| `POST /auth/login`       | 10 per 15 minutes | Source IP          |
-| Master data autocomplete | 300 per minute    | Authenticated user |
-| All other authenticated  | 120 per minute    | Authenticated user |
+| Endpoint group                                            | Limit             | Key                                   |
+| --------------------------------------------------------- | ----------------- | ------------------------------------- |
+| `GET /master-data/*` (autocomplete and list reads)        | 300 per minute    | Verified user id, else client IP      |
+| Every other `/api/v1` request except `GET /api/v1/health` | 120 per minute    | Verified user id, else client IP      |
+| `POST /auth/login` (additional limit)                     | 10 per 15 minutes | Client IP, valid and invalid attempts |
+| `POST /audit/export` (additional limit)                   | 5 per minute      | Verified user id                      |
+| `GET /reporting/:report/export` (additional limit)        | 5 per minute      | Verified user id                      |
 
-Exceeding a limit returns `429 RATE_LIMITED`. Counters live in Redis.
+- The global limit is enforced in `src/proxy.ts`. Only a token that verifies counts as a user. An unverified `sub` is ignored.
+- Counters are fixed windows in Redis. Every request runs `INCR`, and the first request of a window runs `EXPIRE`. Keys are `rate-limit:login:ip:<ip>`, `rate-limit:audit-export:<user id>`, `rate-limit:api:user:<id>` or `rate-limit:api:ip:<ip>`, and `rate-limit:api:autocomplete:user:<id>` or `rate-limit:api:autocomplete:ip:<ip>` for master-data reads.
+- The client IP is the first `X-Forwarded-For` hop. Nginx overwrites that header with the socket peer address, and the app port binds to loopback, so a client cannot choose the hop.
+- Exceeding a limit returns `429 RATE_LIMITED` with `Retry-After`, the seconds until the window resets. While Redis is reachable, every `/api/v1` response except health carries `X-RateLimit-Limit` and `X-RateLimit-Remaining`. When the route itself answers, login and audit export send their own quota headers instead.
+- Redis errors fail open. The request goes through with no quota headers, and the failure is logged at warn level.
+- The shared Redis client (`src/lib/redis.ts`) does not queue commands while disconnected. A command waits at most `REDIS_CONNECT_WAIT_MS` (2 s) for a connection. During an outage only the first request of each connect attempt waits; concurrent requests fail at once. The client reconnects on the next command once Redis is back.
 
 ## 7.6 File Upload Security
 
