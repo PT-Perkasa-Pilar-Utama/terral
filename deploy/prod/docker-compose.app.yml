@@ -12,7 +12,9 @@ services:
     env_file:
       - .env
     ports:
-      - "3000:3000"
+      # Loopback only. Nginx on the host is the sole entry point: a direct
+      # connection could forge the client IP headers that rate limiting trusts.
+      - "127.0.0.1:3000:3000"
     healthcheck:
       test: ["CMD", "bun", "dist/healthcheck.js"]
       interval: 30s
