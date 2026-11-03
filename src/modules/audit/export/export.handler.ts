@@ -2,11 +2,12 @@ import type { NextRequest } from "next/server";
 import { exportService } from "./export.service";
 import { auditExportRequestSchema } from "./export.schema";
 import { ValidationError } from "@/lib/errors";
-import { ipFromRequest } from "@/lib/http";
+import { applyHeaders, ipFromRequest } from "@/lib/http";
 import {
   enforceRateLimit,
   EXPORT_RATE_LIMIT_MAX,
   EXPORT_RATE_LIMIT_WINDOW_SECONDS,
+  rateLimitHeaders,
 } from "@/lib/rate-limit";
 import type { AuthUser } from "@/middleware/auth";
 
@@ -37,7 +38,7 @@ export async function exportHandler(req: NextRequest, user: AuthUser): Promise<R
   const ipAddress = ipFromRequest(req) || null;
 
   // Rate Limiting: max 5 exports per minute per user
-  await enforceRateLimit({
+  const quota = await enforceRateLimit({
     key: `rate-limit:audit-export:${actorId}`,
     maxRequests: EXPORT_RATE_LIMIT_MAX,
     windowSeconds: EXPORT_RATE_LIMIT_WINDOW_SECONDS,
@@ -52,7 +53,7 @@ export async function exportHandler(req: NextRequest, user: AuthUser): Promise<R
 
   const dateStr = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
 
-  return new Response(new Uint8Array(buffer), {
+  const response = new Response(new Uint8Array(buffer), {
     status: 200,
     headers: {
       "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -60,4 +61,7 @@ export async function exportHandler(req: NextRequest, user: AuthUser): Promise<R
       "X-Row-Count": String(row_count),
     },
   });
+  // The proxy withholds its headers from this route, so the export quota is sent here.
+  applyHeaders(response, rateLimitHeaders(quota));
+  return response;
 }
