@@ -272,6 +272,26 @@ describe("Reporting: Filter Options - Service & Cascading", () => {
       expect(args?.vehicle_category_id).toEqual([UUID_2]);
     });
 
+    it("narrows sale-material vehicle_category options by the selected material", async () => {
+      mockRows = [{ id: UUID_2, name: "DT TRONTON" }];
+      const args = await callAndCaptureRepoArgs("sale-material", "vehicle_category", {
+        customer_id: [UUID_1],
+        material_id: [UUID_3],
+      });
+
+      expect(args?.report).toBe("sale-material");
+      expect(args?.customer_id).toEqual([UUID_1]);
+      expect(args?.material_id).toEqual([UUID_3]);
+    });
+
+    it("does not query sale-material vehicle_category options while the customer is 'Semua'", async () => {
+      const args = await callAndCaptureRepoArgs("sale-material", "vehicle_category", {
+        material_id: [UUID_3],
+      });
+
+      expect(args).toBeUndefined();
+    });
+
     it("does not query sale-material material options while the customer is 'Semua'", async () => {
       const args = await callAndCaptureRepoArgs("sale-material", "material", {
         vehicle_category_id: [UUID_2],
@@ -285,15 +305,15 @@ describe("Reporting: Filter Options - Service & Cascading", () => {
         supplier_id: [UUID_1],
         vehicle_category_id: [UUID_2],
       });
-      const material = await callAndCaptureRepoArgs("sale-material", "vehicle_category", {
+      const saleHaulage = await callAndCaptureRepoArgs("sale-haulage", "origin", {
         customer_id: [UUID_1],
-        material_id: [UUID_3],
+        vehicle_category_id: [UUID_2],
       });
 
       expect(haulage?.supplier_id).toEqual([UUID_1]);
       expect(haulage?.vehicle_category_id).toBeUndefined();
-      expect(material?.customer_id).toEqual([UUID_1]);
-      expect(material?.material_id).toBeUndefined();
+      expect(saleHaulage?.customer_id).toEqual([UUID_1]);
+      expect(saleHaulage?.vehicle_category_id).toBeUndefined();
     });
   });
 

@@ -146,11 +146,11 @@ describe("Reporting: cascading entity filters", () => {
       expect(rules.driver).toBeUndefined();
     });
 
-    it("makes sale-material material options honor vehicle category", () => {
+    it("makes sale-material material and vehicle category options honor each other", () => {
       const rules = NARROWING_FILTERS_PER_REPORT_FILTER["sale-material"];
 
       expect(rules.material).toEqual(["vehicle_category_id"]);
-      expect(rules.vehicle_category).toBeUndefined();
+      expect(rules.vehicle_category).toEqual(["material_id"]);
       expect(rules.customer).toBeUndefined();
     });
 

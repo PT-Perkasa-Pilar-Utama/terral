@@ -11,6 +11,7 @@ export const NARROWING_FILTERS_PER_REPORT_FILTER: Record<
   "purchase-material": {},
   "sale-material": {
     material: ["vehicle_category_id"],
+    vehicle_category: ["material_id"],
   },
   "sale-haulage": {},
   "travel-allowance": {
