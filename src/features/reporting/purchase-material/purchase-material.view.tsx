@@ -146,7 +146,7 @@ export default function PurchaseMaterialView(): JSX.Element {
           </TableCell>
           <TableCell className="font-bold text-right">{totals?.qty_ton ?? "0.000"}</TableCell>
           <TableCell className="font-bold text-right">{totals?.qty_m3 ?? "0.000"}</TableCell>
-          <TableCell className="font-bold text-right">-</TableCell>
+          <TableCell className="font-bold text-right"></TableCell>
           <TableCell className="font-bold text-right">{totals?.dpp ?? "-"}</TableCell>
           <TableCell className="font-bold text-right">{totals?.ppn ?? "-"}</TableCell>
           <TableCell className="font-bold text-right">{totals?.total ?? "-"}</TableCell>

@@ -42,7 +42,8 @@ export default function SaleMaterialView(): JSX.Element {
   } = useSaleMaterialPresenter();
 
   const showCustomer = isReportColumnVisible(visibleColumns, "nama_pelanggan");
-  const totalsLabelColSpan = 5 + (showCustomer ? 1 : 0);
+  const showMaterial = isReportColumnVisible(visibleColumns, "nama_material");
+  const totalsLabelColSpan = 4 + (showCustomer ? 1 : 0) + (showMaterial ? 1 : 0);
   return (
     <ReportPageShell
       title="REKAPITULASI PENJUALAN MATERIAL"
@@ -99,6 +100,7 @@ export default function SaleMaterialView(): JSX.Element {
                   date_from: dateFrom,
                   date_to: dateTo,
                   customer_id: customerIds,
+                  vehicle_category_id: vehicleCategoryIds,
                   q,
                 })
               }
@@ -121,6 +123,7 @@ export default function SaleMaterialView(): JSX.Element {
                   date_from: dateFrom,
                   date_to: dateTo,
                   customer_id: customerIds,
+                  material_id: materialIds,
                   q,
                 })
               }
@@ -137,7 +140,7 @@ export default function SaleMaterialView(): JSX.Element {
           {showCustomer && <TableHead>Nama Pelanggan</TableHead>}
           <TableHead>No. SJ BDS</TableHead>
           <TableHead>Nopol</TableHead>
-          <TableHead>Nama Material</TableHead>
+          {showMaterial && <TableHead>Nama Material</TableHead>}
           <TableHead>Qty (Ton)</TableHead>
           <TableHead>Qty (M3)</TableHead>
           <TableHead>Harsat</TableHead>
@@ -155,7 +158,7 @@ export default function SaleMaterialView(): JSX.Element {
           {showCustomer && <TableCell>{row.nama_pelanggan}</TableCell>}
           <TableCell>{row.no_sj_bds}</TableCell>
           <TableCell>{row.nopol}</TableCell>
-          <TableCell>{row.nama_material}</TableCell>
+          {showMaterial && <TableCell>{row.nama_material}</TableCell>}
           <TableCell className="text-right">{row.qty_ton}</TableCell>
           <TableCell className="text-right">{row.qty_m3}</TableCell>
           <TableCell className="text-right">{row.harsat ?? "-"}</TableCell>
@@ -171,7 +174,7 @@ export default function SaleMaterialView(): JSX.Element {
           </TableCell>
           <TableCell className="font-bold text-right">{totals?.qty_ton ?? "0.000"}</TableCell>
           <TableCell className="font-bold text-right">{totals?.qty_m3 ?? "0.000"}</TableCell>
-          <TableCell className="font-bold text-right">-</TableCell>
+          <TableCell className="font-bold text-right"></TableCell>
           <TableCell className="font-bold text-right">{totals?.dpp ?? "-"}</TableCell>
           <TableCell className="font-bold text-right">{totals?.ppn ?? "-"}</TableCell>
           <TableCell className="font-bold text-right">{totals?.total ?? "-"}</TableCell>

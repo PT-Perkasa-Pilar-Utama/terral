@@ -33,7 +33,10 @@ export function CascadingFilterPopover({
   onClose,
 }: CascadingFilterPopoverProps): JSX.Element {
   return (
-    <div className="absolute left-0 top-full mt-1 z-50 w-full min-w-[280px] bg-white border border-gray-200 rounded-md shadow-xl flex flex-col">
+    <div
+      data-testid="cascading-filter-popover"
+      className="absolute left-0 top-full mt-1 z-50 w-full min-w-[280px] bg-white border border-gray-200 rounded-md shadow-xl flex flex-col"
+    >
       <div className="px-4 py-2 flex flex-wrap items-center gap-1.5 min-h-[38px]">
         {selectedIds.length === 0 ? (
           <span className="text-xs text-gray-400 italic">Belum ada pilihan</span>
@@ -84,6 +87,7 @@ export function CascadingFilterPopover({
         <div
           role="button"
           tabIndex={0}
+          data-testid="filter-option-all"
           onClick={onSelectAll}
           className="px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 cursor-pointer flex items-center justify-between font-medium"
         >
@@ -111,6 +115,7 @@ export function CascadingFilterPopover({
                 key={option.id}
                 role="button"
                 tabIndex={0}
+                data-testid="filter-option"
                 onClick={() => onToggleSelect(option.id)}
                 className={`px-4 py-2.5 text-sm cursor-pointer flex items-center justify-between transition-colors ${
                   isSelected

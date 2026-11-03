@@ -1,4 +1,4 @@
-import { describe, it, expect, mock, beforeEach } from "bun:test";
+import { describe, it, expect, mock, beforeEach, spyOn } from "bun:test";
 import { ValidationError } from "@/lib/errors";
 
 let mockRows: Array<{ id: string; name: string }> = [];
@@ -20,6 +20,7 @@ mock.module("@/db/client", () => {
 import type { ReportType, FilterType, FilterOptionsQueryInput } from "./filter-options.schema";
 
 const { filterOptionsService } = await import("./filter-options.service");
+const { reportingRepository } = await import("../reporting.repository");
 const { validateDateWindow, getTodayInJakarta } = await import("../reporting-date");
 
 const [UUID_1, UUID_2, UUID_3] = [
@@ -34,6 +35,22 @@ const call = (
   filter: FilterType,
   extra: Partial<FilterOptionsQueryInput> = {},
 ) => filterOptionsService(report, { ...BASE_DATES, filter, ...extra });
+
+// Runs the service and returns the params it handed to the repository, or
+// undefined when the service short-circuited without querying.
+async function callAndCaptureRepoArgs(
+  report: ReportType,
+  filter: FilterType,
+  extra: Partial<FilterOptionsQueryInput> = {},
+) {
+  const spy = spyOn(reportingRepository, "findFilterOptions");
+  try {
+    await call(report, filter, extra);
+    return spy.mock.calls[0]?.[0];
+  } finally {
+    spy.mockRestore();
+  }
+}
 
 describe("Reporting: Filter Options - Service & Cascading", () => {
   beforeEach(() => {
@@ -183,6 +200,120 @@ describe("Reporting: Filter Options - Service & Cascading", () => {
         });
         expect(withBoth.data).toHaveLength(1);
       });
+    });
+  });
+
+  describe("Option scoping matches report rows (AC-R26.04: destination must not offer values the report rejects)", () => {
+    // UUID_1 = driver, UUID_2 = vehicle category, UUID_3 = origin
+    it("narrows travel-allowance destination by driver, origin and vehicle category", async () => {
+      mockRows = [{ id: UUID_1, name: "Plant Farika Cikarang" }];
+      const args = await callAndCaptureRepoArgs("travel-allowance", "destination", {
+        driver_id: [UUID_1],
+        origin_id: [UUID_3],
+        vehicle_category_id: [UUID_2],
+      });
+
+      expect(args?.report).toBe("travel-allowance");
+      expect(args?.driver_id).toEqual([UUID_1]);
+      expect(args?.origin_id).toEqual([UUID_3]);
+      expect(args?.vehicle_category_id).toEqual([UUID_2]);
+    });
+
+    it("narrows travel-allowance origin by driver and vehicle category", async () => {
+      mockRows = [{ id: UUID_3, name: "Plant Adhimix Bekasi Timur" }];
+      const args = await callAndCaptureRepoArgs("travel-allowance", "origin", {
+        driver_id: [UUID_1],
+        vehicle_category_id: [UUID_2],
+      });
+
+      expect(args?.driver_id).toEqual([UUID_1]);
+      expect(args?.vehicle_category_id).toEqual([UUID_2]);
+    });
+
+    it("does not narrow travel-allowance origin by a destination selection", async () => {
+      const args = await callAndCaptureRepoArgs("travel-allowance", "origin", {
+        driver_id: [UUID_1],
+        destination_id: [UUID_3],
+      });
+
+      expect(args?.driver_id).toEqual([UUID_1]);
+      expect(args?.destination_id).toBeUndefined();
+    });
+
+    it("narrows travel-allowance vehicle_category by driver and origin (not destination)", async () => {
+      const args = await callAndCaptureRepoArgs("travel-allowance", "vehicle_category", {
+        driver_id: [UUID_1],
+        origin_id: [UUID_3],
+        destination_id: [UUID_2],
+      });
+
+      expect(args?.driver_id).toEqual([UUID_1]);
+      expect(args?.origin_id).toEqual([UUID_3]);
+      expect(args?.destination_id).toBeUndefined();
+    });
+
+    it("does not query when the driver ancestor is missing, even if vehicle_category_id is sent", async () => {
+      const args = await callAndCaptureRepoArgs("travel-allowance", "origin", {
+        vehicle_category_id: [UUID_2],
+      });
+
+      expect(args).toBeUndefined();
+    });
+
+    it("narrows sale-material material options by the selected vehicle category", async () => {
+      mockRows = [{ id: UUID_3, name: "SPLIT 5-25 EX BMI" }];
+      const args = await callAndCaptureRepoArgs("sale-material", "material", {
+        customer_id: [UUID_1],
+        vehicle_category_id: [UUID_2],
+      });
+
+      expect(args?.report).toBe("sale-material");
+      expect(args?.customer_id).toEqual([UUID_1]);
+      expect(args?.vehicle_category_id).toEqual([UUID_2]);
+    });
+
+    it("narrows sale-material vehicle_category options by the selected material", async () => {
+      mockRows = [{ id: UUID_2, name: "DT TRONTON" }];
+      const args = await callAndCaptureRepoArgs("sale-material", "vehicle_category", {
+        customer_id: [UUID_1],
+        material_id: [UUID_3],
+      });
+
+      expect(args?.report).toBe("sale-material");
+      expect(args?.customer_id).toEqual([UUID_1]);
+      expect(args?.material_id).toEqual([UUID_3]);
+    });
+
+    it("does not query sale-material vehicle_category options while the customer is 'Semua'", async () => {
+      const args = await callAndCaptureRepoArgs("sale-material", "vehicle_category", {
+        material_id: [UUID_3],
+      });
+
+      expect(args).toBeUndefined();
+    });
+
+    it("does not query sale-material material options while the customer is 'Semua'", async () => {
+      const args = await callAndCaptureRepoArgs("sale-material", "material", {
+        vehicle_category_id: [UUID_2],
+      });
+
+      expect(args).toBeUndefined();
+    });
+
+    it("leaves other reports on ancestor-only scoping", async () => {
+      const haulage = await callAndCaptureRepoArgs("purchase-haulage", "origin", {
+        supplier_id: [UUID_1],
+        vehicle_category_id: [UUID_2],
+      });
+      const saleHaulage = await callAndCaptureRepoArgs("sale-haulage", "origin", {
+        customer_id: [UUID_1],
+        vehicle_category_id: [UUID_2],
+      });
+
+      expect(haulage?.supplier_id).toEqual([UUID_1]);
+      expect(haulage?.vehicle_category_id).toBeUndefined();
+      expect(saleHaulage?.customer_id).toEqual([UUID_1]);
+      expect(saleHaulage?.vehicle_category_id).toBeUndefined();
     });
   });
 

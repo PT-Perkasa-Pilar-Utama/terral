@@ -1,5 +1,26 @@
 import type { ReportType } from "./reporting.schema";
 
+// Filters that do not gate a dropdown but still narrow the report rows once
+// their own ancestors are set. Options must honor them, otherwise a dropdown
+// can offer values that the report then shows as "Data tidak ditemukan".
+export const NARROWING_FILTERS_PER_REPORT_FILTER: Record<
+  ReportType,
+  Partial<Record<FilterType, readonly FilterParamKey[]>>
+> = {
+  "purchase-haulage": {},
+  "purchase-material": {},
+  "sale-material": {
+    material: ["vehicle_category_id"],
+    vehicle_category: ["material_id"],
+  },
+  "sale-haulage": {},
+  "travel-allowance": {
+    vehicle_category: ["origin_id"],
+    origin: ["vehicle_category_id"],
+    destination: ["vehicle_category_id"],
+  },
+};
+
 // Entity filters as the request schemas parse them. `undefined` means the
 // filter does not narrow the report.
 export type EntityFilterValues = {

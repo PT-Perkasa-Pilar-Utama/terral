@@ -2,6 +2,7 @@ import { REPORT_PAGE_SIZE } from "../reporting.schema";
 import { stripDeletedSuffix } from "@/lib/utils";
 import { validateDateWindow } from "../reporting-date";
 import { reportingRepository } from "../reporting.repository";
+import { saleMaterialCascade } from "../reporting-cascade";
 import { ALL_SALE_MATERIAL_COLUMNS } from "./sale-material.schema";
 import type {
   SaleMaterialQueryInput,
@@ -18,6 +19,9 @@ export function computeSaleMaterialVisibleColumns(filters: {
 
   if (filters.customer_id && filters.customer_id.length === 1) {
     hidden.add("nama_pelanggan");
+  }
+  if (filters.material_id && filters.material_id.length === 1) {
+    hidden.add("nama_material");
   }
 
   return ALL_SALE_MATERIAL_COLUMNS.filter((col) => !hidden.has(col));
@@ -38,11 +42,13 @@ export async function saleMaterialService(
     reportingRepository.countAndSumSaleMaterial(input),
   ]);
 
-  // 3. Compute visible columns according to MRTM auto-hide rules
+  // 3. Compute visible columns according to MRTM auto-hide rules, from the filters the
+  //    report actually applied (a material without a customer is ignored by the query)
+  const applied = saleMaterialCascade(input);
   const visibleColumns = computeSaleMaterialVisibleColumns({
-    customer_id: input.customer_id,
-    vehicle_category_id: input.vehicle_category_id,
-    material_id: input.material_id,
+    customer_id: applied.customer_id,
+    vehicle_category_id: applied.vehicle_category_id,
+    material_id: applied.material_id,
   });
 
   // 4. Map DB rows to response rows
@@ -55,8 +61,8 @@ export async function saleMaterialService(
       no_sj_bds: row.deliveryNoteNumber,
       nopol: row.plateNumber,
       nama_material: stripDeletedSuffix(row.materialName) || "-",
-      qty_ton: row.loadingVolumeTons !== null ? Number(row.loadingVolumeTons).toFixed(3) : "-",
-      qty_m3: row.loadingVolumeM3 !== null ? Number(row.loadingVolumeM3).toFixed(3) : "-",
+      qty_ton: row.unloadingVolumeTons !== null ? Number(row.unloadingVolumeTons).toFixed(3) : "-",
+      qty_m3: row.unloadingVolumeM3 !== null ? Number(row.unloadingVolumeM3).toFixed(3) : "-",
       harsat: null,
       dpp: null,
       ppn: null,

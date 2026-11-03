@@ -14,6 +14,7 @@ export type FilterOptionsParams = {
   destination_id?: string[];
   vehicle_category_id?: string[];
   driver_id?: string[];
+  material_id?: string[];
   q?: string;
 };
 
@@ -30,6 +31,7 @@ export async function getFilterOptions(params: FilterOptionsParams): Promise<Fil
   params.destination_id?.forEach((id) => searchParams.append("destination_id", id));
   params.vehicle_category_id?.forEach((id) => searchParams.append("vehicle_category_id", id));
   params.driver_id?.forEach((id) => searchParams.append("driver_id", id));
+  params.material_id?.forEach((id) => searchParams.append("material_id", id));
 
   const res = await apiFetch<FilterOption[]>(
     `/reporting/${params.report}/filter-options?filter=${params.filter}&${searchParams.toString()}`,

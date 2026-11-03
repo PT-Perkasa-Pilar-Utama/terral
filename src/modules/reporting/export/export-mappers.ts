@@ -46,8 +46,8 @@ export function mapPurchaseHaulageRows(rows: PurchaseHaulageDbRow[]): ExportRow[
     no_sj_bds: r.deliveryNoteNumber,
     nopol: r.plateNumber,
     nama_material: displayName(r.materialName),
-    qty_ton: toNumberOrNull(r.loadingVolumeTons),
-    qty_m3: toNumberOrNull(r.loadingVolumeM3),
+    qty_ton: toNumberOrNull(r.unloadingVolumeTons),
+    qty_m3: toNumberOrNull(r.unloadingVolumeM3),
     ...NO_PRICE,
   }));
 }
@@ -75,8 +75,8 @@ export function mapSaleMaterialRows(rows: SaleMaterialDbRow[]): ExportRow[] {
     no_sj_bds: r.deliveryNoteNumber,
     nopol: r.plateNumber,
     nama_material: displayName(r.materialName),
-    qty_ton: toNumberOrNull(r.loadingVolumeTons),
-    qty_m3: toNumberOrNull(r.loadingVolumeM3),
+    qty_ton: toNumberOrNull(r.unloadingVolumeTons),
+    qty_m3: toNumberOrNull(r.unloadingVolumeM3),
     ...NO_PRICE,
   }));
 }

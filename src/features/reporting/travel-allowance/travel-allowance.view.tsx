@@ -104,6 +104,7 @@ export default function TravelAllowanceView(): JSX.Element {
                   date_from: dateFrom,
                   date_to: dateTo,
                   driver_id: driverIds,
+                  origin_id: originIds,
                   q,
                 })
               }
@@ -126,6 +127,7 @@ export default function TravelAllowanceView(): JSX.Element {
                   date_from: dateFrom,
                   date_to: dateTo,
                   driver_id: driverIds,
+                  vehicle_category_id: vehicleCategoryIds,
                   q,
                 })
               }
