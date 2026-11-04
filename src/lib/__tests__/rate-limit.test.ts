@@ -1,13 +1,15 @@
 import { describe, it, expect, beforeEach, mock, spyOn } from "bun:test";
 import { RateLimitedError } from "@/lib/errors";
 import { logger } from "@/lib/logger";
-import { enforceRateLimit, rateLimitHeaders } from "@/lib/rate-limit";
+import { enforceRateLimit, rateLimitHeaders, refundRateLimit } from "@/lib/rate-limit";
 
 let counterIncr: (key: string) => Promise<number> = async () => 1;
 let counterTtl: (key: string) => Promise<number> = async () => 60;
 const counterExpire = mock(async (_key: string, _seconds: number) => 1);
+const counterDecr = mock(async (_key: string) => 0);
 const fakeCounter = {
   incr: (key: string) => counterIncr(key),
+  decr: counterDecr,
   expire: counterExpire,
   ttl: (key: string) => counterTtl(key),
 };
@@ -24,6 +26,7 @@ describe("enforceRateLimit", () => {
     counterIncr = async () => 1;
     counterTtl = async () => 60;
     counterExpire.mockReset();
+    counterDecr.mockReset();
   });
 
   it("returns the remaining quota for a request within the limit", async () => {
@@ -126,6 +129,34 @@ describe("enforceRateLimit", () => {
     });
 
     await expect(enforceRateLimit(POLICY, fakeCounter)).resolves.toBeNull();
+  });
+});
+
+describe("refundRateLimit", () => {
+  beforeEach(() => {
+    counterDecr.mockReset();
+  });
+
+  it("decrements the counter", async () => {
+    counterDecr.mockImplementationOnce(async () => 0);
+    await refundRateLimit(POLICY.key, fakeCounter);
+    expect(counterDecr).toHaveBeenCalledWith(POLICY.key);
+  });
+
+  it("fails silently and logs a warning when the counter is unavailable", async () => {
+    counterDecr.mockImplementationOnce(async () => {
+      throw new Error("connection refused");
+    });
+    const warn = spyOn(logger, "warn");
+    try {
+      await expect(refundRateLimit(POLICY.key, fakeCounter)).resolves.toBeUndefined();
+      expect(warn).toHaveBeenCalledWith(
+        expect.objectContaining({ err: expect.any(Error) }),
+        "Redis rate limit refund failed. Bucket stays charged.",
+      );
+    } finally {
+      warn.mockRestore();
+    }
   });
 });
 

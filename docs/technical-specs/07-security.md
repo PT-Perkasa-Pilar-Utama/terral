@@ -46,16 +46,18 @@ Details in [09-authentication.md](09-authentication.md). Summary:
 
 ## 7.5 Rate Limiting
 
-| Endpoint group                                            | Limit             | Key                                   |
-| --------------------------------------------------------- | ----------------- | ------------------------------------- |
-| `GET /master-data/*` (autocomplete and list reads)        | 300 per minute    | Verified user id, else client IP      |
-| Every other `/api/v1` request except `GET /api/v1/health` | 120 per minute    | Verified user id, else client IP      |
-| `POST /auth/login` (additional limit)                     | 10 per 15 minutes | Client IP, valid and invalid attempts |
-| `POST /audit/export` (additional limit)                   | 5 per minute      | Verified user id                      |
-| `GET /reporting/:report/export` (additional limit)        | 5 per minute      | Verified user id                      |
+| Endpoint group                                              | Limit             | Key                              |
+| ----------------------------------------------------------- | ----------------- | -------------------------------- |
+| `GET /master-data/*` (autocomplete and list reads)          | 300 per minute    | Verified user id, else client IP |
+| Every other `/api/v1` request except `GET /api/v1/health`   | 120 per minute    | Verified user id, else client IP |
+| `POST /auth/login`, failed attempts only (additional limit) | 10 per 15 minutes | Client IP                        |
+| `POST /auth/login`, failed attempts only (additional limit) | 5 per 15 minutes  | Username                         |
+| `POST /audit/export` (additional limit)                     | 5 per minute      | Verified user id                 |
+| `GET /reporting/:report/export` (additional limit)          | 5 per minute      | Verified user id                 |
 
 - The global limit is enforced in `src/proxy.ts`. Only a token that verifies counts as a user. An unverified `sub` is ignored.
-- Counters are fixed windows in Redis. Every request runs `INCR`, and the first request of a window runs `EXPIRE`. Keys are `rate-limit:login:ip:<ip>`, `rate-limit:audit-export:<user id>`, `rate-limit:api:user:<id>` or `rate-limit:api:ip:<ip>`, and `rate-limit:api:autocomplete:user:<id>` or `rate-limit:api:autocomplete:ip:<ip>` for master-data reads.
+- Login has two independent failure budgets: one per client IP (`RATE_LIMIT_LOGIN_IP_PER_15M`, default 10) and one per username (`RATE_LIMIT_LOGIN_USERNAME_PER_15M`, default 5), either of which can reject the request. Only failed attempts (wrong credentials, or a malformed request past the IP check) count; a successful login refunds both counters, so a correct password never costs quota, and multiple coworkers behind one shared office IP do not compete for the same budget. The per-username budget also catches repeated guesses against one account even if the attacker spreads requests across many IPs.
+- Counters are fixed windows in Redis. Every checked request runs `INCR`, and the first request of a window runs `EXPIRE`; a refunded (successful or malformed) login request runs `DECR` instead. Keys are `rate-limit:login:ip:<ip>`, `rate-limit:login:username:<username>`, `rate-limit:audit-export:<user id>`, `rate-limit:api:user:<id>` or `rate-limit:api:ip:<ip>`, and `rate-limit:api:autocomplete:user:<id>` or `rate-limit:api:autocomplete:ip:<ip>` for master-data reads.
 - The client IP is the first `X-Forwarded-For` hop (`ipFromRequest`). Nginx currently appends to this header rather than overwriting it, so a client can still supply a spoofed first hop and dodge both the login and global limiter by bucket. Closing this (overwrite the header, bind the app port to loopback) is tracked as a separate infra follow-up, not part of this change.
 - Exceeding a limit returns `429 RATE_LIMITED` with `Retry-After`, the seconds until the window resets. While Redis is reachable, every `/api/v1` response except health carries `X-RateLimit-Limit` and `X-RateLimit-Remaining`. When the route itself answers, login and audit export send their own quota headers instead.
 - Redis errors fail open. The request goes through with no quota headers, and the failure is logged at warn level.
