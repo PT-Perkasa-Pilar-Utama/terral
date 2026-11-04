@@ -1,4 +1,5 @@
-import { describe, it, expect, mock, beforeEach, afterAll } from "bun:test";
+import { describe, it, expect, mock, beforeEach, afterAll, spyOn } from "bun:test";
+import { logger } from "@/lib/logger";
 import type { WorkOrderNumberDb, WorkOrderNumberRedis } from "@/lib/work-order-number";
 import type { workOrderDailyCounters } from "@/db/schema";
 import type { sql } from "drizzle-orm";
@@ -142,22 +143,17 @@ describe("allocateWorkOrderNumber (Redis happy path)", () => {
       throw mockError;
     };
 
-    const warnMock = mock(() => {});
-    mock.module("@/lib/logger", () => ({
-      logger: { warn: warnMock, info: mock(() => {}), error: mock(() => {}) },
-      requestLogger: mock(() => ({
-        warn: mock(() => {}),
-        info: mock(() => {}),
-        error: mock(() => {}),
-      })),
-    }));
-
-    const at = new Date("2026-01-10T08:00:00Z");
-    const number = await allocateWorkOrderNumber(db, redis, at);
-    expect(number).toBe("260110-0017");
-    expect(warnMock).toHaveBeenCalled();
-    const firstCall = warnMock.mock.calls[0] as unknown as [{ err: unknown }];
-    expect(firstCall[0].err).toBe(mockError);
+    const warn = spyOn(logger, "warn");
+    try {
+      const at = new Date("2026-01-10T08:00:00Z");
+      const number = await allocateWorkOrderNumber(db, redis, at);
+      expect(number).toBe("260110-0017");
+      expect(warn).toHaveBeenCalled();
+      const firstCall = warn.mock.calls[0] as unknown as [{ err: unknown }];
+      expect(firstCall[0].err).toBe(mockError);
+    } finally {
+      warn.mockRestore();
+    }
   });
 });
 

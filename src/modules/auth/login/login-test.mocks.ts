@@ -217,6 +217,7 @@ export function resetLoginMockState(): void {
 export function restoreLoginEnv(): void {
   for (const key of Object.keys(Bun.env)) {
     if (!(key in originalEnv)) delete Bun.env[key];
+    else Bun.env[key] = originalEnv[key];
   }
 }
 
