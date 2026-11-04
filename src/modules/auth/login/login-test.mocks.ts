@@ -22,7 +22,7 @@ Bun.env.S3_BUCKET_PREFIX = "dev/";
 Bun.env.S3_REGION = "ap-southeast-1";
 Bun.env.S3_ACCESS_KEY = "AKIAxxxxx";
 Bun.env.S3_SECRET_KEY = "secret";
-Bun.env.RATE_LIMIT_LOGIN_IP_PER_15M = "10";
+Bun.env.RATE_LIMIT_LOGIN_IP_PER_15M = "30";
 Bun.env.RATE_LIMIT_LOGIN_USERNAME_PER_15M = "5";
 
 // ── mock db/client ─────────────────────────────────────────────────────

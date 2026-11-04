@@ -50,7 +50,7 @@ MAX_ATTACHMENT_SIZE_MB=10
 # Rate limits
 RATE_LIMIT_DEFAULT_RPM=120
 RATE_LIMIT_AUTOCOMPLETE_RPM=300
-RATE_LIMIT_LOGIN_IP_PER_15M=10
+RATE_LIMIT_LOGIN_IP_PER_15M=30
 RATE_LIMIT_LOGIN_USERNAME_PER_15M=5
 ```
 
@@ -114,7 +114,7 @@ const EnvSchema = z.object({
   MAX_ATTACHMENT_SIZE_MB: z.coerce.number().int().positive().default(10),
   RATE_LIMIT_DEFAULT_RPM: z.coerce.number().int().positive().default(120),
   RATE_LIMIT_AUTOCOMPLETE_RPM: z.coerce.number().int().positive().default(300),
-  RATE_LIMIT_LOGIN_IP_PER_15M: z.coerce.number().int().positive().default(10),
+  RATE_LIMIT_LOGIN_IP_PER_15M: z.coerce.number().int().positive().default(30),
   RATE_LIMIT_LOGIN_USERNAME_PER_15M: z.coerce.number().int().positive().default(5),
 });
 

@@ -139,7 +139,7 @@ Every `/api/v1` request is counted in a fixed window. `GET /api/v1/health` is ex
 | ----------------------------------------------------------------------------------- | -------------------------- | -------------------------------- |
 | Every `/api/v1` request except `GET /api/v1/health` and `GET /api/v1/master-data/*` | 120 requests per minute    | Verified user id, else client IP |
 | `GET /api/v1/master-data/*`                                                         | 300 requests per minute    | Verified user id, else client IP |
-| `POST /api/v1/auth/login`, failed attempts only (on top of the 120 row)             | 10 failures per 15 minutes | Client IP                        |
+| `POST /api/v1/auth/login`, failed attempts only (on top of the 120 row)             | 30 failures per 15 minutes | Client IP                        |
 | `POST /api/v1/auth/login`, failed attempts only (on top of the 120 row)             | 5 failures per 15 minutes  | Username                         |
 | `POST /api/v1/audit/export` (on top of the 120 row)                                 | 5 requests per minute      | Verified user id                 |
 | `GET /api/v1/reporting/:report/export` (on top of the 120 row)                      | 5 requests per minute      | Verified user id                 |
