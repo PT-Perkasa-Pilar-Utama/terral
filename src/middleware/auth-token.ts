@@ -1,8 +1,8 @@
 import type { NextRequest } from "next/server";
-import { ACCESS_COOKIE_NAME } from "@terral/shared";
+import { ACCESS_COOKIE_NAME, REFRESH_COOKIE_NAME } from "@terral/shared";
 
 // Token extraction from a request. Kept apart from auth.ts so that src/proxy.ts can
-// read the access token without loading the auth repository and the DB client.
+// read auth tokens without loading the auth repository and the DB client.
 
 // Extract the bearer token from the Authorization header. Returns null when
 // the header is missing or malformed — callers translate this to a 401.
@@ -14,9 +14,9 @@ export function bearerTokenFromRequest(req: NextRequest | Request): string | nul
   return match[1] ?? null;
 }
 
-export function accessTokenFromCookie(req: NextRequest | Request): string | null {
+function cookieValue(req: NextRequest | Request, cookieName: string): string | null {
   if ("cookies" in req) {
-    return req.cookies.get(ACCESS_COOKIE_NAME)?.value ?? null;
+    return req.cookies.get(cookieName)?.value ?? null;
   }
 
   const cookieHeader = req.headers.get("cookie");
@@ -27,9 +27,17 @@ export function accessTokenFromCookie(req: NextRequest | Request): string | null
     const separatorIndex = cookie.indexOf("=");
     if (separatorIndex === -1) continue;
     const name = cookie.slice(0, separatorIndex);
-    if (name !== ACCESS_COOKIE_NAME) continue;
+    if (name !== cookieName) continue;
     return cookie.slice(separatorIndex + 1) || null;
   }
 
   return null;
+}
+
+export function accessTokenFromCookie(req: NextRequest | Request): string | null {
+  return cookieValue(req, ACCESS_COOKIE_NAME);
+}
+
+export function refreshTokenFromCookie(req: NextRequest | Request): string | null {
+  return cookieValue(req, REFRESH_COOKIE_NAME);
 }

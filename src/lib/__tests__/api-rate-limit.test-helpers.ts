@@ -2,7 +2,7 @@ import { mock } from "bun:test";
 import { NextRequest } from "next/server";
 import { generateKeyPair, importPKCS8, SignJWT } from "jose";
 import { config } from "@/lib/config";
-import { signAccessToken } from "@/lib/jwt";
+import { signAccessToken, signRefreshToken } from "@/lib/jwt";
 
 // Fixtures shared by the API rate-limit suites. The Redis stub is process-wide
 // (mock.module is global in Bun), so it implements every Redis method the app calls,
@@ -78,6 +78,10 @@ export function apiRequest(
 
 export async function accessTokenFor(userId: string): Promise<string> {
   return signAccessToken({ userId, role: "fieldman_1", jti: `jti-${userId}` });
+}
+
+export async function refreshTokenFor(userId: string): Promise<string> {
+  return signRefreshToken({ userId, jti: `refresh-jti-${userId}` });
 }
 
 // Signed by a key pair the server does not trust.

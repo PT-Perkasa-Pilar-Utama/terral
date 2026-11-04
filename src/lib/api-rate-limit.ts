@@ -3,9 +3,13 @@ import { config } from "@/lib/config";
 import { RateLimitedError } from "@/lib/errors";
 import { ipFromRequest, jsonFromDomainError } from "@/lib/http";
 import { logger } from "@/lib/logger";
-import { verifyAccessToken } from "@/lib/jwt";
+import { verifyAccessToken, verifyRefreshToken } from "@/lib/jwt";
 import { enforceRateLimit, rateLimitHeaders, UNKNOWN_CLIENT_IP } from "@/lib/rate-limit";
-import { accessTokenFromCookie, bearerTokenFromRequest } from "@/middleware/auth-token";
+import {
+  accessTokenFromCookie,
+  bearerTokenFromRequest,
+  refreshTokenFromCookie,
+} from "@/middleware/auth-token";
 
 // Global per-client limit for every /api/v1 route, applied from src/proxy.ts.
 // Auth and RBAC stay in withRbac: this module only counts requests.
@@ -75,16 +79,31 @@ export async function rateLimitIdentity(req: NextRequest | Request): Promise<str
 }
 
 async function verifiedUserId(req: NextRequest | Request): Promise<string | null> {
-  const token = bearerTokenFromRequest(req) ?? accessTokenFromCookie(req);
-  if (token === null) return null;
-  try {
-    const claims = await verifyAccessToken(token);
-    return claims.sub;
-  } catch (err) {
-    // Expired and forged tokens are ordinary traffic, so this stays at debug level.
-    logger.debug({ err }, "Access token did not verify. Keying rate limit by client IP.");
-    return null;
+  const accessToken = bearerTokenFromRequest(req) ?? accessTokenFromCookie(req);
+  if (accessToken !== null) {
+    try {
+      const claims = await verifyAccessToken(accessToken);
+      return claims.sub;
+    } catch (err) {
+      // Expired and forged tokens are ordinary traffic, so this stays at debug level.
+      logger.debug({ err }, "Access token did not verify. Checking refresh token if present.");
+    }
   }
+
+  // When access token is missing or expired (notably POST /api/v1/auth/refresh),
+  // try identifying by the verified refresh token so refreshing sessions count
+  // toward the user's quota rather than exhausting the shared client IP bucket.
+  const refreshToken = refreshTokenFromCookie(req);
+  if (refreshToken !== null) {
+    try {
+      const claims = await verifyRefreshToken(refreshToken);
+      return claims.sub;
+    } catch (err) {
+      logger.debug({ err }, "Refresh token did not verify. Keying rate limit by client IP.");
+    }
+  }
+
+  return null;
 }
 
 // Counts the request against its bucket. An over-limit request gets the 429

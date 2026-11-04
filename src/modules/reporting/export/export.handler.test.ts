@@ -9,6 +9,8 @@ mock.module("@/lib/redis", () => ({
   redis: {
     incr: () => rateLimitIncr(),
     expire: async () => 1,
+    ttl: async () => 60,
+    decr: async () => 0,
   },
 }));
 

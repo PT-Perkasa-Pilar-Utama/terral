@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, spyOn } from "bun:test";
-import { ACCESS_COOKIE_NAME } from "@terral/shared";
+import { ACCESS_COOKIE_NAME, REFRESH_COOKIE_NAME } from "@terral/shared";
 import {
   accessTokenFor,
   apiRequest,
@@ -12,6 +12,7 @@ import {
   mockIncr,
   PATH,
   redisState,
+  refreshTokenFor,
   resetRedisState,
   RETRY_AFTER_SECONDS,
 } from "./api-rate-limit.test-helpers";
@@ -98,6 +99,37 @@ describe("rateLimitIdentity", () => {
   it("falls back to the client IP for a malformed token", async () => {
     const req = apiRequest(PATH, {
       authorization: "Bearer not.a.real.token",
+      "x-forwarded-for": CLIENT_IP,
+    });
+    await expect(rateLimitIdentity(req)).resolves.toBe(`ip:${CLIENT_IP}`);
+  });
+
+  it("keys a request with no access token but a valid refresh cookie by user id", async () => {
+    const refreshToken = await refreshTokenFor("user-45");
+    const req = apiRequest(PATH, {
+      cookie: `${REFRESH_COOKIE_NAME}=${refreshToken}`,
+      "x-forwarded-for": CLIENT_IP,
+    });
+    await expect(rateLimitIdentity(req)).resolves.toBe("user:user-45");
+  });
+
+  it("keys a POST /auth/refresh request by user id via the refresh cookie when the access token expired", async () => {
+    const accessToken = await expiredTokenFor("user-46");
+    const refreshToken = await refreshTokenFor("user-46");
+    const req = apiRequest(
+      "/api/v1/auth/refresh",
+      {
+        cookie: `${ACCESS_COOKIE_NAME}=${accessToken}; ${REFRESH_COOKIE_NAME}=${refreshToken}`,
+        "x-forwarded-for": CLIENT_IP,
+      },
+      "POST",
+    );
+    await expect(rateLimitIdentity(req)).resolves.toBe("user:user-46");
+  });
+
+  it("falls back to the client IP when both the access and refresh tokens are invalid", async () => {
+    const req = apiRequest(PATH, {
+      cookie: `${REFRESH_COOKIE_NAME}=not.a.real.token`,
       "x-forwarded-for": CLIENT_IP,
     });
     await expect(rateLimitIdentity(req)).resolves.toBe(`ip:${CLIENT_IP}`);
