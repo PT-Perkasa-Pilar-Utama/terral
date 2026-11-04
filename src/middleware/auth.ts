@@ -3,6 +3,7 @@ import type { Role } from "@terral/shared";
 import { verifyAccessToken } from "@/lib/jwt";
 import { UnauthorizedError, SessionRevokedError } from "@/lib/errors";
 import { authRepository } from "@/modules/auth/auth.repository";
+import { logger } from "@/lib/logger";
 import { redis } from "@/lib/redis";
 import { accessTokenFromCookie, bearerTokenFromRequest } from "./auth-token";
 
@@ -32,7 +33,10 @@ export async function authenticate(req: NextRequest | Request): Promise<AuthUser
     throw new UnauthorizedError("Token tidak valid atau sudah kadaluarsa");
   }
 
-  const blacklistReason = await redis.get(`auth:blacklist:${claims.jti}`);
+  const blacklistReason = await redis.get(`auth:blacklist:${claims.jti}`).catch((err: unknown) => {
+    logger.warn({ err }, "Redis session-revocation check failed. Failing open.");
+    return null;
+  });
   if (blacklistReason === "revoked") {
     throw new SessionRevokedError(
       "Sesi Anda telah berakhir karena akun telah login di perangkat lain",
