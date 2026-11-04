@@ -5,10 +5,14 @@ import { UnauthorizedError, SessionRevokedError } from "@/lib/errors";
 import { authRepository } from "@/modules/auth/auth.repository";
 import { logger } from "@/lib/logger";
 import { redis } from "@/lib/redis";
-import { accessTokenFromCookie, bearerTokenFromRequest } from "./auth-token";
+import {
+  accessTokenFromCookie,
+  bearerTokenFromRequest,
+  refreshTokenFromCookie,
+} from "./auth-token";
 
 // Token helpers live in auth-token.ts. They are re-exported here for existing callers.
-export { accessTokenFromCookie, bearerTokenFromRequest };
+export { accessTokenFromCookie, bearerTokenFromRequest, refreshTokenFromCookie };
 
 // AuthUser is the minimal identity attached to authenticated requests by
 // `withRbac`. Handlers receive this as their second argument.
