@@ -73,6 +73,12 @@ export function useLoginPresenter(): LoginPresenter {
       if (res.ok && res.data) {
         toast.success("Login Berhasil");
         login(res.data.access_token, res.data.user);
+      } else if (!res.ok) {
+        toast.error(
+          res.error.code === "RATE_LIMITED"
+            ? res.error.message
+            : "Username atau Password Anda Salah",
+        );
       } else {
         toast.error("Username atau Password Anda Salah");
       }
