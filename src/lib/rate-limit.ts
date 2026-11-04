@@ -29,6 +29,7 @@ export const UNKNOWN_CLIENT_IP = "unknown";
 // counter; the default is the shared Redis client.
 export type RateLimitCounter = {
   incr: (key: string) => Promise<number>;
+  decr: (key: string) => Promise<number>;
   expire: (key: string, seconds: number) => Promise<unknown>;
   ttl: (key: string) => Promise<number>;
 };
@@ -83,6 +84,22 @@ async function readRetryAfterSeconds(
   } catch (redisErr) {
     logger.warn({ err: redisErr }, "Redis rate limit TTL lookup failed. Using full window.");
     return policy.windowSeconds;
+  }
+}
+
+// Cancels a prior optimistic increment (for example, a login attempt that
+// turned out to succeed) so it does not consume a failure-only budget. Never
+// throws: a failed refund just leaves the bucket one attempt higher than
+// ideal until the window resets, which this limiter already treats as
+// acceptable everywhere else it fails open.
+export async function refundRateLimit(
+  key: string,
+  counter: RateLimitCounter = redis,
+): Promise<void> {
+  try {
+    await counter.decr(key);
+  } catch (redisErr) {
+    logger.warn({ err: redisErr }, "Redis rate limit refund failed. Bucket stays charged.");
   }
 }
 

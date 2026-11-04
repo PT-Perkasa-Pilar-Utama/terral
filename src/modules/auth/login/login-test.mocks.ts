@@ -23,6 +23,7 @@ Bun.env.S3_REGION = "ap-southeast-1";
 Bun.env.S3_ACCESS_KEY = "AKIAxxxxx";
 Bun.env.S3_SECRET_KEY = "secret";
 Bun.env.RATE_LIMIT_LOGIN_IP_PER_15M = "10";
+Bun.env.RATE_LIMIT_LOGIN_USERNAME_PER_15M = "5";
 
 // ── mock db/client ─────────────────────────────────────────────────────
 export const VALID_PASSWORD_HASH = await Bun.password.hash("Admin123!", {
@@ -144,6 +145,11 @@ export const mockRedisExpire = mock((key: string, seconds: number) => {
 export const mockRedisTtl = mock((key: string) =>
   Promise.resolve(mockRedisState.rateExpiries.get(key) ?? -1),
 );
+export const mockRedisDecr = mock((key: string) => {
+  const count = (mockRedisState.rateCounters.get(key) ?? 0) - 1;
+  mockRedisState.rateCounters.set(key, count);
+  return Promise.resolve(count);
+});
 
 mock.module("@/lib/redis", () => ({
   redis: {
@@ -152,6 +158,7 @@ mock.module("@/lib/redis", () => ({
     set: mockRedisSet,
     del: mockRedisDel,
     incr: mockRedisIncr,
+    decr: mockRedisDecr,
     expire: mockRedisExpire,
     ttl: mockRedisTtl,
   },
@@ -207,6 +214,7 @@ export function resetLoginMockState(): void {
   mockRedisState.rateExpiries.clear();
   mockRedisState.rateIncrFails = false;
   mockRedisIncr.mockClear();
+  mockRedisDecr.mockClear();
   mockRedisExpire.mockClear();
   mockRedisTtl.mockClear();
   resetMockToReturn(ACTIVE_USER);
@@ -223,12 +231,16 @@ export function restoreLoginEnv(): void {
 
 // A login POST for the active test user. The optional client IP travels in
 // X-Forwarded-For, which is how the handler reads it.
-export function loginRequest(password: string, clientIp?: string): NextRequest {
+export function loginRequest(
+  password: string,
+  clientIp?: string,
+  username: string = ACTIVE_USER.username,
+): NextRequest {
   const headers: Record<string, string> = { "content-type": "application/json" };
   if (clientIp !== undefined) headers["x-forwarded-for"] = clientIp;
   return new NextRequest("https://example.test/api/v1/auth/login", {
     method: "POST",
-    body: JSON.stringify({ username: ACTIVE_USER.username, password }),
+    body: JSON.stringify({ username, password }),
     headers,
   });
 }

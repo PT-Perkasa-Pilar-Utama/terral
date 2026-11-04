@@ -51,6 +51,7 @@ MAX_ATTACHMENT_SIZE_MB=10
 RATE_LIMIT_DEFAULT_RPM=120
 RATE_LIMIT_AUTOCOMPLETE_RPM=300
 RATE_LIMIT_LOGIN_IP_PER_15M=10
+RATE_LIMIT_LOGIN_USERNAME_PER_15M=5
 ```
 
 `NODE_ENV` is not used by Terral. Next.js sets it automatically during `next dev` and `next build`, so Terral code should not key behavior off it. Use `APP_ENV` instead.
@@ -114,6 +115,7 @@ const EnvSchema = z.object({
   RATE_LIMIT_DEFAULT_RPM: z.coerce.number().int().positive().default(120),
   RATE_LIMIT_AUTOCOMPLETE_RPM: z.coerce.number().int().positive().default(300),
   RATE_LIMIT_LOGIN_IP_PER_15M: z.coerce.number().int().positive().default(10),
+  RATE_LIMIT_LOGIN_USERNAME_PER_15M: z.coerce.number().int().positive().default(5),
 });
 
 export type Config = z.infer<typeof EnvSchema>;
