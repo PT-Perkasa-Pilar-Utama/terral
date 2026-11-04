@@ -30,7 +30,12 @@ export async function refreshService(input: RefreshServiceInput): Promise<Refres
   try {
     const claims = await verifyRefreshToken(input.refreshToken);
 
-    const blacklistReason = await redis.get(`auth:blacklist:${claims.jti}`);
+    const blacklistReason = await redis
+      .get(`auth:blacklist:${claims.jti}`)
+      .catch((err: unknown) => {
+        logger.warn({ err }, "Redis session-revocation check failed. Failing open.");
+        return null;
+      });
     if (blacklistReason === "revoked") {
       throw new SessionRevokedError(
         "Sesi Anda telah berakhir karena akun telah login di perangkat lain",
