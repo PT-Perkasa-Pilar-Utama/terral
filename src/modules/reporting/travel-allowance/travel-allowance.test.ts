@@ -166,7 +166,7 @@ describe("Reporting: Travel Allowance", () => {
     });
   });
 
-  describe("Query Conditions & Cascading Scope", () => {
+  describe("Query Conditions & Independent Filters", () => {
     it("scopes rows to status = 'done', has_travel_allowance = true, and date window", () => {
       const cond = buildTravelAllowanceConditions({
         date_from: "2026-10-01",
@@ -181,52 +181,47 @@ describe("Reporting: Travel Allowance", () => {
       expect(compiled.params).toContain("2026-10-10");
     });
 
-    it("enforces cascading chain: driver -> (origin -> destination) and driver -> vehicle_category", () => {
+    it("applies every filter independently, regardless of which others are selected", () => {
       const [dId, oId, destId, vId] = [
         "a0a14e10-2c8b-4a01-9a0d-1d2f00000001",
         "b0a14e10-2c8b-4a01-9a0d-1d2f00000002",
         "c0a14e10-2c8b-4a01-9a0d-1d2f00000003",
         "d0a14e10-2c8b-4a01-9a0d-1d2f00000004",
       ];
+      const base = { date_from: "2026-10-01", date_to: "2026-10-10" };
+      const sqlOf = (f: Parameters<typeof buildTravelAllowanceConditions>[0]) =>
+        pgDialect.sqlToQuery(buildTravelAllowanceConditions(f)!).sql;
 
-      // Without driver_id, origin_id, destination_id, and vehicle_category_id are ignored
-      const noDriver = buildTravelAllowanceConditions({
-        date_from: "2026-10-01",
-        date_to: "2026-10-10",
-        origin_id: [oId],
-        destination_id: [destId],
-        vehicle_category_id: [vId],
-      });
-      const compNoDriver = pgDialect.sqlToQuery(noDriver!);
-      expect(compNoDriver.sql).not.toContain('"work_orders"."origin_location_id" in');
-      expect(compNoDriver.sql).not.toContain('"work_orders"."destination_location_id" in');
-      expect(compNoDriver.sql).not.toContain('"vehicles"."vehicle_category_id" in');
+      // Each child filter works alone, without a driver
+      expect(sqlOf({ ...base, origin_id: [oId] })).toContain(
+        '"work_orders"."origin_location_id" in',
+      );
+      expect(sqlOf({ ...base, destination_id: [destId] })).toContain(
+        '"work_orders"."destination_location_id" in',
+      );
+      expect(sqlOf({ ...base, vehicle_category_id: [vId] })).toContain(
+        '"vehicles"."vehicle_category_id" in',
+      );
 
-      // With driver_id but without origin_id, destination_id is ignored
-      const driverNoOrigin = buildTravelAllowanceConditions({
-        date_from: "2026-10-01",
-        date_to: "2026-10-10",
-        driver_id: [dId],
-        destination_id: [destId],
-      });
-      const compDriverNoOrigin = pgDialect.sqlToQuery(driverNoOrigin!);
-      expect(compDriverNoOrigin.sql).toContain('"work_orders"."driver_id" in');
-      expect(compDriverNoOrigin.sql).not.toContain('"work_orders"."destination_location_id" in');
+      // A filter does not drag in filters that were not sent
+      const onlyDriver = sqlOf({ ...base, driver_id: [dId] });
+      expect(onlyDriver).toContain('"work_orders"."driver_id" in');
+      expect(onlyDriver).not.toContain('"work_orders"."origin_location_id" in');
+      expect(onlyDriver).not.toContain('"work_orders"."destination_location_id" in');
+      expect(onlyDriver).not.toContain('"vehicles"."vehicle_category_id" in');
 
-      // Full cascade
-      const full = buildTravelAllowanceConditions({
-        date_from: "2026-10-01",
-        date_to: "2026-10-10",
+      // All together
+      const full = sqlOf({
+        ...base,
         driver_id: [dId],
         origin_id: [oId],
         destination_id: [destId],
         vehicle_category_id: [vId],
       });
-      const compFull = pgDialect.sqlToQuery(full!);
-      expect(compFull.sql).toContain('"work_orders"."driver_id" in');
-      expect(compFull.sql).toContain('"work_orders"."origin_location_id" in');
-      expect(compFull.sql).toContain('"work_orders"."destination_location_id" in');
-      expect(compFull.sql).toContain('"vehicles"."vehicle_category_id" in');
+      expect(full).toContain('"work_orders"."driver_id" in');
+      expect(full).toContain('"work_orders"."origin_location_id" in');
+      expect(full).toContain('"work_orders"."destination_location_id" in');
+      expect(full).toContain('"vehicles"."vehicle_category_id" in');
     });
   });
 });

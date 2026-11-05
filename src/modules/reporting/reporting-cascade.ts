@@ -82,8 +82,9 @@ export const VALID_FILTERS_PER_REPORT: Record<ReportType, readonly FilterType[]>
   "travel-allowance": ["driver", "vehicle_category", "origin", "destination"],
 };
 
-// Single source of truth for cascading filter ancestor requirements across
-// both reporting queries (via cascadeEntityFilters) and filter-options dropdowns.
+// Parents whose selection narrows a filter's dropdown options. They are no
+// longer required: the client wants a child filter to stay selectable while
+// its parents are "Semua", so an unset ancestor only means "not narrowed".
 export const REQUIRED_ANCESTORS_PER_REPORT_FILTER: Record<
   ReportType,
   Partial<Record<FilterType, readonly FilterParamKey[]>>
@@ -129,20 +130,9 @@ export function cascadeEntityFilters(
   const reportRules = REQUIRED_ANCESTORS_PER_REPORT_FILTER[report];
   const result: EntityFilterValues = {};
 
-  for (const [filterType, requiredAncestors] of Object.entries(reportRules) as [
-    FilterType,
-    readonly FilterParamKey[],
-  ][]) {
+  for (const filterType of Object.keys(reportRules) as FilterType[]) {
     const paramKey = FILTER_TYPE_TO_PARAM[filterType];
-    const val = honored(filters[paramKey]);
-    if (!val) {
-      result[paramKey] = undefined;
-      continue;
-    }
-    const hasAllAncestors = requiredAncestors.every((ancestorKey) =>
-      Boolean(honored(result[ancestorKey] ?? filters[ancestorKey])),
-    );
-    result[paramKey] = hasAllAncestors ? val : undefined;
+    result[paramKey] = honored(filters[paramKey]);
   }
 
   return result;

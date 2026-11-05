@@ -20,16 +20,16 @@ const ID_C = ["33333333-3333-4333-8333-333333333333"];
 
 describe("Reporting: cascading entity filters", () => {
   describe("purchaseHaulageCascade", () => {
-    it("ignores origin, destination and vehicle category when no supplier is selected", () => {
+    it("honors origin, destination and vehicle category when no supplier is selected", () => {
       const applied = purchaseHaulageCascade({
         origin_id: ID_A,
         destination_id: ID_B,
         vehicle_category_id: ID_C,
       });
 
-      expect(applied.origin_id).toBeUndefined();
-      expect(applied.destination_id).toBeUndefined();
-      expect(applied.vehicle_category_id).toBeUndefined();
+      expect(applied.origin_id).toEqual(ID_A);
+      expect(applied.destination_id).toEqual(ID_B);
+      expect(applied.vehicle_category_id).toEqual(ID_C);
     });
 
     it("honors origin under a selected supplier", () => {
@@ -38,10 +38,10 @@ describe("Reporting: cascading entity filters", () => {
       expect(applied.origin_id).toEqual(ID_B);
     });
 
-    it("ignores destination when no origin is selected", () => {
+    it("honors destination when no origin is selected", () => {
       const applied = purchaseHaulageCascade({ supplier_id: ID_A, destination_id: ID_B });
 
-      expect(applied.destination_id).toBeUndefined();
+      expect(applied.destination_id).toEqual(ID_B);
     });
 
     it("honors the full chain once every parent is selected", () => {
@@ -59,20 +59,20 @@ describe("Reporting: cascading entity filters", () => {
       const applied = purchaseHaulageCascade({ supplier_id: [], origin_id: ID_B });
 
       expect(applied.supplier_id).toBeUndefined();
-      expect(applied.origin_id).toBeUndefined();
+      expect(applied.origin_id).toEqual(ID_B);
     });
   });
 
   describe("saleHaulageCascade", () => {
-    it("ignores origin when no customer is selected", () => {
+    it("honors origin when no customer is selected", () => {
       const applied = saleHaulageCascade({ origin_id: ID_A });
 
-      expect(applied.origin_id).toBeUndefined();
+      expect(applied.origin_id).toEqual(ID_A);
     });
   });
 
   describe("saleMaterialCascade", () => {
-    it("honors vehicle category and material only under a selected customer", () => {
+    it("honors vehicle category and material with or without a selected customer", () => {
       const withoutCustomer = saleMaterialCascade({
         vehicle_category_id: ID_A,
         material_id: ID_B,
@@ -83,25 +83,25 @@ describe("Reporting: cascading entity filters", () => {
         material_id: ID_B,
       });
 
-      expect(withoutCustomer.vehicle_category_id).toBeUndefined();
-      expect(withoutCustomer.material_id).toBeUndefined();
+      expect(withoutCustomer.vehicle_category_id).toEqual(ID_A);
+      expect(withoutCustomer.material_id).toEqual(ID_B);
       expect(withCustomer.vehicle_category_id).toEqual(ID_A);
       expect(withCustomer.material_id).toEqual(ID_B);
     });
   });
 
   describe("purchaseMaterialCascade", () => {
-    it("honors material only under a selected origin", () => {
+    it("honors material with or without a selected origin", () => {
       const withoutOrigin = purchaseMaterialCascade({ material_id: ID_B });
       const withOrigin = purchaseMaterialCascade({ origin_id: ID_A, material_id: ID_B });
 
-      expect(withoutOrigin.material_id).toBeUndefined();
+      expect(withoutOrigin.material_id).toEqual(ID_B);
       expect(withOrigin.material_id).toEqual(ID_B);
     });
   });
 
   describe("travelAllowanceCascade", () => {
-    it("honors origin and vehicle category under a selected driver, destination under origin", () => {
+    it("honors origin, destination and vehicle category regardless of the selected parents", () => {
       const applied = travelAllowanceCascade({
         driver_id: ID_A,
         origin_id: ID_B,
@@ -113,25 +113,25 @@ describe("Reporting: cascading entity filters", () => {
       expect(applied.origin_id).toEqual(ID_B);
       expect(applied.destination_id).toEqual(ID_C);
       expect(applied.vehicle_category_id).toEqual(ID_A);
-      expect(noOrigin.destination_id).toBeUndefined();
+      expect(noOrigin.destination_id).toEqual(ID_C);
     });
 
-    it("ignores vehicle category when no driver is selected", () => {
+    it("honors vehicle category and origin when no driver is selected", () => {
       const applied = travelAllowanceCascade({ vehicle_category_id: ID_A, origin_id: ID_B });
 
-      expect(applied.vehicle_category_id).toBeUndefined();
-      expect(applied.origin_id).toBeUndefined();
+      expect(applied.vehicle_category_id).toEqual(ID_A);
+      expect(applied.origin_id).toEqual(ID_B);
     });
   });
 
   describe("cascadeEntityFilters", () => {
-    it("applies the chain of the report it is given", () => {
+    it("applies only the filters of the report it is given", () => {
       const applied = cascadeEntityFilters("purchase-material", {
         material_id: ID_B,
         vehicle_category_id: ID_C,
       });
 
-      expect(applied.material_id).toBeUndefined();
+      expect(applied.material_id).toEqual(ID_B);
       expect(applied.vehicle_category_id).toBeUndefined();
     });
   });

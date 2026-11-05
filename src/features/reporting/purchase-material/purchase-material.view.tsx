@@ -77,6 +77,7 @@ export default function PurchaseMaterialView(): JSX.Element {
                   filter: "origin",
                   date_from: dateFrom,
                   date_to: dateTo,
+                  material_id: materialIds,
                   q,
                 })
               }
@@ -86,8 +87,6 @@ export default function PurchaseMaterialView(): JSX.Element {
               label="Nama Material"
               allLabel="Semua Material"
               selectedIds={materialIds}
-              isDisabled={originIds.length === 0}
-              disabledTooltip="Pilih Pemasok terlebih dahulu"
               onChange={setMaterialIds}
               fetcher={(q) =>
                 getFilterOptions({
