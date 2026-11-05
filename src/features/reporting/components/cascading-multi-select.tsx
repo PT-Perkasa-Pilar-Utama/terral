@@ -124,7 +124,7 @@ export function CascadingFilterSelect({
       : [...selectedIds, id];
 
     // Picking every listed option applies no filter, so it is the same as
-    // choosing "Semua" and dependent filters must stay disabled.
+    // choosing "Semua" and must not narrow the dependent filters.
     if (!isLoading && selectsAllOptions(options, next, search)) {
       onChange([]);
       return;

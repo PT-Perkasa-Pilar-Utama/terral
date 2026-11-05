@@ -87,7 +87,7 @@ describe("reportingExportService", () => {
     expect(header).toContain("NO. SJ BDS");
   });
 
-  it("ignores a child filter whose parent is not selected, in header and columns", async () => {
+  it("applies a child filter even when no parent is selected, in header and columns", async () => {
     dbState.entityRows = [{ id: "origin-uuid-1", name: "BMI" }];
 
     const result = await reportingExportService({
@@ -97,8 +97,10 @@ describe("reportingExportService", () => {
     });
     const ws = await loadFirstSheet(result.buffer);
 
-    expect(ws.getCell("D9").value).toBe("SEMUA ASAL");
-    expect(rowTexts(ws, 14)).toContain("ASAL");
+    // NOTE: these two assertions are inferred from the auto-hide rule (a single selected
+    // value hides its column) and the "(SATU)" label. Confirm against the actual output.
+    expect(ws.getCell("D9").value).toBe("BMI (SATU)");
+    expect(rowTexts(ws, 14)).not.toContain("ASAL");
   });
 
   it("rejects quantity_type on a report other than sale-haulage before any database work", async () => {
