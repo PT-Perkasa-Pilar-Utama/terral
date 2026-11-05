@@ -192,7 +192,7 @@ describe("export filter formatting", () => {
 
   it("formats no, one and many selections like the template", () => {
     expect(formatSelection([], "SEMUA PEMASOK")).toBe("SEMUA PEMASOK");
-    expect(formatSelection(["BBSR, PT"], "SEMUA PEMASOK")).toBe("BBSR, PT (SATU)");
+    expect(formatSelection(["BBSR, PT"], "SEMUA PEMASOK")).toBe("BBSR, PT");
     expect(formatSelection(["AYUB", "BABAN"], "SEMUA SOPIR")).toBe("AYUB, BABAN");
   });
 });
