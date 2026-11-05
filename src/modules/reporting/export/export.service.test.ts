@@ -70,7 +70,7 @@ describe("reportingExportService", () => {
     );
   });
 
-  it("tags a single origin with (SATU) and hides NAMA PEMASOK in purchase-material", async () => {
+  it("shows a single origin by its name alone and hides NAMA PEMASOK in purchase-material", async () => {
     dbState.entityRows = [{ id: "origin-uuid-1", name: "PT X" }];
 
     const result = await reportingExportService({
@@ -80,7 +80,7 @@ describe("reportingExportService", () => {
     });
     const ws = await loadFirstSheet(result.buffer);
 
-    expect(ws.getCell("D8").value).toBe("PT X (SATU)");
+    expect(ws.getCell("D8").value).toBe("PT X");
     const header = rowTexts(ws, 12);
     expect(header).not.toContain("NAMA PEMASOK");
     expect(header).toContain("NO. DO BDS");

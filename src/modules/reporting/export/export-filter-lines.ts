@@ -8,9 +8,8 @@ import { reportingRepository } from "../reporting.repository";
 import type { EntityNameKind } from "../reporting.repository";
 import type { QueryClient } from "../reporting-repository-impl/types";
 
-// A single selection is tagged "(SATU)" like the client template; several
-// selections are listed comma-separated; none falls back to "SEMUA ...".
-const SINGLE_SELECTION_SUFFIX = "(SATU)";
+// Selections are listed comma-separated (a single name is listed on its own);
+// none falls back to "SEMUA ...".
 const DATE_RANGE_SEPARATOR = " - ";
 const YEAR_SUFFIX_LENGTH = 2;
 
@@ -22,7 +21,6 @@ export function formatFilterDate(isoDate: string): string {
 
 export function formatSelection(names: string[], allValue: string): string {
   if (names.length === 0) return allValue;
-  if (names.length === 1) return `${names[0]} ${SINGLE_SELECTION_SUFFIX}`;
   return names.join(", ");
 }
 
