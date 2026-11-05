@@ -75,15 +75,9 @@ export function validateDateWindow(
     throw new ValidationError(`Rentang tanggal maksimal ${REPORT_MAX_WINDOW_DAYS} hari`);
   }
 
-  // The date picker only enables the last 62 days, so a window cannot end in the future.
+  // A window cannot end in the future. The start date has no floor relative to today:
+  // any historical date is allowed as long as the span above holds.
   if (daysBetween(referenceToday, dateTo) > 0) {
     throw new ValidationError("Tanggal akhir tidak boleh melebihi hari ini");
-  }
-
-  const daysFromToday = daysBetween(dateFrom, referenceToday);
-  if (daysFromToday > REPORT_MAX_WINDOW_DAYS) {
-    throw new ValidationError(
-      `Tanggal awal tidak boleh lebih dari ${REPORT_MAX_WINDOW_DAYS} hari yang lalu`,
-    );
   }
 }
