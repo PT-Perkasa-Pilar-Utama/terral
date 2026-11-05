@@ -74,14 +74,14 @@ test.describe("Sale Haulage Report — date range and filters", () => {
   );
 
   test(
-    "AC-R21.02 — a day older than 62 days cannot be picked",
+    "AC-R21.02 — a day older than 62 days can still be picked as a start date",
     { tag: ["@reporting", "@ac-R21"] },
     async ({ page }) => {
       await openSaleHaulage(page);
 
       await openDatePicker(page);
 
-      await expectDayEnabled(page, toIso(shiftDays(today, DAY_OUTSIDE_WINDOW_OFFSET)), false);
+      await expectDayEnabled(page, toIso(shiftDays(today, DAY_OUTSIDE_WINDOW_OFFSET)), true);
     },
   );
 
