@@ -483,7 +483,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 ### US-R03 — Validasi rentang tanggal di laman Rekapitulasi Pembelian jasa angkut (Superadmin)
 
 - AC-R03.01 — mengakses filter Date Picker
-- AC-R03.02 — tidak bisa memilih tanggal yang sudah lebih dari dua bulan
+- AC-R03.02 — bisa memilih tanggal historis berapa pun, rentang tetap maksimal 62 hari
 - AC-R03.03 — Rentang Tanggal tepat 62 hari (batas maksimum) diterima
 - AC-R03.04 — Rentang Tanggal 1 hari (tanggal awal sama dengan tanggal akhir) diterima
 - AC-R03.05 — Tanggal akhir lebih awal dari tanggal awal
@@ -530,7 +530,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 ### US-R09 — Validasi rentang tanggal di laman Rekapitulasi Pembelian material (Superadmin)
 
 - AC-R09.01 — mengakses filter Date Picker
-- AC-R09.02 — tidak bisa memilih tanggal yang sudah lebih dari dua bulan
+- AC-R09.02 — bisa memilih tanggal historis berapa pun, rentang tetap maksimal 62 hari
 - AC-R09.03 — Rentang Tanggal tepat 62 hari (batas maksimum) diterima
 - AC-R09.04 — Rentang Tanggal 1 hari (tanggal awal sama dengan tanggal akhir) diterima
 - AC-R09.05 — Tanggal akhir lebih awal dari tanggal awal
@@ -577,7 +577,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 ### US-R15 — Validasi rentang tanggal di laman Rekapitulasi Penjualan material (Superadmin)
 
 - AC-R15.01 — mengakses filter Date Picker
-- AC-R15.02 — tidak bisa memilih tanggal yang sudah lebih dari dua bulan
+- AC-R15.02 — bisa memilih tanggal historis berapa pun, rentang tetap maksimal 62 hari
 - AC-R15.03 — Rentang Tanggal tepat 62 hari (batas maksimum) diterima
 - AC-R15.04 — Rentang Tanggal 1 hari (tanggal awal sama dengan tanggal akhir) diterima
 - AC-R15.05 — Tanggal akhir lebih awal dari tanggal awal
@@ -625,7 +625,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 ### US-R21 — Validasi rentang tanggal di laman Rekapitulasi Penjualan jasa angkut (Superadmin)
 
 - AC-R21.01 — mengakses filter Date Picker
-- AC-R21.02 — tidak bisa memilih tanggal yang sudah lebih dari dua bulan
+- AC-R21.02 — bisa memilih tanggal historis berapa pun, rentang tetap maksimal 62 hari
 - AC-R21.03 — Rentang Tanggal tepat 62 hari (batas maksimum) diterima
 - AC-R21.04 — Rentang Tanggal 1 hari (tanggal awal sama dengan tanggal akhir) diterima
 - AC-R21.05 — Tanggal akhir lebih awal dari tanggal awal
@@ -677,7 +677,7 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 ### US-R27 — Validasi rentang tanggal di laman Rekapitulasi Uang jalan (Superadmin)
 
 - AC-R27.01 — mengakses filter Date Picker
-- AC-R27.02 — tidak bisa memilih tanggal yang sudah lebih dari dua bulan
+- AC-R27.02 — bisa memilih tanggal historis berapa pun, rentang tetap maksimal 62 hari
 - AC-R27.03 — Rentang Tanggal tepat 62 hari (batas maksimum) diterima
 - AC-R27.04 — Rentang Tanggal 1 hari (tanggal awal sama dengan tanggal akhir) diterima
 - AC-R27.05 — Tanggal akhir lebih awal dari tanggal awal

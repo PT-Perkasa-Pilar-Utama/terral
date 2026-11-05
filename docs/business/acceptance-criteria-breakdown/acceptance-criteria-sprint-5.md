@@ -302,14 +302,14 @@ Given saya adalah superadmin
   And berada di laman 'Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal'
 When saya klik kolom 'Filter Tanggal'
 Then sistem menampilkan fitur "Date Picker" dengan ketentuan:
-  - hanya enabled pada tanggal 62 hari terakhir (13 Agustus - 13 Oktober 2026)
+  - enabled untuk semua tanggal sampai hari ini (tanggal masa depan tidak bisa dipilih)
   - tombol bulan sebelumnya '<'
   - keterangan bulan 'Oktober 2026'
   - tombol bulan selanjutnya '>'
   - kalender bulan Oktober 2026
 ```
 
-### AC-R03.02 — tidak bisa memilih tanggal yang sudah lebih dari dua bulan
+### AC-R03.02 — bisa memilih tanggal historis berapa pun, rentang tetap maksimal 62 hari
 
 ```gherkin
 Given saya adalah superadmin
@@ -700,14 +700,14 @@ Given saya adalah superadmin
   And berada di laman 'Rekapitulasi Pembelian Material"
 When saya klik kolom 'Filter Tanggal'
 Then sistem menampilkan fitur "Date Picker" dengan ketentuan:
-  - hanya enabled pada tanggal 62 hari terakhir (13 Agustus - 13 Oktober 2026)
+  - enabled untuk semua tanggal sampai hari ini (tanggal masa depan tidak bisa dipilih)
   - tombol bulan sebelumnya '<'
   - keterangan bulan 'Oktober 2026'
   - tombol bulan selanjutnya '>'
   - kalender bulan Oktober 2026
 ```
 
-### AC-R09.02 — tidak bisa memilih tanggal yang sudah lebih dari dua bulan
+### AC-R09.02 — bisa memilih tanggal historis berapa pun, rentang tetap maksimal 62 hari
 
 ```gherkin
 Given saya adalah superadmin
@@ -1090,14 +1090,14 @@ Given saya adalah superadmin
   And berada di laman 'Rekapitulasi Penjualan Material"
 When saya klik kolom 'Filter Tanggal'
 Then sistem menampilkan fitur "Date Picker" dengan ketentuan:
-  - hanya enabled pada tanggal 62 hari terakhir (13 Agustus - 13 Oktober 2026)
+  - enabled untuk semua tanggal sampai hari ini (tanggal masa depan tidak bisa dipilih)
   - tombol bulan sebelumnya '<'
   - keterangan bulan 'Oktober 2026'
   - tombol bulan selanjutnya '>'
   - kalender bulan Oktober 2026
 ```
 
-### AC-R15.02 — tidak bisa memilih tanggal yang sudah lebih dari dua bulan
+### AC-R15.02 — bisa memilih tanggal historis berapa pun, rentang tetap maksimal 62 hari
 
 ```gherkin
 Given saya adalah superadmin
@@ -1499,14 +1499,14 @@ Given saya adalah superadmin
   And berada di laman 'Rekapitulasi Penjualan Jasa Angkut'
 When saya klik kolom 'Filter Tanggal'
 Then sistem menampilkan fitur "Date Picker" dengan ketentuan:
-  - hanya enabled pada tanggal 62 hari terakhir (13 Agustus - 13 Oktober 2026)
+  - enabled untuk semua tanggal sampai hari ini (tanggal masa depan tidak bisa dipilih)
   - tombol bulan sebelumnya '<'
   - keterangan bulan 'Oktober 2026'
   - tombol bulan selanjutnya '>'
   - kalender bulan Oktober 2026
 ```
 
-### AC-R21.02 — tidak bisa memilih tanggal yang sudah lebih dari dua bulan
+### AC-R21.02 — bisa memilih tanggal historis berapa pun, rentang tetap maksimal 62 hari
 
 ```gherkin
 Given saya adalah superadmin
@@ -1985,14 +1985,14 @@ Given saya adalah superadmin
   And berada di laman 'Rekapitulasi Uang Jalan'
 When saya klik kolom 'Filter Tanggal'
 Then sistem menampilkan fitur "Date Picker" dengan ketentuan:
-  - hanya enabled pada tanggal 62 hari terakhir (13 Agustus - 13 Oktober 2026)
+  - enabled untuk semua tanggal sampai hari ini (tanggal masa depan tidak bisa dipilih)
   - tombol bulan sebelumnya '<'
   - keterangan bulan 'Oktober 2026'
   - tombol bulan selanjutnya '>'
   - kalender bulan Oktober 2026
 ```
 
-### AC-R27.02 — tidak bisa memilih tanggal yang sudah lebih dari dua bulan
+### AC-R27.02 — bisa memilih tanggal historis berapa pun, rentang tetap maksimal 62 hari
 
 ```gherkin
 Given saya adalah superadmin

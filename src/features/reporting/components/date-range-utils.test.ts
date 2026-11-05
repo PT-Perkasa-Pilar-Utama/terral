@@ -4,7 +4,6 @@ import {
   DAY_NAMES,
   MAX_DATE_RANGE_DAYS,
   MAX_DATE_DIFF_DAYS,
-  getEarliestSelectableDate,
   isDateDisabled,
   validateDateRange,
   formatDisplayDate,
@@ -24,13 +23,10 @@ describe("date-range-utils (FE-S5-02 / AC-R03.*)", () => {
     });
   });
 
-  describe("AC-R03.01: 62-day selectable window bound (inclusive of today)", () => {
-    it("calculates earliest selectable date as 61 days before today (13 Agustus 2026)", () => {
-      const earliest = getEarliestSelectableDate(referenceToday);
-      expect(earliest).toBe("2026-08-13");
-      expect(calculateDaysBetween(earliest, referenceToday)).toBe(61);
-      // inclusive count: both ends counted = 62 days
-      expect(calculateDaysBetween(earliest, referenceToday) + 1).toBe(62);
+  describe("AC-R03.01: future dates are blocked, past dates are selectable", () => {
+    it("keeps any historical date selectable as a start date", () => {
+      expect(isDateDisabled("2026-01-01", referenceToday)).toBe(false);
+      expect(isDateDisabled("2025-12-31", referenceToday)).toBe(false);
     });
 
     it("enables all dates within the 62-day window (13 Agustus to 13 Oktober 2026)", () => {
@@ -40,10 +36,9 @@ describe("date-range-utils (FE-S5-02 / AC-R03.*)", () => {
       expect(isDateDisabled("2026-10-13", referenceToday)).toBe(false);
     });
 
-    it("disables dates outside the 62-day window", () => {
-      expect(isDateDisabled("2026-08-12", referenceToday)).toBe(true);
-      expect(isDateDisabled("2026-08-11", referenceToday)).toBe(true);
-      expect(isDateDisabled("2026-08-01", referenceToday)).toBe(true);
+    it("enables dates older than 62 days", () => {
+      expect(isDateDisabled("2026-08-12", referenceToday)).toBe(false);
+      expect(isDateDisabled("2026-08-01", referenceToday)).toBe(false);
     });
 
     it("disables dates in the future", () => {
@@ -52,19 +47,15 @@ describe("date-range-utils (FE-S5-02 / AC-R03.*)", () => {
     });
   });
 
-  describe("AC-R03.01 (boundary): off-by-one with today = 28 Oktober 2026", () => {
+  describe("AC-R03.01 (boundary): span limit with today = 28 Oktober 2026", () => {
     const today = "2026-10-28";
 
-    it("earliest selectable date is 28 Agustus 2026", () => {
-      expect(getEarliestSelectableDate(today)).toBe("2026-08-28");
-    });
-
-    it("enables 28 Agustus and disables 27 Agustus", () => {
+    it("enables 27 Agustus and 28 Agustus alike", () => {
+      expect(isDateDisabled("2026-08-27", today)).toBe(false);
       expect(isDateDisabled("2026-08-28", today)).toBe(false);
-      expect(isDateDisabled("2026-08-27", today)).toBe(true);
     });
 
-    it("accepts 28/08 to 28/10 (62 days inclusive) and rejects from 27/08", () => {
+    it("accepts 28/08 to 28/10 (62 days inclusive) and rejects from 27/08 by span only", () => {
       expect(validateDateRange("2026-08-28", "2026-10-28", today)).toBeNull();
       expect(validateDateRange("2026-08-27", "2026-10-28", today)).toBe(
         "Rentang tanggal maksimal adalah 62 hari",
@@ -72,9 +63,13 @@ describe("date-range-utils (FE-S5-02 / AC-R03.*)", () => {
     });
   });
 
-  describe("AC-R03.02: Forbid dates older than 62 days", () => {
-    it("forbids clicking on 31 Juli 2026 when today is 13 Oktober 2026", () => {
-      expect(isDateDisabled("2026-07-31", referenceToday)).toBe(true);
+  describe("AC-R03.02: Historical dates are selectable", () => {
+    it("allows clicking on 31 Juli 2026 when today is 13 Oktober 2026", () => {
+      expect(isDateDisabled("2026-07-31", referenceToday)).toBe(false);
+    });
+
+    it("accepts a historical January window of 62 days or less", () => {
+      expect(validateDateRange("2026-01-01", "2026-03-03", "2026-11-05")).toBeNull();
     });
   });
 
@@ -101,9 +96,9 @@ describe("date-range-utils (FE-S5-02 / AC-R03.*)", () => {
       expect(error).toBe("Rentang tanggal maksimal adalah 62 hari");
     });
 
-    it("rejects a start date older than 62 days even when the span is short", () => {
+    it("accepts a start date older than 62 days when the span is short", () => {
       const error = validateDateRange("2026-08-12", "2026-09-01", referenceToday);
-      expect(error).toBe("Tanggal awal tidak boleh lebih dari 62 hari yang lalu");
+      expect(error).toBeNull();
     });
 
     it("accepts a start date exactly on the oldest selectable day with a short span", () => {
@@ -129,6 +124,11 @@ describe("date-range-utils (FE-S5-02 / AC-R03.*)", () => {
     it("returns error message when date_to is before date_from", () => {
       const error = validateDateRange("2026-10-10", "2026-10-05", referenceToday);
       expect(error).toBe("Tanggal akhir tidak boleh lebih awal dari tanggal awal");
+    });
+
+    it("returns error message when date_to is after today", () => {
+      const error = validateDateRange("2026-10-10", "2026-10-14", referenceToday);
+      expect(error).toBe("Tanggal akhir tidak boleh melebihi hari ini");
     });
   });
 
