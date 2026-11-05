@@ -35,8 +35,11 @@ export const NUM_FMT = {
   date: "[$-409]d-mmm-yy;@",
   integer: '_(* #,##0_);_(* (#,##0);_(* "-"??_);_(@_)',
   amount: '_(* #,##0_);_(* (#,##0);_(* "-"_);_(@_)',
-  quantity: '_(* #,##0.00_);_(* (#,##0.00);_(* "-"_);_(@_)',
-  difference: '_(* #,##0.00_);_(* (#,##0.00);_(* "-"??_);_(@_)',
+  // Quantities and their differences show 3 decimals, like the on-screen tables (toFixed(3)).
+  quantity: '_(* #,##0.000_);_(* (#,##0.000);_(* "-"_);_(@_)',
+  difference: '_(* #,##0.000_);_(* (#,##0.000);_(* "-"??_);_(@_)',
+  // Sale-material DPP, PPN and TOTAL totals keep the template's 2-decimal style.
+  decimalAmount: '_(* #,##0.00_);_(* (#,##0.00);_(* "-"_);_(@_)',
   plainAmount: "#,##0",
   text: "@",
 } as const;
