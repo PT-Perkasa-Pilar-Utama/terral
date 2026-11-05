@@ -6,7 +6,6 @@ import {
   MONTH_NAMES,
   DAY_NAMES,
   toIsoDate,
-  getEarliestSelectableDate,
   getTodayInJakarta,
   isDateDisabled,
 } from "./date-range-utils";
@@ -39,7 +38,6 @@ export function DateRangePopover({
   const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
   const firstDayOfWeek = new Date(viewYear, viewMonth, 1).getDay();
 
-  const minSelectableDate = getEarliestSelectableDate(referenceToday);
   const maxSelectableDate = referenceToday ?? getTodayInJakarta();
 
   const getDayClassName = (
@@ -140,7 +138,6 @@ export function DateRangePopover({
           type="date"
           aria-label="Tanggal Mulai"
           value={dateFrom}
-          min={minSelectableDate}
           max={maxSelectableDate}
           onChange={(e) => onDateChange(e.target.value, dateTo)}
           className="border border-gray-200 rounded px-1.5 py-1 text-xs w-full text-gray-700 outline-none"
@@ -150,7 +147,6 @@ export function DateRangePopover({
           type="date"
           aria-label="Tanggal Akhir"
           value={dateTo}
-          min={minSelectableDate}
           max={maxSelectableDate}
           onChange={(e) => onDateChange(dateFrom, e.target.value)}
           className="border border-gray-200 rounded px-1.5 py-1 text-xs w-full text-gray-700 outline-none"
