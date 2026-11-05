@@ -68,7 +68,7 @@ Each dropdown's option list is fetched lazily from `GET /reporting/{report}/filt
 GET /api/v1/reporting/{report}
   report = purchase-haulage | purchase-material | sale-material | sale-haulage | travel-allowance
   query:
-    date_from  (date, required)   # inclusive; >= today-62d
+    date_from  (date, required)   # inclusive; no bound relative to today
     date_to    (date, required)   # inclusive; date_to >= date_from; (date_to - date_from) <= 62d
     supplier_id[] | customer_id[] | driver_id[]   # multi-select, per report
     origin_id[] | destination_id[] | vehicle_category_id[] | material_id[]

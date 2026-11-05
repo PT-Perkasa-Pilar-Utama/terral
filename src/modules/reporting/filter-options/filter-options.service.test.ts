@@ -63,12 +63,12 @@ describe("Reporting: Filter Options - Service & Cascading", () => {
       const cases: [string, string, string][] = [
         ["2026-10-10", "2026-10-05", "Tanggal akhir tidak boleh lebih awal dari tanggal awal"],
         ["2026-08-01", "2026-10-05", "Rentang tanggal maksimal 62 hari"],
-        ["2026-07-01", "2026-07-15", "Tanggal awal tidak boleh lebih dari 62 hari yang lalu"],
         ["invalid", "2026-10-13", "Format tanggal tidak valid (harus YYYY-MM-DD)"],
       ];
       for (const [from, to, msg] of cases) {
         expect(() => validateDateWindow(from, to, today)).toThrow(new ValidationError(msg));
       }
+      expect(() => validateDateWindow("2026-07-01", "2026-07-15", today)).not.toThrow();
     });
   });
 

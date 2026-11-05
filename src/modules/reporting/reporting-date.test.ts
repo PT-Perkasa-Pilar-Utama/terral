@@ -17,10 +17,28 @@ describe("Reporting: Date Window Validation", () => {
     }).toThrow(new ValidationError("Rentang tanggal maksimal 62 hari"));
   });
 
-  it("throws ValidationError when date_from is more than 62 days before today", () => {
+  it("accepts date_from more than 62 days before today when the span is within 62 days", () => {
     expect(() => {
       validateDateWindow("2026-07-01", "2026-07-20", "2026-10-19");
-    }).toThrow(new ValidationError("Tanggal awal tidak boleh lebih dari 62 hari yang lalu"));
+    }).not.toThrow();
+  });
+
+  it("accepts a historical January window that fits within 62 days", () => {
+    expect(() => {
+      validateDateWindow("2026-01-01", "2026-03-03", "2026-11-05");
+    }).not.toThrow();
+  });
+
+  it("accepts a window of exactly 62 days ending today", () => {
+    expect(() => {
+      validateDateWindow("2026-09-04", "2026-11-05", "2026-11-05");
+    }).not.toThrow();
+  });
+
+  it("throws ValidationError when a historical window spans more than 62 days", () => {
+    expect(() => {
+      validateDateWindow("2026-01-01", "2026-03-05", "2026-11-05");
+    }).toThrow(new ValidationError("Rentang tanggal maksimal 62 hari"));
   });
 
   it("accepts valid date window within 62 days (AC-R09.03)", () => {

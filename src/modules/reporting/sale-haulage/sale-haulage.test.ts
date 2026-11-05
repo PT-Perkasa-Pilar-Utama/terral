@@ -53,13 +53,13 @@ describe("Reporting: Sale Haulage", () => {
       const cases: [string, string, string][] = [
         ["2026-10-10", "2026-10-05", "Tanggal akhir tidak boleh lebih awal dari tanggal awal"],
         ["2026-08-01", "2026-10-05", "Rentang tanggal maksimal 62 hari"],
-        ["2026-07-31", "2026-08-15", "Tanggal awal tidak boleh lebih dari 62 hari yang lalu"],
         ["invalid", "2026-10-13", "Format tanggal tidak valid (harus YYYY-MM-DD)"],
       ];
       for (const [from, to, msg] of cases) {
         expect(() => validateDateWindow(from, to, "2026-10-13")).toThrow(new ValidationError(msg));
       }
       expect(() => validateDateWindow("2026-08-12", "2026-10-12", "2026-10-13")).not.toThrow();
+      expect(() => validateDateWindow("2026-07-31", "2026-08-15", "2026-10-13")).not.toThrow();
     });
   });
 

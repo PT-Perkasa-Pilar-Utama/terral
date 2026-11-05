@@ -47,9 +47,7 @@ describe("Reporting: Sale Material", () => {
       expect(() => validateDateWindow("2026-08-01", "2026-10-05", "2026-10-13")).toThrow(
         new ValidationError("Rentang tanggal maksimal 62 hari"),
       );
-      expect(() => validateDateWindow("2026-07-31", "2026-08-15", "2026-10-13")).toThrow(
-        new ValidationError("Tanggal awal tidak boleh lebih dari 62 hari yang lalu"),
-      );
+      expect(() => validateDateWindow("2026-07-31", "2026-08-15", "2026-10-13")).not.toThrow();
       expect(() => validateDateWindow("invalid", "2026-10-13", "2026-10-13")).toThrow(
         new ValidationError("Format tanggal tidak valid (harus YYYY-MM-DD)"),
       );
