@@ -180,6 +180,8 @@ export function useSaleMaterialPresenter(): SaleMaterialPresenterReturn {
     customerIds,
     setCustomerIds: (ids: string[]) => {
       setCustomerIds(ids);
+      setVehicleCategoryIds([]);
+      setMaterialIds([]);
       setPage(1);
     },
     originIds,

@@ -165,16 +165,22 @@ export function usePurchaseHaulagePresenter(): PurchaseHaulagePresenterReturn {
     supplierIds,
     setSupplierIds: (ids: string[]) => {
       setSupplierIds(ids);
+      setOriginIds([]);
+      setDestinationIds([]);
+      setVehicleCategoryIds([]);
       setPage(1);
     },
     originIds,
     setOriginIds: (ids: string[]) => {
       setOriginIds(ids);
+      setDestinationIds([]);
+      setVehicleCategoryIds([]);
       setPage(1);
     },
     destinationIds,
     setDestinationIds: (ids: string[]) => {
       setDestinationIds(ids);
+      setVehicleCategoryIds([]);
       setPage(1);
     },
     vehicleCategoryIds,
