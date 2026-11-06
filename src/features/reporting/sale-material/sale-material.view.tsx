@@ -81,8 +81,6 @@ export default function SaleMaterialView(): JSX.Element {
                   filter: "customer",
                   date_from: dateFrom,
                   date_to: dateTo,
-                  vehicle_category_id: vehicleCategoryIds,
-                  material_id: materialIds,
                   q,
                 })
               }
@@ -100,7 +98,6 @@ export default function SaleMaterialView(): JSX.Element {
                   date_from: dateFrom,
                   date_to: dateTo,
                   customer_id: customerIds,
-                  vehicle_category_id: vehicleCategoryIds,
                   q,
                 })
               }
@@ -121,7 +118,6 @@ export default function SaleMaterialView(): JSX.Element {
                   date_from: dateFrom,
                   date_to: dateTo,
                   customer_id: customerIds,
-                  material_id: materialIds,
                   q,
                 })
               }

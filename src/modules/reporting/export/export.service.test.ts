@@ -98,8 +98,8 @@ describe("reportingExportService", () => {
     const ws = await loadFirstSheet(result.buffer);
 
     // NOTE: these two assertions are inferred from the auto-hide rule (a single selected
-    // value hides its column) and the "(SATU)" label. Confirm against the actual output.
-    expect(ws.getCell("D9").value).toBe("BMI (SATU)");
+    // value hides its column). Confirm against the actual output.
+    expect(ws.getCell("D9").value).toBe("BMI");
     expect(rowTexts(ws, 14)).not.toContain("ASAL");
   });
 

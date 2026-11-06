@@ -78,9 +78,6 @@ export function SaleHaulageFilters({
               filter: "customer",
               date_from: dateFrom,
               date_to: dateTo,
-              origin_id: originIds,
-              destination_id: destinationIds,
-              vehicle_category_id: vehicleCategoryIds,
               q,
             })
           }
@@ -99,8 +96,6 @@ export function SaleHaulageFilters({
               date_from: dateFrom,
               date_to: dateTo,
               customer_id: customerIds,
-              destination_id: destinationIds,
-              vehicle_category_id: vehicleCategoryIds,
               q,
             })
           }
@@ -113,6 +108,8 @@ export function SaleHaulageFilters({
           label="Lokasi Tujuan"
           allLabel="Semua Tujuan"
           selectedIds={destinationIds}
+          isDisabled={originIds.length === 0}
+          disabledTooltip="Pilih Lokasi Asal terlebih dahulu"
           onChange={setDestinationIds}
           fetcher={(q) =>
             getFilterOptions({
@@ -122,7 +119,6 @@ export function SaleHaulageFilters({
               date_to: dateTo,
               customer_id: customerIds,
               origin_id: originIds,
-              vehicle_category_id: vehicleCategoryIds,
               q,
             })
           }
@@ -132,6 +128,8 @@ export function SaleHaulageFilters({
           label="Jenis Kendaraan"
           allLabel="Semua Jenis Kendaraan"
           selectedIds={vehicleCategoryIds}
+          isDisabled={destinationIds.length === 0}
+          disabledTooltip="Pilih Lokasi Tujuan terlebih dahulu"
           onChange={setVehicleCategoryIds}
           fetcher={(q) =>
             getFilterOptions({
@@ -147,7 +145,12 @@ export function SaleHaulageFilters({
           }
         />
 
-        <QuantityTypeSelect value={quantityType} onChange={setQuantityType} />
+        <QuantityTypeSelect
+          value={quantityType}
+          isDisabled={vehicleCategoryIds.length === 0}
+          disabledTooltip="Pilih Jenis Kendaraan terlebih dahulu"
+          onChange={setQuantityType}
+        />
       </ReportFilterRow>
     </ReportFilterGrid>
   );

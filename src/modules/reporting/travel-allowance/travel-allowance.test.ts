@@ -181,7 +181,7 @@ describe("Reporting: Travel Allowance", () => {
       expect(compiled.params).toContain("2026-10-10");
     });
 
-    it("enforces cascading chain: driver -> (origin -> destination) and driver -> vehicle_category", () => {
+    it("gates destination on origin; origin and vehicle_category work without a driver", () => {
       const [dId, oId, destId, vId] = [
         "a0a14e10-2c8b-4a01-9a0d-1d2f00000001",
         "b0a14e10-2c8b-4a01-9a0d-1d2f00000002",
@@ -189,7 +189,7 @@ describe("Reporting: Travel Allowance", () => {
         "d0a14e10-2c8b-4a01-9a0d-1d2f00000004",
       ];
 
-      // Without driver_id, origin_id, destination_id, and vehicle_category_id are ignored
+      // Without driver_id, origin and vehicle_category still apply; destination follows origin
       const noDriver = buildTravelAllowanceConditions({
         date_from: "2026-10-01",
         date_to: "2026-10-10",
@@ -198,9 +198,10 @@ describe("Reporting: Travel Allowance", () => {
         vehicle_category_id: [vId],
       });
       const compNoDriver = pgDialect.sqlToQuery(noDriver!);
-      expect(compNoDriver.sql).not.toContain('"work_orders"."origin_location_id" in');
-      expect(compNoDriver.sql).not.toContain('"work_orders"."destination_location_id" in');
-      expect(compNoDriver.sql).not.toContain('"vehicles"."vehicle_category_id" in');
+      expect(compNoDriver.sql).not.toContain('"work_orders"."driver_id" in');
+      expect(compNoDriver.sql).toContain('"work_orders"."origin_location_id" in');
+      expect(compNoDriver.sql).toContain('"work_orders"."destination_location_id" in');
+      expect(compNoDriver.sql).toContain('"vehicles"."vehicle_category_id" in');
 
       // With driver_id but without origin_id, destination_id is ignored
       const driverNoOrigin = buildTravelAllowanceConditions({

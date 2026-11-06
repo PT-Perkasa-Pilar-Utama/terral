@@ -217,7 +217,7 @@ describe("Reporting: Sale Haulage", () => {
       expect(compiled.params).toContain("trucking_only");
     });
 
-    it("enforces cascading chain: customer -> origin -> destination -> vehicle_category", () => {
+    it("enforces origin -> destination -> vehicle_category without requiring a customer", () => {
       const cId = "c0a14e10-2c8b-4a01-9a0d-1d2f00000001";
       const oId = "d0a14e10-2c8b-4a01-9a0d-1d2f00000002";
       const dId = "e0a14e10-2c8b-4a01-9a0d-1d2f00000003";
@@ -228,8 +228,16 @@ describe("Reporting: Sale Haulage", () => {
         date_to: "2026-10-10",
         origin_id: [oId],
       });
-      expect(pgDialect.sqlToQuery(noCust!).sql).not.toContain(
-        '"work_orders"."origin_location_id" in',
+      expect(pgDialect.sqlToQuery(noCust!).sql).toContain('"work_orders"."origin_location_id" in');
+
+      const noOrigin = buildSaleHaulageConditions({
+        date_from: "2026-10-01",
+        date_to: "2026-10-10",
+        customer_id: [cId],
+        destination_id: [dId],
+      });
+      expect(pgDialect.sqlToQuery(noOrigin!).sql).not.toContain(
+        '"work_orders"."destination_location_id" in',
       );
 
       const full = buildSaleHaulageConditions({

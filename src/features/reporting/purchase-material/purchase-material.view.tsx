@@ -77,7 +77,6 @@ export default function PurchaseMaterialView(): JSX.Element {
                   filter: "origin",
                   date_from: dateFrom,
                   date_to: dateTo,
-                  material_id: materialIds,
                   q,
                 })
               }

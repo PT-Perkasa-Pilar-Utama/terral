@@ -1,26 +1,5 @@
 import type { ReportType } from "./reporting.schema";
 
-// Filters that do not gate a dropdown but still narrow the report rows once
-// their own ancestors are set. Options must honor them, otherwise a dropdown
-// can offer values that the report then shows as "Data tidak ditemukan".
-export const NARROWING_FILTERS_PER_REPORT_FILTER: Record<
-  ReportType,
-  Partial<Record<FilterType, readonly FilterParamKey[]>>
-> = {
-  "purchase-haulage": {},
-  "purchase-material": {},
-  "sale-material": {
-    material: ["vehicle_category_id"],
-    vehicle_category: ["material_id"],
-  },
-  "sale-haulage": {},
-  "travel-allowance": {
-    vehicle_category: ["origin_id"],
-    origin: ["vehicle_category_id"],
-    destination: ["vehicle_category_id"],
-  },
-};
-
 // Entity filters as the request schemas parse them. `undefined` means the
 // filter does not narrow the report.
 export type EntityFilterValues = {
@@ -82,39 +61,52 @@ export const VALID_FILTERS_PER_REPORT: Record<ReportType, readonly FilterType[]>
   "travel-allowance": ["driver", "vehicle_category", "origin", "destination"],
 };
 
-// Parents whose selection narrows a filter's dropdown options. They are no
-// longer required: the client wants a child filter to stay selectable while
-// its parents are "Semua", so an unset ancestor only means "not narrowed".
+// The filter that starts each report's cascade. It never gates the filters
+// below it, and no child selection narrows its own options. purchase-material
+// exposes its supplier as the `origin` filter.
+export const ROOT_FILTER_PER_REPORT: Record<ReportType, FilterType> = {
+  "purchase-haulage": "supplier",
+  "purchase-material": "origin",
+  "sale-material": "customer",
+  "sale-haulage": "customer",
+  "travel-allowance": "driver",
+};
+
+// Single source of truth for cascading filter ancestor requirements across
+// both reporting queries (via cascadeEntityFilters) and filter-options dropdowns.
+// The root filter is not listed: the first child stays selectable while the
+// root is "Semua" (client request 2026-11-05), but deeper filters still wait
+// for their direct parents.
 export const REQUIRED_ANCESTORS_PER_REPORT_FILTER: Record<
   ReportType,
   Partial<Record<FilterType, readonly FilterParamKey[]>>
 > = {
   "purchase-haulage": {
     supplier: [],
-    origin: ["supplier_id"],
-    destination: ["supplier_id", "origin_id"],
-    vehicle_category: ["supplier_id", "origin_id", "destination_id"],
+    origin: [],
+    destination: ["origin_id"],
+    vehicle_category: ["origin_id", "destination_id"],
   },
   "purchase-material": {
     origin: [],
-    material: ["origin_id"],
+    material: [],
   },
   "sale-material": {
     customer: [],
-    vehicle_category: ["customer_id"],
-    material: ["customer_id"],
+    vehicle_category: [],
+    material: [],
   },
   "sale-haulage": {
     customer: [],
-    origin: ["customer_id"],
-    destination: ["customer_id", "origin_id"],
-    vehicle_category: ["customer_id", "origin_id", "destination_id"],
+    origin: [],
+    destination: ["origin_id"],
+    vehicle_category: ["origin_id", "destination_id"],
   },
   "travel-allowance": {
     driver: [],
-    vehicle_category: ["driver_id"],
-    origin: ["driver_id"],
-    destination: ["driver_id", "origin_id"],
+    vehicle_category: [],
+    origin: [],
+    destination: ["origin_id"],
   },
 };
 
@@ -130,12 +122,38 @@ export function cascadeEntityFilters(
   const reportRules = REQUIRED_ANCESTORS_PER_REPORT_FILTER[report];
   const result: EntityFilterValues = {};
 
-  for (const filterType of Object.keys(reportRules) as FilterType[]) {
+  for (const [filterType, requiredAncestors] of Object.entries(reportRules) as [
+    FilterType,
+    readonly FilterParamKey[],
+  ][]) {
     const paramKey = FILTER_TYPE_TO_PARAM[filterType];
-    result[paramKey] = honored(filters[paramKey]);
+    const val = honored(filters[paramKey]);
+    if (!val) {
+      result[paramKey] = undefined;
+      continue;
+    }
+    const hasAllAncestors = requiredAncestors.every((ancestorKey) =>
+      Boolean(honored(result[ancestorKey] ?? filters[ancestorKey])),
+    );
+    result[paramKey] = hasAllAncestors ? val : undefined;
   }
 
   return result;
+}
+
+// Filters whose selection may narrow the options of `filter`. Options narrow
+// top-down only: by the root filter and the direct chain above, never by a
+// child or a sibling branch, and the root filter is never narrowed at all.
+export function resolveAllowedNarrowingParams(
+  report: ReportType,
+  filter: FilterType,
+): readonly FilterParamKey[] {
+  const root = ROOT_FILTER_PER_REPORT[report];
+  if (filter === root) return [];
+  return [
+    FILTER_TYPE_TO_PARAM[root],
+    ...(REQUIRED_ANCESTORS_PER_REPORT_FILTER[report][filter] ?? []),
+  ];
 }
 
 export function purchaseHaulageCascade(filters: EntityFilterValues): EntityFilterValues {
