@@ -207,7 +207,7 @@ describe("Reporting: Sale Haulage", () => {
     });
   });
 
-  describe("Query Conditions & Independent Filters", () => {
+  describe("Query Conditions & Cascading Scope", () => {
     it("scopes rows to status = 'done', order_type = 'trucking_only', and date window", () => {
       const cond = buildSaleHaulageConditions({ date_from: "2026-10-01", date_to: "2026-10-10" });
       const compiled = pgDialect.sqlToQuery(cond!);
@@ -217,36 +217,34 @@ describe("Reporting: Sale Haulage", () => {
       expect(compiled.params).toContain("trucking_only");
     });
 
-    it("applies every filter independently, regardless of which others are selected", () => {
-      const ids = {
-        customer_id: ["c0a14e10-2c8b-4a01-9a0d-1d2f00000001"],
-        origin_id: ["d0a14e10-2c8b-4a01-9a0d-1d2f00000002"],
-        destination_id: ["e0a14e10-2c8b-4a01-9a0d-1d2f00000003"],
-        vehicle_category_id: ["b1a14e10-2c8b-4a01-9a0d-1d2f00000004"],
-      };
-      const base = { date_from: "2026-10-01", date_to: "2026-10-10" };
-      const expected = {
-        customer_id: '"work_orders"."customer_id" in',
-        origin_id: '"work_orders"."origin_location_id" in',
-        destination_id: '"work_orders"."destination_location_id" in',
-        vehicle_category_id: '"vehicles"."vehicle_category_id" in',
-      } as const;
-      const keys = Object.keys(expected) as (keyof typeof expected)[];
+    it("enforces cascading chain: customer -> origin -> destination -> vehicle_category", () => {
+      const cId = "c0a14e10-2c8b-4a01-9a0d-1d2f00000001";
+      const oId = "d0a14e10-2c8b-4a01-9a0d-1d2f00000002";
+      const dId = "e0a14e10-2c8b-4a01-9a0d-1d2f00000003";
+      const vId = "b1a14e10-2c8b-4a01-9a0d-1d2f00000004";
 
-      // Each filter alone (no parent) is applied, and does not drag in the others
-      for (const key of keys) {
-        const sql = pgDialect.sqlToQuery(
-          buildSaleHaulageConditions({ ...base, [key]: ids[key] })!,
-        ).sql;
-        expect(sql).toContain(expected[key]);
-        for (const other of keys.filter((k) => k !== key)) {
-          expect(sql).not.toContain(expected[other]);
-        }
-      }
+      const noCust = buildSaleHaulageConditions({
+        date_from: "2026-10-01",
+        date_to: "2026-10-10",
+        origin_id: [oId],
+      });
+      expect(pgDialect.sqlToQuery(noCust!).sql).not.toContain(
+        '"work_orders"."origin_location_id" in',
+      );
 
-      // All together
-      const sql = pgDialect.sqlToQuery(buildSaleHaulageConditions({ ...base, ...ids })!).sql;
-      for (const fragment of Object.values(expected)) expect(sql).toContain(fragment);
+      const full = buildSaleHaulageConditions({
+        date_from: "2026-10-01",
+        date_to: "2026-10-10",
+        customer_id: [cId],
+        origin_id: [oId],
+        destination_id: [dId],
+        vehicle_category_id: [vId],
+      });
+      const comp = pgDialect.sqlToQuery(full!);
+      expect(comp.sql).toContain('"work_orders"."customer_id" in');
+      expect(comp.sql).toContain('"work_orders"."origin_location_id" in');
+      expect(comp.sql).toContain('"work_orders"."destination_location_id" in');
+      expect(comp.sql).toContain('"vehicles"."vehicle_category_id" in');
     });
   });
 });

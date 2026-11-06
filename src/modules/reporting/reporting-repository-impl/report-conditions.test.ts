@@ -34,8 +34,8 @@ describe("Reporting: export report conditions", () => {
       expect(compiled.params).toContain("2026-10-20");
     });
 
-    it("applies origin, destination and vehicle category independently of a driver", () => {
-      const withoutDriver = compile(
+    it("applies origin and vehicle category only under a driver, and destination only under origin", () => {
+      const noDriver = compile(
         buildTravelAllowanceConditions({
           ...baseParams,
           origin_id: ["11111111-1111-4111-8111-111111111111"],
@@ -43,19 +43,9 @@ describe("Reporting: export report conditions", () => {
           vehicle_category_id: ["33333333-3333-4333-8333-333333333333"],
         }),
       );
-      expect(withoutDriver.sql).not.toContain('"work_orders"."driver_id" in');
-      expect(withoutDriver.sql).toContain('"work_orders"."origin_location_id" in');
-      expect(withoutDriver.sql).toContain('"work_orders"."destination_location_id" in');
-      expect(withoutDriver.sql).toContain('"vehicles"."vehicle_category_id" in');
-
-      const destinationOnly = compile(
-        buildTravelAllowanceConditions({
-          ...baseParams,
-          destination_id: ["22222222-2222-4222-8222-222222222222"],
-        }),
-      );
-      expect(destinationOnly.sql).toContain('"work_orders"."destination_location_id" in');
-      expect(destinationOnly.sql).not.toContain('"work_orders"."origin_location_id" in');
+      expect(noDriver.sql).not.toContain('"work_orders"."origin_location_id"');
+      expect(noDriver.sql).not.toContain('"work_orders"."destination_location_id"');
+      expect(noDriver.sql).not.toContain('"vehicles"."vehicle_category_id"');
 
       const withDriver = compile(
         buildTravelAllowanceConditions({
@@ -83,7 +73,7 @@ describe("Reporting: export report conditions", () => {
       expect(compiled.params).toContain("trucking_material");
     });
 
-    it("applies customer, vehicle category and material together", () => {
+    it("applies vehicle category and material under a customer", () => {
       const compiled = compile(
         buildSaleMaterialConditions({
           ...baseParams,
