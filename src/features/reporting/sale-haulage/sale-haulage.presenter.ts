@@ -190,21 +190,31 @@ export function useSaleHaulagePresenter(): SaleHaulagePresenterReturn {
     customerIds,
     setCustomerIds: (ids: string[]) => {
       setCustomerIds(ids);
+      setOriginIds([]);
+      setDestinationIds([]);
+      setVehicleCategoryIds([]);
+      setQuantityType("all");
       setPage(1);
     },
     originIds,
     setOriginIds: (ids: string[]) => {
       setOriginIds(ids);
+      setDestinationIds([]);
+      setVehicleCategoryIds([]);
+      setQuantityType("all");
       setPage(1);
     },
     destinationIds,
     setDestinationIds: (ids: string[]) => {
       setDestinationIds(ids);
+      setVehicleCategoryIds([]);
+      setQuantityType("all");
       setPage(1);
     },
     vehicleCategoryIds,
     setVehicleCategoryIds: (ids: string[]) => {
       setVehicleCategoryIds(ids);
+      setQuantityType("all");
       setPage(1);
     },
     quantityType,
