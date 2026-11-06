@@ -217,7 +217,7 @@ describe("Reporting: Sale Haulage", () => {
       expect(compiled.params).toContain("trucking_only");
     });
 
-    it("enforces origin -> destination -> vehicle_category without requiring a customer", () => {
+    it("applies filters independently without requiring parent filters", () => {
       const cId = "c0a14e10-2c8b-4a01-9a0d-1d2f00000001";
       const oId = "d0a14e10-2c8b-4a01-9a0d-1d2f00000002";
       const dId = "e0a14e10-2c8b-4a01-9a0d-1d2f00000003";
@@ -236,7 +236,7 @@ describe("Reporting: Sale Haulage", () => {
         customer_id: [cId],
         destination_id: [dId],
       });
-      expect(pgDialect.sqlToQuery(noOrigin!).sql).not.toContain(
+      expect(pgDialect.sqlToQuery(noOrigin!).sql).toContain(
         '"work_orders"."destination_location_id" in',
       );
 

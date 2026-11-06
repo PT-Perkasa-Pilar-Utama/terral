@@ -211,14 +211,14 @@ test.describe("Sale Haulage Report — date range and filters", () => {
   );
 
   test(
-    "AC-R22.04 — origin is selectable while the customer is 'Semua', deeper filters wait for their parent",
+    "AC-R22.04 — origin, destination and vehicle type are selectable while the customer is 'Semua'",
     { tag: ["@reporting", "@ac-R22"] },
     async ({ page }) => {
       await openSaleHaulage(page);
 
       await expect(filterTrigger(page, "lokasi-asal")).toBeEnabled();
-      await expect(filterTrigger(page, "lokasi-tujuan")).toBeDisabled();
-      await expect(filterTrigger(page, "jenis-kendaraan")).toBeDisabled();
+      await expect(filterTrigger(page, "lokasi-tujuan")).toBeEnabled();
+      await expect(filterTrigger(page, "jenis-kendaraan")).toBeEnabled();
     },
   );
 
@@ -315,7 +315,7 @@ test.describe("Sale Haulage Report — date range and filters", () => {
       for (const slug of CASCADE_SLUGS) {
         await expect(filterContainer(page, slug)).not.toContainText(SINGLE_VALUE_MARK);
       }
-      await expect(filterTrigger(page, "lokasi-tujuan")).toBeDisabled();
+      await expect(filterTrigger(page, "lokasi-asal")).toBeEnabled();
     },
   );
 });

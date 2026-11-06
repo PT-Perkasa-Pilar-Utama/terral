@@ -110,7 +110,7 @@ describe("Reporting: Filter Options - Service & Cascading", () => {
         expect(res.data[0]?.name).toBe("Lokasi BMI");
       });
 
-      it("returns empty list for destination and vehicle_category when ancestors missing", async () => {
+      it("returns destination and vehicle_category options when ancestors are missing", async () => {
         mockRows = [{ id: UUID_3, name: "Opsi Anak" }];
         const [dest, veh] = await Promise.all([
           call("purchase-haulage", "destination", { supplier_id: [UUID_1] }),
@@ -119,8 +119,8 @@ describe("Reporting: Filter Options - Service & Cascading", () => {
             origin_id: [UUID_2],
           }),
         ]);
-        expect(dest.data).toEqual([]);
-        expect(veh.data).toEqual([]);
+        expect(dest.data).toHaveLength(1);
+        expect(veh.data).toHaveLength(1);
       });
 
       it("returns destination options with only origin_id (supplier is 'Semua')", async () => {
@@ -203,14 +203,12 @@ describe("Reporting: Filter Options - Service & Cascading", () => {
         expect(orig.data).toHaveLength(1);
       });
 
-      it("returns destination only when origin_id is provided", async () => {
-        const empty = await call("travel-allowance", "destination", { driver_id: [UUID_1] });
-        expect(empty.data).toEqual([]);
+      it("returns destination options with or without origin_id", async () => {
         mockRows = [{ id: UUID_2, name: "Lokasi Tujuan" }];
-        const originOnly = await call("travel-allowance", "destination", {
-          origin_id: [UUID_3],
+        const withoutOrigin = await call("travel-allowance", "destination", {
+          driver_id: [UUID_1],
         });
-        expect(originOnly.data).toHaveLength(1);
+        expect(withoutOrigin.data).toHaveLength(1);
         const withBoth = await call("travel-allowance", "destination", {
           driver_id: [UUID_1],
           origin_id: [UUID_3],
@@ -220,9 +218,9 @@ describe("Reporting: Filter Options - Service & Cascading", () => {
     });
   });
 
-  describe("Option scoping is top-down only (AC-R26.04: a child or sibling never narrows an option list)", () => {
+  describe("Option scoping matches report rules (top-down, and whitelisted 2-way for travel-allowance and sale-material)", () => {
     // UUID_1 = driver, UUID_2 = vehicle category, UUID_3 = origin
-    it("narrows travel-allowance destination by driver and origin, not by vehicle category", async () => {
+    it("narrows travel-allowance destination by driver, origin and vehicle category", async () => {
       mockRows = [{ id: UUID_1, name: "Plant Farika Cikarang" }];
       const args = await callAndCaptureRepoArgs("travel-allowance", "destination", {
         driver_id: [UUID_1],
@@ -233,10 +231,10 @@ describe("Reporting: Filter Options - Service & Cascading", () => {
       expect(args?.report).toBe("travel-allowance");
       expect(args?.driver_id).toEqual([UUID_1]);
       expect(args?.origin_id).toEqual([UUID_3]);
-      expect(args?.vehicle_category_id).toBeUndefined();
+      expect(args?.vehicle_category_id).toEqual([UUID_2]);
     });
 
-    it("narrows travel-allowance origin by driver only, not by vehicle category or destination", async () => {
+    it("narrows travel-allowance origin by driver and vehicle category", async () => {
       mockRows = [{ id: UUID_3, name: "Plant Adhimix Bekasi Timur" }];
       const args = await callAndCaptureRepoArgs("travel-allowance", "origin", {
         driver_id: [UUID_1],
@@ -245,11 +243,11 @@ describe("Reporting: Filter Options - Service & Cascading", () => {
       });
 
       expect(args?.driver_id).toEqual([UUID_1]);
-      expect(args?.vehicle_category_id).toBeUndefined();
+      expect(args?.vehicle_category_id).toEqual([UUID_2]);
       expect(args?.destination_id).toBeUndefined();
     });
 
-    it("narrows travel-allowance vehicle_category by driver only, not by origin or destination", async () => {
+    it("narrows travel-allowance vehicle_category by driver and origin", async () => {
       const args = await callAndCaptureRepoArgs("travel-allowance", "vehicle_category", {
         driver_id: [UUID_1],
         origin_id: [UUID_3],
@@ -257,20 +255,20 @@ describe("Reporting: Filter Options - Service & Cascading", () => {
       });
 
       expect(args?.driver_id).toEqual([UUID_1]);
-      expect(args?.origin_id).toBeUndefined();
+      expect(args?.origin_id).toEqual([UUID_3]);
       expect(args?.destination_id).toBeUndefined();
     });
 
-    it("still queries travel-allowance origin while the driver is 'Semua'", async () => {
+    it("queries travel-allowance origin narrowed by vehicle category while the driver is 'Semua'", async () => {
       const args = await callAndCaptureRepoArgs("travel-allowance", "origin", {
         vehicle_category_id: [UUID_2],
       });
 
       expect(args?.driver_id).toBeUndefined();
-      expect(args?.vehicle_category_id).toBeUndefined();
+      expect(args?.vehicle_category_id).toEqual([UUID_2]);
     });
 
-    it("narrows sale-material material by the customer only, not by vehicle category", async () => {
+    it("narrows sale-material material by customer and vehicle category", async () => {
       mockRows = [{ id: UUID_3, name: "SPLIT 5-25 EX BMI" }];
       const args = await callAndCaptureRepoArgs("sale-material", "material", {
         customer_id: [UUID_1],
@@ -279,10 +277,10 @@ describe("Reporting: Filter Options - Service & Cascading", () => {
 
       expect(args?.report).toBe("sale-material");
       expect(args?.customer_id).toEqual([UUID_1]);
-      expect(args?.vehicle_category_id).toBeUndefined();
+      expect(args?.vehicle_category_id).toEqual([UUID_2]);
     });
 
-    it("narrows sale-material vehicle_category by the customer only, not by material", async () => {
+    it("narrows sale-material vehicle_category by customer and material", async () => {
       mockRows = [{ id: UUID_2, name: "DT TRONTON" }];
       const args = await callAndCaptureRepoArgs("sale-material", "vehicle_category", {
         customer_id: [UUID_1],
@@ -291,10 +289,10 @@ describe("Reporting: Filter Options - Service & Cascading", () => {
 
       expect(args?.report).toBe("sale-material");
       expect(args?.customer_id).toEqual([UUID_1]);
-      expect(args?.material_id).toBeUndefined();
+      expect(args?.material_id).toEqual([UUID_3]);
     });
 
-    it("lists every sale-material option while the customer is 'Semua'", async () => {
+    it("queries sale-material options narrowed by the other sibling while the customer is 'Semua'", async () => {
       const vehicle = await callAndCaptureRepoArgs("sale-material", "vehicle_category", {
         material_id: [UUID_3],
       });
@@ -303,9 +301,9 @@ describe("Reporting: Filter Options - Service & Cascading", () => {
       });
 
       expect(vehicle?.customer_id).toBeUndefined();
-      expect(vehicle?.material_id).toBeUndefined();
+      expect(vehicle?.material_id).toEqual([UUID_3]);
       expect(material?.customer_id).toBeUndefined();
-      expect(material?.vehicle_category_id).toBeUndefined();
+      expect(material?.vehicle_category_id).toEqual([UUID_2]);
     });
 
     it("narrows each step of the purchase-haulage route by the root and the steps above it", async () => {
