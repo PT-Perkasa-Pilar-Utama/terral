@@ -294,7 +294,7 @@ Then sistem menampilkan baris "TOTAL" untuk kolom "QTY (TON)", "QTY (M3)", "DPP"
 
 ### AC-R03.01 — mengakses filter Date Picker
 
-> Note: boundary corrected in PR #309 (FE-S5-02, SIT finding) — window is 62 calendar days inclusive of both ends, not a 62-day date difference.
+> Note: boundary corrected in PR #309 (FE-S5-02, SIT finding) — window is 62 calendar days inclusive of both ends, not a 62-day date difference. Per client meeting 2026-11-05 (issue #325), any historical date up to today is selectable as a start date.
 
 ```gherkin
 Given saya adalah superadmin
@@ -302,14 +302,16 @@ Given saya adalah superadmin
   And berada di laman 'Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal'
 When saya klik kolom 'Filter Tanggal'
 Then sistem menampilkan fitur "Date Picker" dengan ketentuan:
-  - enabled untuk semua tanggal sampai hari ini (tanggal masa depan tidak bisa dipilih)
+  - hanya enabled pada tanggal 62 hari terakhir (13 Agustus - 13 Oktober 2026)
   - tombol bulan sebelumnya '<'
   - keterangan bulan 'Oktober 2026'
   - tombol bulan selanjutnya '>'
   - kalender bulan Oktober 2026
 ```
 
-### AC-R03.02 — bisa memilih tanggal historis berapa pun, rentang tetap maksimal 62 hari
+### AC-R03.02 — tidak bisa memilih tanggal yang sudah lebih dari dua bulan
+
+> Note: Per client meeting 2026-11-05 (issue #325), any historical date up to today is selectable as a start date as long as the 62-day window span holds.
 
 ```gherkin
 Given saya adalah superadmin
@@ -692,7 +694,7 @@ Then sistem menampilkan baris "TOTAL" untuk kolom "QTY (TON)", "QTY (M3)", "DPP"
 
 ### AC-R09.01 — mengakses filter Date Picker
 
-> Note: boundary corrected in PR #309 (FE-S5-02, SIT finding) — window is 62 calendar days inclusive of both ends, not a 62-day date difference.
+> Note: boundary corrected in PR #309 (FE-S5-02, SIT finding) — window is 62 calendar days inclusive of both ends, not a 62-day date difference. Per client meeting 2026-11-05 (issue #325), any historical date up to today is selectable as a start date.
 
 ```gherkin
 Given saya adalah superadmin
@@ -700,14 +702,16 @@ Given saya adalah superadmin
   And berada di laman 'Rekapitulasi Pembelian Material"
 When saya klik kolom 'Filter Tanggal'
 Then sistem menampilkan fitur "Date Picker" dengan ketentuan:
-  - enabled untuk semua tanggal sampai hari ini (tanggal masa depan tidak bisa dipilih)
+  - hanya enabled pada tanggal 62 hari terakhir (13 Agustus - 13 Oktober 2026)
   - tombol bulan sebelumnya '<'
   - keterangan bulan 'Oktober 2026'
   - tombol bulan selanjutnya '>'
   - kalender bulan Oktober 2026
 ```
 
-### AC-R09.02 — bisa memilih tanggal historis berapa pun, rentang tetap maksimal 62 hari
+### AC-R09.02 — tidak bisa memilih tanggal yang sudah lebih dari dua bulan
+
+> Note: Per client meeting 2026-11-05 (issue #325), any historical date up to today is selectable as a start date as long as the 62-day window span holds.
 
 ```gherkin
 Given saya adalah superadmin
@@ -1082,7 +1086,7 @@ Then sistem menampilkan baris "TOTAL" untuk kolom "QTY (TON)", "QTY (M3)", "DPP"
 
 ### AC-R15.01 — mengakses filter Date Picker
 
-> Note: boundary corrected in PR #309 (FE-S5-02, SIT finding) — window is 62 calendar days inclusive of both ends, not a 62-day date difference.
+> Note: boundary corrected in PR #309 (FE-S5-02, SIT finding) — window is 62 calendar days inclusive of both ends, not a 62-day date difference. Per client meeting 2026-11-05 (issue #325), any historical date up to today is selectable as a start date.
 
 ```gherkin
 Given saya adalah superadmin
@@ -1090,14 +1094,16 @@ Given saya adalah superadmin
   And berada di laman 'Rekapitulasi Penjualan Material"
 When saya klik kolom 'Filter Tanggal'
 Then sistem menampilkan fitur "Date Picker" dengan ketentuan:
-  - enabled untuk semua tanggal sampai hari ini (tanggal masa depan tidak bisa dipilih)
+  - hanya enabled pada tanggal 62 hari terakhir (13 Agustus - 13 Oktober 2026)
   - tombol bulan sebelumnya '<'
   - keterangan bulan 'Oktober 2026'
   - tombol bulan selanjutnya '>'
   - kalender bulan Oktober 2026
 ```
 
-### AC-R15.02 — bisa memilih tanggal historis berapa pun, rentang tetap maksimal 62 hari
+### AC-R15.02 — tidak bisa memilih tanggal yang sudah lebih dari dua bulan
+
+> Note: Per client meeting 2026-11-05 (issue #325), any historical date up to today is selectable as a start date as long as the 62-day window span holds.
 
 ```gherkin
 Given saya adalah superadmin
@@ -1491,7 +1497,7 @@ Then sistem menampilkan baris "TOTAL" untuk kolom "QTY (TON)", "QTY (M3)", "DPP"
 
 ### AC-R21.01 — mengakses filter Date Picker
 
-> Note: boundary corrected in PR #309 (FE-S5-02, SIT finding) — window is 62 calendar days inclusive of both ends, not a 62-day date difference.
+> Note: boundary corrected in PR #309 (FE-S5-02, SIT finding) — window is 62 calendar days inclusive of both ends, not a 62-day date difference. Per client meeting 2026-11-05 (issue #325), any historical date up to today is selectable as a start date.
 
 ```gherkin
 Given saya adalah superadmin
@@ -1499,14 +1505,16 @@ Given saya adalah superadmin
   And berada di laman 'Rekapitulasi Penjualan Jasa Angkut'
 When saya klik kolom 'Filter Tanggal'
 Then sistem menampilkan fitur "Date Picker" dengan ketentuan:
-  - enabled untuk semua tanggal sampai hari ini (tanggal masa depan tidak bisa dipilih)
+  - hanya enabled pada tanggal 62 hari terakhir (13 Agustus - 13 Oktober 2026)
   - tombol bulan sebelumnya '<'
   - keterangan bulan 'Oktober 2026'
   - tombol bulan selanjutnya '>'
   - kalender bulan Oktober 2026
 ```
 
-### AC-R21.02 — bisa memilih tanggal historis berapa pun, rentang tetap maksimal 62 hari
+### AC-R21.02 — tidak bisa memilih tanggal yang sudah lebih dari dua bulan
+
+> Note: Per client meeting 2026-11-05 (issue #325), any historical date up to today is selectable as a start date as long as the 62-day window span holds.
 
 ```gherkin
 Given saya adalah superadmin
@@ -1977,7 +1985,7 @@ Then sistem menampilkan baris "TOTAL" untuk kolom "UANG JALAN" hanya berdasarkan
 
 ### AC-R27.01 — mengakses filter Date Picker
 
-> Note: boundary corrected in PR #309 (FE-S5-02, SIT finding) — window is 62 calendar days inclusive of both ends, not a 62-day date difference.
+> Note: boundary corrected in PR #309 (FE-S5-02, SIT finding) — window is 62 calendar days inclusive of both ends, not a 62-day date difference. Per client meeting 2026-11-05 (issue #325), any historical date up to today is selectable as a start date.
 
 ```gherkin
 Given saya adalah superadmin
@@ -1985,14 +1993,16 @@ Given saya adalah superadmin
   And berada di laman 'Rekapitulasi Uang Jalan'
 When saya klik kolom 'Filter Tanggal'
 Then sistem menampilkan fitur "Date Picker" dengan ketentuan:
-  - enabled untuk semua tanggal sampai hari ini (tanggal masa depan tidak bisa dipilih)
+  - hanya enabled pada tanggal 62 hari terakhir (13 Agustus - 13 Oktober 2026)
   - tombol bulan sebelumnya '<'
   - keterangan bulan 'Oktober 2026'
   - tombol bulan selanjutnya '>'
   - kalender bulan Oktober 2026
 ```
 
-### AC-R27.02 — bisa memilih tanggal historis berapa pun, rentang tetap maksimal 62 hari
+### AC-R27.02 — tidak bisa memilih tanggal yang sudah lebih dari dua bulan
+
+> Note: Per client meeting 2026-11-05 (issue #325), any historical date up to today is selectable as a start date as long as the 62-day window span holds.
 
 ```gherkin
 Given saya adalah superadmin
