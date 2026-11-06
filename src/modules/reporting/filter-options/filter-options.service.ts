@@ -2,11 +2,7 @@ import { ValidationError } from "@/lib/errors";
 import { validateDateWindow } from "../reporting-date";
 import { reportingRepository } from "../reporting.repository";
 import { resolveAllowedNarrowingParams } from "../reporting-cascade";
-import {
-  REPORT_TYPES,
-  VALID_FILTERS_PER_REPORT,
-  REQUIRED_ANCESTORS_PER_REPORT_FILTER,
-} from "./filter-options.schema";
+import { REPORT_TYPES, VALID_FILTERS_PER_REPORT } from "./filter-options.schema";
 import type {
   FilterOptionsQueryInput,
   FilterOptionsResponse,
@@ -34,9 +30,8 @@ function scopeToAncestors(
 
 /**
  * Service to resolve cascading filter options for reporting dropdowns.
- * Returns empty list with 200 when a required ancestor is unset (AC-R04.04, AC-R04.05).
- * The root filter and its first child never wait for a parent, and options narrow
- * top-down only.
+ * Child dropdowns fetch all available options within the date window when parent is "Semua".
+ * Options narrow according to whitelisted rules without reverse narrowing to root parents.
  */
 export async function filterOptionsService(
   report: ReportType,
@@ -54,20 +49,7 @@ export async function filterOptionsService(
   // Validates the 62-day reporting window
   validateDateWindow(params.date_from, params.date_to);
 
-  // Check required cascading ancestors
-  const requiredAncestors = REQUIRED_ANCESTORS_PER_REPORT_FILTER[report]?.[params.filter] ?? [];
-  const hasAllRequiredAncestors = requiredAncestors.every((ancestorKey) => {
-    const val = params[ancestorKey];
-    return Array.isArray(val) && val.length > 0;
-  });
-
-  if (!hasAllRequiredAncestors) {
-    return {
-      success: true,
-      data: [],
-      meta: { total: 0 },
-    };
-  }
+  // Child dropdowns fetch all available options within the date window when parent is "Semua"
 
   // Options narrow by the root filter and the chain above this filter only. A child
   // or a sibling branch never narrows them, and the root filter is never narrowed.

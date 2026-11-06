@@ -5,11 +5,10 @@ import { filterTrigger, filterPopover, closeFilter } from "../helpers/reporting"
 /**
  * E2E test verifying US-30 / AC-R28.06 (Rekapitulasi Uang Jalan Cascading Filter):
  * 1. Login as Super Admin on `/reporting/travel-allowance`.
- * 2. "Jenis Kendaraan" and "Lokasi Asal" are siblings under "Nama Sopir" and are selectable
- *    while the driver is "Semua"; "Lokasi Tujuan" waits for "Lokasi Asal".
- * 3. Options narrow top-down only:
- *    - "Lokasi Tujuan" is narrowed by the driver and "Lokasi Asal".
- *    - "Jenis Kendaraan" and "Lokasi Asal" never narrow each other.
+ * 2. Every filter is selectable while its parents are "Semua".
+ * 3. Options narrow according to whitelisted rules:
+ *    - "Jenis Kendaraan" and "Lokasi Asal" narrow each other bidirectionally.
+ *    - "Lokasi Tujuan" is narrowed by "Lokasi Asal" and "Jenis Kendaraan".
  *    - "Nama Sopir" is never narrowed by a child selection.
  */
 const FILTER_OPTIONS_PATH = "/reporting/travel-allowance/filter-options";
@@ -19,14 +18,14 @@ test.describe("Rekapitulasi Uang Jalan — Cascading Filter Verification", () =>
   test.use({ storageState: AUTH_FILES.superAdmin });
   test.setTimeout(180_000);
 
-  test("AC-R28.06 — Lokasi Tujuan terfilter oleh Lokasi Asal, Jenis Kendaraan tidak terfilter oleh Lokasi Asal", async ({
+  test("AC-R28.06 — Lokasi Tujuan terfilter oleh Lokasi Asal, Jenis Kendaraan dan Lokasi Asal saling mempersempit", async ({
     page,
   }) => {
     // 1. Navigate to /reporting/travel-allowance
     await page.goto("/reporting/travel-allowance");
     await expect(page.getByText("REKAPITULASI UANG JALAN")).toBeVisible({ timeout: 45_000 });
 
-    // Initial check: Jenis Kendaraan and Lokasi Asal are open, Lokasi Tujuan waits for Lokasi Asal
+    // Initial check: every filter is selectable while its parents are "Semua"
     const driverTrigger = filterTrigger(page, "nama-sopir");
     const vehicleTrigger = filterTrigger(page, "jenis-kendaraan");
     const originTrigger = filterTrigger(page, "lokasi-asal");
@@ -36,7 +35,7 @@ test.describe("Rekapitulasi Uang Jalan — Cascading Filter Verification", () =>
     await expect(driverTrigger).toBeEnabled();
     await expect(vehicleTrigger).toBeEnabled();
     await expect(originTrigger).toBeEnabled();
-    await expect(destinationTrigger).toBeDisabled();
+    await expect(destinationTrigger).toBeEnabled();
 
     // 2. Open "Nama Sopir" filter dropdown
     const driverOptionsPromise = page.waitForResponse(
@@ -62,10 +61,10 @@ test.describe("Rekapitulasi Uang Jalan — Cascading Filter Verification", () =>
     // Close driver popover
     await closeFilter(page, "nama-sopir");
 
-    // 3. Picking the driver keeps the same gating: Lokasi Tujuan still waits for Lokasi Asal
+    // 3. Picking the driver keeps all filters enabled
     await expect(vehicleTrigger).toBeEnabled();
     await expect(originTrigger).toBeEnabled();
-    await expect(destinationTrigger).toBeDisabled();
+    await expect(destinationTrigger).toBeEnabled();
 
     // 4. Open Lokasi Asal dropdown and select an origin
     const originOptionsPromise = page.waitForResponse(
@@ -93,7 +92,7 @@ test.describe("Rekapitulasi Uang Jalan — Cascading Filter Verification", () =>
     // 5. Verify Lokasi Tujuan is now enabled
     await expect(destinationTrigger).toBeEnabled();
 
-    // 6. Open "Jenis Kendaraan" dropdown: narrowed by the driver, never by Lokasi Asal
+    // 6. Open "Jenis Kendaraan" dropdown: narrowed by driver and Lokasi Asal (2-way sibling narrowing)
     const vehicleOptionsPromise = page.waitForResponse(
       (response) =>
         response.url().includes(FILTER_OPTIONS_PATH) &&
@@ -107,7 +106,7 @@ test.describe("Rekapitulasi Uang Jalan — Cascading Filter Verification", () =>
     const vehicleReqUrl = new URL(vehicleRes.url());
 
     expect(vehicleReqUrl.searchParams.getAll("driver_id").length).toBeGreaterThan(0);
-    expect(vehicleReqUrl.searchParams.has("origin_id")).toBe(false);
+    expect(vehicleReqUrl.searchParams.getAll("origin_id").length).toBeGreaterThan(0);
 
     const vehicleJson = await vehicleRes.json();
     expect(vehicleJson.success).toBe(true);
@@ -142,7 +141,7 @@ test.describe("Rekapitulasi Uang Jalan — Cascading Filter Verification", () =>
     await closeFilter(page, "lokasi-tujuan");
   });
 
-  test("AC-R28.06 — Nama Sopir dan Jenis Kendaraan tidak terfilter oleh Lokasi Asal yang dipilih lebih dulu", async ({
+  test("AC-R28.06 — Nama Sopir tidak terfilter oleh Lokasi Asal yang dipilih lebih dulu, Jenis Kendaraan terfilter oleh Lokasi Asal", async ({
     page,
   }) => {
     await page.goto("/reporting/travel-allowance");
@@ -185,7 +184,7 @@ test.describe("Rekapitulasi Uang Jalan — Cascading Filter Verification", () =>
     expect(driverReqUrl.searchParams.has("origin_id")).toBe(false);
     await closeFilter(page, "nama-sopir");
 
-    // 3. Jenis Kendaraan options are not narrowed by the origin either
+    // 3. Jenis Kendaraan options are narrowed by the origin (2-way sibling narrowing)
     const vehicleOptionsPromise = page.waitForResponse(
       (response) =>
         response.url().includes(FILTER_OPTIONS_PATH) &&
@@ -196,7 +195,7 @@ test.describe("Rekapitulasi Uang Jalan — Cascading Filter Verification", () =>
     await vehicleTrigger.click();
 
     const vehicleReqUrl = new URL((await vehicleOptionsPromise).url());
-    expect(vehicleReqUrl.searchParams.has("origin_id")).toBe(false);
+    expect(vehicleReqUrl.searchParams.getAll("origin_id").length).toBeGreaterThan(0);
     expect(vehicleReqUrl.searchParams.has("driver_id")).toBe(false);
     await closeFilter(page, "jenis-kendaraan");
   });

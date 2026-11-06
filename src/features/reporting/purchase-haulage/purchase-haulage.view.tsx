@@ -114,8 +114,6 @@ export default function PurchaseHaulageView(): JSX.Element {
               label="Lokasi Tujuan"
               allLabel="Semua Tujuan"
               selectedIds={destinationIds}
-              isDisabled={originIds.length === 0}
-              disabledTooltip="Pilih Lokasi Asal terlebih dahulu"
               onChange={setDestinationIds}
               fetcher={(q) =>
                 getFilterOptions({
@@ -134,8 +132,6 @@ export default function PurchaseHaulageView(): JSX.Element {
               label="Jenis Kendaraan"
               allLabel="Semua Jenis Kendaraan"
               selectedIds={vehicleCategoryIds}
-              isDisabled={destinationIds.length === 0}
-              disabledTooltip="Pilih Lokasi Tujuan terlebih dahulu"
               onChange={setVehicleCategoryIds}
               fetcher={(q) =>
                 getFilterOptions({

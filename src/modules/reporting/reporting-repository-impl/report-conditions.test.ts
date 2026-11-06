@@ -34,7 +34,7 @@ describe("Reporting: export report conditions", () => {
       expect(compiled.params).toContain("2026-10-20");
     });
 
-    it("applies origin and vehicle category without a driver, and destination only under origin", () => {
+    it("applies origin, destination, and vehicle category independently with or without a driver", () => {
       const noDriver = compile(
         buildTravelAllowanceConditions({
           ...baseParams,
@@ -53,7 +53,7 @@ describe("Reporting: export report conditions", () => {
           destination_id: ["22222222-2222-4222-8222-222222222222"],
         }),
       );
-      expect(destinationOnly.sql).not.toContain('"work_orders"."destination_location_id"');
+      expect(destinationOnly.sql).toContain('"work_orders"."destination_location_id"');
 
       const withDriver = compile(
         buildTravelAllowanceConditions({
