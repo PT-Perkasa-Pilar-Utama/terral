@@ -85,9 +85,6 @@ export default function TravelAllowanceView(): JSX.Element {
                   filter: "driver",
                   date_from: dateFrom,
                   date_to: dateTo,
-                  vehicle_category_id: vehicleCategoryIds,
-                  origin_id: originIds,
-                  destination_id: destinationIds,
                   q,
                 })
               }
@@ -105,8 +102,6 @@ export default function TravelAllowanceView(): JSX.Element {
                   date_from: dateFrom,
                   date_to: dateTo,
                   driver_id: driverIds,
-                  origin_id: originIds,
-                  destination_id: destinationIds,
                   q,
                 })
               }
@@ -127,8 +122,6 @@ export default function TravelAllowanceView(): JSX.Element {
                   date_from: dateFrom,
                   date_to: dateTo,
                   driver_id: driverIds,
-                  vehicle_category_id: vehicleCategoryIds,
-                  destination_id: destinationIds,
                   q,
                 })
               }
@@ -138,6 +131,8 @@ export default function TravelAllowanceView(): JSX.Element {
               label="Lokasi Tujuan"
               allLabel="Semua Tujuan"
               selectedIds={destinationIds}
+              isDisabled={originIds.length === 0}
+              disabledTooltip="Pilih Lokasi Asal terlebih dahulu"
               onChange={setDestinationIds}
               fetcher={(q) =>
                 getFilterOptions({
@@ -147,7 +142,6 @@ export default function TravelAllowanceView(): JSX.Element {
                   date_to: dateTo,
                   driver_id: driverIds,
                   origin_id: originIds,
-                  vehicle_category_id: vehicleCategoryIds,
                   q,
                 })
               }
