@@ -247,25 +247,42 @@ test.describe("Sale Haulage Report — date range and filters", () => {
   );
 
   test(
-    "AC-R22.04 — picking another filter keeps a destination that was chosen first",
+    "AC-R22.01 — choosing the customer resets an origin that was chosen first",
+    { tag: ["@reporting", "@ac-R22", "@needs-data"] },
+    async ({ page }) => {
+      await openSaleHaulage(page);
+      await selectNthOption(page, "lokasi-asal", FIRST_OPTION);
+      await closeFilter(page, "lokasi-asal");
+      await expect(filterContainer(page, "lokasi-asal")).toContainText(SINGLE_VALUE_MARK);
+      const request = waitForReportRequest(page, (url) => !url.searchParams.has("origin_id"));
+
+      // The customer pick may collapse to "Semua" when it is the only listed option; the
+      // origin is reset either way.
+      await selectNthOption(page, "nama-pelanggan", FIRST_OPTION);
+      await closeFilter(page, "nama-pelanggan");
+
+      await request;
+      await expect(filterContainer(page, "lokasi-asal")).not.toContainText(SINGLE_VALUE_MARK);
+    },
+  );
+
+  test(
+    "AC-R22.01 — choosing the origin resets a destination that was chosen first",
     { tag: ["@reporting", "@ac-R22", "@needs-data"] },
     async ({ page }) => {
       await openSaleHaulage(page);
       await selectNthOption(page, "lokasi-tujuan", FIRST_OPTION);
       await closeFilter(page, "lokasi-tujuan");
       await expect(filterContainer(page, "lokasi-tujuan")).toContainText(SINGLE_VALUE_MARK);
-      const request = waitForReportRequest(
-        page,
-        (url) => url.searchParams.getAll("destination_id").length === 1,
-      );
+      const request = waitForReportRequest(page, (url) => !url.searchParams.has("destination_id"));
 
       // The origin pick may collapse to "Semua" when it is the only listed option; the
-      // destination has to survive either way.
+      // destination is reset either way.
       await selectNthOption(page, "lokasi-asal", FIRST_OPTION);
       await closeFilter(page, "lokasi-asal");
 
       await request;
-      await expect(filterContainer(page, "lokasi-tujuan")).toContainText(SINGLE_VALUE_MARK);
+      await expect(filterContainer(page, "lokasi-tujuan")).not.toContainText(SINGLE_VALUE_MARK);
     },
   );
 

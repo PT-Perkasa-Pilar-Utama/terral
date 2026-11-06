@@ -11,8 +11,8 @@ import { filterTrigger, filterPopover, filterContainer, closeFilter } from "../h
  * Scenarios:
  * - Driver then origin: "Jenis Kendaraan" and "Lokasi Tujuan" options are narrowed by the
  *   driver and "Lokasi Asal" (passes driver_id and origin_id).
- * - Destination first: "Lokasi Asal" and "Nama Sopir" options are narrowed by the destination,
- *   and the destination selection is kept.
+ * - Destination first: "Lokasi Asal" and "Nama Sopir" options are narrowed by the destination.
+ *   The destination stays selected until a parent (driver or origin) is chosen, which resets it.
  */
 const SINGLE_VALUE_MARK = "(SATU)";
 const FILTER_OPTIONS_PATH = "/reporting/travel-allowance/filter-options";
@@ -142,7 +142,7 @@ test.describe("Rekapitulasi Uang Jalan — Cascading Filter Verification", () =>
     await closeFilter(page, "lokasi-tujuan");
   });
 
-  test("AC-R28.06 — Lokasi Tujuan yang dipilih lebih dulu mempersempit Lokasi Asal dan Nama Sopir", async ({
+  test("AC-R28.06 — Lokasi Tujuan yang dipilih lebih dulu mempersempit Lokasi Asal dan Nama Sopir, lalu ter-reset saat induknya dipilih", async ({
     page,
   }) => {
     await page.goto("/reporting/travel-allowance");
@@ -200,9 +200,18 @@ test.describe("Rekapitulasi Uang Jalan — Cascading Filter Verification", () =>
 
     const driverReqUrl = new URL((await driverOptionsPromise).url());
     expect(driverReqUrl.searchParams.getAll("destination_id")).toHaveLength(1);
-    await closeFilter(page, "nama-sopir");
 
-    // 4. The destination chosen first is still selected
+    // The destination stays selected until a parent is chosen
     await expect(filterContainer(page, "lokasi-tujuan")).toContainText(SINGLE_VALUE_MARK);
+
+    // 4. Choosing the driver (a parent) resets the destination chosen first. The pick may
+    // collapse to "Semua" when it is the only listed option; the reset happens either way.
+    const firstDriverOption = filterPopover(page, "nama-sopir")
+      .getByTestId("filter-option")
+      .first();
+    await expect(firstDriverOption).toBeVisible();
+    await firstDriverOption.click();
+    await closeFilter(page, "nama-sopir");
+    await expect(filterContainer(page, "lokasi-tujuan")).not.toContainText(SINGLE_VALUE_MARK);
   });
 });
