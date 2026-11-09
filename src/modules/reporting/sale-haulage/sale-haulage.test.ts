@@ -146,10 +146,11 @@ describe("Reporting: Sale Haulage", () => {
         tujuan: "BATCHING PLANT B",
         nama_material: "-",
         qty_loading_ton: "30.000",
-        selisih_ton: "-0.500",
+        // Stored unloading - loading (-0.500) is shown as loading - unloading.
+        selisih_ton: "0.500",
       });
       expect(res.totals.qty_loading_ton).toBe("30.000");
-      expect(res.totals.selisih_ton).toBe("-0.500");
+      expect(res.totals.selisih_ton).toBe("0.500");
       expect(res.totals.dpp).toBeNull();
     });
 
