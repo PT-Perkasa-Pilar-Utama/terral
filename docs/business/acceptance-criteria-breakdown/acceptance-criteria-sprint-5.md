@@ -2253,7 +2253,7 @@ Then sistem menampilkan seluruh lokasi asal yang mengandung kata "Selatan" dan "
 
 ## US-R32 — Export ke format xlsx (Superadmin)
 
-> Note (Penyimpangan Disetujui - PR #303): Khusus kolom "SELISIH LOAD - UNLOAD" pada file export XLSX laporan 'Rekapitulasi Penjualan Jasa Angkut', perhitungan yang digunakan sengaja mengikuti format template klien yaitu `Volume Loading - Volume Unloading` (tanda berlawanan dari nilai tersimpan `Volume Unloading - Volume Loading` pada AC-08.05). Tampilan tabel on-screen tetap menampilkan nilai tersimpan sesuai AC-08.05.
+> Note (Penyimpangan Disetujui - PR #303): Khusus kolom "SELISIH LOAD - UNLOAD" pada file export XLSX laporan 'Rekapitulasi Penjualan Jasa Angkut', perhitungan yang digunakan sengaja mengikuti format template klien yaitu `Volume Loading - Volume Unloading` (tanda berlawanan dari nilai tersimpan `Volume Unloading - Volume Loading` pada AC-08.05). Tampilan tabel on-screen juga menampilkan `Loading - Unloading` agar sama dengan export (perubahan dari PR #303, menunggu konfirmasi Tech Lead).
 
 ### AC-R32.01 — mencoba export laporan ke format Excel, belum semua muncul
 

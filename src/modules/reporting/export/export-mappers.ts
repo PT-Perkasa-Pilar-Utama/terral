@@ -6,6 +6,7 @@ import type {
   SaleHaulageDbRow,
   TravelAllowanceDbRow,
 } from "../reporting.repository";
+import { loadMinusUnload } from "../reporting-quantity";
 import { EMPTY_VALUE } from "./export-styles";
 import type { ExportRow } from "./export-workbook.types";
 
@@ -24,14 +25,10 @@ export function displayName(value: string | null): string {
   return stripDeletedSuffix(value) || EMPTY_VALUE;
 }
 
-// The stored volume difference is unloading - loading (AC-08.05), but the
-// report column is headed "SELISIH LOAD - UNLOAD" and the client template
-// shows loading - unloading, so the export flips the sign (approved TL
-// decision in PR #303; see 06-data-model.md §6.8). `0 - n` keeps a zero
-// difference as +0 instead of -0.
-function loadMinusUnload(storedDifference: string | null): number | null {
+// Flips the stored sign for the SELISIH column (see reporting-quantity.ts).
+function exportSelisih(storedDifference: string | null): number | null {
   const parsed = toNumberOrNull(storedDifference);
-  return parsed === null ? null : 0 - parsed;
+  return parsed === null ? null : loadMinusUnload(parsed);
 }
 
 const NO_PRICE = { harsat: null, dpp: null, ppn: null, total: null } as const;
@@ -95,8 +92,8 @@ export function mapSaleHaulageRows(rows: SaleHaulageDbRow[]): ExportRow[] {
     qty_loading_m3: toNumberOrNull(r.loadingVolumeM3),
     qty_unloading_ton: toNumberOrNull(r.unloadingVolumeTons),
     qty_unloading_m3: toNumberOrNull(r.unloadingVolumeM3),
-    selisih_ton: loadMinusUnload(r.volumeDifferenceTons),
-    selisih_m3: loadMinusUnload(r.volumeDifferenceM3),
+    selisih_ton: exportSelisih(r.volumeDifferenceTons),
+    selisih_m3: exportSelisih(r.volumeDifferenceM3),
     ...NO_PRICE,
   }));
 }

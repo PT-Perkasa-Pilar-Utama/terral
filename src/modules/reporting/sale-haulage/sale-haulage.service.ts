@@ -1,6 +1,7 @@
 import { REPORT_PAGE_SIZE } from "../reporting.schema";
 import { stripDeletedSuffix } from "@/lib/utils";
 import { validateDateWindow } from "../reporting-date";
+import { loadMinusUnload } from "../reporting-quantity";
 import { reportingRepository } from "../reporting.repository";
 import { ALL_SALE_HAULAGE_COLUMNS } from "./sale-haulage.schema";
 import type {
@@ -90,8 +91,13 @@ export async function saleHaulageService(
       qty_unloading_m3:
         row.unloadingVolumeM3 !== null ? Number(row.unloadingVolumeM3).toFixed(3) : "-",
       selisih_ton:
-        row.volumeDifferenceTons !== null ? Number(row.volumeDifferenceTons).toFixed(3) : "-",
-      selisih_m3: row.volumeDifferenceM3 !== null ? Number(row.volumeDifferenceM3).toFixed(3) : "-",
+        row.volumeDifferenceTons !== null
+          ? loadMinusUnload(Number(row.volumeDifferenceTons)).toFixed(3)
+          : "-",
+      selisih_m3:
+        row.volumeDifferenceM3 !== null
+          ? loadMinusUnload(Number(row.volumeDifferenceM3)).toFixed(3)
+          : "-",
       harsat: null,
       dpp: null,
       ppn: null,
@@ -110,8 +116,8 @@ export async function saleHaulageService(
     qty_loading_m3: showLoading ? Number(aggregates.sumLoadingM3).toFixed(3) : null,
     qty_unloading_ton: showUnloading ? Number(aggregates.sumUnloadingTon).toFixed(3) : null,
     qty_unloading_m3: showUnloading ? Number(aggregates.sumUnloadingM3).toFixed(3) : null,
-    selisih_ton: showSelisih ? Number(aggregates.sumSelisihTon).toFixed(3) : null,
-    selisih_m3: showSelisih ? Number(aggregates.sumSelisihM3).toFixed(3) : null,
+    selisih_ton: showSelisih ? loadMinusUnload(Number(aggregates.sumSelisihTon)).toFixed(3) : null,
+    selisih_m3: showSelisih ? loadMinusUnload(Number(aggregates.sumSelisihM3)).toFixed(3) : null,
     dpp: null,
     ppn: null,
     total: null,
