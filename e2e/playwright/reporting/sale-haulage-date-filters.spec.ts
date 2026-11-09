@@ -74,14 +74,14 @@ test.describe("Sale Haulage Report — date range and filters", () => {
   );
 
   test(
-    "AC-R21.02 — a day older than 62 days cannot be picked",
+    "AC-R21.02 — a day older than 62 days can still be picked as a start date",
     { tag: ["@reporting", "@ac-R21"] },
     async ({ page }) => {
       await openSaleHaulage(page);
 
       await openDatePicker(page);
 
-      await expectDayEnabled(page, toIso(shiftDays(today, DAY_OUTSIDE_WINDOW_OFFSET)), false);
+      await expectDayEnabled(page, toIso(shiftDays(today, DAY_OUTSIDE_WINDOW_OFFSET)), true);
     },
   );
 
@@ -211,12 +211,83 @@ test.describe("Sale Haulage Report — date range and filters", () => {
   );
 
   test(
-    "AC-R22.04 — origin is disabled until a customer is chosen",
+    "AC-R22.04 — origin, destination and vehicle type are selectable while the customer is 'Semua'",
     { tag: ["@reporting", "@ac-R22"] },
     async ({ page }) => {
       await openSaleHaulage(page);
 
-      await expect(filterTrigger(page, "lokasi-asal")).toBeDisabled();
+      await expect(filterTrigger(page, "lokasi-asal")).toBeEnabled();
+      await expect(filterTrigger(page, "lokasi-tujuan")).toBeEnabled();
+      await expect(filterTrigger(page, "jenis-kendaraan")).toBeEnabled();
+    },
+  );
+
+  test(
+    "AC-R22.04 — an origin chosen without a customer enables the destination and narrows its options",
+    { tag: ["@reporting", "@ac-R22", "@needs-data"] },
+    async ({ page }) => {
+      await openSaleHaulage(page);
+      await selectNthOption(page, "lokasi-asal", FIRST_OPTION);
+      await closeFilter(page, "lokasi-asal");
+      await expect(filterTrigger(page, "lokasi-tujuan")).toBeEnabled();
+      const destinationOptions = page.waitForResponse(
+        (response) =>
+          response.url().includes("/reporting/sale-haulage/filter-options") &&
+          response.url().includes("filter=destination") &&
+          response.status() === 200,
+        { timeout: DATA_TIMEOUT_MS },
+      );
+
+      await filterTrigger(page, "lokasi-tujuan").click();
+
+      const params = new URL((await destinationOptions).url()).searchParams;
+      expect(params.getAll("origin_id")).toHaveLength(1);
+      expect(params.has("customer_id")).toBe(false);
+      await closeFilter(page, "lokasi-tujuan");
+    },
+  );
+
+  test(
+    "AC-R22.04 — a child selection never narrows the customer options",
+    { tag: ["@reporting", "@ac-R22", "@needs-data"] },
+    async ({ page }) => {
+      await openSaleHaulage(page);
+      await selectNthOption(page, "lokasi-asal", FIRST_OPTION);
+      await closeFilter(page, "lokasi-asal");
+      const customerOptions = page.waitForResponse(
+        (response) =>
+          response.url().includes("/reporting/sale-haulage/filter-options") &&
+          response.url().includes("filter=customer") &&
+          response.status() === 200,
+        { timeout: DATA_TIMEOUT_MS },
+      );
+
+      await filterTrigger(page, "nama-pelanggan").click();
+
+      const params = new URL((await customerOptions).url()).searchParams;
+      expect(params.has("origin_id")).toBe(false);
+      expect(params.has("destination_id")).toBe(false);
+      await closeFilter(page, "nama-pelanggan");
+    },
+  );
+
+  test(
+    "AC-R22.01 — choosing the customer resets an origin that was chosen first",
+    { tag: ["@reporting", "@ac-R22", "@needs-data"] },
+    async ({ page }) => {
+      await openSaleHaulage(page);
+      await selectNthOption(page, "lokasi-asal", FIRST_OPTION);
+      await closeFilter(page, "lokasi-asal");
+      await expect(filterContainer(page, "lokasi-asal")).toContainText(SINGLE_VALUE_MARK);
+      const request = waitForReportRequest(page, (url) => !url.searchParams.has("origin_id"));
+
+      // The customer pick may collapse to "Semua" when it is the only listed option; the
+      // origin is reset either way.
+      await selectNthOption(page, "nama-pelanggan", FIRST_OPTION);
+      await closeFilter(page, "nama-pelanggan");
+
+      await request;
+      await expect(filterContainer(page, "lokasi-asal")).not.toContainText(SINGLE_VALUE_MARK);
     },
   );
 
@@ -244,7 +315,7 @@ test.describe("Sale Haulage Report — date range and filters", () => {
       for (const slug of CASCADE_SLUGS) {
         await expect(filterContainer(page, slug)).not.toContainText(SINGLE_VALUE_MARK);
       }
-      await expect(filterTrigger(page, "lokasi-asal")).toBeDisabled();
+      await expect(filterTrigger(page, "lokasi-asal")).toBeEnabled();
     },
   );
 });

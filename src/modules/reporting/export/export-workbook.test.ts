@@ -192,7 +192,19 @@ describe("export filter formatting", () => {
 
   it("formats no, one and many selections like the template", () => {
     expect(formatSelection([], "SEMUA PEMASOK")).toBe("SEMUA PEMASOK");
-    expect(formatSelection(["BBSR, PT"], "SEMUA PEMASOK")).toBe("BBSR, PT (SATU)");
+    expect(formatSelection(["BBSR, PT"], "SEMUA PEMASOK")).toBe("BBSR, PT");
     expect(formatSelection(["AYUB", "BABAN"], "SEMUA SOPIR")).toBe("AYUB, BABAN");
+  });
+});
+
+describe("export number formats", () => {
+  it("shows quantities and differences with 3 decimals", () => {
+    expect(NUM_FMT.quantity).toContain("#,##0.000");
+    expect(NUM_FMT.difference).toContain("#,##0.000");
+  });
+
+  it("keeps sale-material amount totals at 2 decimals", () => {
+    expect(NUM_FMT.decimalAmount).toContain("#,##0.00_)");
+    expect(NUM_FMT.decimalAmount).not.toContain("#,##0.000");
   });
 });

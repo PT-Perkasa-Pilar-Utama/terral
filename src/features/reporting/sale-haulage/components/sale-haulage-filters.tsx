@@ -88,8 +88,6 @@ export function SaleHaulageFilters({
           label="Lokasi Asal"
           allLabel="Semua Asal"
           selectedIds={originIds}
-          isDisabled={customerIds.length === 0}
-          disabledTooltip="Pilih Pelanggan terlebih dahulu"
           onChange={setOriginIds}
           fetcher={(q) =>
             getFilterOptions({
@@ -110,8 +108,6 @@ export function SaleHaulageFilters({
           label="Lokasi Tujuan"
           allLabel="Semua Tujuan"
           selectedIds={destinationIds}
-          isDisabled={originIds.length === 0}
-          disabledTooltip="Pilih Lokasi Asal terlebih dahulu"
           onChange={setDestinationIds}
           fetcher={(q) =>
             getFilterOptions({
@@ -121,7 +117,6 @@ export function SaleHaulageFilters({
               date_to: dateTo,
               customer_id: customerIds,
               origin_id: originIds,
-              vehicle_category_id: vehicleCategoryIds,
               q,
             })
           }
@@ -131,8 +126,6 @@ export function SaleHaulageFilters({
           label="Jenis Kendaraan"
           allLabel="Semua Jenis Kendaraan"
           selectedIds={vehicleCategoryIds}
-          isDisabled={destinationIds.length === 0}
-          disabledTooltip="Pilih Lokasi Tujuan terlebih dahulu"
           onChange={setVehicleCategoryIds}
           fetcher={(q) =>
             getFilterOptions({
@@ -148,12 +141,7 @@ export function SaleHaulageFilters({
           }
         />
 
-        <QuantityTypeSelect
-          value={quantityType}
-          isDisabled={vehicleCategoryIds.length === 0}
-          disabledTooltip="Pilih Jenis Kendaraan terlebih dahulu"
-          onChange={setQuantityType}
-        />
+        <QuantityTypeSelect value={quantityType} onChange={setQuantityType} />
       </ReportFilterRow>
     </ReportFilterGrid>
   );

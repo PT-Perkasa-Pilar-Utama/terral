@@ -94,8 +94,6 @@ export default function TravelAllowanceView(): JSX.Element {
               label="Jenis Kendaraan"
               allLabel="Semua Jenis Kendaraan"
               selectedIds={vehicleCategoryIds}
-              isDisabled={driverIds.length === 0}
-              disabledTooltip="Pilih Sopir terlebih dahulu"
               onChange={setVehicleCategoryIds}
               fetcher={(q) =>
                 getFilterOptions({
@@ -117,8 +115,6 @@ export default function TravelAllowanceView(): JSX.Element {
               label="Lokasi Asal"
               allLabel="Semua Asal"
               selectedIds={originIds}
-              isDisabled={driverIds.length === 0}
-              disabledTooltip="Pilih Sopir terlebih dahulu"
               onChange={setOriginIds}
               fetcher={(q) =>
                 getFilterOptions({
@@ -137,8 +133,6 @@ export default function TravelAllowanceView(): JSX.Element {
               label="Lokasi Tujuan"
               allLabel="Semua Tujuan"
               selectedIds={destinationIds}
-              isDisabled={originIds.length === 0}
-              disabledTooltip="Pilih Lokasi Asal terlebih dahulu"
               onChange={setDestinationIds}
               fetcher={(q) =>
                 getFilterOptions({

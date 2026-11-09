@@ -1,12 +1,8 @@
 import { ValidationError } from "@/lib/errors";
 import { validateDateWindow } from "../reporting-date";
 import { reportingRepository } from "../reporting.repository";
-import { NARROWING_FILTERS_PER_REPORT_FILTER } from "../reporting-cascade";
-import {
-  REPORT_TYPES,
-  VALID_FILTERS_PER_REPORT,
-  REQUIRED_ANCESTORS_PER_REPORT_FILTER,
-} from "./filter-options.schema";
+import { resolveAllowedNarrowingParams } from "../reporting-cascade";
+import { REPORT_TYPES, VALID_FILTERS_PER_REPORT } from "./filter-options.schema";
 import type {
   FilterOptionsQueryInput,
   FilterOptionsResponse,
@@ -34,7 +30,8 @@ function scopeToAncestors(
 
 /**
  * Service to resolve cascading filter options for reporting dropdowns.
- * Returns empty list with 200 when a required ancestor is unset (AC-R04.04, AC-R04.05).
+ * Child dropdowns fetch all available options within the date window when parent is "Semua".
+ * Options narrow according to whitelisted rules without reverse narrowing to root parents.
  */
 export async function filterOptionsService(
   report: ReportType,
@@ -52,29 +49,13 @@ export async function filterOptionsService(
   // Validates the 62-day reporting window
   validateDateWindow(params.date_from, params.date_to);
 
-  // Check required cascading ancestors
-  const requiredAncestors = REQUIRED_ANCESTORS_PER_REPORT_FILTER[report]?.[params.filter] ?? [];
-  const hasAllRequiredAncestors = requiredAncestors.every((ancestorKey) => {
-    const val = params[ancestorKey];
-    return Array.isArray(val) && val.length > 0;
-  });
+  // Child dropdowns fetch all available options within the date window when parent is "Semua"
 
-  if (!hasAllRequiredAncestors) {
-    return {
-      success: true,
-      data: [],
-      meta: { total: 0 },
-    };
-  }
-
-  // Options narrow by the parents that gate this filter, plus the filters the
-  // report itself applies to the same rows (NARROWING_FILTERS_PER_REPORT_FILTER),
-  // so a dropdown never offers a value the report would show as "Data tidak
-  // ditemukan". A selection on an unrelated filter still cannot hide valid options.
-  const narrowing = NARROWING_FILTERS_PER_REPORT_FILTER[report]?.[params.filter] ?? [];
+  // Options narrow by the root filter and the chain above this filter only. A child
+  // or a sibling branch never narrows them, and the root filter is never narrowed.
   const options = await reportingRepository.findFilterOptions({
     ...params,
-    ...scopeToAncestors(params, [...requiredAncestors, ...narrowing]),
+    ...scopeToAncestors(params, resolveAllowedNarrowingParams(report, params.filter)),
     report,
   });
 

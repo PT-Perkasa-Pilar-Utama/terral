@@ -86,8 +86,6 @@ export default function PurchaseMaterialView(): JSX.Element {
               label="Nama Material"
               allLabel="Semua Material"
               selectedIds={materialIds}
-              isDisabled={originIds.length === 0}
-              disabledTooltip="Pilih Pemasok terlebih dahulu"
               onChange={setMaterialIds}
               fetcher={(q) =>
                 getFilterOptions({

@@ -120,11 +120,11 @@ const SALE_MATERIAL: ReportLayout = {
     numberColumn("dpp", "DPP", SALE_MATERIAL_WIDTHS.dpp, {
       numFmt: NUM_FMT.amount,
       sumInTotal: true,
-      totalNumFmt: NUM_FMT.quantity,
+      totalNumFmt: NUM_FMT.decimalAmount,
       align: "left",
     }),
-    amount("ppn", "PPN", SALE_MATERIAL_WIDTHS.ppn, NUM_FMT.quantity),
-    amount("total", "TOTAL", SALE_MATERIAL_WIDTHS.total, NUM_FMT.quantity),
+    amount("ppn", "PPN", SALE_MATERIAL_WIDTHS.ppn, NUM_FMT.decimalAmount),
+    amount("total", "TOTAL", SALE_MATERIAL_WIDTHS.total, NUM_FMT.decimalAmount),
   ],
 };
 

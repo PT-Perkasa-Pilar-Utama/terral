@@ -83,21 +83,11 @@ export function calculateDaysBetween(fromStr: string, toStr: string): number {
   return Math.round((utc2 - utc1) / (1000 * 60 * 60 * 24));
 }
 
-export function getEarliestSelectableDate(referenceToday?: string): string {
-  const todayStr = referenceToday ?? getTodayInJakarta();
-  const [y, m, d] = todayStr.split("-").map(Number);
-  if (y === undefined || m === undefined || d === undefined) {
-    return todayStr;
-  }
-  const date = new Date(Date.UTC(y, m - 1, d));
-  date.setUTCDate(date.getUTCDate() - MAX_DATE_DIFF_DAYS);
-  return toIsoDate(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
-}
-
+// Only future dates are blocked. Any past date can be a start date; the 62-day span
+// limit applies to the selected range itself (see validateDateRange).
 export function isDateDisabled(dateStr: string, referenceToday?: string): boolean {
   const todayStr = referenceToday ?? getTodayInJakarta();
-  const minDateStr = getEarliestSelectableDate(todayStr);
-  return dateStr < minDateStr || dateStr > todayStr;
+  return dateStr > todayStr;
 }
 
 export function validateDateRange(
@@ -114,9 +104,8 @@ export function validateDateRange(
     return "Rentang tanggal maksimal adalah 62 hari";
   }
   const todayStr = referenceToday ?? getTodayInJakarta();
-  const daysFromToday = calculateDaysBetween(fromStr, todayStr);
-  if (daysFromToday > MAX_DATE_DIFF_DAYS) {
-    return "Tanggal awal tidak boleh lebih dari 62 hari yang lalu";
+  if (calculateDaysBetween(todayStr, toStr) > 0) {
+    return "Tanggal akhir tidak boleh melebihi hari ini";
   }
   return null;
 }

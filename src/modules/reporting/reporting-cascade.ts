@@ -1,26 +1,5 @@
 import type { ReportType } from "./reporting.schema";
 
-// Filters that do not gate a dropdown but still narrow the report rows once
-// their own ancestors are set. Options must honor them, otherwise a dropdown
-// can offer values that the report then shows as "Data tidak ditemukan".
-export const NARROWING_FILTERS_PER_REPORT_FILTER: Record<
-  ReportType,
-  Partial<Record<FilterType, readonly FilterParamKey[]>>
-> = {
-  "purchase-haulage": {},
-  "purchase-material": {},
-  "sale-material": {
-    material: ["vehicle_category_id"],
-    vehicle_category: ["material_id"],
-  },
-  "sale-haulage": {},
-  "travel-allowance": {
-    vehicle_category: ["origin_id"],
-    origin: ["vehicle_category_id"],
-    destination: ["vehicle_category_id"],
-  },
-};
-
 // Entity filters as the request schemas parse them. `undefined` means the
 // filter does not narrow the report.
 export type EntityFilterValues = {
@@ -82,38 +61,71 @@ export const VALID_FILTERS_PER_REPORT: Record<ReportType, readonly FilterType[]>
   "travel-allowance": ["driver", "vehicle_category", "origin", "destination"],
 };
 
-// Single source of truth for cascading filter ancestor requirements across
-// both reporting queries (via cascadeEntityFilters) and filter-options dropdowns.
+// The filter that starts each report's cascade. It never gates the filters
+// below it, and no child or sibling selection narrows its own options. purchase-material
+// exposes its supplier as the `origin` filter.
+export const ROOT_FILTER_PER_REPORT: Record<ReportType, FilterType> = {
+  "purchase-haulage": "supplier",
+  "purchase-material": "origin",
+  "sale-material": "customer",
+  "sale-haulage": "customer",
+  "travel-allowance": "driver",
+};
+
+// Ancestors a filter must have selected before its selection is honored. Empty
+// for every filter: all child filters stay selectable while their parent is
+// "Semua" (Issue #326, client meeting 2026-11-05), so a child selection is applied
+// to the report query and its dropdown lists every option in the date window.
+// Kept as a per-report registry of filters for cascadeEntityFilters and the schema.
 export const REQUIRED_ANCESTORS_PER_REPORT_FILTER: Record<
   ReportType,
   Partial<Record<FilterType, readonly FilterParamKey[]>>
 > = {
+  "purchase-haulage": { supplier: [], origin: [], destination: [], vehicle_category: [] },
+  "purchase-material": { origin: [], material: [] },
+  "sale-material": { customer: [], vehicle_category: [], material: [] },
+  "sale-haulage": { customer: [], origin: [], destination: [], vehicle_category: [] },
+  "travel-allowance": { driver: [], vehicle_category: [], origin: [], destination: [] },
+};
+
+// Filters above each filter in the route chain. Their selections narrow the
+// options of the filter (top-down) but never gate it.
+const CHAIN_NARROWING_PER_REPORT_FILTER: Record<
+  ReportType,
+  Partial<Record<FilterType, readonly FilterParamKey[]>>
+> = {
   "purchase-haulage": {
-    supplier: [],
-    origin: ["supplier_id"],
-    destination: ["supplier_id", "origin_id"],
-    vehicle_category: ["supplier_id", "origin_id", "destination_id"],
+    destination: ["origin_id"],
+    vehicle_category: ["origin_id", "destination_id"],
   },
-  "purchase-material": {
-    origin: [],
-    material: ["origin_id"],
-  },
-  "sale-material": {
-    customer: [],
-    vehicle_category: ["customer_id"],
-    material: ["customer_id"],
-  },
+  "purchase-material": {},
+  "sale-material": {},
   "sale-haulage": {
-    customer: [],
-    origin: ["customer_id"],
-    destination: ["customer_id", "origin_id"],
-    vehicle_category: ["customer_id", "origin_id", "destination_id"],
+    destination: ["origin_id"],
+    vehicle_category: ["origin_id", "destination_id"],
   },
   "travel-allowance": {
-    driver: [],
-    vehicle_category: ["driver_id"],
-    origin: ["driver_id"],
-    destination: ["driver_id", "origin_id"],
+    destination: ["origin_id"],
+  },
+};
+
+// Whitelisted sibling (cross-branch) narrowing. Only sale-material and
+// travel-allowance narrow two-way; the other reports stay strictly top-down.
+export const NARROWING_FILTERS_PER_REPORT_FILTER: Record<
+  ReportType,
+  Partial<Record<FilterType, readonly FilterParamKey[]>>
+> = {
+  "purchase-haulage": {},
+  "purchase-material": {},
+  "sale-haulage": {},
+  "sale-material": {
+    material: ["vehicle_category_id"],
+    vehicle_category: ["material_id"],
+  },
+  "travel-allowance": {
+    origin: ["vehicle_category_id"],
+    vehicle_category: ["origin_id"],
+    destination: ["vehicle_category_id"],
   },
 };
 
@@ -146,6 +158,24 @@ export function cascadeEntityFilters(
   }
 
   return result;
+}
+
+// Filters whose selection may narrow the options of `filter`: the root filter,
+// the route chain above it and the whitelisted siblings. A root filter is never
+// narrowed, and every other filter is never narrowed by its own descendants.
+export function resolveAllowedNarrowingParams(
+  report: ReportType,
+  filter: FilterType,
+): readonly FilterParamKey[] {
+  const root = ROOT_FILTER_PER_REPORT[report];
+  if (filter === root) return [];
+  return [
+    ...new Set<FilterParamKey>([
+      FILTER_TYPE_TO_PARAM[root],
+      ...(CHAIN_NARROWING_PER_REPORT_FILTER[report][filter] ?? []),
+      ...(NARROWING_FILTERS_PER_REPORT_FILTER[report][filter] ?? []),
+    ]),
+  ];
 }
 
 export function purchaseHaulageCascade(filters: EntityFilterValues): EntityFilterValues {

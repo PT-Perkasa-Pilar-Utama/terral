@@ -45,13 +45,13 @@ describe("Reporting: Travel Allowance", () => {
       const cases: [string, string, string][] = [
         ["2026-10-10", "2026-10-05", "Tanggal akhir tidak boleh lebih awal dari tanggal awal"],
         ["2026-08-01", "2026-10-05", "Rentang tanggal maksimal 62 hari"],
-        ["2026-07-31", "2026-08-15", "Tanggal awal tidak boleh lebih dari 62 hari yang lalu"],
         ["invalid", "2026-10-13", "Format tanggal tidak valid (harus YYYY-MM-DD)"],
       ];
       for (const [from, to, msg] of cases) {
         expect(() => validateDateWindow(from, to, "2026-10-13")).toThrow(new ValidationError(msg));
       }
       expect(() => validateDateWindow("2026-08-12", "2026-10-12", "2026-10-13")).not.toThrow();
+      expect(() => validateDateWindow("2026-07-31", "2026-08-15", "2026-10-13")).not.toThrow();
     });
   });
 
@@ -181,7 +181,7 @@ describe("Reporting: Travel Allowance", () => {
       expect(compiled.params).toContain("2026-10-10");
     });
 
-    it("enforces cascading chain: driver -> (origin -> destination) and driver -> vehicle_category", () => {
+    it("applies filters independently with or without a driver or origin", () => {
       const [dId, oId, destId, vId] = [
         "a0a14e10-2c8b-4a01-9a0d-1d2f00000001",
         "b0a14e10-2c8b-4a01-9a0d-1d2f00000002",
@@ -189,7 +189,7 @@ describe("Reporting: Travel Allowance", () => {
         "d0a14e10-2c8b-4a01-9a0d-1d2f00000004",
       ];
 
-      // Without driver_id, origin_id, destination_id, and vehicle_category_id are ignored
+      // Without driver_id, origin, destination and vehicle_category still apply
       const noDriver = buildTravelAllowanceConditions({
         date_from: "2026-10-01",
         date_to: "2026-10-10",
@@ -198,11 +198,12 @@ describe("Reporting: Travel Allowance", () => {
         vehicle_category_id: [vId],
       });
       const compNoDriver = pgDialect.sqlToQuery(noDriver!);
-      expect(compNoDriver.sql).not.toContain('"work_orders"."origin_location_id" in');
-      expect(compNoDriver.sql).not.toContain('"work_orders"."destination_location_id" in');
-      expect(compNoDriver.sql).not.toContain('"vehicles"."vehicle_category_id" in');
+      expect(compNoDriver.sql).not.toContain('"work_orders"."driver_id" in');
+      expect(compNoDriver.sql).toContain('"work_orders"."origin_location_id" in');
+      expect(compNoDriver.sql).toContain('"work_orders"."destination_location_id" in');
+      expect(compNoDriver.sql).toContain('"vehicles"."vehicle_category_id" in');
 
-      // With driver_id but without origin_id, destination_id is ignored
+      // With driver_id but without origin_id, destination_id is also applied
       const driverNoOrigin = buildTravelAllowanceConditions({
         date_from: "2026-10-01",
         date_to: "2026-10-10",
@@ -211,7 +212,7 @@ describe("Reporting: Travel Allowance", () => {
       });
       const compDriverNoOrigin = pgDialect.sqlToQuery(driverNoOrigin!);
       expect(compDriverNoOrigin.sql).toContain('"work_orders"."driver_id" in');
-      expect(compDriverNoOrigin.sql).not.toContain('"work_orders"."destination_location_id" in');
+      expect(compDriverNoOrigin.sql).toContain('"work_orders"."destination_location_id" in');
 
       // Full cascade
       const full = buildTravelAllowanceConditions({

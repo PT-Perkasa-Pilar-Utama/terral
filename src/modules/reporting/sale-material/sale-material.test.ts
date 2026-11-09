@@ -47,9 +47,7 @@ describe("Reporting: Sale Material", () => {
       expect(() => validateDateWindow("2026-08-01", "2026-10-05", "2026-10-13")).toThrow(
         new ValidationError("Rentang tanggal maksimal 62 hari"),
       );
-      expect(() => validateDateWindow("2026-07-31", "2026-08-15", "2026-10-13")).toThrow(
-        new ValidationError("Tanggal awal tidak boleh lebih dari 62 hari yang lalu"),
-      );
+      expect(() => validateDateWindow("2026-07-31", "2026-08-15", "2026-10-13")).not.toThrow();
       expect(() => validateDateWindow("invalid", "2026-10-13", "2026-10-13")).toThrow(
         new ValidationError("Format tanggal tidak valid (harus YYYY-MM-DD)"),
       );
@@ -198,7 +196,7 @@ describe("Reporting: Sale Material", () => {
       expect(result.visible_columns).toContain("nopol");
     });
 
-    it("keeps nama_material visible when a material is sent without a customer (the query ignores it)", async () => {
+    it("hides nama_material when exactly one material is sent without a customer (filters are independent)", async () => {
       const today = getTodayInJakarta();
       const result = await saleMaterialService({
         date_from: today,
@@ -206,7 +204,9 @@ describe("Reporting: Sale Material", () => {
         material_id: ["d2a4e10f-2c8b-4a01-9a0d-1d2f00002001"],
         page: 1,
       });
-      expect(result.visible_columns).toContain("nama_material");
+      expect(result.visible_columns).not.toContain("nama_material");
+      expect(result.visible_columns).toContain("nama_pelanggan");
+      expect(result.visible_columns).toContain("nopol");
     });
   });
 
@@ -234,7 +234,7 @@ describe("Reporting: Sale Material", () => {
     });
   });
 
-  describe("Query Conditions & Cascading Scope", () => {
+  describe("Query Conditions & Independent Filters", () => {
     it("scopes rows to status = 'done', order_type = 'trucking_material', and date window", () => {
       const sqlConditions = buildSaleMaterialConditions({
         date_from: "2026-10-01",
@@ -252,20 +252,25 @@ describe("Reporting: Sale Material", () => {
       expect(compiled.params).toContain("2026-10-10");
     });
 
-    it("ignores vehicle_category_id and material_id when customer_id is not set (cascade rule TRM_FLT_018, TRM_FLT_019)", () => {
+    it("applies vehicle_category_id and material_id even when customer_id is not set", () => {
+      const vId = "b1a14e10-2c8b-4a01-9a0d-1d2f00000002";
+      const mId = "d2a4e10f-2c8b-4a01-9a0d-1d2f00002001";
       const sqlConditions = buildSaleMaterialConditions({
         date_from: "2026-10-01",
         date_to: "2026-10-10",
-        vehicle_category_id: ["b1a14e10-2c8b-4a01-9a0d-1d2f00000002"],
-        material_id: ["d2a4e10f-2c8b-4a01-9a0d-1d2f00002001"],
+        vehicle_category_id: [vId],
+        material_id: [mId],
       });
       expect(sqlConditions).toBeDefined();
       const compiled = pgDialect.sqlToQuery(sqlConditions!);
-      expect(compiled.sql).not.toContain('"vehicles"."vehicle_category_id" in');
-      expect(compiled.sql).not.toContain('"work_orders"."material_id" in');
+      expect(compiled.sql).toContain('"vehicles"."vehicle_category_id" in');
+      expect(compiled.sql).toContain('"work_orders"."material_id" in');
+      expect(compiled.sql).not.toContain('"work_orders"."customer_id" in');
+      expect(compiled.params).toContain(vId);
+      expect(compiled.params).toContain(mId);
     });
 
-    it("includes vehicle_category_id and material_id when customer_id is set (AC-R14.04, AC-R14.05)", () => {
+    it("includes customer_id, vehicle_category_id and material_id when all are set (AC-R14.04, AC-R14.05)", () => {
       const cId = "c0a14e10-2c8b-4a01-9a0d-1d2f00000001";
       const vId = "b1a14e10-2c8b-4a01-9a0d-1d2f00000002";
       const mId = "d2a4e10f-2c8b-4a01-9a0d-1d2f00002001";

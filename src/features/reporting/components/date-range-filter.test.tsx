@@ -131,7 +131,7 @@ describe("DateRangeFilter and DateRangePopover (FE-S5-02 / AC-R03.*)", () => {
       expect(futureButton).toContain('aria-disabled="true"');
     });
 
-    it("forbids clicking on 31 Juli 2026 by disabling it (AC-R03.02)", () => {
+    it("allows clicking on 31 Juli 2026, a historical date (AC-R03.02)", () => {
       const html = renderToString(
         <DateRangePopover
           viewYear={2026}
@@ -149,12 +149,12 @@ describe("DateRangeFilter and DateRangePopover (FE-S5-02 / AC-R03.*)", () => {
 
       expect(html).toContain("Juli 2026");
       const july31 = getDayButtonTag(html, "2026-07-31");
-      expect(july31).toContain('disabled=""');
-      expect(july31).toContain('aria-disabled="true"');
-      expect(july31).toContain("cursor-not-allowed");
+      expect(july31).not.toContain('disabled=""');
+      expect(july31).toContain('aria-disabled="false"');
+      expect(july31).not.toContain("cursor-not-allowed");
     });
 
-    it("enables 13 Agustus 2026 and disables 12 Agustus 2026 (off-by-one boundary)", () => {
+    it("enables 12 Agustus 2026, which is older than 62 days (no start floor)", () => {
       const html = renderToString(
         <DateRangePopover
           viewYear={2026}
@@ -176,11 +176,11 @@ describe("DateRangeFilter and DateRangePopover (FE-S5-02 / AC-R03.*)", () => {
       expect(aug13).toContain('aria-disabled="false"');
 
       const aug12 = getDayButtonTag(html, "2026-08-12");
-      expect(aug12).toContain('disabled=""');
-      expect(aug12).toContain('aria-disabled="true"');
+      expect(aug12).not.toContain('disabled=""');
+      expect(aug12).toContain('aria-disabled="false"');
     });
 
-    it("enables 28 Agustus 2026 and disables 27 Agustus 2026 when today is 28 Oktober (QA case)", () => {
+    it("enables 28 Agustus 2026 and 27 Agustus 2026 when today is 28 Oktober", () => {
       const html = renderToString(
         <DateRangePopover
           viewYear={2026}
@@ -201,11 +201,11 @@ describe("DateRangeFilter and DateRangePopover (FE-S5-02 / AC-R03.*)", () => {
       expect(aug28).toContain('aria-disabled="false"');
 
       const aug27 = getDayButtonTag(html, "2026-08-27");
-      expect(aug27).toContain('disabled=""');
-      expect(aug27).toContain('aria-disabled="true"');
+      expect(aug27).not.toContain('disabled=""');
+      expect(aug27).toContain('aria-disabled="false"');
     });
 
-    it("restricts native date input min and max to the 62-day window", () => {
+    it("sets no start floor on native date inputs, only a max of today", () => {
       const html = renderToString(
         <DateRangePopover
           viewYear={2026}
@@ -221,11 +221,11 @@ describe("DateRangeFilter and DateRangePopover (FE-S5-02 / AC-R03.*)", () => {
         />,
       );
 
-      expect(html).toContain('min="2026-08-13"');
+      expect(html).not.toContain('min="');
       expect(html).toContain('max="2026-10-13"');
     });
 
-    it("restricts native date input min to 28 Agustus when today is 28 Oktober (QA case)", () => {
+    it("sets no native date input min when today is 28 Oktober, only a max", () => {
       const html = renderToString(
         <DateRangePopover
           viewYear={2026}
@@ -241,7 +241,7 @@ describe("DateRangeFilter and DateRangePopover (FE-S5-02 / AC-R03.*)", () => {
         />,
       );
 
-      expect(html).toContain('min="2026-08-28"');
+      expect(html).not.toContain('min="');
       expect(html).toContain('max="2026-10-28"');
     });
 

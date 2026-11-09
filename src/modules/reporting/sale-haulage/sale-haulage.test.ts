@@ -53,13 +53,13 @@ describe("Reporting: Sale Haulage", () => {
       const cases: [string, string, string][] = [
         ["2026-10-10", "2026-10-05", "Tanggal akhir tidak boleh lebih awal dari tanggal awal"],
         ["2026-08-01", "2026-10-05", "Rentang tanggal maksimal 62 hari"],
-        ["2026-07-31", "2026-08-15", "Tanggal awal tidak boleh lebih dari 62 hari yang lalu"],
         ["invalid", "2026-10-13", "Format tanggal tidak valid (harus YYYY-MM-DD)"],
       ];
       for (const [from, to, msg] of cases) {
         expect(() => validateDateWindow(from, to, "2026-10-13")).toThrow(new ValidationError(msg));
       }
       expect(() => validateDateWindow("2026-08-12", "2026-10-12", "2026-10-13")).not.toThrow();
+      expect(() => validateDateWindow("2026-07-31", "2026-08-15", "2026-10-13")).not.toThrow();
     });
   });
 
@@ -217,7 +217,7 @@ describe("Reporting: Sale Haulage", () => {
       expect(compiled.params).toContain("trucking_only");
     });
 
-    it("enforces cascading chain: customer -> origin -> destination -> vehicle_category", () => {
+    it("applies filters independently without requiring parent filters", () => {
       const cId = "c0a14e10-2c8b-4a01-9a0d-1d2f00000001";
       const oId = "d0a14e10-2c8b-4a01-9a0d-1d2f00000002";
       const dId = "e0a14e10-2c8b-4a01-9a0d-1d2f00000003";
@@ -228,8 +228,16 @@ describe("Reporting: Sale Haulage", () => {
         date_to: "2026-10-10",
         origin_id: [oId],
       });
-      expect(pgDialect.sqlToQuery(noCust!).sql).not.toContain(
-        '"work_orders"."origin_location_id" in',
+      expect(pgDialect.sqlToQuery(noCust!).sql).toContain('"work_orders"."origin_location_id" in');
+
+      const noOrigin = buildSaleHaulageConditions({
+        date_from: "2026-10-01",
+        date_to: "2026-10-10",
+        customer_id: [cId],
+        destination_id: [dId],
+      });
+      expect(pgDialect.sqlToQuery(noOrigin!).sql).toContain(
+        '"work_orders"."destination_location_id" in',
       );
 
       const full = buildSaleHaulageConditions({
