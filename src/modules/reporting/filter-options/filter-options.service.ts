@@ -1,0 +1,67 @@
+import { ValidationError } from "@/lib/errors";
+import { validateDateWindow } from "../reporting-date";
+import { reportingRepository } from "../reporting.repository";
+import { resolveAllowedNarrowingParams } from "../reporting-cascade";
+import { REPORT_TYPES, VALID_FILTERS_PER_REPORT } from "./filter-options.schema";
+import type {
+  FilterOptionsQueryInput,
+  FilterOptionsResponse,
+  FilterParamKey,
+  ReportType,
+} from "./filter-options.schema";
+
+// Keeps the selections of the given ancestors and clears every other filter id.
+function scopeToAncestors(
+  params: FilterOptionsQueryInput,
+  ancestors: readonly FilterParamKey[],
+): Pick<FilterOptionsQueryInput, FilterParamKey> {
+  return {
+    supplier_id: ancestors.includes("supplier_id") ? params.supplier_id : undefined,
+    customer_id: ancestors.includes("customer_id") ? params.customer_id : undefined,
+    driver_id: ancestors.includes("driver_id") ? params.driver_id : undefined,
+    origin_id: ancestors.includes("origin_id") ? params.origin_id : undefined,
+    destination_id: ancestors.includes("destination_id") ? params.destination_id : undefined,
+    vehicle_category_id: ancestors.includes("vehicle_category_id")
+      ? params.vehicle_category_id
+      : undefined,
+    material_id: ancestors.includes("material_id") ? params.material_id : undefined,
+  };
+}
+
+/**
+ * Service to resolve cascading filter options for reporting dropdowns.
+ * Child dropdowns fetch all available options within the date window when parent is "Semua".
+ * Options narrow according to whitelisted rules without reverse narrowing to root parents.
+ */
+export async function filterOptionsService(
+  report: ReportType,
+  params: FilterOptionsQueryInput,
+): Promise<FilterOptionsResponse> {
+  if (!REPORT_TYPES.includes(report)) {
+    throw new ValidationError("Jenis laporan tidak valid");
+  }
+
+  const validFilters = VALID_FILTERS_PER_REPORT[report];
+  if (!validFilters || !validFilters.includes(params.filter)) {
+    throw new ValidationError("Filter tidak valid untuk laporan ini");
+  }
+
+  // Validates the 62-day reporting window
+  validateDateWindow(params.date_from, params.date_to);
+
+  // Child dropdowns fetch all available options within the date window when parent is "Semua"
+
+  // Options narrow by the root filter and the chain above this filter only. A child
+  // or a sibling branch never narrows them, and the root filter is never narrowed.
+  const options = await reportingRepository.findFilterOptions({
+    ...params,
+    ...scopeToAncestors(params, resolveAllowedNarrowingParams(report, params.filter)),
+    report,
+  });
+
+  return {
+    success: true,
+    data: options,
+    meta: { total: options.length },
+  };
+}

@@ -52,7 +52,7 @@ jobs:
         run: bun run db:generate
 
   test:
-    name: Tests
+    name: Tests & E2E
     runs-on: ubuntu-latest
     timeout-minutes: 15
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
@@ -94,6 +94,7 @@ jobs:
       S3_REGION: ap-southeast-1
       S3_ACCESS_KEY: ci-access
       S3_SECRET_KEY: ci-secret
+      NEXT_TELEMETRY_DISABLED: 1
 
     steps:
       - uses: actions/checkout@v5
@@ -109,6 +110,14 @@ jobs:
           key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
           restore-keys: |
             bun-${{ runner.os }}-
+
+      - name: Cache Next.js build
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/.next/cache
+          key: ${{ runner.os }}-nextjs-${{ hashFiles('bun.lock') }}-${{ hashFiles('**/*.js', '**/*.jsx', '**/*.ts', '**/*.tsx') }}
+          restore-keys: |
+            ${{ runner.os }}-nextjs-${{ hashFiles('bun.lock') }}-
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -132,5 +141,33 @@ jobs:
       - name: Seed base data
         run: bun run db:seed
 
-      - name: Run tests with coverage
-        run: bun test --coverage
+      - name: Run unit & integration tests
+        run: bun test src --coverage && bun test packages --coverage
+
+      # Runs after the unit/integration tests on purpose: they share this database, and the
+      # QA rows (SEED-RPT-*) would change counts those tests assert. The seed anchors its dates
+      # on today, so it must run in the same job as the e2e tests that read it.
+      - name: Seed reporting QA data
+        run: bun src/db/seed-reporting-qa/seed-reporting-qa.ts
+
+      # Built after the JWT keys exist (the app validates its config on import) and
+      # reuses .next/cache. Playwright then serves it with `bun run start`, so pages
+      # are pre-compiled instead of being compiled on first request during the tests.
+      - name: Build app for E2E
+        run: |
+          bun run build
+          cp -r .next/static .next/standalone/.next/
+          cp -r public .next/standalone/
+
+      - name: Run Playwright tests
+        run: bun run test:e2e:playwright
+
+      - name: Upload Playwright results
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-test-results
+          path: |
+            test-results/
+            playwright-report/
+          retention-days: 2

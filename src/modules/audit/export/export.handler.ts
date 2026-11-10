@@ -1,9 +1,13 @@
 import type { NextRequest } from "next/server";
 import { exportService } from "./export.service";
 import { auditExportRequestSchema } from "./export.schema";
-import { RateLimitedError, ValidationError } from "@/lib/errors";
-import { redis } from "@/lib/redis";
-import { logger } from "@/lib/logger";
+import { ValidationError } from "@/lib/errors";
+import { ipFromRequest } from "@/lib/http";
+import {
+  enforceRateLimit,
+  EXPORT_RATE_LIMIT_MAX,
+  EXPORT_RATE_LIMIT_WINDOW_SECONDS,
+} from "@/lib/rate-limit";
 import type { AuthUser } from "@/middleware/auth";
 
 /**
@@ -30,24 +34,15 @@ export async function exportHandler(req: NextRequest, user: AuthUser): Promise<R
   }
 
   const actorId = user.id;
-  const ipAddress = req.headers.get("x-forwarded-for") ?? null;
+  const ipAddress = ipFromRequest(req) || null;
 
   // Rate Limiting: max 5 exports per minute per user
-  try {
-    const redisKey = `rate-limit:audit-export:${actorId}`;
-    const count = await redis.incr(redisKey);
-    if (count === 1) {
-      await redis.expire(redisKey, 60);
-    }
-    if (count > 5) {
-      throw new RateLimitedError("Ekspor terlalu sering. Maksimal 5 kali per menit.");
-    }
-  } catch (redisErr) {
-    if (redisErr instanceof RateLimitedError) {
-      throw redisErr;
-    }
-    logger.warn({ err: redisErr }, "Redis rate limiting failed. Bypassing.");
-  }
+  await enforceRateLimit({
+    key: `rate-limit:audit-export:${actorId}`,
+    maxRequests: EXPORT_RATE_LIMIT_MAX,
+    windowSeconds: EXPORT_RATE_LIMIT_WINDOW_SECONDS,
+    message: `Ekspor terlalu sering. Maksimal ${EXPORT_RATE_LIMIT_MAX} kali per menit.`,
+  });
 
   const { buffer, row_count } = await exportService({
     ...parsed.data,

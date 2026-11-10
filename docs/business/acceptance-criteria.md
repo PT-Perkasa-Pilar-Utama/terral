@@ -8,12 +8,13 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 
 ## Sprints at a Glance
 
-| Sprint   | User Stories                                                         | AC Count |
-| :------- | :------------------------------------------------------------------- | :------- |
-| Sprint 1 | US-01, US-02, US-03, US-04, US-13, US-15, US-16                      | 57       |
-| Sprint 2 | US-06, US-07, US-08, US-09, US-14                                    | 40       |
-| Sprint 3 | US-05, US-10, US-12, US-17, US-18, US-19, US-26                      | 81       |
-| Sprint 4 | US-11, US-20, US-21, US-22, US-23, US-24, US-25, US-27, US-28, US-29 | 144      |
+| Sprint   | User Stories                                                                                                                                                                                                                                                           | AC Count |
+| :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------- |
+| Sprint 1 | US-01, US-02, US-03, US-04, US-13, US-15, US-16                                                                                                                                                                                                                        | 57       |
+| Sprint 2 | US-06, US-07, US-08, US-09, US-14                                                                                                                                                                                                                                      | 40       |
+| Sprint 3 | US-05, US-10, US-12, US-17, US-18, US-19, US-26                                                                                                                                                                                                                        | 81       |
+| Sprint 4 | US-11, US-20, US-21, US-22, US-23, US-24, US-25, US-27, US-28, US-29                                                                                                                                                                                                   | 144      |
+| Sprint 5 | US-R00, US-R01, US-R02, US-R03, US-R04, US-R05, US-R06, US-R07, US-R08, US-R09, US-R10, US-R11, US-R12, US-R13, US-R14, US-R15, US-R16, US-R17, US-R18, US-R19, US-R20, US-R21, US-R22, US-R23, US-R24, US-R25, US-R26, US-R27, US-R28, US-R29, US-R30, US-R31, US-R32 | 163      |
 
 ## Sprint 1
 
@@ -448,3 +449,270 @@ Format: every AC body uses Gherkin (Given / When / Then) inside a code fence, gr
 - AC-29.15 — Melihat konfirmasi perizinan kamera ketika pertama kali mengakses sistem
 - AC-29.16 — Memberikan akses izin kamera
 - AC-29.17 — Melihat notifikasi ketika device yang digunakan tidak memiliki kamera
+
+## Sprint 5
+
+**Goal:** Rekapitulasi pembelian & penjualan (jasa angkut + material) dan uang jalan: akses laman, filter cascading, Jenis Kuantitas (loading/unloading/selisih), validasi rentang tanggal, penyesuaian kolom, dan export xlsx (Super Admin).
+
+[Full bodies →](acceptance-criteria-breakdown/acceptance-criteria-sprint-5.md)
+
+### US-R00 — Mengakses laman Data Kendaraan terbaru (Superadmin)
+
+- AC-R00.01 — mengakses laman Data Kendaraan terbaru
+
+### US-R01 — Mengakses laman Rekapitulasi Pembelian jasa angkut (Superadmin)
+
+- AC-R01.01 — mengakses navigation bar
+- AC-R01.02 — mengakses laman Rekapitulasi Pembelian jasa angkut, data belum semua muncul
+- AC-R01.03 — mengakses laman Rekapitulasi Pembelian jasa angkut, data sudah semua muncul
+- AC-R01.04 — melihat data SPK berstatus done pada tabel Rekapitulasi Pembelian
+- AC-R01.05 — melihat tanggal SPK
+- AC-R01.06 — melihat data yang masih kosong
+- AC-R01.07 — melihat kategori kendaraan yang berkategori eksternal
+- AC-R01.08 — melihat kuantitas jenis yang berkategori unloading
+
+### US-R02 — Filter data di laman Rekapitulasi Pembelian jasa angkut (Superadmin)
+
+- AC-R02.01 — Menyaring data berdasarkan satu Nama Pemasok
+- AC-R02.02 — Menyaring data berdasarkan beberapa Nama Pemasok
+- AC-R02.03 — Mengubah rentang Tanggal kustom yang valid
+- AC-R02.04 — Menyaring berurutan hingga semua filter terisi satu nilai
+- AC-R02.05 — Menyaring data berdasarkan Jenis Kendaraan (hasil terfilter di kolom NOPOL)
+- AC-R02.06 — Baris TOTAL dihitung ulang berdasarkan data hasil filter
+
+### US-R03 — Validasi rentang tanggal di laman Rekapitulasi Pembelian jasa angkut (Superadmin)
+
+- AC-R03.01 — mengakses filter Date Picker
+- AC-R03.02 — tidak bisa memilih tanggal yang sudah lebih dari dua bulan
+- AC-R03.03 — Rentang Tanggal tepat 62 hari (batas maksimum) diterima
+- AC-R03.04 — Rentang Tanggal 1 hari (tanggal awal sama dengan tanggal akhir) diterima
+- AC-R03.05 — Tanggal akhir lebih awal dari tanggal awal
+- AC-R03.06 — Rentang Tanggal tanpa data transaksi
+
+### US-R04 — Filter bertingkat (cascading) di laman Rekapitulasi Pembelian jasa angkut (Superadmin)
+
+- AC-R04.01 — Mengubah Tanggal mereset filter Nama Pemasok, Lokasi Asal, Lokasi Tujuan, dan Jenis Kendaraan
+- AC-R04.02 — Mengubah Nama Pemasok mereset filter Lokasi Asal, Lokasi Tujuan, dan Jenis Kendaraan
+- AC-R04.03 — Mengubah Lokasi Asal mereset filter Lokasi Tujuan
+- AC-R04.04 — Lokasi Asal tidak dapat dipilih sebelum Nama Pemasok dipilih
+- AC-R04.05 — Lokasi Tujuan tidak dapat dipilih sebelum Lokasi Asal dipilih
+- AC-R04.06 — [MRTM] Urutan pemilihan filter mengikuti aturan cascading (Tanggal, Nama Pemasok, Lokasi Asal, Lokasi Tujuan)
+
+### US-R05 — Penyesuaian kolom tabel berdasarkan filter di laman Rekapitulasi Pembelian jasa angkut (Superadmin)
+
+- AC-R05.01 — [MRTM] Kolom tabel yang disembunyikan berdasarkan jumlah nilai pada filter Nama Pemasok, Lokasi Asal, dan Lokasi Tujuan
+
+### US-R06 — Mengelola pilihan pada dropdown filter di laman Rekapitulasi Pembelian jasa angkut (Superadmin)
+
+- AC-R06.01 — Membuka dropdown Nama Pemasok setelah lebih dari satu opsi dipilih
+- AC-R06.02 — Membatalkan salah satu opsi Nama Pemasok yang sudah dipilih
+- AC-R06.03 — Membuka dropdown Nama Pemasok setelah hanya satu opsi dipilih
+- AC-R06.04 — Membatalkan satu-satunya opsi Nama Pemasok yang dipilih
+- AC-R06.05 — Memilih semua pemasok
+- AC-R06.06 — Mendapat hasil pencarian partial match / substring search pada dropdown Lokasi Asal
+
+### US-R07 — Mengakses laman Rekapitulasi Pembelian material (Superadmin)
+
+- AC-R07.01 — mengakses laman Rekapitulasi Pembelian material, data belum semua muncul
+- AC-R07.02 — mengakses laman Rekapitulasi Pembelian material, data sudah semua muncul
+- AC-R07.03 — melihat data SPK berstatus done pada tabel Rekapitulasi Pembelian
+- AC-R07.04 — kolom tanggal merupakan tanggal SPK
+- AC-R07.05 — melihat data yang masih kosong
+- AC-R07.06 — melihat data kuantitas berjenis loading
+
+### US-R08 — Filter data di laman Rekapitulasi Pembelian Material (Superadmin)
+
+- AC-R08.01 — Menyaring data berdasarkan satu Nama Pemasok
+- AC-R08.02 — Menyaring data berdasarkan beberapa Nama Pemasok
+- AC-R08.03 — Mengubah rentang Tanggal kustom yang valid
+- AC-R08.04 — Baris TOTAL dihitung ulang berdasarkan data hasil filter
+
+### US-R09 — Validasi rentang tanggal di laman Rekapitulasi Pembelian material (Superadmin)
+
+- AC-R09.01 — mengakses filter Date Picker
+- AC-R09.02 — tidak bisa memilih tanggal yang sudah lebih dari dua bulan
+- AC-R09.03 — Rentang Tanggal tepat 62 hari (batas maksimum) diterima
+- AC-R09.04 — Rentang Tanggal 1 hari (tanggal awal sama dengan tanggal akhir) diterima
+- AC-R09.05 — Tanggal akhir lebih awal dari tanggal awal
+- AC-R09.06 — Rentang Tanggal tanpa data transaksi
+
+### US-R10 — Filter bertingkat (cascading) di laman Rekapitulasi Pembelian material (Superadmin)
+
+- AC-R10.01 — Mengubah Tanggal mereset filter Nama Pemasok dan Nama Material
+- AC-R10.02 — Mengubah Nama Pemasok mereset filter Nama Material
+- AC-R10.03 — Nama Material tidak dapat dipilih sebelum Nama Pemasok dipilih
+- AC-R10.04 — [MRTM] Urutan pemilihan filter mengikuti aturan cascading (Tanggal, Nama Pemasok, Nama Material)
+
+### US-R11 — Penyesuaian kolom tabel berdasarkan filter di laman Rekapitulasi Pembelian material (Superadmin)
+
+- AC-R11.01 — [MRTM] Kolom tabel yang disembunyikan berdasarkan jumlah nilai pada filter Nama Pemasok dan Nama Material
+
+### US-R12 — Mengelola pilihan pada dropdown filter di laman Rekapitulasi Pembelian material (Superadmin)
+
+- AC-R12.01 — Membuka dropdown Nama Pemasok setelah lebih dari satu opsi dipilih
+- AC-R12.02 — Membatalkan salah satu opsi Nama Pemasok yang sudah dipilih
+- AC-R12.03 — Membuka dropdown Nama Pemasok setelah hanya satu opsi dipilih
+- AC-R12.04 — Membatalkan satu-satunya opsi Nama Pemasok yang dipilih
+- AC-R12.05 — Memilih semua pemasok
+- AC-R12.06 — Mendapat hasil pencarian partial match / substring search pada dropdown Nama Material
+
+### US-R13 — Mengakses laman Rekapitulasi Penjualan material (Superadmin)
+
+- AC-R13.01 — mengakses laman Rekapitulasi Penjualan material, data belum semua muncul
+- AC-R13.02 — mengakses laman Rekapitulasi Penjualan material, data sudah semua muncul
+- AC-R13.03 — melihat data SPK berstatus done pada tabel Rekapitulasi Penjualan
+- AC-R13.04 — kolom tanggal merupakan tanggal SPK
+- AC-R13.05 — melihat data yang masih kosong
+- AC-R13.06 — melihat data kuantitas berkategori unloading pada tabel
+
+### US-R14 — Filter data di laman Rekapitulasi Penjualan material (Superadmin)
+
+- AC-R14.01 — Menyaring data berdasarkan satu Nama Pelanggan
+- AC-R14.02 — Menyaring data berdasarkan beberapa Nama Pelanggan
+- AC-R14.03 — Mengubah rentang Tanggal kustom yang valid
+- AC-R14.04 — Menyaring berurutan hingga Nama Pelanggan, Jenis Kendaraan, dan Nama Material terisi satu nilai
+- AC-R14.05 — Menyaring data berdasarkan Jenis Kendaraan (hasil terfilter di kolom NOPOL)
+- AC-R14.06 — Baris TOTAL dihitung ulang berdasarkan data hasil filter
+
+### US-R15 — Validasi rentang tanggal di laman Rekapitulasi Penjualan material (Superadmin)
+
+- AC-R15.01 — mengakses filter Date Picker
+- AC-R15.02 — tidak bisa memilih tanggal yang sudah lebih dari dua bulan
+- AC-R15.03 — Rentang Tanggal tepat 62 hari (batas maksimum) diterima
+- AC-R15.04 — Rentang Tanggal 1 hari (tanggal awal sama dengan tanggal akhir) diterima
+- AC-R15.05 — Tanggal akhir lebih awal dari tanggal awal
+- AC-R15.06 — Rentang Tanggal tanpa data transaksi
+
+### US-R16 — Filter bertingkat (cascading) di laman Rekapitulasi Penjualan material (Superadmin)
+
+- AC-R16.01 — Mengubah Tanggal mereset filter Nama Pelanggan, Jenis Kendaraan, dan Nama Material
+- AC-R16.02 — Mengubah Nama Pelanggan mereset filter Jenis Kendaraan dan Nama Material
+- AC-R16.03 — Jenis Kendaraan tidak dapat dipilih sebelum Nama Pelanggan dipilih
+- AC-R16.04 — Nama Material tidak dapat dipilih sebelum Nama Pelanggan dipilih
+- AC-R16.05 — [MRTM] Urutan pemilihan filter mengikuti aturan cascading (Tanggal, Nama Pelanggan, Lain-lain)
+
+### US-R17 — Penyesuaian kolom tabel berdasarkan filter di laman Rekapitulasi Penjualan material (Superadmin)
+
+- AC-R17.01 — [MRTM] Kolom tabel yang ditampilkan berdasarkan jumlah nilai pada filter Nama Pelanggan, Jenis Kendaraan, dan Nama Material
+
+### US-R18 — Mengelola pilihan pada dropdown filter di laman Rekapitulasi Penjualan material (Superadmin)
+
+- AC-R18.01 — Membuka dropdown Nama Pelanggan setelah lebih dari satu opsi dipilih
+- AC-R18.02 — Membatalkan salah satu opsi Nama Pelanggan yang sudah dipilih
+- AC-R18.03 — Membuka dropdown Nama Pelanggan setelah hanya satu opsi dipilih
+- AC-R18.04 — Membatalkan satu-satunya opsi Nama Pelanggan yang dipilih
+- AC-R18.05 — Memilih semua pelanggan
+- AC-R18.06 — Mendapat hasil pencarian partial match / substring search pada dropdown Nama Material
+
+### US-R19 — Mengakses laman Rekapitulasi Penjualan jasa angkut (Superadmin)
+
+- AC-R19.01 — mengakses laman Rekapitulasi Penjualan jasa angkut, data belum semua muncul
+- AC-R19.02 — mengakses laman Rekapitulasi Penjualan jasa angkut, data sudah semua muncul
+- AC-R19.03 — melihat data SPK berstatus done pada tabel Rekapitulasi Penjualan
+- AC-R19.04 — melihat tanggal SPK
+- AC-R19.05 — melihat data yang masih kosong
+- AC-R19.06 — melihat nama pelanggan
+
+### US-R20 — Filter data di laman Rekapitulasi Penjualan jasa angkut (Superadmin)
+
+- AC-R20.01 — Menyaring data berdasarkan satu Nama Pemasok
+- AC-R20.02 — Menyaring data berdasarkan beberapa Nama Pemasok
+- AC-R20.03 — Mengubah rentang Tanggal kustom yang valid
+- AC-R20.04 — Menyaring berurutan hingga semua filter terisi satu nilai
+- AC-R20.05 — Menyaring data berdasarkan Jenis Kendaraan (hasil terfilter di kolom NOPOL)
+- AC-R20.06 — Baris TOTAL dihitung ulang berdasarkan data hasil filter
+
+### US-R21 — Validasi rentang tanggal di laman Rekapitulasi Penjualan jasa angkut (Superadmin)
+
+- AC-R21.01 — mengakses filter Date Picker
+- AC-R21.02 — tidak bisa memilih tanggal yang sudah lebih dari dua bulan
+- AC-R21.03 — Rentang Tanggal tepat 62 hari (batas maksimum) diterima
+- AC-R21.04 — Rentang Tanggal 1 hari (tanggal awal sama dengan tanggal akhir) diterima
+- AC-R21.05 — Tanggal akhir lebih awal dari tanggal awal
+- AC-R21.06 — Rentang Tanggal tanpa data transaksi
+
+### US-R22 — Filter bertingkat (cascading) di laman Rekapitulasi Penjualan jasa angkut (Superadmin)
+
+- AC-R22.01 — Mengubah Tanggal mereset filter Nama Pemasok, Lokasi Asal, Lokasi Tujuan, dan Jenis Kendaraan
+- AC-R22.02 — Mengubah Nama Pelanggan mereset filter Lokasi Asal, Lokasi Tujuan, dan Jenis Kendaraan
+- AC-R22.03 — Mengubah Lokasi Asal mereset filter Lokasi Tujuan
+- AC-R22.04 — Lokasi Asal tidak dapat dipilih sebelum Nama Pelanggan dipilih
+- AC-R22.05 — Lokasi Tujuan tidak dapat dipilih sebelum Lokasi Asal dipilih
+- AC-R22.06 — [MRTM] Urutan pemilihan filter mengikuti aturan cascading (Tanggal, Nama Pelanggan, Lokasi Asal, Lokasi Tujuan, Jenis Kendaraan)
+- AC-R22.07 — Jenis Kendaraan tidak dapat dipilih sebelum Lokasi Tujuan dipilih
+- AC-R22.08 — Jenis Kuantitas tidak dapat dipilih sebelum Jenis Kendaraan dipilih
+
+### US-R23 — Penyesuaian kolom tabel berdasarkan filter di laman Rekapitulasi Penjualan jasa angkut (Superadmin)
+
+- AC-R23.01 — [MRTM] Kolom tabel yang disembunyikan berdasarkan jumlah nilai pada filter Nama Pelanggan, Lokasi Asal, dan Lokasi Tujuan
+- AC-R23.02 — menghilangkan kolom kuantitas unloading
+- AC-R23.03 — menghilangkan kolom kuantitas loading
+- AC-R23.04 — melihat kembali semua kolom kuantitas
+
+### US-R24 — Mengelola pilihan pada dropdown filter di laman Rekapitulasi Penjualan jasa angkut (Superadmin)
+
+- AC-R24.01 — Membuka dropdown Nama Pelanggan setelah lebih dari satu opsi dipilih
+- AC-R24.02 — Membatalkan salah satu opsi Nama Pelanggan yang sudah dipilih
+- AC-R24.03 — Membuka dropdown Nama Pelanggan setelah hanya satu opsi dipilih
+- AC-R24.04 — Membatalkan satu-satunya opsi Nama Pelanggan yang dipilih
+- AC-R24.05 — Memilih semua pelanggan
+- AC-R24.06 — Mendapat hasil pencarian partial match / substring search pada dropdown Lokasi Asal
+- AC-R24.07 — hanya bisa memilih satu nilai pada filter Jenis Kuantitas
+
+### US-R25 — Mengakses laman Rekapitulasi Uang jalan (Superadmin)
+
+- AC-R25.01 — mengakses laman Rekapitulasi uang jalan, data belum semua muncul
+- AC-R25.02 — mengakses laman Rekapitulasi Uang Jalan, data sudah semua muncul
+- AC-R25.03 — melihat data SPK berstatus done pada tabel Rekapitulasi Penjualan
+- AC-R25.04 — melihat tanggal SPK
+
+### US-R26 — Filter data di laman Rekapitulasi Uang jalan (Superadmin)
+
+- AC-R26.01 — Menyaring data berdasarkan satu Nama Sopir
+- AC-R26.02 — Menyaring data berdasarkan beberapa Nama Sopir
+- AC-R26.03 — Mengubah rentang Tanggal kustom yang valid
+- AC-R26.04 — Menyaring berurutan hingga semua filter terisi satu nilai
+- AC-R26.05 — Baris TOTAL dihitung ulang berdasarkan data hasil filter
+
+### US-R27 — Validasi rentang tanggal di laman Rekapitulasi Uang jalan (Superadmin)
+
+- AC-R27.01 — mengakses filter Date Picker
+- AC-R27.02 — tidak bisa memilih tanggal yang sudah lebih dari dua bulan
+- AC-R27.03 — Rentang Tanggal tepat 62 hari (batas maksimum) diterima
+- AC-R27.04 — Rentang Tanggal 1 hari (tanggal awal sama dengan tanggal akhir) diterima
+- AC-R27.05 — Tanggal akhir lebih awal dari tanggal awal
+- AC-R27.06 — Rentang Tanggal tanpa data transaksi
+
+### US-R28 — Filter bertingkat (cascading) di laman Rekapitulasi Uang jalan (Superadmin)
+
+- AC-R28.01 — Mengubah Tanggal mereset filter Nama Sopir, Lokasi Asal, Lokasi Tujuan, dan Jenis Kendaraan
+- AC-R28.02 — Mengubah Nama Sopir mereset filter Lokasi Asal, Lokasi Tujuan, dan Jenis Kendaraan
+- AC-R28.03 — Mengubah Lokasi Asal mereset filter Lokasi Tujuan
+- AC-R28.04 — Lokasi Asal tidak dapat dipilih sebelum Nama Sopir dipilih
+- AC-R28.05 — Lokasi Tujuan tidak dapat dipilih sebelum Lokasi Asal dipilih
+- AC-R28.06 — [MRTM] Urutan pemilihan filter mengikuti aturan cascading (Tanggal, Nama Sopir, Lokasi Asal, Lokasi Tujuan)
+- AC-R28.07 — Jenis Kendaraan tidak dapat dipilih sebelum Nama Sopir dipilih
+
+### US-R29 — Penyesuaian kolom tabel berdasarkan filter di laman Rekapitulasi Uang jalan (Superadmin)
+
+- AC-R29.01 — [MRTM] Kolom tabel yang disembunyikan berdasarkan jumlah nilai pada filter Nama Sopir, Jenis Kendaraan, Lokasi Asal, dan Lokasi Tujuan
+
+### US-R30 — Mengelola pilihan pada dropdown filter di laman Rekapitulasi Uang jalan (Superadmin)
+
+- AC-R30.01 — Membuka dropdown Nama Sopir setelah lebih dari satu opsi dipilih
+- AC-R30.02 — Membatalkan salah satu opsi Nama Sopir yang sudah dipilih
+- AC-R30.03 — Membuka dropdown Nama Sopir setelah hanya satu opsi dipilih
+- AC-R30.04 — Membatalkan satu-satunya opsi Nama Sopir yang dipilih
+- AC-R30.05 — Memilih semua sopir
+- AC-R30.06 — Mendapat hasil pencarian partial match / substring search pada dropdown Lokasi Asal
+
+### US-R31 — Mengurutkan tabel berdasarkan kolom (Superadmin)
+
+### US-R32 — Export ke format xlsx (Superadmin)
+
+- AC-R32.01 — mencoba export laporan ke format Excel, belum semua muncul
+- AC-R32.02 — export laporan 'Rekapitulasi Penjualan Material', data sudah semua muncul
+- AC-R32.03 — export laporan 'Rekapitulasi Pembelian Material', data sudah semua muncul
+- AC-R32.04 — export laporan 'Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal', data sudah semua muncul
+- AC-R32.05 — export laporan dengan ada filter aktif
+- AC-R32.06 — export laporan dengan pagination
