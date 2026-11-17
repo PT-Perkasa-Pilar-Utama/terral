@@ -1,0 +1,1 @@
+ALTER TABLE "work_order_volumes" DROP COLUMN "completion_date";

@@ -608,7 +608,6 @@ describe("updateService validations and execution", () => {
         ...BASE_WORK_ORDER,
         status: "done",
         volume: {
-          completionDate: "2026-01-11",
           volumeUnit: "ton",
           densityTons: "1.400",
           densityM3: "1.000",
@@ -625,7 +624,6 @@ describe("updateService validations and execution", () => {
         workOrderId: "wo-uuid",
         payload: {
           volume: {
-            completion_date: "2026-01-12",
             volume_unit: "ton",
             density_tons: 1.5,
             density_m3: 1,

@@ -5,10 +5,8 @@ import type { JSX } from "react";
 import type { UseFormReturn } from "react-hook-form";
 import { Save, Loader2 } from "lucide-react";
 import Button from "@/components/button";
-import { Input } from "@/components/input";
-import { formatDisplayDateIndo } from "@/lib/utils";
 import type { VolumeFormValues, ComputedVolumes } from "./use-volume-form";
-import { ReadOnlyCell, RowActionToggle, SpacerRow, VolumeRow } from "./volume-form-components";
+import { ReadOnlyCell, SpacerRow, VolumeRow } from "./volume-form-components";
 
 export type SectionTwoVolumeFormProps = {
   form: UseFormReturn<VolumeFormValues>;
@@ -49,41 +47,6 @@ export function SectionTwoVolumeForm({
         <div className="border-y border-gray-200 overflow-hidden min-w-175">
           <table className="w-full min-w-175 text-xs md:text-sm text-left table-fixed">
             <tbody className="divide-y divide-gray-200">
-              <tr className="divide-x divide-gray-200">
-                <td className="px-6 py-3 text-gray-600 w-[30%]">Tanggal Selesai</td>
-                <td className="px-6 py-3 w-[30%]">
-                  {isRowUnlocked("completion_date") ? (
-                    <Input
-                      type="date"
-                      className="border-0! p-0! ring-0! shadow-none! focus:ring-0! w-full text-gray-900 bg-transparent"
-                      error={form.formState.errors.completion_date?.message}
-                      {...form.register("completion_date")}
-                    />
-                  ) : (
-                    <ReadOnlyCell
-                      value={
-                        form.getValues("completion_date")
-                          ? formatDisplayDateIndo(form.getValues("completion_date"))
-                          : "-"
-                      }
-                    />
-                  )}
-                </td>
-                <td className="p-0 align-top w-[33%] bg-white">
-                  <div className="flex items-center w-full h-full">
-                    <div className="flex-1"></div>
-                    {isEditDoneMode && (
-                      <RowActionToggle
-                        isUnlocked={unlockedRows.has("completion_date")}
-                        onClick={() => toggleRow("completion_date")}
-                      />
-                    )}
-                  </div>
-                </td>
-              </tr>
-
-              <SpacerRow />
-
               <tr className="divide-x divide-gray-200">
                 <td className="px-6 py-3 text-gray-600 w-[33%]">Unit Satuan Angkut</td>
                 <td className="px-6 py-3 text-gray-600 w-[33%]">Tonase (Ton)</td>

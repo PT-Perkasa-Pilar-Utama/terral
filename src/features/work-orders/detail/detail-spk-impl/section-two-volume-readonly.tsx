@@ -1,7 +1,6 @@
 "use client";
 
 import type { JSX } from "react";
-import { formatDisplayDateIndo } from "@/lib/utils";
 import type { WorkOrderDetail } from "@/modules/work-orders/work-orders.schema";
 
 export type SectionTwoVolumeReadOnlyProps = {
@@ -25,14 +24,6 @@ export function SectionTwoVolumeReadOnly({ volume }: SectionTwoVolumeReadOnlyPro
         <div className="border-y border-gray-200 overflow-hidden min-w-175">
           <table className="w-full min-w-175 text-xs md:text-sm text-left table-fixed">
             <tbody className="divide-y divide-gray-200">
-              <tr className="divide-x divide-gray-200">
-                <td className="px-6 py-3 text-gray-600 w-1/3">Tanggal Selesai</td>
-                <td className="px-6 py-3 w-1/3 text-gray-900">
-                  {formatDisplayDateIndo(volume.completion_date)}
-                </td>
-                <td className="px-6 py-3 w-1/3 bg-white"></td>
-              </tr>
-
               <tr className="divide-x divide-gray-200">
                 <td className="px-6 py-3 text-gray-600">Unit Satuan Angkut</td>
                 <td className="px-6 py-3 text-gray-600">Tonase (Ton)</td>

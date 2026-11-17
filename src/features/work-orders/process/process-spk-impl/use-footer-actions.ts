@@ -107,7 +107,6 @@ export function useFooterActions({
       mode === "edit_done"
         ? await processSpkApi.editSubmit(workOrderId, {
             volume: {
-              completion_date: formValues.completion_date,
               volume_unit: formValues.volume_unit ?? "ton",
               density_tons: formValues.density_tons,
               density_m3: formValues.density_m3,
@@ -117,7 +116,6 @@ export function useFooterActions({
           })
         : await processSpkApi.processSubmit(workOrderId, {
             volume: {
-              completion_date: formValues.completion_date,
               volume_unit: formValues.volume_unit ?? "ton",
               density_tons: formValues.density_tons,
               density_m3: formValues.density_m3,

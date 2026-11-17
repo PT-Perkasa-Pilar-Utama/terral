@@ -105,7 +105,6 @@ export const workOrderVolumes = pgTable(
     workOrderId: uuid("work_order_id")
       .notNull()
       .references(() => workOrders.id, { onDelete: "cascade" }),
-    completionDate: date("completion_date").notNull(),
     volumeUnit: varchar("volume_unit", { length: 10 }).notNull(),
     densityTons: numeric("density_tons", { precision: 6, scale: 3 }).notNull(),
     densityM3: numeric("density_m3", { precision: 6, scale: 3 }).notNull(),

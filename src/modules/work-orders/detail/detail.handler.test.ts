@@ -126,7 +126,6 @@ const MOCK_DB_ROW: WorkOrderDetailRepositoryRow = {
     redeemedAt: null,
   },
   volume: {
-    completionDate: "2026-01-11",
     volumeUnit: "ton",
     densityTons: "1.400",
     densityM3: "1.000",

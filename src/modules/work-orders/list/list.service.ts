@@ -24,7 +24,6 @@ export async function listService(query: WorkOrderListQuery): Promise<WorkOrderL
       order_type: row.order_type ?? "",
       vehicle_type: row.vehicle_type ?? "",
       order_date: row.order_date ?? "",
-      completion_date: row.completion_date,
       material:
         row.material && row.material.id
           ? {

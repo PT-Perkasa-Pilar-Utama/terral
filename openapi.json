@@ -3782,10 +3782,6 @@
           "volume": {
             "type": "object",
             "properties": {
-              "completion_date": {
-                "type": "string",
-                "format": "date"
-              },
               "volume_unit": {
                 "type": "string",
                 "enum": [
@@ -3815,7 +3811,6 @@
               }
             },
             "required": [
-              "completion_date",
               "volume_unit",
               "density_tons",
               "density_m3",
@@ -3834,10 +3829,6 @@
           "volume": {
             "type": "object",
             "properties": {
-              "completion_date": {
-                "type": "string",
-                "format": "date"
-              },
               "volume_unit": {
                 "type": "string",
                 "enum": [
@@ -3867,7 +3858,6 @@
               }
             },
             "required": [
-              "completion_date",
               "volume_unit",
               "density_tons",
               "density_m3",
@@ -7378,9 +7368,6 @@
       "volumeEmbedSchema": {
         "type": "object",
         "properties": {
-          "completion_date": {
-            "$ref": "#/components/schemas/isoDate"
-          },
           "volume_unit": {
             "type": "string"
           },
@@ -7410,7 +7397,6 @@
           }
         },
         "required": [
-          "completion_date",
           "volume_unit",
           "density_tons",
           "density_m3",
@@ -7978,13 +7964,6 @@
           "order_date": {
             "$ref": "#/components/schemas/isoDate"
           },
-          "completion_date": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/isoDate"
-              }
-            ]
-          },
           "material": {
             "type": "object",
             "properties": {
@@ -8068,7 +8047,6 @@
           "order_type",
           "vehicle_type",
           "order_date",
-          "completion_date",
           "material",
           "plate_number",
           "status",
@@ -8286,9 +8264,6 @@
           "volume": {
             "type": "object",
             "properties": {
-              "completion_date": {
-                "type": "string"
-              },
               "volume_unit": {
                 "type": "string",
                 "enum": [
@@ -8318,7 +8293,6 @@
               }
             },
             "required": [
-              "completion_date",
               "volume_unit",
               "density_tons",
               "density_m3",
