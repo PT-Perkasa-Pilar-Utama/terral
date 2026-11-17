@@ -78,6 +78,22 @@ export const workOrders = pgTable(
       .where(sql`${t.deliveryOrderNumber} IS NOT NULL`),
     statusCreatedIx: index("ix_work_orders_status_created_at").on(t.status, t.createdAt.desc()),
     statusOrderDateIx: index("ix_work_orders_status_order_date").on(t.status, t.orderDate),
+    workOrderNumberTrgmIx: index("ix_work_orders_work_order_number_trgm").using(
+      "gin",
+      t.workOrderNumber.op("gin_trgm_ops"),
+    ),
+    displayNumberTrgmIx: index("ix_work_orders_display_number_trgm").using(
+      "gin",
+      t.displayNumber.op("gin_trgm_ops"),
+    ),
+    deliveryNoteNumberTrgmIx: index("ix_work_orders_delivery_note_number_trgm").using(
+      "gin",
+      t.deliveryNoteNumber.op("gin_trgm_ops"),
+    ),
+    deliveryOrderNumberTrgmIx: index("ix_work_orders_delivery_order_number_trgm").using(
+      "gin",
+      t.deliveryOrderNumber.op("gin_trgm_ops"),
+    ),
   }),
 );
 
