@@ -92,6 +92,13 @@
       "when": 1794906802338,
       "tag": "0012_add_pg_trgm_gin_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1794974939598,
+      "tag": "0013_drop_completion_date",
+      "breakpoints": true
     }
   ]
 }

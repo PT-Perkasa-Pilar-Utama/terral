@@ -1,12 +1,5 @@
 import { db } from "@/db/client";
-import {
-  workOrders,
-  vouchers,
-  customers,
-  vehicles,
-  materials,
-  workOrderVolumes,
-} from "@/db/schema";
+import { workOrders, vouchers, customers, vehicles, materials } from "@/db/schema";
 import { eq, and, or, ilike, count, desc, asc, gte, lte, sql, ne } from "drizzle-orm";
 
 import type { Tx, QueryClient } from "./types";
@@ -37,7 +30,6 @@ export type WorkOrderSearchResultRow = {
   order_type: string | null;
   vehicle_type: string | null;
   order_date: string | null;
-  completion_date: string | null;
   material: {
     id: string | null;
     name: string | null;
@@ -146,7 +138,6 @@ export async function findWorkOrders(
       order_type: workOrders.orderType,
       vehicle_type: workOrders.vehicleType,
       order_date: workOrders.orderDate,
-      completion_date: workOrderVolumes.completionDate,
       material: {
         id: materials.id,
         name: materials.name,
@@ -166,7 +157,6 @@ export async function findWorkOrders(
     .innerJoin(customers, eq(workOrders.customerId, customers.id))
     .innerJoin(vehicles, eq(workOrders.vehicleId, vehicles.id))
     .leftJoin(materials, eq(workOrders.materialId, materials.id))
-    .leftJoin(workOrderVolumes, eq(workOrders.id, workOrderVolumes.workOrderId))
     .leftJoin(primaryVouchers, eq(workOrders.id, primaryVouchers.workOrderId))
     .leftJoin(additionalVouchers, eq(workOrders.id, additionalVouchers.workOrderId))
     .where(whereClause)

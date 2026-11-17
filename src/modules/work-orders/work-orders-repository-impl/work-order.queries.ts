@@ -160,7 +160,6 @@ export async function findWorkOrderDetailById(
         redeemedAt: additionalVoucher.redeemedAt,
       },
       volume: {
-        completionDate: workOrderVolumes.completionDate,
         volumeUnit: workOrderVolumes.volumeUnit,
         densityTons: workOrderVolumes.densityTons,
         densityM3: workOrderVolumes.densityM3,
@@ -268,9 +267,8 @@ export async function findWorkOrderDetailById(
           }
         : null,
     volume:
-      row.volume && row.volume.completionDate
+      row.volume && row.volume.volumeUnit
         ? {
-            completionDate: row.volume.completionDate,
             volumeUnit: row.volume.volumeUnit,
             densityTons: row.volume.densityTons,
             densityM3: row.volume.densityM3,

@@ -62,7 +62,6 @@ export async function detailService(workOrderId: string): Promise<WorkOrderDetai
   const vol = row.volume;
   const volumeData = vol
     ? {
-        completion_date: vol.completionDate ?? "",
         volume_unit: vol.volumeUnit ?? "",
         density_tons: parseFloat(vol.densityTons ?? "0"),
         density_m3: parseFloat(vol.densityM3 ?? "0"),

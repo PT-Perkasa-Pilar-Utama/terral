@@ -34,10 +34,17 @@ function FileIcon(): JSX.Element {
   );
 }
 
-function CardLabel({ children }: { children: string }): JSX.Element {
+function CardLabel({
+  children,
+  isRequired,
+}: {
+  children: string;
+  isRequired?: boolean;
+}): JSX.Element {
   return (
     <span className="mt-2 text-sm font-semibold text-gray-800 text-center leading-tight">
       {children}
+      {isRequired && <span className="text-red-500 ml-0.5">*</span>}
     </span>
   );
 }
@@ -82,7 +89,7 @@ function MandatoryCard({
   return (
     <div className={CARD_STYLE}>
       <FileIcon />
-      <CardLabel>{label}</CardLabel>
+      <CardLabel isRequired={true}>{label}</CardLabel>
       <CardFileName name={fileName} />
 
       <input

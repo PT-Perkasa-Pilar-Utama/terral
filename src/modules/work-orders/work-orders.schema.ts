@@ -33,7 +33,6 @@ export const workOrderListItemSchema = z.object({
   order_type: z.enum(["trucking_material", "trucking_only"]),
   vehicle_type: z.enum(["internal", "external"]),
   order_date: isoDate,
-  completion_date: isoDate.nullable(),
   material: z
     .object({
       id: z.string().uuid(),
@@ -75,7 +74,6 @@ export const additionalVoucherEmbedSchema = z.object({
 });
 
 export const volumeEmbedSchema = z.object({
-  completion_date: isoDate,
   volume_unit: z.string(),
   density_tons: z.number(),
   density_m3: z.number(),
@@ -167,7 +165,6 @@ export const workOrderPatchSchema = z
     travel_allowance_amount: z.number().int().nonnegative(),
     additional_travel_allowance_amount: z.number().int().nonnegative(),
     volume: z.object({
-      completion_date: z.string(),
       volume_unit: z.enum(["ton", "m3"]),
       density_tons: z.number().positive(),
       density_m3: z.number().positive(),

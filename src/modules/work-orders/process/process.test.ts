@@ -103,7 +103,6 @@ describe("processService", () => {
     actorId: "actor-uuid",
     ipAddress: "127.0.0.1",
     volume: {
-      completion_date: "2026-01-11",
       volume_unit: "ton" as const,
       density_tons: 1.4,
       density_m3: 1,
@@ -168,7 +167,6 @@ describe("processService", () => {
     // Conversion verification (35 / 1.4 = 25; 34 / 1.4 = 24.286; diff = 1; diff/density = 0.714)
     expect(mockVolumeInserted).toEqual({
       workOrderId: "wo-uuid-123",
-      completionDate: "2026-01-11",
       volumeUnit: "ton",
       densityTons: "1.4",
       densityM3: "1",

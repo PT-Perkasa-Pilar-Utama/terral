@@ -55,7 +55,6 @@ const mockItem = {
   order_type: "trucking_material" as const,
   vehicle_type: "internal" as const,
   order_date: "2026-01-10",
-  completion_date: null,
   material: {
     id: "cd1a4e10-2c8b-4a01-9a0d-1d2f00000002",
     name: "Screening Item B",

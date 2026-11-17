@@ -48,7 +48,6 @@ export const MOCK_RESPONSE: WorkOrderListResponse = {
       order_type: "trucking_material",
       vehicle_type: "internal",
       order_date: "2026-01-10",
-      completion_date: null,
       material: {
         id: "11112222-3333-4444-5555-666677770018",
         name: "Screening Item B",

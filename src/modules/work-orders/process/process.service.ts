@@ -73,7 +73,6 @@ export async function processService(
     await insertWorkOrderVolume(
       {
         workOrderId,
-        completionDate: volume.completion_date,
         volumeUnit: volume.volume_unit,
         densityTons: volume.density_tons.toString(),
         densityM3: volume.density_m3.toString(),
