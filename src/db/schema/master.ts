@@ -8,6 +8,7 @@ import {
   boolean,
   numeric,
   uniqueIndex,
+  index,
   integer,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
@@ -88,6 +89,7 @@ export const customers = pgTable(
   },
   (t) => ({
     codeUx: uniqueIndex("ux_customers_code").on(t.code),
+    nameTrgmIx: index("ix_customers_name_trgm").using("gin", t.name.op("gin_trgm_ops")),
   }),
 );
 
@@ -126,6 +128,7 @@ export const locations = pgTable(
   (t) => ({
     codeUx: uniqueIndex("ux_locations_code").on(t.code),
     nameUx: uniqueIndex("ux_locations_name").on(t.name),
+    nameTrgmIx: index("ix_locations_name_trgm").using("gin", t.name.op("gin_trgm_ops")),
   }),
 );
 
@@ -151,6 +154,10 @@ export const vehicles = pgTable(
   },
   (t) => ({
     plateUx: uniqueIndex("ux_vehicles_plate").on(t.plateNumber),
+    plateNumberTrgmIx: index("ix_vehicles_plate_number_trgm").using(
+      "gin",
+      sql`replace(${t.plateNumber}, ' ', '') gin_trgm_ops`,
+    ),
   }),
 );
 
@@ -171,6 +178,7 @@ export const drivers = pgTable(
   (t) => ({
     codeUx: uniqueIndex("ux_drivers_code").on(t.code),
     nameUx: uniqueIndex("ux_drivers_name").on(t.name),
+    nameTrgmIx: index("ix_drivers_name_trgm").using("gin", t.name.op("gin_trgm_ops")),
   }),
 );
 
