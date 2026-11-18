@@ -7885,6 +7885,13 @@
               }
             ]
           },
+          "submitted_at": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/isoTimestamp"
+              }
+            ]
+          },
           "completed_at": {
             "allOf": [
               {
@@ -7923,6 +7930,7 @@
           "total_redeemed_amount",
           "created_at",
           "updated_at",
+          "submitted_at",
           "completed_at"
         ]
       },
@@ -8039,6 +8047,13 @@
               }
             ]
           },
+          "submitted_at": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/isoTimestamp"
+              }
+            ]
+          },
           "completed_at": {
             "allOf": [
               {
@@ -8066,6 +8081,7 @@
           "additional_voucher_status",
           "created_at",
           "updated_at",
+          "submitted_at",
           "completed_at"
         ]
       },

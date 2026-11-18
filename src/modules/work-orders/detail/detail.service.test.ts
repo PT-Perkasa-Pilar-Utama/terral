@@ -92,6 +92,7 @@ const MOCK_DB_ROW: WorkOrderDetailRepositoryRow = {
   travelAllowanceAmount: "500000.00",
   createdAt: new Date("2026-01-10T09:15:00Z"),
   updatedAt: new Date("2026-01-11T16:20:00Z"),
+  submittedAt: new Date("2026-01-11T16:20:00Z"),
   completedAt: new Date("2026-01-11T16:20:00Z"),
   customer: {
     id: "customer-uuid",
@@ -331,6 +332,7 @@ describe("detailService", () => {
       total_redeemed_amount: 500000,
       created_at: new Date("2026-01-10T09:15:00Z").toISOString(),
       updated_at: new Date("2026-01-11T16:20:00Z").toISOString(),
+      submitted_at: new Date("2026-01-11T16:20:00Z").toISOString(),
       completed_at: new Date("2026-01-11T16:20:00Z").toISOString(),
     });
   });

@@ -158,6 +158,7 @@ export async function detailService(workOrderId: string): Promise<WorkOrderDetai
     total_travel_allowance_amount: totalTravelAllowance,
     created_at: row.createdAt.toISOString(),
     updated_at: toIsoString(row.updatedAt),
+    submitted_at: toIsoString(row.submittedAt),
     completed_at: toIsoString(row.completedAt),
     primary_voucher: primaryVoucherData,
     additional_voucher: additionalVoucherData,
