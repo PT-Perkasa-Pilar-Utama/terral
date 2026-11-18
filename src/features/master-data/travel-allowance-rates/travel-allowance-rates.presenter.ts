@@ -9,6 +9,8 @@ import type {
   TravelAllowanceRateCreate,
 } from "@/modules/master-data/master-data.schema";
 import { useMasterDataError } from "@/hooks/use-master-data-error";
+import { useNotifications } from "@/contexts/notification-context";
+import { notifyImportError } from "@/lib/notification-helpers";
 
 export type TravelAllowanceRatesPresenterReturn = {
   data: TravelAllowanceRate[];
@@ -52,6 +54,7 @@ export function useTravelAllowanceRatesPresenter(): TravelAllowanceRatesPresente
   const [data, setData] = useState<TravelAllowanceRate[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [totalCount, setTotalCount] = useState(0);
+  const { addNotification } = useNotifications();
 
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
@@ -192,6 +195,7 @@ export function useTravelAllowanceRatesPresenter(): TravelAllowanceRatesPresente
       if (result.error.code === "VALIDATION_ERROR") {
         toast?.error(`File gagal tersimpan. ${result.error.message}`, 10000);
       } else if (result.error.code === "INVALID_IMPORT_DATA") {
+        notifyImportError(addNotification, "Uang Jalan", result.error.details);
         const message = formatImportValidationError(result.error.details);
         toast?.error(message, 10000);
       } else if (

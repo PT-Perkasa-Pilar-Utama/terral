@@ -6,6 +6,8 @@ import { ToastContext } from "@/components/toast";
 import { downloadBlob, validateExcelFile, formatImportValidationError } from "@/lib/excel-helpers";
 import type { Material, MaterialCreate } from "@/modules/master-data/master-data.schema";
 import { useMasterDataError } from "@/hooks/use-master-data-error";
+import { useNotifications } from "@/contexts/notification-context";
+import { notifyImportError } from "@/lib/notification-helpers";
 
 export type MaterialsPresenterReturn = {
   data: Material[];
@@ -50,6 +52,7 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
   const [data, setData] = useState<Material[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [totalCount, setTotalCount] = useState(0);
+  const { addNotification } = useNotifications();
 
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
@@ -198,6 +201,7 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
       if (result.error.code === "VALIDATION_ERROR") {
         toast?.error(`File gagal tersimpan. ${result.error.message}`, 10000);
       } else if (result.error.code === "INVALID_IMPORT_DATA") {
+        notifyImportError(addNotification, "Barang dan Jasa", result.error.details);
         const message = formatImportValidationError(result.error.details, {
           code: "Kode",
           name: "Nama Barang/Jasa",

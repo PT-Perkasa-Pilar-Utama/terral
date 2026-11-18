@@ -6,6 +6,8 @@ import { ToastContext } from "@/components/toast";
 import { downloadBlob, validateExcelFile, formatImportValidationError } from "@/lib/excel-helpers";
 import type { Driver, DriverCreate } from "@/modules/master-data/master-data.schema";
 import { useMasterDataError } from "@/hooks/use-master-data-error";
+import { useNotifications } from "@/contexts/notification-context";
+import { notifyImportError } from "@/lib/notification-helpers";
 
 export type DriversPresenterReturn = {
   data: Driver[];
@@ -49,6 +51,7 @@ export function useDriversPresenter(): DriversPresenterReturn {
   const [data, setData] = useState<Driver[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [totalCount, setTotalCount] = useState(0);
+  const { addNotification } = useNotifications();
 
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
@@ -185,6 +188,7 @@ export function useDriversPresenter(): DriversPresenterReturn {
       if (result.error.code === "VALIDATION_ERROR") {
         toast?.error(`File gagal tersimpan. ${result.error.message}`, 10000);
       } else if (result.error.code === "INVALID_IMPORT_DATA") {
+        notifyImportError(addNotification, "Sopir", result.error.details);
         const message = formatImportValidationError(result.error.details, {
           code: "Kode ID Sopir",
           name: "Nama Sopir",
