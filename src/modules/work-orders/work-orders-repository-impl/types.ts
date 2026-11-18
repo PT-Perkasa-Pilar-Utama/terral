@@ -20,6 +20,7 @@ export type WorkOrderDetailRepositoryRow = {
   travelAllowanceAmount: string;
   createdAt: Date;
   updatedAt: Date | null;
+  submittedAt: Date | null;
   completedAt: Date | null;
   vehicleType: "internal" | "external";
   customer: {

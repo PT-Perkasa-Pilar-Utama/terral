@@ -49,6 +49,7 @@ export const workOrderListItemSchema = z.object({
   additional_voucher_id: z.string().uuid().nullable().optional(),
   created_at: isoTimestamp,
   updated_at: isoTimestamp.nullable(),
+  submitted_at: isoTimestamp.nullable(),
   completed_at: isoTimestamp.nullable(),
 });
 export type WorkOrderListItem = z.infer<typeof workOrderListItemSchema>;
@@ -144,6 +145,7 @@ export const workOrderDetailSchema = z.object({
   total_redeemed_amount: z.number().int().nonnegative(),
   created_at: isoTimestamp,
   updated_at: isoTimestamp.nullable(),
+  submitted_at: isoTimestamp.nullable(),
   completed_at: isoTimestamp.nullable(),
 });
 export type WorkOrderDetail = z.infer<typeof workOrderDetailSchema>;

@@ -67,6 +67,7 @@ const mockItem = {
   additional_voucher_status: null,
   created_at: new Date("2026-01-10T09:15:00+07:00"),
   updated_at: null,
+  submitted_at: null,
   completed_at: null,
 };
 
