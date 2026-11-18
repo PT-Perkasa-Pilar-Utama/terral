@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { apiFetch, setAccessToken } from "../lib/api-client";
 import { redirectToLogin } from "../lib/api-client-refresh";
 import { clearAllDraftsFor } from "../lib/local-draft";
+import { clearAllNotificationsFor } from "../lib/local-notifications";
 
 export type AuthUser = {
   id: string;
@@ -102,6 +103,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.JSX.E
   const logout = useCallback(async () => {
     if (user) {
       clearAllDraftsFor(user.id);
+      clearAllNotificationsFor(user.id);
     }
 
     try {

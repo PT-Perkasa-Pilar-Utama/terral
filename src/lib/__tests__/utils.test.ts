@@ -1,5 +1,5 @@
 import { describe, it, expect } from "bun:test";
-import { stripDeletedSuffix } from "../utils";
+import { formatRelativeTime, stripDeletedSuffix } from "../utils";
 
 describe("stripDeletedSuffix", () => {
   it("removes soft delete suffixes starting with _d_ followed by alphanumeric characters", () => {
@@ -20,4 +20,26 @@ describe("stripDeletedSuffix", () => {
     expect(stripDeletedSuffix(undefined)).toBe(undefined);
     expect(stripDeletedSuffix("")).toBe("");
   });
+});
+
+describe("formatRelativeTime", () => {
+  const now = new Date("2026-11-17T12:00:00.000Z");
+  const ago = (ms: number): string => new Date(now.getTime() - ms).toISOString();
+  const MIN = 60_000;
+  const HOUR = 60 * MIN;
+
+  it("returns Baru saja under a minute and for future timestamps", () => {
+    expect(formatRelativeTime(ago(30_000), now)).toBe("Baru saja");
+    expect(formatRelativeTime(ago(-5 * MIN), now)).toBe("Baru saja");
+  });
+  it("returns minutes", () => expect(formatRelativeTime(ago(5 * MIN), now)).toBe("5 mnt lalu"));
+  it("returns hours", () => expect(formatRelativeTime(ago(3 * HOUR), now)).toBe("3 jam lalu"));
+  it("returns Kemarin between 24 and 48 hours", () =>
+    expect(formatRelativeTime(ago(30 * HOUR), now)).toBe("Kemarin"));
+  it("returns days under a week", () =>
+    expect(formatRelativeTime(ago(72 * HOUR), now)).toBe("3 hari lalu"));
+  it("falls back to a date after a week", () =>
+    expect(formatRelativeTime(ago(10 * 24 * HOUR), now)).toMatch(/^\d{2}-\d{2}-\d{4}$/));
+  it("returns empty string for invalid input", () =>
+    expect(formatRelativeTime("not-a-date", now)).toBe(""));
 });

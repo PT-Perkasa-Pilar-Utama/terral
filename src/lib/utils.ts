@@ -64,3 +64,24 @@ export function stripDeletedSuffix(value: string | null | undefined): string | n
   if (!value) return value;
   return value.replace(/_d_[a-z0-9]+$/, "");
 }
+
+// Indonesian relative time for the notification dropdown. `now` is injectable
+// so tests do not depend on the wall clock.
+export function formatRelativeTime(isoStr: string, now: Date = new Date()): string {
+  const then = new Date(isoStr);
+  if (Number.isNaN(then.getTime())) return "";
+
+  const diffMs = now.getTime() - then.getTime();
+  const minutes = Math.floor(diffMs / 60_000);
+  if (minutes < 1) return "Baru saja"; // also covers small clock skew (future dates)
+  if (minutes < 60) return `${minutes} mnt lalu`;
+
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} jam lalu`;
+  if (hours < 48) return "Kemarin";
+
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days} hari lalu`;
+
+  return formatDate(isoStr, false);
+}

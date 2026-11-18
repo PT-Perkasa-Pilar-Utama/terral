@@ -7,6 +7,9 @@ import { downloadBlob, validateExcelFile, formatImportValidationError } from "@/
 import type { Category, CategoryCreate } from "@/modules/master-data/master-data.schema";
 import { useMasterDataError } from "@/hooks/use-master-data-error";
 import { CATEGORY_TYPE_LABELS } from "@terral/shared";
+import { useNotifications } from "@/contexts/notification-context";
+import { notifyImportError } from "@/lib/notification-helpers";
+
 export type CategoriesPresenterReturn = {
   data: Category[];
   isLoading: boolean;
@@ -49,6 +52,7 @@ export function useCategoriesPresenter(): CategoriesPresenterReturn {
   const [data, setData] = useState<Category[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [totalCount, setTotalCount] = useState(0);
+  const { addNotification } = useNotifications();
 
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
@@ -199,6 +203,7 @@ export function useCategoriesPresenter(): CategoriesPresenterReturn {
       if (result.error.code === "VALIDATION_ERROR") {
         toast?.error(`File gagal tersimpan. ${result.error.message}`, 10000);
       } else if (result.error.code === "INVALID_IMPORT_DATA") {
+        notifyImportError(addNotification, "Kategori", result.error.details);
         const message = formatImportValidationError(result.error.details, {
           name: "Nama Kategori",
           type: "Jenis Kategori",
