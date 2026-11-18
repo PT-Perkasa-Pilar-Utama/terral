@@ -2,6 +2,7 @@ import { db } from "@/db/client";
 import { customers, categories } from "@/db/schema";
 import type { CustomerRow } from "@/db/schema";
 import { eq, and, or, ilike, count, desc, getTableColumns, sql } from "drizzle-orm";
+import { tokenizeSearch } from "@/lib/utils";
 
 export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 export type QueryClient = typeof db | Tx;
@@ -26,14 +27,19 @@ export async function findCustomers(
   const client = tx ?? db;
   const conditions = [eq(customers.isActive, params.isActive)];
 
-  if (params.q) {
-    const orCond = or(
-      ilike(customers.code, `%${params.q}%`),
-      ilike(customers.name, `%${params.q}%`),
-      ilike(customers.inisial, `%${params.q}%`),
-      ilike(categories.name, `%${params.q}%`),
+  const tokens = tokenizeSearch(params.q);
+  if (tokens.length > 0) {
+    const tokenCond = and(
+      ...tokens.map((t) =>
+        or(
+          ilike(customers.code, `%${t}%`),
+          ilike(customers.name, `%${t}%`),
+          ilike(customers.inisial, `%${t}%`),
+          ilike(categories.name, `%${t}%`),
+        ),
+      ),
     );
-    if (orCond) conditions.push(orCond);
+    if (tokenCond) conditions.push(tokenCond);
   }
 
   const [totalRow] = await client

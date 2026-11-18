@@ -1,7 +1,7 @@
 import { db } from "@/db/client";
 import { vouchers, voucherRedemptions, workOrders, drivers, users } from "@/db/schema";
 import { eq, and, or, ilike, gte, lte, count, sum, inArray, desc, sql } from "drizzle-orm";
-import { stripDeletedSuffix } from "@/lib/utils";
+import { stripDeletedSuffix, tokenizeSearch } from "@/lib/utils";
 import type { Tx } from "./voucher-redeem.queries";
 
 export type GlobalRedemptionRow = {
@@ -32,12 +32,16 @@ export async function findGlobalVoucherRedemptions(
 
   if (params.q) {
     const strippedQ = params.q.replace(/^V-/i, "");
-    const orCond = or(
-      ilike(workOrders.workOrderNumber, `%${strippedQ}%`),
-      ilike(drivers.name, `%${params.q}%`),
-    );
-    if (orCond) {
-      conditions.push(orCond);
+    const tokens = tokenizeSearch(strippedQ);
+    if (tokens.length > 0) {
+      const tokenCond = and(
+        ...tokens.map((t) =>
+          or(ilike(workOrders.workOrderNumber, `%${t}%`), ilike(drivers.name, `%${t}%`)),
+        ),
+      );
+      if (tokenCond) {
+        conditions.push(tokenCond);
+      }
     }
   }
 
@@ -99,12 +103,16 @@ export async function countAndSumGlobalVoucherRedemptions(
 
   if (params.q) {
     const strippedQ = params.q.replace(/^V-/i, "");
-    const orCond = or(
-      ilike(workOrders.workOrderNumber, `%${strippedQ}%`),
-      ilike(drivers.name, `%${params.q}%`),
-    );
-    if (orCond) {
-      conditions.push(orCond);
+    const tokens = tokenizeSearch(strippedQ);
+    if (tokens.length > 0) {
+      const tokenCond = and(
+        ...tokens.map((t) =>
+          or(ilike(workOrders.workOrderNumber, `%${t}%`), ilike(drivers.name, `%${t}%`)),
+        ),
+      );
+      if (tokenCond) {
+        conditions.push(tokenCond);
+      }
     }
   }
 

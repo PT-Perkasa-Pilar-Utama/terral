@@ -1,5 +1,5 @@
 import { describe, it, expect } from "bun:test";
-import { formatRelativeTime, stripDeletedSuffix } from "../utils";
+import { formatRelativeTime, stripDeletedSuffix, tokenizeSearch } from "../utils";
 
 describe("stripDeletedSuffix", () => {
   it("removes soft delete suffixes starting with _d_ followed by alphanumeric characters", () => {
@@ -42,4 +42,39 @@ describe("formatRelativeTime", () => {
     expect(formatRelativeTime(ago(10 * 24 * HOUR), now)).toMatch(/^\d{2}-\d{2}-\d{4}$/));
   it("returns empty string for invalid input", () =>
     expect(formatRelativeTime("not-a-date", now)).toBe(""));
+});
+
+describe("tokenizeSearch", () => {
+  it("returns empty array for empty or whitespace-only strings", () => {
+    expect(tokenizeSearch("")).toEqual([]);
+    expect(tokenizeSearch("   ")).toEqual([]);
+    expect(tokenizeSearch("\t \n ")).toEqual([]);
+  });
+
+  it("splits query by spaces and lowercases each token", () => {
+    expect(tokenizeSearch("Budi Hino")).toEqual(["budi", "hino"]);
+    expect(tokenizeSearch("  KAYU   batu   Pasir  ")).toEqual(["kayu", "batu", "pasir"]);
+  });
+
+  it("caps token count at 10 by default", () => {
+    const input = "one two three four five six seven eight nine ten eleven twelve";
+    const tokens = tokenizeSearch(input);
+    expect(tokens).toHaveLength(10);
+    expect(tokens).toEqual([
+      "one",
+      "two",
+      "three",
+      "four",
+      "five",
+      "six",
+      "seven",
+      "eight",
+      "nine",
+      "ten",
+    ]);
+  });
+
+  it("respects custom maxTokens parameter", () => {
+    expect(tokenizeSearch("alpha beta gamma delta", 2)).toEqual(["alpha", "beta"]);
+  });
 });

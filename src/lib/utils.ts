@@ -85,3 +85,18 @@ export function formatRelativeTime(isoStr: string, now: Date = new Date()): stri
 
   return formatDate(isoStr, false);
 }
+
+/**
+ * Tokenize a search query by splitting on whitespace, lowercasing,
+ * discarding empty strings, and capping at maxTokens (default 10).
+ * Returns an empty array if query has no tokens.
+ */
+export function tokenizeSearch(query: string, maxTokens = 10): string[] {
+  if (!query) return [];
+  const trimmed = query.trim().toLowerCase();
+  if (!trimmed) return [];
+  return trimmed
+    .split(/\s+/)
+    .filter((token) => token.length > 0)
+    .slice(0, maxTokens);
+}

@@ -3,6 +3,7 @@ import { suppliers, categories } from "@/db/schema";
 import type { SupplierRow } from "@/db/schema";
 import { eq, and, or, ilike, count, desc, getTableColumns, sql } from "drizzle-orm";
 import type { QueryClient, Tx } from "../master-data.repository";
+import { tokenizeSearch } from "@/lib/utils";
 
 export type SupplierWithCategory = SupplierRow & { category: string };
 const supplierColumnsWithCategory = { ...getTableColumns(suppliers), category: categories.name };
@@ -19,14 +20,19 @@ export async function findSuppliers(
   const client = tx ?? db;
   const conditions = [eq(suppliers.isActive, params.isActive)];
 
-  if (params.q) {
-    const orCond = or(
-      ilike(suppliers.code, `%${params.q}%`),
-      ilike(suppliers.name, `%${params.q}%`),
-      ilike(suppliers.inisial, `%${params.q}%`),
-      ilike(categories.name, `%${params.q}%`),
+  const tokens = tokenizeSearch(params.q);
+  if (tokens.length > 0) {
+    const tokenCond = and(
+      ...tokens.map((t) =>
+        or(
+          ilike(suppliers.code, `%${t}%`),
+          ilike(suppliers.name, `%${t}%`),
+          ilike(suppliers.inisial, `%${t}%`),
+          ilike(categories.name, `%${t}%`),
+        ),
+      ),
     );
-    if (orCond) conditions.push(orCond);
+    if (tokenCond) conditions.push(tokenCond);
   }
 
   const [totalRow] = await client
