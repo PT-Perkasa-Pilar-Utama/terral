@@ -4,7 +4,6 @@ import { ArrowLeft, Save, Send, Printer, Loader2 } from "lucide-react";
 import Button from "@/components/button";
 
 export type SpkActionButtonsProps = {
-  savedOnce: boolean;
   sentOnce: boolean;
   canSave: boolean;
   canSend: boolean;
@@ -15,11 +14,11 @@ export type SpkActionButtonsProps = {
   onSave: () => void;
   onSend: () => void;
   onPrint: () => void;
+  onClear: () => void;
   onBack?: () => void;
 };
 
 export default function SpkActionButtons({
-  savedOnce,
   sentOnce,
   canSave,
   canSend,
@@ -30,6 +29,7 @@ export default function SpkActionButtons({
   onSave,
   onSend,
   onPrint,
+  onClear,
   onBack,
 }: SpkActionButtonsProps): JSX.Element {
   const router = useRouter();
@@ -41,9 +41,14 @@ export default function SpkActionButtons({
 
   return (
     <div className="flex flex-wrap items-center justify-end gap-2.5 mt-10 w-full">
-      {!sentOnce && !savedOnce && (
-        <Button type="button" variant="outline" onClick={handleBack}>
-          Batal
+      {!sentOnce && (
+        <Button
+          type="button"
+          variant="outline"
+          onClick={onClear}
+          disabled={isSaving || isSubmitting}
+        >
+          Clear
         </Button>
       )}
       {sentOnce && (

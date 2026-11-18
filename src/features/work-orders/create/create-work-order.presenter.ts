@@ -20,6 +20,8 @@ export function useCreateWorkOrderPresenter(): {
   handleSave: (e?: React.BaseSyntheticEvent) => Promise<void>;
   handleSend: (e?: React.BaseSyntheticEvent) => Promise<void>;
   handlePrint: () => void;
+  handleClear: () => void;
+  formKey: number;
   canSave: boolean;
   canSend: boolean;
   canPrint: boolean;
@@ -75,6 +77,8 @@ export function useCreateWorkOrderPresenter(): {
   const [isSaving, setIsSaving] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hasPrinted, setHasPrinted] = useState(false);
+  // Bumped by handleClear to remount the form fields (see handleClear).
+  const [formKey, setFormKey] = useState(0);
 
   useEffect(() => {
     const subscription = form.watch(() => {
@@ -232,6 +236,19 @@ export function useCreateWorkOrderPresenter(): {
     }
   };
 
+  // Clear drops both draft keys, the in-memory autocomplete labels, and resets
+  // the form without navigating. AutocompleteField keeps its text in internal
+  // state and only clears it when `value` becomes exactly "" while unfocused,
+  // which form.reset() does not produce, so bumping formKey remounts the fields.
+  const handleClear = (): void => {
+    clearDraft(draftKey);
+    clearDraft(labelsDraftKey);
+    setDraftLabels({});
+    form.reset(defaultFallback);
+    setSavedOnce(false);
+    setFormKey((prev) => prev + 1);
+  };
+
   const isValid = form.formState.isValid;
 
   const canSave = isValid && !savedOnce && !sentOnce;
@@ -246,6 +263,8 @@ export function useCreateWorkOrderPresenter(): {
     handleSave,
     handleSend,
     handlePrint,
+    handleClear,
+    formKey,
     canSave,
     canSend,
     canPrint,
