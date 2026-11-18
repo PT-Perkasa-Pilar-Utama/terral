@@ -45,6 +45,7 @@ export async function listService(query: WorkOrderListQuery): Promise<WorkOrderL
       additional_voucher_id: row.additional_voucher_id,
       created_at: (row.created_at ?? new Date()).toISOString(),
       updated_at: row.updated_at ? row.updated_at.toISOString() : null,
+      completed_at: row.completed_at ? row.completed_at.toISOString() : null,
     };
 
     return workOrderListItemSchema.parse(rawItem);

@@ -39,7 +39,7 @@ export default function ListTable({ data, isLoading, userRole }: ListTableProps)
         </TableCell>
         <TableCell>{formatDate(item.order_date)}</TableCell>
 
-        <TableCell>-</TableCell>
+        <TableCell>{item.completed_at ? formatDate(item.completed_at) : "-"}</TableCell>
 
         <TableCell>{item.material?.name || "-"}</TableCell>
 

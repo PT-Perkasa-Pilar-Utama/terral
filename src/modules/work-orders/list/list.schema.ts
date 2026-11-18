@@ -62,6 +62,7 @@ export const MOCK_RESPONSE: WorkOrderListResponse = {
       additional_voucher_id: null,
       created_at: "2026-01-10T09:15:00+07:00",
       updated_at: null,
+      completed_at: null,
     },
   ],
   meta: {

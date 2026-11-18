@@ -44,6 +44,7 @@ export type WorkOrderSearchResultRow = {
   additional_voucher_id: string | null;
   created_at: Date | null;
   updated_at: Date | null;
+  completed_at?: Date | null;
 };
 
 export async function findWorkOrders(
@@ -152,6 +153,7 @@ export async function findWorkOrders(
       additional_voucher_id: additionalVouchers.id,
       created_at: workOrders.createdAt,
       updated_at: sql<Date | null>`case when ${workOrders.updatedAt} = ${workOrders.createdAt} then null else ${workOrders.updatedAt} end`,
+      completed_at: workOrders.completedAt,
     })
     .from(workOrders)
     .innerJoin(customers, eq(workOrders.customerId, customers.id))
