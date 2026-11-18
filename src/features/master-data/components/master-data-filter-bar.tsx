@@ -11,10 +11,12 @@ export type MasterDataFilterBarProps = {
   setSearchQuery: (val: string) => void;
   onImport?: ((file: File) => void) | undefined;
   onExport?: (() => void) | undefined;
+  onDownloadTemplate?: (() => void) | undefined;
   onCreateClick: () => void;
   isSubmitting?: boolean | undefined;
   isImporting?: boolean | undefined;
   isExporting?: boolean | undefined;
+  isDownloadingTemplate?: boolean | undefined;
   itemName?: string | undefined;
   importLabel?: string | undefined;
   exportLabel?: string | undefined;
@@ -27,10 +29,12 @@ export default function MasterDataFilterBar({
   setSearchQuery,
   onImport,
   onExport,
+  onDownloadTemplate,
   onCreateClick,
   isSubmitting = false,
   isImporting = false,
   isExporting = false,
+  isDownloadingTemplate = false,
   itemName = "Data",
   importLabel,
   exportLabel,
@@ -70,6 +74,19 @@ export default function MasterDataFilterBar({
         </div>
 
         <div className="flex flex-col sm:flex-row items-center gap-3 w-full xl:w-auto">
+          {onDownloadTemplate && (
+            <Button
+              variant="outline"
+              onClick={onDownloadTemplate}
+              disabled={isSubmitting || isDownloadingTemplate}
+              title={isSubmitting || isDownloadingTemplate ? "Sedang memproses" : undefined}
+              className="w-full sm:w-auto whitespace-nowrap"
+            >
+              <Download size={16} />{" "}
+              {isDownloadingTemplate ? "Downloading..." : "Download Template"}
+            </Button>
+          )}
+
           {onExport && (
             <Button
               variant="outline"
