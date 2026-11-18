@@ -4,6 +4,7 @@ import type { JSX } from "react";
 import { Search, FilePlus } from "lucide-react";
 import { Input } from "@/components/input";
 import { LinkButton } from "@/components/button";
+import { AutocompleteField } from "@/components/forms/autocomplete-field";
 
 export type FilterBarProps = {
   searchQuery: string;
@@ -20,6 +21,13 @@ export type FilterBarProps = {
    * @default "Cari data SPK..."
    */
   placeholder?: string;
+  /**
+   * Done tab only. Renders the "Filter By: Pelanggan" autocomplete.
+   * @default false
+   */
+  showCustomerFilter?: boolean;
+  selectedCustomerId?: string | null;
+  onSelectedCustomerChange?: (id: string | null) => void;
 };
 
 export default function FilterBar({
@@ -31,6 +39,9 @@ export default function FilterBar({
   setDateTo,
   showCreateButton = false,
   placeholder = "Cari data SPK...",
+  showCustomerFilter = false,
+  selectedCustomerId = null,
+  onSelectedCustomerChange,
 }: FilterBarProps): JSX.Element {
   return (
     <div className="px-4 sm:px-6 flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-4">
@@ -47,6 +58,24 @@ export default function FilterBar({
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
+
+        {showCustomerFilter && (
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
+            <span className="font-medium text-sm text-gray-600 mr-1 whitespace-nowrap">
+              Filter By: Pelanggan
+            </span>
+            <div className="w-full sm:w-64">
+              <AutocompleteField
+                key="customer"
+                resource="customers"
+                displayKey="name"
+                placeholder="Pilih Pelanggan..."
+                value={selectedCustomerId}
+                onChange={(id) => onSelectedCustomerChange?.(id)}
+              />
+            </div>
+          </div>
+        )}
 
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 bg-gray-50 w-full lg:w-auto">
           <span className="font-medium text-sm text-gray-600 mr-1">Tanggal Order:</span>
