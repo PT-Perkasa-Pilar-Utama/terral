@@ -150,7 +150,7 @@ export async function insertMaterial(
     code: string;
     name: string;
     categoryId: string;
-    defaultUnit: "ton" | "m3" | "RIT";
+    defaultUnit: "ton" | "m3" | "RIT" | "";
   },
   tx: Tx,
 ): Promise<MaterialRow> {
@@ -180,7 +180,7 @@ export async function updateMaterial(
     code?: string;
     name?: string;
     categoryId?: string;
-    defaultUnit?: "ton" | "m3" | "RIT";
+    defaultUnit?: "ton" | "m3" | "RIT" | "";
   },
   tx: Tx,
 ): Promise<MaterialRow> {

@@ -14,12 +14,11 @@ export async function materialsExportService(input: MaterialsExportServiceInput)
 
   return await db.transaction(async (tx) => {
     const list = await findActiveMaterials(tx);
-    const headers = ["Kode", "Nama Barang/Jasa", "Kategori", "Satuan Standar"];
+    const headers = ["Kode", "Nama Barang/Jasa", "Kategori"];
     const rows = list.map((m) => ({
       Kode: m.code,
       "Nama Barang/Jasa": m.name,
       Kategori: stripDeletedSuffix(m.category),
-      "Satuan Standar": m.defaultUnit,
     }));
 
     const buffer = await exportToExcel("Barang dan Jasa", headers, rows);

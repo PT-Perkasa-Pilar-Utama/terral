@@ -5,7 +5,12 @@ import type { MaterialRow } from "@/db/schema";
 let mockFindMaterialsResult: MaterialRow[] = [];
 
 const mockInsertMaterial = mock(
-  (vals: { code: string; name: string; category: string; defaultUnit: "ton" | "m3" | "RIT" }) =>
+  (vals: {
+    code: string;
+    name: string;
+    category: string;
+    defaultUnit: "ton" | "m3" | "RIT" | "";
+  }) =>
     Promise.resolve([
       {
         id: "new-material-uuid",
@@ -57,7 +62,7 @@ const mockDb = {
       code: string;
       name: string;
       category: string;
-      defaultUnit: "ton" | "m3" | "RIT";
+      defaultUnit: "ton" | "m3" | "RIT" | "";
     }) => ({
       returning: () => mockInsertMaterial(vals),
     }),
@@ -85,19 +90,17 @@ describe("materialsImportService", () => {
   it("successfully imports valid materials list and logs audit trail per material", async () => {
     mockFindMaterialsResult = [];
 
-    const headers = ["Kode", "Nama Barang/Jasa", "Kategori", "Satuan Standar"];
+    const headers = ["Kode", "Nama Barang/Jasa", "Kategori"];
     const data = [
       {
         Kode: "BMI-001",
         "Nama Barang/Jasa": "Abu Batu",
         Kategori: "Material Batu",
-        "Satuan Standar": "ton",
       },
       {
         Kode: "BMI-002",
         "Nama Barang/Jasa": "Batu Pecah",
         Kategori: "Material Batu",
-        "Satuan Standar": "m3",
       },
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
@@ -110,24 +113,23 @@ describe("materialsImportService", () => {
 
     expect(result.imported).toBe(2);
     expect(mockInsertMaterial).toHaveBeenCalledTimes(2);
+    expect(mockInsertMaterial).toHaveBeenCalledWith(expect.objectContaining({ defaultUnit: "" }));
     expect(mockAuditLog).toHaveBeenCalledTimes(2);
     expect(mockInvalidateCascadeCache).toHaveBeenCalledWith("materials");
   });
 
   it("throws INVALID_IMPORT_DATA if sheet contains duplicate codes", async () => {
-    const headers = ["Kode", "Nama Barang/Jasa", "Kategori", "Satuan Standar"];
+    const headers = ["Kode", "Nama Barang/Jasa", "Kategori"];
     const data = [
       {
         Kode: "BMI-001",
         "Nama Barang/Jasa": "Abu Batu",
         Kategori: "Material Batu",
-        "Satuan Standar": "ton",
       },
       {
         Kode: "BMI-001",
         "Nama Barang/Jasa": "Abu Batu 2",
         Kategori: "Material Batu",
-        "Satuan Standar": "ton",
       },
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
@@ -146,13 +148,12 @@ describe("materialsImportService", () => {
       { id: "mat-1", code: "BMI-001", name: "Abu Batu" } as unknown as MaterialRow,
     ];
 
-    const headers = ["Kode", "Nama Barang/Jasa", "Kategori", "Satuan Standar"];
+    const headers = ["Kode", "Nama Barang/Jasa", "Kategori"];
     const data = [
       {
         Kode: "bmi-001",
         "Nama Barang/Jasa": "Abu Batu 2",
         Kategori: "Material Batu",
-        "Satuan Standar": "ton",
       },
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
@@ -165,20 +166,19 @@ describe("materialsImportService", () => {
       }),
     ).rejects.toHaveProperty("code", "INVALID_IMPORT_DATA");
   });
+
   it("throws INVALID_IMPORT_DATA if sheet contains duplicate names", async () => {
-    const headers = ["Kode", "Nama Barang/Jasa", "Kategori", "Satuan Standar"];
+    const headers = ["Kode", "Nama Barang/Jasa", "Kategori"];
     const data = [
       {
         Kode: "BMI-001",
         "Nama Barang/Jasa": "Abu Batu",
         Kategori: "Material Batu",
-        "Satuan Standar": "ton",
       },
       {
         Kode: "BMI-002",
         "Nama Barang/Jasa": "Abu Batu",
         Kategori: "Material Batu",
-        "Satuan Standar": "ton",
       },
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
@@ -197,13 +197,12 @@ describe("materialsImportService", () => {
       { id: "mat-1", code: "BMI-999", name: "Abu Batu" } as unknown as MaterialRow,
     ];
 
-    const headers = ["Kode", "Nama Barang/Jasa", "Kategori", "Satuan Standar"];
+    const headers = ["Kode", "Nama Barang/Jasa", "Kategori"];
     const data = [
       {
         Kode: "BMI-001",
         "Nama Barang/Jasa": "abu batu",
         Kategori: "Material Batu",
-        "Satuan Standar": "ton",
       },
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
@@ -218,19 +217,17 @@ describe("materialsImportService", () => {
   });
 
   it("treats names differing only by internal whitespace as duplicates", async () => {
-    const headers = ["Kode", "Nama Barang/Jasa", "Kategori", "Satuan Standar"];
+    const headers = ["Kode", "Nama Barang/Jasa", "Kategori"];
     const data = [
       {
         Kode: "BMI-001",
         "Nama Barang/Jasa": "Abu Batu",
         Kategori: "Material Batu",
-        "Satuan Standar": "ton",
       },
       {
         Kode: "BMI-002",
         "Nama Barang/Jasa": "Abu   Batu",
         Kategori: "Material Batu",
-        "Satuan Standar": "ton",
       },
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
@@ -245,13 +242,12 @@ describe("materialsImportService", () => {
   });
 
   it("throws INVALID_IMPORT_DATA if schema validation fails (e.g. code too long)", async () => {
-    const headers = ["Kode", "Nama Barang/Jasa", "Kategori", "Satuan Standar"];
+    const headers = ["Kode", "Nama Barang/Jasa", "Kategori"];
     const data = [
       {
         Kode: "THIS_CODE_IS_WAY_TOO_LONG_AND_EXCEEDS_MAX",
         "Nama Barang/Jasa": "Abu Batu",
         Kategori: "Material Batu",
-        "Satuan Standar": "ton",
       },
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
@@ -270,19 +266,17 @@ describe("materialsImportService", () => {
       { id: "mat-1", code: "BMI-999", name: "Abu Batu" } as unknown as MaterialRow,
     ];
 
-    const headers = ["Kode", "Nama Barang/Jasa", "Kategori", "Satuan Standar"];
+    const headers = ["Kode", "Nama Barang/Jasa", "Kategori"];
     const data = [
       {
         Kode: "THIS_CODE_IS_WAY_TOO_LONG_AND_EXCEEDS_MAX",
         "Nama Barang/Jasa": "Valid Name",
         Kategori: "Material Batu",
-        "Satuan Standar": "ton",
       },
       {
         Kode: "BMI-002",
         "Nama Barang/Jasa": "Abu Batu", // db duplicate
         Kategori: "Material Batu",
-        "Satuan Standar": "ton",
       },
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
@@ -296,21 +290,19 @@ describe("materialsImportService", () => {
     ).rejects.toHaveProperty("code", "INVALID_IMPORT_DATA");
   });
 
-  it("normalizes default unit (Satuan Standar) values case-insensitively", async () => {
+  it("leaves default_unit blank for imported materials", async () => {
     mockFindMaterialsResult = [];
-    const headers = ["Kode", "Nama Barang/Jasa", "Kategori", "Satuan Standar"];
+    const headers = ["Kode", "Nama Barang/Jasa", "Kategori"];
     const data = [
       {
         Kode: "BMI-001",
         "Nama Barang/Jasa": "Abu Batu",
         Kategori: "Material Batu",
-        "Satuan Standar": "Ton", // should be coerced to 'ton'
       },
       {
         Kode: "BMI-002",
         "Nama Barang/Jasa": "Pasir",
         Kategori: "Material Batu",
-        "Satuan Standar": "M3", // should be coerced to 'm3'
       },
     ];
     const buffer = await exportToExcel("Sheet1", headers, data);
@@ -322,9 +314,6 @@ describe("materialsImportService", () => {
     });
 
     expect(result.imported).toBe(2);
-    expect(mockInsertMaterial).toHaveBeenCalledWith(
-      expect.objectContaining({ defaultUnit: "ton" }),
-    );
-    expect(mockInsertMaterial).toHaveBeenCalledWith(expect.objectContaining({ defaultUnit: "m3" }));
+    expect(mockInsertMaterial).toHaveBeenCalledWith(expect.objectContaining({ defaultUnit: "" }));
   });
 });

@@ -44,7 +44,7 @@ export const materialSchema = z.object({
   code: z.string(),
   name: z.string(),
   category: z.string(),
-  default_unit: z.enum(["ton", "m3", "RIT"]),
+  default_unit: z.enum(["ton", "m3", "RIT", ""]),
   is_active: z.boolean(),
   created_at: isoTimestamp,
   updated_at: isoTimestamp,
@@ -64,7 +64,7 @@ export const materialCreateSchema = z.object({
     .max(255, "Nama Barang dan Jasa maksimal 255 karakter")
     .transform((v) => v.replace(/\s+/g, " ")),
   category: z.string().min(1, "Kategori wajib diisi"),
-  default_unit: z.enum(["ton", "m3", "RIT"]),
+  default_unit: z.enum(["ton", "m3", "RIT", ""]),
 });
 export type MaterialCreate = z.infer<typeof materialCreateSchema>;
 export const materialPatchSchema = materialCreateSchema

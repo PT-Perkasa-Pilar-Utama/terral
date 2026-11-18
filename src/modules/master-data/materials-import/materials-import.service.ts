@@ -33,7 +33,7 @@ export async function materialsImportService(
     code: string;
     name: string;
     category: string;
-    defaultUnit: "ton" | "m3" | "RIT";
+    defaultUnit: "ton" | "m3" | "RIT" | "";
   }> = [];
 
   const validationConflicts: Array<{ row: number; key: string; field?: string; message: string }> =
@@ -51,12 +51,7 @@ export async function materialsImportService(
     const code = rawCode.trim().toUpperCase();
     const name = typeof raw["Nama Barang/Jasa"] === "string" ? raw["Nama Barang/Jasa"] : "";
     const category = typeof raw["Kategori"] === "string" ? raw["Kategori"] : "";
-    let defaultUnit = typeof raw["Satuan Standar"] === "string" ? raw["Satuan Standar"].trim() : "";
-
-    const lowerUnit = defaultUnit.toLowerCase();
-    if (lowerUnit === "ton") defaultUnit = "ton";
-    else if (lowerUnit === "m3") defaultUnit = "m3";
-    else if (lowerUnit === "rit") defaultUnit = "RIT";
+    const defaultUnit = "";
 
     const parsed = materialCreateSchema.safeParse({
       code,
@@ -143,7 +138,7 @@ export async function materialsImportService(
       name: string;
       category: string;
       categoryId: string;
-      defaultUnit: "ton" | "m3" | "RIT";
+      defaultUnit: "ton" | "m3" | "RIT" | "";
     }> = [];
     for (const row of parsedRows) {
       if (existingCodes.has(row.code)) {
