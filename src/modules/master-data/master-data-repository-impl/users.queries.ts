@@ -3,6 +3,7 @@ import { users } from "@/db/schema";
 import type { UserRow } from "@/db/schema";
 import { eq, and, or, ilike, count, sql } from "drizzle-orm";
 import type { QueryClient, Tx, NewUser } from "../master-data.repository";
+import { tokenizeSearch } from "@/lib/utils";
 
 export async function findUsers(params: {
   q: string;
@@ -11,14 +12,19 @@ export async function findUsers(params: {
   offset: number;
 }): Promise<{ rows: UserRow[]; total: number }> {
   const conditions = [eq(users.isActive, params.isActive)];
-  if (params.q) {
-    const normalizedQ = params.q.replace(/[\s-_]+/g, "").toLowerCase();
-    const orCond = or(
-      ilike(users.name, `%${params.q}%`),
-      ilike(users.username, `%${params.q}%`),
-      ilike(sql`replace(replace(${users.role}, '_', ''), ' ', '')`, `%${normalizedQ}%`),
+  const tokens = tokenizeSearch(params.q);
+  if (tokens.length > 0) {
+    const tokenCond = and(
+      ...tokens.map((t) => {
+        const normalizedToken = t.replace(/[\s-_]+/g, "");
+        return or(
+          ilike(users.name, `%${t}%`),
+          ilike(users.username, `%${t}%`),
+          ilike(sql`replace(replace(${users.role}, '_', ''), ' ', '')`, `%${normalizedToken}%`),
+        );
+      }),
     );
-    if (orCond) conditions.push(orCond);
+    if (tokenCond) conditions.push(tokenCond);
   }
 
   const [totalRow] = await db

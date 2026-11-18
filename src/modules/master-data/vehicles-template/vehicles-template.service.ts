@@ -25,7 +25,7 @@ export async function vehiclesTemplateService(): Promise<Buffer> {
   return await exportToExcel("Template Kendaraan", headers, [], (ws: ExcelJS.Worksheet) => {
     // Provide inline instructions via cell notes to guide users without cluttering the template layout.
     ws.getCell(1, 1).note =
-      "Wajib diisi. Nopol Kendaraan tanpa spasi.\nContoh: B 1234 XYZ\nPastikan tidak ada duplikasi nopol.";
+      "Wajib diisi. Isi Nopol Kendaraan sesuai contoh.\nContoh: B 1234 XYZ\nPastikan tidak ada duplikasi nopol.";
     ws.getCell(1, 2).note = "Panjang kendaraan dalam CM (Opsional).";
     ws.getCell(1, 3).note = "Lebar kendaraan dalam CM (Opsional).";
     ws.getCell(1, 4).note = "Tinggi kendaraan dalam CM (Opsional).";

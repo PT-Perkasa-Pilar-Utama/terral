@@ -1,8 +1,9 @@
 import { db } from "@/db/client";
 import { vehicles, categories, suppliers, workOrders } from "@/db/schema";
 import type { VehicleRow } from "@/db/schema";
-import { eq, and, or, ilike, count, getTableColumns, isNull } from "drizzle-orm";
+import { eq, and, or, ilike, count, getTableColumns, isNull, sql } from "drizzle-orm";
 import type { QueryClient, Tx } from "../master-data.repository";
+import { tokenizeSearch } from "@/lib/utils";
 
 export type VehicleWithRelations = VehicleRow & {
   category: string;
@@ -33,13 +34,18 @@ export async function findVehicles(
     conditions.push(eq(vehicles.vehicleType, params.vehicleType));
   }
 
-  if (params.q) {
-    const orCond = or(
-      ilike(vehicles.plateNumber, `%${params.q}%`),
-      ilike(categories.name, `%${params.q}%`),
-      ilike(suppliers.name, `%${params.q}%`),
+  const tokens = tokenizeSearch(params.q);
+  if (tokens.length > 0) {
+    const tokenCond = and(
+      ...tokens.map((t) =>
+        or(
+          ilike(sql`replace(${vehicles.plateNumber}, ' ', '')`, `%${t}%`),
+          ilike(categories.name, `%${t}%`),
+          ilike(suppliers.name, `%${t}%`),
+        ),
+      ),
     );
-    if (orCond) conditions.push(orCond);
+    if (tokenCond) conditions.push(tokenCond);
   }
 
   if (params.excludeOngoing) {

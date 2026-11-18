@@ -1,9 +1,43 @@
 import { db } from "@/db/client";
 import { locations } from "@/db/schema";
 import type { LocationRow } from "@/db/schema";
-import { eq, and, or, inArray, ilike } from "drizzle-orm";
+import { eq, and, or, inArray, ilike, count } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import type { QueryClient, Tx } from "../master-data.repository";
+import { tokenizeSearch } from "@/lib/utils";
+
+export async function findLocations(params: {
+  q: string;
+  isActive: boolean;
+  types: ("origin" | "destination" | "bidirectional")[];
+  limit: number;
+  offset: number;
+}): Promise<{ rows: LocationRow[]; total: number }> {
+  const conditions = [eq(locations.isActive, params.isActive)];
+  const tokens = tokenizeSearch(params.q);
+  if (tokens.length > 0) {
+    const tokenCond = and(...tokens.map((t) => ilike(locations.name, `%${t}%`)));
+    if (tokenCond) conditions.push(tokenCond);
+  }
+  if (params.types.length > 0) {
+    conditions.push(inArray(locations.type, params.types));
+  }
+
+  const [totalRow] = await db
+    .select({ count: count() })
+    .from(locations)
+    .where(and(...conditions));
+
+  const rows = await db
+    .select()
+    .from(locations)
+    .where(and(...conditions))
+    .orderBy(locations.code)
+    .limit(params.limit)
+    .offset(params.offset);
+
+  return { rows, total: totalRow?.count ?? 0 };
+}
 
 export async function findLocationById(
   id: string,

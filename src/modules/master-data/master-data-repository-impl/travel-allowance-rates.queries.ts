@@ -3,6 +3,7 @@ import { travelAllowanceRates, locations, categories } from "@/db/schema";
 import type { TravelAllowanceRateRow } from "@/db/schema";
 import { eq, and, or, ilike, count, aliasedTable } from "drizzle-orm";
 import type { QueryClient, Tx } from "../master-data.repository";
+import { tokenizeSearch } from "@/lib/utils";
 
 const originLocations = aliasedTable(locations, "origin_locations");
 const destinationLocations = aliasedTable(locations, "destination_locations");
@@ -66,13 +67,18 @@ export async function findTravelAllowanceRatesList(
   const client = tx ?? db;
   const conditions = [eq(travelAllowanceRates.isActive, params.isActive)];
 
-  if (params.q) {
-    const orCond = or(
-      ilike(originLocations.name, `%${params.q}%`),
-      ilike(destinationLocations.name, `%${params.q}%`),
-      ilike(categories.name, `%${params.q}%`),
+  const tokens = tokenizeSearch(params.q);
+  if (tokens.length > 0) {
+    const tokenCond = and(
+      ...tokens.map((t) =>
+        or(
+          ilike(originLocations.name, `%${t}%`),
+          ilike(destinationLocations.name, `%${t}%`),
+          ilike(categories.name, `%${t}%`),
+        ),
+      ),
     );
-    if (orCond) conditions.push(orCond);
+    if (tokenCond) conditions.push(tokenCond);
   }
 
   const [totalRow] = await client

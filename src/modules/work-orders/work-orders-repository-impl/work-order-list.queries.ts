@@ -1,6 +1,7 @@
 import { db } from "@/db/client";
 import { workOrders, vouchers, customers, vehicles, materials } from "@/db/schema";
 import { eq, and, or, ilike, count, desc, asc, gte, lte, sql, ne } from "drizzle-orm";
+import { tokenizeSearch } from "@/lib/utils";
 
 import type { Tx, QueryClient } from "./types";
 
@@ -73,16 +74,21 @@ export async function findWorkOrders(
     conditions.push(lte(workOrders.orderDate, params.order_date_to));
   }
 
-  if (params.q) {
-    const searchPattern = `%${params.q}%`;
-    conditions.push(
-      or(
-        ilike(workOrders.workOrderNumber, searchPattern),
-        ilike(workOrders.displayNumber, searchPattern),
-        ilike(workOrders.deliveryNoteNumber, searchPattern),
-        ilike(workOrders.deliveryOrderNumber, searchPattern),
+  const tokens = tokenizeSearch(params.q ?? "");
+  if (tokens.length > 0) {
+    const tokenCond = and(
+      ...tokens.map((t) =>
+        or(
+          ilike(workOrders.workOrderNumber, `%${t}%`),
+          ilike(workOrders.displayNumber, `%${t}%`),
+          ilike(workOrders.deliveryNoteNumber, `%${t}%`),
+          ilike(workOrders.deliveryOrderNumber, `%${t}%`),
+        ),
       ),
     );
+    if (tokenCond) {
+      conditions.push(tokenCond);
+    }
   }
 
   const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
@@ -193,16 +199,21 @@ export async function countWorkOrders(
     conditions.push(lte(workOrders.orderDate, params.order_date_to));
   }
 
-  if (params.q) {
-    const searchPattern = `%${params.q}%`;
-    conditions.push(
-      or(
-        ilike(workOrders.workOrderNumber, searchPattern),
-        ilike(workOrders.displayNumber, searchPattern),
-        ilike(workOrders.deliveryNoteNumber, searchPattern),
-        ilike(workOrders.deliveryOrderNumber, searchPattern),
+  const tokens = tokenizeSearch(params.q ?? "");
+  if (tokens.length > 0) {
+    const tokenCond = and(
+      ...tokens.map((t) =>
+        or(
+          ilike(workOrders.workOrderNumber, `%${t}%`),
+          ilike(workOrders.displayNumber, `%${t}%`),
+          ilike(workOrders.deliveryNoteNumber, `%${t}%`),
+          ilike(workOrders.deliveryOrderNumber, `%${t}%`),
+        ),
       ),
     );
+    if (tokenCond) {
+      conditions.push(tokenCond);
+    }
   }
 
   const whereClause = conditions.length > 0 ? and(...conditions) : undefined;

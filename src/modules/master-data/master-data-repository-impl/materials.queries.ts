@@ -3,6 +3,7 @@ import { materials, categories } from "@/db/schema";
 import type { MaterialRow } from "@/db/schema";
 import { eq, and, or, ilike, count, getTableColumns } from "drizzle-orm";
 import type { QueryClient, Tx } from "../master-data.repository";
+import { tokenizeSearch } from "@/lib/utils";
 
 // Read rows expose the category *name* (joined from categories) so HTTP
 // responses keep returning `category` while the table stores category_id.
@@ -24,13 +25,18 @@ export async function findMaterials(
   const client = tx ?? db;
   const conditions = [eq(materials.isActive, params.isActive)];
 
-  if (params.q) {
-    const orCond = or(
-      ilike(materials.code, `%${params.q}%`),
-      ilike(materials.name, `%${params.q}%`),
-      ilike(categories.name, `%${params.q}%`),
+  const tokens = tokenizeSearch(params.q);
+  if (tokens.length > 0) {
+    const tokenCond = and(
+      ...tokens.map((t) =>
+        or(
+          ilike(materials.code, `%${t}%`),
+          ilike(materials.name, `%${t}%`),
+          ilike(categories.name, `%${t}%`),
+        ),
+      ),
     );
-    if (orCond) conditions.push(orCond);
+    if (tokenCond) conditions.push(tokenCond);
   }
 
   const [totalRow] = await client
