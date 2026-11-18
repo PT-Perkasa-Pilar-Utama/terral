@@ -30,22 +30,24 @@ test.describe("Work Orders (SPK)", () => {
         .selectOption("Trucking Only");
 
       // --- Customer ---
-      // "beton" verified against real seed data (CUST0009 = FARIKA BETON, PT /
+      // "beton" matches two seeded customers (FARIKA BETON, PT and
       // PIONIR BETON INDUSTRI, PT). The AC doc's own example keyword "PBI"
-      // doesn't match any seeded customer name.
-      await selectAutocomplete(page, "Ketik nama pelanggan...", "beton", "CUST0009");
-
+      // doesn't match any seeded customer name. Options render name-only
+      // (hideCode), so we select by the visible name, not the CUST code.
+      await selectAutocomplete(page, "Ketik nama pelanggan...", "beton", "FARIKA BETON, PT");
       // --- Origin ---
-      // PBI-PL01 = PLANT PBI CIKARANG.
-      await selectAutocomplete(page, "Ketik lokasi asal...", "CIKARANG", "PBI-PL01");
-
+      // PLANT PBI CIKARANG (code PBI-PL01, not shown in the dropdown).
+      await selectAutocomplete(page, "Ketik lokasi asal...", "CIKARANG", "PLANT PBI CIKARANG");
       // --- Destination ---
-      // PBI-PL03 = PLANT PBI JATIASIH. Deliberately a different plant from
-      // origin, since the AC doc's "Cianjur"/"Ciawi" example doesn't exist in
-      // seed data.
-      await selectAutocomplete(page, "Ketik lokasi tujuan...", "JATIASIH", "PBI-PL03");
-
-      // --- Vehicle type ---
+      // PLANT PBI JATIASIH (code PBI-PL03, not shown in the dropdown).
+      // Deliberately a different plant from origin, since the AC doc's
+      // "Cianjur"/"Ciawi" example doesn't exist in seed data.
+      await selectAutocomplete(page, "Ketik lokasi tujuan...", "JATIASIH", "PLANT PBI JATIASIH");
+      // --- Vehicle (plate number) ---
+      // "F 8228 AH" verified against seed data (vehicleType=internal, matching
+      // "Internal" selected above). Vehicles have no separate code field in
+      // seed data (only plateNumber), so the dropdown item is plain text.
+      // We pick the first option instead of matching a specific plate.
       await page
         .locator(
           'label:has-text("Jenis Kendaraan") ~ * select, label:has-text("Jenis Kendaraan") + * select',
@@ -92,7 +94,7 @@ test.describe("Work Orders (SPK)", () => {
 
       await page.getByText("Simpan").click();
       await expect(page.getByText("SPK berhasil disimpan. Lanjut Kirim SPK")).toBeVisible();
-      await expect(page.getByRole("button", { name: "Batal" })).not.toBeVisible();
+      await expect(page.getByRole("button", { name: "Clear" })).not.toBeVisible();
 
       // Wait for the "saved" toast to fully disappear before triggering Kirim.
       // Without this, the toast's fade-out can overlap with the Kirim click
