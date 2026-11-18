@@ -19,10 +19,8 @@ export function PageContent({
   className = "",
 }: PageContentProps): JSX.Element {
   return (
-    <div className={`w-full ${className}`}>
-      <div className="pt-4 px-4 sm:px-6 mb-6">
-        {description && <p className="text-sm text-gray-500">{description}</p>}
-      </div>
+    <div className={`w-full pt-4 ${className}`}>
+      {description && <p className="text-sm text-gray-500 px-4 sm:px-6 mb-6">{description}</p>}
       {children}
     </div>
   );
