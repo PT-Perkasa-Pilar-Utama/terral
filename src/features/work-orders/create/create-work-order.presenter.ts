@@ -245,6 +245,9 @@ export function useCreateWorkOrderPresenter(): {
     clearDraft(labelsDraftKey);
     setDraftLabels({});
     form.reset(defaultFallback);
+    // Prevent the vehicle_type watcher below from mistaking this reset for a
+    // user-driven type change and re-validating the now-empty vehicle_id.
+    previousVehicleTypeRef.current = undefined;
     setSavedOnce(false);
     setFormKey((prev) => prev + 1);
   };
