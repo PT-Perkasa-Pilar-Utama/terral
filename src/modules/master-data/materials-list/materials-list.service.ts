@@ -10,10 +10,11 @@ export type MaterialsListParams = {
   limit?: number;
 };
 
-function parseDefaultUnit(val: string | null): "ton" | "m3" | "RIT" {
+function parseDefaultUnit(val: string | null): "ton" | "m3" | "RIT" | "" {
   if (val === "m3") return "m3";
   if (val === "RIT") return "RIT";
-  return "ton";
+  if (val === "ton") return "ton";
+  return "";
 }
 
 export async function materialsListService(

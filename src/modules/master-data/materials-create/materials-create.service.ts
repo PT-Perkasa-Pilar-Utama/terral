@@ -82,7 +82,7 @@ export async function materialsCreateService(
       code: newMaterial.code,
       name: newMaterial.name,
       category: category.name,
-      default_unit: newMaterial.defaultUnit as "ton" | "m3" | "RIT",
+      default_unit: newMaterial.defaultUnit as "ton" | "m3" | "RIT" | "",
       is_active: newMaterial.isActive,
       created_at: (newMaterial.createdAt ?? new Date()).toISOString(),
       updated_at: (newMaterial.updatedAt ?? new Date()).toISOString(),
