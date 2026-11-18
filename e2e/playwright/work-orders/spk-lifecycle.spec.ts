@@ -35,19 +35,18 @@ test.describe("Work Orders (SPK)", () => {
       // doesn't match any seeded customer name. Options render name-only
       // (hideCode), so we select by the visible name, not the CUST code.
       await selectAutocomplete(page, "Ketik nama pelanggan...", "beton", "FARIKA BETON, PT");
+
       // --- Origin ---
       // PLANT PBI CIKARANG (code PBI-PL01, not shown in the dropdown).
       await selectAutocomplete(page, "Ketik lokasi asal...", "CIKARANG", "PLANT PBI CIKARANG");
+
       // --- Destination ---
       // PLANT PBI JATIASIH (code PBI-PL03, not shown in the dropdown).
       // Deliberately a different plant from origin, since the AC doc's
       // "Cianjur"/"Ciawi" example doesn't exist in seed data.
       await selectAutocomplete(page, "Ketik lokasi tujuan...", "JATIASIH", "PLANT PBI JATIASIH");
-      // --- Vehicle (plate number) ---
-      // "F 8228 AH" verified against seed data (vehicleType=internal, matching
-      // "Internal" selected above). Vehicles have no separate code field in
-      // seed data (only plateNumber), so the dropdown item is plain text.
-      // We pick the first option instead of matching a specific plate.
+
+      // --- Vehicle type ---
       await page
         .locator(
           'label:has-text("Jenis Kendaraan") ~ * select, label:has-text("Jenis Kendaraan") + * select',
@@ -58,9 +57,8 @@ test.describe("Work Orders (SPK)", () => {
       // --- Vehicle (plate number) ---
       // "F 8228 AH" verified against seed data (vehicleType=internal, matching
       // "Internal" selected above). Vehicles have no separate code field in
-      // seed data (only plateNumber), so the dropdown item is plain text —
-      // matching the full plate directly is fine here, unlike the code-based
-      // fields above.
+      // seed data (only plateNumber), so the dropdown item is plain text.
+      // We pick the first option instead of matching a specific plate.
       const plateInput = page.getByPlaceholder("Ketik no. polisi kendaraan...");
       await expect(plateInput).toBeEnabled();
       await plateInput.click();
@@ -94,7 +92,8 @@ test.describe("Work Orders (SPK)", () => {
 
       await page.getByText("Simpan").click();
       await expect(page.getByText("SPK berhasil disimpan. Lanjut Kirim SPK")).toBeVisible();
-      await expect(page.getByRole("button", { name: "Clear" })).not.toBeVisible();
+      // FE-CR-05: Clear stays visible after Simpan so the saved draft can still be reset.
+      await expect(page.getByRole("button", { name: "Clear" })).toBeVisible();
 
       // Wait for the "saved" toast to fully disappear before triggering Kirim.
       // Without this, the toast's fade-out can overlap with the Kirim click
@@ -106,6 +105,8 @@ test.describe("Work Orders (SPK)", () => {
       page.once("dialog", (dialog) => dialog.accept());
       await page.getByRole("button", { name: "Kirim" }).click();
       await expect(page.getByText("SPK berhasil dikirim")).toBeVisible();
+      // FE-CR-05: Clear is hidden once the SPK has been submitted.
+      await expect(page.getByRole("button", { name: "Clear" })).not.toBeVisible();
 
       // AC-01.08: "Cetak" becomes enabled after Kirim.
       await expect(page.getByRole("button", { name: "Cetak" })).toBeVisible();
