@@ -96,6 +96,7 @@ export function EditRightColumn({
             const vehicleType = form.watch("vehicle_type");
             return (
               <AutocompleteField
+                hideCode
                 layout="horizontal"
                 label="Nopol Kendaraan"
                 placeholder="Ketik no. polisi kendaraan..."
@@ -136,6 +137,7 @@ export function EditRightColumn({
           control={form.control}
           render={({ field }) => (
             <AutocompleteField
+              hideCode
               layout="horizontal"
               label="Nama Sopir"
               placeholder="Ketik nama sopir..."

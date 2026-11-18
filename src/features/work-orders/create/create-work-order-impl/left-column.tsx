@@ -49,6 +49,7 @@ export function LeftColumn({
         control={form.control}
         render={({ field }) => (
           <AutocompleteField
+            hideCode
             layout="horizontal"
             label="Nama Pelanggan"
             placeholder="Ketik nama pelanggan..."
@@ -71,6 +72,7 @@ export function LeftColumn({
         control={form.control}
         render={({ field }) => (
           <AutocompleteField
+            hideCode
             layout="horizontal"
             label="Lokasi Asal"
             placeholder="Ketik lokasi asal..."
@@ -95,6 +97,7 @@ export function LeftColumn({
         control={form.control}
         render={({ field }) => (
           <AutocompleteField
+            hideCode
             layout="horizontal"
             label="Lokasi Tujuan"
             placeholder="Ketik lokasi tujuan..."
@@ -121,6 +124,7 @@ export function LeftColumn({
         control={form.control}
         render={({ field }) => (
           <AutocompleteField
+            hideCode
             layout="horizontal"
             label={
               <>
