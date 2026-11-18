@@ -20,6 +20,7 @@ export const doneListApi = {
     query?: string,
     dateFrom?: string,
     dateTo?: string,
+    customerId?: string,
   ): Promise<ApiResult<DoneListResult>> {
     const params = new URLSearchParams({
       status: "done",
@@ -30,6 +31,7 @@ export const doneListApi = {
     if (query) params.set("q", query);
     if (dateFrom) params.set("order_date_from", dateFrom);
     if (dateTo) params.set("order_date_to", dateTo);
+    if (customerId) params.set("customer_id", customerId);
 
     const res = await apiFetchText(`/work-orders?${params.toString()}&t=${Date.now()}`, {
       cache: "no-store",

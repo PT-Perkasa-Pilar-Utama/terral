@@ -20,6 +20,8 @@ export type DoneListPresenterReturn = {
   setDateFrom: (val: string) => void;
   dateTo: string;
   setDateTo: (val: string) => void;
+  selectedCustomerId: string | null;
+  setSelectedCustomerId: (val: string | null) => void;
   userRole?: string | undefined;
   refetch: () => void;
 };
@@ -36,6 +38,7 @@ export function useDoneListPresenter(): DoneListPresenterReturn {
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
+  const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
 
   const { user } = useAuth();
   const { toast } = useToast();
@@ -60,9 +63,21 @@ export function useDoneListPresenter(): DoneListPresenterReturn {
     setPage(1);
   }, []);
 
+  const handleSetSelectedCustomerId = useCallback((val: string | null) => {
+    setSelectedCustomerId(val);
+    setPage(1);
+  }, []);
+
   const fetchList = useCallback(async () => {
     setIsLoading(true);
-    const result = await doneListApi.getDone(page, limit, debouncedQuery, dateFrom, dateTo);
+    const result = await doneListApi.getDone(
+      page,
+      limit,
+      debouncedQuery,
+      dateFrom,
+      dateTo,
+      selectedCustomerId ?? undefined,
+    );
 
     if (result.ok) {
       setData(result.data.items);
@@ -71,7 +86,7 @@ export function useDoneListPresenter(): DoneListPresenterReturn {
       toastRef.current.error("Gagal memuat daftar SPK");
     }
     setIsLoading(false);
-  }, [page, limit, debouncedQuery, dateFrom, dateTo]);
+  }, [page, limit, debouncedQuery, dateFrom, dateTo, selectedCustomerId]);
 
   useEffect(() => {
     fetchList();
@@ -91,6 +106,8 @@ export function useDoneListPresenter(): DoneListPresenterReturn {
     setDateFrom: handleSetDateFrom,
     dateTo,
     setDateTo: handleSetDateTo,
+    selectedCustomerId,
+    setSelectedCustomerId: handleSetSelectedCustomerId,
     userRole: user?.role,
     refetch: fetchList,
   };

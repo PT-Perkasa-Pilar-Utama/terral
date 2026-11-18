@@ -24,9 +24,10 @@ export default function DoneListView(): JSX.Element {
     setDateFrom,
     dateTo,
     setDateTo,
+    selectedCustomerId,
+    setSelectedCustomerId,
     userRole,
   } = useDoneListPresenter();
-
   const showCreateButton = false;
 
   return (
@@ -43,6 +44,9 @@ export default function DoneListView(): JSX.Element {
           setDateTo={setDateTo}
           showCreateButton={showCreateButton}
           placeholder="Cari No. SPK, DO, atau Surat Jalan..."
+          showCustomerFilter={true}
+          selectedCustomerId={selectedCustomerId}
+          onSelectedCustomerChange={setSelectedCustomerId}
         />
         <ListTable data={data} isLoading={isLoading} userRole={userRole} />
         <Pagination
