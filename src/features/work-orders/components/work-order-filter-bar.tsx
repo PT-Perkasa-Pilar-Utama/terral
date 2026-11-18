@@ -62,7 +62,7 @@ export default function FilterBar({
         {showCustomerFilter && (
           <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
             <span className="font-medium text-sm text-gray-600 mr-1 whitespace-nowrap">
-              Filter By: Pelanggan
+              Pelanggan:
             </span>
             <div className="w-full sm:w-64">
               <AutocompleteField
