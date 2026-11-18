@@ -8035,6 +8035,13 @@
                 "$ref": "#/components/schemas/isoTimestamp"
               }
             ]
+          },
+          "completed_at": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/isoTimestamp"
+              }
+            ]
           }
         },
         "required": [
@@ -8055,7 +8062,8 @@
           "primary_voucher_status",
           "additional_voucher_status",
           "created_at",
-          "updated_at"
+          "updated_at",
+          "completed_at"
         ]
       },
       "workOrderListQuerySchema": {
