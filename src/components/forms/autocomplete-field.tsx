@@ -95,6 +95,16 @@ export function AutocompleteField<
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    function handleScroll(event: Event): void {
+      if (event.target instanceof Node && wrapperRef.current?.contains(event.target)) return;
+      setIsOpen(false);
+    }
+    window.addEventListener("scroll", handleScroll, true);
+    return () => window.removeEventListener("scroll", handleScroll, true);
+  }, [isOpen]);
+
   const handleSelect = (item: TRow): void => {
     const displayValue = item[displayKey] ? String(item[displayKey]) : "";
     setInputValue(displayValue);
