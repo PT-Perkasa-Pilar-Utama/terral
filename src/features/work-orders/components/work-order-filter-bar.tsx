@@ -69,6 +69,7 @@ export default function FilterBar({
                 key="customer"
                 resource="customers"
                 displayKey="name"
+                hideCode
                 placeholder="Pilih Pelanggan..."
                 value={selectedCustomerId}
                 onChange={(id) => onSelectedCustomerChange?.(id)}
