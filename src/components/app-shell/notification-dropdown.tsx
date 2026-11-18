@@ -19,7 +19,7 @@ export default function NotificationDropdown({
 }: NotificationDropdownProps): JSX.Element {
   return (
     <div
-      className={`absolute right-0 top-12 mt-1 w-80 rounded-md border border-divider bg-white shadow-lg z-50 overflow-hidden transform transition-all duration-200 origin-top-right ${
+      className={`fixed inset-x-2 top-16 mt-0 w-auto sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:mt-1 sm:w-80 rounded-md border border-divider bg-white shadow-lg z-50 overflow-hidden transform transition-all duration-200 origin-top-right ${
         isOpen
           ? "scale-100 opacity-100 pointer-events-auto"
           : "scale-95 opacity-0 pointer-events-none"
