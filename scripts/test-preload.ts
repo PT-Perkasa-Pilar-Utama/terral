@@ -11,7 +11,18 @@
 // var is filled only if absent, so a developer's real .env still takes
 // precedence locally. With config valid everywhere, no test needs to globally
 // mock @/lib/config.
+//
+// The same sticky-mock.module problem applied to @/lib/redis: many test
+// files each registered their own partial stub, and whichever one loaded
+// last in a shared worker silently broke the others. Registering the one
+// canonical stub here (src/test-utils/redis-mock.ts) and having every test
+// configure its spies instead of re-mocking the module fixes that class of
+// flake for Redis too.
+import { mock } from "bun:test";
 import { generateKeyPair, exportPKCS8, exportSPKI } from "jose";
+import { redisMock } from "@/test-utils/redis-mock";
+
+mock.module("@/lib/redis", () => ({ redis: redisMock }));
 
 const { privateKey, publicKey } = await generateKeyPair("RS256", {
   extractable: true,

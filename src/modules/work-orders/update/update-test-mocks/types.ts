@@ -1,4 +1,5 @@
 import { mock } from "bun:test";
+import { redisMock, resetRedisMock } from "@/test-utils/redis-mock";
 
 export type MockWorkOrderDetail = {
   id: string;
@@ -93,12 +94,7 @@ mock.module("@/lib/qr", () => ({
 }));
 
 // Mock Redis
-export const mockRedisDel = mock(() => Promise.resolve());
-mock.module("@/lib/redis", () => ({
-  redis: {
-    del: mockRedisDel,
-  },
-}));
+export const mockRedisDel = redisMock.del;
 
 export function resetMockState(): void {
   mockState.mockWorkOrder = null;
@@ -113,5 +109,5 @@ export function resetMockState(): void {
   mockState.lastRateQueryCategoryId = undefined;
   mockAuditLog.mockClear();
   mockSignQrToken.mockClear();
-  mockRedisDel.mockClear();
+  resetRedisMock();
 }

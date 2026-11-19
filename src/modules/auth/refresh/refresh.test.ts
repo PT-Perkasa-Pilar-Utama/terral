@@ -6,6 +6,7 @@ import { signRefreshToken } from "@/lib/jwt";
 import { generateKeyPair, exportPKCS8, exportSPKI } from "jose";
 import { UnauthorizedError, SessionRevokedError } from "@/lib/errors";
 import { ACCESS_COOKIE_NAME, REFRESH_COOKIE_NAME } from "@terral/shared";
+import { redisMock, resetRedisMock } from "@/test-utils/redis-mock";
 
 // ── env setup (before @/lib/config load) ──────────────────────────────────
 const { privateKey, publicKey } = await generateKeyPair("RS256", { extractable: true });
@@ -19,14 +20,8 @@ Bun.env.JWT_REFRESH_EXPIRY = "7d";
 Bun.env.REDIS_URL = "redis://localhost:6379/0";
 
 // ── mocks ──────────────────────────────────────────────────────────────────
-const mockRedisGet = mock(() => Promise.resolve<string | null>(null));
-const mockRedisSend = mock((_command: string, _args: string[]) => Promise.resolve<unknown[]>([]));
-mock.module("@/lib/redis", () => ({
-  redis: {
-    get: mockRedisGet,
-    send: mockRedisSend,
-  },
-}));
+const mockRedisGet = redisMock.get;
+const mockRedisSend = redisMock.send;
 
 const mockSelect = mock(() => ({
   from: mock(() => ({
@@ -57,8 +52,7 @@ describe("refreshService", () => {
   const ipAddress = "127.0.0.1";
 
   beforeEach(() => {
-    mockRedisGet.mockClear();
-    mockRedisSend.mockClear();
+    resetRedisMock();
     mockSelect.mockClear();
     mockTransaction.mockClear();
     mockInsert.mockClear();

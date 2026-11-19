@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, mock } from "bun:test";
+import { redisMock, resetRedisMock } from "@/test-utils/redis-mock";
 
 let mockUserExists = false;
 let mockRedisJtis: string[] = [];
@@ -10,17 +11,20 @@ mock.module("@/modules/audit/audit.service", () => ({
 }));
 
 const mockRedis = {
-  smembers: mock((_key: string) => Promise.resolve(mockRedisJtis)),
-  set: mock((key: string, val: string, _exFlag: string, _ttl: number) => {
-    mockBlacklistedJtis[key] = val;
-    return Promise.resolve("OK");
-  }),
-  del: mock((_key: string) => Promise.resolve(1)),
+  smembers: redisMock.smembers,
+  set: redisMock.set,
+  del: redisMock.del,
 };
 
-mock.module("@/lib/redis", () => ({
-  redis: mockRedis,
-}));
+function applyRedisMocks(): void {
+  mockRedis.smembers.mockImplementation((_key: string) => Promise.resolve(mockRedisJtis));
+  mockRedis.set.mockImplementation((key: string, val: string, ..._options: unknown[]) => {
+    mockBlacklistedJtis[key] = val;
+    return Promise.resolve("OK");
+  });
+  mockRedis.del.mockImplementation((_key: string) => Promise.resolve(1));
+}
+applyRedisMocks();
 
 const mockDb = {
   transaction: (callback: (tx: unknown) => Promise<unknown>) => callback(mockDb),
@@ -60,9 +64,8 @@ describe("usersForceLogoutService", () => {
     mockRedisJtis = ["token-jti-1", "token-jti-2"];
     mockBlacklistedJtis = {};
     mockAuditLog.mockClear();
-    mockRedis.smembers.mockClear();
-    mockRedis.set.mockClear();
-    mockRedis.del.mockClear();
+    resetRedisMock();
+    applyRedisMocks();
   });
 
   it("throws NotFoundError if user does not exist", async () => {
