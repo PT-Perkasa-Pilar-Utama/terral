@@ -93,7 +93,7 @@ export function ReportPageShell({
             {!isLoading && !isEmpty && tableBody}
           </TableBody>
           {!isLoading && !isEmpty && (
-            <tfoot className="bg-gray-100 border-t border-gray-200 font-semibold">
+            <tfoot className="sticky bottom-0 z-10 bg-gray-100 border-t border-gray-200 font-semibold">
               {totalsRow}
             </tfoot>
           )}
