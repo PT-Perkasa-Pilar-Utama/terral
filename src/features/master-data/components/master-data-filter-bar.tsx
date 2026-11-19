@@ -73,7 +73,7 @@ export default function MasterDataFilterBar({
           {customFilter && <div className="w-full sm:w-64">{customFilter}</div>}
         </div>
 
-        <div className="flex flex-col sm:flex-row items-center gap-3 w-full xl:w-auto">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap items-center gap-3 w-full xl:w-auto">
           {onDownloadTemplate && (
             <Button
               variant="outline"
