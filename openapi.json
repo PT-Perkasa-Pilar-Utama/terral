@@ -8380,6 +8380,29 @@
           "success",
           "data"
         ]
+      },
+      "workOrderSummaryCountsDataSchema": {
+        "type": "object",
+        "properties": {
+          "ongoing": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "ready_to_process": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "ongoing",
+          "ready_to_process"
+        ]
+      },
+      "WorkOrderSummaryCountsResponse": {
+        "type": "object"
+      },
+      "workOrderSummaryCountsResponseSchema": {
+        "type": "object"
       }
     },
     "responses": {
@@ -12244,6 +12267,40 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CheckDuplicateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/work-orders/summary-counts": {
+      "get": {
+        "operationId": "get-v1-work-orders-summary-counts",
+        "summary": "Summary counts of work orders by status (ongoing and ready_to_process)",
+        "description": "",
+        "tags": [
+          "work-orders"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOrderSummaryCountsResponse"
                 }
               }
             }
