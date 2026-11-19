@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import type { AuthUser } from "@/middleware/auth";
 import { jsonOk, jsonFromUnknown, ipFromRequest } from "@/lib/http";
 import { ValidationError } from "@/lib/errors";
-import { createWorkOrderRequestSchema } from "./create.schema";
+import { createWorkOrderApiSchema } from "./create.schema";
 import { createWorkOrderService } from "./create.service";
 
 /**
@@ -12,7 +12,7 @@ import { createWorkOrderService } from "./create.service";
 export async function createHandler(req: NextRequest, user: AuthUser): Promise<Response> {
   try {
     const json = await req.json();
-    const parsed = createWorkOrderRequestSchema.safeParse(json);
+    const parsed = createWorkOrderApiSchema.safeParse(json);
 
     if (!parsed.success) {
       const details = parsed.error.issues.map((issue) => ({

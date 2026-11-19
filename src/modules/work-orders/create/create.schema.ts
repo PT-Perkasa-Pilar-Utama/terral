@@ -1,6 +1,7 @@
 import { z } from "@/lib/zod";
 import { successEnvelope } from "@/lib/api-envelope";
 import { WORK_ORDER_NUMBER_PATTERN } from "@terral/shared";
+import { todayJakarta } from "@/lib/utils";
 
 export const createWorkOrderRequestSchema = z
   .object({
@@ -35,6 +36,16 @@ export const createWorkOrderRequestSchema = z
       }
     }
   });
+
+export const createWorkOrderApiSchema = createWorkOrderRequestSchema.superRefine((data, ctx) => {
+  if (data.order_date !== todayJakarta()) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["order_date"],
+      message: "Tanggal SPK harus hari ini",
+    });
+  }
+});
 
 export type CreateWorkOrderRequest = z.infer<typeof createWorkOrderRequestSchema>;
 

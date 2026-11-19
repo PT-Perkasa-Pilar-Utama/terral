@@ -1,5 +1,5 @@
 import { describe, it, expect } from "bun:test";
-import { formatRelativeTime, stripDeletedSuffix, tokenizeSearch } from "../utils";
+import { formatRelativeTime, stripDeletedSuffix, tokenizeSearch, todayJakarta } from "../utils";
 
 describe("stripDeletedSuffix", () => {
   it("removes soft delete suffixes starting with _d_ followed by alphanumeric characters", () => {
@@ -76,5 +76,22 @@ describe("tokenizeSearch", () => {
 
   it("respects custom maxTokens parameter", () => {
     expect(tokenizeSearch("alpha beta gamma delta", 2)).toEqual(["alpha", "beta"]);
+  });
+});
+
+describe("todayJakarta", () => {
+  it("returns YYYY-MM-DD format for current date in Asia/Jakarta", () => {
+    const today = todayJakarta();
+    expect(today).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it("correctly handles timezone crossing (Asia/Jakarta is UTC+7)", () => {
+    // 2026-01-10 18:30 UTC = 2026-01-11 01:30 WIB
+    const d1 = new Date("2026-01-10T18:30:00.000Z");
+    expect(todayJakarta(d1)).toBe("2026-01-11");
+
+    // 2026-01-10 16:59 UTC = 2026-01-10 23:59 WIB
+    const d2 = new Date("2026-01-10T16:59:00.000Z");
+    expect(todayJakarta(d2)).toBe("2026-01-10");
   });
 });

@@ -10,6 +10,7 @@ import {
 } from "./create-test.mocks";
 
 import type { AuthUser } from "@/middleware/auth";
+import { todayJakarta } from "@/lib/utils";
 
 // Import service after mock definitions
 const { createWorkOrderService } = await import("./create.service");
@@ -21,7 +22,7 @@ const MOCK_ACTOR: AuthUser = {
 };
 
 const VALID_INPUT: CreateWorkOrderRequest = {
-  order_date: "2026-01-10",
+  order_date: todayJakarta(),
   order_type: "trucking_material",
   customer_id: "cd1a4e10-2c8b-4a01-9a0d-1d2f00000001",
   material_id: "ab1c4e10-2c8b-4a01-9a0d-1d2f00001001",
