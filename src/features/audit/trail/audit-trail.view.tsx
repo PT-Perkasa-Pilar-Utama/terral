@@ -150,7 +150,7 @@ export function AuditTrailView({
         </Table>
 
         {logs.length > 0 && (
-          <div className="pb-4 pt-4 border-t border-gray-200">
+          <div className="border-t border-gray-200">
             <Pagination
               page={meta.page}
               limit={meta.limit}
