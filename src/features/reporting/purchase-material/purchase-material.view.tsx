@@ -139,7 +139,7 @@ export default function PurchaseMaterialView(): JSX.Element {
       ))}
       totalsRow={
         <TableRow>
-          <TableCell colSpan={totalsLabelColSpan} className="text-left font-bold">
+          <TableCell colSpan={totalsLabelColSpan} className="text-center font-bold">
             TOTAL
           </TableCell>
           <TableCell className="font-bold text-right">{totals?.qty_ton ?? "0.000"}</TableCell>

@@ -189,7 +189,7 @@ export default function SaleHaulageView(): JSX.Element {
       ))}
       totalsRow={
         <TableRow>
-          <TableCell colSpan={totalsLabelColSpan} className="text-left font-bold">
+          <TableCell colSpan={totalsLabelColSpan} className="text-center font-bold">
             TOTAL
           </TableCell>
           {showLoading && (
