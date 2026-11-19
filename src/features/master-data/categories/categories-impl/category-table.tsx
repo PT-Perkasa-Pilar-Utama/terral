@@ -29,7 +29,7 @@ export default function CategoryTable({
   onDeleteAction,
 }: CategoryTableProps): JSX.Element {
   return (
-    <div className="mb-6 flex min-h-40 flex-col">
+    <div className="flex min-h-40 flex-col">
       <Table isSticky>
         <TableHeader isSticky>
           <TableRow>
