@@ -141,12 +141,12 @@ export default function Sidebar({
                   />
                   <Link
                     href={href}
-                    className={`flex flex-1 items-center justify-between gap-2 whitespace-nowrap ${
+                    className={`inline-flex items-center gap-2 whitespace-nowrap ${
                       active ? "text-primary font-bold" : "text-slate-500 hover:text-slate-900"
                     }`}
                   >
                     {label}
-                    <CountBadge count={count} />
+                    <CountBadge count={count} active={active} />
                   </Link>
                 </li>
               ))}
