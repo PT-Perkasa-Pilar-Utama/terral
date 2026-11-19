@@ -13,10 +13,20 @@ export function checkDisallowedFields(
     "ongoing" | "ready_to_process" | "done",
     Record<"fieldman_1" | "fieldman_2" | "super_admin", Set<string>>
   >,
+  deliveryOrderNumber: string | null = null,
 ): void {
+  const allowed = new Set(editableFields[status][actorRole]);
+  if (
+    actorRole === "fieldman_2" &&
+    status === "ready_to_process" &&
+    (!deliveryOrderNumber || deliveryOrderNumber.trim() === "")
+  ) {
+    allowed.add("delivery_order_number");
+  }
+
   const disallowedFields: string[] = [];
   for (const key of Object.keys(payload)) {
-    if (payload[key] !== undefined && !editableFields[status][actorRole].has(key)) {
+    if (payload[key] !== undefined && !allowed.has(key)) {
       disallowedFields.push(key);
     }
   }

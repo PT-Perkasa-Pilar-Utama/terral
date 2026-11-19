@@ -4,7 +4,6 @@ export const EDITABLE_FIELDS: Record<
 > = {
   ongoing: {
     fieldman_1: new Set([
-      "order_date",
       "customer_id",
       "material_id",
       "origin_location_id",
@@ -14,7 +13,6 @@ export const EDITABLE_FIELDS: Record<
       "driver_id",
       "delivery_note_number",
       "delivery_order_number",
-      "has_travel_allowance",
     ]),
     fieldman_2: new Set([]),
     super_admin: new Set([
@@ -36,7 +34,6 @@ export const EDITABLE_FIELDS: Record<
   ready_to_process: {
     fieldman_1: new Set([]),
     fieldman_2: new Set([
-      "order_date",
       "customer_id",
       "material_id",
       "origin_location_id",
