@@ -9,6 +9,7 @@ import { useWorkOrderSidebar } from "@/contexts/work-order-sidebar-context";
 import { SidebarLink } from "./sidebar-impl/sidebar-link";
 import { SidebarDivider } from "./sidebar-impl/sidebar-divider";
 import { AdminMenu } from "./sidebar-impl/admin-menu";
+import { useSummaryCounts, withCount } from "./sidebar-impl/use-summary-counts";
 
 type SidebarProps = {
   collapsed?: boolean;
@@ -25,6 +26,9 @@ export default function Sidebar({
 
   const isSuperAdmin = user?.role === "super_admin";
   const isCashier = user?.role === "cashier";
+
+  // Cashier has no access to work-order endpoints, so never request counts for it.
+  const counts = useSummaryCounts(!isCashier && Boolean(user), pathname);
 
   const isWorkOrderActive = pathname.startsWith("/work-orders");
 
@@ -109,10 +113,14 @@ export default function Sidebar({
             >
               {(
                 [
-                  { href: "/work-orders/ongoing", label: "Ongoing", active: isOngoingActive },
+                  {
+                    href: "/work-orders/ongoing",
+                    label: withCount("Ongoing", counts?.ongoing),
+                    active: isOngoingActive,
+                  },
                   {
                     href: "/work-orders/ready-to-process",
-                    label: "Ready To Process",
+                    label: withCount("Ready To Process", counts?.ready_to_process),
                     active: isReadyActive,
                   },
                   { href: "/work-orders/done", label: "Done", active: isDoneActive },
