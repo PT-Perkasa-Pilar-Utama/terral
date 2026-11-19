@@ -22,7 +22,7 @@ export default function Pagination({
   const totalPages = Math.max(1, Math.ceil(totalCount / limit));
   const displayPage = Math.min(page, totalPages);
   return (
-    <div className="px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 mt-4 mb-8 text-sm text-gray-600">
+    <div className="px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 mt-4 mb-4 text-sm text-gray-600">
       {!hideLimitChanger && (
         <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-start">
           <span>Tampilkan</span>
