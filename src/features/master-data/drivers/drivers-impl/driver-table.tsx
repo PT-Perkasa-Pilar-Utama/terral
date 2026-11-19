@@ -28,9 +28,9 @@ export default function DriverTable({
   onDeleteAction,
 }: DriverTableProps): JSX.Element {
   return (
-    <div className="mb-6 overflow-x-auto">
-      <Table>
-        <TableHeader>
+    <div className="mb-6 flex min-h-40 flex-col">
+      <Table isSticky>
+        <TableHeader isSticky>
           <TableRow>
             <TableHead>Kode ID Sopir</TableHead>
             <TableHead>Nama Sopir</TableHead>

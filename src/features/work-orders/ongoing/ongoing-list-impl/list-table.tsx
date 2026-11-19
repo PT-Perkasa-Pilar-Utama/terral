@@ -57,8 +57,8 @@ export default function ListTable({
   };
 
   return (
-    <Table>
-      <TableHeader>
+    <Table isSticky>
+      <TableHeader isSticky>
         <TableRow>
           <TableHead>No. SPK</TableHead>
           <TableHead>No. Surat Jalan</TableHead>

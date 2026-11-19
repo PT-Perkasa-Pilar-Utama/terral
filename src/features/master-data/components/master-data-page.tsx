@@ -61,10 +61,10 @@ export default function MasterDataPageTemplate({
   children,
 }: MasterDataPageTemplateProps): JSX.Element {
   return (
-    <PageContainer>
+    <PageContainer fill>
       <PageHeader parentTitle="MASTER DATA" title={title} hideBackButton />
 
-      <PageContent>
+      <PageContent fill>
         <MasterDataFilterBar
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}

@@ -28,9 +28,9 @@ export default function MaterialTable({
   onDeleteAction,
 }: MaterialTableProps): JSX.Element {
   return (
-    <div className="mb-6">
-      <Table>
-        <TableHeader>
+    <div className="mb-6 flex min-h-40 flex-col">
+      <Table isSticky>
+        <TableHeader isSticky>
           <TableRow>
             <TableHead>Kode ID Barang</TableHead>
             <TableHead>Nama Barang dan Jasa</TableHead>

@@ -31,10 +31,10 @@ export default function OngoingListView(): JSX.Element {
   const showCreateButton = userRole === "fieldman_1";
 
   return (
-    <PageContainer>
+    <PageContainer fill>
       <PageHeader parentTitle="WORK ORDER MANAGEMENT (SPK)" title="ONGOING" hideBackButton={true} />
 
-      <PageContent>
+      <PageContent fill>
         <FilterBar
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}

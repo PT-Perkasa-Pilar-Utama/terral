@@ -31,10 +31,10 @@ export default function DoneListView(): JSX.Element {
   const showCreateButton = false;
 
   return (
-    <PageContainer>
+    <PageContainer fill>
       <PageHeader parentTitle="WORK ORDER MANAGEMENT (SPK)" title="DONE" hideBackButton={true} />
 
-      <PageContent>
+      <PageContent fill>
         <FilterBar
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}

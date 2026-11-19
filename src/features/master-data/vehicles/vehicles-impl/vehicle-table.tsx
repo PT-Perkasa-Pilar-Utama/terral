@@ -28,9 +28,9 @@ export default function VehicleTable({
   onDeleteAction,
 }: VehicleTableProps): JSX.Element {
   return (
-    <div className="mb-6">
-      <Table>
-        <TableHeader>
+    <div className="mb-6 flex min-h-40 flex-col">
+      <Table isSticky>
+        <TableHeader isSticky>
           <TableRow>
             <TableHead>Nopol Kendaraan</TableHead>
             <TableHead>P (CM)</TableHead>
