@@ -38,7 +38,13 @@ export async function updateService(
 
   if (actorRole === "fieldman_1") delete payload.travel_allowance_amount;
 
-  checkDisallowedFields(payload, currentWo.status, actorRole, EDITABLE_FIELDS);
+  checkDisallowedFields(
+    payload,
+    currentWo.status,
+    actorRole,
+    EDITABLE_FIELDS,
+    currentWo.deliveryOrderNumber,
+  );
 
   const primaryVoucher = currentWo.primaryVoucher;
   if (
@@ -94,7 +100,7 @@ export async function updateService(
     }
   }
 
-  const result = await db.transaction(async (tx) => {
+  return await db.transaction(async (tx) => {
     let normalizedDo = currentWo.deliveryOrderNumber;
     if (payload.delivery_order_number !== undefined) {
       normalizedDo = payload.delivery_order_number
@@ -297,6 +303,4 @@ export async function updateService(
 
     return { id: workOrderId, updatedAt: now };
   });
-
-  return result;
 }
