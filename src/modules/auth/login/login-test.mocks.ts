@@ -1,6 +1,7 @@
 import { mock } from "bun:test";
 import { NextRequest } from "next/server";
 import { generateKeyPair, exportPKCS8, exportSPKI } from "jose";
+import { redisMock, resetRedisMock } from "@/test-utils/redis-mock";
 
 // ── env setup (before any @/lib/config or @/lib/jwt load) ──────────────
 export const originalEnv = { ...Bun.env };
@@ -110,59 +111,61 @@ export const mockRedisState = {
   rateIncrFails: false,
 };
 
-export const mockRedisSend = mock((_command: string, _args: string[]) => {
-  mockRedisState.callOrder.push("send");
-  return Promise.resolve<unknown[]>([]);
-});
-export const mockRedisSmembers = mock((_key: string) => {
-  mockRedisState.callOrder.push("smembers");
-  return Promise.resolve(mockRedisState.jtis);
-});
-export const mockRedisSet = mock((key: string, val: string, _exFlag?: string, _ttl?: number) => {
-  mockRedisState.callOrder.push("set");
-  mockRedisState.blacklistedJtis[key] = val;
-  return Promise.resolve("OK");
-});
-export const mockRedisDel = mock((_key: string) => {
-  mockRedisState.callOrder.push("del");
-  return Promise.resolve(1);
-});
+export const mockRedisSend = redisMock.send;
+export const mockRedisSmembers = redisMock.smembers;
+export const mockRedisSet = redisMock.set;
+export const mockRedisDel = redisMock.del;
+export const mockRedisIncr = redisMock.incr;
+export const mockRedisExpire = redisMock.expire;
+export const mockRedisTtl = redisMock.ttl;
+export const mockRedisDecr = redisMock.decr;
 
-// Fixed-window counter for the login rate limiter. INCR counts per key and EXPIRE
-// records the window length, which TTL reports back. Windows never tick down here.
-export const mockRedisIncr = mock((key: string) => {
-  if (mockRedisState.rateIncrFails) {
-    return Promise.reject(new Error("redis unavailable"));
-  }
-  const count = (mockRedisState.rateCounters.get(key) ?? 0) + 1;
-  mockRedisState.rateCounters.set(key, count);
-  return Promise.resolve(count);
-});
-export const mockRedisExpire = mock((key: string, seconds: number) => {
-  mockRedisState.rateExpiries.set(key, seconds);
-  return Promise.resolve(1);
-});
-export const mockRedisTtl = mock((key: string) =>
-  Promise.resolve(mockRedisState.rateExpiries.get(key) ?? -1),
-);
-export const mockRedisDecr = mock((key: string) => {
-  const count = (mockRedisState.rateCounters.get(key) ?? 0) - 1;
-  mockRedisState.rateCounters.set(key, count);
-  return Promise.resolve(count);
-});
+// Applies this suite's stateful behavior on top of the shared Redis spies.
+// Must be re-run after resetRedisMock(), which restores generic defaults.
+function applyLoginRedisMocks(): void {
+  mockRedisSend.mockImplementation((_command: string, _args: string[]) => {
+    mockRedisState.callOrder.push("send");
+    return Promise.resolve<unknown[]>([]);
+  });
+  mockRedisSmembers.mockImplementation((_key: string) => {
+    mockRedisState.callOrder.push("smembers");
+    return Promise.resolve(mockRedisState.jtis);
+  });
+  mockRedisSet.mockImplementation((key: string, val: string, ..._options: unknown[]) => {
+    mockRedisState.callOrder.push("set");
+    mockRedisState.blacklistedJtis[key] = val;
+    return Promise.resolve("OK");
+  });
+  mockRedisDel.mockImplementation((_key: string) => {
+    mockRedisState.callOrder.push("del");
+    return Promise.resolve(1);
+  });
+  // Fixed-window counter for the login rate limiter. INCR counts per key and
+  // EXPIRE records the window length, which TTL reports back. Windows never
+  // tick down here.
+  mockRedisIncr.mockImplementation((key: string) => {
+    if (mockRedisState.rateIncrFails) {
+      return Promise.reject(new Error("redis unavailable"));
+    }
+    const count = (mockRedisState.rateCounters.get(key) ?? 0) + 1;
+    mockRedisState.rateCounters.set(key, count);
+    return Promise.resolve(count);
+  });
+  mockRedisExpire.mockImplementation((key: string, seconds: number) => {
+    mockRedisState.rateExpiries.set(key, seconds);
+    return Promise.resolve(1);
+  });
+  mockRedisTtl.mockImplementation((key: string) =>
+    Promise.resolve(mockRedisState.rateExpiries.get(key) ?? -1),
+  );
+  mockRedisDecr.mockImplementation((key: string) => {
+    const count = (mockRedisState.rateCounters.get(key) ?? 0) - 1;
+    mockRedisState.rateCounters.set(key, count);
+    return Promise.resolve(count);
+  });
+}
 
-mock.module("@/lib/redis", () => ({
-  redis: {
-    send: mockRedisSend,
-    smembers: mockRedisSmembers,
-    set: mockRedisSet,
-    del: mockRedisDel,
-    incr: mockRedisIncr,
-    decr: mockRedisDecr,
-    expire: mockRedisExpire,
-    ttl: mockRedisTtl,
-  },
-}));
+applyLoginRedisMocks();
 
 export function resetMockToReturn(user: unknown): void {
   mockSelect.mockReturnValue({
@@ -205,18 +208,12 @@ export function resetLoginMockState(): void {
   mockRedisState.jtis = ["stale-jti-1", "stale-jti-2"];
   mockRedisState.blacklistedJtis = {};
   mockRedisState.callOrder = [];
-  mockSelect.mockClear();
-  mockRedisSend.mockClear();
-  mockRedisSmembers.mockClear();
-  mockRedisSet.mockClear();
-  mockRedisDel.mockClear();
   mockRedisState.rateCounters.clear();
   mockRedisState.rateExpiries.clear();
   mockRedisState.rateIncrFails = false;
-  mockRedisIncr.mockClear();
-  mockRedisDecr.mockClear();
-  mockRedisExpire.mockClear();
-  mockRedisTtl.mockClear();
+  mockSelect.mockClear();
+  resetRedisMock();
+  applyLoginRedisMocks();
   resetMockToReturn(ACTIVE_USER);
 }
 

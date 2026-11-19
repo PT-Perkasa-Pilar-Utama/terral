@@ -3,16 +3,7 @@ import { NextRequest } from "next/server";
 import { RateLimitedError, ValidationError } from "@/lib/errors";
 import type { AuthUser } from "@/middleware/auth";
 import { createFakeDb, fakeDbState } from "@/db/__tests__/fake-db";
-
-let rateLimitIncr: () => Promise<number> = async () => 1;
-mock.module("@/lib/redis", () => ({
-  redis: {
-    incr: () => rateLimitIncr(),
-    expire: async () => 1,
-    ttl: async () => 60,
-    decr: async () => 0,
-  },
-}));
+import { redisMock, resetRedisMock } from "@/test-utils/redis-mock";
 
 const dbState = fakeDbState;
 mock.module("@/db/client", () => ({ db: createFakeDb(dbState) }));
@@ -41,7 +32,8 @@ function exportRequest(
 
 describe("reportingExportHandler", () => {
   beforeEach(() => {
-    rateLimitIncr = async () => 1;
+    resetRedisMock();
+    redisMock.ttl.mockImplementation(async () => 60);
     dbState.entityRows = [];
     dbState.reportRows = [];
     dbState.auditValues = [];
@@ -77,7 +69,7 @@ describe("reportingExportHandler", () => {
   });
 
   it("throws RateLimitedError once the user passes 5 exports in a minute", async () => {
-    rateLimitIncr = async () => 6;
+    redisMock.incr.mockImplementation(async () => 6);
     const { req, ctx } = exportRequest("sale-material", VALID_QUERY);
 
     await expect(reportingExportHandler(req, mockUser, ctx)).rejects.toThrow(RateLimitedError);
@@ -115,9 +107,9 @@ describe("reportingExportHandler", () => {
   });
 
   it("still exports when Redis is unavailable for the rate limiter", async () => {
-    rateLimitIncr = async () => {
+    redisMock.incr.mockImplementation(async () => {
       throw new Error("redis unavailable");
-    };
+    });
     const { req, ctx } = exportRequest("sale-material", VALID_QUERY);
 
     const response = await reportingExportHandler(req, mockUser, ctx);

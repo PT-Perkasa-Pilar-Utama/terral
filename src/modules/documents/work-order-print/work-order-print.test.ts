@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach, mock } from "bun:test";
 import { NotFoundError } from "@/lib/errors";
 import { NextRequest } from "next/server";
 import type { WorkOrderPrintRow } from "../documents.repository";
+import { redisMock, resetRedisMock } from "@/test-utils/redis-mock";
 
 // ── Drizzle Mock Chain Builder ──────────────────────────────────────────
 function createDrizzleMock(resolveValue: unknown) {
@@ -37,18 +38,17 @@ const mockSelect = mock((arg?: unknown) => {
 });
 
 let mockRedisSetnxVal: number = 1;
-const mockRedisSetnx = mock(() => {
-  if (mockRedisSetnxVal === -1) {
-    return Promise.reject(new Error("Redis connection failure"));
-  }
-  return Promise.resolve(mockRedisSetnxVal);
-});
+const mockRedisSetnx = redisMock.setnx;
 
-mock.module("@/lib/redis", () => ({
-  redis: {
-    setnx: mockRedisSetnx,
-  },
-}));
+function applyRedisMocks(): void {
+  mockRedisSetnx.mockImplementation(() => {
+    if (mockRedisSetnxVal === -1) {
+      return Promise.reject(new Error("Redis connection failure"));
+    }
+    return Promise.resolve(mockRedisSetnxVal);
+  });
+}
+applyRedisMocks();
 
 mock.module("qrcode", () => ({
   default: {
@@ -131,7 +131,8 @@ describe("workOrderPrintService", () => {
     mockVoucherRow = null;
     mockUserRow = null;
     mockRedisSetnxVal = 1;
-    mockRedisSetnx.mockClear();
+    resetRedisMock();
+    applyRedisMocks();
   });
 
   it("returns full dynamic A5 Portrait HTML on happy path (no travel allowance)", async () => {

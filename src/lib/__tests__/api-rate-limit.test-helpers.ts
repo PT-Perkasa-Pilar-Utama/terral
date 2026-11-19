@@ -1,12 +1,12 @@
-import { mock } from "bun:test";
 import { NextRequest } from "next/server";
 import { generateKeyPair, importPKCS8, SignJWT } from "jose";
 import { config } from "@/lib/config";
 import { signAccessToken, signRefreshToken } from "@/lib/jwt";
+import { redisMock, resetRedisMock } from "@/test-utils/redis-mock";
 
-// Fixtures shared by the API rate-limit suites. The Redis stub is process-wide
-// (mock.module is global in Bun), so it implements every Redis method the app calls,
-// not only the ones the limiter uses. Other suites then keep working after it loads.
+// Fixtures shared by the API rate-limit suites. @/lib/redis is mocked once,
+// globally, in scripts/test-preload.ts — this just configures the shared
+// spies with the fixed-window counter behavior these suites need.
 
 export const RETRY_AFTER_SECONDS = 42;
 export const CLIENT_IP = "203.0.113.9";
@@ -20,51 +20,23 @@ export const redisState = {
   down: false,
 };
 
-export const mockIncr = mock((key: string): Promise<number> => {
-  if (redisState.down) return Promise.reject(new Error("redis unavailable"));
-  const count = (redisState.counters.get(key) ?? 0) + 1;
-  redisState.counters.set(key, count);
-  return Promise.resolve(count);
-});
-export const mockExpire = mock(
-  (_key: string, _seconds: number): Promise<number> => Promise.resolve(1),
-);
-export const mockTtl = mock(
-  (_key: string): Promise<number> => Promise.resolve(RETRY_AFTER_SECONDS),
-);
-const mockGet = mock((_key: string): Promise<string | null> => Promise.resolve(null));
-const mockSet = mock(
-  (_key: string, _value: string, ..._options: unknown[]): Promise<string> => Promise.resolve("OK"),
-);
-const mockSetnx = mock((_key: string, _value: string): Promise<number> => Promise.resolve(1));
-const mockDel = mock((_key: string): Promise<number> => Promise.resolve(1));
-const mockSmembers = mock((_key: string): Promise<string[]> => Promise.resolve([]));
-const mockSrem = mock((_key: string, ..._members: string[]): Promise<number> => Promise.resolve(1));
-const mockSend = mock(
-  (_command: string, _args: string[]): Promise<unknown> => Promise.resolve(null),
-);
-
-mock.module("@/lib/redis", () => ({
-  redis: {
-    get: mockGet,
-    set: mockSet,
-    setnx: mockSetnx,
-    del: mockDel,
-    smembers: mockSmembers,
-    srem: mockSrem,
-    send: mockSend,
-    incr: mockIncr,
-    expire: mockExpire,
-    ttl: mockTtl,
-  },
-}));
+export const mockIncr = redisMock.incr;
+export const mockExpire = redisMock.expire;
+export const mockTtl = redisMock.ttl;
 
 export function resetRedisState(): void {
   redisState.counters.clear();
   redisState.down = false;
-  mockIncr.mockClear();
-  mockExpire.mockClear();
-  mockTtl.mockClear();
+  resetRedisMock();
+  mockIncr.mockImplementation((key: string): Promise<number> => {
+    if (redisState.down) return Promise.reject(new Error("redis unavailable"));
+    const count = (redisState.counters.get(key) ?? 0) + 1;
+    redisState.counters.set(key, count);
+    return Promise.resolve(count);
+  });
+  mockTtl.mockImplementation(
+    (_key: string): Promise<number> => Promise.resolve(RETRY_AFTER_SECONDS),
+  );
 }
 
 // A request to an API path. GET is the common case in these suites.
