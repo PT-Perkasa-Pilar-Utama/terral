@@ -1036,13 +1036,13 @@ Assumption: 1 Working Day = 8 Hours, Monday–Friday.
 
 **Context:** Sidebar Ongoing/Ready labels in `src/components/app-shell/sidebar.tsx` are currently static (`"Ongoing"` and `"Ready To Process"`). `cashier` role does not have access to work-order endpoints and does not see the Work Order menu (`!isCashier`). `apiFetch` in `src/lib/api-client.ts` automatically prepends `/api/v1` and returns `{ ok: true, data } | { ok: false, error }` without raising unhandled errors or toasts.
 
-**Decision:** Qty numbers shown on Sidebar menu labels.
+**Decision:** Qty numbers shown as a pill badge next to each Sidebar menu label (not appended inline into the label text).
 
 **Task:**
 
 1. Create a custom hook `useSummaryCounts` in `src/components/app-shell/sidebar-impl/use-summary-counts.ts` (keeping `sidebar.tsx` concise and under line count limits). Connect to the **BE-CR-07** endpoint via `apiFetch<{ ongoing: number; ready_to_process: number }>("/work-orders/summary-counts")` using local state (manual fetch pattern, **not** useSWR).
 2. **Role Guard**: Only trigger the fetch when the user is authenticated and not a cashier (`!isCashier && Boolean(user)`), avoiding unauthorized 403 calls.
-3. Replace static labels in `sidebar.tsx` with dynamic counts: `Ongoing (${counts.ongoing})` and `Ready To Process (${counts.ready_to_process})`. Fall back gracefully to default labels (`"Ongoing"`, `"Ready To Process"`) while loading or on fetch failure. Do not trigger error toasts on fetch failure so background polling remains silent.
+3. Render counts as a `CountBadge` pill next to the label in `sidebar.tsx` (e.g. a light-blue pill badge), leaving the label text itself unchanged (`"Ongoing"`, `"Ready To Process"`). Render nothing (fall back to the plain label) while loading or on fetch failure. Do not trigger error toasts on fetch failure so background polling remains silent.
 4. Add a periodic refresh mechanism using a polling interval (e.g., 30s) and trigger on navigation (listening to `pathname`). Ensure the timer is properly cleaned up in the `useEffect` return function and guarded against state updates on unmounted components (`isMounted` flag).
 
 </details>
