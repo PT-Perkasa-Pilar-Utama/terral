@@ -5,10 +5,24 @@ import Link from "next/link";
 export function Table({
   children,
   className = "",
+  isSticky = false,
 }: {
   children: ReactNode;
   className?: string;
+  isSticky?: boolean;
 }): JSX.Element {
+  if (isSticky) {
+    // Single vertical scroll region: the thead sticks to this wrapper, so there
+    // must be no intermediate overflow container between them.
+    return (
+      <div
+        className={`bg-white shadow-sm border-y border-gray-200 min-h-40 overflow-auto ${className}`}
+      >
+        <table className="w-full text-left text-sm whitespace-nowrap">{children}</table>
+      </div>
+    );
+  }
+
   return (
     <div className={`bg-white shadow-sm border-y border-gray-200 overflow-visible ${className}`}>
       <div className="overflow-x-auto overflow-y-visible">
@@ -18,9 +32,19 @@ export function Table({
   );
 }
 
-export function TableHeader({ children }: { children: ReactNode }): JSX.Element {
+export function TableHeader({
+  children,
+  isSticky = false,
+}: {
+  children: ReactNode;
+  isSticky?: boolean;
+}): JSX.Element {
   return (
-    <thead className="bg-gray-100 border-b border-gray-200 text-gray-600 font-medium">
+    <thead
+      className={`bg-gray-100 border-b border-gray-200 text-gray-600 font-medium ${
+        isSticky ? "sticky top-0 z-10 shadow-[0_1px_0_0_#e5e7eb]" : ""
+      }`}
+    >
       {children}
     </thead>
   );
