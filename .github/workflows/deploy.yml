@@ -14,7 +14,11 @@ on:
 jobs:
   build-and-push:
     name: Build, slim, and push Docker image
-    runs-on: ubuntu-latest
+    # Pinned to 22.04 (not ubuntu-latest): the hosted 24.04 runner's newer
+    # Docker Engine enforces API >=1.40, but docker-slim's image-inspection
+    # path hardcodes API 1.33 regardless of DOCKER_API_VERSION, so the Slim
+    # step fails with "client version 1.33 is too old".
+    runs-on: ubuntu-22.04
     permissions:
       contents: read
       packages: write
