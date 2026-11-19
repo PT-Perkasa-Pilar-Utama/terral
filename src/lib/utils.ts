@@ -100,3 +100,8 @@ export function tokenizeSearch(query: string, maxTokens = 10): string[] {
     .filter((token) => token.length > 0)
     .slice(0, maxTokens);
 }
+
+// YYYY-MM-DD in Asia/Jakarta. Example: 2026-01-10 -> "2026-01-10".
+export function todayJakarta(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(now);
+}
