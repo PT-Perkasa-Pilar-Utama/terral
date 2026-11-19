@@ -28,9 +28,9 @@ export default function CustomerTable({
   onDeleteAction,
 }: CustomerTableProps): JSX.Element {
   return (
-    <div className="mb-6">
-      <Table>
-        <TableHeader>
+    <div className="mb-6 flex min-h-40 flex-col">
+      <Table isSticky>
+        <TableHeader isSticky>
           <TableRow>
             <TableHead>Kode ID Pelanggan</TableHead>
             <TableHead>Nama Pelanggan</TableHead>
