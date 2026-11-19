@@ -9,8 +9,8 @@ import { useWorkOrderSidebar } from "@/contexts/work-order-sidebar-context";
 import { SidebarLink } from "./sidebar-impl/sidebar-link";
 import { SidebarDivider } from "./sidebar-impl/sidebar-divider";
 import { AdminMenu } from "./sidebar-impl/admin-menu";
-import { useSummaryCounts, withCount } from "./sidebar-impl/use-summary-counts";
-
+import { useSummaryCounts } from "./sidebar-impl/use-summary-counts";
+import { CountBadge } from "./sidebar-impl/count-badge";
 type SidebarProps = {
   collapsed?: boolean;
   onCloseAction?: () => void;
@@ -115,18 +115,25 @@ export default function Sidebar({
                 [
                   {
                     href: "/work-orders/ongoing",
-                    label: withCount("Ongoing", counts?.ongoing),
+                    label: "Ongoing",
                     active: isOngoingActive,
+                    count: counts?.ongoing,
                   },
                   {
                     href: "/work-orders/ready-to-process",
-                    label: withCount("Ready To Process", counts?.ready_to_process),
+                    label: "Ready To Process",
                     active: isReadyActive,
+                    count: counts?.ready_to_process,
                   },
-                  { href: "/work-orders/done", label: "Done", active: isDoneActive },
+                  {
+                    href: "/work-orders/done",
+                    label: "Done",
+                    active: isDoneActive,
+                    count: undefined,
+                  },
                 ] as const
-              ).map(({ href, label, active }) => (
-                <li key={href} className="flex items-center gap-2 text-sm">
+              ).map(({ href, label, active, count }) => (
+                <li key={href} className="flex items-center gap-2 pr-4 text-sm">
                   <span
                     className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
                       active ? "bg-primary" : "bg-slate-400"
@@ -134,18 +141,16 @@ export default function Sidebar({
                   />
                   <Link
                     href={href}
-                    className={
-                      active
-                        ? "text-primary font-bold whitespace-nowrap"
-                        : "text-slate-500 hover:text-slate-900 whitespace-nowrap"
-                    }
+                    className={`flex flex-1 items-center justify-between gap-2 whitespace-nowrap ${
+                      active ? "text-primary font-bold" : "text-slate-500 hover:text-slate-900"
+                    }`}
                   >
                     {label}
+                    <CountBadge count={count} />
                   </Link>
                 </li>
               ))}
             </ul>
-
             {isSuperAdmin && (
               <>
                 <SidebarDivider />

@@ -10,11 +10,6 @@ export type SummaryCounts = {
 
 const POLL_INTERVAL_MS = 30_000;
 
-/** "Ongoing" + 3 -> "Ongoing (3)"; no count (loading / failed / disabled) -> plain label. */
-export function withCount(label: string, count: number | undefined): string {
-  return count === undefined ? label : `${label} (${count})`;
-}
-
 /**
  * Sidebar quantity badges for the Ongoing / Ready To Process tabs.
  *
