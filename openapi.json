@@ -7958,12 +7958,11 @@
           "customer": {
             "$ref": "#/components/schemas/customerRefSchema"
           },
-          "order_type": {
-            "type": "string",
-            "enum": [
-              "trucking_material",
-              "trucking_only"
-            ]
+          "driver": {
+            "$ref": "#/components/schemas/driverRefSchema"
+          },
+          "destination_location": {
+            "$ref": "#/components/schemas/locationRefSchema"
           },
           "vehicle_type": {
             "type": "string",
@@ -8069,7 +8068,8 @@
           "delivery_note_number",
           "delivery_order_number",
           "customer",
-          "order_type",
+          "driver",
+          "destination_location",
           "vehicle_type",
           "order_date",
           "material",

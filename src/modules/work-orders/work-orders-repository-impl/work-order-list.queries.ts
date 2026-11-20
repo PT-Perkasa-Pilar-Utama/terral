@@ -1,5 +1,14 @@
 import { db } from "@/db/client";
-import { workOrders, vouchers, customers, vehicles, materials } from "@/db/schema";
+import {
+  workOrders,
+  vouchers,
+  customers,
+  vehicles,
+  materials,
+  drivers,
+  locations,
+} from "@/db/schema";
+import { alias } from "drizzle-orm/pg-core";
 import { eq, and, or, ilike, count, desc, asc, gte, lte, sql, ne } from "drizzle-orm";
 import { tokenizeSearch } from "@/lib/utils";
 
@@ -28,7 +37,14 @@ export type WorkOrderSearchResultRow = {
     code: string | null;
     name: string | null;
   } | null;
-  order_type: string | null;
+  driver?: {
+    id: string | null;
+    name: string | null;
+  } | null;
+  destination_location?: {
+    id: string | null;
+    name: string | null;
+  } | null;
   vehicle_type: string | null;
   order_date: string | null;
   material: {
@@ -47,6 +63,7 @@ export type WorkOrderSearchResultRow = {
   updated_at: Date | null;
   completed_at?: Date | null;
   submitted_at?: Date | null;
+  order_date_set_at?: Date | null;
 };
 
 export async function findWorkOrders(
@@ -106,6 +123,8 @@ export async function findWorkOrders(
     orderByClause = sortDirection(workOrders.createdAt);
   }
 
+  const destinationLocation = alias(locations, "wo_list_destination_location");
+
   const primaryVouchers = client
     .selectDistinctOn([vouchers.workOrderId], {
       id: vouchers.id,
@@ -143,7 +162,14 @@ export async function findWorkOrders(
         code: customers.code,
         name: customers.name,
       },
-      order_type: workOrders.orderType,
+      driver: {
+        id: drivers.id,
+        name: drivers.name,
+      },
+      destination_location: {
+        id: destinationLocation.id,
+        name: destinationLocation.name,
+      },
       vehicle_type: workOrders.vehicleType,
       order_date: workOrders.orderDate,
       material: {
@@ -162,10 +188,13 @@ export async function findWorkOrders(
       updated_at: sql<Date | null>`case when ${workOrders.updatedAt} = ${workOrders.createdAt} then null else ${workOrders.updatedAt} end`,
       completed_at: workOrders.completedAt,
       submitted_at: workOrders.submittedAt,
+      order_date_set_at: workOrders.orderDateSetAt,
     })
     .from(workOrders)
     .innerJoin(customers, eq(workOrders.customerId, customers.id))
     .innerJoin(vehicles, eq(workOrders.vehicleId, vehicles.id))
+    .innerJoin(drivers, eq(workOrders.driverId, drivers.id))
+    .innerJoin(destinationLocation, eq(workOrders.destinationLocationId, destinationLocation.id))
     .leftJoin(materials, eq(workOrders.materialId, materials.id))
     .leftJoin(primaryVouchers, eq(workOrders.id, primaryVouchers.workOrderId))
     .leftJoin(additionalVouchers, eq(workOrders.id, additionalVouchers.workOrderId))

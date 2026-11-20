@@ -56,6 +56,11 @@ export function formatTime(isoStr: string | null): string {
   return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 }
 
+export function formatDateTime(isoStr: string | null): string {
+  if (!isoStr) return "-";
+  return `${formatDate(isoStr, false)} ${formatTime(isoStr)}`;
+}
+
 export function stripDeletedSuffix(value: string): string;
 export function stripDeletedSuffix(value: null): null;
 export function stripDeletedSuffix(value: undefined): undefined;

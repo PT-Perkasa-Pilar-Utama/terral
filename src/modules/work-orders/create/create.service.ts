@@ -116,6 +116,7 @@ export async function createWorkOrderService(
         updatedBy: input.actorId,
         createdAt: now,
         updatedAt: now,
+        orderDateSetAt: now,
       },
       tx,
     );
