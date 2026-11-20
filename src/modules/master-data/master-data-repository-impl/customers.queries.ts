@@ -215,14 +215,18 @@ export async function updateCustomer(
   return row;
 }
 
-export async function deleteCustomer(id: string, tx: Tx): Promise<CustomerRow> {
+export async function deleteCustomer(
+  id: string,
+  tx: Tx,
+  customSuffix?: string,
+): Promise<CustomerRow> {
   const [current] = await tx
     .select({ code: customers.code })
     .from(customers)
     .where(eq(customers.id, id))
     .limit(1);
 
-  const suffix = `_d_${Date.now().toString(36)}`;
+  const suffix = customSuffix ?? `_d_${Date.now().toString(36)}_${id.slice(0, 4)}`;
   const updatedCode = current
     ? current.code.slice(0, 20 - suffix.length) + suffix
     : `del_${id.slice(0, 10)}`;
