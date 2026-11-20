@@ -151,14 +151,14 @@ export async function updateDriver(
   return row;
 }
 
-export async function deleteDriver(id: string, tx: Tx): Promise<DriverRow> {
+export async function deleteDriver(id: string, tx: Tx, customSuffix?: string): Promise<DriverRow> {
   const [current] = await tx
     .select({ code: drivers.code, name: drivers.name })
     .from(drivers)
     .where(eq(drivers.id, id))
     .limit(1);
 
-  const suffix = `_d_${Date.now().toString(36)}`;
+  const suffix = customSuffix ?? `_d_${Date.now().toString(36)}_${id.slice(0, 4)}`;
   const updatedCode = current
     ? current.code.slice(0, 20 - suffix.length) + suffix
     : `del_${id.slice(0, 10)}`;

@@ -204,14 +204,18 @@ export async function updateVehicle(
   return row;
 }
 
-export async function deleteVehicle(id: string, tx: Tx): Promise<VehicleRow> {
+export async function deleteVehicle(
+  id: string,
+  tx: Tx,
+  customSuffix?: string,
+): Promise<VehicleRow> {
   const [current] = await tx
     .select({ plateNumber: vehicles.plateNumber })
     .from(vehicles)
     .where(eq(vehicles.id, id))
     .limit(1);
 
-  const suffix = `_d_${Date.now().toString(36)}`;
+  const suffix = customSuffix ?? `_d_${Date.now().toString(36)}_${id.slice(0, 4)}`;
   const updatedPlate = current
     ? current.plateNumber.slice(0, 20 - suffix.length) + suffix
     : `del_${id.slice(0, 10)}`;

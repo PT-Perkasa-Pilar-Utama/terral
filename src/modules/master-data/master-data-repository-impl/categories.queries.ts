@@ -124,14 +124,18 @@ export async function updateCategory(
   return row;
 }
 
-export async function deleteCategory(id: string, tx: Tx): Promise<CategoryRow> {
+export async function deleteCategory(
+  id: string,
+  tx: Tx,
+  customSuffix?: string,
+): Promise<CategoryRow> {
   const [current] = await tx
     .select({ name: categories.name })
     .from(categories)
     .where(eq(categories.id, id))
     .limit(1);
 
-  const suffix = `_d_${Date.now().toString(36)}`;
+  const suffix = customSuffix ?? `_d_${Date.now().toString(36)}_${id.slice(0, 4)}`;
   const updatedName = current
     ? current.name.slice(0, 50 - suffix.length) + suffix
     : `del_${id.slice(0, 10)}`;

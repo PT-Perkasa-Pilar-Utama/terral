@@ -161,7 +161,11 @@ export async function updateSupplier(
   return row;
 }
 
-export async function deleteSupplier(id: string, tx: Tx): Promise<SupplierRow> {
+export async function deleteSupplier(
+  id: string,
+  tx: Tx,
+  customSuffix?: string,
+): Promise<SupplierRow> {
   const [current] = await tx
     .select({ code: suppliers.code, name: suppliers.name })
     .from(suppliers)
@@ -172,7 +176,7 @@ export async function deleteSupplier(id: string, tx: Tx): Promise<SupplierRow> {
     throw new Error("Supplier not found");
   }
 
-  const suffix = `_d_${Date.now().toString(36)}`;
+  const suffix = customSuffix ?? `_d_${Date.now().toString(36)}_${id.slice(0, 4)}`;
   const updatedCode = current.code.slice(0, 20 - suffix.length) + suffix;
   const updatedName = current.name.slice(0, 255 - suffix.length) + suffix;
 

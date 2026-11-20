@@ -122,7 +122,11 @@ export async function updateLocation(
   return row;
 }
 
-export async function deleteLocation(id: string, tx: Tx): Promise<LocationRow> {
+export async function deleteLocation(
+  id: string,
+  tx: Tx,
+  customSuffix?: string,
+): Promise<LocationRow> {
   const [current] = await tx
     .select({ code: locations.code, name: locations.name })
     .from(locations)
@@ -133,7 +137,7 @@ export async function deleteLocation(id: string, tx: Tx): Promise<LocationRow> {
     throw new Error("Location not found");
   }
 
-  const suffix = `_d_${Date.now().toString(36)}`;
+  const suffix = customSuffix ?? `_d_${Date.now().toString(36)}_${id.slice(0, 4)}`;
   const updatedCode = current.code.slice(0, 20 - suffix.length) + suffix;
   const updatedName = current.name.slice(0, 255 - suffix.length) + suffix;
 

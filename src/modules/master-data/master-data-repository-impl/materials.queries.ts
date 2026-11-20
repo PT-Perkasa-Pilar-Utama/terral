@@ -74,6 +74,9 @@ export async function findMaterialById(
   return row;
 }
 
+/**
+ * Find material by Code.
+ */
 export async function findMaterialByCode(
   code: string,
   tx?: QueryClient,
@@ -205,14 +208,18 @@ export async function updateMaterial(
   return row;
 }
 
-export async function deleteMaterial(id: string, tx: Tx): Promise<MaterialRow> {
+export async function deleteMaterial(
+  id: string,
+  tx: Tx,
+  customSuffix?: string,
+): Promise<MaterialRow> {
   const [current] = await tx
     .select({ code: materials.code })
     .from(materials)
     .where(eq(materials.id, id))
     .limit(1);
 
-  const suffix = `_d_${Date.now().toString(36)}`;
+  const suffix = customSuffix ?? `_d_${Date.now().toString(36)}_${id.slice(0, 4)}`;
   const updatedCode = current
     ? current.code.slice(0, 20 - suffix.length) + suffix
     : `del_${id.slice(0, 10)}`;
