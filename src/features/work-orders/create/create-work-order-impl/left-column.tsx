@@ -24,8 +24,10 @@ export function LeftColumn({
       <Input
         layout="horizontal"
         type="date"
-        label="Tanggal Order"
+        label="Tanggal SPK"
         mandatory={true}
+        readOnly
+        className="bg-gray-100 cursor-not-allowed text-gray-600 pointer-events-none"
         {...form.register("order_date")}
         error={form.formState.errors.order_date?.message}
       />
