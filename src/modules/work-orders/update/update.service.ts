@@ -12,7 +12,6 @@ import {
   invalidateVoucher,
   updateActiveVouchersDriverId,
 } from "../work-orders-repository-impl/voucher.queries";
-import { handleAdditionalAllowanceUpdate } from "./update-allowance-helper";
 import { handleVolumeUpdate } from "./update-volume-helper";
 import { checkDisallowedFields, validateBusinessRules } from "./update.validation";
 import type { UpdateWorkOrderRequest } from "./update.schema";
@@ -201,21 +200,6 @@ export async function updateService(
 
     const beforeState: Record<string, unknown> = {};
     const afterState: Record<string, unknown> = {};
-
-    if (payload.additional_travel_allowance_amount !== undefined) {
-      await handleAdditionalAllowanceUpdate(
-        workOrderId,
-        payload.additional_travel_allowance_amount,
-        payload.driver_id ?? currentWo.driver.id,
-        currentWo,
-        beforeState,
-        afterState,
-        actorId,
-        ipAddress,
-        now,
-        tx,
-      );
-    }
 
     const checkLog = (field: string, cur: unknown, inc: unknown) => {
       if (inc !== undefined && inc !== cur) {
