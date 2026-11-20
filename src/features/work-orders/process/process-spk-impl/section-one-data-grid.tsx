@@ -31,7 +31,7 @@ function formatVehicleType(type: "internal" | "external"): string {
 function buildGridColumns(wo: WorkOrderDetail): [GridCell[], GridCell[], GridCell[]] {
   const column1: GridCell[] = [
     { label: "Nomor SPK", value: getSpkDisplayNumber(wo) },
-    { label: "Tanggal Order", value: formatDisplayDateIndo(wo.order_date) },
+    { label: "Tanggal SPK", value: formatDisplayDateIndo(wo.order_date) },
     { label: "Jenis Order", value: formatOrderType(wo.order_type) },
     { label: "Nama Pelanggan", value: wo.customer.name },
     { label: "Nama Material", value: wo.material?.name ?? "-" },

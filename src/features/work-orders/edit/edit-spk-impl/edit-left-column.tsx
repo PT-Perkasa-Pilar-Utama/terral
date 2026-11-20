@@ -44,7 +44,7 @@ export function EditLeftColumn({
             <Input
               layout="horizontal"
               type="date"
-              label="Tanggal Order"
+              label="Tanggal SPK"
               mandatory
               disabled={!editingFields.has("order_date")}
               {...field}

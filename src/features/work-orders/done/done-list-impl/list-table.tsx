@@ -61,7 +61,7 @@ export default function ListTable({ data, isLoading, userRole }: ListTableProps)
           <TableHead>No. Surat Jalan</TableHead>
           <TableHead>Nama Pelanggan</TableHead>
           <TableHead>Jenis Order</TableHead>
-          <TableHead>Tanggal Order</TableHead>
+          <TableHead>Tanggal SPK</TableHead>
 
           <TableHead>Tanggal Selesai</TableHead>
           <TableHead>Nama Material</TableHead>

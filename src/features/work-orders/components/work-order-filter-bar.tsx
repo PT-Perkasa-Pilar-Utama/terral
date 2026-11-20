@@ -79,7 +79,7 @@ export default function FilterBar({
         )}
 
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 bg-gray-50 w-full lg:w-auto">
-          <span className="font-medium text-sm text-gray-600 mr-1">Tanggal Order:</span>
+          <span className="font-medium text-sm text-gray-600 mr-1">Tanggal SPK:</span>
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <div className="flex-1 sm:w-36">
               <Input

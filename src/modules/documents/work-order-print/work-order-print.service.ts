@@ -163,7 +163,7 @@ export async function workOrderPrintService(
           <div>
             <div class="section-title">Informasi Order &amp; Rute</div>
             <table class="detail-table">
-              <tr><td class="label">Tanggal Order</td><td class="value">${formattedOrderDate}</td></tr>
+              <tr><td class="label">Tanggal SPK</td><td class="value">${formattedOrderDate}</td></tr>
               <tr><td class="label">Jenis Order</td><td class="value">${formattedOrderType}</td></tr>
               <tr><td class="label">Pelanggan</td><td class="value">${escapeHtml(customerLabel)}</td></tr>
               <tr><td class="label">Material</td><td class="value">${detail.material?.name ?? "-"}</td></tr>
