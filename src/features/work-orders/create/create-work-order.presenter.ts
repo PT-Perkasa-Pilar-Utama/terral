@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
-import type { UseFormReturn, DefaultValues } from "react-hook-form";
+import type { UseFormReturn } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { saveDraft, readDraft, clearDraft } from "@/lib/local-draft";
 import { mapApiErrorToFormErrors } from "@/lib/api-errors";
@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { createWorkOrderRequestSchema } from "@/modules/work-orders/create/create.schema";
 import type { CreateWorkOrderRequest } from "@/modules/work-orders/create/create.schema";
 import { createWorkOrderApi } from "./create-work-order.api";
+import { buildDefaults, initialValues } from "./create-work-order.defaults";
 
 export function useCreateWorkOrderPresenter(): {
   form: UseFormReturn<CreateWorkOrderRequest>;
@@ -41,14 +42,9 @@ export function useCreateWorkOrderPresenter(): {
   const draftKey = `terral:draft:work-orders:create:${user?.id}`;
   const labelsDraftKey = `terral:draft:work-orders:create-labels:${user?.id}`;
 
-  const defaultFallback: DefaultValues<CreateWorkOrderRequest> = {
-    order_date: new Date().toISOString().slice(0, 10),
-    has_travel_allowance: false,
-  };
-
   const form = useForm<CreateWorkOrderRequest>({
     resolver: zodResolver(createWorkOrderRequestSchema),
-    defaultValues: readDraft<CreateWorkOrderRequest>(draftKey) || defaultFallback,
+    defaultValues: initialValues(draftKey),
     mode: "onChange",
   });
 
@@ -244,7 +240,7 @@ export function useCreateWorkOrderPresenter(): {
     clearDraft(draftKey);
     clearDraft(labelsDraftKey);
     setDraftLabels({});
-    form.reset(defaultFallback);
+    form.reset(buildDefaults());
     // Prevent the vehicle_type watcher below from mistaking this reset for a
     // user-driven type change and re-validating the now-empty vehicle_id.
     previousVehicleTypeRef.current = undefined;
