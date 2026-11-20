@@ -8284,10 +8284,6 @@
             "type": "integer",
             "minimum": 0
           },
-          "additional_travel_allowance_amount": {
-            "type": "integer",
-            "minimum": 0
-          },
           "volume": {
             "type": "object",
             "properties": {

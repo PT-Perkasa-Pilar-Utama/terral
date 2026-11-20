@@ -586,6 +586,45 @@ describe("updateService validations and execution", () => {
       );
     });
 
+    const disallowedAllowancePayload = {
+      order_date: undefined,
+      additional_travel_allowance_amount: 200000,
+    };
+
+    it("rejects editing additional_travel_allowance_amount across all roles and statuses at service layer", async () => {
+      const roles: ("fieldman_1" | "fieldman_2" | "super_admin")[] = [
+        "fieldman_1",
+        "fieldman_2",
+        "super_admin",
+      ];
+      const statuses: ("ongoing" | "ready_to_process" | "done")[] = [
+        "ongoing",
+        "ready_to_process",
+        "done",
+      ];
+
+      for (const role of roles) {
+        for (const status of statuses) {
+          mockState.mockWorkOrder = {
+            ...BASE_WORK_ORDER,
+            status,
+          };
+
+          await expect(
+            updateService({
+              workOrderId: "wo-uuid",
+              payload: disallowedAllowancePayload,
+              actorId: "actor-1",
+              actorRole: role,
+              ipAddress: "127.0.0.1",
+            }),
+          ).rejects.toThrow(
+            new DomainError("FORBIDDEN", "Anda tidak memiliki akses untuk tindakan ini", 403),
+          );
+        }
+      }
+    });
+
     it("rejects Super Admin trying to edit additional_travel_allowance_amount on done status", async () => {
       mockState.mockWorkOrder = {
         ...BASE_WORK_ORDER,
@@ -603,7 +642,7 @@ describe("updateService validations and execution", () => {
       await expect(
         updateService({
           workOrderId: "wo-uuid",
-          payload: { additional_travel_allowance_amount: 200000 },
+          payload: disallowedAllowancePayload,
           actorId: "actor-1",
           actorRole: "super_admin",
           ipAddress: "127.0.0.1",
@@ -630,7 +669,7 @@ describe("updateService validations and execution", () => {
       await expect(
         updateService({
           workOrderId: "wo-uuid",
-          payload: { additional_travel_allowance_amount: 200000 },
+          payload: disallowedAllowancePayload,
           actorId: "actor-1",
           actorRole: "super_admin",
           ipAddress: "127.0.0.1",
