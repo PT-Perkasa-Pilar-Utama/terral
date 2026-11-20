@@ -150,7 +150,8 @@ describe("workOrderPrintService", () => {
     expect(html).toContain("<html");
     expect(html).toContain("PT BANGUN DJAJA SENTOSA");
     expect(html).toContain("SURAT PERINTAH KERJA");
-    expect(html).toContain("TM.INT.260110-0017");
+    expect(html).toContain("260110-0017");
+    expect(html).not.toContain("TM.INT");
     expect(html).toContain("Dicetak oleh: Fieldman A (fieldman_a)");
 
     // Contains copy badges
@@ -171,7 +172,8 @@ describe("workOrderPrintService", () => {
     const html = await workOrderPrintService("work-order-uuid-1", "http://localhost:3000");
 
     expect(html).toContain("<!DOCTYPE html>");
-    expect(html).toContain("TM.INT.260110-0017");
+    expect(html).toContain("260110-0017");
+    expect(html).not.toContain("TM.INT");
     expect(html).toContain("SALINAN 1 - ARSIP OPERASIONAL KANTOR");
     expect(html).toContain("SALINAN 2 - ARSIP DRIVER / SOPIR");
 
@@ -194,7 +196,8 @@ describe("workOrderPrintService", () => {
     const html = await workOrderPrintService("work-order-uuid-1", "http://localhost:3000");
 
     expect(html).toContain("<!DOCTYPE html>");
-    expect(html).toContain("TM.INT.260110-0017");
+    expect(html).toContain("260110-0017");
+    expect(html).not.toContain("TM.INT");
     expect(html).toContain("SALINAN 1 - ARSIP OPERASIONAL KANTOR");
     expect(html).toContain("SALINAN 2 - ARSIP DRIVER / SOPIR");
 
@@ -212,7 +215,8 @@ describe("workOrderPrintService", () => {
     const html = await workOrderPrintService("work-order-uuid-1", "http://localhost:3000");
 
     expect(html).toContain("<!DOCTYPE html>");
-    expect(html).toContain("TM.INT.260110-0017");
+    expect(html).toContain("260110-0017");
+    expect(html).not.toContain("TM.INT");
     expect(html).toContain("SALINAN 1 - ARSIP OPERASIONAL KANTOR");
     expect(html).toContain("SALINAN 2 - ARSIP DRIVER / SOPIR");
 
