@@ -135,9 +135,7 @@ export async function workOrderPrintService(
     }
   }
 
-  const ot = detail.orderType === "trucking_material" ? "TM" : "TO";
-  const vt = detail.vehicleType === "internal" ? "INT" : "EXT";
-  const spkNumber = detail.displayNumber || `${ot}.${vt}.${detail.workOrderNumber}`;
+  const spkNumber = detail.workOrderNumber;
   const printedByInfo = printedBy ? `${printedBy.name} (${printedBy.username})` : "-";
 
   const renderCopy = (copyTitle: string) => {
