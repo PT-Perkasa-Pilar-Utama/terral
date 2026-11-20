@@ -27,7 +27,7 @@ export function LeftColumn({
         label="Tanggal SPK"
         mandatory={true}
         readOnly
-        className="bg-gray-100 cursor-not-allowed text-gray-600 pointer-events-none"
+        className="read-only:bg-gray-100 read-only:text-gray-500 read-only:cursor-not-allowed read-only:focus:ring-0"
         {...form.register("order_date")}
         error={form.formState.errors.order_date?.message}
       />
