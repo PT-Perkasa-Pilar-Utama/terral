@@ -1,9 +1,5 @@
 import { db } from "@/db/client";
-import { NotFoundError, UnprocessableEntityError, DomainError } from "@/lib/errors";
-import {
-  findActiveTravelAllowanceRate,
-  findVehicleCategoryById,
-} from "@/modules/master-data/master-data.repository";
+import { NotFoundError, DomainError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
 import { signQrToken } from "@/lib/qr";
 import { findWorkOrderDetailById, updateWorkOrderFields } from "../work-orders.repository";
@@ -16,6 +12,7 @@ import { handleVolumeUpdate } from "./update-volume-helper";
 import { checkDisallowedFields, validateBusinessRules } from "./update.validation";
 import type { UpdateWorkOrderRequest } from "./update.schema";
 import { EDITABLE_FIELDS } from "./update.matrix";
+import { resolveUpdatedAllowanceAmount } from "./update-rate-helper";
 
 export type UpdateWorkOrderServiceInput = {
   workOrderId: string;
@@ -58,46 +55,11 @@ export async function updateService(
     );
   }
 
-  const newHasTravelAllowance = payload.has_travel_allowance ?? currentWo.hasTravelAllowance;
-  let newAmount =
-    payload.travel_allowance_amount !== undefined
-      ? payload.travel_allowance_amount
-      : Number(currentWo.travelAllowanceAmount);
-
-  // fieldman_2 cannot change has_travel_allowance (not in editable fields for ready_to_process),
-  // so skip recalculation and preserve the approved amount.
-  if (actorRole !== "fieldman_2") {
-    if (newHasTravelAllowance) {
-      const originId = payload.origin_location_id ?? currentWo.originLocation.id;
-      const destId = payload.destination_location_id ?? currentWo.destinationLocation.id;
-      const locChanged =
-        (payload.origin_location_id !== undefined &&
-          payload.origin_location_id !== currentWo.originLocation.id) ||
-        (payload.destination_location_id !== undefined &&
-          payload.destination_location_id !== currentWo.destinationLocation.id);
-      const vehicleChanged =
-        payload.vehicle_id !== undefined && payload.vehicle_id !== currentWo.vehicle.id;
-      const toggledToTrue = payload.has_travel_allowance === true && !currentWo.hasTravelAllowance;
-
-      if (
-        (locChanged || vehicleChanged || toggledToTrue) &&
-        payload.travel_allowance_amount === undefined
-      ) {
-        const vehicleId = payload.vehicle_id ?? currentWo.vehicle.id;
-        const categoryId = await findVehicleCategoryById(vehicleId);
-        const rate = await findActiveTravelAllowanceRate(originId, destId, categoryId ?? undefined);
-        if (!rate) {
-          throw new UnprocessableEntityError(
-            "TRAVEL_ALLOWANCE_MAPPING_MISSING",
-            "Tarif uang jalan tidak ditemukan untuk rute ini",
-          );
-        }
-        newAmount = Number(rate.amount);
-      }
-    } else {
-      newAmount = 0;
-    }
-  }
+  const { newHasTravelAllowance, newAmount } = await resolveUpdatedAllowanceAmount(
+    payload,
+    currentWo,
+    actorRole,
+  );
 
   return await db.transaction(async (tx) => {
     let normalizedDo = currentWo.deliveryOrderNumber;
@@ -281,6 +243,9 @@ export async function updateService(
       }
       if (payload.material_id !== undefined) dbFields.materialId = finalMaterialId;
       if (payload.delivery_order_number !== undefined) dbFields.deliveryOrderNumber = normalizedDo;
+      if (payload.order_date !== undefined && payload.order_date !== currentWo.orderDate) {
+        dbFields.orderDateSetAt = now;
+      }
 
       await updateWorkOrderFields(workOrderId, dbFields, tx);
     }

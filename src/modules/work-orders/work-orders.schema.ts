@@ -22,6 +22,10 @@ export const driverRefSchema = z.object({
   id: z.string().uuid(),
   name: z.string(),
 });
+export const locationRefSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string(),
+});
 
 export const workOrderListItemSchema = z.object({
   id: z.string().uuid(),
@@ -30,7 +34,8 @@ export const workOrderListItemSchema = z.object({
   delivery_note_number: z.string(),
   delivery_order_number: z.string().nullable(),
   customer: customerRefSchema,
-  order_type: z.enum(["trucking_material", "trucking_only"]),
+  driver: driverRefSchema,
+  destination_location: locationRefSchema,
   vehicle_type: z.enum(["internal", "external"]),
   order_date: isoDate,
   material: z
@@ -53,11 +58,6 @@ export const workOrderListItemSchema = z.object({
   completed_at: isoTimestamp.nullable(),
 });
 export type WorkOrderListItem = z.infer<typeof workOrderListItemSchema>;
-
-export const locationRefSchema = z.object({
-  id: z.string().uuid(),
-  name: z.string(),
-});
 
 export const primaryVoucherEmbedSchema = z.object({
   id: z.string().uuid(),

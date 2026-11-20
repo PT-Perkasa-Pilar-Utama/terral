@@ -132,6 +132,7 @@ describe("updateService validations and execution", () => {
       expect(result.id).toBe("wo-uuid");
       expect(mockState.updateFieldsCalled?.orderDate).toBe("2026-01-12");
       expect(mockState.updateFieldsCalled?.deliveryNoteNumber).toBe("2600099");
+      expect(mockState.updateFieldsCalled?.orderDateSetAt).toBeInstanceOf(Date);
     });
 
     it("rejects Fieldman 1 trying to edit Section I fields when status is done", async () => {

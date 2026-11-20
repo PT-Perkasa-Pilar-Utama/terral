@@ -1,124 +1,157 @@
 import { describe, it, expect, mock, beforeEach } from "bun:test";
+import { listService } from "./list.service";
+import type { WorkOrderSearchResultRow } from "../work-orders-repository-impl/work-order-list.queries";
 
-let mockWorkOrdersList: Array<Record<string, unknown>> = [];
-let mockTotalCount = 0;
+// Mock work-orders.repository
+let mockRows: WorkOrderSearchResultRow[] = [];
+let mockCount = 0;
 
-// Mock db client
-mock.module("@/db/client", () => {
-  const selectMock = (fields: unknown) => {
-    const isCountSelect = fields && typeof fields === "object" && "total" in fields;
-
-    const queryMock = {
-      from: () => queryMock,
-      innerJoin: () => queryMock,
-      leftJoin: () => queryMock,
-      orderBy: () => queryMock,
-      limit: () => queryMock,
-      as: () => queryMock,
-      where: (_clause: unknown) => {
-        if (isCountSelect) {
-          return Promise.resolve([{ total: mockTotalCount }]);
-        }
-        return queryMock;
-      },
-      offset: async () => {
-        return mockWorkOrdersList;
-      },
-    };
-
-    return queryMock;
-  };
-
-  return {
-    db: {
-      select: selectMock,
-      selectDistinctOn: selectMock,
-      transaction: (fn: (tx: unknown) => unknown) =>
-        fn({ select: selectMock, selectDistinctOn: selectMock }),
-    },
-  };
-});
-
-const { listService } = await import("./list.service");
-
-const mockItem = {
-  id: "11112222-3333-4444-9555-666677770017",
-  work_order_number: "260110-0017",
-  display_number: null,
-  delivery_note_number: "2600018",
-  delivery_order_number: "260006",
-  customer: {
-    id: "cd1a4e10-2c8b-4a01-9a0d-1d2f00000001",
-    code: "PBI",
-    name: "PT Pembangunan Berkah Indonesia",
-  },
-  order_type: "trucking_material" as const,
-  vehicle_type: "internal" as const,
-  order_date: "2026-01-10",
-  material: {
-    id: "cd1a4e10-2c8b-4a01-9a0d-1d2f00000002",
-    name: "Screening Item B",
-  },
-  plate_number: "B 9898 AKK",
-  status: "ongoing" as const,
-  travel_allowance_amount: "500000.00",
-  additional_travel_allowance_amount: "0.00",
-  primary_voucher_status: "active" as const,
-  additional_voucher_status: null,
-  created_at: new Date("2026-01-10T09:15:00+07:00"),
-  updated_at: null,
-  submitted_at: null,
-  completed_at: null,
-};
+mock.module("../work-orders.repository", () => ({
+  findWorkOrders: () => Promise.resolve(mockRows),
+  countWorkOrders: () => Promise.resolve(mockCount),
+}));
 
 describe("listService", () => {
   beforeEach(() => {
-    mockWorkOrdersList = [mockItem];
-    mockTotalCount = 1;
+    mockRows = [];
+    mockCount = 0;
   });
 
-  it("successfully returns the list of work orders and converted date strings", async () => {
-    const query = {
+  it("should return empty list when no work orders exist", () => {
+    mockRows = [];
+    mockCount = 0;
+
+    return listService({
       page: 1,
       limit: 20,
       sort: "created_at",
-      order: "desc" as const,
-    };
-    const response = await listService(query);
-    expect(response.success).toBe(true);
-    expect(response.data.length).toBe(1);
-    const firstItem = response.data[0];
-    if (!firstItem) {
-      throw new Error("firstItem is undefined");
-    }
-    expect(firstItem.id).toBe(mockItem.id);
-    expect(firstItem.plate_number).toBe(mockItem.plate_number);
-    expect(firstItem.travel_allowance_amount).toBe(500000);
-    expect(firstItem.additional_travel_allowance_amount).toBe(0);
-    expect(firstItem.primary_voucher_status).toBe("active");
-    expect(firstItem.created_at).toBe(mockItem.created_at.toISOString());
-    expect(response.meta.total).toBe(1);
+      order: "desc",
+    }).then((response) => {
+      expect(response.success).toBe(true);
+      expect(response.data).toEqual([]);
+      expect(response.meta.total).toBe(0);
+      expect(response.meta.page).toBe(1);
+      expect(response.meta.limit).toBe(20);
+    });
   });
 
-  it("strips soft delete suffixes from customer.code and plate_number", async () => {
-    mockWorkOrdersList = [
+  it("should return mapped work order items with all required fields including driver and destination_location", async () => {
+    const now = new Date();
+    mockRows = [
       {
-        ...mockItem,
+        id: "11111111-1111-4111-8111-111111111111",
+        work_order_number: "260110-0017",
+        display_number: "TM.INT.260110-0017",
+        delivery_note_number: "2600018",
+        delivery_order_number: "260006",
         customer: {
-          ...mockItem.customer,
-          code: "PBI_d_1712345678",
+          id: "22222222-2222-4222-8222-222222222222",
+          code: "PBI_d_12345",
+          name: "PT Pembangunan Berkah Indonesia",
         },
-        plate_number: "B 9898 AKK_d_1712345678",
+        driver: {
+          id: "33333333-3333-4333-8333-333333333333",
+          name: "Budi Santoso_d_abcde",
+        },
+        destination_location: {
+          id: "44444444-4444-4444-8444-444444444444",
+          name: "Cianjur_d_fghij",
+        },
+        vehicle_type: "internal",
+        order_date: "2026-01-10",
+        order_date_set_at: now,
+        material: {
+          id: "55555555-5555-4555-8555-555555555555",
+          name: "Screening Item B",
+        },
+        plate_number: "B 9898 AKK_d_1111",
+        status: "ongoing",
+        travel_allowance_amount: "500000.00",
+        additional_travel_allowance_amount: "0",
+        primary_voucher_status: "active",
+        additional_voucher_status: null,
+        primary_voucher_id: "66666666-6666-4666-8666-666666666666",
+        additional_voucher_id: null,
+        created_at: now,
+        updated_at: null,
+        submitted_at: null,
+        completed_at: null,
       },
     ];
+    mockCount = 1;
+
     const response = await listService({
       page: 1,
       limit: 20,
       sort: "created_at",
       order: "desc",
     });
+
+    expect(response.success).toBe(true);
+    expect(response.data).toHaveLength(1);
     const item = response.data[0];
-    expect(item?.customer.code).toBe("PBI");
-    expect(item?.plate_number).toBe("B 9898 AKK");
+    expect(item).toBeDefined();
+    if (!item) throw new Error("Expected item to be defined");
+    expect(item.id).toBe("11111111-1111-4111-8111-111111111111");
+    expect(item.work_order_number).toBe("260110-0017");
+    expect(item.display_number).toBe("TM.INT.260110-0017");
+    // Stripped suffixes
+    expect(item.customer.code).toBe("PBI");
+    expect(item.driver.name).toBe("Budi Santoso");
+    expect(item.destination_location.name).toBe("Cianjur");
+    expect(item.plate_number).toBe("B 9898 AKK");
+    expect(item.travel_allowance_amount).toBe(500000);
+    // order_type should NOT exist
+    expect("order_type" in item).toBe(false);
+  });
+
+  it("should format order_date to combine date and timeSource from order_date_set_at", async () => {
+    const timeSource = new Date(2026, 0, 10, 14, 30, 45);
+    mockCount = 1;
+    mockRows = [
+      {
+        id: "11111111-1111-4111-8111-111111111111",
+        work_order_number: "260110-0099",
+        display_number: null,
+        delivery_note_number: "2600099",
+        delivery_order_number: null,
+        customer: { id: "22222222-2222-4222-8222-222222222222", code: "C1", name: "Cust 1" },
+        driver: { id: "33333333-3333-4333-8333-333333333333", name: "Driver 1" },
+        destination_location: {
+          id: "44444444-4444-4444-8444-444444444444",
+          name: "Loc 1",
+        },
+        vehicle_type: "internal",
+        material: null,
+        plate_number: "B 1234 CD",
+        status: "ongoing",
+        travel_allowance_amount: "0",
+        additional_travel_allowance_amount: "0",
+        primary_voucher_status: null,
+        additional_voucher_status: null,
+        primary_voucher_id: null,
+        additional_voucher_id: null,
+        created_at: new Date(2026, 0, 10, 8, 0, 0),
+        updated_at: null,
+        submitted_at: null,
+        completed_at: null,
+        order_date: "2026-01-10",
+        order_date_set_at: timeSource,
+      },
+    ];
+
+    const response = await listService({
+      page: 1,
+      limit: 20,
+      sort: "created_at",
+      order: "desc",
+    });
+
+    const item = response.data[0];
+    expect(item).toBeDefined();
+    if (!item) throw new Error("Expected item to be defined");
+    const resultDate = new Date(item.order_date);
+    expect(resultDate.getHours()).toBe(timeSource.getHours());
+    expect(resultDate.getMinutes()).toBe(timeSource.getMinutes());
   });
 });

@@ -45,9 +45,16 @@ export const MOCK_RESPONSE: WorkOrderListResponse = {
         code: "PBI",
         name: "PT Pembangunan Berkah Indonesia",
       },
-      order_type: "trucking_material",
+      driver: {
+        id: "11112222-3333-4444-5555-666677770019",
+        name: "Budi Santoso",
+      },
+      destination_location: {
+        id: "11112222-3333-4444-5555-666677770020",
+        name: "Cianjur",
+      },
       vehicle_type: "internal",
-      order_date: "2026-01-10",
+      order_date: "2026-01-10T09:15:00+07:00",
       material: {
         id: "11112222-3333-4444-5555-666677770018",
         name: "Screening Item B",

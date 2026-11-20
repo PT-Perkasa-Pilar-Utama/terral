@@ -1,5 +1,11 @@
 import { describe, it, expect } from "bun:test";
-import { formatRelativeTime, stripDeletedSuffix, tokenizeSearch, todayJakarta } from "../utils";
+import {
+  formatRelativeTime,
+  stripDeletedSuffix,
+  tokenizeSearch,
+  todayJakarta,
+  formatDateTime,
+} from "../utils";
 
 describe("stripDeletedSuffix", () => {
   it("removes soft delete suffixes starting with _d_ followed by alphanumeric characters", () => {
@@ -93,5 +99,17 @@ describe("todayJakarta", () => {
     // 2026-01-10 16:59 UTC = 2026-01-10 23:59 WIB
     const d2 = new Date("2026-01-10T16:59:00.000Z");
     expect(todayJakarta(d2)).toBe("2026-01-10");
+  });
+});
+
+describe("formatDateTime", () => {
+  it("returns '-' when input is null or empty string", () => {
+    expect(formatDateTime(null)).toBe("-");
+    expect(formatDateTime("")).toBe("-");
+  });
+
+  it("formats valid ISO string to DD-MM-YYYY HH:mm", () => {
+    const d = new Date(2026, 0, 10, 9, 15);
+    expect(formatDateTime(d.toISOString())).toBe("10-01-2026 09:15");
   });
 });

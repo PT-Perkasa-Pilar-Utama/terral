@@ -69,6 +69,7 @@ export const workOrders = pgTable(
     updatedAt: updatedAt(),
     submittedAt: timestamp("submitted_at", { withTimezone: true }),
     completedAt: timestamp("completed_at", { withTimezone: true }),
+    orderDateSetAt: timestamp("order_date_set_at", { withTimezone: true }),
   },
   (t) => ({
     workOrderNumberUx: uniqueIndex("ux_work_orders_number").on(t.workOrderNumber),
