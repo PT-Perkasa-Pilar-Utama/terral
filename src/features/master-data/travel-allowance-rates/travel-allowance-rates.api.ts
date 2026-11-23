@@ -114,6 +114,13 @@ export const travelAllowanceRatesApi = {
     };
   },
 
+  async bulkDelete(ids: string[]): Promise<ApiResult<unknown>> {
+    return apiFetch<unknown>("/master-data/travel-allowance-rates/bulk-delete", {
+      method: "POST",
+      body: { ids },
+    });
+  },
+
   async downloadTemplate(): Promise<ApiResult<Blob>> {
     return apiFetchBlob("/master-data/travel-allowance-rates/template", {
       method: "GET",

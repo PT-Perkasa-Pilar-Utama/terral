@@ -77,6 +77,13 @@ export const locationsApi = {
     });
   },
 
+  async bulkDelete(ids: string[]): Promise<ApiResult<unknown>> {
+    return apiFetch<unknown>("/master-data/locations/bulk-delete", {
+      method: "POST",
+      body: { ids },
+    });
+  },
+
   async downloadTemplate(): Promise<ApiResult<Blob>> {
     return apiFetchBlob("/master-data/locations/template", {
       method: "GET",

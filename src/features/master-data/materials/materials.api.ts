@@ -77,6 +77,13 @@ export const materialsApi = {
     });
   },
 
+  async bulkDelete(ids: string[]): Promise<ApiResult<unknown>> {
+    return apiFetch<unknown>("/master-data/materials/bulk-delete", {
+      method: "POST",
+      body: { ids },
+    });
+  },
+
   async downloadTemplate(): Promise<ApiResult<Blob>> {
     return apiFetchBlob("/master-data/materials/template", {
       method: "GET",

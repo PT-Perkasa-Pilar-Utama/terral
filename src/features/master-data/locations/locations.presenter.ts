@@ -6,6 +6,8 @@ import { ToastContext } from "@/components/toast";
 import { downloadBlob, validateExcelFile, formatImportValidationError } from "@/lib/excel-helpers";
 import type { Location, LocationCreate } from "@/modules/master-data/master-data.schema";
 import { useMasterDataError } from "@/hooks/use-master-data-error";
+import { useBulkSelection } from "@/hooks/use-bulk-selection";
+import type { BulkSelection } from "@/hooks/use-bulk-selection";
 import { useNotifications } from "@/contexts/notification-context";
 import { notifyImportError } from "@/lib/notification-helpers";
 
@@ -44,6 +46,7 @@ export type LocationsPresenterReturn = {
   handleImport: (file: File) => Promise<void>;
   handleExport: () => Promise<void>;
 
+  bulk: BulkSelection;
   refetch: () => void;
 };
 
@@ -95,6 +98,16 @@ export function useLocationsPresenter(): LocationsPresenterReturn {
   useEffect(() => {
     fetchList();
   }, [fetchList]);
+
+  const bulk = useBulkSelection({
+    rows: data,
+    page,
+    setPage,
+    resetKey: `${page}|${limit}|${debouncedQuery}`,
+    bulkDelete: locationsApi.bulkDelete,
+    refetch: fetchList,
+    itemLabel: "lokasi",
+  });
 
   const handleError = useMasterDataError();
 
@@ -245,6 +258,7 @@ export function useLocationsPresenter(): LocationsPresenterReturn {
     handleDownloadTemplate,
     handleImport,
     handleExport,
+    bulk,
     refetch: fetchList,
   };
 }

@@ -6,6 +6,8 @@ import { ToastContext } from "@/components/toast";
 import { downloadBlob, validateExcelFile, formatImportValidationError } from "@/lib/excel-helpers";
 import type { Customer, CustomerCreate } from "@/modules/master-data/master-data.schema";
 import { useMasterDataError } from "@/hooks/use-master-data-error";
+import { useBulkSelection } from "@/hooks/use-bulk-selection";
+import type { BulkSelection } from "@/hooks/use-bulk-selection";
 import { useNotifications } from "@/contexts/notification-context";
 import { notifyImportError } from "@/lib/notification-helpers";
 
@@ -45,6 +47,7 @@ export type CustomersPresenterReturn = {
   handleExport: () => Promise<void>;
 
   categories: { id: string; name: string }[];
+  bulk: BulkSelection;
   refetch: () => void;
 };
 
@@ -98,6 +101,16 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
   useEffect(() => {
     fetchList();
   }, [fetchList]);
+
+  const bulk = useBulkSelection({
+    rows: data,
+    page,
+    setPage,
+    resetKey: `${page}|${limit}|${debouncedQuery}`,
+    bulkDelete: customersApi.bulkDelete,
+    refetch: fetchList,
+    itemLabel: "pelanggan",
+  });
 
   // Fetch categories silently if the endpoint becomes available later
   useEffect(() => {
@@ -259,6 +272,7 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
     handleImport,
     handleExport,
     categories,
+    bulk,
     refetch: fetchList,
   };
 }
