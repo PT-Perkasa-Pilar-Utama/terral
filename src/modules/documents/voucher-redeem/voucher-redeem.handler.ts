@@ -4,11 +4,7 @@ import type { RouteContext } from "@/middleware/rbac";
 import type { AuthUser } from "@/middleware/auth";
 import { ValidationError } from "@/lib/errors";
 import { ipFromRequest, jsonOk, jsonError, jsonFromUnknown } from "@/lib/http";
-import { z } from "@/lib/zod";
-
-const paramsSchema = z.object({
-  id: z.string().uuid("ID must be UUID"),
-});
+import { voucherRedeemPathParamsSchema } from "./voucher-redeem.schema";
 
 export async function voucherRedeemHandler(
   req: NextRequest,
@@ -16,7 +12,7 @@ export async function voucherRedeemHandler(
   ctx: RouteContext,
 ): Promise<Response> {
   try {
-    const paramsParsed = paramsSchema.safeParse(await ctx.params);
+    const paramsParsed = voucherRedeemPathParamsSchema.safeParse(await ctx.params);
     if (!paramsParsed.success) {
       const details = paramsParsed.error.issues.map((issue) => ({
         field: issue.path.join("."),
@@ -26,7 +22,7 @@ export async function voucherRedeemHandler(
     }
 
     const { searchParams } = new URL(req.url);
-    const t = searchParams.get("t");
+    const t = searchParams.get("t")?.trim() ?? "";
     if (!t) {
       return jsonError("VALIDATION_ERROR", "Token tidak boleh kosong", 400);
     }

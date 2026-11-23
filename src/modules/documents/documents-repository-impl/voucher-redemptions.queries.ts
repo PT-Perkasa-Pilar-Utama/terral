@@ -31,7 +31,7 @@ export async function findGlobalVoucherRedemptions(
   const conditions = [eq(vouchers.status, "redeemed")];
 
   if (params.q) {
-    const strippedQ = params.q.replace(/^V-/i, "");
+    const strippedQ = params.q.replace(/^(VCH|V)-/i, "");
     const tokens = tokenizeSearch(strippedQ);
     if (tokens.length > 0) {
       const tokenCond = and(
@@ -102,7 +102,7 @@ export async function countAndSumGlobalVoucherRedemptions(
   const conditions = [eq(vouchers.status, "redeemed")];
 
   if (params.q) {
-    const strippedQ = params.q.replace(/^V-/i, "");
+    const strippedQ = params.q.replace(/^(VCH|V)-/i, "");
     const tokens = tokenizeSearch(strippedQ);
     if (tokens.length > 0) {
       const tokenCond = and(
