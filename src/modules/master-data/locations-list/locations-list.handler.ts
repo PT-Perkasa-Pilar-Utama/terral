@@ -19,7 +19,7 @@ export async function locationsListHandler(req: NextRequest): Promise<Response> 
       return jsonError("VALIDATION_ERROR", "Data tidak valid", 400, details);
     }
 
-    const { q, is_active, page, limit, type } = parsed.data;
+    const { q, is_active, page, limit, type, sortBy, sortOrder } = parsed.data;
 
     const result = await locationsListService({
       q,
@@ -27,6 +27,8 @@ export async function locationsListHandler(req: NextRequest): Promise<Response> 
       page,
       limit,
       type,
+      sortBy,
+      sortOrder,
     });
     return jsonOk(result.data, 200, result.meta);
   } catch (err) {

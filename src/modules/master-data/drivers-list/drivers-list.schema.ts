@@ -30,6 +30,8 @@ export const driversListQuerySchema = z.object({
     .string()
     .optional()
     .transform((val) => val === "true"),
+  sortBy: z.enum(["code", "name"]).optional(),
+  sortOrder: z.enum(["asc", "desc"]).optional(),
 });
 
 export type DriversListQuery = z.infer<typeof driversListQuerySchema>;

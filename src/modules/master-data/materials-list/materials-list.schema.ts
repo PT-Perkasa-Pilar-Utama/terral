@@ -26,6 +26,8 @@ export const materialsListQuerySchema = z.object({
       const parsed = parseInt(val, 10);
       return isNaN(parsed) || parsed < 1 ? 20 : parsed;
     }),
+  sortBy: z.enum(["code", "name"]).optional(),
+  sortOrder: z.enum(["asc", "desc"]).optional(),
 });
 
 export type MaterialsListQuery = z.infer<typeof materialsListQuerySchema>;

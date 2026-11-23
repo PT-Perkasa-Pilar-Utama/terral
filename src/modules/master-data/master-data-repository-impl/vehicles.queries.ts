@@ -1,7 +1,7 @@
 import { db } from "@/db/client";
 import { vehicles, categories, suppliers, workOrders } from "@/db/schema";
 import type { VehicleRow } from "@/db/schema";
-import { eq, and, or, ilike, count, getTableColumns, isNull, sql } from "drizzle-orm";
+import { eq, and, or, ilike, count, getTableColumns, isNull, sql, desc, asc } from "drizzle-orm";
 import type { QueryClient, Tx } from "../master-data.repository";
 import { tokenizeSearch } from "@/lib/utils";
 
@@ -24,6 +24,8 @@ export async function findVehicles(
     offset: number;
     excludeOngoing?: boolean;
     vehicleType?: "internal" | "external" | undefined;
+    sortBy?: "plate_number" | "volume" | undefined;
+    sortOrder?: "asc" | "desc" | undefined;
   },
   tx?: QueryClient,
 ): Promise<{ rows: VehicleWithRelations[]; total: number }> {
@@ -48,6 +50,17 @@ export async function findVehicles(
     if (tokenCond) conditions.push(tokenCond);
   }
 
+  const sortOrder = params.sortOrder ?? "asc";
+  let primarySort;
+  if (params.sortBy === "plate_number") {
+    primarySort = sortOrder === "desc" ? desc(vehicles.plateNumber) : asc(vehicles.plateNumber);
+  } else if (params.sortBy === "volume") {
+    primarySort =
+      sortOrder === "desc" ? sql`${vehicles.volume} DESC NULLS LAST` : asc(vehicles.volume);
+  } else {
+    primarySort = asc(vehicles.plateNumber);
+  }
+
   if (params.excludeOngoing) {
     const [totalRow] = await client
       .select({ count: count() })
@@ -70,7 +83,7 @@ export async function findVehicles(
         and(eq(workOrders.vehicleId, vehicles.id), eq(workOrders.status, "ongoing")),
       )
       .where(and(...conditions, isNull(workOrders.id)))
-      .orderBy(vehicles.plateNumber)
+      .orderBy(primarySort, asc(vehicles.plateNumber))
       .limit(params.limit)
       .offset(params.offset);
 
@@ -89,7 +102,7 @@ export async function findVehicles(
       .innerJoin(categories, eq(vehicles.vehicleCategoryId, categories.id))
       .leftJoin(suppliers, eq(vehicles.supplierId, suppliers.id))
       .where(and(...conditions))
-      .orderBy(vehicles.plateNumber)
+      .orderBy(primarySort, asc(vehicles.plateNumber))
       .limit(params.limit)
       .offset(params.offset);
 

@@ -1,5 +1,6 @@
 /* eslint-disable unicorn/no-thenable */
 import { describe, it, expect, beforeEach, mock } from "bun:test";
+import { customersListQuerySchema } from "./customers-list.schema";
 
 // ── Drizzle Mock Chain Builder ──────────────────────────────────────────
 function createDrizzleMock(resolveValue: unknown) {
@@ -82,6 +83,37 @@ describe("customersListService", () => {
       page: 1,
       limit: 20,
       total: 5,
+    });
+  });
+
+  describe("Sorting Whitelist and Validation", () => {
+    it("accepts whitelisted sortBy values", () => {
+      for (const col of ["code", "name", "inisial"] as const) {
+        const parsed = customersListQuerySchema.safeParse({ sortBy: col, sortOrder: "desc" });
+        expect(parsed.success).toBe(true);
+        if (parsed.success) {
+          expect(parsed.data.sortBy).toBe(col);
+          expect(parsed.data.sortOrder).toBe("desc");
+        }
+      }
+    });
+
+    it("rejects non-whitelisted sortBy values like category", () => {
+      const parsed = customersListQuerySchema.safeParse({ sortBy: "category" });
+      expect(parsed.success).toBe(false);
+    });
+
+    it("fetches with sorting parameters", async () => {
+      mockCountValue = 1;
+      mockRowsValue = [MOCK_DB_ROW];
+
+      const result = await customersListService({
+        sortBy: "name",
+        sortOrder: "asc",
+      });
+
+      expect(result.success).toBe(true);
+      expect(result.data).toHaveLength(1);
     });
   });
 });

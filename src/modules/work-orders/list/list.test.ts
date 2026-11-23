@@ -1,5 +1,6 @@
 import { describe, it, expect, mock, beforeEach } from "bun:test";
 import { listService } from "./list.service";
+import { workOrderListQuerySchema } from "./list.schema";
 import type { WorkOrderSearchResultRow } from "../work-orders-repository-impl/work-order-list.queries";
 
 // Mock work-orders.repository
@@ -17,22 +18,20 @@ describe("listService", () => {
     mockCount = 0;
   });
 
-  it("should return empty list when no work orders exist", () => {
+  it("should return empty list when no work orders exist", async () => {
     mockRows = [];
     mockCount = 0;
 
-    return listService({
+    const response = await listService({
       page: 1,
       limit: 20,
-      sort: "created_at",
       order: "desc",
-    }).then((response) => {
-      expect(response.success).toBe(true);
-      expect(response.data).toEqual([]);
-      expect(response.meta.total).toBe(0);
-      expect(response.meta.page).toBe(1);
-      expect(response.meta.limit).toBe(20);
     });
+    expect(response.success).toBe(true);
+    expect(response.data).toEqual([]);
+    expect(response.meta.total).toBe(0);
+    expect(response.meta.page).toBe(1);
+    expect(response.meta.limit).toBe(20);
   });
 
   it("should return mapped work order items with all required fields including driver and destination_location", async () => {
@@ -83,7 +82,6 @@ describe("listService", () => {
     const response = await listService({
       page: 1,
       limit: 20,
-      sort: "created_at",
       order: "desc",
     });
 
@@ -143,7 +141,6 @@ describe("listService", () => {
     const response = await listService({
       page: 1,
       limit: 20,
-      sort: "created_at",
       order: "desc",
     });
 
@@ -153,5 +150,79 @@ describe("listService", () => {
     const resultDate = new Date(item.order_date);
     expect(resultDate.getHours()).toBe(timeSource.getHours());
     expect(resultDate.getMinutes()).toBe(timeSource.getMinutes());
+  });
+
+  describe("Sorting Whitelist and Validation", () => {
+    it("accepts whitelisted sort columns", () => {
+      const allowed = ["work_order_number", "order_date", "submitted_at", "completed_at"] as const;
+      for (const col of allowed) {
+        const parsed = workOrderListQuerySchema.safeParse({ sort: col, order: "asc" });
+        expect(parsed.success).toBe(true);
+        if (parsed.success) {
+          expect(parsed.data.sort).toBe(col);
+          expect(parsed.data.order).toBe("asc");
+        }
+      }
+    });
+
+    it("rejects non-whitelisted sort columns", () => {
+      const disallowed = ["display_number", "customer_name", "driver_name", "created_at", "status"];
+      for (const col of disallowed) {
+        const parsed = workOrderListQuerySchema.safeParse({ sort: col });
+        expect(parsed.success).toBe(false);
+      }
+    });
+
+    it("executes listService with whitelisted sort and order options", async () => {
+      mockRows = [
+        {
+          id: "11111111-1111-4111-8111-111111111111",
+          work_order_number: "260110-0017",
+          display_number: "TM.INT.260110-0017",
+          delivery_note_number: "2600018",
+          delivery_order_number: "260006",
+          customer: {
+            id: "22222222-2222-4222-8222-222222222222",
+            code: "PBI",
+            name: "PT Pembangunan Berkah Indonesia",
+          },
+          driver: {
+            id: "33333333-3333-4333-8333-333333333333",
+            name: "Budi Santoso",
+          },
+          destination_location: {
+            id: "44444444-4444-4444-8444-444444444444",
+            name: "Cianjur",
+          },
+          vehicle_type: "internal",
+          order_date: "2026-01-10",
+          order_date_set_at: new Date(),
+          material: null,
+          plate_number: "B 9898 AKK",
+          status: "ongoing",
+          travel_allowance_amount: "500000.00",
+          additional_travel_allowance_amount: "0",
+          primary_voucher_status: "active",
+          additional_voucher_status: null,
+          primary_voucher_id: null,
+          additional_voucher_id: null,
+          created_at: new Date(),
+          updated_at: null,
+          submitted_at: null,
+          completed_at: null,
+        },
+      ];
+      mockCount = 1;
+
+      const response = await listService({
+        page: 1,
+        limit: 10,
+        sort: "work_order_number",
+        order: "asc",
+        status: "ongoing",
+      });
+      expect(response.success).toBe(true);
+      expect(response.data.length).toBe(1);
+    });
   });
 });

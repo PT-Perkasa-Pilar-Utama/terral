@@ -1,7 +1,7 @@
 import { db } from "@/db/client";
 import { locations } from "@/db/schema";
 import type { LocationRow } from "@/db/schema";
-import { eq, and, or, inArray, ilike, count } from "drizzle-orm";
+import { eq, and, or, inArray, ilike, count, desc, asc } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import type { QueryClient, Tx } from "../master-data.repository";
 import { tokenizeSearch } from "@/lib/utils";
@@ -12,6 +12,8 @@ export async function findLocations(params: {
   types: ("origin" | "destination" | "bidirectional")[];
   limit: number;
   offset: number;
+  sortBy?: "code" | "name" | undefined;
+  sortOrder?: "asc" | "desc" | undefined;
 }): Promise<{ rows: LocationRow[]; total: number }> {
   const conditions = [eq(locations.isActive, params.isActive)];
   const tokens = tokenizeSearch(params.q);
@@ -28,11 +30,21 @@ export async function findLocations(params: {
     .from(locations)
     .where(and(...conditions));
 
+  const sortOrder = params.sortOrder ?? "asc";
+  let primarySort;
+  if (params.sortBy === "name") {
+    primarySort = sortOrder === "desc" ? desc(locations.name) : asc(locations.name);
+  } else if (params.sortBy === "code") {
+    primarySort = sortOrder === "desc" ? desc(locations.code) : asc(locations.code);
+  } else {
+    primarySort = asc(locations.code);
+  }
+
   const rows = await db
     .select()
     .from(locations)
     .where(and(...conditions))
-    .orderBy(locations.code)
+    .orderBy(primarySort, asc(locations.code))
     .limit(params.limit)
     .offset(params.offset);
 

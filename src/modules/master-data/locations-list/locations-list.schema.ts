@@ -27,6 +27,8 @@ export const locationsListQuerySchema = z.object({
       return isNaN(parsed) || parsed < 1 ? 20 : parsed;
     }),
   type: z.string().optional().default(""),
+  sortBy: z.enum(["code", "name"]).optional(),
+  sortOrder: z.enum(["asc", "desc"]).optional(),
 });
 
 export type LocationsListQuery = z.infer<typeof locationsListQuerySchema>;

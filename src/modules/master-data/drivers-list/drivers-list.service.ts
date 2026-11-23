@@ -8,6 +8,8 @@ export type DriversListParams = {
   page?: number;
   limit?: number;
   exclude_ongoing?: boolean;
+  sortBy?: "code" | "name" | undefined;
+  sortOrder?: "asc" | "desc" | undefined;
 };
 
 export async function driversListService(
@@ -20,7 +22,7 @@ export async function driversListService(
   const excludeOngoing = !!params.exclude_ongoing;
   const offset = (page - 1) * limit;
 
-  const cacheKey = `mdcache:drivers:${q}:${isActive}:${page}:${limit}:${excludeOngoing}`;
+  const cacheKey = `mdcache:drivers:${q}:${isActive}:${page}:${limit}:${excludeOngoing}:${params.sortBy ?? ""}:${params.sortOrder ?? ""}`;
   const cached = await getCached<driversListResponse>(cacheKey);
   if (cached) return cached;
 
@@ -30,6 +32,8 @@ export async function driversListService(
     limit,
     offset,
     excludeOngoing,
+    sortBy: params.sortBy,
+    sortOrder: params.sortOrder,
   });
 
   const data = rows.map((row) => ({

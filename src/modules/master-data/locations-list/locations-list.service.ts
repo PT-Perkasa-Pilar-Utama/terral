@@ -8,6 +8,8 @@ export type LocationsListParams = {
   page?: number;
   limit?: number;
   type?: string;
+  sortBy?: "code" | "name" | undefined;
+  sortOrder?: "asc" | "desc" | undefined;
 };
 
 function parseLocationType(val: string | null): "origin" | "destination" | "bidirectional" {
@@ -26,7 +28,7 @@ export async function locationsListService(
   const offset = (page - 1) * limit;
   const typeStr = (params.type ?? "").trim();
 
-  const cacheKey = `mdcache:locations:${q}:${isActive}:${typeStr}:${page}:${limit}`;
+  const cacheKey = `mdcache:locations:${q}:${isActive}:${typeStr}:${page}:${limit}:${params.sortBy ?? ""}:${params.sortOrder ?? ""}`;
   const cached = await getCached<locationsListResponse>(cacheKey);
   if (cached) return cached;
 
@@ -42,6 +44,8 @@ export async function locationsListService(
     types,
     limit,
     offset,
+    sortBy: params.sortBy,
+    sortOrder: params.sortOrder,
   });
 
   const data = rows.map((row) => ({

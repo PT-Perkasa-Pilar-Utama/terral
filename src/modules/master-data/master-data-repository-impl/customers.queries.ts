@@ -1,7 +1,7 @@
 import { db } from "@/db/client";
 import { customers, categories } from "@/db/schema";
 import type { CustomerRow } from "@/db/schema";
-import { eq, and, or, ilike, count, desc, getTableColumns, sql } from "drizzle-orm";
+import { eq, and, or, ilike, count, desc, asc, getTableColumns, sql } from "drizzle-orm";
 import { tokenizeSearch } from "@/lib/utils";
 
 export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -21,6 +21,8 @@ export async function findCustomers(
     isActive: boolean;
     limit: number;
     offset: number;
+    sortBy?: "code" | "name" | "inisial" | undefined;
+    sortOrder?: "asc" | "desc" | undefined;
   },
   tx?: QueryClient,
 ): Promise<{ rows: CustomerWithCategory[]; total: number }> {
@@ -48,12 +50,25 @@ export async function findCustomers(
     .innerJoin(categories, eq(customers.categoryId, categories.id))
     .where(and(...conditions));
 
+  const sortOrder = params.sortOrder ?? "asc";
+  let primarySort;
+  if (params.sortBy === "name") {
+    primarySort = sortOrder === "desc" ? desc(customers.name) : asc(customers.name);
+  } else if (params.sortBy === "inisial") {
+    primarySort =
+      sortOrder === "desc" ? sql`${customers.inisial} DESC NULLS LAST` : asc(customers.inisial);
+  } else if (params.sortBy === "code") {
+    primarySort = sortOrder === "desc" ? desc(customers.code) : asc(customers.code);
+  } else {
+    primarySort = asc(customers.code);
+  }
+
   const rows = await client
     .select(customerColumnsWithCategory)
     .from(customers)
     .innerJoin(categories, eq(customers.categoryId, categories.id))
     .where(and(...conditions))
-    .orderBy(customers.code)
+    .orderBy(primarySort, asc(customers.code))
     .limit(params.limit)
     .offset(params.offset);
 

@@ -15,8 +15,8 @@ export type WorkOrderListResponse = z.infer<typeof workOrderListResponseSchema>;
 export const workOrderListQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
-  sort: z.string().default("created_at"),
-  order: z.enum(["asc", "desc"]).default("desc"),
+  sort: z.enum(["work_order_number", "order_date", "submitted_at", "completed_at"]).optional(),
+  order: z.enum(["asc", "desc"]).optional(),
   status: z.enum(["ongoing", "ready_to_process", "done"]).optional(),
   q: z.string().optional(),
   customer_id: z.string().uuid().optional(),

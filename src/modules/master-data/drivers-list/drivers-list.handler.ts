@@ -19,7 +19,7 @@ export async function driversListHandler(req: NextRequest): Promise<Response> {
       return jsonError("VALIDATION_ERROR", "Data tidak valid", 400, details);
     }
 
-    const { q, is_active, page, limit, exclude_ongoing } = parsed.data;
+    const { q, is_active, page, limit, exclude_ongoing, sortBy, sortOrder } = parsed.data;
 
     const result = await driversListService({
       q,
@@ -27,6 +27,8 @@ export async function driversListHandler(req: NextRequest): Promise<Response> {
       page,
       limit,
       exclude_ongoing,
+      sortBy,
+      sortOrder,
     });
     return jsonOk(result.data, 200, result.meta);
   } catch (err) {
