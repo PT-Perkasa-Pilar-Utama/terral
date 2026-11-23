@@ -22,6 +22,22 @@ export async function updateActiveVouchersDriverId(
 }
 
 /**
+ * Fetches all active vouchers for a given work order with a pessimistic FOR UPDATE lock.
+ */
+export async function findActiveVouchersByWorkOrderId(
+  workOrderId: string,
+  tx: Tx,
+): Promise<{ id: string }[]> {
+  const rows = await tx
+    .select({ id: vouchers.id })
+    .from(vouchers)
+    .where(and(eq(vouchers.workOrderId, workOrderId), eq(vouchers.status, "active")))
+    .for("update");
+
+  return rows.flatMap((row) => (row.id ? [{ id: row.id }] : []));
+}
+
+/**
  * Insert a new voucher into the database.
  */
 export async function insertVoucher(voucherInput: NewVoucher, tx?: Tx): Promise<VoucherRow> {
