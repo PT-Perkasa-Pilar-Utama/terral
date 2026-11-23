@@ -123,8 +123,7 @@ export default function TravelAllowanceRatesView(): JSX.Element {
         title={`Hapus ${bulk.selectedIds.length} Uang Jalan`}
         description={
           <>
-            Apa Anda yakin ingin menghapus {bulk.selectedIds.length} data data uang jalan yang
-            dipilih?
+            Apa Anda yakin ingin menghapus {bulk.selectedIds.length} data uang jalan yang dipilih?
           </>
         }
         confirmLabel="Iya, Hapus"
