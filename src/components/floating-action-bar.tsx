@@ -10,9 +10,9 @@ export type FloatingActionBarProps = {
 };
 
 /**
- * Selection bar shown while rows are selected. On list pages it sits in the page
- * column directly above the pagination, so it follows the content width and never
- * covers the table or the pagination.
+ * Selection bar shown while rows are selected. On list pages it sits directly
+ * below the table, flush with it (same border/shadow language as `Table`),
+ * so it reads as an extension of the table rather than a separate floating card.
  */
 export function FloatingActionBar({
   count,
@@ -26,7 +26,7 @@ export function FloatingActionBar({
     <div
       role="region"
       aria-label="Aksi item terpilih"
-      className="animate-fade-in mx-4 mt-3 flex shrink-0 items-center justify-between gap-4 rounded-md border border-gray-200 bg-white px-4 py-2 shadow-md sm:mx-6"
+      className="animate-fade-in flex shrink-0 items-center justify-between gap-4 border-b border-gray-200 bg-gray-50 px-4 py-2.5 shadow-sm sm:px-6"
     >
       <span className="text-sm font-medium text-gray-700">{count} item terpilih</span>
       <Button
