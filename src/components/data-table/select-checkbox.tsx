@@ -33,7 +33,7 @@ export function SelectCheckbox({
       checked={checked}
       disabled={disabled}
       onChange={onChange}
-      className="h-4 w-4 cursor-pointer rounded border-gray-300 accent-primary disabled:cursor-not-allowed"
+      className="h-4 w-4 cursor-pointer rounded border-gray-300 accent-primary align-middle disabled:cursor-not-allowed"
     />
   );
 }
