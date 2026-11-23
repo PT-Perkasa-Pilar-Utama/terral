@@ -6,6 +6,7 @@ import MasterDataPageTemplate from "@/features/master-data/components/master-dat
 import VehicleTable from "./vehicles-impl/vehicle-table";
 import VehicleModal from "./vehicles-impl/vehicle-modal";
 import { DeleteConfirmModal } from "@/components/delete-confirm-modal";
+import { FloatingActionBar } from "@/components/floating-action-bar";
 
 export function VehiclesView(): JSX.Element {
   const {
@@ -35,6 +36,7 @@ export function VehiclesView(): JSX.Element {
     handleImport,
     handleExport,
     categories,
+    bulk,
   } = useVehiclesPresenter();
 
   return (
@@ -61,6 +63,7 @@ export function VehiclesView(): JSX.Element {
         setLimit={setLimit}
       >
         <VehicleTable
+          selection={bulk}
           data={data}
           isLoading={isLoading}
           onEditAction={(vehicle) => {
@@ -70,6 +73,11 @@ export function VehiclesView(): JSX.Element {
           onDeleteAction={(vehicle) => {
             setDeletingVehicle(vehicle);
           }}
+        />
+        <FloatingActionBar
+          count={bulk.selectedIds.length}
+          onAction={bulk.openConfirm}
+          disabled={bulk.isBulkDeleting}
         />
       </MasterDataPageTemplate>
 
@@ -108,6 +116,18 @@ export function VehiclesView(): JSX.Element {
           onConfirm={handleDelete}
         />
       )}
+
+      <DeleteConfirmModal
+        isOpen={bulk.isConfirmOpen}
+        title={`Hapus ${bulk.selectedIds.length} Kendaraan`}
+        description={
+          <>Apa Anda yakin ingin menghapus {bulk.selectedIds.length} data kendaraan yang dipilih?</>
+        }
+        confirmLabel="Iya, Hapus"
+        isSubmitting={bulk.isBulkDeleting}
+        onClose={bulk.closeConfirm}
+        onConfirm={bulk.confirmBulkDelete}
+      />
     </>
   );
 }

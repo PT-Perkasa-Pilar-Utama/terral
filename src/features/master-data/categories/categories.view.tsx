@@ -6,6 +6,7 @@ import MasterDataPageTemplate from "@/features/master-data/components/master-dat
 import CategoryTable from "./categories-impl/category-table";
 import CategoryModal from "./categories-impl/category-modal";
 import { DeleteConfirmModal } from "@/components/delete-confirm-modal";
+import { FloatingActionBar } from "@/components/floating-action-bar";
 
 export default function CategoriesView(): JSX.Element {
   const {
@@ -34,6 +35,7 @@ export default function CategoriesView(): JSX.Element {
     handleDownloadTemplate,
     handleImport,
     handleExport,
+    bulk,
   } = useCategoriesPresenter();
 
   return (
@@ -60,6 +62,7 @@ export default function CategoriesView(): JSX.Element {
         setLimit={setLimit}
       >
         <CategoryTable
+          selection={bulk}
           data={data}
           isLoading={isLoading}
           onEditAction={(category) => {
@@ -69,6 +72,11 @@ export default function CategoriesView(): JSX.Element {
           onDeleteAction={(category) => {
             setDeletingCategory(category);
           }}
+        />
+        <FloatingActionBar
+          count={bulk.selectedIds.length}
+          onAction={bulk.openConfirm}
+          disabled={bulk.isBulkDeleting}
         />
       </MasterDataPageTemplate>
 
@@ -101,6 +109,18 @@ export default function CategoriesView(): JSX.Element {
           onConfirm={handleDelete}
         />
       )}
+
+      <DeleteConfirmModal
+        isOpen={bulk.isConfirmOpen}
+        title={`Hapus ${bulk.selectedIds.length} Kategori`}
+        description={
+          <>Apa Anda yakin ingin menghapus {bulk.selectedIds.length} data kategori yang dipilih?</>
+        }
+        confirmLabel="Iya, Hapus"
+        isSubmitting={bulk.isBulkDeleting}
+        onClose={bulk.closeConfirm}
+        onConfirm={bulk.confirmBulkDelete}
+      />
     </>
   );
 }
