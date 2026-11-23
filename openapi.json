@@ -1928,6 +1928,21 @@
           },
           "limit": {
             "type": "string"
+          },
+          "sortBy": {
+            "type": "string",
+            "enum": [
+              "code",
+              "name",
+              "inisial"
+            ]
+          },
+          "sortOrder": {
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ]
           }
         }
       },
@@ -2666,6 +2681,20 @@
           },
           "exclude_ongoing": {
             "type": "string"
+          },
+          "sortBy": {
+            "type": "string",
+            "enum": [
+              "code",
+              "name"
+            ]
+          },
+          "sortOrder": {
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ]
           }
         }
       },
@@ -3410,6 +3439,20 @@
           "type": {
             "type": "string",
             "default": ""
+          },
+          "sortBy": {
+            "type": "string",
+            "enum": [
+              "code",
+              "name"
+            ]
+          },
+          "sortOrder": {
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ]
           }
         }
       },
@@ -4029,6 +4072,20 @@
           },
           "limit": {
             "type": "string"
+          },
+          "sortBy": {
+            "type": "string",
+            "enum": [
+              "code",
+              "name"
+            ]
+          },
+          "sortOrder": {
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ]
           }
         }
       },
@@ -6096,6 +6153,21 @@
           "limit": {
             "type": "string",
             "default": "20"
+          },
+          "sortBy": {
+            "type": "string",
+            "enum": [
+              "code",
+              "name",
+              "inisial"
+            ]
+          },
+          "sortOrder": {
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ]
           }
         },
         "required": [
@@ -8035,6 +8107,20 @@
               "internal",
               "external"
             ]
+          },
+          "sortBy": {
+            "type": "string",
+            "enum": [
+              "plate_number",
+              "volume"
+            ]
+          },
+          "sortOrder": {
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ]
           }
         }
       },
@@ -8902,15 +8988,19 @@
           },
           "sort": {
             "type": "string",
-            "default": "created_at"
+            "enum": [
+              "work_order_number",
+              "order_date",
+              "submitted_at",
+              "completed_at"
+            ]
           },
           "order": {
             "type": "string",
             "enum": [
               "asc",
               "desc"
-            ],
-            "default": "desc"
+            ]
           },
           "status": {
             "type": "string",
@@ -8938,9 +9028,7 @@
         },
         "required": [
           "page",
-          "limit",
-          "sort",
-          "order"
+          "limit"
         ]
       },
       "WorkOrderListResponse": {

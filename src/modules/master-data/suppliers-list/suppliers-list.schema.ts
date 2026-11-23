@@ -15,6 +15,8 @@ export const suppliersListQuerySchema = z.object({
     .string()
     .default("20")
     .transform((val) => Math.max(1, parseInt(val, 10) || 20)),
+  sortBy: z.enum(["code", "name", "inisial"]).optional(),
+  sortOrder: z.enum(["asc", "desc"]).optional(),
 });
 export type SuppliersListQuery = z.infer<typeof suppliersListQuerySchema>;
 

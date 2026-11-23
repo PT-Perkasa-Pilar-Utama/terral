@@ -19,13 +19,15 @@ export async function customersListHandler(req: NextRequest): Promise<Response> 
       return jsonError("VALIDATION_ERROR", "Data tidak valid", 400, details);
     }
 
-    const { q, is_active, page, limit } = parsed.data;
+    const { q, is_active, page, limit, sortBy, sortOrder } = parsed.data;
 
     const result = await customersListService({
       q,
       isActive: is_active,
       page,
       limit,
+      sortBy,
+      sortOrder,
     });
     return jsonOk(result.data, 200, result.meta);
   } catch (err) {

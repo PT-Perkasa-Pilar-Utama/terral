@@ -17,8 +17,8 @@ import type { Tx, QueryClient } from "./types";
 export type FindWorkOrdersParams = {
   page: number;
   limit: number;
-  sort: string;
-  order: "asc" | "desc";
+  sort?: "work_order_number" | "order_date" | "submitted_at" | "completed_at" | string | undefined;
+  order?: "asc" | "desc" | undefined;
   status?: "ongoing" | "ready_to_process" | "done" | undefined;
   q?: string | undefined;
   customer_id?: string | undefined;
@@ -66,6 +66,30 @@ export type WorkOrderSearchResultRow = {
   order_date_set_at?: Date | null;
 };
 
+function isSortAllowedForStatus(sort: string | undefined, status?: string): boolean {
+  if (!sort) return false;
+  if (status === "ongoing") {
+    return sort === "work_order_number" || sort === "order_date";
+  }
+  if (status === "ready_to_process") {
+    return sort === "work_order_number" || sort === "order_date" || sort === "submitted_at";
+  }
+  if (status === "done") {
+    return (
+      sort === "work_order_number" ||
+      sort === "order_date" ||
+      sort === "submitted_at" ||
+      sort === "completed_at"
+    );
+  }
+  return (
+    sort === "work_order_number" ||
+    sort === "order_date" ||
+    sort === "submitted_at" ||
+    sort === "completed_at"
+  );
+}
+
 export async function findWorkOrders(
   params: FindWorkOrdersParams,
   tx?: Tx,
@@ -110,17 +134,22 @@ export async function findWorkOrders(
 
   const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
-  let orderByClause;
-  const sortDirection = params.order === "asc" ? asc : desc;
+  const sortDirection = (params.order ?? "desc") === "asc" ? asc : desc;
+  const effectiveSort = isSortAllowedForStatus(params.sort, params.status)
+    ? params.sort
+    : "created_at";
 
-  if (params.sort === "work_order_number") {
-    orderByClause = sortDirection(workOrders.workOrderNumber);
-  } else if (params.sort === "display_number") {
-    orderByClause = sortDirection(workOrders.displayNumber);
-  } else if (params.sort === "order_date") {
-    orderByClause = sortDirection(workOrders.orderDate);
+  let primarySort;
+  if (effectiveSort === "work_order_number") {
+    primarySort = sortDirection(workOrders.workOrderNumber);
+  } else if (effectiveSort === "order_date") {
+    primarySort = sortDirection(workOrders.orderDate);
+  } else if (effectiveSort === "submitted_at") {
+    primarySort = sortDirection(workOrders.submittedAt);
+  } else if (effectiveSort === "completed_at") {
+    primarySort = sortDirection(workOrders.completedAt);
   } else {
-    orderByClause = sortDirection(workOrders.createdAt);
+    primarySort = sortDirection(workOrders.createdAt);
   }
 
   const destinationLocation = alias(locations, "wo_list_destination_location");
@@ -199,7 +228,7 @@ export async function findWorkOrders(
     .leftJoin(primaryVouchers, eq(workOrders.id, primaryVouchers.workOrderId))
     .leftJoin(additionalVouchers, eq(workOrders.id, additionalVouchers.workOrderId))
     .where(whereClause)
-    .orderBy(orderByClause)
+    .orderBy(primarySort, desc(workOrders.createdAt), asc(workOrders.id))
     .limit(params.limit)
     .offset(offset);
 }

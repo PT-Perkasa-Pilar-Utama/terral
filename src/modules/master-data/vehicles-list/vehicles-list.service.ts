@@ -10,6 +10,8 @@ export type VehiclesListParams = {
   limit?: number;
   exclude_ongoing?: boolean;
   vehicle_type?: "internal" | "external" | undefined;
+  sortBy?: "plate_number" | "volume" | undefined;
+  sortOrder?: "asc" | "desc" | undefined;
 };
 
 export async function vehiclesListService(
@@ -23,7 +25,7 @@ export async function vehiclesListService(
   const vehicleType = params.vehicle_type;
   const offset = (page - 1) * limit;
 
-  const cacheKey = `mdcache:vehicles:${q}:${isActive}:${page}:${limit}:${excludeOngoing}:${vehicleType ?? ""}`;
+  const cacheKey = `mdcache:vehicles:${q}:${isActive}:${page}:${limit}:${excludeOngoing}:${vehicleType ?? ""}:${params.sortBy ?? ""}:${params.sortOrder ?? ""}`;
   const cached = await getCached<vehiclesListResponse>(cacheKey);
   if (cached) return cached;
 
@@ -34,6 +36,8 @@ export async function vehiclesListService(
     offset,
     excludeOngoing,
     vehicleType,
+    sortBy: params.sortBy,
+    sortOrder: params.sortOrder,
   });
 
   const data = rows.map((row) => ({

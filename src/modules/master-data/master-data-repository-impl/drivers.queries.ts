@@ -1,7 +1,7 @@
 import { db } from "@/db/client";
 import { drivers, workOrders } from "@/db/schema";
 import type { DriverRow } from "@/db/schema";
-import { eq, and, ilike, count, getTableColumns, isNull } from "drizzle-orm";
+import { eq, and, ilike, count, getTableColumns, isNull, desc, asc } from "drizzle-orm";
 import type { QueryClient, Tx } from "../master-data.repository";
 import { tokenizeSearch } from "@/lib/utils";
 
@@ -12,6 +12,8 @@ export async function findDrivers(
     limit: number;
     offset: number;
     excludeOngoing?: boolean;
+    sortBy?: "code" | "name" | undefined;
+    sortOrder?: "asc" | "desc" | undefined;
   },
   tx?: QueryClient,
 ): Promise<{ rows: DriverRow[]; total: number }> {
@@ -22,6 +24,16 @@ export async function findDrivers(
   if (tokens.length > 0) {
     const tokenCond = and(...tokens.map((t) => ilike(drivers.name, `%${t}%`)));
     if (tokenCond) conditions.push(tokenCond);
+  }
+
+  const sortOrder = params.sortOrder ?? "asc";
+  let primarySort;
+  if (params.sortBy === "name") {
+    primarySort = sortOrder === "desc" ? desc(drivers.name) : asc(drivers.name);
+  } else if (params.sortBy === "code") {
+    primarySort = sortOrder === "desc" ? desc(drivers.code) : asc(drivers.code);
+  } else {
+    primarySort = asc(drivers.code);
   }
 
   if (params.excludeOngoing) {
@@ -42,7 +54,7 @@ export async function findDrivers(
         and(eq(workOrders.driverId, drivers.id), eq(workOrders.status, "ongoing")),
       )
       .where(and(...conditions, isNull(workOrders.id)))
-      .orderBy(drivers.code)
+      .orderBy(primarySort, asc(drivers.code))
       .limit(params.limit)
       .offset(params.offset);
 
@@ -57,7 +69,7 @@ export async function findDrivers(
       .select()
       .from(drivers)
       .where(and(...conditions))
-      .orderBy(drivers.code)
+      .orderBy(primarySort, asc(drivers.code))
       .limit(params.limit)
       .offset(params.offset);
 

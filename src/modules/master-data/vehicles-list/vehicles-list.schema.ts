@@ -31,6 +31,8 @@ export const vehiclesListQuerySchema = z.object({
     .optional()
     .transform((val) => val === "true"),
   vehicle_type: z.enum(["internal", "external"]).optional(),
+  sortBy: z.enum(["plate_number", "volume"]).optional(),
+  sortOrder: z.enum(["asc", "desc"]).optional(),
 });
 
 export type VehiclesListQuery = z.infer<typeof vehiclesListQuerySchema>;

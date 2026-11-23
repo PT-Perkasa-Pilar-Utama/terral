@@ -1,7 +1,7 @@
 import { db } from "@/db/client";
 import { materials, categories } from "@/db/schema";
 import type { MaterialRow } from "@/db/schema";
-import { eq, and, or, ilike, count, getTableColumns } from "drizzle-orm";
+import { eq, and, or, ilike, count, desc, asc, getTableColumns } from "drizzle-orm";
 import type { QueryClient, Tx } from "../master-data.repository";
 import { tokenizeSearch } from "@/lib/utils";
 
@@ -19,6 +19,8 @@ export async function findMaterials(
     isActive: boolean;
     limit: number;
     offset: number;
+    sortBy?: "code" | "name" | undefined;
+    sortOrder?: "asc" | "desc" | undefined;
   },
   tx?: QueryClient,
 ): Promise<{ rows: MaterialWithCategory[]; total: number }> {
@@ -45,12 +47,22 @@ export async function findMaterials(
     .innerJoin(categories, eq(materials.categoryId, categories.id))
     .where(and(...conditions));
 
+  const sortOrder = params.sortOrder ?? "asc";
+  let primarySort;
+  if (params.sortBy === "name") {
+    primarySort = sortOrder === "desc" ? desc(materials.name) : asc(materials.name);
+  } else if (params.sortBy === "code") {
+    primarySort = sortOrder === "desc" ? desc(materials.code) : asc(materials.code);
+  } else {
+    primarySort = asc(materials.code);
+  }
+
   const rows = await client
     .select(materialColumnsWithCategory)
     .from(materials)
     .innerJoin(categories, eq(materials.categoryId, categories.id))
     .where(and(...conditions))
-    .orderBy(materials.code)
+    .orderBy(primarySort, asc(materials.code))
     .limit(params.limit)
     .offset(params.offset);
 

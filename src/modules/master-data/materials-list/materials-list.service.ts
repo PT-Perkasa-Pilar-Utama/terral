@@ -8,6 +8,8 @@ export type MaterialsListParams = {
   isActive?: boolean;
   page?: number;
   limit?: number;
+  sortBy?: "code" | "name" | undefined;
+  sortOrder?: "asc" | "desc" | undefined;
 };
 
 function parseDefaultUnit(val: string | null): "ton" | "m3" | "RIT" | "" {
@@ -26,7 +28,7 @@ export async function materialsListService(
   const limit = Math.max(1, Math.min(100, params.limit ?? 20));
   const offset = (page - 1) * limit;
 
-  const cacheKey = `mdcache:materials:${q}:${isActive}:${page}:${limit}`;
+  const cacheKey = `mdcache:materials:${q}:${isActive}:${page}:${limit}:${params.sortBy ?? ""}:${params.sortOrder ?? ""}`;
   const cached = await getCached<materialsListResponse>(cacheKey);
   if (cached) return cached;
 
@@ -35,6 +37,8 @@ export async function materialsListService(
     isActive,
     limit,
     offset,
+    sortBy: params.sortBy,
+    sortOrder: params.sortOrder,
   });
 
   const data = rows.map((row) => ({
