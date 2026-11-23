@@ -6,6 +6,8 @@ import { ToastContext } from "@/components/toast";
 import { downloadBlob, validateExcelFile, formatImportValidationError } from "@/lib/excel-helpers";
 import type { Category, CategoryCreate } from "@/modules/master-data/master-data.schema";
 import { useMasterDataError } from "@/hooks/use-master-data-error";
+import { useBulkSelection } from "@/hooks/use-bulk-selection";
+import type { BulkSelection } from "@/hooks/use-bulk-selection";
 import { CATEGORY_TYPE_LABELS } from "@terral/shared";
 import { useNotifications } from "@/contexts/notification-context";
 import { notifyImportError } from "@/lib/notification-helpers";
@@ -45,6 +47,7 @@ export type CategoriesPresenterReturn = {
   handleImport: (file: File) => Promise<void>;
   handleExport: () => Promise<void>;
 
+  bulk: BulkSelection;
   refetch: () => void;
 };
 
@@ -112,6 +115,16 @@ export function useCategoriesPresenter(): CategoriesPresenterReturn {
   useEffect(() => {
     fetchList();
   }, [fetchList]);
+
+  const bulk = useBulkSelection({
+    rows: data,
+    page,
+    setPage,
+    resetKey: `${page}|${limit}|${debouncedQuery}`,
+    bulkDelete: categoriesApi.bulkDelete,
+    refetch: fetchList,
+    itemLabel: "kategori",
+  });
 
   const handleError = useMasterDataError();
 
@@ -258,6 +271,7 @@ export function useCategoriesPresenter(): CategoriesPresenterReturn {
     handleDownloadTemplate,
     handleImport,
     handleExport,
+    bulk,
     refetch: fetchList,
   };
 }

@@ -79,6 +79,13 @@ export const vehiclesApi = {
     });
   },
 
+  async bulkDelete(ids: string[]): Promise<ApiResult<unknown>> {
+    return apiFetch<unknown>("/master-data/vehicles/bulk-delete", {
+      method: "POST",
+      body: { ids },
+    });
+  },
+
   async downloadTemplate(): Promise<ApiResult<Blob>> {
     return apiFetchBlob("/master-data/vehicles/template", {
       method: "GET",

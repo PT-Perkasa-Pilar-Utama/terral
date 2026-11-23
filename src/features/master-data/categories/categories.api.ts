@@ -58,6 +58,13 @@ export const categoriesApi = {
     });
   },
 
+  async bulkDelete(ids: string[]): Promise<ApiResult<unknown>> {
+    return apiFetch<unknown>("/master-data/categories/bulk-delete", {
+      method: "POST",
+      body: { ids },
+    });
+  },
+
   async downloadTemplate(): Promise<ApiResult<Blob>> {
     return apiFetchBlob("/master-data/categories/template", {
       method: "GET",
