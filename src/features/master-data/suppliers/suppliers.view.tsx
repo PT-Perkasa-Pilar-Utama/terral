@@ -6,6 +6,7 @@ import MasterDataPageTemplate from "@/features/master-data/components/master-dat
 import SupplierTable from "./suppliers-impl/supplier-table";
 import SupplierModal from "./suppliers-impl/supplier-modal";
 import { DeleteConfirmModal } from "@/components/delete-confirm-modal";
+import { FloatingActionBar } from "@/components/floating-action-bar";
 
 export default function SuppliersView(): JSX.Element {
   const {
@@ -35,6 +36,7 @@ export default function SuppliersView(): JSX.Element {
     handleImport,
     handleExport,
     categories,
+    bulk,
   } = useSuppliersPresenter();
 
   return (
@@ -61,6 +63,7 @@ export default function SuppliersView(): JSX.Element {
         setLimit={setLimit}
       >
         <SupplierTable
+          selection={bulk}
           data={data}
           isLoading={isLoading}
           onEditAction={(supplier) => {
@@ -70,6 +73,11 @@ export default function SuppliersView(): JSX.Element {
           onDeleteAction={(supplier) => {
             setDeletingSupplier(supplier);
           }}
+        />
+        <FloatingActionBar
+          count={bulk.selectedIds.length}
+          onAction={bulk.openConfirm}
+          disabled={bulk.isBulkDeleting}
         />
       </MasterDataPageTemplate>
 
@@ -103,6 +111,18 @@ export default function SuppliersView(): JSX.Element {
           onConfirm={handleDelete}
         />
       )}
+
+      <DeleteConfirmModal
+        isOpen={bulk.isConfirmOpen}
+        title={`Hapus ${bulk.selectedIds.length} Pemasok`}
+        description={
+          <>Apa Anda yakin ingin menghapus {bulk.selectedIds.length} data pemasok yang dipilih?</>
+        }
+        confirmLabel="Iya, Hapus"
+        isSubmitting={bulk.isBulkDeleting}
+        onClose={bulk.closeConfirm}
+        onConfirm={bulk.confirmBulkDelete}
+      />
     </>
   );
 }

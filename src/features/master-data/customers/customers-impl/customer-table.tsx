@@ -9,6 +9,8 @@ import {
   TableLoading,
   TableEmpty,
 } from "@/components/table";
+import { SelectCheckbox } from "@/components/data-table/select-checkbox";
+import type { BulkSelection } from "@/hooks/use-bulk-selection";
 import TableActionMenu, { TableActionButton } from "@/components/data-table/table-action-menu";
 import { Edit2, Trash2 } from "lucide-react";
 
@@ -17,6 +19,7 @@ import type { CustomerRow } from "./types";
 export type CustomerTableProps = {
   data: CustomerRow[];
   isLoading: boolean;
+  selection: BulkSelection;
   onEditAction: (customer: CustomerRow) => void;
   onDeleteAction: (customer: CustomerRow) => void;
 };
@@ -24,6 +27,7 @@ export type CustomerTableProps = {
 export default function CustomerTable({
   data,
   isLoading,
+  selection,
   onEditAction,
   onDeleteAction,
 }: CustomerTableProps): JSX.Element {
@@ -32,6 +36,15 @@ export default function CustomerTable({
       <Table isSticky>
         <TableHeader isSticky>
           <TableRow>
+            <TableHead className="w-10">
+              <SelectCheckbox
+                label="Pilih semua baris"
+                checked={selection.allSelected}
+                indeterminate={selection.someSelected}
+                disabled={isLoading || data.length === 0}
+                onChange={selection.toggleAll}
+              />
+            </TableHead>
             <TableHead>Kode ID Pelanggan</TableHead>
             <TableHead>Nama Pelanggan</TableHead>
             <TableHead>Kategori Pelanggan</TableHead>
@@ -40,14 +53,21 @@ export default function CustomerTable({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {isLoading && <TableLoading colSpan={5} />}
+          {isLoading && <TableLoading colSpan={6} />}
           {!isLoading && data.length === 0 && (
-            <TableEmpty colSpan={5} message="Tidak ada data pelanggan" />
+            <TableEmpty colSpan={6} message="Tidak ada data pelanggan" />
           )}
           {!isLoading &&
             data.length > 0 &&
             data.map((row) => (
               <TableRow key={row.id}>
+                <TableCell className="w-10">
+                  <SelectCheckbox
+                    label="Pilih baris"
+                    checked={selection.isSelected(row.id)}
+                    onChange={() => selection.toggleRow(row.id)}
+                  />
+                </TableCell>
                 <TableCell className="font-medium text-gray-900">{row.code}</TableCell>
                 <TableCell>{row.name}</TableCell>
                 <TableCell>{row.category}</TableCell>

@@ -6,6 +6,7 @@ import MasterDataPageTemplate from "@/features/master-data/components/master-dat
 import TravelAllowanceRateTable from "./travel-allowance-rates-impl/travel-allowance-rate-table";
 import TravelAllowanceRateModal from "./travel-allowance-rates-impl/travel-allowance-rate-modal";
 import { DeleteConfirmModal } from "@/components/delete-confirm-modal";
+import { FloatingActionBar } from "@/components/floating-action-bar";
 
 export default function TravelAllowanceRatesView(): JSX.Element {
   const {
@@ -34,6 +35,7 @@ export default function TravelAllowanceRatesView(): JSX.Element {
     handleDownloadTemplate,
     handleImport,
     handleExport,
+    bulk,
   } = useTravelAllowanceRatesPresenter();
 
   return (
@@ -60,6 +62,7 @@ export default function TravelAllowanceRatesView(): JSX.Element {
         setLimit={setLimit}
       >
         <TravelAllowanceRateTable
+          selection={bulk}
           data={data}
           isLoading={isLoading}
           onEditAction={(rate) => {
@@ -69,6 +72,11 @@ export default function TravelAllowanceRatesView(): JSX.Element {
           onDeleteAction={(rate) => {
             setDeletingRate(rate);
           }}
+        />
+        <FloatingActionBar
+          count={bulk.selectedIds.length}
+          onAction={bulk.openConfirm}
+          disabled={bulk.isBulkDeleting}
         />
       </MasterDataPageTemplate>
 
@@ -109,6 +117,21 @@ export default function TravelAllowanceRatesView(): JSX.Element {
           onConfirm={handleDelete}
         />
       )}
+
+      <DeleteConfirmModal
+        isOpen={bulk.isConfirmOpen}
+        title={`Hapus ${bulk.selectedIds.length} Uang Jalan`}
+        description={
+          <>
+            Apa Anda yakin ingin menghapus {bulk.selectedIds.length} data data uang jalan yang
+            dipilih?
+          </>
+        }
+        confirmLabel="Iya, Hapus"
+        isSubmitting={bulk.isBulkDeleting}
+        onClose={bulk.closeConfirm}
+        onConfirm={bulk.confirmBulkDelete}
+      />
     </>
   );
 }

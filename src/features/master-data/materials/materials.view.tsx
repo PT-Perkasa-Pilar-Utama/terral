@@ -6,6 +6,7 @@ import MasterDataPageTemplate from "@/features/master-data/components/master-dat
 import MaterialTable from "./materials-impl/materials-table";
 import MaterialModal from "./materials-impl/materials-modal";
 import { DeleteConfirmModal } from "@/components/delete-confirm-modal";
+import { FloatingActionBar } from "@/components/floating-action-bar";
 
 export default function MaterialsView(): JSX.Element {
   const {
@@ -35,6 +36,7 @@ export default function MaterialsView(): JSX.Element {
     handleImport,
     handleExport,
     categories,
+    bulk,
   } = useMaterialsPresenter();
 
   return (
@@ -59,6 +61,7 @@ export default function MaterialsView(): JSX.Element {
         setLimit={setLimit}
       >
         <MaterialTable
+          selection={bulk}
           data={data}
           isLoading={isLoading}
           onEditAction={(material) => {
@@ -68,6 +71,11 @@ export default function MaterialsView(): JSX.Element {
           onDeleteAction={(material) => {
             setDeletingMaterial(material);
           }}
+        />
+        <FloatingActionBar
+          count={bulk.selectedIds.length}
+          onAction={bulk.openConfirm}
+          disabled={bulk.isBulkDeleting}
         />
       </MasterDataPageTemplate>
 
@@ -101,6 +109,21 @@ export default function MaterialsView(): JSX.Element {
           onConfirm={handleDelete}
         />
       )}
+
+      <DeleteConfirmModal
+        isOpen={bulk.isConfirmOpen}
+        title={`Hapus ${bulk.selectedIds.length} Barang dan Jasa`}
+        description={
+          <>
+            Apa Anda yakin ingin menghapus {bulk.selectedIds.length} data barang dan jasa yang
+            dipilih?
+          </>
+        }
+        confirmLabel="Iya, Hapus"
+        isSubmitting={bulk.isBulkDeleting}
+        onClose={bulk.closeConfirm}
+        onConfirm={bulk.confirmBulkDelete}
+      />
     </>
   );
 }
