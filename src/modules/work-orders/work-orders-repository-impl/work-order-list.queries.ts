@@ -17,7 +17,7 @@ import type { Tx, QueryClient } from "./types";
 export type FindWorkOrdersParams = {
   page: number;
   limit: number;
-  sort?: "work_order_number" | "order_date" | "submitted_at" | "completed_at" | string | undefined;
+  sort?: "work_order_number" | "order_date" | "submitted_at" | "completed_at" | undefined;
   order?: "asc" | "desc" | undefined;
   status?: "ongoing" | "ready_to_process" | "done" | undefined;
   q?: string | undefined;
