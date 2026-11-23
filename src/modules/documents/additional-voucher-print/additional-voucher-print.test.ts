@@ -62,13 +62,47 @@ describe("additionalVoucherPrintService", () => {
     expect(html).toContain("Cianjur");
     expect(html).toContain("Rp. 150,000.-");
 
-    // Must contain inline QR SVG
+    // Must contain inline QR SVG and 8-char uppercase manual voucher code
     expect(html).toContain("<svg");
     expect(html).toContain("v1.voucher-uuid-1.nonce1.sig1");
+    expect(html).toContain("Kode Voucher: VOUCHER-");
 
     // Warning & instructions
     expect(html).toContain('SCAN DAN KLIK "OK" UNTUK MENGGUNAKAN');
     expect(html).toContain("JANGAN SAMPAI HILANG");
+  });
+
+  it("renders uppercase 8-character hex voucher code from UUID", async () => {
+    mockState.vouchers = [
+      {
+        id: "a1b2c3d4-e5f6-4789-abcd-ef0123456789",
+        workOrderId: "work-order-uuid-1",
+        type: "additional",
+        amount: "150000.00",
+        qrToken: "v1.uuid.nonce1.sig1",
+        status: "active",
+        reprintCount: 0,
+        issuedAt: new Date("2026-05-20T08:00:00Z"),
+      },
+    ];
+    mockState.workOrders = [
+      {
+        id: "work-order-uuid-1",
+        driverId: "driver-1",
+        vehicleId: "vehicle-1",
+        destinationLocationId: "location-1",
+      },
+    ];
+    mockState.drivers = [{ id: "driver-1", name: "Yusuf" }];
+    mockState.vehicles = [{ id: "vehicle-1", plateNumber: "B 9898 AKK" }];
+    mockState.locations = [{ id: "location-1", name: "Cianjur" }];
+
+    const html = await additionalVoucherPrintService(
+      "a1b2c3d4-e5f6-4789-abcd-ef0123456789",
+      "http://localhost:3000",
+    );
+
+    expect(html).toContain("Kode Voucher: A1B2C3D4");
   });
 
   it("escapes HTML special characters in DB-sourced fields", async () => {

@@ -305,7 +305,7 @@ describe("detailService", () => {
         {
           id: "voucher-primary-uuid",
           type: "primary",
-          voucher_number: "V-260110-0017",
+          voucher_number: "VCH-260110-0017",
           amount: 500000,
           reprint_count: 0,
           issued_at: new Date("2026-01-10T09:15:00Z").toISOString(),
@@ -317,7 +317,7 @@ describe("detailService", () => {
         {
           id: "voucher-additional-uuid",
           type: "additional",
-          voucher_number: "V-260110-0017-T1",
+          voucher_number: "VCH-260110-0017-T1",
           amount: 100000,
           reprint_count: 1,
           issued_at: new Date("2026-01-10T12:30:00Z").toISOString(),

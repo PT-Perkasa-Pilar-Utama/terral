@@ -4,7 +4,7 @@ import { voucherScanService } from "./scan.service";
 import { jsonOk, jsonError, jsonFromUnknown } from "@/lib/http";
 import type { AuthUser } from "@/middleware/auth";
 
-export async function voucherScanHandler(req: NextRequest, _user: AuthUser): Promise<Response> {
+export async function voucherScanHandler(req: NextRequest, user: AuthUser): Promise<Response> {
   try {
     const { searchParams } = new URL(req.url);
     const t = searchParams.get("t") || "";
@@ -18,7 +18,7 @@ export async function voucherScanHandler(req: NextRequest, _user: AuthUser): Pro
       return jsonError("VALIDATION_ERROR", "Data tidak valid", 400, details);
     }
 
-    const data = await voucherScanService(parsed.data.t);
+    const data = await voucherScanService(parsed.data.t, user.id);
     return jsonOk(data);
   } catch (err) {
     return jsonFromUnknown(err);

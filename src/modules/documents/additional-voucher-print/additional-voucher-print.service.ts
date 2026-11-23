@@ -5,6 +5,7 @@ import {
 } from "../documents.repository";
 import { NotFoundError } from "@/lib/errors";
 import { escapeHtml } from "@/lib/html";
+import { formatManualVoucherCode } from "@/lib/voucher-number";
 import QRCode from "qrcode";
 
 /**
@@ -47,6 +48,7 @@ export async function additionalVoucherPrintService(
   const safeDriverName = escapeHtml(wo.driverName);
   const safeVehiclePlate = escapeHtml(wo.vehiclePlate);
   const safeDestinationName = escapeHtml(wo.destinationName);
+  const voucherCode = escapeHtml(formatManualVoucherCode(activeVoucher.id));
 
   // 5. Format currency (Rp. X,XXX.-) with comma separators, and redirect URL
   const formattedAmount = `Rp. ${Number(activeVoucher.amount).toLocaleString("en-US")}.-`;
@@ -132,10 +134,18 @@ export async function additionalVoucherPrintService(
         border: 1px dashed #cbd5e1;
         border-radius: 6px;
         background-color: #f8fafc;
-        margin: 8px 0;
+        margin: 8px 0 4px 0;
       }
       .qr-container svg {
         display: block;
+      }
+      .voucher-code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+        font-weight: 700;
+        color: #0f172a;
+        letter-spacing: 0.08em;
+        margin: 2px 0 6px 0;
       }
       .instruction-text {
         font-size: 8.5px;
@@ -211,6 +221,7 @@ export async function additionalVoucherPrintService(
       <div class="qr-container">
         ${qrSvg}
       </div>
+      <div class="voucher-code">Kode Voucher: ${voucherCode}</div>
 
       <div style="margin-top: 8px;">
         <div class="instruction-text">SCAN DAN KLIK "OK" UNTUK MENGGUNAKAN</div>

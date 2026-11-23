@@ -8366,7 +8366,8 @@
         "properties": {
           "t": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "description": "Token QR voucher atau Kode Voucher manual 8 karakter heksadesimal"
           }
         },
         "required": [
@@ -8491,7 +8492,8 @@
         "properties": {
           "t": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "description": "Token QR voucher atau Kode Voucher manual 8 karakter heksadesimal"
           }
         },
         "required": [
@@ -9754,8 +9756,10 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 1
-            }
+              "minLength": 1,
+              "description": "Token QR voucher atau Kode Voucher manual 8 karakter heksadesimal"
+            },
+            "description": "Token QR voucher atau Kode Voucher manual 8 karakter heksadesimal"
           }
         ],
         "security": [
@@ -9888,8 +9892,10 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 1
-            }
+              "minLength": 1,
+              "description": "Token QR voucher atau Kode Voucher manual 8 karakter heksadesimal"
+            },
+            "description": "Token QR voucher atau Kode Voucher manual 8 karakter heksadesimal"
           },
           {
             "in": "path",
