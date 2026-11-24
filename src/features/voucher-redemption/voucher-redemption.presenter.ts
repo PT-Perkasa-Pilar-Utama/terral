@@ -8,6 +8,17 @@ import type { ScanVoucherResponseData } from "./voucher-redemption.api";
 
 export type VoucherRedeemStatus = "active" | "redeemed";
 
+// Hex-only because the backend matches a manual code against the first 8 hex chars of the voucher id.
+export const MANUAL_CODE_LENGTH = 8;
+const MANUAL_CODE_PATTERN = new RegExp(`^[0-9a-f]{${MANUAL_CODE_LENGTH}}$`, "i");
+
+function sanitizeManualCode(value: string): string {
+  return value
+    .replace(/[^0-9a-f]/gi, "")
+    .slice(0, MANUAL_CODE_LENGTH)
+    .toUpperCase();
+}
+
 function extractQrToken(rawValue: string): string {
   try {
     const url = new URL(rawValue);
@@ -46,6 +57,9 @@ export function useVoucherRedemptionPresenter(): {
   isScanning: boolean;
   isRedeeming: boolean;
   cameraError: CameraErrorKind;
+  manualCode: string;
+  handleManualCodeChange: (value: string) => void;
+  handleManualLookup: () => Promise<void>;
   handleScan: (token: string) => Promise<void>;
   handleRedeem: () => Promise<void>;
   resetScanner: () => void;
@@ -60,6 +74,7 @@ export function useVoucherRedemptionPresenter(): {
   const [isScanning, setIsScanning] = useState(false);
   const [isRedeeming, setIsRedeeming] = useState(false);
   const [cameraError, setCameraError] = useState<CameraErrorKind>(null);
+  const [manualCode, setManualCode] = useState("");
 
   const handleScan = useCallback(
     async (rawValue: string) => {
@@ -94,6 +109,17 @@ export function useVoucherRedemptionPresenter(): {
     [toast, isScanning, isRedeeming, scannedVoucher],
   );
 
+  const handleManualCodeChange = useCallback((value: string) => {
+    setManualCode(sanitizeManualCode(value));
+  }, []);
+
+  // A manual code rides the same `?t=` param as a QR token, so it reuses handleScan:
+  // same busy-guards, and the code lands in `qrToken` for the redeem call.
+  const handleManualLookup = useCallback(async () => {
+    if (!MANUAL_CODE_PATTERN.test(manualCode)) return;
+    await handleScan(manualCode);
+  }, [manualCode, handleScan]);
+
   const handleRedeem = useCallback(async () => {
     if (!scannedVoucher || !qrToken) return;
     setIsRedeeming(true);
@@ -104,6 +130,7 @@ export function useVoucherRedemptionPresenter(): {
         toast.success("VOUCHER UANG JALAN BERHASIL DICAIRKAN");
         setScannedVoucher(null);
         setQrToken(null);
+        setManualCode("");
         window.dispatchEvent(new Event("voucher-redeemed"));
         return;
       }
@@ -119,6 +146,7 @@ export function useVoucherRedemptionPresenter(): {
   const resetScanner = useCallback(() => {
     setScannedVoucher(null);
     setQrToken(null);
+    setManualCode("");
   }, []);
 
   const handleCameraError = useCallback((kind: CameraErrorKind) => {
@@ -134,6 +162,9 @@ export function useVoucherRedemptionPresenter(): {
     isScanning,
     isRedeeming,
     cameraError,
+    manualCode,
+    handleManualCodeChange,
+    handleManualLookup,
     handleScan,
     handleRedeem,
     resetScanner,

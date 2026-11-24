@@ -22,6 +22,9 @@ export function VoucherRedemptionView(): JSX.Element {
               isScanning={presenter.isScanning}
               isRedeeming={presenter.isRedeeming}
               cameraError={presenter.cameraError}
+              manualCode={presenter.manualCode}
+              onManualCodeChange={presenter.handleManualCodeChange}
+              onManualLookup={presenter.handleManualLookup}
               onScan={presenter.handleScan}
               onCameraError={presenter.handleCameraError}
               onRetryCamera={presenter.retryCamera}
