@@ -5,6 +5,8 @@ import { readyListApi } from "./ready-list.api";
 import type { WorkOrderListItem } from "@/modules/work-orders/work-orders.schema";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
+import { useTableSort } from "@/hooks/use-table-sort";
+import type { TableSort } from "@/hooks/use-table-sort";
 
 export type ReadyListPresenterReturn = {
   data: WorkOrderListItem[];
@@ -20,6 +22,7 @@ export type ReadyListPresenterReturn = {
   setDateFrom: (val: string) => void;
   dateTo: string;
   setDateTo: (val: string) => void;
+  sort: TableSort;
   userRole?: string | undefined;
   refetch: () => void;
 };
@@ -36,6 +39,9 @@ export function useReadyListPresenter(): ReadyListPresenterReturn {
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
+
+  const resetPage = useCallback(() => setPage(1), []);
+  const sort = useTableSort(resetPage);
 
   const { user } = useAuth();
   const { toast } = useToast();
@@ -62,7 +68,15 @@ export function useReadyListPresenter(): ReadyListPresenterReturn {
 
   const fetchList = useCallback(async () => {
     setIsLoading(true);
-    const result = await readyListApi.getReady(page, limit, debouncedQuery, dateFrom, dateTo);
+    const result = await readyListApi.getReady(
+      page,
+      limit,
+      debouncedQuery,
+      dateFrom,
+      dateTo,
+      sort.sortColumn ?? undefined,
+      sort.sortDirection,
+    );
 
     if (result.ok) {
       setData(result.data.items);
@@ -71,7 +85,7 @@ export function useReadyListPresenter(): ReadyListPresenterReturn {
       toastRef.current.error("Gagal memuat daftar SPK");
     }
     setIsLoading(false);
-  }, [page, limit, debouncedQuery, dateFrom, dateTo]);
+  }, [page, limit, debouncedQuery, dateFrom, dateTo, sort.sortColumn, sort.sortDirection]);
 
   useEffect(() => {
     fetchList();
@@ -91,6 +105,7 @@ export function useReadyListPresenter(): ReadyListPresenterReturn {
     setDateFrom: handleSetDateFrom,
     dateTo,
     setDateTo: handleSetDateTo,
+    sort,
     userRole: user?.role,
     refetch: fetchList,
   };

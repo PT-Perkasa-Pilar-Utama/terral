@@ -26,6 +26,7 @@ export default function OngoingListView(): JSX.Element {
     setDateTo,
     userRole,
     refetch,
+    sort,
   } = useOngoingListPresenter();
 
   const showCreateButton = userRole === "fieldman_1";
@@ -45,6 +46,7 @@ export default function OngoingListView(): JSX.Element {
           showCreateButton={showCreateButton}
         />
         <ListTable
+          sort={sort}
           data={data}
           isLoading={isLoading}
           userRole={userRole}

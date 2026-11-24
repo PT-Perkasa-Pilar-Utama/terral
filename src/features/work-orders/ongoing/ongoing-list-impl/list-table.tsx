@@ -13,11 +13,14 @@ import {
   TableEmpty,
   TableLink,
 } from "@/components/table";
+import { SortHead } from "@/components/data-table/sort-head";
+import type { TableSort } from "@/hooks/use-table-sort";
 
 export type ListTableProps = {
   data: WorkOrderListItem[];
   isLoading: boolean;
   userRole?: string | undefined;
+  sort: TableSort;
   onRefetchAction: () => void;
 };
 
@@ -25,6 +28,7 @@ export default function ListTable({
   data,
   isLoading,
   userRole,
+  sort,
   onRefetchAction,
 }: ListTableProps): JSX.Element {
   const renderTableBody = (): JSX.Element | JSX.Element[] => {
@@ -58,13 +62,17 @@ export default function ListTable({
     <Table isSticky>
       <TableHeader isSticky>
         <TableRow>
-          <TableHead>No. SPK</TableHead>
+          <SortHead sort={sort} column="work_order_number">
+            No. SPK
+          </SortHead>
           <TableHead>No. Surat Jalan</TableHead>
           <TableHead>Nama Pelanggan</TableHead>
           <TableHead>Nopol</TableHead>
           <TableHead>Sopir</TableHead>
           <TableHead>Lokasi Tujuan</TableHead>
-          <TableHead>Tanggal SPK</TableHead>
+          <SortHead sort={sort} column="order_date">
+            Tanggal SPK
+          </SortHead>
           <TableHead>Tanggal Diperbarui</TableHead>
           <TableHead className="text-center">Action</TableHead>
         </TableRow>

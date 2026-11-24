@@ -25,6 +25,7 @@ export default function ReadyListView(): JSX.Element {
     dateTo,
     setDateTo,
     userRole,
+    sort,
   } = useReadyListPresenter();
 
   const showCreateButton = false;
@@ -47,7 +48,7 @@ export default function ReadyListView(): JSX.Element {
           setDateTo={setDateTo}
           showCreateButton={showCreateButton}
         />
-        <ListTable data={data} isLoading={isLoading} userRole={userRole} />
+        <ListTable sort={sort} data={data} isLoading={isLoading} userRole={userRole} />
         <Pagination
           page={page}
           limit={limit}
