@@ -8297,18 +8297,6 @@
           "volume_difference_m3"
         ]
       },
-      "voucherPdfParamsSchema": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          }
-        },
-        "required": [
-          "id"
-        ]
-      },
       "VoucherPdfResponse": {
         "type": "object",
         "properties": {
@@ -9292,18 +9280,6 @@
             ]
           }
         }
-      },
-      "workOrderPdfParamsSchema": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          }
-        },
-        "required": [
-          "id"
-        ]
       },
       "WorkOrderPdfResponse": {
         "type": "object",
