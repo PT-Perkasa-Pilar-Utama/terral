@@ -153,6 +153,7 @@ export function useSuppliersPresenter(): SuppliersPresenterReturn {
     return handleError(result.error, "Gagal menambahkan pemasok", {
       DUPLICATE_SUPPLIER_INITIAL: "Inisial Pemasok sudah tersimpan",
       DUPLICATE_SUPPLIER_NAME: "Nama Pemasok sudah tersimpan",
+      DUPLICATE_SUPPLIER_CODE: "Kode Pemasok sudah digunakan",
     });
   };
 
@@ -176,6 +177,7 @@ export function useSuppliersPresenter(): SuppliersPresenterReturn {
     return handleError(result.error, "Gagal memperbarui data pemasok", {
       DUPLICATE_SUPPLIER_INITIAL: "Inisial Pemasok sudah tersimpan",
       DUPLICATE_SUPPLIER_NAME: "Nama Pemasok sudah tersimpan",
+      DUPLICATE_SUPPLIER_CODE: "Kode Pemasok sudah digunakan",
     });
   };
 
