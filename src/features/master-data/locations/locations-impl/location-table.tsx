@@ -49,7 +49,7 @@ export default function LocationTable({
                 onChange={selection.toggleAll}
               />
             </TableHead>
-            <SortHead sort={sort} column="code">
+            <SortHead sort={sort} column="code" startDirection="desc">
               Kode Lokasi
             </SortHead>
             <SortHead sort={sort} column="name">

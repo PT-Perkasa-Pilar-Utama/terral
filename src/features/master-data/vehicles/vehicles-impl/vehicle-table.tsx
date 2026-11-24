@@ -49,7 +49,7 @@ export default function VehicleTable({
                 onChange={selection.toggleAll}
               />
             </TableHead>
-            <SortHead sort={sort} column="plate_number">
+            <SortHead sort={sort} column="plate_number" startDirection="desc">
               Nopol Kendaraan
             </SortHead>
             <TableHead>P (CM)</TableHead>

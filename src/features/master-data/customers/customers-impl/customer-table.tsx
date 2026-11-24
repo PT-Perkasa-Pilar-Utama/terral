@@ -49,7 +49,7 @@ export default function CustomerTable({
                 onChange={selection.toggleAll}
               />
             </TableHead>
-            <SortHead sort={sort} column="code">
+            <SortHead sort={sort} column="code" startDirection="desc">
               Kode ID Pelanggan
             </SortHead>
             <SortHead sort={sort} column="name">
