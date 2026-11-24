@@ -81,10 +81,10 @@ export default function VehicleTable({
                   />
                 </TableCell>
                 <TableCell className="font-medium text-gray-900">{row.plate_number}</TableCell>
-                <TableCell>{row.length_cm || "-"}</TableCell>
-                <TableCell>{row.width_cm || "-"}</TableCell>
-                <TableCell>{row.height_cm || "-"}</TableCell>
-                <TableCell>{row.volume_m3 ? row.volume_m3.toFixed(2) : "-"}</TableCell>
+                <TableCell>{row.length_cm != null ? row.length_cm : "-"}</TableCell>
+                <TableCell>{row.width_cm != null ? row.width_cm : "-"}</TableCell>
+                <TableCell>{row.height_cm != null ? row.height_cm : "-"}</TableCell>
+                <TableCell>{row.volume_m3 != null ? row.volume_m3.toFixed(2) : "-"}</TableCell>
                 <TableCell>{row.vehicle_category}</TableCell>
                 <TableCell>{row.vehicle_type === "internal" ? "Internal" : "External"}</TableCell>
                 <TableCell>{row.supplier_name || "-"}</TableCell>
