@@ -12,15 +12,23 @@ import {
   TableEmpty,
   TableLink,
 } from "@/components/table";
+import { SortHead } from "@/components/data-table/sort-head";
+import type { TableSort } from "@/hooks/use-table-sort";
 import ActionMenu from "./action-menu";
 
 export type ListTableProps = {
   data: WorkOrderListItem[];
   isLoading: boolean;
   userRole?: string | undefined;
+  sort: TableSort;
 };
 
-export default function ListTable({ data, isLoading, userRole }: ListTableProps): JSX.Element {
+export default function ListTable({
+  data,
+  isLoading,
+  userRole,
+  sort,
+}: ListTableProps): JSX.Element {
   const renderTableBody = () => {
     if (isLoading) return <TableLoading colSpan={9} />;
     if (data.length === 0) return <TableEmpty colSpan={9} />;
@@ -50,13 +58,19 @@ export default function ListTable({ data, isLoading, userRole }: ListTableProps)
     <Table isSticky>
       <TableHeader isSticky>
         <TableRow>
-          <TableHead>No. SPK</TableHead>
+          <SortHead sort={sort} column="work_order_number">
+            No. SPK
+          </SortHead>
           <TableHead>No. Surat Jalan</TableHead>
           <TableHead>Nama Pelanggan</TableHead>
           <TableHead>Nopol</TableHead>
           <TableHead>Sopir</TableHead>
-          <TableHead>Tanggal SPK</TableHead>
-          <TableHead>Tanggal Selesai</TableHead>
+          <SortHead sort={sort} column="order_date">
+            Tanggal SPK
+          </SortHead>
+          <SortHead sort={sort} column="submitted_at">
+            Tanggal Selesai
+          </SortHead>
           <TableHead>Tanggal Diperbarui</TableHead>
           <TableHead className="text-center">Action</TableHead>
         </TableRow>

@@ -27,6 +27,7 @@ export default function DoneListView(): JSX.Element {
     selectedCustomerId,
     setSelectedCustomerId,
     userRole,
+    sort,
   } = useDoneListPresenter();
   const showCreateButton = false;
 
@@ -48,7 +49,7 @@ export default function DoneListView(): JSX.Element {
           selectedCustomerId={selectedCustomerId}
           onSelectedCustomerChange={setSelectedCustomerId}
         />
-        <ListTable data={data} isLoading={isLoading} userRole={userRole} />
+        <ListTable sort={sort} data={data} isLoading={isLoading} userRole={userRole} />
         <Pagination
           page={page}
           limit={limit}

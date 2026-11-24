@@ -5,6 +5,8 @@ import { doneListApi } from "./done-list.api";
 import type { WorkOrderListItem } from "@/modules/work-orders/work-orders.schema";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
+import { useTableSort } from "@/hooks/use-table-sort";
+import type { TableSort } from "@/hooks/use-table-sort";
 
 export type DoneListPresenterReturn = {
   data: WorkOrderListItem[];
@@ -22,6 +24,7 @@ export type DoneListPresenterReturn = {
   setDateTo: (val: string) => void;
   selectedCustomerId: string | null;
   setSelectedCustomerId: (val: string | null) => void;
+  sort: TableSort;
   userRole?: string | undefined;
   refetch: () => void;
 };
@@ -39,6 +42,9 @@ export function useDoneListPresenter(): DoneListPresenterReturn {
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
+
+  const resetPage = useCallback(() => setPage(1), []);
+  const sort = useTableSort(resetPage);
 
   const { user } = useAuth();
   const { toast } = useToast();
@@ -77,6 +83,8 @@ export function useDoneListPresenter(): DoneListPresenterReturn {
       dateFrom,
       dateTo,
       selectedCustomerId ?? undefined,
+      sort.sortColumn ?? undefined,
+      sort.sortDirection,
     );
 
     if (result.ok) {
@@ -86,7 +94,16 @@ export function useDoneListPresenter(): DoneListPresenterReturn {
       toastRef.current.error("Gagal memuat daftar SPK");
     }
     setIsLoading(false);
-  }, [page, limit, debouncedQuery, dateFrom, dateTo, selectedCustomerId]);
+  }, [
+    page,
+    limit,
+    debouncedQuery,
+    dateFrom,
+    dateTo,
+    selectedCustomerId,
+    sort.sortColumn,
+    sort.sortDirection,
+  ]);
 
   useEffect(() => {
     fetchList();
@@ -108,6 +125,7 @@ export function useDoneListPresenter(): DoneListPresenterReturn {
     setDateTo: handleSetDateTo,
     selectedCustomerId,
     setSelectedCustomerId: handleSetSelectedCustomerId,
+    sort,
     userRole: user?.role,
     refetch: fetchList,
   };
