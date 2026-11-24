@@ -46,10 +46,6 @@ export function formatCurrency(amount: number): string {
   return `Rp ${amount.toLocaleString("id-ID")}`;
 }
 
-export function truncateUuid(uuid: string, length = 18): string {
-  return uuid.slice(0, length).toUpperCase();
-}
-
 export function formatTime(isoStr: string | null): string {
   if (!isoStr) return "";
   const d = new Date(isoStr);
