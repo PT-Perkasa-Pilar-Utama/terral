@@ -37,6 +37,7 @@ export default function MaterialsView(): JSX.Element {
     handleExport,
     categories,
     bulk,
+    sort,
   } = useMaterialsPresenter();
 
   return (
@@ -62,6 +63,7 @@ export default function MaterialsView(): JSX.Element {
       >
         <MaterialTable
           selection={bulk}
+          sort={sort}
           data={data}
           isLoading={isLoading}
           onEditAction={(material) => {

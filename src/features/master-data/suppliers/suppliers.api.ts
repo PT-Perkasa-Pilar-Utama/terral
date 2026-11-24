@@ -14,12 +14,18 @@ export const suppliersApi = {
     page: number = 1,
     limit: number = 20,
     query?: string,
+    sortBy?: string,
+    sortOrder?: "asc" | "desc",
   ): Promise<ApiResult<{ items: Supplier[]; meta: SuppliersListResponse["meta"] }>> {
     const params = new URLSearchParams({
       page: String(page),
       limit: String(limit),
     });
     if (query) params.set("q", query);
+    if (sortBy && sortOrder) {
+      params.set("sortBy", sortBy);
+      params.set("sortOrder", sortOrder);
+    }
 
     const { apiFetchText } = await import("@/lib/api-client");
     const res = await apiFetchText(`/master-data/suppliers?${params.toString()}`);

@@ -11,6 +11,8 @@ import {
 } from "@/components/table";
 import { SelectCheckbox } from "@/components/data-table/select-checkbox";
 import type { BulkSelection } from "@/hooks/use-bulk-selection";
+import { SortHead } from "@/components/data-table/sort-head";
+import type { TableSort } from "@/hooks/use-table-sort";
 import TableActionMenu, { TableActionButton } from "@/components/data-table/table-action-menu";
 import { Edit2, Trash2 } from "lucide-react";
 
@@ -20,6 +22,7 @@ export type MaterialTableProps = {
   data: Material[];
   isLoading: boolean;
   selection: BulkSelection;
+  sort: TableSort;
   onEditAction: (material: Material) => void;
   onDeleteAction: (material: Material) => void;
 };
@@ -28,6 +31,7 @@ export default function MaterialTable({
   data,
   isLoading,
   selection,
+  sort,
   onEditAction,
   onDeleteAction,
 }: MaterialTableProps): JSX.Element {
@@ -45,8 +49,12 @@ export default function MaterialTable({
                 onChange={selection.toggleAll}
               />
             </TableHead>
-            <TableHead>Kode ID Barang</TableHead>
-            <TableHead>Nama Barang dan Jasa</TableHead>
+            <SortHead sort={sort} column="code">
+              Kode ID Barang
+            </SortHead>
+            <SortHead sort={sort} column="name">
+              Nama Barang dan Jasa
+            </SortHead>
             <TableHead>Kategori Barang Jasa</TableHead>
             <TableHead className="w-[80px]">Action</TableHead>
           </TableRow>

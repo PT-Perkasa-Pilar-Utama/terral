@@ -8,6 +8,8 @@ import type { Location, LocationCreate } from "@/modules/master-data/master-data
 import { useMasterDataError } from "@/hooks/use-master-data-error";
 import { useBulkSelection } from "@/hooks/use-bulk-selection";
 import type { BulkSelection } from "@/hooks/use-bulk-selection";
+import { useTableSort } from "@/hooks/use-table-sort";
+import type { TableSort } from "@/hooks/use-table-sort";
 import { useNotifications } from "@/contexts/notification-context";
 import { notifyImportError } from "@/lib/notification-helpers";
 
@@ -47,6 +49,7 @@ export type LocationsPresenterReturn = {
   handleExport: () => Promise<void>;
 
   bulk: BulkSelection;
+  sort: TableSort;
   refetch: () => void;
 };
 
@@ -61,6 +64,8 @@ export function useLocationsPresenter(): LocationsPresenterReturn {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
+  const resetPage = useCallback(() => setPage(1), []);
+  const sort = useTableSort(resetPage);
 
   const [modalMode, setModalMode] = useState<"create" | "edit" | null>(null);
   const [editingLocation, setEditingLocation] = useState<Location | null>(null);
@@ -84,7 +89,13 @@ export function useLocationsPresenter(): LocationsPresenterReturn {
   // Fetch list
   const fetchList = useCallback(async () => {
     setIsLoading(true);
-    const result = await locationsApi.getLocationsRaw(page, limit, debouncedQuery);
+    const result = await locationsApi.getLocationsRaw(
+      page,
+      limit,
+      debouncedQuery,
+      sort.sortColumn ?? undefined,
+      sort.sortDirection,
+    );
 
     if (result.ok) {
       setData(result.data.items);
@@ -93,7 +104,7 @@ export function useLocationsPresenter(): LocationsPresenterReturn {
       toast?.error(result.error?.message || "Gagal memuat daftar lokasi");
     }
     setIsLoading(false);
-  }, [page, limit, debouncedQuery, toast]);
+  }, [page, limit, debouncedQuery, sort.sortColumn, sort.sortDirection, toast]);
 
   useEffect(() => {
     fetchList();
@@ -103,7 +114,7 @@ export function useLocationsPresenter(): LocationsPresenterReturn {
     rows: data,
     page,
     setPage,
-    resetKey: `${page}|${limit}|${debouncedQuery}`,
+    resetKey: `${page}|${limit}|${debouncedQuery}|${sort.sortColumn}|${sort.sortDirection}`,
     bulkDelete: locationsApi.bulkDelete,
     refetch: fetchList,
     itemLabel: "lokasi",
@@ -259,6 +270,7 @@ export function useLocationsPresenter(): LocationsPresenterReturn {
     handleImport,
     handleExport,
     bulk,
+    sort,
     refetch: fetchList,
   };
 }

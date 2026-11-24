@@ -8,6 +8,8 @@ import type { Supplier, SupplierCreate } from "@/modules/master-data/master-data
 import { useMasterDataError } from "@/hooks/use-master-data-error";
 import { useBulkSelection } from "@/hooks/use-bulk-selection";
 import type { BulkSelection } from "@/hooks/use-bulk-selection";
+import { useTableSort } from "@/hooks/use-table-sort";
+import type { TableSort } from "@/hooks/use-table-sort";
 import { useNotifications } from "@/contexts/notification-context";
 import { notifyImportError } from "@/lib/notification-helpers";
 
@@ -48,6 +50,7 @@ export type SuppliersPresenterReturn = {
 
   categories: { id: string; name: string }[];
   bulk: BulkSelection;
+  sort: TableSort;
   refetch: () => void;
 };
 
@@ -62,6 +65,8 @@ export function useSuppliersPresenter(): SuppliersPresenterReturn {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
+  const resetPage = useCallback(() => setPage(1), []);
+  const sort = useTableSort(resetPage);
 
   const [modalMode, setModalMode] = useState<"create" | "edit" | null>(null);
   const [editingSupplier, setEditingSupplier] = useState<Supplier | null>(null);
@@ -87,7 +92,13 @@ export function useSuppliersPresenter(): SuppliersPresenterReturn {
   // Fetch list
   const fetchList = useCallback(async () => {
     setIsLoading(true);
-    const result = await suppliersApi.getSuppliersRaw(page, limit, debouncedQuery);
+    const result = await suppliersApi.getSuppliersRaw(
+      page,
+      limit,
+      debouncedQuery,
+      sort.sortColumn ?? undefined,
+      sort.sortDirection,
+    );
 
     if (result.ok) {
       setData(result.data.items);
@@ -96,7 +107,7 @@ export function useSuppliersPresenter(): SuppliersPresenterReturn {
       toast?.error(result.error?.message || "Gagal memuat daftar pemasok");
     }
     setIsLoading(false);
-  }, [page, limit, debouncedQuery, toast]);
+  }, [page, limit, debouncedQuery, sort.sortColumn, sort.sortDirection, toast]);
 
   useEffect(() => {
     fetchList();
@@ -106,7 +117,7 @@ export function useSuppliersPresenter(): SuppliersPresenterReturn {
     rows: data,
     page,
     setPage,
-    resetKey: `${page}|${limit}|${debouncedQuery}`,
+    resetKey: `${page}|${limit}|${debouncedQuery}|${sort.sortColumn}|${sort.sortDirection}`,
     bulkDelete: suppliersApi.bulkDelete,
     refetch: fetchList,
     itemLabel: "pemasok",
@@ -273,6 +284,7 @@ export function useSuppliersPresenter(): SuppliersPresenterReturn {
     handleExport,
     categories,
     bulk,
+    sort,
     refetch: fetchList,
   };
 }

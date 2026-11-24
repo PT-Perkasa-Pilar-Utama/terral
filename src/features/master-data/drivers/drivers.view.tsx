@@ -36,6 +36,7 @@ export function DriversView(): JSX.Element {
     handleImport,
     handleExport,
     bulk,
+    sort,
   } = useDriversPresenter();
 
   return (
@@ -63,6 +64,7 @@ export function DriversView(): JSX.Element {
       >
         <DriverTable
           selection={bulk}
+          sort={sort}
           data={data}
           isLoading={isLoading}
           onEditAction={(driver) => {
