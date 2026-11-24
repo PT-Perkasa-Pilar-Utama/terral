@@ -43,6 +43,7 @@ export default function CustomerModal({
   } = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      code: "",
       name: "",
       inisial: "",
       category: "",
@@ -56,12 +57,14 @@ export default function CustomerModal({
           (c) => c.id === customer.category || c.name === customer.category,
         )?.id;
         reset({
+          code: customer.code || "",
           name: customer.name,
           inisial: customer.inisial || "",
           category: categoryId || customer.category || "",
         });
       } else {
         reset({
+          code: "",
           name: "",
           inisial: "",
           category: "",
@@ -71,7 +74,7 @@ export default function CustomerModal({
   }, [isOpen, mode, customer, categories, reset]);
 
   const onFormSubmit = async (data: FormData) => {
-    const result = await onSubmit(data);
+    const result = await onSubmit({ ...data, code: data.code || undefined });
     if (result && typeof result === "object" && result.error) {
       if (result.error.code === "DUPLICATE_CUSTOMER_NAME" || result.error.code === "CONFLICT") {
         setError("name", { type: "server", message: "Pelanggan sudah pernah ditambahkan" });
@@ -80,6 +83,13 @@ export default function CustomerModal({
           type: "server",
           message: "Inisial Pelanggan sudah pernah ditambahkan",
         });
+      } else if (result.error.code === "DUPLICATE_CUSTOMER_CODE") {
+        setError("code", { type: "server", message: "Kode Pelanggan sudah digunakan" });
+      } else if (
+        result.error.code === "VALIDATION_ERROR" &&
+        result.error.message.includes("Kode")
+      ) {
+        setError("code", { type: "server", message: result.error.message });
       }
     }
   };
@@ -96,6 +106,14 @@ export default function CustomerModal({
       formId="customer-form"
     >
       <form id="customer-form" onSubmit={handleSubmit(onFormSubmit)} className="space-y-4">
+        <Input
+          label="Kode ID Pelanggan"
+          placeholder="Cth: CUST0001 (opsional)"
+          {...register("code")}
+          error={errors.code?.message}
+          disabled={isSubmitting}
+        />
+
         <Input
           label="Nama Pelanggan"
           mandatory
