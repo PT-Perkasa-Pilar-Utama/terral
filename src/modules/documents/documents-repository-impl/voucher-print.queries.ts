@@ -46,33 +46,35 @@ export type VoucherPrintRow = {
 };
 
 export type WorkOrderPrintJoinRow = {
+  workOrderNumber: string;
+  orderDate: string;
   driverName: string;
   vehiclePlate: string;
   destinationName: string;
 };
 
-/**
- * Fetches the requested primary voucher by ID.
- * Restricted to type = "primary" per 04-documents.md spec.
- */
-export async function findVoucherForPrint(voucherId: string): Promise<VoucherPrintRow | undefined> {
-  const [row] = await db
-    .select({
-      id: vouchers.id,
-      workOrderId: vouchers.workOrderId,
-      type: vouchers.type,
-      amount: vouchers.amount,
-      qrToken: vouchers.qrToken,
-      status: vouchers.status,
-      reprintCount: vouchers.reprintCount,
-      issuedAt: vouchers.issuedAt,
-    })
-    .from(vouchers)
-    .where(and(eq(vouchers.id, voucherId), eq(vouchers.type, VOUCHER_TYPE_PRIMARY)))
-    .limit(1);
+const voucherPrintColumns = {
+  id: vouchers.id,
+  workOrderId: vouchers.workOrderId,
+  type: vouchers.type,
+  amount: vouchers.amount,
+  qrToken: vouchers.qrToken,
+  status: vouchers.status,
+  reprintCount: vouchers.reprintCount,
+  issuedAt: vouchers.issuedAt,
+};
 
+function mapVoucherRow(row: {
+  id: string | null;
+  workOrderId: string | null;
+  type: string | null;
+  amount: string | null;
+  qrToken: string | null;
+  status: string | null;
+  reprintCount: number | null;
+  issuedAt: Date | null;
+}): VoucherPrintRow | undefined {
   if (
-    !row ||
     !row.id ||
     !row.workOrderId ||
     !row.type ||
@@ -83,11 +85,9 @@ export async function findVoucherForPrint(voucherId: string): Promise<VoucherPri
   ) {
     return undefined;
   }
-
   if (!isVoucherType(row.type) || !isVoucherStatus(row.status)) {
     return undefined;
   }
-
   return {
     id: row.id,
     workOrderId: row.workOrderId,
@@ -98,6 +98,35 @@ export async function findVoucherForPrint(voucherId: string): Promise<VoucherPri
     reprintCount: row.reprintCount ?? 0,
     issuedAt: row.issuedAt,
   };
+}
+
+/**
+ * Fetches any voucher (primary or additional) by ID for PDF/print resolution.
+ */
+export async function findAnyVoucherForPrint(
+  voucherId: string,
+): Promise<VoucherPrintRow | undefined> {
+  const [row] = await db
+    .select(voucherPrintColumns)
+    .from(vouchers)
+    .where(eq(vouchers.id, voucherId))
+    .limit(1);
+
+  return row ? mapVoucherRow(row) : undefined;
+}
+
+/**
+ * Fetches the requested primary voucher by ID.
+ * Restricted to type = "primary" per 04-documents.md spec.
+ */
+export async function findVoucherForPrint(voucherId: string): Promise<VoucherPrintRow | undefined> {
+  const [row] = await db
+    .select(voucherPrintColumns)
+    .from(vouchers)
+    .where(and(eq(vouchers.id, voucherId), eq(vouchers.type, VOUCHER_TYPE_PRIMARY)))
+    .limit(1);
+
+  return row ? mapVoucherRow(row) : undefined;
 }
 
 /**
@@ -108,47 +137,12 @@ export async function findAdditionalVoucherForPrint(
   voucherId: string,
 ): Promise<VoucherPrintRow | undefined> {
   const [row] = await db
-    .select({
-      id: vouchers.id,
-      workOrderId: vouchers.workOrderId,
-      type: vouchers.type,
-      amount: vouchers.amount,
-      qrToken: vouchers.qrToken,
-      status: vouchers.status,
-      reprintCount: vouchers.reprintCount,
-      issuedAt: vouchers.issuedAt,
-    })
+    .select(voucherPrintColumns)
     .from(vouchers)
     .where(and(eq(vouchers.id, voucherId), eq(vouchers.type, VOUCHER_TYPE_ADDITIONAL)))
     .limit(1);
 
-  if (
-    !row ||
-    !row.id ||
-    !row.workOrderId ||
-    !row.type ||
-    !row.amount ||
-    !row.qrToken ||
-    !row.status ||
-    !row.issuedAt
-  ) {
-    return undefined;
-  }
-
-  if (!isVoucherType(row.type) || !isVoucherStatus(row.status)) {
-    return undefined;
-  }
-
-  return {
-    id: row.id,
-    workOrderId: row.workOrderId,
-    type: row.type,
-    amount: row.amount,
-    qrToken: row.qrToken,
-    status: row.status,
-    reprintCount: row.reprintCount ?? 0,
-    issuedAt: row.issuedAt,
-  };
+  return row ? mapVoucherRow(row) : undefined;
 }
 
 /**
@@ -159,58 +153,25 @@ export async function findLatestVoucherForPrint(
   type: VoucherType,
 ): Promise<VoucherPrintRow | undefined> {
   const [row] = await db
-    .select({
-      id: vouchers.id,
-      workOrderId: vouchers.workOrderId,
-      type: vouchers.type,
-      amount: vouchers.amount,
-      qrToken: vouchers.qrToken,
-      status: vouchers.status,
-      reprintCount: vouchers.reprintCount,
-      issuedAt: vouchers.issuedAt,
-    })
+    .select(voucherPrintColumns)
     .from(vouchers)
     .where(and(eq(vouchers.workOrderId, workOrderId), eq(vouchers.type, type)))
     .orderBy(desc(vouchers.reprintCount), desc(vouchers.issuedAt))
     .limit(1);
 
-  if (
-    !row ||
-    !row.id ||
-    !row.workOrderId ||
-    !row.type ||
-    !row.amount ||
-    !row.qrToken ||
-    !row.status ||
-    !row.issuedAt
-  ) {
-    return undefined;
-  }
-
-  if (!isVoucherType(row.type) || !isVoucherStatus(row.status)) {
-    return undefined;
-  }
-
-  return {
-    id: row.id,
-    workOrderId: row.workOrderId,
-    type: row.type,
-    amount: row.amount,
-    qrToken: row.qrToken,
-    status: row.status,
-    reprintCount: row.reprintCount ?? 0,
-    issuedAt: row.issuedAt,
-  };
+  return row ? mapVoucherRow(row) : undefined;
 }
 
 /**
- * Fetches the work order driver, vehicle, and location details for voucher printing.
+ * Fetches the work order number, order date, driver, vehicle, and location details for voucher printing.
  */
 export async function findWorkOrderPrintDetails(
   workOrderId: string,
 ): Promise<WorkOrderPrintJoinRow | undefined> {
   const [row] = await db
     .select({
+      workOrderNumber: workOrders.workOrderNumber,
+      orderDate: workOrders.orderDate,
       driverName: drivers.name,
       vehiclePlate: vehicles.plateNumber,
       destinationName: locations.name,
@@ -227,6 +188,8 @@ export async function findWorkOrderPrintDetails(
   }
 
   return {
+    workOrderNumber: row.workOrderNumber ?? "",
+    orderDate: row.orderDate ?? "",
     driverName: stripDeletedSuffix(row.driverName),
     vehiclePlate: stripDeletedSuffix(row.vehiclePlate),
     destinationName: stripDeletedSuffix(row.destinationName),

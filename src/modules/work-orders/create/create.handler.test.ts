@@ -61,7 +61,9 @@ describe("POST /work-orders createHandler HTTP integration", () => {
     expect(json.data.work_order_number).toBeDefined();
     expect(json.data.status).toBe("ongoing");
     expect(json.data.travel_allowance_amount).toBe(500000);
-    expect(json.data.primary_voucher_id).toBeNull();
+    expect(json.data.primary_voucher_id).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+    );
   });
 
   it("returns 400 Bad Request and ValidationError details on schema validation failure", async () => {
