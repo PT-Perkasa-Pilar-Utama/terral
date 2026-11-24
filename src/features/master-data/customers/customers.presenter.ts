@@ -153,6 +153,7 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
     return handleError(result.error, "Gagal menambahkan pelanggan", {
       DUPLICATE_CUSTOMER_INITIAL: "Inisial Pelanggan sudah pernah ditambahkan",
       DUPLICATE_CUSTOMER_NAME: "Pelanggan sudah pernah ditambahkan",
+      DUPLICATE_CUSTOMER_CODE: "Kode Pelanggan sudah digunakan",
     });
   };
 
@@ -176,6 +177,7 @@ export function useCustomersPresenter(): CustomersPresenterReturn {
     return handleError(result.error, "Gagal memperbarui data pelanggan", {
       DUPLICATE_CUSTOMER_INITIAL: "Inisial Pelanggan sudah pernah ditambahkan",
       DUPLICATE_CUSTOMER_NAME: "Pelanggan sudah pernah ditambahkan",
+      DUPLICATE_CUSTOMER_CODE: "Kode Pelanggan sudah digunakan",
     });
   };
 
