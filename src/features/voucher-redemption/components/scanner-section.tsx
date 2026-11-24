@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import Button from "@/components/button";
 import type { IScannerError } from "@yudiel/react-qr-scanner";
+import { MANUAL_CODE_LENGTH } from "../voucher-redemption.presenter";
 import type { ScannedVoucher, CameraErrorKind } from "../voucher-redemption.presenter";
 
 const Scanner = dynamic(
@@ -24,6 +25,9 @@ type ScannerSectionProps = {
   isScanning: boolean;
   isRedeeming: boolean;
   cameraError: CameraErrorKind;
+  manualCode: string;
+  onManualCodeChange: (value: string) => void;
+  onManualLookup: () => void;
   onScan: (token: string) => void;
   onCameraError: (kind: CameraErrorKind) => void;
   onRetryCamera: () => void;
@@ -36,14 +40,18 @@ export function ScannerSection({
   isScanning,
   isRedeeming,
   cameraError,
+  manualCode,
+  onManualCodeChange,
+  onManualLookup,
   onScan,
   onCameraError,
   onRetryCamera,
   onRedeem,
   onCancel,
 }: ScannerSectionProps): JSX.Element {
-  const isDisabled =
-    !voucher || isRedeeming || voucher.status === "redeemed" || Boolean(cameraError);
+  const isDisabled = !voucher || isRedeeming || voucher.status === "redeemed";
+  const isManualDisabled = isScanning || isRedeeming || Boolean(voucher);
+  const isLookupDisabled = isManualDisabled || manualCode.length !== MANUAL_CODE_LENGTH;
 
   return (
     <div className="flex flex-col border-r border-b border-gray-200 bg-white overflow-hidden h-full">
@@ -89,6 +97,39 @@ export function ScannerSection({
             )}
           </>
         )}
+      </div>
+
+      <div className="flex items-end gap-3 px-4 py-3 border-b border-gray-200 bg-white">
+        <div className="flex flex-col gap-1 flex-1 min-w-0">
+          <label htmlFor="manual-voucher-code" className="text-xs font-medium text-slate-600">
+            Kode Voucher
+          </label>
+          <input
+            id="manual-voucher-code"
+            type="text"
+            value={manualCode}
+            onChange={(event) => onManualCodeChange(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !isLookupDisabled) onManualLookup();
+            }}
+            disabled={isManualDisabled}
+            maxLength={MANUAL_CODE_LENGTH}
+            placeholder="Contoh: C7A1F9E2"
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm font-mono tracking-widest disabled:bg-gray-100"
+          />
+        </div>
+        <Button
+          variant="outline"
+          onClick={onManualLookup}
+          disabled={isLookupDisabled}
+          className="shrink-0 py-2.5"
+        >
+          {isScanning ? <Loader2 size={16} className="animate-spin" /> : null}
+          Cari
+        </Button>
       </div>
 
       <div className="bg-slate-100 px-4 py-3 border-b border-gray-200">
