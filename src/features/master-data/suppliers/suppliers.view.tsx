@@ -37,6 +37,7 @@ export default function SuppliersView(): JSX.Element {
     handleExport,
     categories,
     bulk,
+    sort,
   } = useSuppliersPresenter();
 
   return (
@@ -64,6 +65,7 @@ export default function SuppliersView(): JSX.Element {
       >
         <SupplierTable
           selection={bulk}
+          sort={sort}
           data={data}
           isLoading={isLoading}
           onEditAction={(supplier) => {

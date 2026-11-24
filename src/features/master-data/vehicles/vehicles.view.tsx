@@ -37,6 +37,7 @@ export function VehiclesView(): JSX.Element {
     handleExport,
     categories,
     bulk,
+    sort,
   } = useVehiclesPresenter();
 
   return (
@@ -64,6 +65,7 @@ export function VehiclesView(): JSX.Element {
       >
         <VehicleTable
           selection={bulk}
+          sort={sort}
           data={data}
           isLoading={isLoading}
           onEditAction={(vehicle) => {

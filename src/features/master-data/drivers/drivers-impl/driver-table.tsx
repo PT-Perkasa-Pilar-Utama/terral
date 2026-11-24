@@ -11,6 +11,8 @@ import {
 } from "@/components/table";
 import { SelectCheckbox } from "@/components/data-table/select-checkbox";
 import type { BulkSelection } from "@/hooks/use-bulk-selection";
+import { SortHead } from "@/components/data-table/sort-head";
+import type { TableSort } from "@/hooks/use-table-sort";
 import TableActionMenu, { TableActionButton } from "@/components/data-table/table-action-menu";
 import { Edit2, Trash2 } from "lucide-react";
 
@@ -20,6 +22,7 @@ export type DriverTableProps = {
   data: Driver[];
   isLoading: boolean;
   selection: BulkSelection;
+  sort: TableSort;
   onEditAction: (driver: Driver) => void;
   onDeleteAction: (driver: Driver) => void;
 };
@@ -28,6 +31,7 @@ export default function DriverTable({
   data,
   isLoading,
   selection,
+  sort,
   onEditAction,
   onDeleteAction,
 }: DriverTableProps): JSX.Element {
@@ -45,8 +49,12 @@ export default function DriverTable({
                 onChange={selection.toggleAll}
               />
             </TableHead>
-            <TableHead>Kode ID Sopir</TableHead>
-            <TableHead>Nama Sopir</TableHead>
+            <SortHead sort={sort} column="code">
+              Kode ID Sopir
+            </SortHead>
+            <SortHead sort={sort} column="name">
+              Nama Sopir
+            </SortHead>
             <TableHead className="w-[80px]">Action</TableHead>
           </TableRow>
         </TableHeader>

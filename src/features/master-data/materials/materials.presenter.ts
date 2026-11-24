@@ -8,6 +8,8 @@ import type { Material, MaterialCreate } from "@/modules/master-data/master-data
 import { useMasterDataError } from "@/hooks/use-master-data-error";
 import { useBulkSelection } from "@/hooks/use-bulk-selection";
 import type { BulkSelection } from "@/hooks/use-bulk-selection";
+import { useTableSort } from "@/hooks/use-table-sort";
+import type { TableSort } from "@/hooks/use-table-sort";
 import { useNotifications } from "@/contexts/notification-context";
 import { notifyImportError } from "@/lib/notification-helpers";
 
@@ -48,6 +50,7 @@ export type MaterialsPresenterReturn = {
 
   categories: { id: string; name: string }[];
   bulk: BulkSelection;
+  sort: TableSort;
   refetch: () => void;
 };
 
@@ -62,6 +65,8 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
+  const resetPage = useCallback(() => setPage(1), []);
+  const sort = useTableSort(resetPage);
 
   const [modalMode, setModalMode] = useState<"create" | "edit" | null>(null);
   const [editingMaterial, setEditingMaterial] = useState<Material | null>(null);
@@ -85,7 +90,13 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
 
   const fetchList = useCallback(async () => {
     setIsLoading(true);
-    const result = await materialsApi.getMaterialsRaw(page, limit, debouncedQuery);
+    const result = await materialsApi.getMaterialsRaw(
+      page,
+      limit,
+      debouncedQuery,
+      sort.sortColumn ?? undefined,
+      sort.sortDirection,
+    );
 
     if (result.ok) {
       setData(result.data.items);
@@ -94,7 +105,7 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
       toast?.error(result.error?.message || "Gagal memuat daftar barang dan jasa");
     }
     setIsLoading(false);
-  }, [page, limit, debouncedQuery, toast]);
+  }, [page, limit, debouncedQuery, sort.sortColumn, sort.sortDirection, toast]);
 
   useEffect(() => {
     fetchList();
@@ -104,7 +115,7 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
     rows: data,
     page,
     setPage,
-    resetKey: `${page}|${limit}|${debouncedQuery}`,
+    resetKey: `${page}|${limit}|${debouncedQuery}|${sort.sortColumn}|${sort.sortDirection}`,
     bulkDelete: materialsApi.bulkDelete,
     refetch: fetchList,
     itemLabel: "barang dan jasa",
@@ -273,6 +284,7 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
     handleExport,
     categories,
     bulk,
+    sort,
     refetch: fetchList,
   };
 }

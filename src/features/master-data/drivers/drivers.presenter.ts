@@ -8,6 +8,8 @@ import type { Driver, DriverCreate } from "@/modules/master-data/master-data.sch
 import { useMasterDataError } from "@/hooks/use-master-data-error";
 import { useBulkSelection } from "@/hooks/use-bulk-selection";
 import type { BulkSelection } from "@/hooks/use-bulk-selection";
+import { useTableSort } from "@/hooks/use-table-sort";
+import type { TableSort } from "@/hooks/use-table-sort";
 import { useNotifications } from "@/contexts/notification-context";
 import { notifyImportError } from "@/lib/notification-helpers";
 
@@ -47,6 +49,7 @@ export type DriversPresenterReturn = {
   handleExport: () => Promise<void>;
 
   bulk: BulkSelection;
+  sort: TableSort;
   refetch: () => void;
 };
 
@@ -61,6 +64,8 @@ export function useDriversPresenter(): DriversPresenterReturn {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
+  const resetPage = useCallback(() => setPage(1), []);
+  const sort = useTableSort(resetPage);
 
   const [modalMode, setModalMode] = useState<"create" | "edit" | null>(null);
   const [editingDriver, setEditingDriver] = useState<Driver | null>(null);
@@ -84,7 +89,13 @@ export function useDriversPresenter(): DriversPresenterReturn {
   // Fetch list
   const fetchList = useCallback(async () => {
     setIsLoading(true);
-    const result = await driversApi.getDriversRaw(page, limit, debouncedQuery);
+    const result = await driversApi.getDriversRaw(
+      page,
+      limit,
+      debouncedQuery,
+      sort.sortColumn ?? undefined,
+      sort.sortDirection,
+    );
 
     if (result.ok) {
       setData(result.data.items);
@@ -93,7 +104,7 @@ export function useDriversPresenter(): DriversPresenterReturn {
       toast?.error(result.error?.message || "Gagal memuat daftar sopir");
     }
     setIsLoading(false);
-  }, [page, limit, debouncedQuery, toast]);
+  }, [page, limit, debouncedQuery, sort.sortColumn, sort.sortDirection, toast]);
 
   useEffect(() => {
     fetchList();
@@ -103,7 +114,7 @@ export function useDriversPresenter(): DriversPresenterReturn {
     rows: data,
     page,
     setPage,
-    resetKey: `${page}|${limit}|${debouncedQuery}`,
+    resetKey: `${page}|${limit}|${debouncedQuery}|${sort.sortColumn}|${sort.sortDirection}`,
     bulkDelete: driversApi.bulkDelete,
     refetch: fetchList,
     itemLabel: "sopir",
@@ -257,6 +268,7 @@ export function useDriversPresenter(): DriversPresenterReturn {
     handleImport,
     handleExport,
     bulk,
+    sort,
     refetch: fetchList,
   };
 }

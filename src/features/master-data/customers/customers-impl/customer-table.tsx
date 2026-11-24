@@ -11,6 +11,8 @@ import {
 } from "@/components/table";
 import { SelectCheckbox } from "@/components/data-table/select-checkbox";
 import type { BulkSelection } from "@/hooks/use-bulk-selection";
+import { SortHead } from "@/components/data-table/sort-head";
+import type { TableSort } from "@/hooks/use-table-sort";
 import TableActionMenu, { TableActionButton } from "@/components/data-table/table-action-menu";
 import { Edit2, Trash2 } from "lucide-react";
 
@@ -20,6 +22,7 @@ export type CustomerTableProps = {
   data: CustomerRow[];
   isLoading: boolean;
   selection: BulkSelection;
+  sort: TableSort;
   onEditAction: (customer: CustomerRow) => void;
   onDeleteAction: (customer: CustomerRow) => void;
 };
@@ -28,6 +31,7 @@ export default function CustomerTable({
   data,
   isLoading,
   selection,
+  sort,
   onEditAction,
   onDeleteAction,
 }: CustomerTableProps): JSX.Element {
@@ -45,10 +49,16 @@ export default function CustomerTable({
                 onChange={selection.toggleAll}
               />
             </TableHead>
-            <TableHead>Kode ID Pelanggan</TableHead>
-            <TableHead>Nama Pelanggan</TableHead>
+            <SortHead sort={sort} column="code">
+              Kode ID Pelanggan
+            </SortHead>
+            <SortHead sort={sort} column="name">
+              Nama Pelanggan
+            </SortHead>
             <TableHead>Kategori Pelanggan</TableHead>
-            <TableHead>Inisial Pelanggan</TableHead>
+            <SortHead sort={sort} column="inisial">
+              Inisial Pelanggan
+            </SortHead>
             <TableHead className="w-[80px]">Action</TableHead>
           </TableRow>
         </TableHeader>

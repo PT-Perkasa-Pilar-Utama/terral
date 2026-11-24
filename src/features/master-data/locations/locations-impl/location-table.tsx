@@ -11,6 +11,8 @@ import {
 } from "@/components/table";
 import { SelectCheckbox } from "@/components/data-table/select-checkbox";
 import type { BulkSelection } from "@/hooks/use-bulk-selection";
+import { SortHead } from "@/components/data-table/sort-head";
+import type { TableSort } from "@/hooks/use-table-sort";
 import TableActionMenu, { TableActionButton } from "@/components/data-table/table-action-menu";
 import { Edit2, Trash2 } from "lucide-react";
 
@@ -20,6 +22,7 @@ export type LocationTableProps = {
   data: Location[];
   isLoading: boolean;
   selection: BulkSelection;
+  sort: TableSort;
   onEditAction: (location: Location) => void;
   onDeleteAction: (location: Location) => void;
 };
@@ -28,6 +31,7 @@ export default function LocationTable({
   data,
   isLoading,
   selection,
+  sort,
   onEditAction,
   onDeleteAction,
 }: LocationTableProps): JSX.Element {
@@ -45,8 +49,12 @@ export default function LocationTable({
                 onChange={selection.toggleAll}
               />
             </TableHead>
-            <TableHead>Kode Lokasi</TableHead>
-            <TableHead>Lokasi Asal dan Tujuan</TableHead>
+            <SortHead sort={sort} column="code">
+              Kode Lokasi
+            </SortHead>
+            <SortHead sort={sort} column="name">
+              Lokasi Asal dan Tujuan
+            </SortHead>
             <TableHead className="w-[80px]">Action</TableHead>
           </TableRow>
         </TableHeader>

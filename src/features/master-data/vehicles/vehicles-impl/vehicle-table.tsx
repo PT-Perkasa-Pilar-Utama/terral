@@ -11,6 +11,8 @@ import {
 } from "@/components/table";
 import { SelectCheckbox } from "@/components/data-table/select-checkbox";
 import type { BulkSelection } from "@/hooks/use-bulk-selection";
+import { SortHead } from "@/components/data-table/sort-head";
+import type { TableSort } from "@/hooks/use-table-sort";
 import TableActionMenu, { TableActionButton } from "@/components/data-table/table-action-menu";
 import { Edit2, Trash2 } from "lucide-react";
 
@@ -20,6 +22,7 @@ export type VehicleTableProps = {
   data: Vehicle[];
   isLoading: boolean;
   selection: BulkSelection;
+  sort: TableSort;
   onEditAction: (vehicle: Vehicle) => void;
   onDeleteAction: (vehicle: Vehicle) => void;
 };
@@ -28,6 +31,7 @@ export default function VehicleTable({
   data,
   isLoading,
   selection,
+  sort,
   onEditAction,
   onDeleteAction,
 }: VehicleTableProps): JSX.Element {
@@ -45,11 +49,15 @@ export default function VehicleTable({
                 onChange={selection.toggleAll}
               />
             </TableHead>
-            <TableHead>Nopol Kendaraan</TableHead>
+            <SortHead sort={sort} column="plate_number">
+              Nopol Kendaraan
+            </SortHead>
             <TableHead>P (CM)</TableHead>
             <TableHead>L (CM)</TableHead>
             <TableHead>T (CM)</TableHead>
-            <TableHead>Volume (M3)</TableHead>
+            <SortHead sort={sort} column="volume">
+              Volume (M3)
+            </SortHead>
             <TableHead>Jenis Kendaraan</TableHead>
             <TableHead>Kategori Kendaraan</TableHead>
             <TableHead>Nama Pemasok Kendaraan</TableHead>

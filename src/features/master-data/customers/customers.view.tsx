@@ -37,6 +37,7 @@ export default function CustomersView(): JSX.Element {
     handleExport,
     categories,
     bulk,
+    sort,
   } = useCustomersPresenter();
 
   return (
@@ -64,6 +65,7 @@ export default function CustomersView(): JSX.Element {
       >
         <CustomerTable
           selection={bulk}
+          sort={sort}
           data={data}
           isLoading={isLoading}
           onEditAction={(customer) => {

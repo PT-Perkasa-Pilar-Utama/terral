@@ -14,12 +14,18 @@ export const locationsApi = {
     page: number = 1,
     limit: number = 20,
     query?: string,
+    sortBy?: string,
+    sortOrder?: "asc" | "desc",
   ): Promise<ApiResult<{ items: Location[]; meta: locationsListResponse["meta"] }>> {
     const params = new URLSearchParams({
       page: String(page),
       limit: String(limit),
     });
     if (query) params.set("q", query);
+    if (sortBy && sortOrder) {
+      params.set("sortBy", sortBy);
+      params.set("sortOrder", sortOrder);
+    }
 
     const res = await apiFetchText(`/master-data/locations?${params.toString()}`);
     if (!res.ok) return res;

@@ -36,6 +36,7 @@ export default function LocationsView(): JSX.Element {
     handleImport,
     handleExport,
     bulk,
+    sort,
   } = useLocationsPresenter();
 
   return (
@@ -63,6 +64,7 @@ export default function LocationsView(): JSX.Element {
       >
         <LocationTable
           selection={bulk}
+          sort={sort}
           data={data}
           isLoading={isLoading}
           onEditAction={(location) => {
