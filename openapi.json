@@ -8297,6 +8297,84 @@
           "volume_difference_m3"
         ]
       },
+      "voucherPdfParamsSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "VoucherPdfResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "filename": {
+                "type": "string"
+              },
+              "content_type": {
+                "type": "string",
+                "enum": [
+                  "application/pdf"
+                ]
+              }
+            },
+            "required": [
+              "filename",
+              "content_type"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "voucherPdfResponseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "filename": {
+                "type": "string"
+              },
+              "content_type": {
+                "type": "string",
+                "enum": [
+                  "application/pdf"
+                ]
+              }
+            },
+            "required": [
+              "filename",
+              "content_type"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
       "VoucherPrintResponse": {
         "type": "object",
         "properties": {
@@ -9215,6 +9293,84 @@
           }
         }
       },
+      "workOrderPdfParamsSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "WorkOrderPdfResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "filename": {
+                "type": "string"
+              },
+              "content_type": {
+                "type": "string",
+                "enum": [
+                  "application/pdf"
+                ]
+              }
+            },
+            "required": [
+              "filename",
+              "content_type"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "workOrderPdfResponseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "filename": {
+                "type": "string"
+              },
+              "content_type": {
+                "type": "string",
+                "enum": [
+                  "application/pdf"
+                ]
+              }
+            },
+            "required": [
+              "filename",
+              "content_type"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
       "WorkOrderPrintResponse": {
         "type": "object",
         "properties": {
@@ -9877,6 +10033,51 @@
         }
       }
     },
+    "/v1/documents/vouchers/{id}/pdf": {
+      "get": {
+        "operationId": "get-v1-documents-vouchers-{id}-pdf",
+        "summary": "Voucher PDF download with PNG QR code (primary & additional)",
+        "description": "",
+        "tags": [
+          "documents"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "number"
+            },
+            "example": 123,
+            "description": "Path parameter: id"
+          }
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoucherPdfResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
     "/v1/documents/vouchers/{id}/redeem": {
       "post": {
         "operationId": "post-v1-documents-vouchers-{id}-redeem",
@@ -9965,6 +10166,51 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/VoucherReprintResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/documents/work-orders/{id}/pdf": {
+      "get": {
+        "operationId": "get-v1-documents-work-orders-{id}-pdf",
+        "summary": "SPK two-copy PDF download (and optional embedded voucher page)",
+        "description": "",
+        "tags": [
+          "documents"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "number"
+            },
+            "example": 123,
+            "description": "Path parameter: id"
+          }
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOrderPdfResponse"
                 }
               }
             }

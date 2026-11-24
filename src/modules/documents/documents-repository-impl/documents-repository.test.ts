@@ -69,6 +69,8 @@ describe("documents-repository-impl soft-delete normalization", () => {
   it("normalizes soft-deleted master data in findWorkOrderPrintDetails", async () => {
     mockDbSelectResult = [
       {
+        workOrderNumber: "260110-0017",
+        orderDate: "2026-01-10",
         driverName: "Yusuf_d_1712345678",
         vehiclePlate: "B 9898 AKK_d_1712345678",
         destinationName: "Cianjur_d_1712345678",
@@ -77,6 +79,8 @@ describe("documents-repository-impl soft-delete normalization", () => {
 
     const result = await findWorkOrderPrintDetails("wo-1");
     expect(result).not.toBeUndefined();
+    expect(result?.workOrderNumber).toBe("260110-0017");
+    expect(result?.orderDate).toBe("2026-01-10");
     expect(result?.driverName).toBe("Yusuf");
     expect(result?.vehiclePlate).toBe("B 9898 AKK");
     expect(result?.destinationName).toBe("Cianjur");
