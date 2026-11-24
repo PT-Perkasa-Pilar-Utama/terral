@@ -82,6 +82,22 @@ export async function findSupplierById(
   return row;
 }
 
+/**
+ * Find active supplier by Code (exact, case-insensitive).
+ */
+export async function findSupplierByCode(
+  code: string,
+  tx?: QueryClient,
+): Promise<SupplierRow | undefined> {
+  const client = tx ?? db;
+  const [row] = await client
+    .select()
+    .from(suppliers)
+    .where(and(ilike(suppliers.code, code), eq(suppliers.isActive, true)))
+    .limit(1);
+  return row;
+}
+
 export async function findSupplierByName(
   name: string,
   tx?: QueryClient,
@@ -155,6 +171,7 @@ export async function insertSupplier(
 export async function updateSupplier(
   id: string,
   patch: {
+    code?: string;
     name?: string;
     inisial?: string;
     categoryId?: string;

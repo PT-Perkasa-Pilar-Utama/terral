@@ -1,14 +1,21 @@
 import { describe, it, expect, beforeEach, mock } from "bun:test";
 import { categories } from "@/db/schema";
+import { ConflictError, ValidationError } from "@/lib/errors";
+import { hasColumnInChunks } from "@/test-utils/drizzle-condition";
 
+let mockSupplierExistsByCode = false;
 let mockSupplierExistsByName = false;
 let mockSupplierExistsByInisial = false;
 let mockCategoryExists = true;
 let mockLastSupplierCode: string | null = null;
+let mockInsertError: unknown = null;
 
 const mockInsertSupplier = mock(
-  (vals: { code: string; name: string; inisial: string; categoryId: string }) =>
-    Promise.resolve([
+  (vals: { code: string; name: string; inisial: string; categoryId: string }) => {
+    if (mockInsertError) {
+      return Promise.reject(mockInsertError);
+    }
+    return Promise.resolve([
       {
         id: "new-supplier-uuid",
         code: vals.code,
@@ -19,7 +26,8 @@ const mockInsertSupplier = mock(
         createdAt: new Date("2026-01-05T08:00:00Z"),
         updatedAt: new Date("2026-01-05T08:00:00Z"),
       },
-    ]),
+    ]);
+  },
 );
 
 const mockAuditLog = mock(() => Promise.resolve());
@@ -41,7 +49,7 @@ const mockDb = {
   select: mock(() => {
     return {
       from: (table: unknown) => ({
-        where: () => {
+        where: (cond: unknown) => {
           return {
             orderBy: () => ({
               limit: (_n: number) => {
@@ -58,7 +66,13 @@ const mockDb = {
                     : [],
                 );
               }
-              if (mockSupplierExistsByName || mockSupplierExistsByInisial) {
+              if (hasColumnInChunks(cond, "code")) {
+                return Promise.resolve(mockSupplierExistsByCode ? [{ id: "existing-code" }] : []);
+              }
+              if (hasColumnInChunks(cond, "inisial")) {
+                return Promise.resolve(mockSupplierExistsByInisial ? [{ id: "existing-id" }] : []);
+              }
+              if (mockSupplierExistsByName) {
                 return Promise.resolve([{ id: "existing-id" }]);
               }
               return Promise.resolve([]);
@@ -83,10 +97,12 @@ const { suppliersCreateService } = await import("./suppliers-create.service");
 
 describe("suppliersCreateService", () => {
   beforeEach(() => {
+    mockSupplierExistsByCode = false;
     mockSupplierExistsByName = false;
     mockSupplierExistsByInisial = false;
     mockCategoryExists = true;
     mockLastSupplierCode = null;
+    mockInsertError = null;
     mockInsertSupplier.mockClear();
     mockAuditLog.mockClear();
     mockInvalidateCacheNamespace.mockClear();
@@ -101,35 +117,35 @@ describe("suppliersCreateService", () => {
 
   it("throws ConflictError if supplier name already exists", async () => {
     mockSupplierExistsByName = true;
-    expect(
+    await expect(
       suppliersCreateService({
         payload: validPayload,
         actorId: "admin-uuid",
         ipAddress: "127.0.0.1",
       }),
-    ).rejects.toThrow();
+    ).rejects.toThrow(ConflictError);
   });
 
   it("throws ConflictError if supplier initial already exists", async () => {
     mockSupplierExistsByInisial = true;
-    expect(
+    await expect(
       suppliersCreateService({
         payload: validPayload,
         actorId: "admin-uuid",
         ipAddress: "127.0.0.1",
       }),
-    ).rejects.toThrow();
+    ).rejects.toThrow(ConflictError);
   });
 
   it("throws ValidationError if category does not exist", async () => {
     mockCategoryExists = false;
-    expect(
+    await expect(
       suppliersCreateService({
         payload: validPayload,
         actorId: "admin-uuid",
         ipAddress: "127.0.0.1",
       }),
-    ).rejects.toThrow();
+    ).rejects.toThrow(ValidationError);
   });
 
   it("successfully generates next SUPPXXXX code and inserts supplier with audit log", async () => {
@@ -149,5 +165,74 @@ describe("suppliersCreateService", () => {
     expect(mockInsertSupplier.mock.calls).toHaveLength(1);
     expect(mockAuditLog.mock.calls).toHaveLength(1);
     expect(mockInvalidateCascadeCache).toHaveBeenCalledWith("suppliers");
+  });
+
+  it("allows manual gap-filling code strictly below nextNumber", async () => {
+    mockLastSupplierCode = "SUPP0005";
+
+    const result = await suppliersCreateService({
+      payload: { ...validPayload, code: "SUPP0002" },
+      actorId: "admin-uuid",
+      ipAddress: "127.0.0.1",
+    });
+
+    expect(result.code).toBe("SUPP0002");
+    expect(mockInsertSupplier.mock.calls[0]?.[0]?.code).toBe("SUPP0002");
+  });
+
+  it("rejects manual code <= 0 (SUPP0000) with ValidationError", async () => {
+    mockLastSupplierCode = "SUPP0005";
+
+    await expect(
+      suppliersCreateService({
+        payload: { ...validPayload, code: "SUPP0000" },
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toThrow(ValidationError);
+  });
+
+  it("rejects manual code >= nextNumber with ValidationError", async () => {
+    mockLastSupplierCode = "SUPP0005";
+
+    await expect(
+      suppliersCreateService({
+        payload: { ...validPayload, code: "SUPP0006" },
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toThrow(ValidationError);
+  });
+
+  it("throws ConflictError if manual gap-filling code is already used by active supplier", async () => {
+    mockLastSupplierCode = "SUPP0005";
+    mockSupplierExistsByCode = true;
+
+    await expect(
+      suppliersCreateService({
+        payload: { ...validPayload, code: "SUPP0002" },
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toThrow(ConflictError);
+  });
+
+  it("maps concurrent ux_suppliers_code unique constraint violation to ConflictError", async () => {
+    mockLastSupplierCode = "SUPP0005";
+    mockInsertError = Object.assign(new Error("Failed query"), {
+      cause: Object.assign(new Error("duplicate key"), {
+        code: "ERR_POSTGRES_SERVER_ERROR",
+        errno: "23505",
+        constraint: "ux_suppliers_code",
+      }),
+    });
+
+    await expect(
+      suppliersCreateService({
+        payload: { ...validPayload, code: "SUPP0002" },
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toThrow(ConflictError);
   });
 });

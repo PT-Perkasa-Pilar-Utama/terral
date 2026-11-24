@@ -245,6 +245,7 @@ export {
 export {
   findSuppliers,
   findSupplierById,
+  findSupplierByCode,
   findSupplierByName,
   findSupplierByInisial,
   getNextSupplierCode,

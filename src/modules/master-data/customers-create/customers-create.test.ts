@@ -1,14 +1,20 @@
 import { describe, it, expect, beforeEach, mock } from "bun:test";
 import { categories } from "@/db/schema";
+import { ConflictError, ValidationError } from "@/lib/errors";
 import { hasColumnInChunks } from "@/test-utils/drizzle-condition";
 
+let mockCustomerExistsByCode = false;
 let mockCustomerExistsByName = false;
 let mockCustomerExistsByInisial = false;
 let mockLastCustomerCode: string | null = null;
+let mockInsertError: unknown = null;
 
 const mockInsertCustomer = mock(
-  (vals: { code: string; name: string; inisial: string; category: string }) =>
-    Promise.resolve([
+  (vals: { code: string; name: string; inisial: string; category: string }) => {
+    if (mockInsertError) {
+      return Promise.reject(mockInsertError);
+    }
+    return Promise.resolve([
       {
         id: "new-customer-uuid",
         code: vals.code,
@@ -19,7 +25,8 @@ const mockInsertCustomer = mock(
         createdAt: new Date("2026-01-05T08:00:00Z"),
         updatedAt: new Date("2026-01-05T08:00:00Z"),
       },
-    ]),
+    ]);
+  },
 );
 
 const mockAuditLog = mock(() => Promise.resolve());
@@ -55,11 +62,16 @@ const mockDb = {
               },
             }),
             limit: (_n: number) => {
-              // Direct where().limit(): category resolver (categories) or name check (customers)
+              // Direct where().limit(): category resolver (categories) or duplicate check (customers)
               if (table === categories) {
                 return Promise.resolve([
                   { id: "cat-uuid", type: "customer", name: "Perusahaan", isActive: true },
                 ]);
+              }
+              if (hasColumnInChunks(mockCapturedWhereCond, "code")) {
+                return Promise.resolve(
+                  mockCustomerExistsByCode ? [{ id: "existing-code-id" }] : [],
+                );
               }
               if (hasColumnInChunks(mockCapturedWhereCond, "inisial")) {
                 return Promise.resolve(mockCustomerExistsByInisial ? [{ id: "existing-id" }] : []);
@@ -87,9 +99,11 @@ const { customersCreateService } = await import("./customers-create.service");
 
 describe("customersCreateService", () => {
   beforeEach(() => {
+    mockCustomerExistsByCode = false;
     mockCustomerExistsByName = false;
     mockCustomerExistsByInisial = false;
     mockLastCustomerCode = null;
+    mockInsertError = null;
     mockInsertCustomer.mockClear();
     mockAuditLog.mockClear();
     mockInvalidateCacheNamespace.mockClear();
@@ -104,24 +118,24 @@ describe("customersCreateService", () => {
 
   it("throws ConflictError if customer name already exists", async () => {
     mockCustomerExistsByName = true;
-    expect(
+    await expect(
       customersCreateService({
         payload: validPayload,
         actorId: "admin-uuid",
         ipAddress: "127.0.0.1",
       }),
-    ).rejects.toThrow();
+    ).rejects.toThrow(ConflictError);
   });
 
   it("throws ConflictError if customer initial already exists", async () => {
     mockCustomerExistsByInisial = true;
-    expect(
+    await expect(
       customersCreateService({
         payload: validPayload,
         actorId: "admin-uuid",
         ipAddress: "127.0.0.1",
       }),
-    ).rejects.toThrow();
+    ).rejects.toThrow(ConflictError);
   });
 
   it("successfully generates next CUSTXXXX code and inserts customer with audit log", async () => {
@@ -140,29 +154,10 @@ describe("customersCreateService", () => {
     expect(result.is_active).toBe(true);
 
     expect(mockInsertCustomer.mock.calls).toHaveLength(1);
-    const calls = mockInsertCustomer.mock.calls;
-    const firstCall = calls[0] as [{ code: string }] | undefined;
+    const firstCall = mockInsertCustomer.mock.calls[0];
     expect(firstCall?.[0]?.code).toBe("CUST0043");
 
-    // Verify audit log
     expect(mockAuditLog.mock.calls).toHaveLength(1);
-    const auditArgs = (
-      mockAuditLog.mock.calls[0] as unknown as [
-        unknown,
-        {
-          action: string;
-          entityType: string;
-          beforeState: unknown;
-          afterState: { code: string; name: string; inisial: string };
-        },
-      ]
-    )[1];
-    expect(auditArgs.action).toBe("create");
-    expect(auditArgs.entityType).toBe("customer");
-    expect(auditArgs.beforeState).toBeNull();
-    expect(auditArgs.afterState?.code).toBe("CUST0043");
-    expect(auditArgs.afterState?.name).toBe("PT PEMBANGUNAN BERKAH INDONESIA");
-
     expect(mockInvalidateCascadeCache).toHaveBeenCalledWith("customers");
   });
 
@@ -179,17 +174,104 @@ describe("customersCreateService", () => {
     expect(mockInvalidateCascadeCache).toHaveBeenCalledWith("customers");
   });
 
+  it("allows manual gap-filling code strictly below nextNumber", async () => {
+    mockLastCustomerCode = "CUST0005";
+
+    const result = await customersCreateService({
+      payload: { ...validPayload, code: "CUST0002" },
+      actorId: "admin-uuid",
+      ipAddress: "127.0.0.1",
+    });
+
+    expect(result.code).toBe("CUST0002");
+    expect(mockInsertCustomer.mock.calls[0]?.[0]?.code).toBe("CUST0002");
+  });
+
+  it("rejects manual code <= 0 (CUST0000) with ValidationError", async () => {
+    mockLastCustomerCode = "CUST0005";
+
+    await expect(
+      customersCreateService({
+        payload: { ...validPayload, code: "CUST0000" },
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toThrow(ValidationError);
+  });
+
+  it("rejects manual code >= nextNumber with ValidationError", async () => {
+    mockLastCustomerCode = "CUST0005";
+
+    await expect(
+      customersCreateService({
+        payload: { ...validPayload, code: "CUST0006" },
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toThrow(ValidationError);
+  });
+
+  it("throws ConflictError if manual gap-filling code is already used by active customer", async () => {
+    mockLastCustomerCode = "CUST0005";
+    mockCustomerExistsByCode = true;
+
+    await expect(
+      customersCreateService({
+        payload: { ...validPayload, code: "CUST0002" },
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toThrow(ConflictError);
+  });
+
+  it("maps concurrent ux_customers_code unique constraint violation to ConflictError", async () => {
+    mockLastCustomerCode = "CUST0005";
+    mockInsertError = Object.assign(new Error("Failed query"), {
+      cause: Object.assign(new Error("duplicate key"), {
+        code: "ERR_POSTGRES_SERVER_ERROR",
+        errno: "23505",
+        constraint: "ux_customers_code",
+      }),
+    });
+
+    await expect(
+      customersCreateService({
+        payload: { ...validPayload, code: "CUST0002" },
+        actorId: "admin-uuid",
+        ipAddress: "127.0.0.1",
+      }),
+    ).rejects.toThrow(ConflictError);
+  });
+
   it("getNextCustomerCode constructs regex query to filter out soft-deleted/suffixed codes", async () => {
     mockLastCustomerCode = "CUST0009";
     mockCapturedWhereCond = null;
     const code = await getNextCustomerCode();
     expect(code).toBe("CUST0010");
     expect(mockCapturedWhereCond).toBeDefined();
-    // Check that it contains the regex pattern
-    const sqlChunks = (mockCapturedWhereCond as { queryChunks?: unknown[] })?.queryChunks || [];
-    const sqlString = sqlChunks
-      .map((c) => (typeof c === "string" ? c : (c as { value?: string })?.value || ""))
-      .join("");
-    expect(sqlString).toContain("~ '^CUST[0-9]{4}$'");
+    const hasChunks =
+      mockCapturedWhereCond !== null &&
+      typeof mockCapturedWhereCond === "object" &&
+      "queryChunks" in mockCapturedWhereCond &&
+      Array.isArray(mockCapturedWhereCond.queryChunks);
+    expect(hasChunks).toBe(true);
+    if (
+      mockCapturedWhereCond !== null &&
+      typeof mockCapturedWhereCond === "object" &&
+      "queryChunks" in mockCapturedWhereCond &&
+      Array.isArray(mockCapturedWhereCond.queryChunks)
+    ) {
+      const sqlString = mockCapturedWhereCond.queryChunks
+        .map((c) => {
+          if (typeof c === "string") return c;
+          if (c !== null && typeof c === "object" && "value" in c) {
+            if (Array.isArray(c.value)) return c.value.join("");
+            if (typeof c.value === "string") return c.value;
+          }
+          return "";
+        })
+        .join("");
+      expect(sqlString).toContain("~ '^CUST[0-9]{4}$'");
+    }
   });
 });

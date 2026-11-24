@@ -1496,6 +1496,10 @@
       "customerCreateSchema": {
         "type": "object",
         "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^(?:|CUST\\d{4})$"
+          },
           "name": {
             "type": "string",
             "minLength": 1,
@@ -1520,6 +1524,10 @@
       "customerPatchSchema": {
         "type": "object",
         "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^(?:|CUST\\d{4})$"
+          },
           "name": {
             "type": "string",
             "minLength": 1,
@@ -5777,6 +5785,10 @@
       "supplierCreateSchema": {
         "type": "object",
         "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^(?:|SUPP\\d{4})$"
+          },
           "name": {
             "type": "string",
             "minLength": 1,
@@ -5801,6 +5813,10 @@
       "supplierPatchSchema": {
         "type": "object",
         "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^(?:|SUPP\\d{4})$"
+          },
           "name": {
             "type": "string",
             "minLength": 1,
@@ -10248,7 +10264,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/customersCreateRequest"
+                "$ref": "#/components/schemas/customersCreateRequestSchema"
               }
             }
           }

@@ -1,6 +1,7 @@
 import { db } from "@/db/client";
 import {
   findCategoryByTypeAndNameOrId,
+  findCustomerByCode,
   findCustomerByName,
   getNextCustomerCode,
   insertCustomer,
@@ -9,6 +10,7 @@ import {
 import { ConflictError, ValidationError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
 import { invalidateCascadeCache } from "@/lib/cache";
+import { isUniqueConstraintViolation, validateGapFillingCode } from "../master-data-code.helper";
 import type { customersCreateRequest } from "./customers-create.schema";
 import type { Customer } from "../master-data.schema";
 
@@ -48,23 +50,44 @@ export async function customersCreateService(
       throw new ValidationError(`Kategori Pelanggan "${payload.category}" tidak ditemukan`);
     }
 
-    // 3. Generate next customer code CUSTXXXX
-    const nextCode = await getNextCustomerCode(tx);
+    // 3. Resolve code: validate manual gap-filling code or auto-generate next CUSTXXXX
+    let targetCode: string;
+    if (payload.code !== undefined) {
+      targetCode = await validateGapFillingCode({
+        inputCode: payload.code,
+        prefix: "CUST",
+        getNextCode: () => getNextCustomerCode(tx),
+      });
+      const existingCode = await findCustomerByCode(targetCode, tx);
+      if (existingCode) {
+        throw new ConflictError("DUPLICATE_CUSTOMER_CODE", "Kode Pelanggan sudah digunakan");
+      }
+    } else {
+      targetCode = await getNextCustomerCode(tx);
+    }
 
-    // 4. Insert customer inside transaction
-    const newCustomer = await insertCustomer(
-      {
-        code: nextCode,
-        name: upperName,
-        inisial: upperInisial,
-        categoryId: category.id,
-      },
-      tx,
-    );
+    // 4. Insert customer inside transaction (with TOCTOU unique constraint fallback)
+    let newCustomer: Awaited<ReturnType<typeof insertCustomer>>;
+    try {
+      newCustomer = await insertCustomer(
+        {
+          code: targetCode,
+          name: upperName,
+          inisial: upperInisial,
+          categoryId: category.id,
+        },
+        tx,
+      );
+    } catch (err) {
+      if (isUniqueConstraintViolation(err, "ux_customers_code")) {
+        throw new ConflictError("DUPLICATE_CUSTOMER_CODE", "Kode Pelanggan sudah digunakan");
+      }
+      throw err;
+    }
 
     const customerId = newCustomer.id ?? "";
 
-    // 4. Write to audit logs
+    // 5. Write to audit logs
     await auditService.log(tx, {
       userId: actorId,
       module: "master_data",
