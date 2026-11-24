@@ -1,6 +1,7 @@
 import { db } from "@/db/client";
 import {
   findCategoryByTypeAndNameOrId,
+  findSupplierByCode,
   findSupplierByName,
   findSupplierByInisial,
   getNextSupplierCode,
@@ -9,6 +10,7 @@ import {
 import { ConflictError, ValidationError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
 import { invalidateCascadeCache } from "@/lib/cache";
+import { isUniqueConstraintViolation, validateGapFillingCode } from "../master-data-code.helper";
 import type { SuppliersCreateRequest } from "./suppliers-create.schema";
 import type { Supplier } from "../master-data.schema";
 
@@ -44,19 +46,40 @@ export async function suppliersCreateService(
       throw new ValidationError(`Kategori Pemasok "${payload.category}" tidak ditemukan`);
     }
 
-    // 3. Generate next supplier code SUPPXXXX
-    const nextCode = await getNextSupplierCode(tx);
+    // 3. Resolve code: validate manual gap-filling code or auto-generate next SUPPXXXX
+    let targetCode: string;
+    if (payload.code !== undefined) {
+      targetCode = await validateGapFillingCode({
+        inputCode: payload.code,
+        prefix: "SUPP",
+        getNextCode: () => getNextSupplierCode(tx),
+      });
+      const existingCode = await findSupplierByCode(targetCode, tx);
+      if (existingCode) {
+        throw new ConflictError("DUPLICATE_SUPPLIER_CODE", "Kode Pemasok sudah digunakan");
+      }
+    } else {
+      targetCode = await getNextSupplierCode(tx);
+    }
 
-    // 4. Insert supplier inside transaction
-    const newSupplier = await insertSupplier(
-      {
-        code: nextCode,
-        name: upperName,
-        inisial: upperInisial,
-        categoryId: category.id,
-      },
-      tx,
-    );
+    // 4. Insert supplier inside transaction (with TOCTOU unique constraint fallback)
+    let newSupplier: Awaited<ReturnType<typeof insertSupplier>>;
+    try {
+      newSupplier = await insertSupplier(
+        {
+          code: targetCode,
+          name: upperName,
+          inisial: upperInisial,
+          categoryId: category.id,
+        },
+        tx,
+      );
+    } catch (err) {
+      if (isUniqueConstraintViolation(err, "ux_suppliers_code")) {
+        throw new ConflictError("DUPLICATE_SUPPLIER_CODE", "Kode Pemasok sudah digunakan");
+      }
+      throw err;
+    }
 
     const supplierId = newSupplier.id ?? "";
 

@@ -1,14 +1,17 @@
 import { db } from "@/db/client";
 import {
+  findSupplierByCode,
   findSupplierById,
   findSupplierByName,
   findSupplierByInisial,
   findCategoryByTypeAndNameOrId,
+  getNextSupplierCode,
   updateSupplier,
 } from "../master-data.repository";
 import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
 import { invalidateCascadeCache } from "@/lib/cache";
+import { isUniqueConstraintViolation, validateGapFillingCode } from "../master-data-code.helper";
 import type { SuppliersUpdateRequest } from "./suppliers-update.schema";
 import type { Supplier } from "../master-data.schema";
 
@@ -31,28 +34,61 @@ export async function suppliersUpdateService(
       throw new NotFoundError("Pemasok tidak ditemukan");
     }
 
+    const beforeState: Record<string, unknown> = { id: current.id };
+    const afterState: Record<string, unknown> = { id: current.id };
     const patch: {
+      code?: string;
       name?: string;
       inisial?: string;
       categoryId?: string;
     } = {};
+    let hasChanges = false;
+
+    if (payload.code !== undefined) {
+      const upperCode = payload.code.toUpperCase();
+      if (upperCode !== current.code.toUpperCase()) {
+        await validateGapFillingCode({
+          inputCode: upperCode,
+          prefix: "SUPP",
+          getNextCode: () => getNextSupplierCode(tx),
+        });
+        const existingCode = await findSupplierByCode(upperCode, tx);
+        if (existingCode && existingCode.id !== id) {
+          throw new ConflictError("DUPLICATE_SUPPLIER_CODE", "Kode Pemasok sudah digunakan");
+        }
+        beforeState.code = current.code;
+        afterState.code = upperCode;
+        patch.code = upperCode;
+        hasChanges = true;
+      }
+    }
 
     if (payload.name !== undefined) {
       const upperName = payload.name.toUpperCase();
-      const existing = await findSupplierByName(upperName, tx);
-      if (existing && existing.id !== id) {
-        throw new ConflictError("DUPLICATE_SUPPLIER_NAME", "Nama Pemasok sudah digunakan");
+      if (upperName !== current.name) {
+        const existing = await findSupplierByName(upperName, tx);
+        if (existing && existing.id !== id) {
+          throw new ConflictError("DUPLICATE_SUPPLIER_NAME", "Nama Pemasok sudah digunakan");
+        }
+        beforeState.name = current.name;
+        afterState.name = upperName;
+        patch.name = upperName;
+        hasChanges = true;
       }
-      patch.name = upperName;
     }
 
     if (payload.inisial !== undefined) {
       const upperInisial = payload.inisial.toUpperCase();
-      const existing = await findSupplierByInisial(upperInisial, tx);
-      if (existing && existing.id !== id) {
-        throw new ConflictError("DUPLICATE_SUPPLIER_INITIAL", "Inisial Pemasok sudah tersimpan");
+      if (upperInisial !== current.inisial) {
+        const existing = await findSupplierByInisial(upperInisial, tx);
+        if (existing && existing.id !== id) {
+          throw new ConflictError("DUPLICATE_SUPPLIER_INITIAL", "Inisial Pemasok sudah tersimpan");
+        }
+        beforeState.inisial = current.inisial;
+        afterState.inisial = upperInisial;
+        patch.inisial = upperInisial;
+        hasChanges = true;
       }
-      patch.inisial = upperInisial;
     }
 
     let categoryName = current.category;
@@ -61,12 +97,38 @@ export async function suppliersUpdateService(
       if (!category || !category.id) {
         throw new ValidationError(`Kategori Pemasok "${payload.category}" tidak ditemukan`);
       }
-      patch.categoryId = category.id;
-      categoryName = category.name;
+      if (category.name !== current.category && category.id !== current.categoryId) {
+        beforeState.category = current.category;
+        afterState.category = category.name;
+        patch.categoryId = category.id;
+        categoryName = category.name;
+        hasChanges = true;
+      }
     }
 
-    // 2. Perform update
-    const updated = await updateSupplier(id, patch, tx);
+    if (!hasChanges) {
+      return {
+        id: current.id ?? "",
+        code: current.code,
+        name: current.name,
+        inisial: current.inisial,
+        category: current.category,
+        is_active: current.isActive,
+        created_at: (current.createdAt ?? new Date()).toISOString(),
+        updated_at: (current.updatedAt ?? new Date()).toISOString(),
+      };
+    }
+
+    // 2. Perform update inside transaction (with TOCTOU unique constraint fallback)
+    let updated: Awaited<ReturnType<typeof updateSupplier>>;
+    try {
+      updated = await updateSupplier(id, patch, tx);
+    } catch (err) {
+      if (isUniqueConstraintViolation(err, "ux_suppliers_code")) {
+        throw new ConflictError("DUPLICATE_SUPPLIER_CODE", "Kode Pemasok sudah digunakan");
+      }
+      throw err;
+    }
 
     await auditService.log(tx, {
       userId: actorId,
@@ -74,22 +136,8 @@ export async function suppliersUpdateService(
       entityType: "supplier",
       entityId: id,
       action: "update",
-      beforeState: {
-        id: current.id,
-        code: current.code,
-        name: current.name,
-        inisial: current.inisial,
-        category: current.category,
-        is_active: current.isActive,
-      },
-      afterState: {
-        id: updated.id,
-        code: updated.code,
-        name: updated.name,
-        inisial: updated.inisial,
-        category: categoryName,
-        is_active: updated.isActive,
-      },
+      beforeState,
+      afterState,
       ipAddress,
     });
 

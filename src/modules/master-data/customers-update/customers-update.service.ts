@@ -1,14 +1,17 @@
 import { db } from "@/db/client";
 import {
   findCategoryByTypeAndNameOrId,
+  findCustomerByCode,
   findCustomerById,
   findCustomerByName,
+  getNextCustomerCode,
   updateCustomer,
   findCustomerByInisial,
 } from "../master-data.repository";
 import { NotFoundError, ConflictError, ValidationError } from "@/lib/errors";
 import { auditService } from "@/modules/audit/audit.service";
 import { invalidateCascadeCache } from "@/lib/cache";
+import { isUniqueConstraintViolation, validateGapFillingCode } from "../master-data-code.helper";
 import type { customersUpdateRequest } from "./customers-update.schema";
 import type { Customer } from "../master-data.schema";
 
@@ -31,13 +34,38 @@ export async function customersUpdateService(
       throw new NotFoundError("Pelanggan tidak ditemukan");
     }
 
-    // 3. Compute granular diff
+    // 2. Compute granular diff
     const beforeState: Record<string, unknown> = { id };
     const afterState: Record<string, unknown> = { id };
-    const updatePatch: Record<string, unknown> = {};
+    const updatePatch: {
+      code?: string;
+      name?: string;
+      inisial?: string;
+      categoryId?: string;
+    } = {};
 
     const upperName = payload.name?.toUpperCase();
     let hasChanges = false;
+
+    // Check code (gap-filling manual code)
+    if (payload.code !== undefined) {
+      const upperCode = payload.code.toUpperCase();
+      if (upperCode !== current.code.toUpperCase()) {
+        await validateGapFillingCode({
+          inputCode: upperCode,
+          prefix: "CUST",
+          getNextCode: () => getNextCustomerCode(tx),
+        });
+        const existingCode = await findCustomerByCode(upperCode, tx);
+        if (existingCode && existingCode.id !== id) {
+          throw new ConflictError("DUPLICATE_CUSTOMER_CODE", "Kode Pelanggan sudah digunakan");
+        }
+        beforeState.code = current.code;
+        afterState.code = upperCode;
+        updatePatch.code = upperCode;
+        hasChanges = true;
+      }
+    }
 
     // Check name
     if (upperName !== undefined && upperName !== current.name) {
@@ -74,7 +102,7 @@ export async function customersUpdateService(
     // Check category (resolve name or id)
     if (payload.category !== undefined) {
       const category = await findCategoryByTypeAndNameOrId("customer", payload.category, tx);
-      if (!category) {
+      if (!category || !category.id) {
         throw new ValidationError(`Kategori Pelanggan "${payload.category}" tidak ditemukan`);
       }
       if (category.name !== current.category && category.id !== current.categoryId) {
@@ -86,7 +114,7 @@ export async function customersUpdateService(
       }
     }
 
-    // 4. Return current customer directly if no changes (no-op)
+    // 3. Return current customer directly if no changes (no-op)
     if (!hasChanges) {
       return {
         id: current.id ?? "",
@@ -100,10 +128,18 @@ export async function customersUpdateService(
       };
     }
 
-    // 5. Update row inside transaction
-    const updated = await updateCustomer(id, updatePatch, tx);
+    // 4. Update row inside transaction (with TOCTOU unique constraint fallback)
+    let updated: Awaited<ReturnType<typeof updateCustomer>>;
+    try {
+      updated = await updateCustomer(id, updatePatch, tx);
+    } catch (err) {
+      if (isUniqueConstraintViolation(err, "ux_customers_code")) {
+        throw new ConflictError("DUPLICATE_CUSTOMER_CODE", "Kode Pelanggan sudah digunakan");
+      }
+      throw err;
+    }
 
-    // 6. Write to audit logs
+    // 5. Write to audit logs
     await auditService.log(tx, {
       userId: actorId,
       module: "master_data",

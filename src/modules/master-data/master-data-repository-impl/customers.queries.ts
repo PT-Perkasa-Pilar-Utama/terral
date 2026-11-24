@@ -93,6 +93,22 @@ export async function findCustomerById(
 }
 
 /**
+ * Find active customer by Code (exact, case-insensitive).
+ */
+export async function findCustomerByCode(
+  code: string,
+  tx?: QueryClient,
+): Promise<CustomerRow | undefined> {
+  const client = tx ?? db;
+  const [row] = await client
+    .select()
+    .from(customers)
+    .where(and(ilike(customers.code, code), eq(customers.isActive, true)))
+    .limit(1);
+  return row;
+}
+
+/**
  * Find customer by Name (exact, case-insensitive).
  */
 export async function findCustomerByName(
@@ -209,6 +225,7 @@ export async function insertCustomer(
 export async function updateCustomer(
   id: string,
   patch: {
+    code?: string;
     name?: string;
     inisial?: string;
     categoryId?: string;
