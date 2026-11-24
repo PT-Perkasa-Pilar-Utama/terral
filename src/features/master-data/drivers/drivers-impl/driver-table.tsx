@@ -49,7 +49,7 @@ export default function DriverTable({
                 onChange={selection.toggleAll}
               />
             </TableHead>
-            <SortHead sort={sort} column="code">
+            <SortHead sort={sort} column="code" startDirection="desc">
               Kode ID Sopir
             </SortHead>
             <SortHead sort={sort} column="name">

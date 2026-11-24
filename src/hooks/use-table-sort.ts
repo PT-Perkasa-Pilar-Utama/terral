@@ -7,7 +7,7 @@ import type { SortDirection, SortState } from "@/lib/table-sort";
 export type TableSort = {
   sortColumn: string | null;
   sortDirection: SortDirection | undefined;
-  handleSort: (column: string) => void;
+  handleSort: (column: string, startDirection?: SortDirection) => void;
 };
 
 /**
@@ -18,8 +18,8 @@ export function useTableSort(onChange?: () => void): TableSort {
   const [sort, setSort] = useState<SortState>(NO_SORT);
 
   const handleSort = useCallback(
-    (column: string) => {
-      setSort((prev) => nextSort(prev, column));
+    (column: string, startDirection?: SortDirection) => {
+      setSort((prev) => nextSort(prev, column, startDirection));
       onChange?.();
     },
     [onChange],

@@ -49,7 +49,7 @@ export default function SupplierTable({
                 onChange={selection.toggleAll}
               />
             </TableHead>
-            <SortHead sort={sort} column="code">
+            <SortHead sort={sort} column="code" startDirection="desc">
               Kode ID Pemasok
             </SortHead>
             <SortHead sort={sort} column="name">

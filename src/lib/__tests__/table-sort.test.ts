@@ -17,4 +17,20 @@ describe("nextSort", () => {
     const desc = nextSort(nextSort(NO_SORT, "name"), "name");
     expect(nextSort(desc, "code")).toEqual({ column: "code", direction: "asc" });
   });
+
+  it("starts at desc when startDirection is desc", () => {
+    expect(nextSort(NO_SORT, "code", "desc")).toEqual({ column: "code", direction: "desc" });
+  });
+
+  it("goes desc -> asc -> default when startDirection is desc", () => {
+    const desc = nextSort(NO_SORT, "code", "desc");
+    const asc = nextSort(desc, "code", "desc");
+    expect(asc).toEqual({ column: "code", direction: "asc" });
+    expect(nextSort(asc, "code", "desc")).toEqual(NO_SORT);
+  });
+
+  it("switching to a desc-first column starts at desc", () => {
+    const asc = nextSort(NO_SORT, "name");
+    expect(nextSort(asc, "code", "desc")).toEqual({ column: "code", direction: "desc" });
+  });
 });

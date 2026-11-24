@@ -49,7 +49,7 @@ export default function MaterialTable({
                 onChange={selection.toggleAll}
               />
             </TableHead>
-            <SortHead sort={sort} column="code">
+            <SortHead sort={sort} column="code" startDirection="desc">
               Kode ID Barang
             </SortHead>
             <SortHead sort={sort} column="name">
