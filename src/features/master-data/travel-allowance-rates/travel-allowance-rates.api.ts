@@ -16,6 +16,7 @@ export const travelAllowanceRatesApi = {
     page: number = 1,
     limit: number = 20,
     query?: string,
+    searchColumns?: readonly string[],
   ): Promise<
     ApiResult<{ items: TravelAllowanceRate[]; meta: TravelAllowanceRatesListResponse["meta"] }>
   > {
@@ -24,6 +25,9 @@ export const travelAllowanceRatesApi = {
       limit: String(limit),
     });
     if (query) params.set("q", query);
+    if (query && searchColumns) {
+      for (const column of searchColumns) params.append("searchColumns", column);
+    }
 
     const res = await apiFetchText(`/master-data/travel-allowance-rates?${params.toString()}`);
     if (!res.ok) return res;
