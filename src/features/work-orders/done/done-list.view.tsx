@@ -20,10 +20,9 @@ export default function DoneListView(): JSX.Element {
     setLimit,
     searchQuery,
     setSearchQuery,
-    dateFrom,
-    setDateFrom,
-    dateTo,
-    setDateTo,
+    orderDate,
+    submittedDate,
+    completedDate,
     selectedCustomerId,
     setSelectedCustomerId,
     userRole,
@@ -39,10 +38,11 @@ export default function DoneListView(): JSX.Element {
         <FilterBar
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
-          dateFrom={dateFrom}
-          setDateFrom={setDateFrom}
-          dateTo={dateTo}
-          setDateTo={setDateTo}
+          dateRanges={[
+            { label: "Tanggal SPK", filter: orderDate },
+            { label: "Tanggal Selesai", filter: submittedDate },
+            { label: "Tanggal Selesai Input", filter: completedDate },
+          ]}
           showCreateButton={showCreateButton}
           placeholder="Cari No. SPK, DO, atau Surat Jalan..."
           showCustomerFilter={true}
