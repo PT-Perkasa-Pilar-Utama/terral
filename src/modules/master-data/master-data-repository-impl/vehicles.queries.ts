@@ -1,9 +1,11 @@
 import { db } from "@/db/client";
 import { vehicles, categories, suppliers, workOrders } from "@/db/schema";
 import type { VehicleRow } from "@/db/schema";
-import { eq, and, or, ilike, count, getTableColumns, isNull, sql, desc, asc } from "drizzle-orm";
+import { eq, and, ilike, count, getTableColumns, isNull, sql, desc, asc } from "drizzle-orm";
 import type { QueryClient, Tx } from "../master-data.repository";
-import { tokenizeSearch } from "@/lib/utils";
+import { buildScopedTokenSearch } from "@/lib/search-columns";
+import type { VehicleSearchColumn } from "../vehicles-list/vehicles-list.schema";
+import { VEHICLES_SEARCH_COLUMNS } from "../vehicles-list/vehicles-list.schema";
 
 export type VehicleWithRelations = VehicleRow & {
   category: string;
@@ -19,6 +21,7 @@ const vehicleColumnsWithRelations = {
 export async function findVehicles(
   params: {
     q: string;
+    searchColumns?: VehicleSearchColumn[] | undefined;
     isActive: boolean;
     limit: number;
     offset: number;
@@ -36,19 +39,18 @@ export async function findVehicles(
     conditions.push(eq(vehicles.vehicleType, params.vehicleType));
   }
 
-  const tokens = tokenizeSearch(params.q);
-  if (tokens.length > 0) {
-    const tokenCond = and(
-      ...tokens.map((t) =>
-        or(
-          ilike(sql`replace(${vehicles.plateNumber}, ' ', '')`, `%${t}%`),
-          ilike(categories.name, `%${t}%`),
-          ilike(suppliers.name, `%${t}%`),
-        ),
-      ),
-    );
-    if (tokenCond) conditions.push(tokenCond);
-  }
+  const tokenCond = buildScopedTokenSearch(
+    params.q,
+    {
+      plate_number: (t) => ilike(sql`replace(${vehicles.plateNumber}, ' ', '')`, `%${t}%`),
+      category: (t) => ilike(categories.name, `%${t}%`),
+      supplier: (t) => ilike(suppliers.name, `%${t}%`),
+      volume: (t) => ilike(sql`${vehicles.volume}::text`, `%${t}%`),
+    },
+    VEHICLES_SEARCH_COLUMNS,
+    params.searchColumns,
+  );
+  if (tokenCond) conditions.push(tokenCond);
 
   const sortOrder = params.sortOrder ?? "asc";
   let primarySort;

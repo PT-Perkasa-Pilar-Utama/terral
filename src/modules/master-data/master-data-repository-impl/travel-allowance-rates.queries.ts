@@ -1,9 +1,11 @@
 import { db } from "@/db/client";
 import { travelAllowanceRates, locations, categories } from "@/db/schema";
 import type { TravelAllowanceRateRow } from "@/db/schema";
-import { eq, and, or, ilike, count, aliasedTable } from "drizzle-orm";
+import { eq, and, ilike, count, aliasedTable } from "drizzle-orm";
 import type { QueryClient, Tx } from "../master-data.repository";
-import { tokenizeSearch } from "@/lib/utils";
+import { buildScopedTokenSearch } from "@/lib/search-columns";
+import type { TravelAllowanceSearchColumn } from "../travel-allowance-rates-list/travel-allowance-rates-list.schema";
+import { TRAVEL_ALLOWANCE_SEARCH_COLUMNS } from "../travel-allowance-rates-list/travel-allowance-rates-list.schema";
 
 const originLocations = aliasedTable(locations, "origin_locations");
 const destinationLocations = aliasedTable(locations, "destination_locations");
@@ -58,6 +60,7 @@ export async function findTravelAllowanceRateById(
 export async function findTravelAllowanceRatesList(
   params: {
     q: string;
+    searchColumns?: TravelAllowanceSearchColumn[] | undefined;
     isActive: boolean;
     limit: number;
     offset: number;
@@ -67,19 +70,17 @@ export async function findTravelAllowanceRatesList(
   const client = tx ?? db;
   const conditions = [eq(travelAllowanceRates.isActive, params.isActive)];
 
-  const tokens = tokenizeSearch(params.q);
-  if (tokens.length > 0) {
-    const tokenCond = and(
-      ...tokens.map((t) =>
-        or(
-          ilike(originLocations.name, `%${t}%`),
-          ilike(destinationLocations.name, `%${t}%`),
-          ilike(categories.name, `%${t}%`),
-        ),
-      ),
-    );
-    if (tokenCond) conditions.push(tokenCond);
-  }
+  const tokenCond = buildScopedTokenSearch(
+    params.q,
+    {
+      origin_location: (t) => ilike(originLocations.name, `%${t}%`),
+      destination_location: (t) => ilike(destinationLocations.name, `%${t}%`),
+      category: (t) => ilike(categories.name, `%${t}%`),
+    },
+    TRAVEL_ALLOWANCE_SEARCH_COLUMNS,
+    params.searchColumns,
+  );
+  if (tokenCond) conditions.push(tokenCond);
 
   const [totalRow] = await client
     .select({ count: count() })

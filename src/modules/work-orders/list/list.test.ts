@@ -1,21 +1,33 @@
 import { describe, it, expect, mock, beforeEach } from "bun:test";
+import { NextRequest } from "next/server";
 import { listService } from "./list.service";
+import { listHandler } from "./list.handler";
 import { workOrderListQuerySchema } from "./list.schema";
-import type { WorkOrderSearchResultRow } from "../work-orders-repository-impl/work-order-list.queries";
+import type {
+  FindWorkOrdersParams,
+  WorkOrderSearchResultRow,
+} from "../work-orders-repository-impl/work-order-list.queries";
 
 // Mock work-orders.repository
 let mockRows: WorkOrderSearchResultRow[] = [];
 let mockCount = 0;
+const mockFindWorkOrders = mock((_params: FindWorkOrdersParams) => Promise.resolve(mockRows));
+const mockCountWorkOrders = mock(
+  (_params: Omit<FindWorkOrdersParams, "page" | "limit" | "sort" | "order">) =>
+    Promise.resolve(mockCount),
+);
 
 mock.module("../work-orders.repository", () => ({
-  findWorkOrders: () => Promise.resolve(mockRows),
-  countWorkOrders: () => Promise.resolve(mockCount),
+  findWorkOrders: mockFindWorkOrders,
+  countWorkOrders: mockCountWorkOrders,
 }));
 
 describe("listService", () => {
   beforeEach(() => {
     mockRows = [];
     mockCount = 0;
+    mockFindWorkOrders.mockClear();
+    mockCountWorkOrders.mockClear();
   });
 
   it("should return empty list when no work orders exist", async () => {
@@ -223,6 +235,57 @@ describe("listService", () => {
       });
       expect(response.success).toBe(true);
       expect(response.data.length).toBe(1);
+    });
+  });
+
+  describe("Column-Scoped Search (BE-CR-23)", () => {
+    it("accepts whitelisted searchColumns and rejects unknown keys", () => {
+      const valid = workOrderListQuerySchema.safeParse({
+        status: "ongoing",
+        q: "budi",
+        searchColumns: ["customer_name", "driver_name", "destination_location"],
+      });
+      expect(valid.success).toBe(true);
+      if (valid.success) {
+        expect(valid.data.searchColumns).toEqual([
+          "customer_name",
+          "driver_name",
+          "destination_location",
+        ]);
+      }
+
+      const invalid = workOrderListQuerySchema.safeParse({
+        searchColumns: ["customer_name", "invalid_field"],
+      });
+      expect(invalid.success).toBe(false);
+    });
+
+    it("parses repeated searchColumns in handler, forwards to repository, and rejects invalid keys", async () => {
+      const req = new NextRequest(
+        "http://localhost/api/v1/work-orders?status=ongoing&q=budi&searchColumns=driver_name&searchColumns=plate_number",
+      );
+      const res = await listHandler(req);
+      expect(res.status).toBe(200);
+      expect(mockFindWorkOrders).toHaveBeenCalledWith(
+        expect.objectContaining({
+          status: "ongoing",
+          q: "budi",
+          searchColumns: ["driver_name", "plate_number"],
+        }),
+      );
+      expect(mockCountWorkOrders).toHaveBeenCalledWith(
+        expect.objectContaining({
+          status: "ongoing",
+          q: "budi",
+          searchColumns: ["driver_name", "plate_number"],
+        }),
+      );
+
+      const invalidReq = new NextRequest(
+        "http://localhost/api/v1/work-orders?status=ongoing&q=budi&searchColumns=bad_col",
+      );
+      const invalidRes = await listHandler(invalidReq);
+      expect(invalidRes.status).toBe(400);
     });
   });
 });

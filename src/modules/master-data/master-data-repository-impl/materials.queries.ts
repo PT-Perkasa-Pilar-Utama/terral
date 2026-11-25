@@ -3,7 +3,9 @@ import { materials, categories } from "@/db/schema";
 import type { MaterialRow } from "@/db/schema";
 import { eq, and, or, ilike, count, desc, asc, getTableColumns } from "drizzle-orm";
 import type { QueryClient, Tx } from "../master-data.repository";
-import { tokenizeSearch } from "@/lib/utils";
+import { buildScopedTokenSearch } from "@/lib/search-columns";
+import type { MaterialSearchColumn } from "../materials-list/materials-list.schema";
+import { MATERIALS_SEARCH_COLUMNS } from "../materials-list/materials-list.schema";
 
 // Read rows expose the category *name* (joined from categories) so HTTP
 // responses keep returning `category` while the table stores category_id.
@@ -16,6 +18,7 @@ const materialColumnsWithCategory = { ...getTableColumns(materials), category: c
 export async function findMaterials(
   params: {
     q: string;
+    searchColumns?: MaterialSearchColumn[] | undefined;
     isActive: boolean;
     limit: number;
     offset: number;
@@ -27,19 +30,17 @@ export async function findMaterials(
   const client = tx ?? db;
   const conditions = [eq(materials.isActive, params.isActive)];
 
-  const tokens = tokenizeSearch(params.q);
-  if (tokens.length > 0) {
-    const tokenCond = and(
-      ...tokens.map((t) =>
-        or(
-          ilike(materials.code, `%${t}%`),
-          ilike(materials.name, `%${t}%`),
-          ilike(categories.name, `%${t}%`),
-        ),
-      ),
-    );
-    if (tokenCond) conditions.push(tokenCond);
-  }
+  const tokenCond = buildScopedTokenSearch(
+    params.q,
+    {
+      code: (t) => ilike(materials.code, `%${t}%`),
+      name: (t) => ilike(materials.name, `%${t}%`),
+      category: (t) => ilike(categories.name, `%${t}%`),
+    },
+    MATERIALS_SEARCH_COLUMNS,
+    params.searchColumns,
+  );
+  if (tokenCond) conditions.push(tokenCond);
 
   const [totalRow] = await client
     .select({ count: count() })
