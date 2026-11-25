@@ -22,7 +22,7 @@ export default function ActionMenu({
   item,
   userRole,
   onRefetchAction,
-}: ActionMenuProps): JSX.Element {
+}: ActionMenuProps): JSX.Element | null {
   const isFieldman2 = userRole === "fieldman_2";
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -59,6 +59,11 @@ export default function ActionMenu({
 
   const handleReprintPrimary = async (): Promise<void> => {
     if (!item.primary_voucher_id) return;
+    if (isPrimaryVoucherRedeemed) {
+      actionMenuRef.current?.closeMenu();
+      window.open(`/print/vouchers/${item.primary_voucher_id}`, "_blank");
+      return;
+    }
     setIsReprintingPrimary(true);
     const res = await ongoingListApi.reprintPrimaryVoucher(item.primary_voucher_id);
     setIsReprintingPrimary(false);
@@ -74,6 +79,11 @@ export default function ActionMenu({
 
   const handleReprintAdditional = async (): Promise<void> => {
     if (!item.additional_voucher_id) return;
+    if (isAdditionalVoucherRedeemed) {
+      actionMenuRef.current?.closeMenu();
+      window.open(`/print/additional-vouchers/${item.additional_voucher_id}`, "_blank");
+      return;
+    }
     setIsReprintingAdditional(true);
     const res = await ongoingListApi.reprintAdditionalVoucher(item.additional_voucher_id);
     setIsReprintingAdditional(false);
@@ -86,6 +96,8 @@ export default function ActionMenu({
       toast.error(res.error.message || "Gagal mencetak ulang voucher tambahan");
     }
   };
+
+  if (userRole === "cashier") return null;
 
   return (
     <TableActionMenu ref={actionMenuRef}>
@@ -148,7 +160,7 @@ export default function ActionMenu({
             Reprint SPK
           </TableActionLink>
 
-          {hasTravelAllowance && hasPrimaryVoucherWithKnownStatus && !isPrimaryVoucherRedeemed && (
+          {hasTravelAllowance && hasPrimaryVoucherWithKnownStatus && (
             <TableActionButton
               onClickAction={handleReprintPrimary}
               disabled={isReprintingPrimary}
@@ -160,21 +172,17 @@ export default function ActionMenu({
             </TableActionButton>
           )}
 
-          {hasAdditionalAllowance &&
-            hasAdditionalVoucherWithKnownStatus &&
-            !isAdditionalVoucherRedeemed && (
-              <TableActionButton
-                onClickAction={handleReprintAdditional}
-                disabled={isReprintingAdditional}
-                isLoading={isReprintingAdditional}
-                icon={<Printer size={14} />}
-                title={
-                  isReprintingAdditional ? "Sedang mencetak ulang voucher tambahan" : undefined
-                }
-              >
-                Print Voucher UJ Tambahan
-              </TableActionButton>
-            )}
+          {hasAdditionalAllowance && hasAdditionalVoucherWithKnownStatus && (
+            <TableActionButton
+              onClickAction={handleReprintAdditional}
+              disabled={isReprintingAdditional}
+              isLoading={isReprintingAdditional}
+              icon={<Printer size={14} />}
+              title={isReprintingAdditional ? "Sedang mencetak ulang voucher tambahan" : undefined}
+            >
+              Print Voucher UJ Tambahan
+            </TableActionButton>
+          )}
         </>
       )}
     </TableActionMenu>
