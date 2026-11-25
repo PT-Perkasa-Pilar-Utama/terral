@@ -27,7 +27,7 @@ export type ListVoucherRedemptionsResult = {
 export async function listVoucherRedemptionsService(
   params: VoucherRedemptionsListRequest,
 ): Promise<ListVoucherRedemptionsResult> {
-  const { page, limit, q, date_from, date_to } = params;
+  const { page, limit, q, date_from, date_to, date_field } = params;
   const offset = (page - 1) * limit;
 
   // 1. Fetch redemptions with pagination
@@ -35,6 +35,7 @@ export async function listVoucherRedemptionsService(
     q: q ?? null,
     dateFrom: date_from ?? null,
     dateTo: date_to ?? null,
+    dateField: date_field,
     limit,
     offset,
   });
@@ -44,6 +45,7 @@ export async function listVoucherRedemptionsService(
     q: q ?? null,
     dateFrom: date_from ?? null,
     dateTo: date_to ?? null,
+    dateField: date_field,
   });
 
   // 3. Resolve additional voucher number indexes
