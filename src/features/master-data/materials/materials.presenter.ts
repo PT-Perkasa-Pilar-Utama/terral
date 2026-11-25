@@ -72,6 +72,7 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
   const resetPage = useCallback(() => setPage(1), []);
   const sort = useTableSort(resetPage);
   const columnSearch = useColumnSearch(MATERIAL_SEARCH_COLUMNS, resetPage);
+  const searchColumns = columnSearch.selected;
 
   const [modalMode, setModalMode] = useState<"create" | "edit" | null>(null);
   const [editingMaterial, setEditingMaterial] = useState<Material | null>(null);
@@ -101,7 +102,7 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
       debouncedQuery,
       sort.sortColumn ?? undefined,
       sort.sortDirection,
-      columnSearch.selected,
+      searchColumns,
     );
 
     if (result.ok) {
@@ -111,7 +112,7 @@ export function useMaterialsPresenter(): MaterialsPresenterReturn {
       toast?.error(result.error?.message || "Gagal memuat daftar barang dan jasa");
     }
     setIsLoading(false);
-  }, [page, limit, debouncedQuery, sort.sortColumn, sort.sortDirection, columnSearch.key, toast]);
+  }, [page, limit, debouncedQuery, sort.sortColumn, sort.sortDirection, searchColumns, toast]);
 
   useEffect(() => {
     fetchList();

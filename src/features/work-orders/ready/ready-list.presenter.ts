@@ -99,7 +99,7 @@ export function useReadyListPresenter(): ReadyListPresenterReturn {
     dateTo,
     sort.sortColumn,
     sort.sortDirection,
-    columnSearch.key,
+    columnSearch.selected,
   ]);
 
   useEffect(() => {
