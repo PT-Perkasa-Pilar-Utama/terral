@@ -15,9 +15,7 @@ export function Table({
     // Single vertical scroll region: the thead sticks to this wrapper, so there
     // must be no intermediate overflow container between them.
     return (
-      <div
-        className={`bg-white shadow-sm border-y border-gray-200 min-h-40 overflow-auto ${className}`}
-      >
+      <div className={`bg-white shadow-sm border-y border-gray-200 overflow-auto ${className}`}>
         <table className="w-full text-left text-sm whitespace-nowrap">{children}</table>
       </div>
     );
