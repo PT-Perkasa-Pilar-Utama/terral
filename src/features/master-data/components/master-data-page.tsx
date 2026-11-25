@@ -24,6 +24,7 @@ export type MasterDataPageTemplateProps = {
   exportLabel?: string;
   searchPlaceholder?: string;
   customFilter?: ReactNode;
+  searchScope?: ReactNode;
 
   // Pagination Props
   totalCount: number;
@@ -53,6 +54,7 @@ export default function MasterDataPageTemplate({
   exportLabel,
   searchPlaceholder,
   customFilter,
+  searchScope,
   totalCount,
   page,
   limit,
@@ -81,6 +83,7 @@ export default function MasterDataPageTemplate({
           exportLabel={exportLabel}
           searchPlaceholder={searchPlaceholder}
           customFilter={customFilter}
+          searchScope={searchScope}
         />
 
         {children}

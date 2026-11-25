@@ -22,6 +22,7 @@ export type MasterDataFilterBarProps = {
   exportLabel?: string | undefined;
   searchPlaceholder?: string | undefined;
   customFilter?: React.ReactNode | undefined;
+  searchScope?: React.ReactNode | undefined;
 };
 
 export default function MasterDataFilterBar({
@@ -40,6 +41,7 @@ export default function MasterDataFilterBar({
   exportLabel,
   searchPlaceholder = "Cari di sini...",
   customFilter,
+  searchScope,
 }: MasterDataFilterBarProps): JSX.Element {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -130,6 +132,7 @@ export default function MasterDataFilterBar({
           </Button>
         </div>
       </div>
+      {searchScope}
     </div>
   );
 }
