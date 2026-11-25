@@ -7,6 +7,7 @@ import TravelAllowanceRateTable from "./travel-allowance-rates-impl/travel-allow
 import TravelAllowanceRateModal from "./travel-allowance-rates-impl/travel-allowance-rate-modal";
 import { DeleteConfirmModal } from "@/components/delete-confirm-modal";
 import { FloatingActionBar } from "@/components/floating-action-bar";
+import { SearchColumnsPicker } from "@/components/data-table/search-columns-picker";
 
 export default function TravelAllowanceRatesView(): JSX.Element {
   const {
@@ -36,6 +37,7 @@ export default function TravelAllowanceRatesView(): JSX.Element {
     handleImport,
     handleExport,
     bulk,
+    columnSearch,
   } = useTravelAllowanceRatesPresenter();
 
   return (
@@ -60,6 +62,7 @@ export default function TravelAllowanceRatesView(): JSX.Element {
         limit={limit}
         setPage={setPage}
         setLimit={setLimit}
+        searchScope={<SearchColumnsPicker columnSearch={columnSearch} />}
       >
         <TravelAllowanceRateTable
           selection={bulk}

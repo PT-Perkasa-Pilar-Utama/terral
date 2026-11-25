@@ -7,6 +7,7 @@ import VehicleTable from "./vehicles-impl/vehicle-table";
 import VehicleModal from "./vehicles-impl/vehicle-modal";
 import { DeleteConfirmModal } from "@/components/delete-confirm-modal";
 import { FloatingActionBar } from "@/components/floating-action-bar";
+import { SearchColumnsPicker } from "@/components/data-table/search-columns-picker";
 
 export function VehiclesView(): JSX.Element {
   const {
@@ -38,6 +39,7 @@ export function VehiclesView(): JSX.Element {
     categories,
     bulk,
     sort,
+    columnSearch,
   } = useVehiclesPresenter();
 
   return (
@@ -62,6 +64,7 @@ export function VehiclesView(): JSX.Element {
         limit={limit}
         setPage={setPage}
         setLimit={setLimit}
+        searchScope={<SearchColumnsPicker columnSearch={columnSearch} />}
       >
         <VehicleTable
           selection={bulk}
