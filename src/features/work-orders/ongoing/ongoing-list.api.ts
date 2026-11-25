@@ -25,6 +25,7 @@ export const ongoingListApi = {
     dateTo?: string,
     sort?: string,
     order?: "asc" | "desc",
+    searchColumns?: readonly string[],
   ): Promise<ApiResult<OngoingListResult>> {
     const params = new URLSearchParams({
       status: "ongoing",
@@ -38,6 +39,9 @@ export const ongoingListApi = {
     if (sort && order) {
       params.set("sort", sort);
       params.set("order", order);
+    }
+    if (query && searchColumns) {
+      for (const column of searchColumns) params.append("searchColumns", column);
     }
 
     const res = await apiFetchText(`/work-orders?${params.toString()}&t=${Date.now()}`, {

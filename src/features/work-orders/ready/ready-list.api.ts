@@ -20,6 +20,7 @@ export const readyListApi = {
     dateTo?: string,
     sort?: string,
     order?: "asc" | "desc",
+    searchColumns?: readonly string[],
   ): Promise<ApiResult<ReadyListResult>> {
     const params = new URLSearchParams({
       status: "ready_to_process",
@@ -33,6 +34,9 @@ export const readyListApi = {
     if (sort && order) {
       params.set("sort", sort);
       params.set("order", order);
+    }
+    if (query && searchColumns) {
+      for (const column of searchColumns) params.append("searchColumns", column);
     }
 
     const res = await apiFetchText(`/work-orders?${params.toString()}&t=${Date.now()}`, {

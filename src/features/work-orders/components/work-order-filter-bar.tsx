@@ -1,6 +1,6 @@
 "use client";
 
-import type { JSX } from "react";
+import type { JSX, ReactNode } from "react";
 import { Search, FilePlus } from "lucide-react";
 import { Input } from "@/components/input";
 import { LinkButton } from "@/components/button";
@@ -28,6 +28,10 @@ export type FilterBarProps = {
   showCustomerFilter?: boolean;
   selectedCustomerId?: string | null;
   onSelectedCustomerChange?: (id: string | null) => void;
+  /**
+   * Ongoing and Ready tabs only. Renders the column-scope picker under the search row.
+   */
+  searchScope?: ReactNode;
 };
 
 export default function FilterBar({
@@ -42,6 +46,7 @@ export default function FilterBar({
   showCustomerFilter = false,
   selectedCustomerId = null,
   onSelectedCustomerChange,
+  searchScope,
 }: FilterBarProps): JSX.Element {
   return (
     <div className="px-4 sm:px-6 flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-4">
@@ -100,6 +105,8 @@ export default function FilterBar({
             </div>
           </div>
         </div>
+
+        {searchScope && <div className="w-full">{searchScope}</div>}
       </div>
 
       {showCreateButton && (

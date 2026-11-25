@@ -5,6 +5,7 @@ import { useOngoingListPresenter } from "./ongoing-list.presenter";
 import FilterBar from "@/features/work-orders/components/work-order-filter-bar";
 import ListTable from "./ongoing-list-impl/list-table";
 import Pagination from "@/components/data-table/pagination";
+import { SearchColumnsPicker } from "@/components/data-table/search-columns-picker";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 import { PageContent } from "@/components/page-content";
@@ -27,6 +28,7 @@ export default function OngoingListView(): JSX.Element {
     userRole,
     refetch,
     sort,
+    columnSearch,
   } = useOngoingListPresenter();
 
   const showCreateButton = userRole === "fieldman_1";
@@ -44,6 +46,7 @@ export default function OngoingListView(): JSX.Element {
           dateTo={dateTo}
           setDateTo={setDateTo}
           showCreateButton={showCreateButton}
+          searchScope={<SearchColumnsPicker columnSearch={columnSearch} />}
         />
         <ListTable
           sort={sort}
