@@ -60,7 +60,7 @@ export default function MasterDataFilterBar({
     <div className="px-4 sm:px-6 flex flex-col gap-4 mb-6">
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div className="flex flex-col sm:flex-row gap-4 w-full xl:w-auto flex-1">
-          <div className="relative w-full sm:max-w-96">
+          <div data-search-box className="relative w-full sm:max-w-80">
             <Search
               size={16}
               className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 z-10"
