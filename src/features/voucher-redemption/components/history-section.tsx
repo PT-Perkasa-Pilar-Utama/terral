@@ -30,6 +30,11 @@ const VOUCHER_TYPE_LABEL: Record<VoucherRedemptionRow["type"], string> = {
   additional: "Voucher UJ Tambahan",
 };
 
+const DATE_FIELD_OPTIONS = [
+  { value: "redeemed_at", label: "Tanggal Pencairan" },
+  { value: "issued_at", label: "Tanggal Cetak" },
+] as const;
+
 export function HistorySection(): JSX.Element {
   const {
     items,
@@ -39,11 +44,13 @@ export function HistorySection(): JSX.Element {
     search,
     dateFrom,
     dateTo,
+    dateField,
     page,
     pageSize,
     handleSearchChange,
     handleDateFromChange,
     handleDateToChange,
+    handleDateFieldChange,
     handlePageChange,
     handleLimitChange,
     refetch,
@@ -86,6 +93,18 @@ export function HistorySection(): JSX.Element {
               className="w-full pl-9 pr-4 py-2 text-sm border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
             />
           </div>
+          <select
+            aria-label="Jenis tanggal"
+            value={dateField}
+            onChange={(e) => handleDateFieldChange(e.target.value)}
+            className="w-full sm:w-auto py-2 px-2 text-sm border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+          >
+            {DATE_FIELD_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
           <div className="grid grid-cols-2 sm:flex sm:items-center gap-2">
             <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
               <label className="text-sm text-slate-500 shrink-0" htmlFor="date-from">
