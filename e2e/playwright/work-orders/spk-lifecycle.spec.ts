@@ -102,22 +102,15 @@ test.describe("Work Orders (SPK)", () => {
       // "SPK berhasil dikirim" never appearing (see AC-01.06/01.07 flake).
       await expect(page.getByText("SPK berhasil disimpan. Lanjut Kirim SPK")).not.toBeVisible();
 
+      // FE-CR-23: Kirim downloads the SPK PDF (and the voucher PDF when there is a
+      // travel allowance), then redirects to the Ongoing list. The SPK PDF is first.
+      const downloadPromise = page.waitForEvent("download");
       page.once("dialog", (dialog) => dialog.accept());
       await page.getByRole("button", { name: "Kirim" }).click();
+      const download = await downloadPromise;
+      expect(download.suggestedFilename()).toMatch(/^SPK-\d{6}-\d{4}-\d{4}-\d{2}-\d{2}\.pdf$/);
       await expect(page.getByText("SPK berhasil dikirim")).toBeVisible();
-      // FE-CR-05: Clear is hidden once the SPK has been submitted.
-      await expect(page.getByRole("button", { name: "Clear" })).not.toBeVisible();
-
-      // AC-01.08: "Cetak" becomes enabled after Kirim.
-      await expect(page.getByRole("button", { name: "Cetak" })).toBeVisible();
-      const kembaliBtn = page.locator("button").filter({ hasText: /^Kembali$/ });
-      await expect(kembaliBtn).toBeDisabled();
-      await page.getByRole("button", { name: "Cetak" }).click();
-
-      // AC-01.09/01.10: "Kembali" only appears / becomes enabled after Cetak —
-      // it must stay disabled until printing happens.
-      await expect(kembaliBtn).toBeEnabled();
-      await kembaliBtn.click();
+      await expect(page).toHaveURL(/\/work-orders\/ongoing/);
 
       await expect(page.getByText("WORK ORDER MANAGEMENT (SPK)")).toBeVisible();
 
