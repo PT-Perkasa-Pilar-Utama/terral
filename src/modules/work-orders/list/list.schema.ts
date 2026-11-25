@@ -1,6 +1,16 @@
 import { z } from "@/lib/zod";
 import { workOrderListItemSchema } from "../work-orders.schema";
 
+export const WORK_ORDER_SEARCH_COLUMNS = [
+  "work_order_number",
+  "delivery_note_number",
+  "customer_name",
+  "plate_number",
+  "driver_name",
+  "destination_location",
+] as const;
+export type WorkOrderSearchColumn = (typeof WORK_ORDER_SEARCH_COLUMNS)[number];
+
 export const workOrderListResponseSchema = z.object({
   success: z.literal(true),
   data: z.array(workOrderListItemSchema),
@@ -19,6 +29,18 @@ export const workOrderListQuerySchema = z.object({
   order: z.enum(["asc", "desc"]).optional(),
   status: z.enum(["ongoing", "ready_to_process", "done"]).optional(),
   q: z.string().optional(),
+  searchColumns: z
+    .array(
+      z.enum([
+        "work_order_number",
+        "delivery_note_number",
+        "customer_name",
+        "plate_number",
+        "driver_name",
+        "destination_location",
+      ]),
+    )
+    .optional(),
   customer_id: z.string().uuid().optional(),
   order_date_from: z
     .string()

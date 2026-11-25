@@ -1,8 +1,18 @@
 import { z } from "@/lib/zod";
 import { travelAllowanceRateSchema } from "../master-data.schema";
 
+export const TRAVEL_ALLOWANCE_SEARCH_COLUMNS = [
+  "origin_location",
+  "destination_location",
+  "category",
+] as const;
+export type TravelAllowanceSearchColumn = (typeof TRAVEL_ALLOWANCE_SEARCH_COLUMNS)[number];
+
 export const travelAllowanceRatesListQuerySchema = z.object({
   q: z.string().optional().default(""),
+  searchColumns: z
+    .array(z.enum(["origin_location", "destination_location", "category"]))
+    .optional(),
   is_active: z
     .string()
     .optional()

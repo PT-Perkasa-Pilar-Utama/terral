@@ -2,11 +2,14 @@ import type { NextRequest } from "next/server";
 import { travelAllowanceRatesListService } from "./travel-allowance-rates-list.service";
 import { travelAllowanceRatesListQuerySchema } from "./travel-allowance-rates-list.schema";
 import { jsonFromUnknown, jsonError, jsonOk } from "@/lib/http";
+import { extractSearchParams } from "@/lib/search-columns";
 
 export async function travelAllowanceRatesListHandler(req: NextRequest): Promise<Response> {
   try {
     const { searchParams } = new URL(req.url);
-    const parsed = travelAllowanceRatesListQuerySchema.safeParse(Object.fromEntries(searchParams));
+    const parsed = travelAllowanceRatesListQuerySchema.safeParse(
+      extractSearchParams(searchParams, ["searchColumns"]),
+    );
 
     if (!parsed.success) {
       const fieldErrors = parsed.error.flatten().fieldErrors;
@@ -19,10 +22,11 @@ export async function travelAllowanceRatesListHandler(req: NextRequest): Promise
       return jsonError("VALIDATION_ERROR", "Data tidak valid", 400, details);
     }
 
-    const { q, is_active, page, limit } = parsed.data;
+    const { q, searchColumns, is_active, page, limit } = parsed.data;
 
     const result = await travelAllowanceRatesListService({
       q,
+      searchColumns,
       isActive: is_active,
       page,
       limit,

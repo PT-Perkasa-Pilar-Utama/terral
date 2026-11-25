@@ -1,9 +1,13 @@
 import { findTravelAllowanceRatesList } from "../master-data.repository";
-import type { TravelAllowanceRatesListResponse } from "./travel-allowance-rates-list.schema";
+import type {
+  TravelAllowanceRatesListResponse,
+  TravelAllowanceSearchColumn,
+} from "./travel-allowance-rates-list.schema";
 import { stripDeletedSuffix } from "@/lib/utils";
 
 export async function travelAllowanceRatesListService(params: {
   q: string;
+  searchColumns?: TravelAllowanceSearchColumn[] | undefined;
   isActive: boolean;
   page: number;
   limit: number;
@@ -11,6 +15,7 @@ export async function travelAllowanceRatesListService(params: {
   const offset = (params.page - 1) * params.limit;
   const { rows, total } = await findTravelAllowanceRatesList({
     q: params.q,
+    searchColumns: params.searchColumns,
     isActive: params.isActive,
     limit: params.limit,
     offset,

@@ -4072,6 +4072,17 @@
             "type": "string",
             "default": ""
           },
+          "searchColumns": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "code",
+                "name",
+                "category"
+              ]
+            }
+          },
           "is_active": {
             "type": "string"
           },
@@ -6767,6 +6778,17 @@
             "type": "string",
             "default": ""
           },
+          "searchColumns": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "origin_location",
+                "destination_location",
+                "category"
+              ]
+            }
+          },
           "is_active": {
             "type": "string"
           },
@@ -8105,6 +8127,18 @@
             "type": "string",
             "default": ""
           },
+          "searchColumns": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "plate_number",
+                "category",
+                "supplier",
+                "volume"
+              ]
+            }
+          },
           "is_active": {
             "type": "string"
           },
@@ -9096,6 +9130,20 @@
           },
           "q": {
             "type": "string"
+          },
+          "searchColumns": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "work_order_number",
+                "delivery_note_number",
+                "customer_name",
+                "plate_number",
+                "driver_name",
+                "destination_location"
+              ]
+            }
           },
           "customer_id": {
             "type": "string",

@@ -1,18 +1,13 @@
 import { db } from "@/db/client";
-import {
-  workOrders,
-  vouchers,
-  customers,
-  vehicles,
-  materials,
-  drivers,
-  locations,
-} from "@/db/schema";
-import { alias } from "drizzle-orm/pg-core";
-import { eq, and, or, ilike, count, desc, asc, gte, lte, sql, ne } from "drizzle-orm";
-import { tokenizeSearch } from "@/lib/utils";
-
+import { workOrders, vouchers, customers, vehicles, materials, drivers } from "@/db/schema";
+import { eq, and, count, desc, asc, sql, ne } from "drizzle-orm";
+import type { WorkOrderSearchColumn } from "../list/list.schema";
 import type { Tx, QueryClient } from "./types";
+import {
+  woListDestinationLocation,
+  buildWorkOrderListWhere,
+  resolveWorkOrderPrimarySort,
+} from "./work-order-list-search.helpers";
 
 export type FindWorkOrdersParams = {
   page: number;
@@ -21,6 +16,7 @@ export type FindWorkOrdersParams = {
   order?: "asc" | "desc" | undefined;
   status?: "ongoing" | "ready_to_process" | "done" | undefined;
   q?: string | undefined;
+  searchColumns?: WorkOrderSearchColumn[] | undefined;
   customer_id?: string | undefined;
   order_date_from?: string | undefined;
   order_date_to?: string | undefined;
@@ -66,30 +62,6 @@ export type WorkOrderSearchResultRow = {
   order_date_set_at?: Date | null;
 };
 
-function isSortAllowedForStatus(sort: string | undefined, status?: string): boolean {
-  if (!sort) return false;
-  if (status === "ongoing") {
-    return sort === "work_order_number" || sort === "order_date";
-  }
-  if (status === "ready_to_process") {
-    return sort === "work_order_number" || sort === "order_date" || sort === "submitted_at";
-  }
-  if (status === "done") {
-    return (
-      sort === "work_order_number" ||
-      sort === "order_date" ||
-      sort === "submitted_at" ||
-      sort === "completed_at"
-    );
-  }
-  return (
-    sort === "work_order_number" ||
-    sort === "order_date" ||
-    sort === "submitted_at" ||
-    sort === "completed_at"
-  );
-}
-
 export async function findWorkOrders(
   params: FindWorkOrdersParams,
   tx?: Tx,
@@ -97,62 +69,8 @@ export async function findWorkOrders(
   const client: QueryClient = tx ?? db;
   const offset = (params.page - 1) * params.limit;
 
-  const conditions = [];
-
-  if (params.status) {
-    conditions.push(eq(workOrders.status, params.status));
-  }
-
-  if (params.customer_id) {
-    conditions.push(eq(workOrders.customerId, params.customer_id));
-  }
-
-  if (params.order_date_from) {
-    conditions.push(gte(workOrders.orderDate, params.order_date_from));
-  }
-
-  if (params.order_date_to) {
-    conditions.push(lte(workOrders.orderDate, params.order_date_to));
-  }
-
-  const tokens = tokenizeSearch(params.q ?? "");
-  if (tokens.length > 0) {
-    const tokenCond = and(
-      ...tokens.map((t) =>
-        or(
-          ilike(workOrders.workOrderNumber, `%${t}%`),
-          ilike(workOrders.displayNumber, `%${t}%`),
-          ilike(workOrders.deliveryNoteNumber, `%${t}%`),
-          ilike(workOrders.deliveryOrderNumber, `%${t}%`),
-        ),
-      ),
-    );
-    if (tokenCond) {
-      conditions.push(tokenCond);
-    }
-  }
-
-  const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
-
-  const sortDirection = (params.order ?? "desc") === "asc" ? asc : desc;
-  const effectiveSort = isSortAllowedForStatus(params.sort, params.status)
-    ? params.sort
-    : "created_at";
-
-  let primarySort;
-  if (effectiveSort === "work_order_number") {
-    primarySort = sortDirection(workOrders.workOrderNumber);
-  } else if (effectiveSort === "order_date") {
-    primarySort = sortDirection(workOrders.orderDate);
-  } else if (effectiveSort === "submitted_at") {
-    primarySort = sortDirection(workOrders.submittedAt);
-  } else if (effectiveSort === "completed_at") {
-    primarySort = sortDirection(workOrders.completedAt);
-  } else {
-    primarySort = sortDirection(workOrders.createdAt);
-  }
-
-  const destinationLocation = alias(locations, "wo_list_destination_location");
+  const { whereClause } = buildWorkOrderListWhere(params);
+  const primarySort = resolveWorkOrderPrimarySort(params.sort, params.order, params.status);
 
   const primaryVouchers = client
     .selectDistinctOn([vouchers.workOrderId], {
@@ -196,8 +114,8 @@ export async function findWorkOrders(
         name: drivers.name,
       },
       destination_location: {
-        id: destinationLocation.id,
-        name: destinationLocation.name,
+        id: woListDestinationLocation.id,
+        name: woListDestinationLocation.name,
       },
       vehicle_type: workOrders.vehicleType,
       order_date: workOrders.orderDate,
@@ -223,7 +141,10 @@ export async function findWorkOrders(
     .innerJoin(customers, eq(workOrders.customerId, customers.id))
     .innerJoin(vehicles, eq(workOrders.vehicleId, vehicles.id))
     .innerJoin(drivers, eq(workOrders.driverId, drivers.id))
-    .innerJoin(destinationLocation, eq(workOrders.destinationLocationId, destinationLocation.id))
+    .innerJoin(
+      woListDestinationLocation,
+      eq(workOrders.destinationLocationId, woListDestinationLocation.id),
+    )
     .leftJoin(materials, eq(workOrders.materialId, materials.id))
     .leftJoin(primaryVouchers, eq(workOrders.id, primaryVouchers.workOrderId))
     .leftJoin(additionalVouchers, eq(workOrders.id, additionalVouchers.workOrderId))
@@ -238,43 +159,23 @@ export async function countWorkOrders(
   tx?: Tx,
 ): Promise<number> {
   const client: QueryClient = tx ?? db;
+  const { whereClause, needsRelationJoins } = buildWorkOrderListWhere(params);
 
-  const conditions = [];
+  if (needsRelationJoins) {
+    const [result] = await client
+      .select({ total: count() })
+      .from(workOrders)
+      .innerJoin(customers, eq(workOrders.customerId, customers.id))
+      .innerJoin(vehicles, eq(workOrders.vehicleId, vehicles.id))
+      .innerJoin(drivers, eq(workOrders.driverId, drivers.id))
+      .innerJoin(
+        woListDestinationLocation,
+        eq(workOrders.destinationLocationId, woListDestinationLocation.id),
+      )
+      .where(whereClause);
 
-  if (params.status) {
-    conditions.push(eq(workOrders.status, params.status));
+    return result?.total ?? 0;
   }
-
-  if (params.customer_id) {
-    conditions.push(eq(workOrders.customerId, params.customer_id));
-  }
-
-  if (params.order_date_from) {
-    conditions.push(gte(workOrders.orderDate, params.order_date_from));
-  }
-
-  if (params.order_date_to) {
-    conditions.push(lte(workOrders.orderDate, params.order_date_to));
-  }
-
-  const tokens = tokenizeSearch(params.q ?? "");
-  if (tokens.length > 0) {
-    const tokenCond = and(
-      ...tokens.map((t) =>
-        or(
-          ilike(workOrders.workOrderNumber, `%${t}%`),
-          ilike(workOrders.displayNumber, `%${t}%`),
-          ilike(workOrders.deliveryNoteNumber, `%${t}%`),
-          ilike(workOrders.deliveryOrderNumber, `%${t}%`),
-        ),
-      ),
-    );
-    if (tokenCond) {
-      conditions.push(tokenCond);
-    }
-  }
-
-  const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
   const [result] = await client.select({ total: count() }).from(workOrders).where(whereClause);
 

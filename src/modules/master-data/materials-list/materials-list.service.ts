@@ -1,10 +1,12 @@
 import { findMaterials } from "../master-data.repository";
 import { getCached, setCached } from "@/lib/cache";
-import type { materialsListResponse } from "./materials-list.schema";
+import type { MaterialSearchColumn, materialsListResponse } from "./materials-list.schema";
 import { stripDeletedSuffix } from "@/lib/utils";
+import { canonicalizeSearchColumns } from "@/lib/search-columns";
 
 export type MaterialsListParams = {
   q?: string;
+  searchColumns?: MaterialSearchColumn[] | undefined;
   isActive?: boolean;
   page?: number;
   limit?: number;
@@ -27,13 +29,15 @@ export async function materialsListService(
   const page = Math.max(1, params.page ?? 1);
   const limit = Math.max(1, Math.min(100, params.limit ?? 20));
   const offset = (page - 1) * limit;
+  const colsKey = canonicalizeSearchColumns(params.searchColumns);
 
-  const cacheKey = `mdcache:materials:${q}:${isActive}:${page}:${limit}:${params.sortBy ?? ""}:${params.sortOrder ?? ""}`;
+  const cacheKey = `mdcache:materials:${q}:${isActive}:${page}:${limit}:${params.sortBy ?? ""}:${params.sortOrder ?? ""}:${colsKey}`;
   const cached = await getCached<materialsListResponse>(cacheKey);
   if (cached) return cached;
 
   const { rows, total } = await findMaterials({
     q,
+    searchColumns: params.searchColumns,
     isActive,
     limit,
     offset,
