@@ -7,6 +7,9 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { useTableSort } from "@/hooks/use-table-sort";
 import type { TableSort } from "@/hooks/use-table-sort";
+import { useColumnSearch } from "@/hooks/use-column-search";
+import type { ColumnSearch } from "@/hooks/use-column-search";
+import { WORK_ORDER_SEARCH_COLUMNS } from "@/features/work-orders/components/search-columns";
 
 export type ReadyListPresenterReturn = {
   data: WorkOrderListItem[];
@@ -23,6 +26,7 @@ export type ReadyListPresenterReturn = {
   dateTo: string;
   setDateTo: (val: string) => void;
   sort: TableSort;
+  columnSearch: ColumnSearch;
   userRole?: string | undefined;
   refetch: () => void;
 };
@@ -42,6 +46,7 @@ export function useReadyListPresenter(): ReadyListPresenterReturn {
 
   const resetPage = useCallback(() => setPage(1), []);
   const sort = useTableSort(resetPage);
+  const columnSearch = useColumnSearch(WORK_ORDER_SEARCH_COLUMNS, resetPage);
 
   const { user } = useAuth();
   const { toast } = useToast();
@@ -76,6 +81,7 @@ export function useReadyListPresenter(): ReadyListPresenterReturn {
       dateTo,
       sort.sortColumn ?? undefined,
       sort.sortDirection,
+      columnSearch.selected,
     );
 
     if (result.ok) {
@@ -85,7 +91,16 @@ export function useReadyListPresenter(): ReadyListPresenterReturn {
       toastRef.current.error("Gagal memuat daftar SPK");
     }
     setIsLoading(false);
-  }, [page, limit, debouncedQuery, dateFrom, dateTo, sort.sortColumn, sort.sortDirection]);
+  }, [
+    page,
+    limit,
+    debouncedQuery,
+    dateFrom,
+    dateTo,
+    sort.sortColumn,
+    sort.sortDirection,
+    columnSearch.key,
+  ]);
 
   useEffect(() => {
     fetchList();
@@ -106,6 +121,7 @@ export function useReadyListPresenter(): ReadyListPresenterReturn {
     dateTo,
     setDateTo: handleSetDateTo,
     sort,
+    columnSearch,
     userRole: user?.role,
     refetch: fetchList,
   };

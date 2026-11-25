@@ -4,6 +4,7 @@ import type { JSX } from "react";
 import { useReadyListPresenter } from "./ready-list.presenter";
 import FilterBar from "@/features/work-orders/components/work-order-filter-bar";
 import Pagination from "@/components/data-table/pagination";
+import { SearchColumnsPicker } from "@/components/data-table/search-columns-picker";
 import ListTable from "./ready-impl/list-table";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
@@ -26,6 +27,7 @@ export default function ReadyListView(): JSX.Element {
     setDateTo,
     userRole,
     sort,
+    columnSearch,
   } = useReadyListPresenter();
 
   const showCreateButton = false;
@@ -47,6 +49,7 @@ export default function ReadyListView(): JSX.Element {
           dateTo={dateTo}
           setDateTo={setDateTo}
           showCreateButton={showCreateButton}
+          searchScope={<SearchColumnsPicker columnSearch={columnSearch} />}
         />
         <ListTable sort={sort} data={data} isLoading={isLoading} userRole={userRole} />
         <Pagination
