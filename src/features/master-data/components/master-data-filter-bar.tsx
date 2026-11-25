@@ -67,10 +67,13 @@ export default function MasterDataFilterBar({
             />
             <Input
               placeholder={searchPlaceholder}
-              className="pl-9 w-full"
+              className={searchScope ? "pl-9 pr-10 w-full" : "pl-9 w-full"}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
+            {searchScope && (
+              <div className="absolute inset-y-0 right-2 flex items-center">{searchScope}</div>
+            )}
           </div>
           {customFilter && <div className="w-full sm:w-64">{customFilter}</div>}
         </div>
@@ -132,7 +135,6 @@ export default function MasterDataFilterBar({
           </Button>
         </div>
       </div>
-      {searchScope}
     </div>
   );
 }

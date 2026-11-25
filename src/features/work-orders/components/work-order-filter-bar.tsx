@@ -29,7 +29,7 @@ export type FilterBarProps = {
   selectedCustomerId?: string | null;
   onSelectedCustomerChange?: (id: string | null) => void;
   /**
-   * Ongoing and Ready tabs only. Renders the column-scope picker under the search row.
+   * Ongoing and Ready tabs only. Renders the column-scope picker inside the search box (right side).
    */
   searchScope?: ReactNode;
 };
@@ -58,10 +58,13 @@ export default function FilterBar({
           />
           <Input
             placeholder={placeholder}
-            className="pl-9 w-full"
+            className={searchScope ? "pl-9 pr-10 w-full" : "pl-9 w-full"}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
+          {searchScope && (
+            <div className="absolute inset-y-0 right-2 flex items-center">{searchScope}</div>
+          )}
         </div>
 
         {showCustomerFilter && (
@@ -105,8 +108,6 @@ export default function FilterBar({
             </div>
           </div>
         </div>
-
-        {searchScope && <div className="w-full">{searchScope}</div>}
       </div>
 
       {showCreateButton && (
