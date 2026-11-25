@@ -1,25 +1,19 @@
 import { db } from "@/db/client";
 import { workOrders, vouchers, customers, vehicles, materials, drivers } from "@/db/schema";
 import { eq, and, count, desc, asc, sql, ne } from "drizzle-orm";
-import type { WorkOrderSearchColumn } from "../list/list.schema";
 import type { Tx, QueryClient } from "./types";
+import type { WorkOrderListFilterParams } from "./work-order-list-search.helpers";
 import {
   woListDestinationLocation,
   buildWorkOrderListWhere,
   resolveWorkOrderPrimarySort,
 } from "./work-order-list-search.helpers";
 
-export type FindWorkOrdersParams = {
+export type FindWorkOrdersParams = WorkOrderListFilterParams & {
   page: number;
   limit: number;
   sort?: "work_order_number" | "order_date" | "submitted_at" | "completed_at" | undefined;
   order?: "asc" | "desc" | undefined;
-  status?: "ongoing" | "ready_to_process" | "done" | undefined;
-  q?: string | undefined;
-  searchColumns?: WorkOrderSearchColumn[] | undefined;
-  customer_id?: string | undefined;
-  order_date_from?: string | undefined;
-  order_date_to?: string | undefined;
 };
 
 export type WorkOrderSearchResultRow = {

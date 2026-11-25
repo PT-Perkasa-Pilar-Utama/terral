@@ -9,6 +9,9 @@ import { WORK_ORDER_SEARCH_COLUMNS } from "../list/list.schema";
 
 export const woListDestinationLocation = alias(locations, "wo_list_destination_location");
 
+const UTC_DAY_START_SUFFIX = "T00:00:00.000Z";
+const UTC_DAY_END_SUFFIX = "T23:59:59.999Z";
+
 const WORK_ORDER_RELATION_SEARCH_COLUMNS = new Set<WorkOrderSearchColumn>([
   "customer_name",
   "plate_number",
@@ -23,6 +26,10 @@ export type WorkOrderListFilterParams = {
   customer_id?: string | undefined;
   order_date_from?: string | undefined;
   order_date_to?: string | undefined;
+  submitted_from?: string | undefined;
+  submitted_to?: string | undefined;
+  completed_from?: string | undefined;
+  completed_to?: string | undefined;
 };
 
 export function isSortAllowedForStatus(sort: string | undefined, status?: string): boolean {
@@ -69,6 +76,7 @@ export function resolveWorkOrderPrimarySort(
  * - Done tab: always restricted to the 4 `work_orders` columns (zero relation joins on count).
  * - Ongoing / Ready / unspecified: searches across joined relation columns, narrowed when
  *   `searchColumns` is provided.
+ * - `submitted_at` / `completed_at` are `timestamptz` columns, so bounds use UTC day boundaries.
  */
 export function buildWorkOrderListWhere(params: WorkOrderListFilterParams): {
   whereClause: SQL | undefined;
@@ -90,6 +98,30 @@ export function buildWorkOrderListWhere(params: WorkOrderListFilterParams): {
 
   if (params.order_date_to) {
     conditions.push(lte(workOrders.orderDate, params.order_date_to));
+  }
+
+  if (params.submitted_from) {
+    conditions.push(
+      gte(workOrders.submittedAt, new Date(`${params.submitted_from}${UTC_DAY_START_SUFFIX}`)),
+    );
+  }
+
+  if (params.submitted_to) {
+    conditions.push(
+      lte(workOrders.submittedAt, new Date(`${params.submitted_to}${UTC_DAY_END_SUFFIX}`)),
+    );
+  }
+
+  if (params.completed_from) {
+    conditions.push(
+      gte(workOrders.completedAt, new Date(`${params.completed_from}${UTC_DAY_START_SUFFIX}`)),
+    );
+  }
+
+  if (params.completed_to) {
+    conditions.push(
+      lte(workOrders.completedAt, new Date(`${params.completed_to}${UTC_DAY_END_SUFFIX}`)),
+    );
   }
 
   let needsRelationJoins = false;
