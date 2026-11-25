@@ -107,8 +107,15 @@ export default function SupplierModal({
     >
       <form id="supplier-form" onSubmit={handleSubmit(onFormSubmit)} className="space-y-4">
         <Input
-          label="Kode ID Pemasok"
-          placeholder="Cth: SUPP0001 (opsional)"
+          label={
+            <>
+              Kode ID Pemasok
+              <span className="text-xs text-gray-400 font-normal whitespace-nowrap ml-1.5">
+                (opsional)
+              </span>
+            </>
+          }
+          placeholder="Contoh: SUPP0001"
           {...register("code")}
           error={errors.code?.message}
           disabled={isSubmitting}

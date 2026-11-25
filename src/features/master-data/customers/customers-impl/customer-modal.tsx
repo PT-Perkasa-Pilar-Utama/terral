@@ -107,8 +107,15 @@ export default function CustomerModal({
     >
       <form id="customer-form" onSubmit={handleSubmit(onFormSubmit)} className="space-y-4">
         <Input
-          label="Kode ID Pelanggan"
-          placeholder="Cth: CUST0001 (opsional)"
+          label={
+            <>
+              Kode ID Pelanggan
+              <span className="text-xs text-gray-400 font-normal whitespace-nowrap ml-1.5">
+                (opsional)
+              </span>
+            </>
+          }
+          placeholder="Contoh: CUST0001"
           {...register("code")}
           error={errors.code?.message}
           disabled={isSubmitting}
