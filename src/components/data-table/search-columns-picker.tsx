@@ -6,7 +6,7 @@ import { Filter, X } from "lucide-react";
 import type { ColumnSearch } from "@/hooks/use-column-search";
 import { toggleColumn } from "@/lib/column-search";
 
-const POPOVER_WIDTH = 352;
+const FALLBACK_POPOVER_WIDTH = 352;
 const VIEWPORT_MARGIN = 12;
 
 type SearchColumnsPickerProps = {
@@ -21,7 +21,7 @@ export function SearchColumnsPicker({ columnSearch }: SearchColumnsPickerProps):
   const { options, selected, apply } = columnSearch;
   const [isOpen, setIsOpen] = useState(false);
   const [draft, setDraft] = useState<string[]>(selected);
-  const [position, setPosition] = useState({ top: 0, left: 0, width: POPOVER_WIDTH });
+  const [position, setPosition] = useState({ top: 0, left: 0, width: FALLBACK_POPOVER_WIDTH });
   const buttonRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
 
@@ -65,14 +65,19 @@ export function SearchColumnsPicker({ columnSearch }: SearchColumnsPickerProps):
     const button = buttonRef.current;
     if (!button) return;
 
+    // Match the popover's width (and left edge) to the search box it belongs to.
+    const searchBox = button.closest<HTMLElement>("[data-search-box]");
+    const anchorRect = (searchBox ?? button).getBoundingClientRect();
+    const naturalWidth = searchBox ? anchorRect.width : FALLBACK_POPOVER_WIDTH;
+
     // `fixed` + viewport coordinates keep the popover from being clipped by overflow parents.
-    const rect = button.getBoundingClientRect();
-    const width = Math.min(POPOVER_WIDTH, window.innerWidth - VIEWPORT_MARGIN * 2);
+    const buttonRect = button.getBoundingClientRect();
+    const width = Math.min(naturalWidth, window.innerWidth - VIEWPORT_MARGIN * 2);
     const left = Math.min(
-      Math.max(VIEWPORT_MARGIN, rect.right - width),
+      Math.max(VIEWPORT_MARGIN, anchorRect.left),
       window.innerWidth - width - VIEWPORT_MARGIN,
     );
-    setPosition({ top: rect.bottom + 8, left, width });
+    setPosition({ top: buttonRect.bottom + 8, left, width });
     setDraft(selected);
     setIsOpen(true);
   };
@@ -106,7 +111,7 @@ export function SearchColumnsPicker({ columnSearch }: SearchColumnsPickerProps):
             ? `Pencarian dibatasi ke ${selected.length} dari ${options.length} kolom`
             : "Cari berdasarkan kolom"
         }
-        className="rounded p-1.5 text-blue-600 hover:bg-blue-50 transition-colors"
+        className="cursor-pointer rounded p-1.5 text-blue-600 hover:bg-blue-50 transition-colors"
       >
         <Filter size={16} {...(isRestricted ? { fill: "currentColor" } : {})} />
       </button>
@@ -128,7 +133,7 @@ export function SearchColumnsPicker({ columnSearch }: SearchColumnsPickerProps):
               type="button"
               onClick={() => setIsOpen(false)}
               aria-label="Tutup"
-              className="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+              className="cursor-pointer rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
             >
               <X size={16} />
             </button>
@@ -139,7 +144,7 @@ export function SearchColumnsPicker({ columnSearch }: SearchColumnsPickerProps):
               type="button"
               onClick={() => setDraft(allKeys)}
               disabled={isDraftAll}
-              className="font-medium text-blue-600 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="cursor-pointer font-medium text-blue-600 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Pilih semua
             </button>
@@ -172,7 +177,7 @@ export function SearchColumnsPicker({ columnSearch }: SearchColumnsPickerProps):
               type="button"
               onClick={handleReset}
               disabled={!isRestricted && isDraftAll}
-              className="flex-1 rounded-md bg-slate-100 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-50"
+              className="cursor-pointer flex-1 rounded-md bg-slate-100 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Reset
             </button>
@@ -180,7 +185,7 @@ export function SearchColumnsPicker({ columnSearch }: SearchColumnsPickerProps):
               type="button"
               onClick={handleApply}
               disabled={!canApply}
-              className="flex-1 rounded-md bg-blue-600 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="cursor-pointer flex-1 rounded-md bg-blue-600 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Terapkan
             </button>
