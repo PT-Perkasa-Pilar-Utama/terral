@@ -1,4 +1,5 @@
-import { apiFetch } from "@/lib/api-client";
+import { apiFetch, apiFetchBlob } from "@/lib/api-client";
+import { downloadBlob } from "@/lib/excel-helpers";
 import type { ApiResult } from "@/lib/api-client";
 import type {
   CreateWorkOrderRequest,
@@ -49,4 +50,49 @@ export const createWorkOrderApi = {
       },
     });
   },
+
+  async getWorkOrderPdf(id: string): Promise<ApiResult<Blob>> {
+    return apiFetchBlob(`/documents/work-orders/${id}/pdf`);
+  },
+
+  async getVoucherPdf(voucherId: string): Promise<ApiResult<Blob>> {
+    return apiFetchBlob(`/documents/vouchers/${voucherId}/pdf`);
+  },
 };
+
+// A second download fired in the same tick is dropped or prompted by browsers,
+// so the voucher PDF waits briefly after the SPK PDF.
+const SECOND_DOWNLOAD_DELAY_MS = 300;
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/**
+ * Fetches and downloads the SPK PDF and, when a primary voucher exists, the voucher PDF.
+ * Resolves true only if every requested file was downloaded. Never throws, so a failed
+ * PDF cannot block the caller from navigating on.
+ */
+export async function downloadCreatedWorkOrderFiles(
+  workOrderId: string,
+  workOrderNumber: string,
+  dateStr: string,
+  primaryVoucherId: string | null,
+): Promise<boolean> {
+  try {
+    const [spk, voucher] = await Promise.all([
+      createWorkOrderApi.getWorkOrderPdf(workOrderId),
+      primaryVoucherId ? createWorkOrderApi.getVoucherPdf(primaryVoucherId) : null,
+    ]);
+
+    if (spk.ok) downloadBlob(spk.data, `SPK-${workOrderNumber}-${dateStr}.pdf`);
+    if (voucher?.ok) {
+      await sleep(SECOND_DOWNLOAD_DELAY_MS);
+      downloadBlob(voucher.data, `Voucher-${workOrderNumber}-${dateStr}.pdf`);
+    }
+
+    return spk.ok && (voucher === null || voucher.ok);
+  } catch {
+    return false;
+  }
+}
