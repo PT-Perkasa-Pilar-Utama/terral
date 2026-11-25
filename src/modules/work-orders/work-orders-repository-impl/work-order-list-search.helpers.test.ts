@@ -98,3 +98,70 @@ describe("buildWorkOrderListWhere (BE-CR-23)", () => {
     expect(compiled.sql).not.toContain('"wo_list_destination_location"."name" ilike');
   });
 });
+
+describe("buildWorkOrderListWhere completion-date filters (BE-CR-24)", () => {
+  it("applies UTC start/end-of-day Date bounds for submitted_from/to and completed_from/to", () => {
+    const result = buildWorkOrderListWhere({
+      submitted_from: "2026-04-01",
+      submitted_to: "2026-04-01",
+      completed_from: "2026-05-01",
+      completed_to: "2026-05-31",
+    });
+
+    expect(result.needsRelationJoins).toBe(false);
+    expect(result.whereClause).toBeDefined();
+    if (!result.whereClause) throw new Error("Expected whereClause");
+    const compiled = pgDialect.sqlToQuery(result.whereClause);
+    expect(compiled.sql).toContain('"work_orders"."submitted_at" >= $1');
+    expect(compiled.sql).toContain('"work_orders"."submitted_at" <= $2');
+    expect(compiled.sql).toContain('"work_orders"."completed_at" >= $3');
+    expect(compiled.sql).toContain('"work_orders"."completed_at" <= $4');
+    expect(compiled.params).toEqual([
+      "2026-04-01T00:00:00.000Z",
+      "2026-04-01T23:59:59.999Z",
+      "2026-05-01T00:00:00.000Z",
+      "2026-05-31T23:59:59.999Z",
+    ]);
+  });
+
+  it("AND-combines completion-date filters with status, customer_id, order_date, and relation search", () => {
+    const customerId = "11111111-1111-4111-8111-111111111111";
+    const result = buildWorkOrderListWhere({
+      status: "ready_to_process",
+      customer_id: customerId,
+      order_date_from: "2026-01-01",
+      order_date_to: "2026-01-31",
+      submitted_from: "2026-02-01",
+      submitted_to: "2026-02-15",
+      completed_from: "2026-02-10",
+      completed_to: "2026-02-28",
+      q: "budi",
+      searchColumns: ["driver_name"],
+    });
+
+    expect(result.needsRelationJoins).toBe(true);
+    expect(result.whereClause).toBeDefined();
+    if (!result.whereClause) throw new Error("Expected whereClause");
+    const compiled = pgDialect.sqlToQuery(result.whereClause);
+    expect(compiled.sql).toContain('"work_orders"."status" = $1');
+    expect(compiled.sql).toContain('"work_orders"."customer_id" = $2');
+    expect(compiled.sql).toContain('"work_orders"."order_date" >= $3');
+    expect(compiled.sql).toContain('"work_orders"."order_date" <= $4');
+    expect(compiled.sql).toContain('"work_orders"."submitted_at" >= $5');
+    expect(compiled.sql).toContain('"work_orders"."submitted_at" <= $6');
+    expect(compiled.sql).toContain('"work_orders"."completed_at" >= $7');
+    expect(compiled.sql).toContain('"work_orders"."completed_at" <= $8');
+    expect(compiled.sql).toContain('"drivers"."name" ilike $9');
+    expect(compiled.params).toEqual([
+      "ready_to_process",
+      customerId,
+      "2026-01-01",
+      "2026-01-31",
+      "2026-02-01T00:00:00.000Z",
+      "2026-02-15T23:59:59.999Z",
+      "2026-02-10T00:00:00.000Z",
+      "2026-02-28T23:59:59.999Z",
+      "%budi%",
+    ]);
+  });
+});
