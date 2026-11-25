@@ -16,6 +16,7 @@ export const materialsApi = {
     query?: string,
     sortBy?: string,
     sortOrder?: "asc" | "desc",
+    searchColumns?: readonly string[],
   ): Promise<ApiResult<{ items: Material[]; meta: materialsListResponse["meta"] }>> {
     const params = new URLSearchParams({
       page: String(page),
@@ -25,6 +26,9 @@ export const materialsApi = {
     if (sortBy && sortOrder) {
       params.set("sortBy", sortBy);
       params.set("sortOrder", sortOrder);
+    }
+    if (query && searchColumns) {
+      for (const column of searchColumns) params.append("searchColumns", column);
     }
 
     const res = await apiFetchText(`/master-data/materials?${params.toString()}`);

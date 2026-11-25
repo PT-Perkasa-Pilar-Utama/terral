@@ -11,6 +11,9 @@ import type {
 import { useMasterDataError } from "@/hooks/use-master-data-error";
 import { useBulkSelection } from "@/hooks/use-bulk-selection";
 import type { BulkSelection } from "@/hooks/use-bulk-selection";
+import { useColumnSearch } from "@/hooks/use-column-search";
+import type { ColumnSearch } from "@/hooks/use-column-search";
+import { TRAVEL_ALLOWANCE_RATE_SEARCH_COLUMNS } from "./travel-allowance-rates-impl/search-columns";
 import { useNotifications } from "@/contexts/notification-context";
 import { notifyImportError } from "@/lib/notification-helpers";
 
@@ -50,6 +53,7 @@ export type TravelAllowanceRatesPresenterReturn = {
   handleExport: () => Promise<void>;
 
   bulk: BulkSelection;
+  columnSearch: ColumnSearch;
   refetch: () => void;
 };
 
@@ -64,6 +68,8 @@ export function useTravelAllowanceRatesPresenter(): TravelAllowanceRatesPresente
 
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
+  const resetPage = useCallback(() => setPage(1), []);
+  const columnSearch = useColumnSearch(TRAVEL_ALLOWANCE_RATE_SEARCH_COLUMNS, resetPage);
 
   const [modalMode, setModalMode] = useState<"create" | "edit" | null>(null);
   const [editingRate, setEditingRate] = useState<TravelAllowanceRate | null>(null);
@@ -91,6 +97,7 @@ export function useTravelAllowanceRatesPresenter(): TravelAllowanceRatesPresente
       page,
       limit,
       debouncedQuery,
+      columnSearch.selected,
     );
 
     if (result.ok) {
@@ -100,7 +107,7 @@ export function useTravelAllowanceRatesPresenter(): TravelAllowanceRatesPresente
       toast?.error(result.error?.message || "Gagal memuat daftar uang jalan");
     }
     setIsLoading(false);
-  }, [page, limit, debouncedQuery, toast]);
+  }, [page, limit, debouncedQuery, columnSearch.key, toast]);
 
   useEffect(() => {
     fetchList();
@@ -110,7 +117,7 @@ export function useTravelAllowanceRatesPresenter(): TravelAllowanceRatesPresente
     rows: data,
     page,
     setPage,
-    resetKey: `${page}|${limit}|${debouncedQuery}`,
+    resetKey: `${page}|${limit}|${debouncedQuery}|${columnSearch.key}`,
     bulkDelete: travelAllowanceRatesApi.bulkDelete,
     refetch: fetchList,
     itemLabel: "data uang jalan",
@@ -261,6 +268,7 @@ export function useTravelAllowanceRatesPresenter(): TravelAllowanceRatesPresente
     handleImport,
     handleExport,
     bulk,
+    columnSearch,
     refetch: fetchList,
   };
 }

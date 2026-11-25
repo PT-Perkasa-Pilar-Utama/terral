@@ -17,6 +17,7 @@ export const vehiclesApi = {
     query?: string,
     sortBy?: string,
     sortOrder?: "asc" | "desc",
+    searchColumns?: readonly string[],
   ): Promise<ApiResult<{ items: Vehicle[]; meta: vehiclesListResponse["meta"] }>> {
     const params = new URLSearchParams({
       page: String(page),
@@ -26,6 +27,9 @@ export const vehiclesApi = {
     if (sortBy && sortOrder) {
       params.set("sortBy", sortBy);
       params.set("sortOrder", sortOrder);
+    }
+    if (query && searchColumns) {
+      for (const column of searchColumns) params.append("searchColumns", column);
     }
 
     const { apiFetchText } = await import("@/lib/api-client");

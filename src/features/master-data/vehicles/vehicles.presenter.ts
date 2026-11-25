@@ -10,6 +10,9 @@ import { useBulkSelection } from "@/hooks/use-bulk-selection";
 import type { BulkSelection } from "@/hooks/use-bulk-selection";
 import { useTableSort } from "@/hooks/use-table-sort";
 import type { TableSort } from "@/hooks/use-table-sort";
+import { useColumnSearch } from "@/hooks/use-column-search";
+import type { ColumnSearch } from "@/hooks/use-column-search";
+import { VEHICLE_SEARCH_COLUMNS } from "./vehicles-impl/search-columns";
 import { useNotifications } from "@/contexts/notification-context";
 import { notifyImportError } from "@/lib/notification-helpers";
 
@@ -51,6 +54,7 @@ export type VehiclesPresenterReturn = {
   categories: { id: string; name: string }[];
   bulk: BulkSelection;
   sort: TableSort;
+  columnSearch: ColumnSearch;
   refetch: () => void;
 };
 
@@ -67,6 +71,7 @@ export function useVehiclesPresenter(): VehiclesPresenterReturn {
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const resetPage = useCallback(() => setPage(1), []);
   const sort = useTableSort(resetPage);
+  const columnSearch = useColumnSearch(VEHICLE_SEARCH_COLUMNS, resetPage);
 
   const [modalMode, setModalMode] = useState<"create" | "edit" | null>(null);
   const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
@@ -98,6 +103,7 @@ export function useVehiclesPresenter(): VehiclesPresenterReturn {
       debouncedQuery,
       sort.sortColumn ?? undefined,
       sort.sortDirection,
+      columnSearch.selected,
     );
 
     if (result.ok) {
@@ -107,7 +113,7 @@ export function useVehiclesPresenter(): VehiclesPresenterReturn {
       toast?.error(result.error?.message || "Gagal memuat daftar kendaraan");
     }
     setIsLoading(false);
-  }, [page, limit, debouncedQuery, sort.sortColumn, sort.sortDirection, toast]);
+  }, [page, limit, debouncedQuery, sort.sortColumn, sort.sortDirection, columnSearch.key, toast]);
 
   useEffect(() => {
     fetchList();
@@ -117,7 +123,7 @@ export function useVehiclesPresenter(): VehiclesPresenterReturn {
     rows: data,
     page,
     setPage,
-    resetKey: `${page}|${limit}|${debouncedQuery}|${sort.sortColumn}|${sort.sortDirection}`,
+    resetKey: `${page}|${limit}|${debouncedQuery}|${sort.sortColumn}|${sort.sortDirection}|${columnSearch.key}`,
     bulkDelete: vehiclesApi.bulkDelete,
     refetch: fetchList,
     itemLabel: "kendaraan",
@@ -285,6 +291,7 @@ export function useVehiclesPresenter(): VehiclesPresenterReturn {
     categories,
     bulk,
     sort,
+    columnSearch,
     refetch: fetchList,
   };
 }
