@@ -16,17 +16,17 @@ type DateRangeRowsProps = {
 /** One row per date range: a checkbox that switches the range on, then its from and to dates. */
 export function DateRangeRows({ ranges }: DateRangeRowsProps): JSX.Element {
   return (
-    <div className="flex flex-col gap-2 bg-gray-50 w-full lg:w-auto">
+    <div className="flex flex-col gap-3 bg-white w-full">
       {ranges.map(({ label, filter }) => (
         <div key={label} className="flex flex-col sm:flex-row sm:items-center gap-2">
-          <label className="flex items-center gap-2 text-sm font-medium text-gray-600 whitespace-nowrap sm:w-48">
+          <label className="flex items-center gap-2 text-sm font-medium text-gray-700 whitespace-nowrap sm:w-44 cursor-pointer select-none">
             <input
               type="checkbox"
               checked={filter.isActive}
               onChange={(e) => filter.setActive(e.target.checked)}
               className="h-4 w-4 rounded border-gray-300 accent-blue-600"
             />
-            {label}:
+            {label}
           </label>
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <div className="flex-1 sm:w-36">

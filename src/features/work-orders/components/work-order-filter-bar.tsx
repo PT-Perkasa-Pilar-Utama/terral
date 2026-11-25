@@ -5,7 +5,7 @@ import { Search, FilePlus } from "lucide-react";
 import { Input } from "@/components/input";
 import { LinkButton } from "@/components/button";
 import { AutocompleteField } from "@/components/forms/autocomplete-field";
-import { DateRangeRows } from "./date-range-rows";
+import { DateRangePopover } from "./date-range-popover";
 import type { DateRangeField } from "./date-range-rows";
 
 export type FilterBarProps = {
@@ -96,7 +96,7 @@ export default function FilterBar({
         )}
 
         {dateRanges ? (
-          <DateRangeRows ranges={dateRanges} />
+          <DateRangePopover ranges={dateRanges} />
         ) : (
           <div className="flex flex-col sm:flex-row sm:items-center gap-2 bg-gray-50 w-full lg:w-auto">
             <span className="font-medium text-sm text-gray-600 mr-1">Tanggal SPK:</span>
