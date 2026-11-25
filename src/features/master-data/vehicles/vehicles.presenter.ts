@@ -72,6 +72,7 @@ export function useVehiclesPresenter(): VehiclesPresenterReturn {
   const resetPage = useCallback(() => setPage(1), []);
   const sort = useTableSort(resetPage);
   const columnSearch = useColumnSearch(VEHICLE_SEARCH_COLUMNS, resetPage);
+  const searchColumns = columnSearch.selected;
 
   const [modalMode, setModalMode] = useState<"create" | "edit" | null>(null);
   const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
@@ -103,7 +104,7 @@ export function useVehiclesPresenter(): VehiclesPresenterReturn {
       debouncedQuery,
       sort.sortColumn ?? undefined,
       sort.sortDirection,
-      columnSearch.selected,
+      searchColumns,
     );
 
     if (result.ok) {
@@ -113,7 +114,7 @@ export function useVehiclesPresenter(): VehiclesPresenterReturn {
       toast?.error(result.error?.message || "Gagal memuat daftar kendaraan");
     }
     setIsLoading(false);
-  }, [page, limit, debouncedQuery, sort.sortColumn, sort.sortDirection, columnSearch.key, toast]);
+  }, [page, limit, debouncedQuery, sort.sortColumn, sort.sortDirection, searchColumns, toast]);
 
   useEffect(() => {
     fetchList();

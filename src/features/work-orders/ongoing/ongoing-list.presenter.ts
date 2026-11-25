@@ -99,7 +99,7 @@ export function useOngoingListPresenter(): OngoingListPresenterReturn {
     dateTo,
     sort.sortColumn,
     sort.sortDirection,
-    columnSearch.key,
+    columnSearch.selected,
   ]);
 
   useEffect(() => {

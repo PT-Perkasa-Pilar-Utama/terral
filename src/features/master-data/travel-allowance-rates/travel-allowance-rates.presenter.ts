@@ -70,6 +70,7 @@ export function useTravelAllowanceRatesPresenter(): TravelAllowanceRatesPresente
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const resetPage = useCallback(() => setPage(1), []);
   const columnSearch = useColumnSearch(TRAVEL_ALLOWANCE_RATE_SEARCH_COLUMNS, resetPage);
+  const searchColumns = columnSearch.selected;
 
   const [modalMode, setModalMode] = useState<"create" | "edit" | null>(null);
   const [editingRate, setEditingRate] = useState<TravelAllowanceRate | null>(null);
@@ -97,7 +98,7 @@ export function useTravelAllowanceRatesPresenter(): TravelAllowanceRatesPresente
       page,
       limit,
       debouncedQuery,
-      columnSearch.selected,
+      searchColumns,
     );
 
     if (result.ok) {
@@ -107,7 +108,7 @@ export function useTravelAllowanceRatesPresenter(): TravelAllowanceRatesPresente
       toast?.error(result.error?.message || "Gagal memuat daftar uang jalan");
     }
     setIsLoading(false);
-  }, [page, limit, debouncedQuery, columnSearch.key, toast]);
+  }, [page, limit, debouncedQuery, searchColumns, toast]);
 
   useEffect(() => {
     fetchList();
