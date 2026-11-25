@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from 'react';
-import type { JSX } from 'react';
+import { useEffect, useRef, useState } from "react";
+import type { JSX } from "react";
 import { Calendar, ChevronDown } from "lucide-react";
-import { DateRangeRows } from './date-range-rows';
-import type { DateRangeField } from './date-range-rows';
+import { DateRangeRows } from "./date-range-rows";
+import type { DateRangeField } from "./date-range-rows";
 
 type DateRangePopoverProps = {
   ranges: DateRangeField[];
