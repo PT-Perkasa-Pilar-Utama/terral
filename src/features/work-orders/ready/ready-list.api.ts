@@ -21,6 +21,8 @@ export const readyListApi = {
     sort?: string,
     order?: "asc" | "desc",
     searchColumns?: readonly string[],
+    submittedFrom?: string,
+    submittedTo?: string,
   ): Promise<ApiResult<ReadyListResult>> {
     const params = new URLSearchParams({
       status: "ready_to_process",
@@ -31,6 +33,8 @@ export const readyListApi = {
     if (query) params.set("q", query);
     if (dateFrom) params.set("order_date_from", dateFrom);
     if (dateTo) params.set("order_date_to", dateTo);
+    if (submittedFrom) params.set("submitted_from", submittedFrom);
+    if (submittedTo) params.set("submitted_to", submittedTo);
     if (sort && order) {
       params.set("sort", sort);
       params.set("order", order);

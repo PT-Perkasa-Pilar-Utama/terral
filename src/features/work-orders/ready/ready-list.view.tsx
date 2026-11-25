@@ -21,10 +21,8 @@ export default function ReadyListView(): JSX.Element {
     setLimit,
     searchQuery,
     setSearchQuery,
-    dateFrom,
-    setDateFrom,
-    dateTo,
-    setDateTo,
+    orderDate,
+    submittedDate,
     userRole,
     sort,
     columnSearch,
@@ -44,10 +42,10 @@ export default function ReadyListView(): JSX.Element {
         <FilterBar
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
-          dateFrom={dateFrom}
-          setDateFrom={setDateFrom}
-          dateTo={dateTo}
-          setDateTo={setDateTo}
+          dateRanges={[
+            { label: "Tanggal SPK", filter: orderDate },
+            { label: "Tanggal Selesai", filter: submittedDate },
+          ]}
           showCreateButton={showCreateButton}
           searchScope={<SearchColumnsPicker columnSearch={columnSearch} />}
         />
