@@ -1,5 +1,5 @@
 import { describe, it, expect } from "bun:test";
-import { toggleColumn } from "@/lib/column-search";
+import { orderColumns, toggleColumn } from "@/lib/column-search";
 import type { SearchColumnOption } from "@/lib/column-search";
 
 const OPTIONS: SearchColumnOption[] = [
@@ -8,6 +8,16 @@ const OPTIONS: SearchColumnOption[] = [
   { key: "category", label: "Kategori" },
 ];
 const ALL = ["code", "name", "category"];
+
+describe("orderColumns", () => {
+  it("keeps the option order", () => {
+    expect(orderColumns(["category", "code"], OPTIONS)).toEqual(["code", "category"]);
+  });
+
+  it("drops keys that are not options", () => {
+    expect(orderColumns(["name", "unknown"], OPTIONS)).toEqual(["name"]);
+  });
+});
 
 describe("toggleColumn", () => {
   it("unticks a selected column", () => {
@@ -18,7 +28,7 @@ describe("toggleColumn", () => {
     expect(toggleColumn(["code", "category"], OPTIONS, "name")).toEqual(ALL);
   });
 
-  it("refuses to untick the last column", () => {
-    expect(toggleColumn(["name"], OPTIONS, "name")).toEqual(["name"]);
+  it("allows an empty draft (applying it is refused by the hook)", () => {
+    expect(toggleColumn(["name"], OPTIONS, "name")).toEqual([]);
   });
 });
