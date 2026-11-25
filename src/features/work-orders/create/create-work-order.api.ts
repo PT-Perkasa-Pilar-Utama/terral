@@ -64,6 +64,9 @@ export const createWorkOrderApi = {
 // so the voucher PDF waits briefly after the SPK PDF.
 const SECOND_DOWNLOAD_DELAY_MS = 300;
 
+export const PDF_DOWNLOAD_FAILED_MESSAGE =
+  "SPK berhasil dibuat, namun gagal mengunduh PDF. Anda dapat mencetak dari daftar Ongoing.";
+
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }

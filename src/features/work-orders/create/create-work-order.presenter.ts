@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import type { UseFormReturn } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -10,7 +11,11 @@ import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { createWorkOrderRequestSchema } from "@/modules/work-orders/create/create.schema";
 import type { CreateWorkOrderRequest } from "@/modules/work-orders/create/create.schema";
-import { createWorkOrderApi } from "./create-work-order.api";
+import {
+  createWorkOrderApi,
+  downloadCreatedWorkOrderFiles,
+  PDF_DOWNLOAD_FAILED_MESSAGE,
+} from "./create-work-order.api";
 import { buildDefaults, initialValues } from "./create-work-order.defaults";
 
 export function useCreateWorkOrderPresenter(): {
@@ -38,6 +43,7 @@ export function useCreateWorkOrderPresenter(): {
 } {
   const { user } = useAuth();
   const { toast } = useToast();
+  const router = useRouter();
 
   const draftKey = `terral:draft:work-orders:create:${user?.id}`;
   const labelsDraftKey = `terral:draft:work-orders:create-labels:${user?.id}`;
@@ -210,7 +216,16 @@ export function useCreateWorkOrderPresenter(): {
       clearDraft(draftKey);
       clearDraft(labelsDraftKey);
       setSentOnce(true);
-      toast.success("SPK berhasil dikirim");
+
+      const downloaded = await downloadCreatedWorkOrderFiles(
+        result.data.id,
+        result.data.work_order_number,
+        result.data.order_date,
+        result.data.primary_voucher_id || null,
+      );
+      if (downloaded) toast.success("SPK berhasil dikirim");
+      else toast.error(PDF_DOWNLOAD_FAILED_MESSAGE);
+      router.push("/work-orders/ongoing");
     } catch {
       toast.error("Terjadi kesalahan saat mengirim SPK");
     } finally {
