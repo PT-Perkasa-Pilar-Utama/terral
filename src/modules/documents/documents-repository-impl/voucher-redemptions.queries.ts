@@ -1,8 +1,21 @@
 import { db } from "@/db/client";
 import { vouchers, voucherRedemptions, workOrders, drivers, users } from "@/db/schema";
+import type { SQL } from "drizzle-orm";
 import { eq, and, or, ilike, gte, lte, count, sum, inArray, desc, sql } from "drizzle-orm";
 import { stripDeletedSuffix, tokenizeSearch } from "@/lib/utils";
 import type { Tx } from "./voucher-redeem.queries";
+
+export type VoucherRedemptionDateField = "issued_at" | "redeemed_at";
+
+const UTC_DAY_START_SUFFIX = "T00:00:00.000Z";
+const UTC_DAY_END_SUFFIX = "T23:59:59.999Z";
+
+export type GlobalVoucherRedemptionFilterParams = {
+  q?: string | null | undefined;
+  dateFrom?: string | null | undefined;
+  dateTo?: string | null | undefined;
+  dateField?: VoucherRedemptionDateField | null | undefined;
+};
 
 export type GlobalRedemptionRow = {
   id: string;
@@ -17,18 +30,14 @@ export type GlobalRedemptionRow = {
   redeemedByName: string | null;
 };
 
-export async function findGlobalVoucherRedemptions(
-  params: {
-    q?: string | null;
-    dateFrom?: string | null;
-    dateTo?: string | null;
-    limit: number;
-    offset: number;
-  },
-  tx?: Tx,
-): Promise<GlobalRedemptionRow[]> {
-  const client = tx ?? db;
-  const conditions = [eq(vouchers.status, "redeemed")];
+/**
+ * Build the shared WHERE clause for `findGlobalVoucherRedemptions` and
+ * `countAndSumGlobalVoucherRedemptions` so list rows and aggregate totals never drift.
+ */
+export function buildGlobalVoucherRedemptionWhere(
+  params: GlobalVoucherRedemptionFilterParams,
+): SQL {
+  const conditions: SQL[] = [eq(vouchers.status, "redeemed")];
 
   if (params.q) {
     const strippedQ = params.q.replace(/^(VCH|V)-/i, "");
@@ -45,13 +54,28 @@ export async function findGlobalVoucherRedemptions(
     }
   }
 
+  const dateColumn = params.dateField === "issued_at" ? vouchers.issuedAt : vouchers.redeemedAt;
+
   if (params.dateFrom) {
-    conditions.push(gte(vouchers.redeemedAt, new Date(`${params.dateFrom}T00:00:00.000Z`)));
+    conditions.push(gte(dateColumn, new Date(`${params.dateFrom}${UTC_DAY_START_SUFFIX}`)));
   }
 
   if (params.dateTo) {
-    conditions.push(lte(vouchers.redeemedAt, new Date(`${params.dateTo}T23:59:59.999Z`)));
+    conditions.push(lte(dateColumn, new Date(`${params.dateTo}${UTC_DAY_END_SUFFIX}`)));
   }
+
+  return and(...conditions) ?? eq(vouchers.status, "redeemed");
+}
+
+export async function findGlobalVoucherRedemptions(
+  params: GlobalVoucherRedemptionFilterParams & {
+    limit: number;
+    offset: number;
+  },
+  tx?: Tx,
+): Promise<GlobalRedemptionRow[]> {
+  const client = tx ?? db;
+  const whereClause = buildGlobalVoucherRedemptionWhere(params);
 
   const rows = await client
     .select({
@@ -71,7 +95,7 @@ export async function findGlobalVoucherRedemptions(
     .innerJoin(drivers, eq(sql`coalesce(${vouchers.driverId}, ${workOrders.driverId})`, drivers.id))
     .leftJoin(voucherRedemptions, eq(voucherRedemptions.voucherId, vouchers.id))
     .leftJoin(users, eq(voucherRedemptions.redeemedBy, users.id))
-    .where(and(...conditions))
+    .where(whereClause)
     .orderBy(desc(vouchers.redeemedAt))
     .limit(params.limit)
     .offset(params.offset);
@@ -91,38 +115,11 @@ export async function findGlobalVoucherRedemptions(
 }
 
 export async function countAndSumGlobalVoucherRedemptions(
-  params: {
-    q?: string | null;
-    dateFrom?: string | null;
-    dateTo?: string | null;
-  },
+  params: GlobalVoucherRedemptionFilterParams,
   tx?: Tx,
 ): Promise<{ count: number; sum: number }> {
   const client = tx ?? db;
-  const conditions = [eq(vouchers.status, "redeemed")];
-
-  if (params.q) {
-    const strippedQ = params.q.replace(/^(VCH|V)-/i, "");
-    const tokens = tokenizeSearch(strippedQ);
-    if (tokens.length > 0) {
-      const tokenCond = and(
-        ...tokens.map((t) =>
-          or(ilike(workOrders.workOrderNumber, `%${t}%`), ilike(drivers.name, `%${t}%`)),
-        ),
-      );
-      if (tokenCond) {
-        conditions.push(tokenCond);
-      }
-    }
-  }
-
-  if (params.dateFrom) {
-    conditions.push(gte(vouchers.redeemedAt, new Date(`${params.dateFrom}T00:00:00.000Z`)));
-  }
-
-  if (params.dateTo) {
-    conditions.push(lte(vouchers.redeemedAt, new Date(`${params.dateTo}T23:59:59.999Z`)));
-  }
+  const whereClause = buildGlobalVoucherRedemptionWhere(params);
 
   const [res] = await client
     .select({
@@ -132,7 +129,7 @@ export async function countAndSumGlobalVoucherRedemptions(
     .from(vouchers)
     .innerJoin(workOrders, eq(vouchers.workOrderId, workOrders.id))
     .innerJoin(drivers, eq(sql`coalesce(${vouchers.driverId}, ${workOrders.driverId})`, drivers.id))
-    .where(and(...conditions));
+    .where(whereClause);
 
   return {
     count: res?.count ?? 0,
