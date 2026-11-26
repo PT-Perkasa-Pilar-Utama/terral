@@ -14,8 +14,10 @@ import type { CreateWorkOrderRequest } from "@/modules/work-orders/create/create
 import {
   createWorkOrderApi,
   downloadCreatedWorkOrderFiles,
+  openPrintTabs,
   PDF_DOWNLOAD_FAILED_MESSAGE,
 } from "./create-work-order.api";
+import type { CreatedWorkOrderFiles } from "./create-work-order.api";
 import { buildDefaults, initialValues } from "./create-work-order.defaults";
 
 export function useCreateWorkOrderPresenter(): {
@@ -25,7 +27,7 @@ export function useCreateWorkOrderPresenter(): {
   isMounted: boolean;
   handleSave: (e?: React.BaseSyntheticEvent) => Promise<void>;
   handleSend: (e?: React.BaseSyntheticEvent) => Promise<void>;
-  handlePrint: () => void;
+  handlePrint: () => Promise<void>;
   handleClear: () => void;
   formKey: number;
   canSave: boolean;
@@ -74,11 +76,11 @@ export function useCreateWorkOrderPresenter(): {
 
   const [savedOnce, setSavedOnce] = useState(false);
   const [sentOnce, setSentOnce] = useState(false);
-  const [createdWorkOrderId, setCreatedWorkOrderId] = useState<string | null>(null);
-  const [createdVoucherId, setCreatedVoucherId] = useState<string | null>(null);
+  const [created, setCreated] = useState<CreatedWorkOrderFiles | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hasPrinted, setHasPrinted] = useState(false);
+  const isPrintingRef = useRef(false);
   // Bumped by handleClear to remount the form fields (see handleClear).
   const [formKey, setFormKey] = useState(0);
 
@@ -210,22 +212,17 @@ export function useCreateWorkOrderPresenter(): {
         });
         return;
       }
-      setCreatedWorkOrderId(result.data.id);
-      setCreatedVoucherId(result.data.primary_voucher_id || null);
+      setCreated({
+        workOrderId: result.data.id,
+        workOrderNumber: result.data.work_order_number,
+        orderDate: result.data.order_date,
+        primaryVoucherId: result.data.primary_voucher_id || null,
+      });
 
       clearDraft(draftKey);
       clearDraft(labelsDraftKey);
       setSentOnce(true);
-
-      const downloaded = await downloadCreatedWorkOrderFiles(
-        result.data.id,
-        result.data.work_order_number,
-        result.data.order_date,
-        result.data.primary_voucher_id || null,
-      );
-      if (downloaded) toast.success("SPK berhasil dikirim");
-      else toast.error(PDF_DOWNLOAD_FAILED_MESSAGE);
-      router.push("/work-orders/ongoing");
+      toast.success("SPK berhasil dikirim");
     } catch {
       toast.error("Terjadi kesalahan saat mengirim SPK");
     } finally {
@@ -233,18 +230,17 @@ export function useCreateWorkOrderPresenter(): {
     }
   });
 
-  const handlePrint = () => {
+  // Cetak opens the print tabs, then this tab downloads the PDFs and returns to Ongoing.
+  const handlePrint = async (): Promise<void> => {
+    if (!created || isPrintingRef.current) return;
+    isPrintingRef.current = true;
     setHasPrinted(true);
 
-    if (createdWorkOrderId) {
-      window.open(`/print/work-orders/${createdWorkOrderId}`, "_blank");
+    openPrintTabs(created);
+    if (!(await downloadCreatedWorkOrderFiles(created))) {
+      toast.error(PDF_DOWNLOAD_FAILED_MESSAGE);
     }
-
-    if (createdVoucherId) {
-      setTimeout(() => {
-        window.open(`/print/vouchers/${createdVoucherId}`, "_blank");
-      }, 100);
-    }
+    router.push("/work-orders/ongoing");
   };
 
   // Clear drops both draft keys, the in-memory autocomplete labels, and resets

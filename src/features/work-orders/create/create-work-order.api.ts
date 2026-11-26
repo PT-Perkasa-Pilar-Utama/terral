@@ -60,6 +60,30 @@ export const createWorkOrderApi = {
   },
 };
 
+/** What is needed after a successful create to print and download the SPK and its voucher. */
+export type CreatedWorkOrderFiles = {
+  workOrderId: string;
+  workOrderNumber: string;
+  orderDate: string;
+  primaryVoucherId: string | null;
+};
+
+const VOUCHER_TAB_DELAY_MS = 100;
+
+/**
+ * Opens the print view of the SPK and, when there is one, of its voucher in new tabs.
+ * Call it synchronously from the click handler so the browser does not block the popups.
+ */
+export function openPrintTabs({ workOrderId, primaryVoucherId }: CreatedWorkOrderFiles): void {
+  window.open(`/print/work-orders/${workOrderId}`, "_blank");
+  if (primaryVoucherId) {
+    setTimeout(
+      () => window.open(`/print/vouchers/${primaryVoucherId}`, "_blank"),
+      VOUCHER_TAB_DELAY_MS,
+    );
+  }
+}
+
 // A second download fired in the same tick is dropped or prompted by browsers,
 // so the voucher PDF waits briefly after the SPK PDF.
 const SECOND_DOWNLOAD_DELAY_MS = 300;
@@ -76,12 +100,12 @@ function sleep(ms: number): Promise<void> {
  * Resolves true only if every requested file was downloaded. Never throws, so a failed
  * PDF cannot block the caller from navigating on.
  */
-export async function downloadCreatedWorkOrderFiles(
-  workOrderId: string,
-  workOrderNumber: string,
-  dateStr: string,
-  primaryVoucherId: string | null,
-): Promise<boolean> {
+export async function downloadCreatedWorkOrderFiles({
+  workOrderId,
+  workOrderNumber,
+  orderDate: dateStr,
+  primaryVoucherId,
+}: CreatedWorkOrderFiles): Promise<boolean> {
   try {
     const [spk, voucher] = await Promise.all([
       createWorkOrderApi.getWorkOrderPdf(workOrderId),
