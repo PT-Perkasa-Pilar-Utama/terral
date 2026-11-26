@@ -2,7 +2,7 @@ import { db } from "@/db/client";
 import { vehicles, drivers, workOrders, travelAllowanceRates } from "@/db/schema";
 import type { users } from "@/db/schema";
 import type { TravelAllowanceRateRow } from "@/db/schema";
-import { eq, and, ilike, count, isNull, sql } from "drizzle-orm";
+import { eq, and, or, ilike, count, isNull, sql } from "drizzle-orm";
 import { tokenizeSearch } from "@/lib/utils";
 
 export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -100,7 +100,9 @@ export async function findAvailableDrivers(params: {
   const conditions = [eq(drivers.isActive, params.isActive)];
   const tokens = tokenizeSearch(params.q);
   if (tokens.length > 0) {
-    const tokenCond = and(...tokens.map((t) => ilike(drivers.name, `%${t}%`)));
+    const tokenCond = and(
+      ...tokens.map((t) => or(ilike(drivers.code, `%${t}%`), ilike(drivers.name, `%${t}%`))),
+    );
     if (tokenCond) conditions.push(tokenCond);
   }
 

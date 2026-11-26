@@ -1,7 +1,7 @@
 import { db } from "@/db/client";
 import { drivers, workOrders } from "@/db/schema";
 import type { DriverRow } from "@/db/schema";
-import { eq, and, ilike, count, getTableColumns, isNull, desc, asc } from "drizzle-orm";
+import { eq, and, or, ilike, count, getTableColumns, isNull, desc, asc } from "drizzle-orm";
 import type { QueryClient, Tx } from "../master-data.repository";
 import { tokenizeSearch } from "@/lib/utils";
 
@@ -22,7 +22,9 @@ export async function findDrivers(
 
   const tokens = tokenizeSearch(params.q);
   if (tokens.length > 0) {
-    const tokenCond = and(...tokens.map((t) => ilike(drivers.name, `%${t}%`)));
+    const tokenCond = and(
+      ...tokens.map((t) => or(ilike(drivers.code, `%${t}%`), ilike(drivers.name, `%${t}%`))),
+    );
     if (tokenCond) conditions.push(tokenCond);
   }
 
