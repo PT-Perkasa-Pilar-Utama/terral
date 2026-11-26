@@ -1,12 +1,20 @@
 /* eslint-disable unicorn/no-thenable */
 import { describe, it, expect, beforeEach, mock } from "bun:test";
+import type { SQL } from "drizzle-orm";
+import { PgDialect } from "drizzle-orm/pg-core";
+
+const pgDialect = new PgDialect();
+const capturedWhereClauses: Array<SQL | undefined> = [];
 
 // ── Drizzle Mock Chain Builder ──────────────────────────────────────────
 function createDrizzleMock(resolveValue: unknown) {
   const chain = {
     from: () => chain,
     leftJoin: () => chain,
-    where: () => chain,
+    where: (cond?: SQL) => {
+      capturedWhereClauses.push(cond);
+      return chain;
+    },
     orderBy: () => chain,
     limit: () => chain,
     offset: () => chain,
@@ -46,6 +54,7 @@ const { locationsListService } = await import("./locations-list.service");
 describe("locationsListService", () => {
   beforeEach(() => {
     mockSelect.mockClear();
+    capturedWhereClauses.length = 0;
     mockCountValue = 1;
     mockRowsValue = [];
   });
@@ -88,5 +97,45 @@ describe("locationsListService", () => {
       limit: 20,
       total: 4,
     });
+  });
+
+  it("matches tokenized search against both locations.code and locations.name", async () => {
+    mockRowsValue = [MOCK_DB_ROW];
+
+    await locationsListService({
+      q: "CIAN tambang",
+      isActive: true,
+      page: 1,
+      limit: 20,
+      type: "origin,bidirectional",
+    });
+
+    const whereCond = capturedWhereClauses[0];
+    expect(whereCond).toBeDefined();
+    if (!whereCond) throw new Error("Expected where condition");
+
+    const compiled = pgDialect.sqlToQuery(whereCond);
+    expect(compiled.sql).toContain('"locations"."code" ilike');
+    expect(compiled.sql).toContain('"locations"."name" ilike');
+    expect(compiled.params).toContain("%cian%");
+    expect(compiled.params).toContain("%tambang%");
+  });
+
+  it("skips ilike search predicate when q is whitespace-only", async () => {
+    mockRowsValue = [MOCK_DB_ROW];
+
+    await locationsListService({
+      q: "   ",
+      isActive: true,
+      page: 1,
+      limit: 20,
+    });
+
+    const whereCond = capturedWhereClauses[0];
+    expect(whereCond).toBeDefined();
+    if (!whereCond) throw new Error("Expected where condition");
+
+    const compiled = pgDialect.sqlToQuery(whereCond);
+    expect(compiled.sql).not.toContain("ilike");
   });
 });
