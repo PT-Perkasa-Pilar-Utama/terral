@@ -75,7 +75,7 @@ export function DateRangePopover({ ranges }: DateRangePopoverProps): JSX.Element
         <div
           role="dialog"
           aria-label="Filter Rentang Tanggal"
-          className="absolute left-0 top-full z-30 mt-2 w-[calc(100vw-2rem)] sm:w-max rounded-lg border border-gray-200 bg-white p-4 shadow-lg"
+          className="absolute left-0 top-full z-30 mt-2 w-[min(calc(100vw-2rem),22rem)] sm:w-max rounded-lg border border-gray-200 bg-white p-4 shadow-lg"
         >
           <div className="mb-3 flex items-center justify-between gap-6 border-b border-gray-100 pb-2">
             <span className="whitespace-nowrap text-xs font-semibold uppercase tracking-wide text-gray-500">

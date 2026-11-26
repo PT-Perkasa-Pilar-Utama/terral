@@ -28,8 +28,8 @@ export function DateRangeRows({ ranges }: DateRangeRowsProps): JSX.Element {
             />
             {label}
           </label>
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <div className="flex-1 sm:w-36">
+          <div className="flex items-center gap-2 w-full sm:w-auto min-w-0">
+            <div className="flex-1 min-w-0 sm:w-36">
               <Input
                 type="date"
                 aria-label={`${label} dari`}
@@ -40,7 +40,7 @@ export function DateRangeRows({ ranges }: DateRangeRowsProps): JSX.Element {
               />
             </div>
             <span className="text-gray-400 shrink-0">-</span>
-            <div className="flex-1 sm:w-36">
+            <div className="flex-1 min-w-0 sm:w-36">
               <Input
                 type="date"
                 aria-label={`${label} sampai`}
