@@ -8,7 +8,6 @@ import type { Category, CategoryCreate } from "@/modules/master-data/master-data
 import { useMasterDataError } from "@/hooks/use-master-data-error";
 import { useBulkSelection } from "@/hooks/use-bulk-selection";
 import type { BulkSelection } from "@/hooks/use-bulk-selection";
-import { CATEGORY_TYPE_LABELS } from "@terral/shared";
 import { useNotifications } from "@/contexts/notification-context";
 import { notifyImportError } from "@/lib/notification-helpers";
 
@@ -82,24 +81,14 @@ export function useCategoriesPresenter(): CategoriesPresenterReturn {
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  // Fetch list
+  // Fetch list (delegates per-word search to backend GET /master-data/categories?q=...)
   const fetchList = useCallback(async () => {
     setIsLoading(true);
-    const result = await categoriesApi.list();
+    const trimmedQuery = debouncedQuery.trim();
+    const result = await categoriesApi.list(trimmedQuery ? { q: trimmedQuery } : undefined);
 
     if (result.ok) {
-      let filteredData = result.data.data;
-
-      if (debouncedQuery) {
-        const queryLower = debouncedQuery.toLowerCase();
-        filteredData = filteredData.filter(
-          (c) =>
-            c.name.toLowerCase().includes(queryLower) ||
-            (CATEGORY_TYPE_LABELS[c.type] &&
-              CATEGORY_TYPE_LABELS[c.type].toLowerCase().includes(queryLower)),
-        );
-      }
-
+      const filteredData = result.data.data;
       const total = filteredData.length;
       const startIndex = (page - 1) * limit;
       const paginatedData = filteredData.slice(startIndex, startIndex + limit);

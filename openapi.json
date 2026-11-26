@@ -1185,6 +1185,9 @@
         "properties": {
           "type": {
             "type": "string"
+          },
+          "q": {
+            "type": "string"
           }
         }
       },
@@ -10497,12 +10500,29 @@
     "/v1/master-data/categories": {
       "get": {
         "operationId": "get-v1-master-data-categories",
-        "summary": "Manajemen Kategori — list categories filtered by type",
+        "summary": "Manajemen Kategori — list categories filtered by type and search query",
         "description": "",
         "tags": [
           "master-data"
         ],
-        "parameters": [],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "security": [
           {
             "BearerAuth": []
