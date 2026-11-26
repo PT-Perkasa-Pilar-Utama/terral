@@ -3,6 +3,7 @@ import { categorySchema } from "../master-data.schema";
 
 export const categoriesListQuerySchema = z.object({
   type: z.string().optional(),
+  q: z.string().optional(),
 });
 export type CategoriesListQuery = z.infer<typeof categoriesListQuerySchema>;
 

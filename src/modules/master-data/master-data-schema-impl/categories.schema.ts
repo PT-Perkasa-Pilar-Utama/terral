@@ -26,8 +26,3 @@ export const categoryPatchSchema = categoryCreateSchema
     message: "Payload pembaruan tidak boleh kosong",
   });
 export type CategoryPatch = z.infer<typeof categoryPatchSchema>;
-
-export const categoriesListQuerySchema = z.object({
-  type: z.string().optional(),
-});
-export type CategoriesListQuery = z.infer<typeof categoriesListQuerySchema>;

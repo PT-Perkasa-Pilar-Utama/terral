@@ -9,15 +9,19 @@ import { categoriesListResponseSchema } from "@/modules/master-data/categories-l
 
 export const categoriesApi = {
   async list(params?: {
-    type?: string;
+    type?: string | undefined;
+    q?: string | undefined;
   }): Promise<
     ApiResult<{ data: Category[]; meta: { page: number; limit: number; total: number } }>
   > {
     const searchParams = new URLSearchParams();
     if (params?.type) searchParams.set("type", params.type);
+    if (params?.q) searchParams.set("q", params.q);
 
     const { apiFetchText } = await import("@/lib/api-client");
-    const res = await apiFetchText(`/master-data/categories?${searchParams.toString()}`);
+    const queryString = searchParams.toString();
+    const url = queryString ? `/master-data/categories?${queryString}` : "/master-data/categories";
+    const res = await apiFetchText(url);
     if (!res.ok) return res;
 
     try {
