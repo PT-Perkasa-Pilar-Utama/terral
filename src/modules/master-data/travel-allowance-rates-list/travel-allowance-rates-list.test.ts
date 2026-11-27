@@ -165,8 +165,13 @@ describe("travelAllowanceRatesListService", () => {
       expect(valid.data.searchColumns).toEqual(["origin_location", "category"]);
     }
 
-    const invalid = travelAllowanceRatesListQuerySchema.safeParse({
+    const amount = travelAllowanceRatesListQuerySchema.safeParse({
       searchColumns: ["amount"],
+    });
+    expect(amount.success).toBe(true);
+
+    const invalid = travelAllowanceRatesListQuerySchema.safeParse({
+      searchColumns: ["not_a_column"],
     });
     expect(invalid.success).toBe(false);
   });

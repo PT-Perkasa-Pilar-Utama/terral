@@ -1,7 +1,7 @@
 import { db } from "@/db/client";
 import { travelAllowanceRates, locations, categories } from "@/db/schema";
 import type { TravelAllowanceRateRow } from "@/db/schema";
-import { eq, and, ilike, count, aliasedTable } from "drizzle-orm";
+import { eq, and, ilike, count, aliasedTable, sql } from "drizzle-orm";
 import type { QueryClient, Tx } from "../master-data.repository";
 import { buildScopedTokenSearch } from "@/lib/search-columns";
 import type { TravelAllowanceSearchColumn } from "../travel-allowance-rates-list/travel-allowance-rates-list.schema";
@@ -76,6 +76,15 @@ export async function findTravelAllowanceRatesList(
       origin_location: (t) => ilike(originLocations.name, `%${t}%`),
       destination_location: (t) => ilike(destinationLocations.name, `%${t}%`),
       category: (t) => ilike(categories.name, `%${t}%`),
+      // Match the whole-rupiah part against the digits typed ("150.000" and "150000" are
+      // equal). A token without digits must match nothing: an empty digit string would turn
+      // `ilike '%%'` into a match for every row and defeat the whole search.
+      amount: (t) => {
+        const digits = t.replace(/\D/g, "");
+        return digits
+          ? ilike(sql`trunc(${travelAllowanceRates.amount})::bigint::text`, `%${digits}%`)
+          : sql`false`;
+      },
     },
     TRAVEL_ALLOWANCE_SEARCH_COLUMNS,
     params.searchColumns,
