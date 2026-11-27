@@ -1,12 +1,21 @@
 import { z } from "@/lib/zod";
 import { vehicleSchema } from "../master-data.schema";
 
-export const VEHICLES_SEARCH_COLUMNS = ["plate_number", "category", "supplier", "volume"] as const;
+export const VEHICLES_SEARCH_COLUMNS = [
+  "plate_number",
+  "length",
+  "width",
+  "height",
+  "volume",
+  "category",
+  "vehicle_type",
+  "supplier",
+] as const;
 export type VehicleSearchColumn = (typeof VEHICLES_SEARCH_COLUMNS)[number];
 
 export const vehiclesListQuerySchema = z.object({
   q: z.string().optional().default(""),
-  searchColumns: z.array(z.enum(["plate_number", "category", "supplier", "volume"])).optional(),
+  searchColumns: z.array(z.enum(VEHICLES_SEARCH_COLUMNS)).optional(),
   is_active: z
     .string()
     .optional()
