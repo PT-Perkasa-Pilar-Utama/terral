@@ -99,11 +99,11 @@ describe("locationsListService", () => {
     });
   });
 
-  it("matches tokenized search against both locations.code and locations.name", async () => {
+  it("matches tokenized search against locations.name only", async () => {
     mockRowsValue = [MOCK_DB_ROW];
 
     await locationsListService({
-      q: "CIAN tambang",
+      q: "cianjur tambang",
       isActive: true,
       page: 1,
       limit: 20,
@@ -115,9 +115,9 @@ describe("locationsListService", () => {
     if (!whereCond) throw new Error("Expected where condition");
 
     const compiled = pgDialect.sqlToQuery(whereCond);
-    expect(compiled.sql).toContain('"locations"."code" ilike');
     expect(compiled.sql).toContain('"locations"."name" ilike');
-    expect(compiled.params).toContain("%cian%");
+    expect(compiled.sql).not.toContain('"locations"."code"');
+    expect(compiled.params).toContain("%cianjur%");
     expect(compiled.params).toContain("%tambang%");
   });
 
