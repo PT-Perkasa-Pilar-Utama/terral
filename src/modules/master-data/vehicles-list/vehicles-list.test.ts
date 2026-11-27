@@ -163,6 +163,72 @@ describe("vehiclesListService", () => {
     expect(mockGetCached).toHaveBeenCalledWith("mdcache:vehicles:25.5:true:1:20:false::::volume");
   });
 
+  it("searches the dimension columns and vehicle type by default", async () => {
+    mockRowsValue = [MOCK_DB_ROW];
+
+    await vehiclesListService({
+      q: "170",
+      isActive: true,
+      page: 1,
+      limit: 20,
+    });
+
+    const whereCond = capturedWhereClauses[0];
+    expect(whereCond).toBeDefined();
+    if (!whereCond) throw new Error("Expected where condition");
+    const compiled = pgDialect.sqlToQuery(whereCond);
+    expect(compiled.sql).toContain('"vehicles"."length"::text ilike');
+    expect(compiled.sql).toContain('"vehicles"."width"::text ilike');
+    expect(compiled.sql).toContain('"vehicles"."height"::text ilike');
+    expect(compiled.sql).toContain('"vehicles"."vehicle_type" ilike');
+  });
+
+  it("narrows the search to the selected dimension columns only", async () => {
+    mockRowsValue = [MOCK_DB_ROW];
+
+    await vehiclesListService({
+      q: "640",
+      searchColumns: ["length", "width", "height"],
+      isActive: true,
+      page: 1,
+      limit: 20,
+    });
+
+    const whereCond = capturedWhereClauses[0];
+    expect(whereCond).toBeDefined();
+    if (!whereCond) throw new Error("Expected where condition");
+    const compiled = pgDialect.sqlToQuery(whereCond);
+    expect(compiled.sql).toContain('"vehicles"."length"::text ilike');
+    expect(compiled.sql).toContain('"vehicles"."width"::text ilike');
+    expect(compiled.sql).toContain('"vehicles"."height"::text ilike');
+    expect(compiled.sql).not.toContain('"vehicles"."vehicle_type" ilike');
+    expect(compiled.sql).not.toContain('"vehicles"."volume"::text ilike');
+    expect(compiled.sql).not.toContain('"categories"."name" ilike');
+  });
+
+  it("searches vehicle type alone and keeps the cache key canonical", async () => {
+    mockRowsValue = [MOCK_DB_ROW];
+
+    await vehiclesListService({
+      q: "internal",
+      searchColumns: ["vehicle_type", "length"],
+      isActive: true,
+      page: 1,
+      limit: 20,
+    });
+
+    const whereCond = capturedWhereClauses[0];
+    expect(whereCond).toBeDefined();
+    if (!whereCond) throw new Error("Expected where condition");
+    const compiled = pgDialect.sqlToQuery(whereCond);
+    expect(compiled.sql).toContain('"vehicles"."vehicle_type" ilike');
+    expect(compiled.sql).toContain('"vehicles"."length"::text ilike');
+    expect(compiled.sql).not.toContain('"vehicles"."width"::text ilike');
+    expect(mockGetCached).toHaveBeenCalledWith(
+      "mdcache:vehicles:internal:true:1:20:false::::length,vehicle_type",
+    );
+  });
+
   it("validates searchColumns whitelist in schema and rejects unknown keys", () => {
     const valid = vehiclesListQuerySchema.safeParse({
       searchColumns: ["plate_number", "supplier"],
