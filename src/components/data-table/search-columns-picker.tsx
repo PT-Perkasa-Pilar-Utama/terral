@@ -21,7 +21,12 @@ export function SearchColumnsPicker({ columnSearch }: SearchColumnsPickerProps):
   const { options, selected, apply } = columnSearch;
   const [isOpen, setIsOpen] = useState(false);
   const [draft, setDraft] = useState<string[]>(selected);
-  const [position, setPosition] = useState({ top: 0, left: 0, width: FALLBACK_POPOVER_WIDTH });
+  const [position, setPosition] = useState({
+    top: 0,
+    left: 0,
+    width: FALLBACK_POPOVER_WIDTH,
+    maxHeight: 400,
+  });
   const buttonRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
 
@@ -45,14 +50,19 @@ export function SearchColumnsPicker({ columnSearch }: SearchColumnsPickerProps):
       if (event.key === "Escape") close();
     }
 
+    function handleScroll(event: Event): void {
+      if (event.target instanceof Node && popoverRef.current?.contains(event.target)) return;
+      close();
+    }
+
     document.addEventListener("mousedown", handleMouseDown);
     document.addEventListener("keydown", handleKeyDown);
-    window.addEventListener("scroll", close, true);
+    window.addEventListener("scroll", handleScroll, true);
     window.addEventListener("resize", close);
     return () => {
       document.removeEventListener("mousedown", handleMouseDown);
       document.removeEventListener("keydown", handleKeyDown);
-      window.removeEventListener("scroll", close, true);
+      window.removeEventListener("scroll", handleScroll, true);
       window.removeEventListener("resize", close);
     };
   }, [isOpen]);
@@ -77,7 +87,9 @@ export function SearchColumnsPicker({ columnSearch }: SearchColumnsPickerProps):
       Math.max(VIEWPORT_MARGIN, anchorRect.left),
       window.innerWidth - width - VIEWPORT_MARGIN,
     );
-    setPosition({ top: buttonRect.bottom + 8, left, width });
+    // Short viewports: cap the height to the room below the button and scroll inside.
+    const maxHeight = Math.max(220, window.innerHeight - buttonRect.bottom - 8 - VIEWPORT_MARGIN);
+    setPosition({ top: buttonRect.bottom + 8, left, width, maxHeight });
     setDraft(selected);
     setIsOpen(true);
   };
@@ -121,8 +133,13 @@ export function SearchColumnsPicker({ columnSearch }: SearchColumnsPickerProps):
           ref={popoverRef}
           role="dialog"
           aria-label="Cari berdasarkan kolom"
-          className="fixed z-50 rounded-lg bg-white p-4 shadow-lg ring-1 ring-gray-300"
-          style={{ top: position.top, left: position.left, width: position.width }}
+          className="fixed z-50 overflow-y-auto overscroll-contain rounded-lg bg-white p-4 shadow-lg ring-1 ring-gray-300"
+          style={{
+            top: position.top,
+            left: position.left,
+            width: position.width,
+            maxHeight: position.maxHeight,
+          }}
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
