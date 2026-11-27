@@ -176,6 +176,11 @@ describe("vehiclesListService", () => {
       searchColumns: ["plate_number", "capacity"],
     });
     expect(invalid.success).toBe(false);
+
+    const dimensions = vehiclesListQuerySchema.safeParse({
+      searchColumns: ["length", "width", "height", "vehicle_type"],
+    });
+    expect(dimensions.success).toBe(true);
   });
 
   it("handles repeated and comma-separated searchColumns in handler and returns 400 on unknown column", async () => {
