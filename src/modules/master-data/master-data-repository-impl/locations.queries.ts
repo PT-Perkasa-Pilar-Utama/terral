@@ -18,9 +18,7 @@ export async function findLocations(params: {
   const conditions = [eq(locations.isActive, params.isActive)];
   const tokens = tokenizeSearch(params.q);
   if (tokens.length > 0) {
-    const tokenCond = and(
-      ...tokens.map((t) => or(ilike(locations.code, `%${t}%`), ilike(locations.name, `%${t}%`))),
-    );
+    const tokenCond = and(...tokens.map((t) => ilike(locations.name, `%${t}%`)));
     if (tokenCond) conditions.push(tokenCond);
   }
   if (params.types.length > 0) {

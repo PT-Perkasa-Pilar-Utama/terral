@@ -103,11 +103,11 @@ describe("driversListService", () => {
     });
   });
 
-  it("matches tokenized search against both drivers.code and drivers.name without PII columns", async () => {
+  it("matches tokenized search against drivers.name only without code or PII columns", async () => {
     mockRowsValue = [MOCK_DB_ROW];
 
     await driversListService({
-      q: "9001 yusuf",
+      q: "ahmad yusuf",
       isActive: true,
       page: 1,
       limit: 20,
@@ -118,19 +118,19 @@ describe("driversListService", () => {
     if (!whereCond) throw new Error("Expected where condition");
 
     const compiled = pgDialect.sqlToQuery(whereCond);
-    expect(compiled.sql).toContain('"drivers"."code" ilike');
     expect(compiled.sql).toContain('"drivers"."name" ilike');
+    expect(compiled.sql).not.toContain('"drivers"."code"');
     expect(compiled.sql).not.toContain('"drivers"."id_card_number"');
     expect(compiled.sql).not.toContain('"drivers"."driver_license_number"');
-    expect(compiled.params).toContain("%9001%");
+    expect(compiled.params).toContain("%ahmad%");
     expect(compiled.params).toContain("%yusuf%");
   });
 
-  it("matches drivers.code and drivers.name when exclude_ongoing is true for autocomplete", async () => {
+  it("matches drivers.name only when exclude_ongoing is true for autocomplete", async () => {
     mockRowsValue = [MOCK_DB_ROW];
 
     await driversListService({
-      q: "9001",
+      q: "Yusuf",
       isActive: true,
       page: 1,
       limit: 20,
@@ -142,10 +142,10 @@ describe("driversListService", () => {
     if (!whereCond) throw new Error("Expected where condition");
 
     const compiled = pgDialect.sqlToQuery(whereCond);
-    expect(compiled.sql).toContain('"drivers"."code" ilike');
     expect(compiled.sql).toContain('"drivers"."name" ilike');
+    expect(compiled.sql).not.toContain('"drivers"."code"');
     expect(compiled.sql).toContain('"work_orders"."id" is null');
-    expect(compiled.params).toContain("%9001%");
+    expect(compiled.params).toContain("%yusuf%");
   });
 
   it("skips ilike search predicate when q is whitespace-only", async () => {
