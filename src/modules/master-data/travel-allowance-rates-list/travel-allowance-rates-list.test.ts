@@ -156,6 +156,65 @@ describe("travelAllowanceRatesListService", () => {
     expect(compiled.sql).not.toContain('"categories"."name" ilike');
   });
 
+  it("matches amount on its digits only, ignoring other characters in the token", async () => {
+    mockRowsValue = [MOCK_DB_ROW];
+
+    await travelAllowanceRatesListService({
+      q: "Rp150000",
+      searchColumns: ["amount"],
+      isActive: true,
+      page: 1,
+      limit: 20,
+    });
+
+    const whereCond = capturedWhereClauses[0];
+    expect(whereCond).toBeDefined();
+    if (!whereCond) throw new Error("Expected where condition");
+    const compiled = pgDialect.sqlToQuery(whereCond);
+    expect(compiled.sql).toContain('trunc("travel_allowance_rates"."amount")::bigint::text ilike');
+    expect(compiled.params).toContain("%150000%");
+  });
+
+  it("never matches every row when an amount-only search has a token without digits", async () => {
+    mockRowsValue = [MOCK_DB_ROW];
+
+    await travelAllowanceRatesListService({
+      q: "jakarta",
+      searchColumns: ["amount"],
+      isActive: true,
+      page: 1,
+      limit: 20,
+    });
+
+    const whereCond = capturedWhereClauses[0];
+    expect(whereCond).toBeDefined();
+    if (!whereCond) throw new Error("Expected where condition");
+    const compiled = pgDialect.sqlToQuery(whereCond);
+    // An empty digit string would become `ilike '%%'`, which matches every row.
+    expect(compiled.params).not.toContain("%%");
+    expect(compiled.sql).not.toContain("ilike");
+    expect(compiled.sql).toContain("false");
+  });
+
+  it("keeps searching the text columns when amount gets a token without digits", async () => {
+    mockRowsValue = [MOCK_DB_ROW];
+
+    await travelAllowanceRatesListService({
+      q: "Cianjur",
+      isActive: true,
+      page: 1,
+      limit: 20,
+    });
+
+    const whereCond = capturedWhereClauses[0];
+    expect(whereCond).toBeDefined();
+    if (!whereCond) throw new Error("Expected where condition");
+    const compiled = pgDialect.sqlToQuery(whereCond);
+    expect(compiled.sql).toContain('"origin_locations"."name" ilike');
+    expect(compiled.sql).toContain("false");
+    expect(compiled.params).not.toContain("%%");
+  });
+
   it("validates searchColumns whitelist in schema and rejects unknown keys", () => {
     const valid = travelAllowanceRatesListQuerySchema.safeParse({
       searchColumns: ["origin_location", "category"],
