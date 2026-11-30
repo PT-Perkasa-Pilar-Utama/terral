@@ -1,9 +1,11 @@
 import { findLocations } from "../master-data.repository";
 import { getCached, setCached } from "@/lib/cache";
-import type { locationsListResponse } from "./locations-list.schema";
+import type { LocationSearchColumn, locationsListResponse } from "./locations-list.schema";
+import { canonicalizeSearchColumns } from "@/lib/search-columns";
 
 export type LocationsListParams = {
   q?: string;
+  searchColumns?: LocationSearchColumn[] | undefined;
   isActive?: boolean;
   page?: number;
   limit?: number;
@@ -28,7 +30,9 @@ export async function locationsListService(
   const offset = (page - 1) * limit;
   const typeStr = (params.type ?? "").trim();
 
-  const cacheKey = `mdcache:locations:${q}:${isActive}:${typeStr}:${page}:${limit}:${params.sortBy ?? ""}:${params.sortOrder ?? ""}`;
+  const colsKey = canonicalizeSearchColumns(params.searchColumns);
+
+  const cacheKey = `mdcache:locations:${q}:${isActive}:${typeStr}:${page}:${limit}:${params.sortBy ?? ""}:${params.sortOrder ?? ""}:${colsKey}`;
   const cached = await getCached<locationsListResponse>(cacheKey);
   if (cached) return cached;
 
@@ -40,6 +44,7 @@ export async function locationsListService(
 
   const { rows, total } = await findLocations({
     q,
+    searchColumns: params.searchColumns,
     isActive,
     types,
     limit,

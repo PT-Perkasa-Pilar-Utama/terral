@@ -1,8 +1,15 @@
 import { z } from "@/lib/zod";
 import { driverSchema } from "../master-data.schema";
 
+/** Keys accepted in `searchColumns`. Without it the list searches the driver name only. */
+export const DRIVERS_SEARCH_COLUMNS = ["code", "name"] as const;
+export type DriverSearchColumn = (typeof DRIVERS_SEARCH_COLUMNS)[number];
+/** Scope of the Data Sopir page (UAT 27/11): the driver name only. */
+export const DRIVERS_DEFAULT_SEARCH_COLUMNS: readonly DriverSearchColumn[] = ["name"];
+
 export const driversListQuerySchema = z.object({
   q: z.string().optional().default(""),
+  searchColumns: z.array(z.enum(DRIVERS_SEARCH_COLUMNS)).optional(),
   is_active: z
     .string()
     .optional()
