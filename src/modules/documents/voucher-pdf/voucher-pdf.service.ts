@@ -1,10 +1,11 @@
-import { PDFDocument, StandardFonts } from "pdf-lib";
+import { PDFDocument } from "pdf-lib";
 import { NotFoundError } from "@/lib/errors";
 import {
   findAnyVoucherForPrint,
   findLatestVoucherForPrint,
   findWorkOrderPrintDetails,
 } from "../documents.repository";
+import { embedDocumentFonts } from "../pdf/pdf-fonts.helper";
 import { sanitizeFilenameSegment } from "../pdf/pdf-format.helper";
 import { drawVoucherPdfPage } from "./voucher-pdf-page.helper";
 
@@ -36,15 +37,11 @@ export async function voucherPdfService(
   const pdfDoc = await PDFDocument.create();
   pdfDoc.setTitle(`Voucher - ${wo.workOrderNumber}`);
 
-  const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
-  const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
-  const fontMono = await pdfDoc.embedFont(StandardFonts.CourierBold);
+  const fonts = await embedDocumentFonts(pdfDoc);
 
   await drawVoucherPdfPage({
     pdfDoc,
-    font,
-    fontBold,
-    fontMono,
+    fonts,
     voucher: activeVoucher,
     driverName: wo.driverName,
     vehiclePlate: wo.vehiclePlate,

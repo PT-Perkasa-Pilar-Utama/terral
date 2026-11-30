@@ -1,7 +1,8 @@
-import { PDFDocument, StandardFonts } from "pdf-lib";
+import { PDFDocument } from "pdf-lib";
 import { NotFoundError } from "@/lib/errors";
 import { redis } from "@/lib/redis";
 import { findLatestVoucherForPrint, getWorkOrderPrintDetail } from "../documents.repository";
+import { embedDocumentFonts } from "../pdf/pdf-fonts.helper";
 import { sanitizeFilenameSegment } from "../pdf/pdf-format.helper";
 import { drawVoucherPdfPage } from "../voucher-pdf/voucher-pdf-page.helper";
 import { drawSpkCopyPage } from "./work-order-pdf-page.helper";
@@ -37,18 +38,12 @@ export async function workOrderPdfService(
   const pdfDoc = await PDFDocument.create();
   pdfDoc.setTitle(`SPK - ${detail.workOrderNumber}`);
 
-  const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
-  const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
-  const fontItalic = await pdfDoc.embedFont(StandardFonts.HelveticaOblique);
-  const fontMono = await pdfDoc.embedFont(StandardFonts.CourierBold);
-
+  const fonts = await embedDocumentFonts(pdfDoc);
   const printedByInfo = printedBy ? `${printedBy.name} (${printedBy.username})` : "-";
 
   drawSpkCopyPage({
     pdfDoc,
-    font,
-    fontBold,
-    fontItalic,
+    fonts,
     detail,
     totalTravelAllowance,
     copyTitle: "SALINAN 1 - ARSIP OPERASIONAL KANTOR",
@@ -57,9 +52,7 @@ export async function workOrderPdfService(
 
   drawSpkCopyPage({
     pdfDoc,
-    font,
-    fontBold,
-    fontItalic,
+    fonts,
     detail,
     totalTravelAllowance,
     copyTitle: "SALINAN 2 - ARSIP DRIVER / SOPIR",
@@ -79,9 +72,7 @@ export async function workOrderPdfService(
       if (latestVoucher) {
         await drawVoucherPdfPage({
           pdfDoc,
-          font,
-          fontBold,
-          fontMono,
+          fonts,
           voucher: latestVoucher,
           driverName: detail.driver.name,
           vehiclePlate: detail.vehicle.plateNumber,
