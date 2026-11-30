@@ -41,6 +41,7 @@
   },
   "dependencies": {
     "@hookform/resolvers": "5.2.2",
+    "@pdf-lib/fontkit": "^1.1.1",
     "@terral/shared": "workspace:*",
     "@yudiel/react-qr-scanner": "^2.6.0",
     "drizzle-orm": "0.45.2",
