@@ -4,10 +4,13 @@ import type { LocationRow } from "@/db/schema";
 import { eq, and, or, inArray, ilike, count, desc, asc } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import type { QueryClient, Tx } from "../master-data.repository";
-import { tokenizeSearch } from "@/lib/utils";
+import { buildScopedTokenSearch } from "@/lib/search-columns";
+import type { LocationSearchColumn } from "../locations-list/locations-list.schema";
+import { LOCATIONS_DEFAULT_SEARCH_COLUMNS } from "../locations-list/locations-list.schema";
 
 export async function findLocations(params: {
   q: string;
+  searchColumns?: LocationSearchColumn[] | undefined;
   isActive: boolean;
   types: ("origin" | "destination" | "bidirectional")[];
   limit: number;
@@ -16,11 +19,18 @@ export async function findLocations(params: {
   sortOrder?: "asc" | "desc" | undefined;
 }): Promise<{ rows: LocationRow[]; total: number }> {
   const conditions = [eq(locations.isActive, params.isActive)];
-  const tokens = tokenizeSearch(params.q);
-  if (tokens.length > 0) {
-    const tokenCond = and(...tokens.map((t) => ilike(locations.name, `%${t}%`)));
-    if (tokenCond) conditions.push(tokenCond);
-  }
+  // The Data Lokasi page searches the name only. A caller that must also find a location by
+  // its code (the SPK and Uang Jalan autocompletes, BDS_-199) asks for it through `searchColumns`.
+  const tokenCond = buildScopedTokenSearch(
+    params.q,
+    {
+      code: (t) => ilike(locations.code, `%${t}%`),
+      name: (t) => ilike(locations.name, `%${t}%`),
+    },
+    LOCATIONS_DEFAULT_SEARCH_COLUMNS,
+    params.searchColumns,
+  );
+  if (tokenCond) conditions.push(tokenCond);
   if (params.types.length > 0) {
     conditions.push(inArray(locations.type, params.types));
   }

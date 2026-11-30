@@ -3,11 +3,14 @@ import { drivers, workOrders } from "@/db/schema";
 import type { DriverRow } from "@/db/schema";
 import { eq, and, ilike, count, getTableColumns, isNull, desc, asc } from "drizzle-orm";
 import type { QueryClient, Tx } from "../master-data.repository";
-import { tokenizeSearch } from "@/lib/utils";
+import { buildScopedTokenSearch } from "@/lib/search-columns";
+import type { DriverSearchColumn } from "../drivers-list/drivers-list.schema";
+import { DRIVERS_DEFAULT_SEARCH_COLUMNS } from "../drivers-list/drivers-list.schema";
 
 export async function findDrivers(
   params: {
     q: string;
+    searchColumns?: DriverSearchColumn[] | undefined;
     isActive: boolean;
     limit: number;
     offset: number;
@@ -20,11 +23,18 @@ export async function findDrivers(
   const client = tx ?? db;
   const conditions = [eq(drivers.isActive, params.isActive)];
 
-  const tokens = tokenizeSearch(params.q);
-  if (tokens.length > 0) {
-    const tokenCond = and(...tokens.map((t) => ilike(drivers.name, `%${t}%`)));
-    if (tokenCond) conditions.push(tokenCond);
-  }
+  // The Data Sopir page searches the name only. A caller that must also find a driver by its
+  // code (the SPK autocompletes, BDS_-199) asks for it through `searchColumns`.
+  const tokenCond = buildScopedTokenSearch(
+    params.q,
+    {
+      code: (t) => ilike(drivers.code, `%${t}%`),
+      name: (t) => ilike(drivers.name, `%${t}%`),
+    },
+    DRIVERS_DEFAULT_SEARCH_COLUMNS,
+    params.searchColumns,
+  );
+  if (tokenCond) conditions.push(tokenCond);
 
   const sortOrder = params.sortOrder ?? "asc";
   let primarySort;
