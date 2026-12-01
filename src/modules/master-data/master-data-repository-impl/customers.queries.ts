@@ -1,7 +1,8 @@
 import { db } from "@/db/client";
 import { customers, categories } from "@/db/schema";
 import type { CustomerRow } from "@/db/schema";
-import { eq, and, or, ilike, count, desc, getTableColumns, sql } from "drizzle-orm";
+import { eq, and, or, ilike, count, desc, asc, getTableColumns, sql } from "drizzle-orm";
+import { tokenizeSearch } from "@/lib/utils";
 
 export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 export type QueryClient = typeof db | Tx;
@@ -20,20 +21,27 @@ export async function findCustomers(
     isActive: boolean;
     limit: number;
     offset: number;
+    sortBy?: "code" | "name" | "inisial" | undefined;
+    sortOrder?: "asc" | "desc" | undefined;
   },
   tx?: QueryClient,
 ): Promise<{ rows: CustomerWithCategory[]; total: number }> {
   const client = tx ?? db;
   const conditions = [eq(customers.isActive, params.isActive)];
 
-  if (params.q) {
-    const orCond = or(
-      ilike(customers.code, `%${params.q}%`),
-      ilike(customers.name, `%${params.q}%`),
-      ilike(customers.inisial, `%${params.q}%`),
-      ilike(categories.name, `%${params.q}%`),
+  const tokens = tokenizeSearch(params.q);
+  if (tokens.length > 0) {
+    const tokenCond = and(
+      ...tokens.map((t) =>
+        or(
+          ilike(customers.code, `%${t}%`),
+          ilike(customers.name, `%${t}%`),
+          ilike(customers.inisial, `%${t}%`),
+          ilike(categories.name, `%${t}%`),
+        ),
+      ),
     );
-    if (orCond) conditions.push(orCond);
+    if (tokenCond) conditions.push(tokenCond);
   }
 
   const [totalRow] = await client
@@ -42,12 +50,25 @@ export async function findCustomers(
     .innerJoin(categories, eq(customers.categoryId, categories.id))
     .where(and(...conditions));
 
+  const sortOrder = params.sortOrder ?? "asc";
+  let primarySort;
+  if (params.sortBy === "name") {
+    primarySort = sortOrder === "desc" ? desc(customers.name) : asc(customers.name);
+  } else if (params.sortBy === "inisial") {
+    primarySort =
+      sortOrder === "desc" ? sql`${customers.inisial} DESC NULLS LAST` : asc(customers.inisial);
+  } else if (params.sortBy === "code") {
+    primarySort = sortOrder === "desc" ? desc(customers.code) : asc(customers.code);
+  } else {
+    primarySort = asc(customers.code);
+  }
+
   const rows = await client
     .select(customerColumnsWithCategory)
     .from(customers)
     .innerJoin(categories, eq(customers.categoryId, categories.id))
     .where(and(...conditions))
-    .orderBy(customers.code)
+    .orderBy(primarySort, asc(customers.code))
     .limit(params.limit)
     .offset(params.offset);
 
@@ -67,6 +88,22 @@ export async function findCustomerById(
     .from(customers)
     .innerJoin(categories, eq(customers.categoryId, categories.id))
     .where(eq(customers.id, id))
+    .limit(1);
+  return row;
+}
+
+/**
+ * Find active customer by Code (exact, case-insensitive).
+ */
+export async function findCustomerByCode(
+  code: string,
+  tx?: QueryClient,
+): Promise<CustomerRow | undefined> {
+  const client = tx ?? db;
+  const [row] = await client
+    .select()
+    .from(customers)
+    .where(and(ilike(customers.code, code), eq(customers.isActive, true)))
     .limit(1);
   return row;
 }
@@ -188,6 +225,7 @@ export async function insertCustomer(
 export async function updateCustomer(
   id: string,
   patch: {
+    code?: string;
     name?: string;
     inisial?: string;
     categoryId?: string;
@@ -209,14 +247,18 @@ export async function updateCustomer(
   return row;
 }
 
-export async function deleteCustomer(id: string, tx: Tx): Promise<CustomerRow> {
+export async function deleteCustomer(
+  id: string,
+  tx: Tx,
+  customSuffix?: string,
+): Promise<CustomerRow> {
   const [current] = await tx
     .select({ code: customers.code })
     .from(customers)
     .where(eq(customers.id, id))
     .limit(1);
 
-  const suffix = `_d_${Date.now().toString(36)}`;
+  const suffix = customSuffix ?? `_d_${Date.now().toString(36)}_${id.slice(0, 4)}`;
   const updatedCode = current
     ? current.code.slice(0, 20 - suffix.length) + suffix
     : `del_${id.slice(0, 10)}`;

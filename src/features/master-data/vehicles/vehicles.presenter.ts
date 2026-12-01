@@ -6,6 +6,15 @@ import { ToastContext } from "@/components/toast";
 import { downloadBlob, validateExcelFile, formatImportValidationError } from "@/lib/excel-helpers";
 import type { Vehicle, VehicleCreate } from "@/modules/master-data/master-data.schema";
 import { useMasterDataError } from "@/hooks/use-master-data-error";
+import { useBulkSelection } from "@/hooks/use-bulk-selection";
+import type { BulkSelection } from "@/hooks/use-bulk-selection";
+import { useTableSort } from "@/hooks/use-table-sort";
+import type { TableSort } from "@/hooks/use-table-sort";
+import { useColumnSearch } from "@/hooks/use-column-search";
+import type { ColumnSearch } from "@/hooks/use-column-search";
+import { VEHICLE_SEARCH_COLUMNS } from "./vehicles-impl/search-columns";
+import { useNotifications } from "@/contexts/notification-context";
+import { notifyImportError } from "@/lib/notification-helpers";
 
 export type VehiclesPresenterReturn = {
   data: Vehicle[];
@@ -43,6 +52,9 @@ export type VehiclesPresenterReturn = {
   handleExport: () => Promise<void>;
 
   categories: { id: string; name: string }[];
+  bulk: BulkSelection;
+  sort: TableSort;
+  columnSearch: ColumnSearch;
   refetch: () => void;
 };
 
@@ -50,12 +62,17 @@ export function useVehiclesPresenter(): VehiclesPresenterReturn {
   const [data, setData] = useState<Vehicle[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [totalCount, setTotalCount] = useState(0);
+  const { addNotification } = useNotifications();
 
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
+  const resetPage = useCallback(() => setPage(1), []);
+  const sort = useTableSort(resetPage);
+  const columnSearch = useColumnSearch(VEHICLE_SEARCH_COLUMNS, resetPage);
+  const searchColumns = columnSearch.selected;
 
   const [modalMode, setModalMode] = useState<"create" | "edit" | null>(null);
   const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
@@ -81,7 +98,14 @@ export function useVehiclesPresenter(): VehiclesPresenterReturn {
   // Fetch list
   const fetchList = useCallback(async () => {
     setIsLoading(true);
-    const result = await vehiclesApi.getVehiclesRaw(page, limit, debouncedQuery);
+    const result = await vehiclesApi.getVehiclesRaw(
+      page,
+      limit,
+      debouncedQuery,
+      sort.sortColumn ?? undefined,
+      sort.sortDirection,
+      searchColumns,
+    );
 
     if (result.ok) {
       setData(result.data.items);
@@ -90,11 +114,21 @@ export function useVehiclesPresenter(): VehiclesPresenterReturn {
       toast?.error(result.error?.message || "Gagal memuat daftar kendaraan");
     }
     setIsLoading(false);
-  }, [page, limit, debouncedQuery, toast]);
+  }, [page, limit, debouncedQuery, sort.sortColumn, sort.sortDirection, searchColumns, toast]);
 
   useEffect(() => {
     fetchList();
   }, [fetchList]);
+
+  const bulk = useBulkSelection({
+    rows: data,
+    page,
+    setPage,
+    resetKey: `${page}|${limit}|${debouncedQuery}|${sort.sortColumn}|${sort.sortDirection}|${columnSearch.key}`,
+    bulkDelete: vehiclesApi.bulkDelete,
+    refetch: fetchList,
+    itemLabel: "kendaraan",
+  });
 
   // Fetch categories silently if the endpoint becomes available later
   useEffect(() => {
@@ -199,6 +233,7 @@ export function useVehiclesPresenter(): VehiclesPresenterReturn {
       if (result.error.code === "VALIDATION_ERROR") {
         toast?.error(`File gagal tersimpan. ${result.error.message}`, 10000);
       } else if (result.error.code === "INVALID_IMPORT_DATA") {
+        notifyImportError(addNotification, "Kendaraan", result.error.details);
         const message = formatImportValidationError(result.error.details, {
           plate_number: "Nomor Plat",
           vehicle_type: "Tipe Kendaraan",
@@ -255,6 +290,9 @@ export function useVehiclesPresenter(): VehiclesPresenterReturn {
     handleImport,
     handleExport,
     categories,
+    bulk,
+    sort,
+    columnSearch,
     refetch: fetchList,
   };
 }

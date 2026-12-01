@@ -951,6 +951,106 @@
           "meta"
         ]
       },
+      "categoriesBulkDeleteRequest": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "categoriesBulkDeleteRequestSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "categoriesBulkDeleteResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "required": [
+              "count",
+              "ids"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "categoriesBulkDeleteResponseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "required": [
+              "count",
+              "ids"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
       "categoriesCreateRequest": {},
       "categoriesCreateRequestSchema": {
         "$ref": "#/components/schemas/categoryCreateSchema"
@@ -1084,6 +1184,9 @@
         "type": "object",
         "properties": {
           "type": {
+            "type": "string"
+          },
+          "q": {
             "type": "string"
           }
         }
@@ -1396,6 +1499,10 @@
       "customerCreateSchema": {
         "type": "object",
         "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^(?:|CUST\\d{4})$"
+          },
           "name": {
             "type": "string",
             "minLength": 1,
@@ -1420,6 +1527,10 @@
       "customerPatchSchema": {
         "type": "object",
         "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^(?:|CUST\\d{4})$"
+          },
           "name": {
             "type": "string",
             "minLength": 1,
@@ -1454,6 +1565,106 @@
           "id",
           "code",
           "name"
+        ]
+      },
+      "customersBulkDeleteRequest": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "customersBulkDeleteRequestSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "customersBulkDeleteResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "required": [
+              "count",
+              "ids"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "customersBulkDeleteResponseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "required": [
+              "count",
+              "ids"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
         ]
       },
       "customerSchema": {
@@ -1728,6 +1939,21 @@
           },
           "limit": {
             "type": "string"
+          },
+          "sortBy": {
+            "type": "string",
+            "enum": [
+              "code",
+              "name",
+              "inisial"
+            ]
+          },
+          "sortOrder": {
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ]
           }
         }
       },
@@ -2071,6 +2297,106 @@
           "name"
         ]
       },
+      "driversBulkDeleteRequest": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "driversBulkDeleteRequestSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "driversBulkDeleteResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "required": [
+              "count",
+              "ids"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "driversBulkDeleteResponseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "required": [
+              "count",
+              "ids"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
       "driverSchema": {
         "type": "object",
         "properties": {
@@ -2366,6 +2692,20 @@
           },
           "exclude_ongoing": {
             "type": "string"
+          },
+          "sortBy": {
+            "type": "string",
+            "enum": [
+              "code",
+              "name"
+            ]
+          },
+          "sortOrder": {
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ]
           }
         }
       },
@@ -2720,6 +3060,106 @@
           "name"
         ]
       },
+      "locationsBulkDeleteRequest": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "locationsBulkDeleteRequestSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "locationsBulkDeleteResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "required": [
+              "count",
+              "ids"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "locationsBulkDeleteResponseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "required": [
+              "count",
+              "ids"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
       "locationSchema": {
         "type": "object",
         "properties": {
@@ -3010,6 +3450,20 @@
           "type": {
             "type": "string",
             "default": ""
+          },
+          "sortBy": {
+            "type": "string",
+            "enum": [
+              "code",
+              "name"
+            ]
+          },
+          "sortOrder": {
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ]
           }
         }
       },
@@ -3211,7 +3665,8 @@
             "enum": [
               "ton",
               "m3",
-              "RIT"
+              "RIT",
+              ""
             ]
           }
         },
@@ -3244,10 +3699,111 @@
             "enum": [
               "ton",
               "m3",
-              "RIT"
+              "RIT",
+              ""
             ]
           }
         }
+      },
+      "materialsBulkDeleteRequest": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "materialsBulkDeleteRequestSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "materialsBulkDeleteResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "required": [
+              "count",
+              "ids"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "materialsBulkDeleteResponseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "required": [
+              "count",
+              "ids"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "materialSchema": {
         "type": "object",
@@ -3270,7 +3826,8 @@
             "enum": [
               "ton",
               "m3",
-              "RIT"
+              "RIT",
+              ""
             ]
           },
           "is_active": {
@@ -3518,6 +4075,17 @@
             "type": "string",
             "default": ""
           },
+          "searchColumns": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "code",
+                "name",
+                "category"
+              ]
+            }
+          },
           "is_active": {
             "type": "string"
           },
@@ -3526,6 +4094,20 @@
           },
           "limit": {
             "type": "string"
+          },
+          "sortBy": {
+            "type": "string",
+            "enum": [
+              "code",
+              "name"
+            ]
+          },
+          "sortOrder": {
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ]
           }
         }
       },
@@ -3782,10 +4364,6 @@
           "volume": {
             "type": "object",
             "properties": {
-              "completion_date": {
-                "type": "string",
-                "format": "date"
-              },
               "volume_unit": {
                 "type": "string",
                 "enum": [
@@ -3815,7 +4393,6 @@
               }
             },
             "required": [
-              "completion_date",
               "volume_unit",
               "density_tons",
               "density_m3",
@@ -3834,10 +4411,6 @@
           "volume": {
             "type": "object",
             "properties": {
-              "completion_date": {
-                "type": "string",
-                "format": "date"
-              },
               "volume_unit": {
                 "type": "string",
                 "enum": [
@@ -3867,7 +4440,6 @@
               }
             },
             "required": [
-              "completion_date",
               "volume_unit",
               "density_tons",
               "density_m3",
@@ -5227,6 +5799,10 @@
       "supplierCreateSchema": {
         "type": "object",
         "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^(?:|SUPP\\d{4})$"
+          },
           "name": {
             "type": "string",
             "minLength": 1,
@@ -5251,6 +5827,10 @@
       "supplierPatchSchema": {
         "type": "object",
         "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^(?:|SUPP\\d{4})$"
+          },
           "name": {
             "type": "string",
             "minLength": 1,
@@ -5266,6 +5846,106 @@
             "minLength": 1
           }
         }
+      },
+      "suppliersBulkDeleteRequest": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "suppliersBulkDeleteRequestSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "suppliersBulkDeleteResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "required": [
+              "count",
+              "ids"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "suppliersBulkDeleteResponseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "required": [
+              "count",
+              "ids"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "supplierSchema": {
         "type": "object",
@@ -5503,6 +6183,21 @@
           "limit": {
             "type": "string",
             "default": "20"
+          },
+          "sortBy": {
+            "type": "string",
+            "enum": [
+              "code",
+              "name",
+              "inisial"
+            ]
+          },
+          "sortOrder": {
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ]
           }
         },
         "required": [
@@ -5678,6 +6373,106 @@
             "default": "IDR"
           }
         }
+      },
+      "travelAllowanceRatesBulkDeleteRequest": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "travelAllowanceRatesBulkDeleteRequestSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "travelAllowanceRatesBulkDeleteResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "required": [
+              "count",
+              "ids"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "travelAllowanceRatesBulkDeleteResponseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "required": [
+              "count",
+              "ids"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "travelAllowanceRateSchema": {
         "type": "object",
@@ -5985,6 +6780,17 @@
           "q": {
             "type": "string",
             "default": ""
+          },
+          "searchColumns": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "origin_location",
+                "destination_location",
+                "category"
+              ]
+            }
           },
           "is_active": {
             "type": "string"
@@ -6917,6 +7723,106 @@
           "plate_number"
         ]
       },
+      "vehiclesBulkDeleteRequest": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "vehiclesBulkDeleteRequestSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "vehiclesBulkDeleteResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "required": [
+              "count",
+              "ids"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "vehiclesBulkDeleteResponseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "required": [
+              "count",
+              "ids"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
       "vehicleSchema": {
         "type": "object",
         "properties": {
@@ -7224,6 +8130,18 @@
             "type": "string",
             "default": ""
           },
+          "searchColumns": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "plate_number",
+                "category",
+                "supplier",
+                "volume"
+              ]
+            }
+          },
           "is_active": {
             "type": "string"
           },
@@ -7241,6 +8159,20 @@
             "enum": [
               "internal",
               "external"
+            ]
+          },
+          "sortBy": {
+            "type": "string",
+            "enum": [
+              "plate_number",
+              "volume"
+            ]
+          },
+          "sortOrder": {
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
             ]
           }
         }
@@ -7378,9 +8310,6 @@
       "volumeEmbedSchema": {
         "type": "object",
         "properties": {
-          "completion_date": {
-            "$ref": "#/components/schemas/isoDate"
-          },
           "volume_unit": {
             "type": "string"
           },
@@ -7410,7 +8339,6 @@
           }
         },
         "required": [
-          "completion_date",
           "volume_unit",
           "density_tons",
           "density_m3",
@@ -7420,6 +8348,72 @@
           "unloading_volume_m3",
           "volume_difference_tons",
           "volume_difference_m3"
+        ]
+      },
+      "VoucherPdfResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "filename": {
+                "type": "string"
+              },
+              "content_type": {
+                "type": "string",
+                "enum": [
+                  "application/pdf"
+                ]
+              }
+            },
+            "required": [
+              "filename",
+              "content_type"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "voucherPdfResponseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "filename": {
+                "type": "string"
+              },
+              "content_type": {
+                "type": "string",
+                "enum": [
+                  "application/pdf"
+                ]
+              }
+            },
+            "required": [
+              "filename",
+              "content_type"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
         ]
       },
       "VoucherPrintResponse": {
@@ -7491,7 +8485,8 @@
         "properties": {
           "t": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "description": "Token QR voucher atau Kode Voucher manual 8 karakter heksadesimal"
           }
         },
         "required": [
@@ -7582,6 +8577,14 @@
             "type": "string",
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           },
+          "date_field": {
+            "type": "string",
+            "enum": [
+              "issued_at",
+              "redeemed_at"
+            ],
+            "default": "redeemed_at"
+          },
           "page": {
             "default": 1,
             "type": "number",
@@ -7616,7 +8619,8 @@
         "properties": {
           "t": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "description": "Token QR voucher atau Kode Voucher manual 8 karakter heksadesimal"
           }
         },
         "required": [
@@ -7896,6 +8900,13 @@
               }
             ]
           },
+          "submitted_at": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/isoTimestamp"
+              }
+            ]
+          },
           "completed_at": {
             "allOf": [
               {
@@ -7934,6 +8945,7 @@
           "total_redeemed_amount",
           "created_at",
           "updated_at",
+          "submitted_at",
           "completed_at"
         ]
       },
@@ -7961,12 +8973,11 @@
           "customer": {
             "$ref": "#/components/schemas/customerRefSchema"
           },
-          "order_type": {
-            "type": "string",
-            "enum": [
-              "trucking_material",
-              "trucking_only"
-            ]
+          "driver": {
+            "$ref": "#/components/schemas/driverRefSchema"
+          },
+          "destination_location": {
+            "$ref": "#/components/schemas/locationRefSchema"
           },
           "vehicle_type": {
             "type": "string",
@@ -7977,13 +8988,6 @@
           },
           "order_date": {
             "$ref": "#/components/schemas/isoDate"
-          },
-          "completion_date": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/isoDate"
-              }
-            ]
           },
           "material": {
             "type": "object",
@@ -8056,6 +9060,20 @@
                 "$ref": "#/components/schemas/isoTimestamp"
               }
             ]
+          },
+          "submitted_at": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/isoTimestamp"
+              }
+            ]
+          },
+          "completed_at": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/isoTimestamp"
+              }
+            ]
           }
         },
         "required": [
@@ -8065,10 +9083,10 @@
           "delivery_note_number",
           "delivery_order_number",
           "customer",
-          "order_type",
+          "driver",
+          "destination_location",
           "vehicle_type",
           "order_date",
-          "completion_date",
           "material",
           "plate_number",
           "status",
@@ -8077,7 +9095,9 @@
           "primary_voucher_status",
           "additional_voucher_status",
           "created_at",
-          "updated_at"
+          "updated_at",
+          "submitted_at",
+          "completed_at"
         ]
       },
       "workOrderListQuerySchema": {
@@ -8097,15 +9117,19 @@
           },
           "sort": {
             "type": "string",
-            "default": "created_at"
+            "enum": [
+              "work_order_number",
+              "order_date",
+              "submitted_at",
+              "completed_at"
+            ]
           },
           "order": {
             "type": "string",
             "enum": [
               "asc",
               "desc"
-            ],
-            "default": "desc"
+            ]
           },
           "status": {
             "type": "string",
@@ -8118,6 +9142,20 @@
           "q": {
             "type": "string"
           },
+          "searchColumns": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "work_order_number",
+                "delivery_note_number",
+                "customer_name",
+                "plate_number",
+                "driver_name",
+                "destination_location"
+              ]
+            }
+          },
           "customer_id": {
             "type": "string",
             "format": "uuid"
@@ -8129,13 +9167,27 @@
           "order_date_to": {
             "type": "string",
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "submitted_from": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "submitted_to": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "completed_from": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "completed_to": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           }
         },
         "required": [
           "page",
-          "limit",
-          "sort",
-          "order"
+          "limit"
         ]
       },
       "WorkOrderListResponse": {
@@ -8279,16 +9331,9 @@
             "type": "integer",
             "minimum": 0
           },
-          "additional_travel_allowance_amount": {
-            "type": "integer",
-            "minimum": 0
-          },
           "volume": {
             "type": "object",
             "properties": {
-              "completion_date": {
-                "type": "string"
-              },
               "volume_unit": {
                 "type": "string",
                 "enum": [
@@ -8318,7 +9363,6 @@
               }
             },
             "required": [
-              "completion_date",
               "volume_unit",
               "density_tons",
               "density_m3",
@@ -8327,6 +9371,72 @@
             ]
           }
         }
+      },
+      "WorkOrderPdfResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "filename": {
+                "type": "string"
+              },
+              "content_type": {
+                "type": "string",
+                "enum": [
+                  "application/pdf"
+                ]
+              }
+            },
+            "required": [
+              "filename",
+              "content_type"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "workOrderPdfResponseSchema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "filename": {
+                "type": "string"
+              },
+              "content_type": {
+                "type": "string",
+                "enum": [
+                  "application/pdf"
+                ]
+              }
+            },
+            "required": [
+              "filename",
+              "content_type"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "WorkOrderPrintResponse": {
         "type": "object",
@@ -8379,6 +9489,29 @@
           "success",
           "data"
         ]
+      },
+      "workOrderSummaryCountsDataSchema": {
+        "type": "object",
+        "properties": {
+          "ongoing": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "ready_to_process": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "ongoing",
+          "ready_to_process"
+        ]
+      },
+      "WorkOrderSummaryCountsResponse": {
+        "type": "object"
+      },
+      "workOrderSummaryCountsResponseSchema": {
+        "type": "object"
       }
     },
     "responses": {
@@ -8715,7 +9848,68 @@
         "tags": [
           "documents"
         ],
-        "parameters": [],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date_from",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date_to",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date_field",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "issued_at",
+                "redeemed_at"
+              ],
+              "default": "redeemed_at"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": true,
+            "schema": {
+              "default": 1,
+              "type": "number",
+              "minimum": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": true,
+            "schema": {
+              "default": 20,
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
         "security": [
           {
             "BearerAuth": []
@@ -8846,8 +10040,10 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 1
-            }
+              "minLength": 1,
+              "description": "Token QR voucher atau Kode Voucher manual 8 karakter heksadesimal"
+            },
+            "description": "Token QR voucher atau Kode Voucher manual 8 karakter heksadesimal"
           }
         ],
         "security": [
@@ -8965,6 +10161,51 @@
         }
       }
     },
+    "/v1/documents/vouchers/{id}/pdf": {
+      "get": {
+        "operationId": "get-v1-documents-vouchers-{id}-pdf",
+        "summary": "Voucher PDF download with PNG QR code (primary & additional)",
+        "description": "",
+        "tags": [
+          "documents"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "number"
+            },
+            "example": 123,
+            "description": "Path parameter: id"
+          }
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoucherPdfResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
     "/v1/documents/vouchers/{id}/redeem": {
       "post": {
         "operationId": "post-v1-documents-vouchers-{id}-redeem",
@@ -8980,8 +10221,10 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 1
-            }
+              "minLength": 1,
+              "description": "Token QR voucher atau Kode Voucher manual 8 karakter heksadesimal"
+            },
+            "description": "Token QR voucher atau Kode Voucher manual 8 karakter heksadesimal"
           },
           {
             "in": "path",
@@ -9051,6 +10294,51 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/VoucherReprintResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/documents/work-orders/{id}/pdf": {
+      "get": {
+        "operationId": "get-v1-documents-work-orders-{id}-pdf",
+        "summary": "SPK two-copy PDF download (and optional embedded voucher page)",
+        "description": "",
+        "tags": [
+          "documents"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "number"
+            },
+            "example": 123,
+            "description": "Path parameter: id"
+          }
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOrderPdfResponse"
                 }
               }
             }
@@ -9212,12 +10500,29 @@
     "/v1/master-data/categories": {
       "get": {
         "operationId": "get-v1-master-data-categories",
-        "summary": "Manajemen Kategori — list categories filtered by type",
+        "summary": "Manajemen Kategori — list categories filtered by type and search query",
         "description": "",
         "tags": [
           "master-data"
         ],
-        "parameters": [],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "security": [
           {
             "BearerAuth": []
@@ -9334,7 +10639,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/customersCreateRequest"
+                "$ref": "#/components/schemas/customersCreateRequestSchema"
               }
             }
           }
@@ -9981,6 +11286,49 @@
         }
       }
     },
+    "/v1/master-data/categories/bulk-delete": {
+      "post": {
+        "operationId": "post-v1-master-data-categories-bulk-delete",
+        "summary": "Kategori — bulk delete (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/categoriesBulkDeleteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/categoriesBulkDeleteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
     "/v1/master-data/categories/export": {
       "get": {
         "operationId": "get-v1-master-data-categories-export",
@@ -10169,6 +11517,49 @@
         }
       }
     },
+    "/v1/master-data/customers/bulk-delete": {
+      "post": {
+        "operationId": "post-v1-master-data-customers-bulk-delete",
+        "summary": "Pelanggan — bulk delete (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/customersBulkDeleteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/customersBulkDeleteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
     "/v1/master-data/customers/export": {
       "get": {
         "operationId": "get-v1-master-data-customers-export",
@@ -10344,6 +11735,49 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/driversDeleteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/master-data/drivers/bulk-delete": {
+      "post": {
+        "operationId": "post-v1-master-data-drivers-bulk-delete",
+        "summary": "Sopir — bulk delete (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/driversBulkDeleteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/driversBulkDeleteResponse"
                 }
               }
             }
@@ -10565,6 +11999,49 @@
         }
       }
     },
+    "/v1/master-data/locations/bulk-delete": {
+      "post": {
+        "operationId": "post-v1-master-data-locations-bulk-delete",
+        "summary": "Lokasi — bulk delete (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/locationsBulkDeleteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/locationsBulkDeleteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
     "/v1/master-data/locations/export": {
       "get": {
         "operationId": "get-v1-master-data-locations-export",
@@ -10773,6 +12250,49 @@
         }
       }
     },
+    "/v1/master-data/materials/bulk-delete": {
+      "post": {
+        "operationId": "post-v1-master-data-materials-bulk-delete",
+        "summary": "Material — bulk delete (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/materialsBulkDeleteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/materialsBulkDeleteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
     "/v1/master-data/materials/export": {
       "get": {
         "operationId": "get-v1-master-data-materials-export",
@@ -10948,6 +12468,49 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/suppliersDeleteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/master-data/suppliers/bulk-delete": {
+      "post": {
+        "operationId": "post-v1-master-data-suppliers-bulk-delete",
+        "summary": "Supplier — bulk delete (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/suppliersBulkDeleteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/suppliersBulkDeleteResponse"
                 }
               }
             }
@@ -11156,6 +12719,49 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TravelAllowanceRatesDeleteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/master-data/travel-allowance-rates/bulk-delete": {
+      "post": {
+        "operationId": "post-v1-master-data-travel-allowance-rates-bulk-delete",
+        "summary": "Tarif Uang Jalan — bulk delete (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/travelAllowanceRatesBulkDeleteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/travelAllowanceRatesBulkDeleteResponse"
                 }
               }
             }
@@ -11495,6 +13101,49 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/vehiclesDeleteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/master-data/vehicles/bulk-delete": {
+      "post": {
+        "operationId": "post-v1-master-data-vehicles-bulk-delete",
+        "summary": "Kendaraan — bulk delete (Super Admin only)",
+        "description": "",
+        "tags": [
+          "master-data"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/vehiclesBulkDeleteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/vehiclesBulkDeleteResponse"
                 }
               }
             }
@@ -12243,6 +13892,40 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CheckDuplicateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/v1/work-orders/summary-counts": {
+      "get": {
+        "operationId": "get-v1-work-orders-summary-counts",
+        "summary": "Summary counts of work orders by status (ongoing and ready_to_process)",
+        "description": "",
+        "tags": [
+          "work-orders"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOrderSummaryCountsResponse"
                 }
               }
             }

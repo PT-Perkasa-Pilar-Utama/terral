@@ -4,7 +4,9 @@ import { auditService } from "@/modules/audit/audit.service";
 import {
   findWorkOrderProcessDetailsById,
   findWorkOrderAttachments,
+  findActiveVouchersByWorkOrderId,
   insertWorkOrderVolume,
+  invalidateVoucher,
   updateWorkOrderStatusToDone,
 } from "../work-orders.repository";
 import { MANDATORY_ATTACHMENT_CATEGORIES } from "@terral/shared";
@@ -20,7 +22,7 @@ export type ProcessWorkOrderServiceInput = ProcessWorkOrderRequest & {
 /**
  * Service to process a work order, moving it from ready_to_process to done.
  * Recomputes volume values, validates attachments, assigns display_number,
- * and records modifications inside a database transaction.
+ * auto-invalidates any remaining active vouchers, and records audit logs inside a transaction.
  */
 export async function processService(
   input: ProcessWorkOrderServiceInput,
@@ -73,7 +75,6 @@ export async function processService(
     await insertWorkOrderVolume(
       {
         workOrderId,
-        completionDate: volume.completion_date,
         volumeUnit: volume.volume_unit,
         densityTons: volume.density_tons.toString(),
         densityM3: volume.density_m3.toString(),
@@ -107,6 +108,22 @@ export async function processService(
       afterState: { id: workOrderId, status: "done", displayNumber },
       ipAddress,
     });
+
+    // 9. Auto-invalidate active vouchers (primary + additional) and record per-voucher audit logs
+    const activeVouchers = await findActiveVouchersByWorkOrderId(workOrderId, tx);
+    for (const activeVoucher of activeVouchers) {
+      await invalidateVoucher(activeVoucher.id, tx);
+      await auditService.log(tx, {
+        userId: actorId,
+        module: "work_orders",
+        entityType: "voucher",
+        entityId: activeVoucher.id,
+        action: "update",
+        beforeState: { id: activeVoucher.id, status: "active" },
+        afterState: { id: activeVoucher.id, status: "invalidated" },
+        ipAddress,
+      });
+    }
 
     return {
       id: updatedWo.id,

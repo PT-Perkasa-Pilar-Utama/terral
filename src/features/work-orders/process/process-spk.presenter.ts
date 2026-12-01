@@ -89,7 +89,6 @@ export function useProcessSpkPresenter(workOrderId: string): ProcessSpkPresenter
             const vol = result.data.volume;
 
             volumeForm.form.reset({
-              completion_date: vol.completion_date,
               volume_unit: vol.volume_unit as "ton" | "m3",
               density_tons: vol.density_tons,
               density_m3: vol.density_m3,

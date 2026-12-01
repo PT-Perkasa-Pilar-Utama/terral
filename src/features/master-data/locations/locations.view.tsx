@@ -6,6 +6,7 @@ import MasterDataPageTemplate from "@/features/master-data/components/master-dat
 import LocationTable from "./locations-impl/location-table";
 import LocationModal from "./locations-impl/location-modal";
 import { DeleteConfirmModal } from "@/components/delete-confirm-modal";
+import { FloatingActionBar } from "@/components/floating-action-bar";
 
 export default function LocationsView(): JSX.Element {
   const {
@@ -34,13 +35,14 @@ export default function LocationsView(): JSX.Element {
     handleDownloadTemplate,
     handleImport,
     handleExport,
+    bulk,
+    sort,
   } = useLocationsPresenter();
 
   return (
     <>
       <MasterDataPageTemplate
         title="DATA LOKASI"
-        description="Halaman ini memungkinkan Anda untuk memantau perubahan data lokasi secara menyeluruh."
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         onImport={handleImport}
@@ -61,6 +63,8 @@ export default function LocationsView(): JSX.Element {
         setLimit={setLimit}
       >
         <LocationTable
+          selection={bulk}
+          sort={sort}
           data={data}
           isLoading={isLoading}
           onEditAction={(location) => {
@@ -70,6 +74,11 @@ export default function LocationsView(): JSX.Element {
           onDeleteAction={(location) => {
             setDeletingLocation(location);
           }}
+        />
+        <FloatingActionBar
+          count={bulk.selectedIds.length}
+          onAction={bulk.openConfirm}
+          disabled={bulk.isBulkDeleting}
         />
       </MasterDataPageTemplate>
 
@@ -103,6 +112,18 @@ export default function LocationsView(): JSX.Element {
           onConfirm={handleDelete}
         />
       )}
+
+      <DeleteConfirmModal
+        isOpen={bulk.isConfirmOpen}
+        title={`Hapus ${bulk.selectedIds.length} Lokasi`}
+        description={
+          <>Apa Anda yakin ingin menghapus {bulk.selectedIds.length} data lokasi yang dipilih?</>
+        }
+        confirmLabel="Iya, Hapus"
+        isSubmitting={bulk.isBulkDeleting}
+        onClose={bulk.closeConfirm}
+        onConfirm={bulk.confirmBulkDelete}
+      />
     </>
   );
 }

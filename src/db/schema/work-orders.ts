@@ -69,6 +69,7 @@ export const workOrders = pgTable(
     updatedAt: updatedAt(),
     submittedAt: timestamp("submitted_at", { withTimezone: true }),
     completedAt: timestamp("completed_at", { withTimezone: true }),
+    orderDateSetAt: timestamp("order_date_set_at", { withTimezone: true }),
   },
   (t) => ({
     workOrderNumberUx: uniqueIndex("ux_work_orders_number").on(t.workOrderNumber),
@@ -78,6 +79,22 @@ export const workOrders = pgTable(
       .where(sql`${t.deliveryOrderNumber} IS NOT NULL`),
     statusCreatedIx: index("ix_work_orders_status_created_at").on(t.status, t.createdAt.desc()),
     statusOrderDateIx: index("ix_work_orders_status_order_date").on(t.status, t.orderDate),
+    workOrderNumberTrgmIx: index("ix_work_orders_work_order_number_trgm").using(
+      "gin",
+      t.workOrderNumber.op("gin_trgm_ops"),
+    ),
+    displayNumberTrgmIx: index("ix_work_orders_display_number_trgm").using(
+      "gin",
+      t.displayNumber.op("gin_trgm_ops"),
+    ),
+    deliveryNoteNumberTrgmIx: index("ix_work_orders_delivery_note_number_trgm").using(
+      "gin",
+      t.deliveryNoteNumber.op("gin_trgm_ops"),
+    ),
+    deliveryOrderNumberTrgmIx: index("ix_work_orders_delivery_order_number_trgm").using(
+      "gin",
+      t.deliveryOrderNumber.op("gin_trgm_ops"),
+    ),
   }),
 );
 
@@ -89,7 +106,6 @@ export const workOrderVolumes = pgTable(
     workOrderId: uuid("work_order_id")
       .notNull()
       .references(() => workOrders.id, { onDelete: "cascade" }),
-    completionDate: date("completion_date").notNull(),
     volumeUnit: varchar("volume_unit", { length: 10 }).notNull(),
     densityTons: numeric("density_tons", { precision: 6, scale: 3 }).notNull(),
     densityM3: numeric("density_m3", { precision: 6, scale: 3 }).notNull(),

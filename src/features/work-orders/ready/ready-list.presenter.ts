@@ -5,6 +5,13 @@ import { readyListApi } from "./ready-list.api";
 import type { WorkOrderListItem } from "@/modules/work-orders/work-orders.schema";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
+import { useTableSort } from "@/hooks/use-table-sort";
+import type { TableSort } from "@/hooks/use-table-sort";
+import { useColumnSearch } from "@/hooks/use-column-search";
+import type { ColumnSearch } from "@/hooks/use-column-search";
+import { useDateRangeFilter } from "@/hooks/use-date-range-filter";
+import type { DateRangeFilter } from "@/hooks/use-date-range-filter";
+import { WORK_ORDER_SEARCH_COLUMNS } from "@/features/work-orders/components/search-columns";
 
 export type ReadyListPresenterReturn = {
   data: WorkOrderListItem[];
@@ -16,10 +23,10 @@ export type ReadyListPresenterReturn = {
   setLimit: (limit: number) => void;
   searchQuery: string;
   setSearchQuery: (val: string) => void;
-  dateFrom: string;
-  setDateFrom: (val: string) => void;
-  dateTo: string;
-  setDateTo: (val: string) => void;
+  orderDate: DateRangeFilter;
+  submittedDate: DateRangeFilter;
+  sort: TableSort;
+  columnSearch: ColumnSearch;
   userRole?: string | undefined;
   refetch: () => void;
 };
@@ -34,8 +41,12 @@ export function useReadyListPresenter(): ReadyListPresenterReturn {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
-  const [dateFrom, setDateFrom] = useState("");
-  const [dateTo, setDateTo] = useState("");
+
+  const resetPage = useCallback(() => setPage(1), []);
+  const sort = useTableSort(resetPage);
+  const columnSearch = useColumnSearch(WORK_ORDER_SEARCH_COLUMNS, resetPage);
+  const orderDate = useDateRangeFilter(resetPage, true);
+  const submittedDate = useDateRangeFilter(resetPage);
 
   const { user } = useAuth();
   const { toast } = useToast();
@@ -50,19 +61,20 @@ export function useReadyListPresenter(): ReadyListPresenterReturn {
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  const handleSetDateFrom = useCallback((val: string) => {
-    setDateFrom(val);
-    setPage(1);
-  }, []);
-
-  const handleSetDateTo = useCallback((val: string) => {
-    setDateTo(val);
-    setPage(1);
-  }, []);
-
   const fetchList = useCallback(async () => {
     setIsLoading(true);
-    const result = await readyListApi.getReady(page, limit, debouncedQuery, dateFrom, dateTo);
+    const result = await readyListApi.getReady(
+      page,
+      limit,
+      debouncedQuery,
+      orderDate.apiFrom,
+      orderDate.apiTo,
+      sort.sortColumn ?? undefined,
+      sort.sortDirection,
+      columnSearch.selected,
+      submittedDate.apiFrom,
+      submittedDate.apiTo,
+    );
 
     if (result.ok) {
       setData(result.data.items);
@@ -71,7 +83,18 @@ export function useReadyListPresenter(): ReadyListPresenterReturn {
       toastRef.current.error("Gagal memuat daftar SPK");
     }
     setIsLoading(false);
-  }, [page, limit, debouncedQuery, dateFrom, dateTo]);
+  }, [
+    page,
+    limit,
+    debouncedQuery,
+    orderDate.apiFrom,
+    orderDate.apiTo,
+    sort.sortColumn,
+    sort.sortDirection,
+    columnSearch.selected,
+    submittedDate.apiFrom,
+    submittedDate.apiTo,
+  ]);
 
   useEffect(() => {
     fetchList();
@@ -87,10 +110,10 @@ export function useReadyListPresenter(): ReadyListPresenterReturn {
     setLimit,
     searchQuery,
     setSearchQuery,
-    dateFrom,
-    setDateFrom: handleSetDateFrom,
-    dateTo,
-    setDateTo: handleSetDateTo,
+    orderDate,
+    submittedDate,
+    sort,
+    columnSearch,
     userRole: user?.role,
     refetch: fetchList,
   };

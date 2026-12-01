@@ -22,6 +22,10 @@ export const driverRefSchema = z.object({
   id: z.string().uuid(),
   name: z.string(),
 });
+export const locationRefSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string(),
+});
 
 export const workOrderListItemSchema = z.object({
   id: z.string().uuid(),
@@ -30,10 +34,10 @@ export const workOrderListItemSchema = z.object({
   delivery_note_number: z.string(),
   delivery_order_number: z.string().nullable(),
   customer: customerRefSchema,
-  order_type: z.enum(["trucking_material", "trucking_only"]),
+  driver: driverRefSchema,
+  destination_location: locationRefSchema,
   vehicle_type: z.enum(["internal", "external"]),
   order_date: isoDate,
-  completion_date: isoDate.nullable(),
   material: z
     .object({
       id: z.string().uuid(),
@@ -50,13 +54,10 @@ export const workOrderListItemSchema = z.object({
   additional_voucher_id: z.string().uuid().nullable().optional(),
   created_at: isoTimestamp,
   updated_at: isoTimestamp.nullable(),
+  submitted_at: isoTimestamp.nullable(),
+  completed_at: isoTimestamp.nullable(),
 });
 export type WorkOrderListItem = z.infer<typeof workOrderListItemSchema>;
-
-export const locationRefSchema = z.object({
-  id: z.string().uuid(),
-  name: z.string(),
-});
 
 export const primaryVoucherEmbedSchema = z.object({
   id: z.string().uuid(),
@@ -75,7 +76,6 @@ export const additionalVoucherEmbedSchema = z.object({
 });
 
 export const volumeEmbedSchema = z.object({
-  completion_date: isoDate,
   volume_unit: z.string(),
   density_tons: z.number(),
   density_m3: z.number(),
@@ -145,6 +145,7 @@ export const workOrderDetailSchema = z.object({
   total_redeemed_amount: z.number().int().nonnegative(),
   created_at: isoTimestamp,
   updated_at: isoTimestamp.nullable(),
+  submitted_at: isoTimestamp.nullable(),
   completed_at: isoTimestamp.nullable(),
 });
 export type WorkOrderDetail = z.infer<typeof workOrderDetailSchema>;
@@ -165,9 +166,7 @@ export const workOrderPatchSchema = z
     delivery_order_number: z.string().nullable(),
     has_travel_allowance: z.boolean(),
     travel_allowance_amount: z.number().int().nonnegative(),
-    additional_travel_allowance_amount: z.number().int().nonnegative(),
     volume: z.object({
-      completion_date: z.string(),
       volume_unit: z.enum(["ton", "m3"]),
       density_tons: z.number().positive(),
       density_m3: z.number().positive(),

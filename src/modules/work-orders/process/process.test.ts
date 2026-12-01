@@ -1,6 +1,6 @@
 import { describe, it, expect, mock, beforeEach } from "bun:test";
 import { NotFoundError, InvalidTransitionError, UnprocessableEntityError } from "@/lib/errors";
-import { workOrders, workOrderAttachments, workOrderVolumes } from "@/db/schema";
+import { workOrders, workOrderAttachments, workOrderVolumes, vouchers } from "@/db/schema";
 
 let mockWorkOrder: {
   id: string;
@@ -11,6 +11,8 @@ let mockWorkOrder: {
 } | null = null;
 
 let mockAttachments: { id: string; category: string }[] = [];
+let mockActiveVouchers: { id: string; status: string }[] = [];
+let mockVoucherUpdates: { status?: string; invalidatedAt?: Date }[] = [];
 let mockVolumeInserted: unknown | null = null;
 let mockUpdatedWoStatus: string | null = null;
 let mockUpdatedWoDisplayNumber: string | null = null;
@@ -33,10 +35,13 @@ mock.module("@/db/client", () => {
         result = mockWorkOrder ? [mockWorkOrder] : [];
       } else if (lastTable === workOrderAttachments) {
         result = mockAttachments;
+      } else if (lastTable === vouchers) {
+        result = mockActiveVouchers;
       }
       const promise = Promise.resolve(result);
       return Object.assign(promise, {
         limit: () => Promise.resolve(result),
+        for: () => Promise.resolve(result),
         returning: () => {
           return [
             {
@@ -66,9 +71,13 @@ mock.module("@/db/client", () => {
       lastTable = table;
       return chain;
     },
-    set: (val: { status?: string; displayNumber?: string }) => {
-      if (val.status) mockUpdatedWoStatus = val.status;
-      if (val.displayNumber) mockUpdatedWoDisplayNumber = val.displayNumber;
+    set: (val: { status?: string; displayNumber?: string; invalidatedAt?: Date }) => {
+      if (lastTable === vouchers) {
+        mockVoucherUpdates.push(val);
+      } else {
+        if (val.status) mockUpdatedWoStatus = val.status;
+        if (val.displayNumber) mockUpdatedWoDisplayNumber = val.displayNumber;
+      }
       return chain;
     },
   };
@@ -92,6 +101,8 @@ describe("processService", () => {
   beforeEach(() => {
     mockWorkOrder = null;
     mockAttachments = [];
+    mockActiveVouchers = [];
+    mockVoucherUpdates = [];
     mockVolumeInserted = null;
     mockUpdatedWoStatus = null;
     mockUpdatedWoDisplayNumber = null;
@@ -103,7 +114,6 @@ describe("processService", () => {
     actorId: "actor-uuid",
     ipAddress: "127.0.0.1",
     volume: {
-      completion_date: "2026-01-11",
       volume_unit: "ton" as const,
       density_tons: 1.4,
       density_m3: 1,
@@ -168,7 +178,6 @@ describe("processService", () => {
     // Conversion verification (35 / 1.4 = 25; 34 / 1.4 = 24.286; diff = 1; diff/density = 0.714)
     expect(mockVolumeInserted).toEqual({
       workOrderId: "wo-uuid-123",
-      completionDate: "2026-01-11",
       volumeUnit: "ton",
       densityTons: "1.4",
       densityM3: "1",
@@ -180,18 +189,96 @@ describe("processService", () => {
       volumeDifferenceM3: "-0.714",
     });
 
+    expect(mockVoucherUpdates).toHaveLength(0);
     expect(mockAuditLog).toHaveBeenCalledTimes(1);
-    const auditPayload = mockAuditLog.mock.calls[0]![1] as Record<string, unknown>;
-    expect(auditPayload.userId).toBe("actor-uuid");
-    expect(auditPayload.module).toBe("work_orders");
-    expect(auditPayload.entityType).toBe("work_order");
-    expect(auditPayload.entityId).toBe("wo-uuid-123");
-    expect(auditPayload.action).toBe("process");
-    expect(auditPayload.beforeState).toEqual({ id: "wo-uuid-123", status: "ready_to_process" });
-    expect(auditPayload.afterState).toEqual({
+    const auditPayload = mockAuditLog.mock.calls[0]?.[1];
+    expect(auditPayload).toEqual({
+      userId: "actor-uuid",
+      module: "work_orders",
+      entityType: "work_order",
+      entityId: "wo-uuid-123",
+      action: "process",
+      beforeState: { id: "wo-uuid-123", status: "ready_to_process" },
+      afterState: {
+        id: "wo-uuid-123",
+        status: "done",
+        displayNumber: "TM.INT.260110-0017",
+      },
+      ipAddress: "127.0.0.1",
+    });
+  });
+
+  it("auto-invalidates active primary and additional vouchers and records per-voucher audit logs", async () => {
+    mockWorkOrder = {
       id: "wo-uuid-123",
-      status: "done",
-      displayNumber: "TM.INT.260110-0017",
-    } as Record<string, unknown>);
+      status: "ready_to_process",
+      workOrderNumber: "260110-0017",
+      orderType: "trucking_material",
+      vehicleType: "internal",
+    };
+    mockAttachments = [
+      { id: "att-1", category: "surat_jalan_perusahaan" },
+      { id: "att-2", category: "surat_jalan_asal" },
+      { id: "att-3", category: "surat_penjualan_asal" },
+      { id: "att-4", category: "surat_penerimaan_tujuan" },
+    ];
+    mockActiveVouchers = [
+      { id: "voucher-primary-1", status: "active" },
+      { id: "voucher-additional-1", status: "active" },
+    ];
+
+    const result = await processService(BASE_REQUEST);
+
+    expect(result.status).toBe("done");
+    expect(mockVoucherUpdates).toHaveLength(2);
+    expect(mockVoucherUpdates[0]?.status).toBe("invalidated");
+    expect(mockVoucherUpdates[0]?.invalidatedAt).toBeInstanceOf(Date);
+    expect(mockVoucherUpdates[1]?.status).toBe("invalidated");
+    expect(mockVoucherUpdates[1]?.invalidatedAt).toBeInstanceOf(Date);
+
+    expect(mockAuditLog).toHaveBeenCalledTimes(3);
+    expect(mockAuditLog.mock.calls[1]?.[1]).toEqual({
+      userId: "actor-uuid",
+      module: "work_orders",
+      entityType: "voucher",
+      entityId: "voucher-primary-1",
+      action: "update",
+      beforeState: { id: "voucher-primary-1", status: "active" },
+      afterState: { id: "voucher-primary-1", status: "invalidated" },
+      ipAddress: "127.0.0.1",
+    });
+    expect(mockAuditLog.mock.calls[2]?.[1]).toEqual({
+      userId: "actor-uuid",
+      module: "work_orders",
+      entityType: "voucher",
+      entityId: "voucher-additional-1",
+      action: "update",
+      beforeState: { id: "voucher-additional-1", status: "active" },
+      afterState: { id: "voucher-additional-1", status: "invalidated" },
+      ipAddress: "127.0.0.1",
+    });
+  });
+
+  it("leaves already-redeemed and previously-invalidated vouchers untouched (no active vouchers returned)", async () => {
+    mockWorkOrder = {
+      id: "wo-uuid-123",
+      status: "ready_to_process",
+      workOrderNumber: "260110-0017",
+      orderType: "trucking_material",
+      vehicleType: "internal",
+    };
+    mockAttachments = [
+      { id: "att-1", category: "surat_jalan_perusahaan" },
+      { id: "att-2", category: "surat_jalan_asal" },
+      { id: "att-3", category: "surat_penjualan_asal" },
+      { id: "att-4", category: "surat_penerimaan_tujuan" },
+    ];
+    mockActiveVouchers = [];
+
+    const result = await processService(BASE_REQUEST);
+
+    expect(result.status).toBe("done");
+    expect(mockVoucherUpdates).toHaveLength(0);
+    expect(mockAuditLog).toHaveBeenCalledTimes(1);
   });
 });

@@ -120,6 +120,7 @@ describe("schema $inferSelect row types", () => {
       workOrderNumber: "260110-0017",
       displayNumber: null,
       orderDate: "2026-01-10",
+      orderDateSetAt: null,
       orderType: "trucking_material",
       customerId: "c",
       materialId: null,

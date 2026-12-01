@@ -1,9 +1,11 @@
 import { db } from "@/db/client";
 import { categories } from "@/db/schema";
 import type { CategoryRow } from "@/db/schema";
-import { eq, and, ilike, sql } from "drizzle-orm";
+import { eq, and, or, ilike, sql } from "drizzle-orm";
+import type { SQL } from "drizzle-orm";
 import type { QueryClient, Tx } from "../master-data.repository";
-import { CATEGORY_TYPE_SORT_ORDER } from "@terral/shared";
+import { CATEGORY_TYPE_LABELS, CATEGORY_TYPE_SORT_ORDER } from "@terral/shared";
+import { tokenizeSearch } from "@/lib/utils";
 
 /**
  * Resolve a category by its type and name or ID (exact, case-insensitive).
@@ -26,11 +28,38 @@ export async function findCategoryByTypeAndNameOrId(
 }
 
 /**
- * Find categories matching type and active status.
+ * Build tokenized free-order search predicate across category name, raw type,
+ * and UI display label (`CATEGORY_TYPE_LABELS`).
+ */
+export function buildCategoryTokenSearch(query: string): SQL | undefined {
+  const tokens = tokenizeSearch(query);
+  if (tokens.length === 0) return undefined;
+
+  const typeLabelChunks = [sql`CASE ${categories.type}`];
+  for (const [categoryType, label] of Object.entries(CATEGORY_TYPE_LABELS)) {
+    typeLabelChunks.push(sql`WHEN ${categoryType} THEN ${label}`);
+  }
+  typeLabelChunks.push(sql`ELSE ${categories.type} END`);
+  const typeLabelSql = sql.join(typeLabelChunks, sql` `);
+
+  return and(
+    ...tokens.map((t) =>
+      or(
+        ilike(categories.name, `%${t}%`),
+        ilike(categories.type, `%${t}%`),
+        ilike(typeLabelSql, `%${t}%`),
+      ),
+    ),
+  );
+}
+
+/**
+ * Find categories matching type, tokenized query, and active status.
  */
 export async function findCategories(
   params: {
     type?: string | undefined;
+    q?: string | undefined;
     isActive?: boolean | undefined;
   },
   tx?: QueryClient,
@@ -44,6 +73,11 @@ export async function findCategories(
 
   if (params.type !== undefined) {
     conditions.push(eq(categories.type, params.type));
+  }
+
+  const tokenCond = buildCategoryTokenSearch(params.q ?? "");
+  if (tokenCond) {
+    conditions.push(tokenCond);
   }
 
   const sortSqlChunks = [sql`CASE ${categories.type}`];
@@ -124,14 +158,18 @@ export async function updateCategory(
   return row;
 }
 
-export async function deleteCategory(id: string, tx: Tx): Promise<CategoryRow> {
+export async function deleteCategory(
+  id: string,
+  tx: Tx,
+  customSuffix?: string,
+): Promise<CategoryRow> {
   const [current] = await tx
     .select({ name: categories.name })
     .from(categories)
     .where(eq(categories.id, id))
     .limit(1);
 
-  const suffix = `_d_${Date.now().toString(36)}`;
+  const suffix = customSuffix ?? `_d_${Date.now().toString(36)}_${id.slice(0, 4)}`;
   const updatedName = current
     ? current.name.slice(0, 50 - suffix.length) + suffix
     : `del_${id.slice(0, 10)}`;

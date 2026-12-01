@@ -19,7 +19,6 @@ const numberFieldSchema = (name: string) =>
     });
 
 export const volumeFormSchema = z.object({
-  completion_date: z.string().min(1, "Tanggal Selesai wajib diisi"),
   volume_unit: z.enum(["ton", "m3"]),
   density_tons: numberFieldSchema("Density Tonase"),
   density_m3: numberFieldSchema("Density Kubikasi"),
@@ -65,7 +64,6 @@ export function useVolumeForm(workOrderId: string, userId: string): VolumeFormRe
   });
 
   const defaultValues = {
-    completion_date: "",
     volume_unit: "ton" as const,
     density_tons: undefined,
     density_m3: undefined,

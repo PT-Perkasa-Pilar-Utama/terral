@@ -4,6 +4,11 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { ongoingListApi } from "./ongoing-list.api";
 import type { WorkOrderListItem } from "@/modules/work-orders/work-orders.schema";
 import { useAuth } from "@/hooks/use-auth";
+import { useTableSort } from "@/hooks/use-table-sort";
+import type { TableSort } from "@/hooks/use-table-sort";
+import { useColumnSearch } from "@/hooks/use-column-search";
+import type { ColumnSearch } from "@/hooks/use-column-search";
+import { WORK_ORDER_SEARCH_COLUMNS } from "@/features/work-orders/components/search-columns";
 import { useToast } from "@/hooks/use-toast";
 
 export type OngoingListPresenterReturn = {
@@ -20,6 +25,8 @@ export type OngoingListPresenterReturn = {
   setDateFrom: (val: string) => void;
   dateTo: string;
   setDateTo: (val: string) => void;
+  sort: TableSort;
+  columnSearch: ColumnSearch;
   userRole?: string | undefined;
   refetch: () => void;
 };
@@ -36,6 +43,10 @@ export function useOngoingListPresenter(): OngoingListPresenterReturn {
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
+
+  const resetPage = useCallback(() => setPage(1), []);
+  const sort = useTableSort(resetPage);
+  const columnSearch = useColumnSearch(WORK_ORDER_SEARCH_COLUMNS, resetPage);
 
   const { user } = useAuth();
   const { toast } = useToast();
@@ -62,7 +73,16 @@ export function useOngoingListPresenter(): OngoingListPresenterReturn {
 
   const fetchList = useCallback(async () => {
     setIsLoading(true);
-    const result = await ongoingListApi.getOngoing(page, limit, debouncedQuery, dateFrom, dateTo);
+    const result = await ongoingListApi.getOngoing(
+      page,
+      limit,
+      debouncedQuery,
+      dateFrom,
+      dateTo,
+      sort.sortColumn ?? undefined,
+      sort.sortDirection,
+      columnSearch.selected,
+    );
 
     if (result.ok) {
       setData(result.data.items);
@@ -71,7 +91,16 @@ export function useOngoingListPresenter(): OngoingListPresenterReturn {
       toastRef.current.error("Gagal memuat daftar SPK");
     }
     setIsLoading(false);
-  }, [page, limit, debouncedQuery, dateFrom, dateTo]);
+  }, [
+    page,
+    limit,
+    debouncedQuery,
+    dateFrom,
+    dateTo,
+    sort.sortColumn,
+    sort.sortDirection,
+    columnSearch.selected,
+  ]);
 
   useEffect(() => {
     fetchList();
@@ -91,6 +120,8 @@ export function useOngoingListPresenter(): OngoingListPresenterReturn {
     setDateFrom: handleSetDateFrom,
     dateTo,
     setDateTo: handleSetDateTo,
+    sort,
+    columnSearch,
     userRole: user?.role,
     refetch: fetchList,
   };

@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach, afterEach, afterAll } from "bun:test"
 import { NextRequest } from "next/server";
 import { decodeJwt } from "jose";
 import {
-  originalEnv,
   ACTIVE_USER,
   mockRedisState,
   mockRedisSend,
@@ -12,6 +11,7 @@ import {
   resetLoginMockState,
   resetMockToEmpty,
   resetMockToReturn,
+  restoreLoginEnv,
   setCookieHeader,
 } from "./login-test.mocks";
 
@@ -24,9 +24,7 @@ const { loginHandler } = await import("./login.handler");
 const { ACCESS_COOKIE_NAME, REFRESH_COOKIE_NAME } = await import("@terral/shared");
 
 afterAll(() => {
-  for (const key of Object.keys(Bun.env)) {
-    if (!(key in originalEnv)) delete Bun.env[key];
-  }
+  restoreLoginEnv();
 });
 
 describe("loginService", () => {

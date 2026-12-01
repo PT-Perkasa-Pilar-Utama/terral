@@ -186,7 +186,7 @@ export default function TravelAllowanceView(): JSX.Element {
       ))}
       totalsRow={
         <TableRow>
-          <TableCell colSpan={totalsLabelColSpan} className="text-left font-bold">
+          <TableCell colSpan={totalsLabelColSpan} className="text-center font-bold">
             TOTAL
           </TableCell>
           <TableCell className="font-bold text-right">

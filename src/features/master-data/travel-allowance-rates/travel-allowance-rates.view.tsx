@@ -6,6 +6,8 @@ import MasterDataPageTemplate from "@/features/master-data/components/master-dat
 import TravelAllowanceRateTable from "./travel-allowance-rates-impl/travel-allowance-rate-table";
 import TravelAllowanceRateModal from "./travel-allowance-rates-impl/travel-allowance-rate-modal";
 import { DeleteConfirmModal } from "@/components/delete-confirm-modal";
+import { FloatingActionBar } from "@/components/floating-action-bar";
+import { SearchColumnsPicker } from "@/components/data-table/search-columns-picker";
 
 export default function TravelAllowanceRatesView(): JSX.Element {
   const {
@@ -34,13 +36,14 @@ export default function TravelAllowanceRatesView(): JSX.Element {
     handleDownloadTemplate,
     handleImport,
     handleExport,
+    bulk,
+    columnSearch,
   } = useTravelAllowanceRatesPresenter();
 
   return (
     <>
       <MasterDataPageTemplate
         title="DATA UANG JALAN"
-        description="Halaman ini memungkinkan Anda untuk memantau perubahan data uang jalan secara menyeluruh."
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         onImport={handleImport}
@@ -54,14 +57,15 @@ export default function TravelAllowanceRatesView(): JSX.Element {
         itemName="Uang Jalan"
         exportLabel="Export Uang Jalan"
         importLabel="Import File Uang Jalan"
-        searchPlaceholder="Cari Lokasi Asal, Tujuan, atau Kategori Kendaraan..."
         totalCount={totalCount}
         page={page}
         limit={limit}
         setPage={setPage}
         setLimit={setLimit}
+        searchScope={<SearchColumnsPicker columnSearch={columnSearch} />}
       >
         <TravelAllowanceRateTable
+          selection={bulk}
           data={data}
           isLoading={isLoading}
           onEditAction={(rate) => {
@@ -71,6 +75,11 @@ export default function TravelAllowanceRatesView(): JSX.Element {
           onDeleteAction={(rate) => {
             setDeletingRate(rate);
           }}
+        />
+        <FloatingActionBar
+          count={bulk.selectedIds.length}
+          onAction={bulk.openConfirm}
+          disabled={bulk.isBulkDeleting}
         />
       </MasterDataPageTemplate>
 
@@ -111,6 +120,20 @@ export default function TravelAllowanceRatesView(): JSX.Element {
           onConfirm={handleDelete}
         />
       )}
+
+      <DeleteConfirmModal
+        isOpen={bulk.isConfirmOpen}
+        title={`Hapus ${bulk.selectedIds.length} Uang Jalan`}
+        description={
+          <>
+            Apa Anda yakin ingin menghapus {bulk.selectedIds.length} data uang jalan yang dipilih?
+          </>
+        }
+        confirmLabel="Iya, Hapus"
+        isSubmitting={bulk.isBulkDeleting}
+        onClose={bulk.closeConfirm}
+        onConfirm={bulk.confirmBulkDelete}
+      />
     </>
   );
 }

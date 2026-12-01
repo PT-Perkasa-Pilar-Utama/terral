@@ -14,12 +14,18 @@ export const customersApi = {
     page: number = 1,
     limit: number = 20,
     query?: string,
+    sortBy?: string,
+    sortOrder?: "asc" | "desc",
   ): Promise<ApiResult<{ items: Customer[]; meta: customersListResponse["meta"] }>> {
     const params = new URLSearchParams({
       page: String(page),
       limit: String(limit),
     });
     if (query) params.set("q", query);
+    if (sortBy && sortOrder) {
+      params.set("sortBy", sortBy);
+      params.set("sortOrder", sortOrder);
+    }
 
     const { apiFetchText } = await import("@/lib/api-client");
     const res = await apiFetchText(`/master-data/customers?${params.toString()}`);
@@ -75,6 +81,13 @@ export const customersApi = {
   async deleteCustomer(id: string): Promise<ApiResult<{ id: string; is_active: boolean }>> {
     return apiFetch<{ id: string; is_active: boolean }>(`/master-data/customers/${id}`, {
       method: "DELETE",
+    });
+  },
+
+  async bulkDelete(ids: string[]): Promise<ApiResult<unknown>> {
+    return apiFetch<unknown>("/master-data/customers/bulk-delete", {
+      method: "POST",
+      body: { ids },
     });
   },
 

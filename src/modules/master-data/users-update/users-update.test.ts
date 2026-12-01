@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, mock } from "bun:test";
+import { redisMock, resetRedisMock } from "@/test-utils/redis-mock";
 
 let mockUserExists = false;
 let mockUserConflict = false;
@@ -65,14 +66,10 @@ mock.module("@/db/client", () => ({
 }));
 
 const mockRedis = {
-  smembers: mock(() => Promise.resolve([] as string[])),
-  set: mock(() => Promise.resolve()),
-  del: mock(() => Promise.resolve()),
+  smembers: redisMock.smembers,
+  set: redisMock.set,
+  del: redisMock.del,
 };
-
-mock.module("@/lib/redis", () => ({
-  redis: mockRedis,
-}));
 
 const { usersUpdateService } = await import("./users-update.service");
 
@@ -82,9 +79,7 @@ describe("usersUpdateService", () => {
     mockUserConflict = false;
     mockUpdateUser.mockClear();
     mockAuditLog.mockClear();
-    mockRedis.smembers.mockClear();
-    mockRedis.set.mockClear();
-    mockRedis.del.mockClear();
+    resetRedisMock();
   });
 
   it("throws NotFoundError if user does not exist", async () => {

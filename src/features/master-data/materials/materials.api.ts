@@ -14,12 +14,22 @@ export const materialsApi = {
     page: number = 1,
     limit: number = 20,
     query?: string,
+    sortBy?: string,
+    sortOrder?: "asc" | "desc",
+    searchColumns?: readonly string[],
   ): Promise<ApiResult<{ items: Material[]; meta: materialsListResponse["meta"] }>> {
     const params = new URLSearchParams({
       page: String(page),
       limit: String(limit),
     });
     if (query) params.set("q", query);
+    if (sortBy && sortOrder) {
+      params.set("sortBy", sortBy);
+      params.set("sortOrder", sortOrder);
+    }
+    if (query && searchColumns) {
+      for (const column of searchColumns) params.append("searchColumns", column);
+    }
 
     const res = await apiFetchText(`/master-data/materials?${params.toString()}`);
     if (!res.ok) return res;
@@ -74,6 +84,13 @@ export const materialsApi = {
   async deleteMaterial(id: string): Promise<ApiResult<{ id: string; is_active: boolean }>> {
     return apiFetch<{ id: string; is_active: boolean }>(`/master-data/materials/${id}`, {
       method: "DELETE",
+    });
+  },
+
+  async bulkDelete(ids: string[]): Promise<ApiResult<unknown>> {
+    return apiFetch<unknown>("/master-data/materials/bulk-delete", {
+      method: "POST",
+      body: { ids },
     });
   },
 

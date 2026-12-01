@@ -15,6 +15,8 @@ export type MockVoucher = {
 
 export type MockWorkOrder = {
   id: string;
+  workOrderNumber?: string;
+  orderDate?: string;
   driverId: string;
   vehicleId: string;
   destinationLocationId: string;
@@ -64,6 +66,12 @@ mock.module("qrcode", () => ({
   default: {
     toString: mock((url: string) => {
       return Promise.resolve(`<svg data-url="${url}"></svg>`);
+    }),
+    toBuffer: mock((_url: string) => {
+      // Minimal valid 1x1 transparent PNG bytes for pdf-lib embedPng
+      const minimalPngBase64 =
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
+      return Promise.resolve(Buffer.from(minimalPngBase64, "base64"));
     }),
   },
 }));
@@ -175,6 +183,8 @@ export const mockSelect = mock((_fields: unknown) => {
 
         return [
           {
+            workOrderNumber: wo.workOrderNumber ?? "260110-0017",
+            orderDate: wo.orderDate ?? "2026-01-10",
             driverName: driver.name,
             vehiclePlate: vehicle.plateNumber,
             destinationName: loc.name,

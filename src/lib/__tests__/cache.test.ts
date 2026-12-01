@@ -1,14 +1,8 @@
-import { describe, it, expect, beforeEach, mock } from "bun:test";
+import { describe, it, expect, beforeEach } from "bun:test";
 import { CACHE_RELATIONSHIP_MAP, normalizeCacheEntity, invalidateCascadeCache } from "../cache";
+import { redisMock, resetRedisMock } from "@/test-utils/redis-mock";
 
-const mockSend = mock((_cmd: string, _args: unknown[]) => Promise.resolve());
-mock.module("../redis", () => ({
-  redis: {
-    send: mockSend,
-    get: mock(() => Promise.resolve(null)),
-    set: mock(() => Promise.resolve("OK")),
-  },
-}));
+const mockSend = redisMock.send;
 
 describe("normalizeCacheEntity", () => {
   it("normalizes plural entity names", () => {
@@ -79,7 +73,7 @@ describe("CACHE_RELATIONSHIP_MAP", () => {
 
 describe("invalidateCascadeCache", () => {
   beforeEach(() => {
-    mockSend.mockClear();
+    resetRedisMock();
   });
 
   it("triggers cascade invalidations for category mutations", async () => {

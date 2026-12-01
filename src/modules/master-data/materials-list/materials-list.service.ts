@@ -1,19 +1,24 @@
 import { findMaterials } from "../master-data.repository";
 import { getCached, setCached } from "@/lib/cache";
-import type { materialsListResponse } from "./materials-list.schema";
+import type { MaterialSearchColumn, materialsListResponse } from "./materials-list.schema";
 import { stripDeletedSuffix } from "@/lib/utils";
+import { canonicalizeSearchColumns } from "@/lib/search-columns";
 
 export type MaterialsListParams = {
   q?: string;
+  searchColumns?: MaterialSearchColumn[] | undefined;
   isActive?: boolean;
   page?: number;
   limit?: number;
+  sortBy?: "code" | "name" | undefined;
+  sortOrder?: "asc" | "desc" | undefined;
 };
 
-function parseDefaultUnit(val: string | null): "ton" | "m3" | "RIT" {
+function parseDefaultUnit(val: string | null): "ton" | "m3" | "RIT" | "" {
   if (val === "m3") return "m3";
   if (val === "RIT") return "RIT";
-  return "ton";
+  if (val === "ton") return "ton";
+  return "";
 }
 
 export async function materialsListService(
@@ -24,16 +29,20 @@ export async function materialsListService(
   const page = Math.max(1, params.page ?? 1);
   const limit = Math.max(1, Math.min(100, params.limit ?? 20));
   const offset = (page - 1) * limit;
+  const colsKey = canonicalizeSearchColumns(params.searchColumns);
 
-  const cacheKey = `mdcache:materials:${q}:${isActive}:${page}:${limit}`;
+  const cacheKey = `mdcache:materials:${q}:${isActive}:${page}:${limit}:${params.sortBy ?? ""}:${params.sortOrder ?? ""}:${colsKey}`;
   const cached = await getCached<materialsListResponse>(cacheKey);
   if (cached) return cached;
 
   const { rows, total } = await findMaterials({
     q,
+    searchColumns: params.searchColumns,
     isActive,
     limit,
     offset,
+    sortBy: params.sortBy,
+    sortOrder: params.sortOrder,
   });
 
   const data = rows.map((row) => ({

@@ -3,11 +3,13 @@ import type { Category } from "../master-data.schema";
 
 export type CategoriesListParams = {
   type?: string | undefined;
+  q?: string | undefined;
 };
 
 export async function categoriesListService(params: CategoriesListParams): Promise<Category[]> {
   const rows = await findCategories({
     type: params.type,
+    q: params.q,
     isActive: true,
   });
 

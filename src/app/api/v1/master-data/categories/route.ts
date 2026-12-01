@@ -3,8 +3,9 @@ import { categoriesListHandler } from "@/modules/master-data/categories-list/cat
 import { categoriesCreateHandler } from "@/modules/master-data/categories-create/categories-create.handler";
 
 /**
- * Manajemen Kategori — list categories filtered by type
+ * Manajemen Kategori — list categories filtered by type and search query
  * @tag master-data
+ * @queryParams categoriesListQuerySchema
  * @response categoriesListResponse
  * @auth bearer
  * @openapi

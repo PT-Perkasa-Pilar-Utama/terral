@@ -6,6 +6,7 @@ import MasterDataPageTemplate from "@/features/master-data/components/master-dat
 import CustomerTable from "./customers-impl/customer-table";
 import CustomerModal from "./customers-impl/customer-modal";
 import { DeleteConfirmModal } from "@/components/delete-confirm-modal";
+import { FloatingActionBar } from "@/components/floating-action-bar";
 
 export default function CustomersView(): JSX.Element {
   const {
@@ -35,13 +36,14 @@ export default function CustomersView(): JSX.Element {
     handleImport,
     handleExport,
     categories,
+    bulk,
+    sort,
   } = useCustomersPresenter();
 
   return (
     <>
       <MasterDataPageTemplate
         title="DATA PELANGGAN"
-        description="Halaman ini memungkinkan Anda untuk memantau perubahan data pelanggan secara menyeluruh."
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         onImport={handleImport}
@@ -62,6 +64,8 @@ export default function CustomersView(): JSX.Element {
         setLimit={setLimit}
       >
         <CustomerTable
+          selection={bulk}
+          sort={sort}
           data={data}
           isLoading={isLoading}
           onEditAction={(customer) => {
@@ -71,6 +75,11 @@ export default function CustomersView(): JSX.Element {
           onDeleteAction={(customer) => {
             setDeletingCustomer(customer);
           }}
+        />
+        <FloatingActionBar
+          count={bulk.selectedIds.length}
+          onAction={bulk.openConfirm}
+          disabled={bulk.isBulkDeleting}
         />
       </MasterDataPageTemplate>
 
@@ -104,6 +113,18 @@ export default function CustomersView(): JSX.Element {
           onConfirm={handleDelete}
         />
       )}
+
+      <DeleteConfirmModal
+        isOpen={bulk.isConfirmOpen}
+        title={`Hapus ${bulk.selectedIds.length} Pelanggan`}
+        description={
+          <>Apa Anda yakin ingin menghapus {bulk.selectedIds.length} data pelanggan yang dipilih?</>
+        }
+        confirmLabel="Iya, Hapus"
+        isSubmitting={bulk.isBulkDeleting}
+        onClose={bulk.closeConfirm}
+        onConfirm={bulk.confirmBulkDelete}
+      />
     </>
   );
 }

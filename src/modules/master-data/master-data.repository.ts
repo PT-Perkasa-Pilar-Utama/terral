@@ -1,8 +1,9 @@
 import { db } from "@/db/client";
-import { locations, vehicles, drivers, workOrders, travelAllowanceRates } from "@/db/schema";
+import { vehicles, drivers, workOrders, travelAllowanceRates } from "@/db/schema";
 import type { users } from "@/db/schema";
-import type { LocationRow, TravelAllowanceRateRow } from "@/db/schema";
-import { eq, and, or, ilike, count, inArray, isNull } from "drizzle-orm";
+import type { TravelAllowanceRateRow } from "@/db/schema";
+import { eq, and, or, ilike, count, isNull, sql } from "drizzle-orm";
+import { tokenizeSearch } from "@/lib/utils";
 
 export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 export type QueryClient = typeof db | Tx;
@@ -38,41 +39,6 @@ function assertVehicleType(type: string): "internal" | "external" {
 
 export * from "./master-data-repository-impl/customers.queries";
 
-export async function findLocations(params: {
-  q: string;
-  isActive: boolean;
-  types: ("origin" | "destination" | "bidirectional")[];
-  limit: number;
-  offset: number;
-}): Promise<{ rows: LocationRow[]; total: number }> {
-  const conditions = [eq(locations.isActive, params.isActive)];
-  if (params.q) {
-    const orCond = or(
-      ilike(locations.code, `%${params.q}%`),
-      ilike(locations.name, `%${params.q}%`),
-    );
-    if (orCond) conditions.push(orCond);
-  }
-  if (params.types.length > 0) {
-    conditions.push(inArray(locations.type, params.types));
-  }
-
-  const [totalRow] = await db
-    .select({ count: count() })
-    .from(locations)
-    .where(and(...conditions));
-
-  const rows = await db
-    .select()
-    .from(locations)
-    .where(and(...conditions))
-    .orderBy(locations.code)
-    .limit(params.limit)
-    .offset(params.offset);
-
-  return { rows, total: totalRow?.count ?? 0 };
-}
-
 export async function findAvailableVehicles(params: {
   q: string;
   isActive: boolean;
@@ -80,8 +46,12 @@ export async function findAvailableVehicles(params: {
   offset: number;
 }): Promise<{ rows: VehicleSelectRow[]; total: number }> {
   const conditions = [eq(vehicles.isActive, params.isActive)];
-  if (params.q) {
-    conditions.push(ilike(vehicles.plateNumber, `%${params.q}%`));
+  const tokens = tokenizeSearch(params.q);
+  if (tokens.length > 0) {
+    const tokenCond = and(
+      ...tokens.map((t) => ilike(sql`replace(${vehicles.plateNumber}, ' ', '')`, `%${t}%`)),
+    );
+    if (tokenCond) conditions.push(tokenCond);
   }
 
   const [totalRow] = await db
@@ -128,8 +98,12 @@ export async function findAvailableDrivers(params: {
   offset: number;
 }): Promise<{ rows: DriverSelectRow[]; total: number }> {
   const conditions = [eq(drivers.isActive, params.isActive)];
-  if (params.q) {
-    conditions.push(ilike(drivers.name, `%${params.q}%`));
+  const tokens = tokenizeSearch(params.q);
+  if (tokens.length > 0) {
+    const tokenCond = and(
+      ...tokens.map((t) => or(ilike(drivers.code, `%${t}%`), ilike(drivers.name, `%${t}%`))),
+    );
+    if (tokenCond) conditions.push(tokenCond);
   }
 
   const [totalRow] = await db
@@ -249,6 +223,7 @@ export {
 } from "./master-data-repository-impl/categories.queries";
 
 export {
+  findLocations,
   findLocationById,
   findLocationByCode,
   findLocationByName,
@@ -272,6 +247,7 @@ export {
 export {
   findSuppliers,
   findSupplierById,
+  findSupplierByCode,
   findSupplierByName,
   findSupplierByInisial,
   getNextSupplierCode,

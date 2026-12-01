@@ -1,5 +1,6 @@
 import { describe, it, expect, afterAll, mock, beforeEach } from "bun:test";
 import { generateKeyPair, exportPKCS8, exportSPKI } from "jose";
+import { redisMock, resetRedisMock } from "@/test-utils/redis-mock";
 
 const originalEnv = { ...Bun.env };
 
@@ -23,12 +24,7 @@ Bun.env.S3_SECRET_KEY = "secret";
 
 let mockActiveUser: Record<string, unknown> | null = { id: "some-id", isActive: true };
 
-const mockRedisGet = mock((_key: string) => Promise.resolve<string | null>(null));
-mock.module("@/lib/redis", () => ({
-  redis: {
-    get: mockRedisGet,
-  },
-}));
+const mockRedisGet = redisMock.get;
 
 const mockFindFirst = mock(() =>
   Promise.resolve(mockActiveUser ? [{ id: "some-id", isActive: true }] : []),
@@ -107,7 +103,7 @@ describe("authenticate", () => {
   beforeEach(() => {
     mockActiveUser = { id: "some-id", isActive: true };
     mockFindFirst.mockClear();
-    mockRedisGet.mockClear();
+    resetRedisMock();
   });
 
   it("throws UnauthorizedError when the user is deactivated/deleted", async () => {

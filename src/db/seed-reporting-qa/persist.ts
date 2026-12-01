@@ -89,7 +89,7 @@ function milli(value: number): string {
 
 function buildVolumeRows(
   specs: WorkOrderSpec[],
-  today: string,
+  _today: string,
 ): (typeof workOrderVolumes.$inferInsert)[] {
   return specs.flatMap((s) => {
     const v = s.volume;
@@ -99,7 +99,6 @@ function buildVolumeRows(
     return [
       {
         workOrderId: workOrderId(s.seq),
-        completionDate: orderDateFor(today, s.daysAgo),
         volumeUnit: "ton",
         densityTons: "1.600",
         densityM3: "1.000",

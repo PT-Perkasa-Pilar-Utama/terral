@@ -143,6 +143,11 @@ Then Notifikasi success "SPK berhasil dikirim" muncul
 
 ### AC-01.08 — Melihat tombol Cetak menjadi aktif setelah berhasil mengirim SPK
 
+> Note: Superseded by FE-CR-23 — Kirim now auto-downloads the SPK/Voucher PDFs and
+> redirects to the Ongoing list, so the user no longer stays on this page to see
+> "Cetak" become active. Printing is available from the Ongoing list's Reprint
+> action instead.
+
 ```gherkin
 Given Saya seorang Fieldman 1
   And saya berada di halaman "Buat SPK"
@@ -154,6 +159,10 @@ Then Tombol "Cetak" menjadi aktif (bisa untuk diklik)
 
 ### AC-01.09 — Melihat tombol Kembali/back muncul setelah berhasil mengirim SPK
 
+> Note: Superseded by FE-CR-23 — Kirim now auto-downloads the SPK/Voucher PDFs and
+> redirects to the Ongoing list, so the "Kembali/Back" button on this page no
+> longer applies.
+
 ```gherkin
 Given Saya seorang Fieldman 1
   And saya berada di halaman "Buat SPK"
@@ -164,6 +173,10 @@ Then Tombol "Kembali/Back" muncul setelah saya mengirim SPK
 ```
 
 ### AC-01.10 — Melihat tombol kembali/back tetap disable sebelum mencetak SPK
+
+> Note: Superseded by FE-CR-23 — Kirim now auto-downloads the SPK/Voucher PDFs and
+> redirects to the Ongoing list, so this disable-until-print behavior no longer
+> applies on this page.
 
 ```gherkin
 Given Saya seorang Fieldman 1

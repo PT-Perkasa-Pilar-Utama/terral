@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
-import type { UseFormReturn, DefaultValues } from "react-hook-form";
+import type { UseFormReturn } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { saveDraft, readDraft, clearDraft } from "@/lib/local-draft";
 import { mapApiErrorToFormErrors } from "@/lib/api-errors";
@@ -10,7 +11,14 @@ import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { createWorkOrderRequestSchema } from "@/modules/work-orders/create/create.schema";
 import type { CreateWorkOrderRequest } from "@/modules/work-orders/create/create.schema";
-import { createWorkOrderApi } from "./create-work-order.api";
+import {
+  createWorkOrderApi,
+  downloadCreatedWorkOrderFiles,
+  openPrintTabs,
+  PDF_DOWNLOAD_FAILED_MESSAGE,
+} from "./create-work-order.api";
+import type { CreatedWorkOrderFiles } from "./create-work-order.api";
+import { buildDefaults, initialValues } from "./create-work-order.defaults";
 
 export function useCreateWorkOrderPresenter(): {
   form: UseFormReturn<CreateWorkOrderRequest>;
@@ -19,7 +27,9 @@ export function useCreateWorkOrderPresenter(): {
   isMounted: boolean;
   handleSave: (e?: React.BaseSyntheticEvent) => Promise<void>;
   handleSend: (e?: React.BaseSyntheticEvent) => Promise<void>;
-  handlePrint: () => void;
+  handlePrint: () => Promise<void>;
+  handleClear: () => void;
+  formKey: number;
   canSave: boolean;
   canSend: boolean;
   canPrint: boolean;
@@ -35,18 +45,14 @@ export function useCreateWorkOrderPresenter(): {
 } {
   const { user } = useAuth();
   const { toast } = useToast();
+  const router = useRouter();
 
   const draftKey = `terral:draft:work-orders:create:${user?.id}`;
   const labelsDraftKey = `terral:draft:work-orders:create-labels:${user?.id}`;
 
-  const defaultFallback: DefaultValues<CreateWorkOrderRequest> = {
-    order_date: new Date().toISOString().slice(0, 10),
-    has_travel_allowance: false,
-  };
-
   const form = useForm<CreateWorkOrderRequest>({
     resolver: zodResolver(createWorkOrderRequestSchema),
-    defaultValues: readDraft<CreateWorkOrderRequest>(draftKey) || defaultFallback,
+    defaultValues: initialValues(draftKey),
     mode: "onChange",
   });
 
@@ -70,11 +76,13 @@ export function useCreateWorkOrderPresenter(): {
 
   const [savedOnce, setSavedOnce] = useState(false);
   const [sentOnce, setSentOnce] = useState(false);
-  const [createdWorkOrderId, setCreatedWorkOrderId] = useState<string | null>(null);
-  const [createdVoucherId, setCreatedVoucherId] = useState<string | null>(null);
+  const [created, setCreated] = useState<CreatedWorkOrderFiles | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hasPrinted, setHasPrinted] = useState(false);
+  const isPrintingRef = useRef(false);
+  // Bumped by handleClear to remount the form fields (see handleClear).
+  const [formKey, setFormKey] = useState(0);
 
   useEffect(() => {
     const subscription = form.watch(() => {
@@ -204,8 +212,12 @@ export function useCreateWorkOrderPresenter(): {
         });
         return;
       }
-      setCreatedWorkOrderId(result.data.id);
-      setCreatedVoucherId(result.data.primary_voucher_id || null);
+      setCreated({
+        workOrderId: result.data.id,
+        workOrderNumber: result.data.work_order_number,
+        orderDate: result.data.order_date,
+        primaryVoucherId: result.data.primary_voucher_id || null,
+      });
 
       clearDraft(draftKey);
       clearDraft(labelsDraftKey);
@@ -218,18 +230,33 @@ export function useCreateWorkOrderPresenter(): {
     }
   });
 
-  const handlePrint = () => {
+  // Cetak opens the print tabs, then this tab downloads the PDFs and returns to Ongoing.
+  const handlePrint = async (): Promise<void> => {
+    if (!created || isPrintingRef.current) return;
+    isPrintingRef.current = true;
     setHasPrinted(true);
 
-    if (createdWorkOrderId) {
-      window.open(`/print/work-orders/${createdWorkOrderId}`, "_blank");
+    openPrintTabs(created);
+    if (!(await downloadCreatedWorkOrderFiles(created))) {
+      toast.error(PDF_DOWNLOAD_FAILED_MESSAGE);
     }
+    router.push("/work-orders/ongoing");
+  };
 
-    if (createdVoucherId) {
-      setTimeout(() => {
-        window.open(`/print/vouchers/${createdVoucherId}`, "_blank");
-      }, 100);
-    }
+  // Clear drops both draft keys, the in-memory autocomplete labels, and resets
+  // the form without navigating. AutocompleteField keeps its text in internal
+  // state and only clears it when `value` becomes exactly "" while unfocused,
+  // which form.reset() does not produce, so bumping formKey remounts the fields.
+  const handleClear = (): void => {
+    clearDraft(draftKey);
+    clearDraft(labelsDraftKey);
+    setDraftLabels({});
+    form.reset(buildDefaults());
+    // Prevent the vehicle_type watcher below from mistaking this reset for a
+    // user-driven type change and re-validating the now-empty vehicle_id.
+    previousVehicleTypeRef.current = undefined;
+    setSavedOnce(false);
+    setFormKey((prev) => prev + 1);
   };
 
   const isValid = form.formState.isValid;
@@ -246,6 +273,8 @@ export function useCreateWorkOrderPresenter(): {
     handleSave,
     handleSend,
     handlePrint,
+    handleClear,
+    formKey,
     canSave,
     canSend,
     canPrint,

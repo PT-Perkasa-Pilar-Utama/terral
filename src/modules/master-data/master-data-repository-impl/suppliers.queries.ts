@@ -1,8 +1,9 @@
 import { db } from "@/db/client";
 import { suppliers, categories } from "@/db/schema";
 import type { SupplierRow } from "@/db/schema";
-import { eq, and, or, ilike, count, desc, getTableColumns, sql } from "drizzle-orm";
+import { eq, and, or, ilike, count, desc, asc, getTableColumns, sql } from "drizzle-orm";
 import type { QueryClient, Tx } from "../master-data.repository";
+import { tokenizeSearch } from "@/lib/utils";
 
 export type SupplierWithCategory = SupplierRow & { category: string };
 const supplierColumnsWithCategory = { ...getTableColumns(suppliers), category: categories.name };
@@ -13,20 +14,27 @@ export async function findSuppliers(
     isActive: boolean;
     limit: number;
     offset: number;
+    sortBy?: "code" | "name" | "inisial" | undefined;
+    sortOrder?: "asc" | "desc" | undefined;
   },
   tx?: QueryClient,
 ): Promise<{ rows: SupplierWithCategory[]; total: number }> {
   const client = tx ?? db;
   const conditions = [eq(suppliers.isActive, params.isActive)];
 
-  if (params.q) {
-    const orCond = or(
-      ilike(suppliers.code, `%${params.q}%`),
-      ilike(suppliers.name, `%${params.q}%`),
-      ilike(suppliers.inisial, `%${params.q}%`),
-      ilike(categories.name, `%${params.q}%`),
+  const tokens = tokenizeSearch(params.q);
+  if (tokens.length > 0) {
+    const tokenCond = and(
+      ...tokens.map((t) =>
+        or(
+          ilike(suppliers.code, `%${t}%`),
+          ilike(suppliers.name, `%${t}%`),
+          ilike(suppliers.inisial, `%${t}%`),
+          ilike(categories.name, `%${t}%`),
+        ),
+      ),
     );
-    if (orCond) conditions.push(orCond);
+    if (tokenCond) conditions.push(tokenCond);
   }
 
   const [totalRow] = await client
@@ -35,12 +43,25 @@ export async function findSuppliers(
     .innerJoin(categories, eq(suppliers.categoryId, categories.id))
     .where(and(...conditions));
 
+  const sortOrder = params.sortOrder ?? "asc";
+  let primarySort;
+  if (params.sortBy === "name") {
+    primarySort = sortOrder === "desc" ? desc(suppliers.name) : asc(suppliers.name);
+  } else if (params.sortBy === "inisial") {
+    primarySort =
+      sortOrder === "desc" ? sql`${suppliers.inisial} DESC NULLS LAST` : asc(suppliers.inisial);
+  } else if (params.sortBy === "code") {
+    primarySort = sortOrder === "desc" ? desc(suppliers.code) : asc(suppliers.code);
+  } else {
+    primarySort = asc(suppliers.code);
+  }
+
   const rows = await client
     .select(supplierColumnsWithCategory)
     .from(suppliers)
     .innerJoin(categories, eq(suppliers.categoryId, categories.id))
     .where(and(...conditions))
-    .orderBy(suppliers.code)
+    .orderBy(primarySort, asc(suppliers.code))
     .limit(params.limit)
     .offset(params.offset);
 
@@ -57,6 +78,22 @@ export async function findSupplierById(
     .from(suppliers)
     .innerJoin(categories, eq(suppliers.categoryId, categories.id))
     .where(eq(suppliers.id, id))
+    .limit(1);
+  return row;
+}
+
+/**
+ * Find active supplier by Code (exact, case-insensitive).
+ */
+export async function findSupplierByCode(
+  code: string,
+  tx?: QueryClient,
+): Promise<SupplierRow | undefined> {
+  const client = tx ?? db;
+  const [row] = await client
+    .select()
+    .from(suppliers)
+    .where(and(ilike(suppliers.code, code), eq(suppliers.isActive, true)))
     .limit(1);
   return row;
 }
@@ -134,6 +171,7 @@ export async function insertSupplier(
 export async function updateSupplier(
   id: string,
   patch: {
+    code?: string;
     name?: string;
     inisial?: string;
     categoryId?: string;
@@ -155,7 +193,11 @@ export async function updateSupplier(
   return row;
 }
 
-export async function deleteSupplier(id: string, tx: Tx): Promise<SupplierRow> {
+export async function deleteSupplier(
+  id: string,
+  tx: Tx,
+  customSuffix?: string,
+): Promise<SupplierRow> {
   const [current] = await tx
     .select({ code: suppliers.code, name: suppliers.name })
     .from(suppliers)
@@ -166,7 +208,7 @@ export async function deleteSupplier(id: string, tx: Tx): Promise<SupplierRow> {
     throw new Error("Supplier not found");
   }
 
-  const suffix = `_d_${Date.now().toString(36)}`;
+  const suffix = customSuffix ?? `_d_${Date.now().toString(36)}_${id.slice(0, 4)}`;
   const updatedCode = current.code.slice(0, 20 - suffix.length) + suffix;
   const updatedName = current.name.slice(0, 255 - suffix.length) + suffix;
 

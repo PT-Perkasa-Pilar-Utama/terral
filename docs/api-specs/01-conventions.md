@@ -131,6 +131,31 @@ User-facing messages are Bahasa Indonesia. Examples:
 - `"No. Surat Jalan dan No. DO sudah terpakai"`
 - `"Voucher sudah dicairkan"`
 
+## Rate Limiting
+
+Every `/api/v1` request is counted in a fixed window. `GET /api/v1/health` is exempt. The rules are in `docs/technical-specs/07-security.md` §7.5.
+
+| Scope                                                                               | Limit                      | Key                              |
+| ----------------------------------------------------------------------------------- | -------------------------- | -------------------------------- |
+| Every `/api/v1` request except `GET /api/v1/health` and `GET /api/v1/master-data/*` | 120 requests per minute    | Verified user id, else client IP |
+| `GET /api/v1/master-data/*`                                                         | 300 requests per minute    | Verified user id, else client IP |
+| `POST /api/v1/auth/login`, failed attempts only (on top of the 120 row)             | 30 failures per 15 minutes | Client IP                        |
+| `POST /api/v1/auth/login`, failed attempts only (on top of the 120 row)             | 5 failures per 15 minutes  | Username                         |
+| `POST /api/v1/audit/export` (on top of the 120 row)                                 | 5 requests per minute      | Verified user id                 |
+| `GET /api/v1/reporting/:report/export` (on top of the 120 row)                      | 5 requests per minute      | Verified user id                 |
+
+A limited request returns `429` with `RATE_LIMITED`. The message is `"Terlalu banyak permintaan. Coba lagi nanti."` unless the route sets its own: `"Terlalu banyak percobaan login dari jaringan ini. Coba lagi nanti."` or `"Terlalu banyak percobaan login untuk akun ini. Coba lagi nanti."` for login, and `"Ekspor terlalu sering. Maksimal 5 kali per menit."` for export.
+
+While Redis is reachable, responses carry these headers:
+
+| Header                  | Meaning                                                  |
+| ----------------------- | -------------------------------------------------------- |
+| `X-RateLimit-Limit`     | Requests allowed per window for the bucket that applies. |
+| `X-RateLimit-Remaining` | Requests left in the current window. `0` on a 429.       |
+| `Retry-After`           | On a 429 only. Seconds until the window resets.          |
+
+When the route itself answers, login and audit export send their own quota headers instead of the global ones. If Redis is unavailable, requests are not limited and carry no quota headers.
+
 ## Role Reference
 
 | Role code     | UI label        | Access level                                                            |

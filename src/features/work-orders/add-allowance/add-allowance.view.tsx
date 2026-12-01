@@ -114,7 +114,7 @@ export default function AddAllowanceView({ spkId }: { spkId: string }): JSX.Elem
           <div className="grid grid-cols-1 md:grid-cols-2 md:gap-x-12">
             {/* Kiri */}
             <div>
-              <ReadOnlyInput label="Tanggal Order" value={spkData.order_date} />
+              <ReadOnlyInput label="Tanggal SPK" value={spkData.order_date} />
               <ReadOnlyDropdown label="Jenis Order" value={orderTypeLabel} />
               <ReadOnlyDropdown label="Nama Pelanggan" value={spkData.customer.name} />
               <ReadOnlyDropdown label="Lokasi Asal" value={spkData.origin_location.name} />

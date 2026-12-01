@@ -13,6 +13,7 @@ export async function listVoucherRedemptionsHandler(
     const q = searchParams.get("q") || undefined;
     const date_from = searchParams.get("date_from") || undefined;
     const date_to = searchParams.get("date_to") || undefined;
+    const date_field = searchParams.get("date_field") || undefined;
     const page = searchParams.get("page") || undefined;
     const limit = searchParams.get("limit") || undefined;
 
@@ -20,6 +21,7 @@ export async function listVoucherRedemptionsHandler(
       q,
       date_from,
       date_to,
+      date_field,
       page,
       limit,
     });

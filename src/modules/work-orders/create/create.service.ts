@@ -116,6 +116,7 @@ export async function createWorkOrderService(
         updatedBy: input.actorId,
         createdAt: now,
         updatedAt: now,
+        orderDateSetAt: now,
       },
       tx,
     );
@@ -201,7 +202,7 @@ export async function createWorkOrderService(
       orderDate: workOrderRow.orderDate,
       orderType,
       travelAllowanceAmount: allowanceAmount,
-      primaryVoucherId: null,
+      primaryVoucherId,
       createdAt: workOrderRow.createdAt ?? now,
     };
   });

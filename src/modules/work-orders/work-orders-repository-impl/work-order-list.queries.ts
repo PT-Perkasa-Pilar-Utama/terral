@@ -1,26 +1,19 @@
 import { db } from "@/db/client";
-import {
-  workOrders,
-  vouchers,
-  customers,
-  vehicles,
-  materials,
-  workOrderVolumes,
-} from "@/db/schema";
-import { eq, and, or, ilike, count, desc, asc, gte, lte, sql, ne } from "drizzle-orm";
-
+import { workOrders, vouchers, customers, vehicles, materials, drivers } from "@/db/schema";
+import { eq, and, count, desc, asc, sql, ne } from "drizzle-orm";
 import type { Tx, QueryClient } from "./types";
+import type { WorkOrderListFilterParams } from "./work-order-list-search.helpers";
+import {
+  woListDestinationLocation,
+  buildWorkOrderListWhere,
+  resolveWorkOrderPrimarySort,
+} from "./work-order-list-search.helpers";
 
-export type FindWorkOrdersParams = {
+export type FindWorkOrdersParams = WorkOrderListFilterParams & {
   page: number;
   limit: number;
-  sort: string;
-  order: "asc" | "desc";
-  status?: "ongoing" | "ready_to_process" | "done" | undefined;
-  q?: string | undefined;
-  customer_id?: string | undefined;
-  order_date_from?: string | undefined;
-  order_date_to?: string | undefined;
+  sort?: "work_order_number" | "order_date" | "submitted_at" | "completed_at" | undefined;
+  order?: "asc" | "desc" | undefined;
 };
 
 export type WorkOrderSearchResultRow = {
@@ -34,10 +27,16 @@ export type WorkOrderSearchResultRow = {
     code: string | null;
     name: string | null;
   } | null;
-  order_type: string | null;
+  driver?: {
+    id: string | null;
+    name: string | null;
+  } | null;
+  destination_location?: {
+    id: string | null;
+    name: string | null;
+  } | null;
   vehicle_type: string | null;
   order_date: string | null;
-  completion_date: string | null;
   material: {
     id: string | null;
     name: string | null;
@@ -52,6 +51,9 @@ export type WorkOrderSearchResultRow = {
   additional_voucher_id: string | null;
   created_at: Date | null;
   updated_at: Date | null;
+  completed_at?: Date | null;
+  submitted_at?: Date | null;
+  order_date_set_at?: Date | null;
 };
 
 export async function findWorkOrders(
@@ -61,50 +63,8 @@ export async function findWorkOrders(
   const client: QueryClient = tx ?? db;
   const offset = (params.page - 1) * params.limit;
 
-  const conditions = [];
-
-  if (params.status) {
-    conditions.push(eq(workOrders.status, params.status));
-  }
-
-  if (params.customer_id) {
-    conditions.push(eq(workOrders.customerId, params.customer_id));
-  }
-
-  if (params.order_date_from) {
-    conditions.push(gte(workOrders.orderDate, params.order_date_from));
-  }
-
-  if (params.order_date_to) {
-    conditions.push(lte(workOrders.orderDate, params.order_date_to));
-  }
-
-  if (params.q) {
-    const searchPattern = `%${params.q}%`;
-    conditions.push(
-      or(
-        ilike(workOrders.workOrderNumber, searchPattern),
-        ilike(workOrders.displayNumber, searchPattern),
-        ilike(workOrders.deliveryNoteNumber, searchPattern),
-        ilike(workOrders.deliveryOrderNumber, searchPattern),
-      ),
-    );
-  }
-
-  const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
-
-  let orderByClause;
-  const sortDirection = params.order === "asc" ? asc : desc;
-
-  if (params.sort === "work_order_number") {
-    orderByClause = sortDirection(workOrders.workOrderNumber);
-  } else if (params.sort === "display_number") {
-    orderByClause = sortDirection(workOrders.displayNumber);
-  } else if (params.sort === "order_date") {
-    orderByClause = sortDirection(workOrders.orderDate);
-  } else {
-    orderByClause = sortDirection(workOrders.createdAt);
-  }
+  const { whereClause } = buildWorkOrderListWhere(params);
+  const primarySort = resolveWorkOrderPrimarySort(params.sort, params.order, params.status);
 
   const primaryVouchers = client
     .selectDistinctOn([vouchers.workOrderId], {
@@ -143,10 +103,16 @@ export async function findWorkOrders(
         code: customers.code,
         name: customers.name,
       },
-      order_type: workOrders.orderType,
+      driver: {
+        id: drivers.id,
+        name: drivers.name,
+      },
+      destination_location: {
+        id: woListDestinationLocation.id,
+        name: woListDestinationLocation.name,
+      },
       vehicle_type: workOrders.vehicleType,
       order_date: workOrders.orderDate,
-      completion_date: workOrderVolumes.completionDate,
       material: {
         id: materials.id,
         name: materials.name,
@@ -161,16 +127,23 @@ export async function findWorkOrders(
       additional_voucher_id: additionalVouchers.id,
       created_at: workOrders.createdAt,
       updated_at: sql<Date | null>`case when ${workOrders.updatedAt} = ${workOrders.createdAt} then null else ${workOrders.updatedAt} end`,
+      completed_at: workOrders.completedAt,
+      submitted_at: workOrders.submittedAt,
+      order_date_set_at: workOrders.orderDateSetAt,
     })
     .from(workOrders)
     .innerJoin(customers, eq(workOrders.customerId, customers.id))
     .innerJoin(vehicles, eq(workOrders.vehicleId, vehicles.id))
+    .innerJoin(drivers, eq(workOrders.driverId, drivers.id))
+    .innerJoin(
+      woListDestinationLocation,
+      eq(workOrders.destinationLocationId, woListDestinationLocation.id),
+    )
     .leftJoin(materials, eq(workOrders.materialId, materials.id))
-    .leftJoin(workOrderVolumes, eq(workOrders.id, workOrderVolumes.workOrderId))
     .leftJoin(primaryVouchers, eq(workOrders.id, primaryVouchers.workOrderId))
     .leftJoin(additionalVouchers, eq(workOrders.id, additionalVouchers.workOrderId))
     .where(whereClause)
-    .orderBy(orderByClause)
+    .orderBy(primarySort, desc(workOrders.createdAt), asc(workOrders.id))
     .limit(params.limit)
     .offset(offset);
 }
@@ -180,38 +153,23 @@ export async function countWorkOrders(
   tx?: Tx,
 ): Promise<number> {
   const client: QueryClient = tx ?? db;
+  const { whereClause, needsRelationJoins } = buildWorkOrderListWhere(params);
 
-  const conditions = [];
+  if (needsRelationJoins) {
+    const [result] = await client
+      .select({ total: count() })
+      .from(workOrders)
+      .innerJoin(customers, eq(workOrders.customerId, customers.id))
+      .innerJoin(vehicles, eq(workOrders.vehicleId, vehicles.id))
+      .innerJoin(drivers, eq(workOrders.driverId, drivers.id))
+      .innerJoin(
+        woListDestinationLocation,
+        eq(workOrders.destinationLocationId, woListDestinationLocation.id),
+      )
+      .where(whereClause);
 
-  if (params.status) {
-    conditions.push(eq(workOrders.status, params.status));
+    return result?.total ?? 0;
   }
-
-  if (params.customer_id) {
-    conditions.push(eq(workOrders.customerId, params.customer_id));
-  }
-
-  if (params.order_date_from) {
-    conditions.push(gte(workOrders.orderDate, params.order_date_from));
-  }
-
-  if (params.order_date_to) {
-    conditions.push(lte(workOrders.orderDate, params.order_date_to));
-  }
-
-  if (params.q) {
-    const searchPattern = `%${params.q}%`;
-    conditions.push(
-      or(
-        ilike(workOrders.workOrderNumber, searchPattern),
-        ilike(workOrders.displayNumber, searchPattern),
-        ilike(workOrders.deliveryNoteNumber, searchPattern),
-        ilike(workOrders.deliveryOrderNumber, searchPattern),
-      ),
-    );
-  }
-
-  const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
   const [result] = await client.select({ total: count() }).from(workOrders).where(whereClause);
 

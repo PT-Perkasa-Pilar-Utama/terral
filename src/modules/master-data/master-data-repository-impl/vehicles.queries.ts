@@ -1,8 +1,11 @@
 import { db } from "@/db/client";
 import { vehicles, categories, suppliers, workOrders } from "@/db/schema";
 import type { VehicleRow } from "@/db/schema";
-import { eq, and, or, ilike, count, getTableColumns, isNull } from "drizzle-orm";
+import { eq, and, ilike, count, getTableColumns, isNull, sql, desc, asc } from "drizzle-orm";
 import type { QueryClient, Tx } from "../master-data.repository";
+import { buildScopedTokenSearch } from "@/lib/search-columns";
+import type { VehicleSearchColumn } from "../vehicles-list/vehicles-list.schema";
+import { VEHICLES_SEARCH_COLUMNS } from "../vehicles-list/vehicles-list.schema";
 
 export type VehicleWithRelations = VehicleRow & {
   category: string;
@@ -18,11 +21,14 @@ const vehicleColumnsWithRelations = {
 export async function findVehicles(
   params: {
     q: string;
+    searchColumns?: VehicleSearchColumn[] | undefined;
     isActive: boolean;
     limit: number;
     offset: number;
     excludeOngoing?: boolean;
     vehicleType?: "internal" | "external" | undefined;
+    sortBy?: "plate_number" | "volume" | undefined;
+    sortOrder?: "asc" | "desc" | undefined;
   },
   tx?: QueryClient,
 ): Promise<{ rows: VehicleWithRelations[]; total: number }> {
@@ -33,13 +39,32 @@ export async function findVehicles(
     conditions.push(eq(vehicles.vehicleType, params.vehicleType));
   }
 
-  if (params.q) {
-    const orCond = or(
-      ilike(vehicles.plateNumber, `%${params.q}%`),
-      ilike(categories.name, `%${params.q}%`),
-      ilike(suppliers.name, `%${params.q}%`),
-    );
-    if (orCond) conditions.push(orCond);
+  const tokenCond = buildScopedTokenSearch(
+    params.q,
+    {
+      plate_number: (t) => ilike(sql`replace(${vehicles.plateNumber}, ' ', '')`, `%${t}%`),
+      category: (t) => ilike(categories.name, `%${t}%`),
+      supplier: (t) => ilike(suppliers.name, `%${t}%`),
+      volume: (t) => ilike(sql`${vehicles.volume}::text`, `%${t}%`),
+      length: (t) => ilike(sql`${vehicles.length}::text`, `%${t}%`),
+      width: (t) => ilike(sql`${vehicles.width}::text`, `%${t}%`),
+      height: (t) => ilike(sql`${vehicles.height}::text`, `%${t}%`),
+      vehicle_type: (t) => ilike(vehicles.vehicleType, `%${t}%`),
+    },
+    VEHICLES_SEARCH_COLUMNS,
+    params.searchColumns,
+  );
+  if (tokenCond) conditions.push(tokenCond);
+
+  const sortOrder = params.sortOrder ?? "asc";
+  let primarySort;
+  if (params.sortBy === "plate_number") {
+    primarySort = sortOrder === "desc" ? desc(vehicles.plateNumber) : asc(vehicles.plateNumber);
+  } else if (params.sortBy === "volume") {
+    primarySort =
+      sortOrder === "desc" ? sql`${vehicles.volume} DESC NULLS LAST` : asc(vehicles.volume);
+  } else {
+    primarySort = asc(vehicles.plateNumber);
   }
 
   if (params.excludeOngoing) {
@@ -64,7 +89,7 @@ export async function findVehicles(
         and(eq(workOrders.vehicleId, vehicles.id), eq(workOrders.status, "ongoing")),
       )
       .where(and(...conditions, isNull(workOrders.id)))
-      .orderBy(vehicles.plateNumber)
+      .orderBy(primarySort, asc(vehicles.plateNumber))
       .limit(params.limit)
       .offset(params.offset);
 
@@ -83,7 +108,7 @@ export async function findVehicles(
       .innerJoin(categories, eq(vehicles.vehicleCategoryId, categories.id))
       .leftJoin(suppliers, eq(vehicles.supplierId, suppliers.id))
       .where(and(...conditions))
-      .orderBy(vehicles.plateNumber)
+      .orderBy(primarySort, asc(vehicles.plateNumber))
       .limit(params.limit)
       .offset(params.offset);
 
@@ -198,14 +223,18 @@ export async function updateVehicle(
   return row;
 }
 
-export async function deleteVehicle(id: string, tx: Tx): Promise<VehicleRow> {
+export async function deleteVehicle(
+  id: string,
+  tx: Tx,
+  customSuffix?: string,
+): Promise<VehicleRow> {
   const [current] = await tx
     .select({ plateNumber: vehicles.plateNumber })
     .from(vehicles)
     .where(eq(vehicles.id, id))
     .limit(1);
 
-  const suffix = `_d_${Date.now().toString(36)}`;
+  const suffix = customSuffix ?? `_d_${Date.now().toString(36)}_${id.slice(0, 4)}`;
   const updatedPlate = current
     ? current.plateNumber.slice(0, 20 - suffix.length) + suffix
     : `del_${id.slice(0, 10)}`;

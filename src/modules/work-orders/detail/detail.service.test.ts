@@ -92,6 +92,7 @@ const MOCK_DB_ROW: WorkOrderDetailRepositoryRow = {
   travelAllowanceAmount: "500000.00",
   createdAt: new Date("2026-01-10T09:15:00Z"),
   updatedAt: new Date("2026-01-11T16:20:00Z"),
+  submittedAt: new Date("2026-01-11T16:20:00Z"),
   completedAt: new Date("2026-01-11T16:20:00Z"),
   customer: {
     id: "customer-uuid",
@@ -135,7 +136,6 @@ const MOCK_DB_ROW: WorkOrderDetailRepositoryRow = {
     redeemedAt: null,
   },
   volume: {
-    completionDate: "2026-01-11",
     volumeUnit: "ton",
     densityTons: "1.400",
     densityM3: "1.000",
@@ -280,7 +280,6 @@ describe("detailService", () => {
         redeemed_at: null,
       },
       volume: {
-        completion_date: "2026-01-11",
         volume_unit: "ton",
         density_tons: 1.4,
         density_m3: 1,
@@ -306,7 +305,7 @@ describe("detailService", () => {
         {
           id: "voucher-primary-uuid",
           type: "primary",
-          voucher_number: "V-260110-0017",
+          voucher_number: "VCH-260110-0017",
           amount: 500000,
           reprint_count: 0,
           issued_at: new Date("2026-01-10T09:15:00Z").toISOString(),
@@ -318,7 +317,7 @@ describe("detailService", () => {
         {
           id: "voucher-additional-uuid",
           type: "additional",
-          voucher_number: "V-260110-0017-T1",
+          voucher_number: "VCH-260110-0017-T1",
           amount: 100000,
           reprint_count: 1,
           issued_at: new Date("2026-01-10T12:30:00Z").toISOString(),
@@ -333,6 +332,7 @@ describe("detailService", () => {
       total_redeemed_amount: 500000,
       created_at: new Date("2026-01-10T09:15:00Z").toISOString(),
       updated_at: new Date("2026-01-11T16:20:00Z").toISOString(),
+      submitted_at: new Date("2026-01-11T16:20:00Z").toISOString(),
       completed_at: new Date("2026-01-11T16:20:00Z").toISOString(),
     });
   });

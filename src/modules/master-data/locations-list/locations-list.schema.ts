@@ -1,8 +1,15 @@
 import { z } from "@/lib/zod";
 import { locationSchema } from "../master-data.schema";
 
+/** Keys accepted in `searchColumns`. Without it the list searches the location name only. */
+export const LOCATIONS_SEARCH_COLUMNS = ["code", "name"] as const;
+export type LocationSearchColumn = (typeof LOCATIONS_SEARCH_COLUMNS)[number];
+/** Scope of the Data Lokasi page (UAT 27/11): the location name only. */
+export const LOCATIONS_DEFAULT_SEARCH_COLUMNS: readonly LocationSearchColumn[] = ["name"];
+
 export const locationsListQuerySchema = z.object({
   q: z.string().optional().default(""),
+  searchColumns: z.array(z.enum(LOCATIONS_SEARCH_COLUMNS)).optional(),
   is_active: z
     .string()
     .optional()
@@ -27,6 +34,8 @@ export const locationsListQuerySchema = z.object({
       return isNaN(parsed) || parsed < 1 ? 20 : parsed;
     }),
   type: z.string().optional().default(""),
+  sortBy: z.enum(["code", "name"]).optional(),
+  sortOrder: z.enum(["asc", "desc"]).optional(),
 });
 
 export type LocationsListQuery = z.infer<typeof locationsListQuerySchema>;

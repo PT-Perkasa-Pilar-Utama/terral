@@ -1,8 +1,21 @@
 import { z } from "@/lib/zod";
 import { vehicleSchema } from "../master-data.schema";
 
+export const VEHICLES_SEARCH_COLUMNS = [
+  "plate_number",
+  "length",
+  "width",
+  "height",
+  "volume",
+  "category",
+  "vehicle_type",
+  "supplier",
+] as const;
+export type VehicleSearchColumn = (typeof VEHICLES_SEARCH_COLUMNS)[number];
+
 export const vehiclesListQuerySchema = z.object({
   q: z.string().optional().default(""),
+  searchColumns: z.array(z.enum(VEHICLES_SEARCH_COLUMNS)).optional(),
   is_active: z
     .string()
     .optional()
@@ -31,6 +44,8 @@ export const vehiclesListQuerySchema = z.object({
     .optional()
     .transform((val) => val === "true"),
   vehicle_type: z.enum(["internal", "external"]).optional(),
+  sortBy: z.enum(["plate_number", "volume"]).optional(),
+  sortOrder: z.enum(["asc", "desc"]).optional(),
 });
 
 export type VehiclesListQuery = z.infer<typeof vehiclesListQuerySchema>;

@@ -26,6 +26,8 @@ export const customersListQuerySchema = z.object({
       const parsed = parseInt(val, 10);
       return isNaN(parsed) || parsed < 1 ? 20 : parsed;
     }),
+  sortBy: z.enum(["code", "name", "inisial"]).optional(),
+  sortOrder: z.enum(["asc", "desc"]).optional(),
 });
 
 export type CustomersListQuery = z.infer<typeof customersListQuerySchema>;

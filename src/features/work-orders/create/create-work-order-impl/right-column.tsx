@@ -56,6 +56,7 @@ export function RightColumn({
           const vehicleType = form.watch("vehicle_type");
           return (
             <AutocompleteField
+              hideCode
               layout="horizontal"
               label="Nopol Kendaraan"
               placeholder="Ketik no. polisi kendaraan..."
@@ -86,6 +87,7 @@ export function RightColumn({
         control={form.control}
         render={({ field }) => (
           <AutocompleteField
+            hideCode
             layout="horizontal"
             label="Nama Sopir"
             placeholder="Ketik nama sopir..."

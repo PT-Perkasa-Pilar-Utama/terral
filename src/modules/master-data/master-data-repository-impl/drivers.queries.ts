@@ -1,30 +1,49 @@
 import { db } from "@/db/client";
 import { drivers, workOrders } from "@/db/schema";
 import type { DriverRow } from "@/db/schema";
-import { eq, and, or, ilike, count, getTableColumns, isNull } from "drizzle-orm";
+import { eq, and, ilike, count, getTableColumns, isNull, desc, asc } from "drizzle-orm";
 import type { QueryClient, Tx } from "../master-data.repository";
+import { buildScopedTokenSearch } from "@/lib/search-columns";
+import type { DriverSearchColumn } from "../drivers-list/drivers-list.schema";
+import { DRIVERS_DEFAULT_SEARCH_COLUMNS } from "../drivers-list/drivers-list.schema";
 
 export async function findDrivers(
   params: {
     q: string;
+    searchColumns?: DriverSearchColumn[] | undefined;
     isActive: boolean;
     limit: number;
     offset: number;
     excludeOngoing?: boolean;
+    sortBy?: "code" | "name" | undefined;
+    sortOrder?: "asc" | "desc" | undefined;
   },
   tx?: QueryClient,
 ): Promise<{ rows: DriverRow[]; total: number }> {
   const client = tx ?? db;
   const conditions = [eq(drivers.isActive, params.isActive)];
 
-  if (params.q) {
-    const orCond = or(
-      ilike(drivers.code, `%${params.q}%`),
-      ilike(drivers.name, `%${params.q}%`),
-      ilike(drivers.idCardNumber, `%${params.q}%`),
-      ilike(drivers.driverLicenseNumber, `%${params.q}%`),
-    );
-    if (orCond) conditions.push(orCond);
+  // The Data Sopir page searches the name only. A caller that must also find a driver by its
+  // code (the SPK autocompletes, BDS_-199) asks for it through `searchColumns`.
+  const tokenCond = buildScopedTokenSearch(
+    params.q,
+    {
+      code: (t) => ilike(drivers.code, `%${t}%`),
+      name: (t) => ilike(drivers.name, `%${t}%`),
+    },
+    DRIVERS_DEFAULT_SEARCH_COLUMNS,
+    params.searchColumns,
+  );
+  if (tokenCond) conditions.push(tokenCond);
+
+  const sortOrder = params.sortOrder ?? "asc";
+  let primarySort;
+  if (params.sortBy === "name") {
+    primarySort = sortOrder === "desc" ? desc(drivers.name) : asc(drivers.name);
+  } else if (params.sortBy === "code") {
+    primarySort = sortOrder === "desc" ? desc(drivers.code) : asc(drivers.code);
+  } else {
+    primarySort = asc(drivers.code);
   }
 
   if (params.excludeOngoing) {
@@ -45,7 +64,7 @@ export async function findDrivers(
         and(eq(workOrders.driverId, drivers.id), eq(workOrders.status, "ongoing")),
       )
       .where(and(...conditions, isNull(workOrders.id)))
-      .orderBy(drivers.code)
+      .orderBy(primarySort, asc(drivers.code))
       .limit(params.limit)
       .offset(params.offset);
 
@@ -60,7 +79,7 @@ export async function findDrivers(
       .select()
       .from(drivers)
       .where(and(...conditions))
-      .orderBy(drivers.code)
+      .orderBy(primarySort, asc(drivers.code))
       .limit(params.limit)
       .offset(params.offset);
 
@@ -154,14 +173,14 @@ export async function updateDriver(
   return row;
 }
 
-export async function deleteDriver(id: string, tx: Tx): Promise<DriverRow> {
+export async function deleteDriver(id: string, tx: Tx, customSuffix?: string): Promise<DriverRow> {
   const [current] = await tx
     .select({ code: drivers.code, name: drivers.name })
     .from(drivers)
     .where(eq(drivers.id, id))
     .limit(1);
 
-  const suffix = `_d_${Date.now().toString(36)}`;
+  const suffix = customSuffix ?? `_d_${Date.now().toString(36)}_${id.slice(0, 4)}`;
   const updatedCode = current
     ? current.code.slice(0, 20 - suffix.length) + suffix
     : `del_${id.slice(0, 10)}`;

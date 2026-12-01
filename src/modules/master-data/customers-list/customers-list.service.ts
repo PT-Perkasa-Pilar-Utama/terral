@@ -8,6 +8,8 @@ export type CustomersListParams = {
   isActive?: boolean;
   page?: number;
   limit?: number;
+  sortBy?: "code" | "name" | "inisial" | undefined;
+  sortOrder?: "asc" | "desc" | undefined;
 };
 
 export async function customersListService(
@@ -19,7 +21,7 @@ export async function customersListService(
   const limit = Math.max(1, Math.min(100, params.limit ?? 20));
   const offset = (page - 1) * limit;
 
-  const cacheKey = `mdcache:customers:${q}:${isActive}:${page}:${limit}`;
+  const cacheKey = `mdcache:customers:${q}:${isActive}:${page}:${limit}:${params.sortBy ?? ""}:${params.sortOrder ?? ""}`;
   const cached = await getCached<customersListResponse>(cacheKey);
   if (cached) return cached;
 
@@ -28,6 +30,8 @@ export async function customersListService(
     isActive,
     limit,
     offset,
+    sortBy: params.sortBy,
+    sortOrder: params.sortOrder,
   });
 
   const data = rows.map((row) => ({

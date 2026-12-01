@@ -42,9 +42,7 @@ export async function checkDeliveryNoteNumberExists(
   return rows.length > 0;
 }
 
-/**
- * Check if a delivery order number already exists in the database.
- */
+/** Check if a delivery order number already exists in the database. */
 export async function checkDeliveryOrderNumberExists(
   deliveryOrderNumber: string,
   excludeId?: string,
@@ -71,9 +69,7 @@ export async function checkDeliveryOrderNumberExists(
   return rows.length > 0;
 }
 
-/**
- * Insert a new work order into the database.
- */
+/** Insert a new work order into the database. */
 export async function insertWorkOrder(
   workOrderInput: NewWorkOrder,
   tx?: Tx,
@@ -89,9 +85,7 @@ export async function insertWorkOrder(
   return row;
 }
 
-/**
- * Fetches the complete relation data for a work order detail.
- */
+/** Fetches the complete relation data for a work order detail. */
 export async function findWorkOrderDetailById(
   workOrderId: string,
   tx?: Tx,
@@ -116,6 +110,7 @@ export async function findWorkOrderDetailById(
       travelAllowanceAmount: workOrders.travelAllowanceAmount,
       createdAt: workOrders.createdAt,
       updatedAt: sql<Date | null>`case when ${workOrders.updatedAt} = ${workOrders.createdAt} then null else ${workOrders.updatedAt} end`,
+      submittedAt: workOrders.submittedAt,
       completedAt: workOrders.completedAt,
       vehicleType: workOrders.vehicleType,
       customer: {
@@ -160,7 +155,6 @@ export async function findWorkOrderDetailById(
         redeemedAt: additionalVoucher.redeemedAt,
       },
       volume: {
-        completionDate: workOrderVolumes.completionDate,
         volumeUnit: workOrderVolumes.volumeUnit,
         densityTons: workOrderVolumes.densityTons,
         densityM3: workOrderVolumes.densityM3,
@@ -214,6 +208,7 @@ export async function findWorkOrderDetailById(
     travelAllowanceAmount: row.travelAllowanceAmount ?? "0",
     createdAt: row.createdAt ?? new Date(),
     updatedAt: row.updatedAt,
+    submittedAt: row.submittedAt,
     completedAt: row.completedAt,
     vehicleType: row.vehicleType,
     customer: {
@@ -268,9 +263,8 @@ export async function findWorkOrderDetailById(
           }
         : null,
     volume:
-      row.volume && row.volume.completionDate
+      row.volume && row.volume.volumeUnit
         ? {
-            completionDate: row.volume.completionDate,
             volumeUnit: row.volume.volumeUnit,
             densityTons: row.volume.densityTons,
             densityM3: row.volume.densityM3,
@@ -285,9 +279,7 @@ export async function findWorkOrderDetailById(
   };
 }
 
-/**
- * Update work order fields.
- */
+/** Update work order fields. */
 export async function updateWorkOrderFields(
   workOrderId: string,
   fields: Partial<typeof workOrders.$inferInsert>,

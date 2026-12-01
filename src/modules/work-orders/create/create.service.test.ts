@@ -10,6 +10,7 @@ import {
 } from "./create-test.mocks";
 
 import type { AuthUser } from "@/middleware/auth";
+import { todayJakarta } from "@/lib/utils";
 
 // Import service after mock definitions
 const { createWorkOrderService } = await import("./create.service");
@@ -21,7 +22,7 @@ const MOCK_ACTOR: AuthUser = {
 };
 
 const VALID_INPUT: CreateWorkOrderRequest = {
-  order_date: "2026-01-10",
+  order_date: todayJakarta(),
   order_type: "trucking_material",
   customer_id: "cd1a4e10-2c8b-4a01-9a0d-1d2f00000001",
   material_id: "ab1c4e10-2c8b-4a01-9a0d-1d2f00001001",
@@ -171,7 +172,9 @@ describe("POST /work-orders validations and execution", () => {
 
       expect(result.status).toBe("ongoing");
       expect(result.travelAllowanceAmount).toBe(500000);
-      expect(result.primaryVoucherId).toBeNull();
+      expect(result.primaryVoucherId).toMatch(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+      );
       expect(mockSignQrToken).toHaveBeenCalled();
       expect(mockAuditLog).toHaveBeenCalled();
 
@@ -198,6 +201,17 @@ describe("POST /work-orders validations and execution", () => {
         expect(auditPayload.afterState.deliveryNoteNumber).toBe("2600018");
         expect(auditPayload.afterState.status).toBe("ongoing");
       }
+    });
+
+    it("returns primaryVoucherId as null when has_travel_allowance is false", async () => {
+      const result = await createWorkOrderService({
+        payload: { ...VALID_INPUT, has_travel_allowance: false },
+        actorId: MOCK_ACTOR.id,
+        ipAddress: "192.168.1.1",
+      });
+
+      expect(result.travelAllowanceAmount).toBe(0);
+      expect(result.primaryVoucherId).toBeNull();
     });
   });
 });

@@ -20,30 +20,36 @@ export default function DoneListView(): JSX.Element {
     setLimit,
     searchQuery,
     setSearchQuery,
-    dateFrom,
-    setDateFrom,
-    dateTo,
-    setDateTo,
+    orderDate,
+    submittedDate,
+    completedDate,
+    selectedCustomerId,
+    setSelectedCustomerId,
     userRole,
+    sort,
   } = useDoneListPresenter();
-
   const showCreateButton = false;
 
   return (
-    <PageContainer>
+    <PageContainer fill>
       <PageHeader parentTitle="WORK ORDER MANAGEMENT (SPK)" title="DONE" hideBackButton={true} />
 
-      <PageContent description="Deskripsi mendalam tentang sistem manajemen work order, yang menyoroti proyek-proyek saat ini, status masing-masing proyek, tenggat waktu, serta anggota tim utama yang terlibat.">
+      <PageContent fill>
         <FilterBar
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
-          dateFrom={dateFrom}
-          setDateFrom={setDateFrom}
-          dateTo={dateTo}
-          setDateTo={setDateTo}
+          dateRanges={[
+            { label: "Tanggal SPK", filter: orderDate },
+            { label: "Tanggal Selesai", filter: submittedDate },
+            { label: "Tanggal Selesai Input", filter: completedDate },
+          ]}
           showCreateButton={showCreateButton}
+          placeholder="Cari No. SPK, DO, atau Surat Jalan..."
+          showCustomerFilter={true}
+          selectedCustomerId={selectedCustomerId}
+          onSelectedCustomerChange={setSelectedCustomerId}
         />
-        <ListTable data={data} isLoading={isLoading} userRole={userRole} />
+        <ListTable sort={sort} data={data} isLoading={isLoading} userRole={userRole} />
         <Pagination
           page={page}
           limit={limit}

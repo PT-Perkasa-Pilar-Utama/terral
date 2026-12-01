@@ -1,4 +1,5 @@
 import { mock } from "bun:test";
+import { redisMock, resetRedisMock } from "@/test-utils/redis-mock";
 
 type CreateMockState = {
   mockRates: Array<Record<string, unknown>>;
@@ -30,8 +31,7 @@ export function resetMockState(): void {
   mockState.mockVehicleCategoryId = null;
   mockState.lastRateQueryCategoryId = undefined;
   mockAuditLog.mockClear();
-  mockRedisIncr.mockClear();
-  mockRedisExpire.mockClear();
+  resetRedisMock();
   mockSignQrToken.mockClear();
   mockInvalidateCacheNamespace.mockClear();
 }
@@ -95,18 +95,10 @@ mock.module("@/modules/audit/audit.service", () => ({
 }));
 
 // Mock Redis client
-export const mockRedisIncr = mock(() => Promise.resolve(1));
-export const mockRedisExpire = mock(() => Promise.resolve(1));
-export const mockRedisGet = mock(() => Promise.resolve<string | null>(null));
-export const mockRedisSet = mock(() => Promise.resolve("OK"));
-mock.module("@/lib/redis", () => ({
-  redis: {
-    incr: mockRedisIncr,
-    expire: mockRedisExpire,
-    get: mockRedisGet,
-    set: mockRedisSet,
-  },
-}));
+export const mockRedisIncr = redisMock.incr;
+export const mockRedisExpire = redisMock.expire;
+export const mockRedisGet = redisMock.get;
+export const mockRedisSet = redisMock.set;
 
 // Mock QR signing
 export const mockSignQrToken = mock(() => Promise.resolve("mocked-qr-token"));

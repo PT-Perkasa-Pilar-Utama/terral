@@ -24,8 +24,10 @@ export function LeftColumn({
       <Input
         layout="horizontal"
         type="date"
-        label="Tanggal Order"
+        label="Tanggal SPK"
         mandatory={true}
+        readOnly
+        className="read-only:bg-gray-100 read-only:text-gray-500 read-only:cursor-not-allowed read-only:focus:ring-0"
         {...form.register("order_date")}
         error={form.formState.errors.order_date?.message}
       />
@@ -49,6 +51,7 @@ export function LeftColumn({
         control={form.control}
         render={({ field }) => (
           <AutocompleteField
+            hideCode
             layout="horizontal"
             label="Nama Pelanggan"
             placeholder="Ketik nama pelanggan..."
@@ -71,6 +74,7 @@ export function LeftColumn({
         control={form.control}
         render={({ field }) => (
           <AutocompleteField
+            hideCode
             layout="horizontal"
             label="Lokasi Asal"
             placeholder="Ketik lokasi asal..."
@@ -95,6 +99,7 @@ export function LeftColumn({
         control={form.control}
         render={({ field }) => (
           <AutocompleteField
+            hideCode
             layout="horizontal"
             label="Lokasi Tujuan"
             placeholder="Ketik lokasi tujuan..."
@@ -121,6 +126,7 @@ export function LeftColumn({
         control={form.control}
         render={({ field }) => (
           <AutocompleteField
+            hideCode
             layout="horizontal"
             label={
               <>

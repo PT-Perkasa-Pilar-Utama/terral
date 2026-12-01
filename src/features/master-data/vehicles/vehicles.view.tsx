@@ -6,6 +6,8 @@ import MasterDataPageTemplate from "@/features/master-data/components/master-dat
 import VehicleTable from "./vehicles-impl/vehicle-table";
 import VehicleModal from "./vehicles-impl/vehicle-modal";
 import { DeleteConfirmModal } from "@/components/delete-confirm-modal";
+import { FloatingActionBar } from "@/components/floating-action-bar";
+import { SearchColumnsPicker } from "@/components/data-table/search-columns-picker";
 
 export function VehiclesView(): JSX.Element {
   const {
@@ -35,16 +37,17 @@ export function VehiclesView(): JSX.Element {
     handleImport,
     handleExport,
     categories,
+    bulk,
+    sort,
+    columnSearch,
   } = useVehiclesPresenter();
 
   return (
     <>
       <MasterDataPageTemplate
         title="DATA KENDARAAN"
-        description="Halaman ini memungkinkan Anda untuk memantau perubahan data kendaraan secara menyeluruh."
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
-        searchPlaceholder="Cari nopol, Kategori, atau Nama Pemasok"
         onImport={handleImport}
         onExport={handleExport}
         onDownloadTemplate={handleDownloadTemplate}
@@ -61,8 +64,11 @@ export function VehiclesView(): JSX.Element {
         limit={limit}
         setPage={setPage}
         setLimit={setLimit}
+        searchScope={<SearchColumnsPicker columnSearch={columnSearch} />}
       >
         <VehicleTable
+          selection={bulk}
+          sort={sort}
           data={data}
           isLoading={isLoading}
           onEditAction={(vehicle) => {
@@ -72,6 +78,11 @@ export function VehiclesView(): JSX.Element {
           onDeleteAction={(vehicle) => {
             setDeletingVehicle(vehicle);
           }}
+        />
+        <FloatingActionBar
+          count={bulk.selectedIds.length}
+          onAction={bulk.openConfirm}
+          disabled={bulk.isBulkDeleting}
         />
       </MasterDataPageTemplate>
 
@@ -110,6 +121,18 @@ export function VehiclesView(): JSX.Element {
           onConfirm={handleDelete}
         />
       )}
+
+      <DeleteConfirmModal
+        isOpen={bulk.isConfirmOpen}
+        title={`Hapus ${bulk.selectedIds.length} Kendaraan`}
+        description={
+          <>Apa Anda yakin ingin menghapus {bulk.selectedIds.length} data kendaraan yang dipilih?</>
+        }
+        confirmLabel="Iya, Hapus"
+        isSubmitting={bulk.isBulkDeleting}
+        onClose={bulk.closeConfirm}
+        onConfirm={bulk.confirmBulkDelete}
+      />
     </>
   );
 }

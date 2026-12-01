@@ -19,10 +19,11 @@ export function CreateWorkOrderView(): JSX.Element {
     handleSave,
     handleSend,
     handlePrint,
+    handleClear,
+    formKey,
     canSave,
     canSend,
     canPrint,
-    savedOnce,
     sentOnce,
     isTruckingOnly,
     hasTravelAllowance,
@@ -44,7 +45,7 @@ export function CreateWorkOrderView(): JSX.Element {
           </div>
         ) : (
           <form className="px-4 sm:px-6 pb-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-12 gap-y-5">
+            <div key={formKey} className="grid grid-cols-1 lg:grid-cols-2 gap-x-12 gap-y-5">
               <LeftColumn
                 form={form}
                 draftLabels={draftLabels}
@@ -63,7 +64,6 @@ export function CreateWorkOrderView(): JSX.Element {
             </div>
 
             <SpkActionButtons
-              savedOnce={savedOnce}
               sentOnce={sentOnce}
               canSave={canSave}
               canSend={canSend}
@@ -74,6 +74,7 @@ export function CreateWorkOrderView(): JSX.Element {
               onSave={handleSave}
               onSend={handleSend}
               onPrint={handlePrint}
+              onClear={handleClear}
             />
           </form>
         )}

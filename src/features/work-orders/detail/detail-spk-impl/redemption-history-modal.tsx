@@ -3,7 +3,7 @@
 import type { JSX } from "react";
 import { X } from "lucide-react";
 import type { WorkOrderDetail } from "@/modules/work-orders/work-orders.schema";
-import { formatDisplayDateIndo, formatCurrency, truncateUuid, formatTime } from "@/lib/utils";
+import { formatDisplayDateIndo, formatCurrency, formatTime } from "@/lib/utils";
 import { getSpkDisplayNumber } from "@/features/work-orders/routing";
 import { PageHeader } from "@/components/page-header";
 import { PageContent } from "@/components/page-content";
@@ -26,6 +26,7 @@ export type RedemptionHistoryModalProps = {
 type RedemptionRow = {
   voucherType: string;
   voucherId: string;
+  voucherNumber: string;
   issuedAt: string;
   redeemedAt: string | null;
   status: "active" | "invalidated" | "redeemed";
@@ -39,6 +40,7 @@ function buildRedemptionRows(wo: WorkOrderDetail): RedemptionRow[] {
     .map((vr) => ({
       voucherType: vr.type === "primary" ? "Voucher UJ" : "Voucher UJ Tambahan",
       voucherId: vr.id,
+      voucherNumber: vr.voucher_number,
       issuedAt: vr.issued_at,
       redeemedAt: vr.redeemed_at,
       status: vr.status,
@@ -127,7 +129,7 @@ export function RedemptionHistoryModal({
                 rows.map((row) => (
                   <TableRow key={row.voucherId}>
                     <TableCell>{row.voucherType}</TableCell>
-                    <TableCell className="font-medium">VCH-{truncateUuid(row.voucherId)}</TableCell>
+                    <TableCell className="font-medium">{row.voucherNumber}</TableCell>
                     <TableCell>
                       {formatDisplayDateIndo(row.issuedAt)} - {formatTime(row.issuedAt)}
                     </TableCell>

@@ -112,11 +112,5 @@ export function computePatch(
   ) {
     patch.has_travel_allowance = current.has_travel_allowance;
   }
-  if (
-    current.additional_travel_allowance_amount !== undefined &&
-    current.additional_travel_allowance_amount !== original.additional_travel_allowance_amount
-  ) {
-    patch.additional_travel_allowance_amount = current.additional_travel_allowance_amount;
-  }
   return patch;
 }

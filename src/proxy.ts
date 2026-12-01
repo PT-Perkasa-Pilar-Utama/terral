@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { applyApiRateLimit, isRateLimitedApiPath } from "@/lib/api-rate-limit";
+import type { ApiRateLimitOutcome } from "@/lib/api-rate-limit";
+import { applyHeaders } from "@/lib/http";
 
 // Global Next.js proxy (request-pipeline) handler. Next 16 renamed the
 // top-level `middleware.ts` convention to `proxy.ts`; the semantics are the
@@ -7,12 +10,17 @@ import type { NextRequest } from "next/server";
 //   1. Attach a request id to every request and surface it on the response so
 //      logs and the client can correlate.
 //   2. Apply baseline security headers (CSP, HSTS, frame, content-type, referrer).
-//   3. Keep request/auth/RBAC concerns out of here — those run in
-//      src/middleware/auth.ts and src/middleware/rbac.ts, bound per endpoint.
+//   3. Rate-limit /api/v1 requests (src/lib/api-rate-limit.ts). A request is keyed
+//      by its verified user id, or by client IP when it carries no valid token.
+//      Redis outages fail open.
+//   4. Leave auth and RBAC to src/middleware/auth.ts and src/middleware/rbac.ts,
+//      bound per endpoint.
 //
-// Auth is bound per endpoint via `withRbac()` (TL-13) — proxy.ts must not
-// inspect Authorization headers, because the matcher would have to enumerate
-// every public path (the QR redeem endpoint) and the inverse is fragile.
+// Auth is bound per endpoint via `withRbac()` (TL-13). This file never rejects a
+// request for a missing or bad token. It reads the access token only to choose the
+// rate-limit bucket, and never trusts an unverified `sub` for that. Enforcing auth
+// here would mean enumerating every public path (the QR redeem endpoint), which is
+// fragile.
 //
 // CSP: we use a per-request nonce so Next.js can inject its own inline
 // bootstrap scripts safely. Without this, `script-src 'self'` blocks Next's
@@ -27,8 +35,8 @@ const SECURITY_HEADERS = {
 } as const;
 
 // `NODE_ENV` is set by Next.js itself during `next dev` / `next build` /
-// `next start`. This is the one place we read it directly instead of going
-// through `@/lib/config`, because proxy.ts runs at edge runtime.
+// `next start`. `@/lib/config` has no key for it, so this is the one place we
+// read it directly.
 const IS_DEV = process.env["NODE_ENV"] === "development";
 
 function buildCsp(nonce: string): string {
@@ -77,26 +85,14 @@ function newNonce(): string {
   return globalThis.btoa(binary);
 }
 
-export function proxy(req: NextRequest): NextResponse {
-  const requestId = req.headers.get("x-request-id") ?? newRequestId();
-  const nonce = newNonce();
-  const csp = buildCsp(nonce);
-
-  // Forward both the request id and the CSP nonce to Next.js so it can echo
-  // them onto its own inline scripts.
-  const requestHeaders = new Headers(req.headers);
-  requestHeaders.set("x-request-id", requestId);
-  requestHeaders.set("x-nonce", nonce);
-  requestHeaders.set("Content-Security-Policy", csp);
-
-  const res = NextResponse.next({ request: { headers: requestHeaders } });
-
+// Shared by allowed and rate-limited responses, so both carry the same request
+// id, CSP and security headers.
+function decorateResponse(res: NextResponse, requestId: string, csp: string, path: string): void {
   res.headers.set("x-request-id", requestId);
   // The /api/v1/docs route ships the Scalar standalone bundle from a CDN and
   // initializes it via an inline `<script>` element. Both are blocked by the
   // strict CSP we apply elsewhere, so we skip CSP for the docs path and let
   // the route handler set its own (more permissive) header.
-  const path = req.nextUrl.pathname;
   if (!path.startsWith("/api/v1/docs")) {
     res.headers.set("Content-Security-Policy", csp);
   }
@@ -107,7 +103,29 @@ export function proxy(req: NextRequest): NextResponse {
   // HSTS is applied here too, but the upstream Nginx is the authoritative
   // TLS terminator, so this header is belt-and-braces.
   res.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+}
 
+export async function proxy(req: NextRequest): Promise<NextResponse> {
+  const requestId = req.headers.get("x-request-id") ?? newRequestId();
+  const nonce = newNonce();
+  const csp = buildCsp(nonce);
+  const path = req.nextUrl.pathname;
+
+  const rateLimit: ApiRateLimitOutcome = isRateLimitedApiPath(path)
+    ? await applyApiRateLimit(req)
+    : { blocked: null, headers: {} };
+
+  // Forward both the request id and the CSP nonce to Next.js so it can echo
+  // them onto its own inline scripts.
+  const requestHeaders = new Headers(req.headers);
+  requestHeaders.set("x-request-id", requestId);
+  requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("Content-Security-Policy", csp);
+
+  // A rate-limited request is answered here and never reaches Next.js.
+  const res = rateLimit.blocked ?? NextResponse.next({ request: { headers: requestHeaders } });
+  applyHeaders(res, rateLimit.headers);
+  decorateResponse(res, requestId, csp, path);
   return res;
 }
 

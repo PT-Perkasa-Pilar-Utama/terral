@@ -4,6 +4,7 @@ import NextTopLoader from "nextjs-toploader";
 import { AuthProvider } from "@/hooks/use-auth";
 import { ToastProvider } from "@/components/toast";
 import "./globals.css";
+import { NotificationProvider } from "@/contexts/notification-context";
 
 export const metadata: Metadata = {
   title: "BDS",
@@ -28,7 +29,9 @@ export default async function RootLayout({
       <body>
         <NextTopLoader showSpinner={false} />
         <AuthProvider>
-          <ToastProvider>{children}</ToastProvider>
+          <NotificationProvider>
+            <ToastProvider>{children}</ToastProvider>
+          </NotificationProvider>
         </AuthProvider>
       </body>
     </html>

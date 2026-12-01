@@ -6,6 +6,8 @@ import MasterDataPageTemplate from "@/features/master-data/components/master-dat
 import MaterialTable from "./materials-impl/materials-table";
 import MaterialModal from "./materials-impl/materials-modal";
 import { DeleteConfirmModal } from "@/components/delete-confirm-modal";
+import { FloatingActionBar } from "@/components/floating-action-bar";
+import { SearchColumnsPicker } from "@/components/data-table/search-columns-picker";
 
 export default function MaterialsView(): JSX.Element {
   const {
@@ -35,13 +37,15 @@ export default function MaterialsView(): JSX.Element {
     handleImport,
     handleExport,
     categories,
+    bulk,
+    sort,
+    columnSearch,
   } = useMaterialsPresenter();
 
   return (
     <>
       <MasterDataPageTemplate
         title="DATA BARANG DAN JASA"
-        description="Halaman ini memungkinkan Anda untuk memantau perubahan data barang dan jasa secara menyeluruh."
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         onImport={handleImport}
@@ -58,8 +62,11 @@ export default function MaterialsView(): JSX.Element {
         limit={limit}
         setPage={setPage}
         setLimit={setLimit}
+        searchScope={<SearchColumnsPicker columnSearch={columnSearch} />}
       >
         <MaterialTable
+          selection={bulk}
+          sort={sort}
           data={data}
           isLoading={isLoading}
           onEditAction={(material) => {
@@ -69,6 +76,11 @@ export default function MaterialsView(): JSX.Element {
           onDeleteAction={(material) => {
             setDeletingMaterial(material);
           }}
+        />
+        <FloatingActionBar
+          count={bulk.selectedIds.length}
+          onAction={bulk.openConfirm}
+          disabled={bulk.isBulkDeleting}
         />
       </MasterDataPageTemplate>
 
@@ -102,6 +114,21 @@ export default function MaterialsView(): JSX.Element {
           onConfirm={handleDelete}
         />
       )}
+
+      <DeleteConfirmModal
+        isOpen={bulk.isConfirmOpen}
+        title={`Hapus ${bulk.selectedIds.length} Barang dan Jasa`}
+        description={
+          <>
+            Apa Anda yakin ingin menghapus {bulk.selectedIds.length} data barang dan jasa yang
+            dipilih?
+          </>
+        }
+        confirmLabel="Iya, Hapus"
+        isSubmitting={bulk.isBulkDeleting}
+        onClose={bulk.closeConfirm}
+        onConfirm={bulk.confirmBulkDelete}
+      />
     </>
   );
 }

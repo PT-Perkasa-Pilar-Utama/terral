@@ -6,6 +6,7 @@ import MasterDataPageTemplate from "@/features/master-data/components/master-dat
 import DriverTable from "./drivers-impl/driver-table";
 import DriverModal from "./drivers-impl/driver-modal";
 import { DeleteConfirmModal } from "@/components/delete-confirm-modal";
+import { FloatingActionBar } from "@/components/floating-action-bar";
 
 export function DriversView(): JSX.Element {
   const {
@@ -34,13 +35,14 @@ export function DriversView(): JSX.Element {
     handleDownloadTemplate,
     handleImport,
     handleExport,
+    bulk,
+    sort,
   } = useDriversPresenter();
 
   return (
     <>
       <MasterDataPageTemplate
         title="DATA SOPIR"
-        description="Halaman ini memungkinkan Anda untuk memantau perubahan data sopir secara menyeluruh."
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         onImport={handleImport}
@@ -61,6 +63,8 @@ export function DriversView(): JSX.Element {
         setLimit={setLimit}
       >
         <DriverTable
+          selection={bulk}
+          sort={sort}
           data={data}
           isLoading={isLoading}
           onEditAction={(driver) => {
@@ -70,6 +74,11 @@ export function DriversView(): JSX.Element {
           onDeleteAction={(driver) => {
             setDeletingDriver(driver);
           }}
+        />
+        <FloatingActionBar
+          count={bulk.selectedIds.length}
+          onAction={bulk.openConfirm}
+          disabled={bulk.isBulkDeleting}
         />
       </MasterDataPageTemplate>
 
@@ -102,6 +111,18 @@ export function DriversView(): JSX.Element {
           onConfirm={handleDelete}
         />
       )}
+
+      <DeleteConfirmModal
+        isOpen={bulk.isConfirmOpen}
+        title={`Hapus ${bulk.selectedIds.length} Sopir`}
+        description={
+          <>Apa Anda yakin ingin menghapus {bulk.selectedIds.length} data sopir yang dipilih?</>
+        }
+        confirmLabel="Iya, Hapus"
+        isSubmitting={bulk.isBulkDeleting}
+        onClose={bulk.closeConfirm}
+        onConfirm={bulk.confirmBulkDelete}
+      />
     </>
   );
 }

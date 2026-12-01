@@ -5,6 +5,10 @@ import { doneListApi } from "./done-list.api";
 import type { WorkOrderListItem } from "@/modules/work-orders/work-orders.schema";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
+import { useTableSort } from "@/hooks/use-table-sort";
+import type { TableSort } from "@/hooks/use-table-sort";
+import { useDateRangeFilter } from "@/hooks/use-date-range-filter";
+import type { DateRangeFilter } from "@/hooks/use-date-range-filter";
 
 export type DoneListPresenterReturn = {
   data: WorkOrderListItem[];
@@ -16,10 +20,12 @@ export type DoneListPresenterReturn = {
   setLimit: (limit: number) => void;
   searchQuery: string;
   setSearchQuery: (val: string) => void;
-  dateFrom: string;
-  setDateFrom: (val: string) => void;
-  dateTo: string;
-  setDateTo: (val: string) => void;
+  orderDate: DateRangeFilter;
+  submittedDate: DateRangeFilter;
+  completedDate: DateRangeFilter;
+  selectedCustomerId: string | null;
+  setSelectedCustomerId: (val: string | null) => void;
+  sort: TableSort;
   userRole?: string | undefined;
   refetch: () => void;
 };
@@ -34,8 +40,13 @@ export function useDoneListPresenter(): DoneListPresenterReturn {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
-  const [dateFrom, setDateFrom] = useState("");
-  const [dateTo, setDateTo] = useState("");
+  const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
+
+  const resetPage = useCallback(() => setPage(1), []);
+  const sort = useTableSort(resetPage);
+  const orderDate = useDateRangeFilter(resetPage, true);
+  const submittedDate = useDateRangeFilter(resetPage);
+  const completedDate = useDateRangeFilter(resetPage);
 
   const { user } = useAuth();
   const { toast } = useToast();
@@ -50,19 +61,27 @@ export function useDoneListPresenter(): DoneListPresenterReturn {
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  const handleSetDateFrom = useCallback((val: string) => {
-    setDateFrom(val);
-    setPage(1);
-  }, []);
-
-  const handleSetDateTo = useCallback((val: string) => {
-    setDateTo(val);
+  const handleSetSelectedCustomerId = useCallback((val: string | null) => {
+    setSelectedCustomerId(val);
     setPage(1);
   }, []);
 
   const fetchList = useCallback(async () => {
     setIsLoading(true);
-    const result = await doneListApi.getDone(page, limit, debouncedQuery, dateFrom, dateTo);
+    const result = await doneListApi.getDone(
+      page,
+      limit,
+      debouncedQuery,
+      orderDate.apiFrom,
+      orderDate.apiTo,
+      selectedCustomerId ?? undefined,
+      sort.sortColumn ?? undefined,
+      sort.sortDirection,
+      submittedDate.apiFrom,
+      submittedDate.apiTo,
+      completedDate.apiFrom,
+      completedDate.apiTo,
+    );
 
     if (result.ok) {
       setData(result.data.items);
@@ -71,7 +90,20 @@ export function useDoneListPresenter(): DoneListPresenterReturn {
       toastRef.current.error("Gagal memuat daftar SPK");
     }
     setIsLoading(false);
-  }, [page, limit, debouncedQuery, dateFrom, dateTo]);
+  }, [
+    page,
+    limit,
+    debouncedQuery,
+    orderDate.apiFrom,
+    orderDate.apiTo,
+    selectedCustomerId,
+    sort.sortColumn,
+    sort.sortDirection,
+    submittedDate.apiFrom,
+    submittedDate.apiTo,
+    completedDate.apiFrom,
+    completedDate.apiTo,
+  ]);
 
   useEffect(() => {
     fetchList();
@@ -87,10 +119,12 @@ export function useDoneListPresenter(): DoneListPresenterReturn {
     setLimit,
     searchQuery,
     setSearchQuery,
-    dateFrom,
-    setDateFrom: handleSetDateFrom,
-    dateTo,
-    setDateTo: handleSetDateTo,
+    orderDate,
+    submittedDate,
+    completedDate,
+    selectedCustomerId,
+    setSelectedCustomerId: handleSetSelectedCustomerId,
+    sort,
     userRole: user?.role,
     refetch: fetchList,
   };

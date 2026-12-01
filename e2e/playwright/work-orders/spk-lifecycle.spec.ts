@@ -30,20 +30,21 @@ test.describe("Work Orders (SPK)", () => {
         .selectOption("Trucking Only");
 
       // --- Customer ---
-      // "beton" verified against real seed data (CUST0009 = FARIKA BETON, PT /
+      // "beton" matches two seeded customers (FARIKA BETON, PT and
       // PIONIR BETON INDUSTRI, PT). The AC doc's own example keyword "PBI"
-      // doesn't match any seeded customer name.
-      await selectAutocomplete(page, "Ketik nama pelanggan...", "beton", "CUST0009");
+      // doesn't match any seeded customer name. Options render name-only
+      // (hideCode), so we select by the visible name, not the CUST code.
+      await selectAutocomplete(page, "Ketik nama pelanggan...", "beton", "FARIKA BETON, PT");
 
       // --- Origin ---
-      // PBI-PL01 = PLANT PBI CIKARANG.
-      await selectAutocomplete(page, "Ketik lokasi asal...", "CIKARANG", "PBI-PL01");
+      // PLANT PBI CIKARANG (code PBI-PL01, not shown in the dropdown).
+      await selectAutocomplete(page, "Ketik lokasi asal...", "CIKARANG", "PLANT PBI CIKARANG");
 
       // --- Destination ---
-      // PBI-PL03 = PLANT PBI JATIASIH. Deliberately a different plant from
-      // origin, since the AC doc's "Cianjur"/"Ciawi" example doesn't exist in
-      // seed data.
-      await selectAutocomplete(page, "Ketik lokasi tujuan...", "JATIASIH", "PBI-PL03");
+      // PLANT PBI JATIASIH (code PBI-PL03, not shown in the dropdown).
+      // Deliberately a different plant from origin, since the AC doc's
+      // "Cianjur"/"Ciawi" example doesn't exist in seed data.
+      await selectAutocomplete(page, "Ketik lokasi tujuan...", "JATIASIH", "PLANT PBI JATIASIH");
 
       // --- Vehicle type ---
       await page
@@ -56,9 +57,8 @@ test.describe("Work Orders (SPK)", () => {
       // --- Vehicle (plate number) ---
       // "F 8228 AH" verified against seed data (vehicleType=internal, matching
       // "Internal" selected above). Vehicles have no separate code field in
-      // seed data (only plateNumber), so the dropdown item is plain text —
-      // matching the full plate directly is fine here, unlike the code-based
-      // fields above.
+      // seed data (only plateNumber), so the dropdown item is plain text.
+      // We pick the first option instead of matching a specific plate.
       const plateInput = page.getByPlaceholder("Ketik no. polisi kendaraan...");
       await expect(plateInput).toBeEnabled();
       await plateInput.click();
@@ -92,7 +92,8 @@ test.describe("Work Orders (SPK)", () => {
 
       await page.getByText("Simpan").click();
       await expect(page.getByText("SPK berhasil disimpan. Lanjut Kirim SPK")).toBeVisible();
-      await expect(page.getByRole("button", { name: "Batal" })).not.toBeVisible();
+      // FE-CR-05: Clear stays visible after Simpan so the saved draft can still be reset.
+      await expect(page.getByRole("button", { name: "Clear" })).toBeVisible();
 
       // Wait for the "saved" toast to fully disappear before triggering Kirim.
       // Without this, the toast's fade-out can overlap with the Kirim click
@@ -104,17 +105,23 @@ test.describe("Work Orders (SPK)", () => {
       page.once("dialog", (dialog) => dialog.accept());
       await page.getByRole("button", { name: "Kirim" }).click();
       await expect(page.getByText("SPK berhasil dikirim")).toBeVisible();
+      // FE-CR-05: Clear is hidden once the SPK has been submitted.
+      await expect(page.getByRole("button", { name: "Clear" })).not.toBeVisible();
 
-      // AC-01.08: "Cetak" becomes enabled after Kirim.
+      // AC-01.08: "Cetak" becomes enabled after Kirim, while "Kembali" stays disabled.
       await expect(page.getByRole("button", { name: "Cetak" })).toBeVisible();
       const kembaliBtn = page.locator("button").filter({ hasText: /^Kembali$/ });
       await expect(kembaliBtn).toBeDisabled();
-      await page.getByRole("button", { name: "Cetak" }).click();
 
-      // AC-01.09/01.10: "Kembali" only appears / becomes enabled after Cetak —
-      // it must stay disabled until printing happens.
-      await expect(kembaliBtn).toBeEnabled();
-      await kembaliBtn.click();
+      // FE-CR-23: Cetak opens the print tab, this tab downloads the SPK PDF and then
+      // returns to the Ongoing list.
+      const popupPromise = page.waitForEvent("popup");
+      const downloadPromise = page.waitForEvent("download");
+      await page.getByRole("button", { name: "Cetak" }).click();
+      await popupPromise;
+      const download = await downloadPromise;
+      expect(download.suggestedFilename()).toMatch(/^SPK-\d{6}-\d{4}-\d{4}-\d{2}-\d{2}\.pdf$/);
+      await expect(page).toHaveURL(/\/work-orders\/ongoing/);
 
       await expect(page.getByText("WORK ORDER MANAGEMENT (SPK)")).toBeVisible();
 

@@ -1,6 +1,16 @@
 import { z } from "@/lib/zod";
 import { workOrderListItemSchema } from "../work-orders.schema";
 
+export const WORK_ORDER_SEARCH_COLUMNS = [
+  "work_order_number",
+  "delivery_note_number",
+  "customer_name",
+  "plate_number",
+  "driver_name",
+  "destination_location",
+] as const;
+export type WorkOrderSearchColumn = (typeof WORK_ORDER_SEARCH_COLUMNS)[number];
+
 export const workOrderListResponseSchema = z.object({
   success: z.literal(true),
   data: z.array(workOrderListItemSchema),
@@ -15,16 +25,44 @@ export type WorkOrderListResponse = z.infer<typeof workOrderListResponseSchema>;
 export const workOrderListQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
-  sort: z.string().default("created_at"),
-  order: z.enum(["asc", "desc"]).default("desc"),
+  sort: z.enum(["work_order_number", "order_date", "submitted_at", "completed_at"]).optional(),
+  order: z.enum(["asc", "desc"]).optional(),
   status: z.enum(["ongoing", "ready_to_process", "done"]).optional(),
   q: z.string().optional(),
+  searchColumns: z
+    .array(
+      z.enum([
+        "work_order_number",
+        "delivery_note_number",
+        "customer_name",
+        "plate_number",
+        "driver_name",
+        "destination_location",
+      ]),
+    )
+    .optional(),
   customer_id: z.string().uuid().optional(),
   order_date_from: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal tidak valid (YYYY-MM-DD)")
     .optional(),
   order_date_to: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal tidak valid (YYYY-MM-DD)")
+    .optional(),
+  submitted_from: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal tidak valid (YYYY-MM-DD)")
+    .optional(),
+  submitted_to: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal tidak valid (YYYY-MM-DD)")
+    .optional(),
+  completed_from: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal tidak valid (YYYY-MM-DD)")
+    .optional(),
+  completed_to: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal tidak valid (YYYY-MM-DD)")
     .optional(),
@@ -45,10 +83,16 @@ export const MOCK_RESPONSE: WorkOrderListResponse = {
         code: "PBI",
         name: "PT Pembangunan Berkah Indonesia",
       },
-      order_type: "trucking_material",
+      driver: {
+        id: "11112222-3333-4444-5555-666677770019",
+        name: "Budi Santoso",
+      },
+      destination_location: {
+        id: "11112222-3333-4444-5555-666677770020",
+        name: "Cianjur",
+      },
       vehicle_type: "internal",
-      order_date: "2026-01-10",
-      completion_date: null,
+      order_date: "2026-01-10T09:15:00+07:00",
       material: {
         id: "11112222-3333-4444-5555-666677770018",
         name: "Screening Item B",
@@ -63,6 +107,8 @@ export const MOCK_RESPONSE: WorkOrderListResponse = {
       additional_voucher_id: null,
       created_at: "2026-01-10T09:15:00+07:00",
       updated_at: null,
+      submitted_at: null,
+      completed_at: null,
     },
   ],
   meta: {

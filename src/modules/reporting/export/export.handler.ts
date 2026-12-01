@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { ValidationError } from "@/lib/errors";
-import { enforceRateLimit } from "@/lib/rate-limit";
-import { ipFromRequest } from "@/lib/http";
+import { enforceRateLimit, rateLimitHeaders } from "@/lib/rate-limit";
+import { applyHeaders, ipFromRequest } from "@/lib/http";
 import type { AuthUser } from "@/middleware/auth";
 import type { RouteContext } from "@/middleware/rbac";
 import { reportTypeSchema, reportingExportQuerySchema } from "./export.schema";
@@ -50,7 +50,7 @@ export async function reportingExportHandler(
     throw new ValidationError("Data filter tidak valid", details);
   }
 
-  await enforceRateLimit({
+  const quota = await enforceRateLimit({
     key: `rate-limit:reporting-export:${user.id}`,
     maxRequests: EXPORT_RATE_LIMIT_MAX,
     windowSeconds: EXPORT_RATE_LIMIT_WINDOW_SECONDS,
@@ -64,7 +64,7 @@ export async function reportingExportHandler(
     ipAddress: ipFromRequest(req) || null,
   });
 
-  return new Response(new Uint8Array(buffer), {
+  const response = new Response(new Uint8Array(buffer), {
     status: 200,
     headers: {
       "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -72,4 +72,7 @@ export async function reportingExportHandler(
       "X-Row-Count": String(row_count),
     },
   });
+  // The proxy withholds its headers from this route, so the export quota is sent here.
+  applyHeaders(response, rateLimitHeaders(quota));
+  return response;
 }

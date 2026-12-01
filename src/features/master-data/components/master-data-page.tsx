@@ -4,12 +4,9 @@ import { PageHeader } from "@/components/page-header";
 import { PageContent } from "@/components/page-content";
 import Pagination from "@/components/data-table/pagination";
 import MasterDataFilterBar from "./master-data-filter-bar";
-import { Download } from "lucide-react";
-import Button from "@/components/button";
 
 export type MasterDataPageTemplateProps = {
   title: string;
-  description: string;
 
   // Filter Bar Props
   searchQuery: string;
@@ -27,6 +24,7 @@ export type MasterDataPageTemplateProps = {
   exportLabel?: string;
   searchPlaceholder?: string;
   customFilter?: ReactNode;
+  searchScope?: ReactNode;
 
   // Pagination Props
   totalCount: number;
@@ -41,7 +39,6 @@ export type MasterDataPageTemplateProps = {
 
 export default function MasterDataPageTemplate({
   title,
-  description,
   searchQuery,
   setSearchQuery,
   onImport,
@@ -57,6 +54,7 @@ export default function MasterDataPageTemplate({
   exportLabel,
   searchPlaceholder,
   customFilter,
+  searchScope,
   totalCount,
   page,
   limit,
@@ -65,40 +63,27 @@ export default function MasterDataPageTemplate({
   children,
 }: MasterDataPageTemplateProps): JSX.Element {
   return (
-    <PageContainer>
+    <PageContainer fill>
       <PageHeader parentTitle="MASTER DATA" title={title} hideBackButton />
 
-      <PageContent>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 px-4 sm:px-6 mb-6">
-          <p className="text-sm text-gray-500">{description}</p>
-          {onDownloadTemplate && (
-            <Button
-              variant="outline"
-              onClick={onDownloadTemplate}
-              disabled={isSubmitting || isDownloadingTemplate}
-              title={isSubmitting || isDownloadingTemplate ? "Sedang memproses" : undefined}
-              className="w-full sm:w-auto whitespace-nowrap"
-            >
-              <Download size={16} />{" "}
-              {isDownloadingTemplate ? "Downloading..." : "Download Template"}
-            </Button>
-          )}
-        </div>
-
+      <PageContent fill>
         <MasterDataFilterBar
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
           onImport={onImport}
           onExport={onExport}
+          onDownloadTemplate={onDownloadTemplate}
           onCreateClick={onCreateClick}
           isSubmitting={isSubmitting}
           isImporting={isImporting}
           isExporting={isExporting}
+          isDownloadingTemplate={isDownloadingTemplate}
           itemName={itemName}
           importLabel={importLabel}
           exportLabel={exportLabel}
           searchPlaceholder={searchPlaceholder}
           customFilter={customFilter}
+          searchScope={searchScope}
         />
 
         {children}

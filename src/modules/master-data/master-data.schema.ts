@@ -1,6 +1,7 @@
 // docs/technical-specs/06-data-model.md and docs/api-specs/07-master-data.md.
 import { z } from "@/lib/zod";
-import { categoryTypeSchema } from "@terral/shared";
+
+export * from "./master-data-schema-impl/categories.schema";
 
 const isoTimestamp = z.string();
 const numericString = z.string();
@@ -17,6 +18,12 @@ export const customerSchema = z.object({
 });
 export type Customer = z.infer<typeof customerSchema>;
 export const customerCreateSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .regex(/^(?:|CUST\d{4})$/i, "Format Kode ID Pelanggan tidak valid (contoh: CUST0001)")
+    .transform((v) => (v === "" ? undefined : v.toUpperCase()))
+    .optional(),
   name: z
     .string()
     .trim()
@@ -44,7 +51,7 @@ export const materialSchema = z.object({
   code: z.string(),
   name: z.string(),
   category: z.string(),
-  default_unit: z.enum(["ton", "m3", "RIT"]),
+  default_unit: z.enum(["ton", "m3", "RIT", ""]),
   is_active: z.boolean(),
   created_at: isoTimestamp,
   updated_at: isoTimestamp,
@@ -64,7 +71,7 @@ export const materialCreateSchema = z.object({
     .max(255, "Nama Barang dan Jasa maksimal 255 karakter")
     .transform((v) => v.replace(/\s+/g, " ")),
   category: z.string().min(1, "Kategori wajib diisi"),
-  default_unit: z.enum(["ton", "m3", "RIT"]),
+  default_unit: z.enum(["ton", "m3", "RIT", ""]),
 });
 export type MaterialCreate = z.infer<typeof materialCreateSchema>;
 export const materialPatchSchema = materialCreateSchema
@@ -258,6 +265,12 @@ export const supplierSchema = z.object({
 export type Supplier = z.infer<typeof supplierSchema>;
 
 export const supplierCreateSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .regex(/^(?:|SUPP\d{4})$/i, "Format Kode ID Pemasok tidak valid (contoh: SUPP0001)")
+    .transform((v) => (v === "" ? undefined : v.toUpperCase()))
+    .optional(),
   name: z
     .string()
     .trim()
@@ -279,34 +292,3 @@ export const supplierPatchSchema = supplierCreateSchema
     message: "Payload pembaruan tidak boleh kosong",
   });
 export type SupplierPatch = z.infer<typeof supplierPatchSchema>;
-
-export const categorySchema = z.object({
-  id: z.string().uuid(),
-  type: categoryTypeSchema,
-  name: z.string(),
-  is_active: z.boolean(),
-});
-export type Category = z.infer<typeof categorySchema>;
-
-export const categoryCreateSchema = z.object({
-  type: categoryTypeSchema,
-  name: z
-    .string()
-    .trim()
-    .min(1, "Nama kategori wajib diisi")
-    .max(50, "Nama kategori maksimal 50 karakter")
-    .transform((v) => v.replace(/\s+/g, " ").toUpperCase()),
-});
-export type CategoryCreate = z.infer<typeof categoryCreateSchema>;
-
-export const categoryPatchSchema = categoryCreateSchema
-  .partial()
-  .refine((data) => Object.keys(data).length > 0, {
-    message: "Payload pembaruan tidak boleh kosong",
-  });
-export type CategoryPatch = z.infer<typeof categoryPatchSchema>;
-
-export const categoriesListQuerySchema = z.object({
-  type: z.string().optional(),
-});
-export type CategoriesListQuery = z.infer<typeof categoriesListQuerySchema>;

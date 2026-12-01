@@ -101,6 +101,7 @@ const MOCK_WO: WorkOrderDetailRepositoryRow = {
   travelAllowanceAmount: "500000.00",
   createdAt: new Date(),
   updatedAt: null,
+  submittedAt: null,
   completedAt: null,
   customer: { id: "cust-1", code: "PBI", name: "PT PBI" },
   material: { id: "mat-1", code: "SCR", name: "Screening" },

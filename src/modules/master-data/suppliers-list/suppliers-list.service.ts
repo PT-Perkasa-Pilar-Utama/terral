@@ -5,7 +5,7 @@ import { stripDeletedSuffix } from "@/lib/utils";
 export async function suppliersListService(
   query: SuppliersListQuery,
 ): Promise<SuppliersListResponse> {
-  const { q, is_active, page, limit } = query;
+  const { q, is_active, page, limit, sortBy, sortOrder } = query;
 
   const offset = (page - 1) * limit;
 
@@ -14,6 +14,8 @@ export async function suppliersListService(
     isActive: is_active,
     limit,
     offset,
+    sortBy,
+    sortOrder,
   });
 
   return {

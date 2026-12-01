@@ -1,8 +1,11 @@
 import { db } from "@/db/client";
 import { travelAllowanceRates, locations, categories } from "@/db/schema";
 import type { TravelAllowanceRateRow } from "@/db/schema";
-import { eq, and, or, ilike, count, aliasedTable } from "drizzle-orm";
+import { eq, and, ilike, count, aliasedTable, sql } from "drizzle-orm";
 import type { QueryClient, Tx } from "../master-data.repository";
+import { buildScopedTokenSearch } from "@/lib/search-columns";
+import type { TravelAllowanceSearchColumn } from "../travel-allowance-rates-list/travel-allowance-rates-list.schema";
+import { TRAVEL_ALLOWANCE_SEARCH_COLUMNS } from "../travel-allowance-rates-list/travel-allowance-rates-list.schema";
 
 const originLocations = aliasedTable(locations, "origin_locations");
 const destinationLocations = aliasedTable(locations, "destination_locations");
@@ -57,6 +60,7 @@ export async function findTravelAllowanceRateById(
 export async function findTravelAllowanceRatesList(
   params: {
     q: string;
+    searchColumns?: TravelAllowanceSearchColumn[] | undefined;
     isActive: boolean;
     limit: number;
     offset: number;
@@ -66,14 +70,26 @@ export async function findTravelAllowanceRatesList(
   const client = tx ?? db;
   const conditions = [eq(travelAllowanceRates.isActive, params.isActive)];
 
-  if (params.q) {
-    const orCond = or(
-      ilike(originLocations.name, `%${params.q}%`),
-      ilike(destinationLocations.name, `%${params.q}%`),
-      ilike(categories.name, `%${params.q}%`),
-    );
-    if (orCond) conditions.push(orCond);
-  }
+  const tokenCond = buildScopedTokenSearch(
+    params.q,
+    {
+      origin_location: (t) => ilike(originLocations.name, `%${t}%`),
+      destination_location: (t) => ilike(destinationLocations.name, `%${t}%`),
+      category: (t) => ilike(categories.name, `%${t}%`),
+      // Match the whole-rupiah part against the digits typed ("150.000" and "150000" are
+      // equal). A token without digits must match nothing: an empty digit string would turn
+      // `ilike '%%'` into a match for every row and defeat the whole search.
+      amount: (t) => {
+        const digits = t.replace(/\D/g, "");
+        return digits
+          ? ilike(sql`trunc(${travelAllowanceRates.amount})::bigint::text`, `%${digits}%`)
+          : sql`false`;
+      },
+    },
+    TRAVEL_ALLOWANCE_SEARCH_COLUMNS,
+    params.searchColumns,
+  );
+  if (tokenCond) conditions.push(tokenCond);
 
   const [totalRow] = await client
     .select({ count: count() })

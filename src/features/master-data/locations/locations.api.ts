@@ -14,12 +14,18 @@ export const locationsApi = {
     page: number = 1,
     limit: number = 20,
     query?: string,
+    sortBy?: string,
+    sortOrder?: "asc" | "desc",
   ): Promise<ApiResult<{ items: Location[]; meta: locationsListResponse["meta"] }>> {
     const params = new URLSearchParams({
       page: String(page),
       limit: String(limit),
     });
     if (query) params.set("q", query);
+    if (sortBy && sortOrder) {
+      params.set("sortBy", sortBy);
+      params.set("sortOrder", sortOrder);
+    }
 
     const res = await apiFetchText(`/master-data/locations?${params.toString()}`);
     if (!res.ok) return res;
@@ -74,6 +80,13 @@ export const locationsApi = {
   async deleteLocation(id: string): Promise<ApiResult<{ id: string; is_active: boolean }>> {
     return apiFetch<{ id: string; is_active: boolean }>(`/master-data/locations/${id}`, {
       method: "DELETE",
+    });
+  },
+
+  async bulkDelete(ids: string[]): Promise<ApiResult<unknown>> {
+    return apiFetch<unknown>("/master-data/locations/bulk-delete", {
+      method: "POST",
+      body: { ids },
     });
   },
 

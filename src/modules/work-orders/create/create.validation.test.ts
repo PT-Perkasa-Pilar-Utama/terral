@@ -1,9 +1,10 @@
 import { describe, it, expect } from "bun:test";
-import { createWorkOrderRequestSchema } from "./create.schema";
+import { createWorkOrderRequestSchema, createWorkOrderApiSchema } from "./create.schema";
 import type { CreateWorkOrderRequest } from "./create.schema";
+import { todayJakarta } from "@/lib/utils";
 
 const VALID_INPUT: CreateWorkOrderRequest = {
-  order_date: "2026-01-10",
+  order_date: todayJakarta(),
   order_type: "trucking_material",
   customer_id: "cd1a4e10-2c8b-4a01-9a0d-1d2f00000001",
   material_id: "ab1c4e10-2c8b-4a01-9a0d-1d2f00001001",
@@ -52,5 +53,38 @@ describe("POST /work-orders validations Zod conditional schemas", () => {
       delivery_order_number: undefined,
     });
     expect(parsed.success).toBe(true);
+  });
+
+  describe("createWorkOrderApiSchema date lock", () => {
+    it("accepts order_date matching todayJakarta()", () => {
+      const parsed = createWorkOrderApiSchema.safeParse(VALID_INPUT);
+      expect(parsed.success).toBe(true);
+    });
+
+    it("rejects order_date in the past", () => {
+      const parsed = createWorkOrderApiSchema.safeParse({
+        ...VALID_INPUT,
+        order_date: "2020-01-01",
+      });
+      expect(parsed.success).toBe(false);
+      if (!parsed.success) {
+        const issue = parsed.error.issues.find((i) => i.path.includes("order_date"));
+        expect(issue).toBeDefined();
+        expect(issue?.message).toBe("Tanggal SPK harus hari ini");
+      }
+    });
+
+    it("rejects order_date in the future", () => {
+      const parsed = createWorkOrderApiSchema.safeParse({
+        ...VALID_INPUT,
+        order_date: "2099-01-01",
+      });
+      expect(parsed.success).toBe(false);
+      if (!parsed.success) {
+        const issue = parsed.error.issues.find((i) => i.path.includes("order_date"));
+        expect(issue).toBeDefined();
+        expect(issue?.message).toBe("Tanggal SPK harus hari ini");
+      }
+    });
   });
 });

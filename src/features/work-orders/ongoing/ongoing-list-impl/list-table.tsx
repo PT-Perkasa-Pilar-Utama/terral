@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import type { WorkOrderListItem } from "@/modules/work-orders/work-orders.schema";
 import ActionMenu from "./action-menu";
-import { formatDate } from "@/lib/utils";
+import { formatDateTime } from "@/lib/utils";
 import {
   Table,
   TableHeader,
@@ -13,11 +13,14 @@ import {
   TableEmpty,
   TableLink,
 } from "@/components/table";
+import { SortHead } from "@/components/data-table/sort-head";
+import type { TableSort } from "@/hooks/use-table-sort";
 
 export type ListTableProps = {
   data: WorkOrderListItem[];
   isLoading: boolean;
   userRole?: string | undefined;
+  sort: TableSort;
   onRefetchAction: () => void;
 };
 
@@ -25,6 +28,7 @@ export default function ListTable({
   data,
   isLoading,
   userRole,
+  sort,
   onRefetchAction,
 }: ListTableProps): JSX.Element {
   const renderTableBody = (): JSX.Element | JSX.Element[] => {
@@ -34,23 +38,19 @@ export default function ListTable({
     return data.map((item) => (
       <TableRow key={item.id}>
         <TableCell>
-          {userRole === "fieldman_2" || userRole === "super_admin" ? (
-            <TableLink href={`/work-orders/${item.id}/detail`}>
-              {item.display_number || item.work_order_number}
-            </TableLink>
+          {userRole === "fieldman_1" || userRole === "fieldman_2" || userRole === "super_admin" ? (
+            <TableLink href={`/work-orders/${item.id}/detail`}>{item.work_order_number}</TableLink>
           ) : (
-            item.display_number || item.work_order_number
+            item.work_order_number
           )}
         </TableCell>
         <TableCell>{item.delivery_note_number}</TableCell>
         <TableCell>{item.customer?.name || "-"}</TableCell>
-        <TableCell>
-          {item.order_type === "trucking_material" ? "Trucking & Material" : "Trucking Only"}
-        </TableCell>
-        <TableCell>{formatDate(item.order_date)}</TableCell>
         <TableCell>{item.plate_number}</TableCell>
-        <TableCell>{formatDate(item.created_at, false)}</TableCell>
-        <TableCell>{item.updated_at ? formatDate(item.updated_at, false) : "-"}</TableCell>
+        <TableCell>{item.driver?.name || "-"}</TableCell>
+        <TableCell>{item.destination_location?.name || "-"}</TableCell>
+        <TableCell>{formatDateTime(item.order_date)}</TableCell>
+        <TableCell>{formatDateTime(item.updated_at)}</TableCell>
         <TableCell className="text-center relative overflow-visible">
           <ActionMenu item={item} userRole={userRole} onRefetchAction={onRefetchAction} />
         </TableCell>
@@ -59,16 +59,20 @@ export default function ListTable({
   };
 
   return (
-    <Table>
-      <TableHeader>
+    <Table isSticky>
+      <TableHeader isSticky>
         <TableRow>
-          <TableHead>No. SPK</TableHead>
+          <SortHead sort={sort} column="work_order_number">
+            No. SPK
+          </SortHead>
           <TableHead>No. Surat Jalan</TableHead>
           <TableHead>Nama Pelanggan</TableHead>
-          <TableHead>Jenis Order</TableHead>
-          <TableHead>Tanggal Order</TableHead>
           <TableHead>Nopol</TableHead>
-          <TableHead>Tanggal Dibuat</TableHead>
+          <TableHead>Sopir</TableHead>
+          <TableHead>Lokasi Tujuan</TableHead>
+          <SortHead sort={sort} column="order_date">
+            Tanggal SPK
+          </SortHead>
           <TableHead>Tanggal Diperbarui</TableHead>
           <TableHead className="text-center">Action</TableHead>
         </TableRow>

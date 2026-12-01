@@ -3,6 +3,7 @@ import type { CreateWorkOrderRequest } from "./create.schema";
 import { mockState, resetMockState } from "./create-test.mocks";
 import { NextRequest } from "next/server";
 import type { AuthUser } from "@/middleware/auth";
+import { todayJakarta } from "@/lib/utils";
 
 // Import handler after mock definitions
 const { createHandler } = await import("./create.handler");
@@ -14,7 +15,7 @@ const MOCK_ACTOR: AuthUser = {
 };
 
 const VALID_INPUT: CreateWorkOrderRequest = {
-  order_date: "2026-01-10",
+  order_date: todayJakarta(),
   order_type: "trucking_material",
   customer_id: "cd1a4e10-2c8b-4a01-9a0d-1d2f00000001",
   material_id: "ab1c4e10-2c8b-4a01-9a0d-1d2f00001001",
@@ -60,7 +61,9 @@ describe("POST /work-orders createHandler HTTP integration", () => {
     expect(json.data.work_order_number).toBeDefined();
     expect(json.data.status).toBe("ongoing");
     expect(json.data.travel_allowance_amount).toBe(500000);
-    expect(json.data.primary_voucher_id).toBeNull();
+    expect(json.data.primary_voucher_id).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+    );
   });
 
   it("returns 400 Bad Request and ValidationError details on schema validation failure", async () => {
@@ -79,5 +82,23 @@ describe("POST /work-orders createHandler HTTP integration", () => {
     expect(["VALIDATION_ERROR", "UNPROCESSABLE_ENTITY"]).toContain(json.error.code);
     expect(json.error.details).toBeDefined();
     expect(json.error.details[0].field).toBe("order_date");
+  });
+
+  it("returns 400 Bad Request if order_date is not today in Asia/Jakarta", async () => {
+    const pastDateInput = { ...VALID_INPUT, order_date: "2020-01-01" };
+
+    const request = new NextRequest("http://localhost:3000/api/v1/work-orders", {
+      method: "POST",
+      body: JSON.stringify(pastDateInput),
+    });
+
+    const response = await createHandler(request, MOCK_ACTOR);
+    expect([400, 422]).toContain(response.status);
+
+    const json = await response.json();
+    expect(json.success).toBe(false);
+    expect(json.error.details).toBeDefined();
+    expect(json.error.details[0].field).toBe("order_date");
+    expect(json.error.details[0].message).toBe("Tanggal SPK harus hari ini");
   });
 });

@@ -25,7 +25,8 @@ mock.module("@/db/client", () => {
 const { getWorkOrderPrintDetail } = await import("./work-order-print.queries");
 const { findWorkOrderPrintDetails } = await import("./voucher-print.queries");
 const { findGlobalVoucherRedemptions } = await import("./voucher-redemptions.queries");
-const { findVoucherScanDetails } = await import("./voucher-redeem.queries");
+const { findVoucherScanDetails, findActiveVouchersByCodePrefix } =
+  await import("./voucher-scan.queries");
 
 describe("documents-repository-impl soft-delete normalization", () => {
   beforeEach(() => {
@@ -68,6 +69,8 @@ describe("documents-repository-impl soft-delete normalization", () => {
   it("normalizes soft-deleted master data in findWorkOrderPrintDetails", async () => {
     mockDbSelectResult = [
       {
+        workOrderNumber: "260110-0017",
+        orderDate: "2026-01-10",
         driverName: "Yusuf_d_1712345678",
         vehiclePlate: "B 9898 AKK_d_1712345678",
         destinationName: "Cianjur_d_1712345678",
@@ -76,6 +79,8 @@ describe("documents-repository-impl soft-delete normalization", () => {
 
     const result = await findWorkOrderPrintDetails("wo-1");
     expect(result).not.toBeUndefined();
+    expect(result?.workOrderNumber).toBe("260110-0017");
+    expect(result?.orderDate).toBe("2026-01-10");
     expect(result?.driverName).toBe("Yusuf");
     expect(result?.vehiclePlate).toBe("B 9898 AKK");
     expect(result?.destinationName).toBe("Cianjur");
@@ -124,5 +129,29 @@ describe("documents-repository-impl soft-delete normalization", () => {
     expect(result?.vehiclePlate).toBe("B 9898 AKK");
     expect(result?.originLocationName).toBe("Ciamis");
     expect(result?.destinationLocationName).toBe("Cianjur");
+  });
+
+  it("normalizes soft-deleted master data in findActiveVouchersByCodePrefix", async () => {
+    mockDbSelectResult = [
+      {
+        id: "a1b2c3d4-0000-0000-0000-000000000001",
+        type: "primary",
+        status: "active",
+        amount: "500000.00",
+        qrToken: "qr-token-123",
+        driverName: "Yusuf_d_1712345678",
+        vehiclePlate: "B 9898 AKK_d_1712345678",
+        originLocationName: "Ciamis_d_1712345678",
+        destinationLocationName: "Cianjur_d_1712345678",
+        printedAt: new Date(),
+      },
+    ];
+
+    const result = await findActiveVouchersByCodePrefix(undefined, "A1B2C3D4");
+    expect(result).toHaveLength(1);
+    expect(result[0]?.driverName).toBe("Yusuf");
+    expect(result[0]?.vehiclePlate).toBe("B 9898 AKK");
+    expect(result[0]?.originLocationName).toBe("Ciamis");
+    expect(result[0]?.destinationLocationName).toBe("Cianjur");
   });
 });

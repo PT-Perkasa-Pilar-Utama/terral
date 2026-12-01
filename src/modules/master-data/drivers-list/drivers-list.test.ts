@@ -1,12 +1,20 @@
 /* eslint-disable unicorn/no-thenable */
 import { describe, it, expect, beforeEach, mock } from "bun:test";
+import type { SQL } from "drizzle-orm";
+import { PgDialect } from "drizzle-orm/pg-core";
+
+const pgDialect = new PgDialect();
+const capturedWhereClauses: Array<SQL | undefined> = [];
 
 // ── Drizzle Mock Chain Builder ──────────────────────────────────────────
 function createDrizzleMock(resolveValue: unknown) {
   const chain = {
     from: () => chain,
     leftJoin: () => chain,
-    where: () => chain,
+    where: (cond?: SQL) => {
+      capturedWhereClauses.push(cond);
+      return chain;
+    },
     orderBy: () => chain,
     limit: () => chain,
     offset: () => chain,
@@ -42,10 +50,12 @@ mock.module("@/lib/cache", () => ({
 
 // Load the service AFTER mocking
 const { driversListService } = await import("./drivers-list.service");
+const { findAvailableDrivers } = await import("../master-data.repository");
 
 describe("driversListService", () => {
   beforeEach(() => {
     mockSelect.mockClear();
+    capturedWhereClauses.length = 0;
     mockCountValue = 1;
     mockRowsValue = [];
   });
@@ -91,5 +101,88 @@ describe("driversListService", () => {
       limit: 20,
       total: 1,
     });
+  });
+
+  it("matches tokenized search against drivers.name only without code or PII columns", async () => {
+    mockRowsValue = [MOCK_DB_ROW];
+
+    await driversListService({
+      q: "ahmad yusuf",
+      isActive: true,
+      page: 1,
+      limit: 20,
+    });
+
+    const whereCond = capturedWhereClauses[0];
+    expect(whereCond).toBeDefined();
+    if (!whereCond) throw new Error("Expected where condition");
+
+    const compiled = pgDialect.sqlToQuery(whereCond);
+    expect(compiled.sql).toContain('"drivers"."name" ilike');
+    expect(compiled.sql).not.toContain('"drivers"."code"');
+    expect(compiled.sql).not.toContain('"drivers"."id_card_number"');
+    expect(compiled.sql).not.toContain('"drivers"."driver_license_number"');
+    expect(compiled.params).toContain("%ahmad%");
+    expect(compiled.params).toContain("%yusuf%");
+  });
+
+  it("matches drivers.name only when exclude_ongoing is true for autocomplete", async () => {
+    mockRowsValue = [MOCK_DB_ROW];
+
+    await driversListService({
+      q: "Yusuf",
+      isActive: true,
+      page: 1,
+      limit: 20,
+      exclude_ongoing: true,
+    });
+
+    const whereCond = capturedWhereClauses[0];
+    expect(whereCond).toBeDefined();
+    if (!whereCond) throw new Error("Expected where condition");
+
+    const compiled = pgDialect.sqlToQuery(whereCond);
+    expect(compiled.sql).toContain('"drivers"."name" ilike');
+    expect(compiled.sql).not.toContain('"drivers"."code"');
+    expect(compiled.sql).toContain('"work_orders"."id" is null');
+    expect(compiled.params).toContain("%yusuf%");
+  });
+
+  it("skips ilike search predicate when q is whitespace-only", async () => {
+    mockRowsValue = [MOCK_DB_ROW];
+
+    await driversListService({
+      q: "   ",
+      isActive: true,
+      page: 1,
+      limit: 20,
+    });
+
+    const whereCond = capturedWhereClauses[0];
+    expect(whereCond).toBeDefined();
+    if (!whereCond) throw new Error("Expected where condition");
+
+    const compiled = pgDialect.sqlToQuery(whereCond);
+    expect(compiled.sql).not.toContain("ilike");
+  });
+
+  it("matches drivers.code and drivers.name in findAvailableDrivers", async () => {
+    mockRowsValue = [MOCK_DB_ROW];
+
+    await findAvailableDrivers({
+      q: "9001",
+      isActive: true,
+      limit: 20,
+      offset: 0,
+    });
+
+    const whereCond = capturedWhereClauses[0];
+    expect(whereCond).toBeDefined();
+    if (!whereCond) throw new Error("Expected where condition");
+
+    const compiled = pgDialect.sqlToQuery(whereCond);
+    expect(compiled.sql).toContain('"drivers"."code" ilike');
+    expect(compiled.sql).toContain('"drivers"."name" ilike');
+    expect(compiled.params).toContain("%9001%");
   });
 });

@@ -4,6 +4,12 @@ export type PageContentProps = {
   description?: ReactNode;
   children: ReactNode;
   className?: string;
+  /**
+   * List pages only: fill the remaining height of PageContainer so the toolbar and
+   * pagination stay put while a sticky table scrolls internally.
+   * @default false
+   */
+  fill?: boolean;
 };
 
 /**
@@ -17,14 +23,11 @@ export function PageContent({
   description,
   children,
   className = "",
+  fill = false,
 }: PageContentProps): JSX.Element {
   return (
-    <div className={`w-full ${className}`}>
-      {description && (
-        <div className="pt-4 px-4 sm:px-6 mb-6">
-          <p className="text-sm text-gray-500">{description}</p>
-        </div>
-      )}
+    <div className={`w-full pt-4 ${fill ? "flex flex-1 min-h-0 flex-col" : ""} ${className}`}>
+      {description && <p className="text-sm text-gray-500 px-4 sm:px-6 mb-6">{description}</p>}
       {children}
     </div>
   );

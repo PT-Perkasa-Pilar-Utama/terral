@@ -23,13 +23,21 @@ export async function redeemVoucher(
 }
 
 export async function getHistory(
-  params: { page?: number; limit?: number; q?: string; date_from?: string; date_to?: string } = {},
+  params: {
+    page?: number;
+    limit?: number;
+    q?: string;
+    date_from?: string;
+    date_to?: string;
+    date_field?: "issued_at" | "redeemed_at";
+  } = {},
 ): Promise<ReturnType<typeof apiFetch<VoucherHistoryResponseData>>> {
-  const { page = 1, limit = 20, q, date_from, date_to } = params;
+  const { page = 1, limit = 20, q, date_from, date_to, date_field } = params;
   const query = new URLSearchParams({ page: String(page), limit: String(limit) });
   if (q) query.set("q", q);
   if (date_from) query.set("date_from", date_from);
   if (date_to) query.set("date_to", date_to);
+  if (date_field) query.set("date_field", date_field);
   return apiFetch<VoucherHistoryResponseData>(`/documents/voucher-redemptions?${query.toString()}`);
 }
 

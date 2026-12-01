@@ -5,6 +5,7 @@ import { useOngoingListPresenter } from "./ongoing-list.presenter";
 import FilterBar from "@/features/work-orders/components/work-order-filter-bar";
 import ListTable from "./ongoing-list-impl/list-table";
 import Pagination from "@/components/data-table/pagination";
+import { SearchColumnsPicker } from "@/components/data-table/search-columns-picker";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 import { PageContent } from "@/components/page-content";
@@ -26,15 +27,17 @@ export default function OngoingListView(): JSX.Element {
     setDateTo,
     userRole,
     refetch,
+    sort,
+    columnSearch,
   } = useOngoingListPresenter();
 
   const showCreateButton = userRole === "fieldman_1";
 
   return (
-    <PageContainer>
+    <PageContainer fill>
       <PageHeader parentTitle="WORK ORDER MANAGEMENT (SPK)" title="ONGOING" hideBackButton={true} />
 
-      <PageContent description="Deskripsi mendalam tentang sistem manajemen work order, yang menyoroti proyek-proyek saat ini, status masing-masing proyek, tenggat waktu, serta anggota tim utama yang terlibat.">
+      <PageContent fill>
         <FilterBar
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
@@ -43,8 +46,10 @@ export default function OngoingListView(): JSX.Element {
           dateTo={dateTo}
           setDateTo={setDateTo}
           showCreateButton={showCreateButton}
+          searchScope={<SearchColumnsPicker columnSearch={columnSearch} />}
         />
         <ListTable
+          sort={sort}
           data={data}
           isLoading={isLoading}
           userRole={userRole}

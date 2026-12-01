@@ -68,7 +68,7 @@ export function ReportPageShell({
   );
 
   return (
-    <PageContainer>
+    <PageContainer fill>
       <PageHeader
         parentTitle="REKAPITULASI"
         title={title}
@@ -76,11 +76,11 @@ export function ReportPageShell({
         rightSlot={exportButton}
       />
 
-      <PageContent>
+      <PageContent fill>
         {filters}
 
-        <Table>
-          <TableHeader>{tableHead}</TableHeader>
+        <Table isSticky>
+          <TableHeader isSticky>{tableHead}</TableHeader>
           <TableBody>
             {isLoading && <TableLoading colSpan={100} />}
             {!isLoading && isEmpty && (
@@ -93,7 +93,7 @@ export function ReportPageShell({
             {!isLoading && !isEmpty && tableBody}
           </TableBody>
           {!isLoading && !isEmpty && (
-            <tfoot className="bg-gray-100 border-t border-gray-200 font-semibold">
+            <tfoot className="sticky bottom-0 z-10 bg-gray-100 border-t border-gray-200 font-semibold">
               {totalsRow}
             </tfoot>
           )}

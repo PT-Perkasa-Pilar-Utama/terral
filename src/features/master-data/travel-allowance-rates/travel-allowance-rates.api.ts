@@ -16,6 +16,7 @@ export const travelAllowanceRatesApi = {
     page: number = 1,
     limit: number = 20,
     query?: string,
+    searchColumns?: readonly string[],
   ): Promise<
     ApiResult<{ items: TravelAllowanceRate[]; meta: TravelAllowanceRatesListResponse["meta"] }>
   > {
@@ -24,6 +25,9 @@ export const travelAllowanceRatesApi = {
       limit: String(limit),
     });
     if (query) params.set("q", query);
+    if (query && searchColumns) {
+      for (const column of searchColumns) params.append("searchColumns", column);
+    }
 
     const res = await apiFetchText(`/master-data/travel-allowance-rates?${params.toString()}`);
     if (!res.ok) return res;
@@ -112,6 +116,13 @@ export const travelAllowanceRatesApi = {
       error: { code: "UNKNOWN", message: "Respons tidak dikenali" },
       status: 200,
     };
+  },
+
+  async bulkDelete(ids: string[]): Promise<ApiResult<unknown>> {
+    return apiFetch<unknown>("/master-data/travel-allowance-rates/bulk-delete", {
+      method: "POST",
+      body: { ids },
+    });
   },
 
   async downloadTemplate(): Promise<ApiResult<Blob>> {

@@ -1,13 +1,17 @@
 import { findDrivers } from "../master-data.repository";
 import { getCached, setCached } from "@/lib/cache";
-import type { driversListResponse } from "./drivers-list.schema";
+import type { DriverSearchColumn, driversListResponse } from "./drivers-list.schema";
+import { canonicalizeSearchColumns } from "@/lib/search-columns";
 
 export type DriversListParams = {
   q?: string;
+  searchColumns?: DriverSearchColumn[] | undefined;
   isActive?: boolean;
   page?: number;
   limit?: number;
   exclude_ongoing?: boolean;
+  sortBy?: "code" | "name" | undefined;
+  sortOrder?: "asc" | "desc" | undefined;
 };
 
 export async function driversListService(
@@ -20,16 +24,21 @@ export async function driversListService(
   const excludeOngoing = !!params.exclude_ongoing;
   const offset = (page - 1) * limit;
 
-  const cacheKey = `mdcache:drivers:${q}:${isActive}:${page}:${limit}:${excludeOngoing}`;
+  const colsKey = canonicalizeSearchColumns(params.searchColumns);
+
+  const cacheKey = `mdcache:drivers:${q}:${isActive}:${page}:${limit}:${excludeOngoing}:${params.sortBy ?? ""}:${params.sortOrder ?? ""}:${colsKey}`;
   const cached = await getCached<driversListResponse>(cacheKey);
   if (cached) return cached;
 
   const { rows, total } = await findDrivers({
     q,
+    searchColumns: params.searchColumns,
     isActive,
     limit,
     offset,
     excludeOngoing,
+    sortBy: params.sortBy,
+    sortOrder: params.sortOrder,
   });
 
   const data = rows.map((row) => ({

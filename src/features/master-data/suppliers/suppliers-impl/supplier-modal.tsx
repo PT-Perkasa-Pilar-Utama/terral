@@ -43,6 +43,7 @@ export default function SupplierModal({
   } = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      code: "",
       name: "",
       inisial: "",
       category: "",
@@ -56,12 +57,14 @@ export default function SupplierModal({
           (c) => c.id === supplier.category || c.name === supplier.category,
         )?.id;
         reset({
+          code: supplier.code || "",
           name: supplier.name,
           inisial: supplier.inisial || "",
           category: categoryId || supplier.category || "",
         });
       } else {
         reset({
+          code: "",
           name: "",
           inisial: "",
           category: "",
@@ -71,7 +74,7 @@ export default function SupplierModal({
   }, [isOpen, mode, supplier, categories, reset]);
 
   const onFormSubmit = async (data: FormData) => {
-    const result = await onSubmit(data);
+    const result = await onSubmit({ ...data, code: data.code || undefined });
     if (result && typeof result === "object" && result.error) {
       if (result.error.code === "DUPLICATE_SUPPLIER_NAME" || result.error.code === "CONFLICT") {
         setError("name", { type: "server", message: "Nama Pemasok sudah tersimpan" });
@@ -80,6 +83,13 @@ export default function SupplierModal({
           type: "server",
           message: "Inisial Pemasok sudah tersimpan",
         });
+      } else if (result.error.code === "DUPLICATE_SUPPLIER_CODE") {
+        setError("code", { type: "server", message: "Kode Pemasok sudah digunakan" });
+      } else if (
+        result.error.code === "VALIDATION_ERROR" &&
+        result.error.message.includes("Kode")
+      ) {
+        setError("code", { type: "server", message: result.error.message });
       }
     }
   };
@@ -96,6 +106,21 @@ export default function SupplierModal({
       formId="supplier-form"
     >
       <form id="supplier-form" onSubmit={handleSubmit(onFormSubmit)} className="space-y-4">
+        <Input
+          label={
+            <>
+              Kode ID Pemasok
+              <span className="text-xs text-gray-400 font-normal whitespace-nowrap ml-1.5">
+                (opsional)
+              </span>
+            </>
+          }
+          placeholder="Contoh: SUPP0001"
+          {...register("code")}
+          error={errors.code?.message}
+          disabled={isSubmitting}
+        />
+
         <Input
           label="Nama Pemasok"
           mandatory

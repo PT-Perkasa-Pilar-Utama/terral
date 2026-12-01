@@ -62,7 +62,6 @@ export async function detailService(workOrderId: string): Promise<WorkOrderDetai
   const vol = row.volume;
   const volumeData = vol
     ? {
-        completion_date: vol.completionDate ?? "",
         volume_unit: vol.volumeUnit ?? "",
         density_tons: parseFloat(vol.densityTons ?? "0"),
         density_m3: parseFloat(vol.densityM3 ?? "0"),
@@ -159,6 +158,7 @@ export async function detailService(workOrderId: string): Promise<WorkOrderDetai
     total_travel_allowance_amount: totalTravelAllowance,
     created_at: row.createdAt.toISOString(),
     updated_at: toIsoString(row.updatedAt),
+    submitted_at: toIsoString(row.submittedAt),
     completed_at: toIsoString(row.completedAt),
     primary_voucher: primaryVoucherData,
     additional_voucher: additionalVoucherData,

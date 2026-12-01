@@ -6,6 +6,12 @@ import { ToastContext } from "@/components/toast";
 import { downloadBlob, validateExcelFile, formatImportValidationError } from "@/lib/excel-helpers";
 import type { Supplier, SupplierCreate } from "@/modules/master-data/master-data.schema";
 import { useMasterDataError } from "@/hooks/use-master-data-error";
+import { useBulkSelection } from "@/hooks/use-bulk-selection";
+import type { BulkSelection } from "@/hooks/use-bulk-selection";
+import { useTableSort } from "@/hooks/use-table-sort";
+import type { TableSort } from "@/hooks/use-table-sort";
+import { useNotifications } from "@/contexts/notification-context";
+import { notifyImportError } from "@/lib/notification-helpers";
 
 export type SuppliersPresenterReturn = {
   data: Supplier[];
@@ -43,6 +49,8 @@ export type SuppliersPresenterReturn = {
   handleExport: () => Promise<void>;
 
   categories: { id: string; name: string }[];
+  bulk: BulkSelection;
+  sort: TableSort;
   refetch: () => void;
 };
 
@@ -50,12 +58,15 @@ export function useSuppliersPresenter(): SuppliersPresenterReturn {
   const [data, setData] = useState<Supplier[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [totalCount, setTotalCount] = useState(0);
+  const { addNotification } = useNotifications();
 
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
+  const resetPage = useCallback(() => setPage(1), []);
+  const sort = useTableSort(resetPage);
 
   const [modalMode, setModalMode] = useState<"create" | "edit" | null>(null);
   const [editingSupplier, setEditingSupplier] = useState<Supplier | null>(null);
@@ -81,7 +92,13 @@ export function useSuppliersPresenter(): SuppliersPresenterReturn {
   // Fetch list
   const fetchList = useCallback(async () => {
     setIsLoading(true);
-    const result = await suppliersApi.getSuppliersRaw(page, limit, debouncedQuery);
+    const result = await suppliersApi.getSuppliersRaw(
+      page,
+      limit,
+      debouncedQuery,
+      sort.sortColumn ?? undefined,
+      sort.sortDirection,
+    );
 
     if (result.ok) {
       setData(result.data.items);
@@ -90,11 +107,21 @@ export function useSuppliersPresenter(): SuppliersPresenterReturn {
       toast?.error(result.error?.message || "Gagal memuat daftar pemasok");
     }
     setIsLoading(false);
-  }, [page, limit, debouncedQuery, toast]);
+  }, [page, limit, debouncedQuery, sort.sortColumn, sort.sortDirection, toast]);
 
   useEffect(() => {
     fetchList();
   }, [fetchList]);
+
+  const bulk = useBulkSelection({
+    rows: data,
+    page,
+    setPage,
+    resetKey: `${page}|${limit}|${debouncedQuery}|${sort.sortColumn}|${sort.sortDirection}`,
+    bulkDelete: suppliersApi.bulkDelete,
+    refetch: fetchList,
+    itemLabel: "pemasok",
+  });
 
   // Fetch categories silently if the endpoint becomes available later
   useEffect(() => {
@@ -126,6 +153,7 @@ export function useSuppliersPresenter(): SuppliersPresenterReturn {
     return handleError(result.error, "Gagal menambahkan pemasok", {
       DUPLICATE_SUPPLIER_INITIAL: "Inisial Pemasok sudah tersimpan",
       DUPLICATE_SUPPLIER_NAME: "Nama Pemasok sudah tersimpan",
+      DUPLICATE_SUPPLIER_CODE: "Kode Pemasok sudah digunakan",
     });
   };
 
@@ -149,6 +177,7 @@ export function useSuppliersPresenter(): SuppliersPresenterReturn {
     return handleError(result.error, "Gagal memperbarui data pemasok", {
       DUPLICATE_SUPPLIER_INITIAL: "Inisial Pemasok sudah tersimpan",
       DUPLICATE_SUPPLIER_NAME: "Nama Pemasok sudah tersimpan",
+      DUPLICATE_SUPPLIER_CODE: "Kode Pemasok sudah digunakan",
     });
   };
 
@@ -199,6 +228,7 @@ export function useSuppliersPresenter(): SuppliersPresenterReturn {
       if (result.error.code === "VALIDATION_ERROR") {
         toast?.error(`File gagal tersimpan. ${result.error.message}`, 10000);
       } else if (result.error.code === "INVALID_IMPORT_DATA") {
+        notifyImportError(addNotification, "Pemasok", result.error.details);
         const message = formatImportValidationError(result.error.details, {
           name: "Nama Pemasok",
           inisial: "Inisial Pemasok",
@@ -255,6 +285,8 @@ export function useSuppliersPresenter(): SuppliersPresenterReturn {
     handleImport,
     handleExport,
     categories,
+    bulk,
+    sort,
     refetch: fetchList,
   };
 }

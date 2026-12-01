@@ -24,8 +24,6 @@ type EditRightColumnProps = {
   canEditAllowanceAmount: boolean;
   canEditTravelAllowanceToggle: boolean;
   onAllowanceAmountChangeAction: (amount: number) => void;
-  status: string;
-  userRole: string;
 };
 
 export function EditRightColumn({
@@ -42,8 +40,6 @@ export function EditRightColumn({
   canEditAllowanceAmount,
   canEditTravelAllowanceToggle,
   onAllowanceAmountChangeAction,
-  status,
-  userRole,
 }: EditRightColumnProps): JSX.Element {
   const getAllowanceDisplayValue = (): string => {
     if (isLoadingAllowance) return "";
@@ -96,6 +92,7 @@ export function EditRightColumn({
             const vehicleType = form.watch("vehicle_type");
             return (
               <AutocompleteField
+                hideCode
                 layout="horizontal"
                 label="Nopol Kendaraan"
                 placeholder="Ketik no. polisi kendaraan..."
@@ -136,6 +133,7 @@ export function EditRightColumn({
           control={form.control}
           render={({ field }) => (
             <AutocompleteField
+              hideCode
               layout="horizontal"
               label="Nama Sopir"
               placeholder="Ketik nama sopir..."
@@ -205,7 +203,7 @@ export function EditRightColumn({
         isEditing={editingFields.has("has_travel_allowance")}
         canEdit={canEditTravelAllowanceToggle}
         onToggleEditAction={() => onToggleFieldAction("has_travel_allowance")}
-        lockedReason="Hanya Super Admin dan Fieldman 1 yang dapat mengedit Uang Jalan Dimuka"
+        lockedReason="Hanya Super Admin yang dapat mengedit Uang Jalan Dimuka"
         disabledEditButton={editingFields.size > 0 && !editingFields.has("has_travel_allowance")}
       >
         <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 w-full">
@@ -266,34 +264,30 @@ export function EditRightColumn({
         </div>
       </EditableField>
 
-      {status === "done" && userRole === "super_admin" && (
-        <EditableField
-          isEditing={editingFields.has("additional_travel_allowance_amount")}
-          canEdit={false}
-          onToggleEditAction={() => onToggleFieldAction("additional_travel_allowance_amount")}
-          disabledEditButton={
-            editingFields.size > 0 && !editingFields.has("additional_travel_allowance_amount")
-          }
-        >
-          <Controller
-            name="additional_travel_allowance_amount"
-            control={form.control}
-            render={({ field }) => (
-              <Input
-                layout="horizontal"
-                label="Uang Jalan Tambahan"
-                type="number"
-                placeholder="Masukkan nominal..."
-                disabled={!editingFields.has("additional_travel_allowance_amount")}
-                {...field}
-                value={field.value ?? ""}
-                onChange={(e) => field.onChange(e.target.value === "" ? 0 : Number(e.target.value))}
-                error={form.formState.errors.additional_travel_allowance_amount?.message}
-              />
-            )}
-          />
-        </EditableField>
-      )}
+      <EditableField
+        isEditing={editingFields.has("additional_travel_allowance_amount")}
+        canEdit={false}
+        onToggleEditAction={() => onToggleFieldAction("additional_travel_allowance_amount")}
+        lockedReason="Uang Jalan Tambahan bersifat read-only"
+        disabledEditButton={
+          editingFields.size > 0 && !editingFields.has("additional_travel_allowance_amount")
+        }
+      >
+        <Controller
+          name="additional_travel_allowance_amount"
+          control={form.control}
+          render={({ field }) => (
+            <Input
+              layout="horizontal"
+              label="Uang Jalan Tambahan"
+              type="text"
+              readOnly
+              disabled
+              value={`Rp ${(field.value ?? 0).toLocaleString("id-ID")}`}
+            />
+          )}
+        />
+      </EditableField>
     </div>
   );
 }

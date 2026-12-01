@@ -83,9 +83,32 @@ export class FileTooLargeError extends DomainError {
   }
 }
 
+// Quota header names. lib/rate-limit.ts reads the two quota headers when it builds
+// responses. RateLimitedError sets all three on a 429.
+export const RATE_LIMIT_LIMIT_HEADER = "X-RateLimit-Limit";
+export const RATE_LIMIT_REMAINING_HEADER = "X-RateLimit-Remaining";
+const RETRY_AFTER_HEADER = "Retry-After";
+
+// Once the limit is hit, nothing remains in the window.
+const RATE_LIMIT_EXHAUSTED_REMAINING = "0";
+
 export class RateLimitedError extends DomainError {
-  public constructor(message = "Terlalu banyak permintaan") {
+  public readonly headers: Record<string, string>;
+
+  // Headers are only set when the limiter knows the quota.
+  public constructor(
+    message = "Terlalu banyak permintaan",
+    quota?: { limit: number; retryAfterSeconds: number },
+  ) {
     super("RATE_LIMITED", message, 429);
+    this.headers =
+      quota === undefined
+        ? {}
+        : {
+            [RATE_LIMIT_LIMIT_HEADER]: String(quota.limit),
+            [RATE_LIMIT_REMAINING_HEADER]: RATE_LIMIT_EXHAUSTED_REMAINING,
+            [RETRY_AFTER_HEADER]: String(quota.retryAfterSeconds),
+          };
   }
 }
 

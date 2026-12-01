@@ -13,6 +13,10 @@ export type AutocompleteParams<TRow = unknown> = {
   fetcher?: AutocompleteFetcher<TRow>;
 };
 
+// The master data lists of these resources search the name only (UAT 27/11), but an autocomplete
+// hides the code and must still find a row by it (BDS_-199), so it asks for both columns.
+const CODE_AND_NAME_RESOURCES = new Set(["locations", "drivers"]);
+
 export function useAutocomplete<TRow = unknown>({
   resource,
   query,
@@ -57,6 +61,11 @@ export function useAutocomplete<TRow = unknown>({
         if (query) queryParams.set("q", query);
         queryParams.set("limit", "20");
         queryParams.set("is_active", "true");
+
+        if (query && CODE_AND_NAME_RESOURCES.has(resource)) {
+          queryParams.append("searchColumns", "code");
+          queryParams.append("searchColumns", "name");
+        }
 
         if (filter) {
           Object.entries(filter).forEach(([k, v]) => queryParams.set(k, v));

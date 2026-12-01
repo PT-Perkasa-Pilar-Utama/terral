@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 
 /**
  * Fills an autocomplete field, waits for the debounced fetch to return a
- * result matching `resultText`, selects it, then taps a neutral element to
+ * result matching `optionName`, selects it, then taps a neutral element to
  * force a real blur.
  *
  * Ported from a Maestro-specific workaround: after selecting an autocomplete
@@ -14,23 +14,25 @@ import type { Page } from "@playwright/test";
  * likely than it was under Maestro, but the workaround is kept since it's
  * cheap and was confirmed necessary in the original flow.
  *
- * `resultText` should be a value that renders in its OWN <span> in the
- * dropdown item (dropdown items render as "<span>{code}</span> - {name}"),
- * since matching on the full "{code} - {name}" string won't work — the text
- * is split across DOM nodes. Use the code (e.g. "CUST0009", "PBI-PL01",
- * "9050"), not the name.
+ * `query` is what gets typed into the field. The backend search still matches
+ * on codes as well as names, so a code is fine here.
+ *
+ * `optionName` must be the exact visible NAME of the option. The Create/Edit
+ * SPK autocompletes use `hideCode`, so dropdown items render only the name
+ * (e.g. "PLANT PBI CIKARANG"), never "<code> - <name>". Do not pass a code:
+ * it is not part of the rendered text and the option will never be found.
  */
 export async function selectAutocomplete(
   page: Page,
   placeholder: string,
   query: string,
-  resultText: string,
+  optionName: string,
 ): Promise<void> {
   const input = page.getByPlaceholder(placeholder);
   await input.click();
   await input.fill(query);
 
-  const result = page.getByText(resultText, { exact: true });
+  const result = page.getByText(optionName, { exact: true });
   await expect(result).toBeVisible();
   await result.click();
 

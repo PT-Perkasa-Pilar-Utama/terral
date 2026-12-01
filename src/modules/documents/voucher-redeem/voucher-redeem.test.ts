@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, mock } from "bun:test";
-import { NotFoundError, ConflictError } from "@/lib/errors";
+import { NotFoundError, ConflictError, RateLimitedError } from "@/lib/errors";
+import { redisMock, resetRedisMock } from "@/test-utils/redis-mock";
 
 function isRecord(val: unknown): val is Record<string, unknown> {
   return typeof val === "object" && val !== null;
@@ -114,9 +115,10 @@ describe("voucherRedeemService", () => {
     mockRedemptions = [];
     mockAuditLog.mockClear();
     mockVerifyQrToken.mockClear();
+    resetRedisMock();
   });
 
-  it("successfully redeems active voucher and records audit log with cashier ID", async () => {
+  it("successfully redeems active voucher via QR and records audit log with redemption_method qr", async () => {
     mockVouchers = [makeVoucher()];
 
     const res = await voucherRedeemService({
@@ -151,9 +153,75 @@ describe("voucherRedeemService", () => {
 
     if (isRecord(auditArgs.afterState)) {
       expect(auditArgs.afterState.status).toBe("redeemed");
+      expect(auditArgs.afterState.redemption_method).toBe("qr");
     } else {
       expect().fail("afterState is not a record");
     }
+  });
+
+  it("successfully redeems active voucher via 8-char manual code and records MANUAL token and audit method", async () => {
+    mockVouchers = [makeVoucher()];
+
+    const res = await voucherRedeemService({
+      voucherId: VOUCHER_UUID,
+      token: "F47AC10B",
+      ipAddress: "10.0.0.1",
+      actorId: ACTOR_UUID,
+    });
+
+    expect(res.voucher_id).toBe(VOUCHER_UUID);
+    expect(res.status).toBe("redeemed");
+    expect(mockVerifyQrToken).not.toHaveBeenCalled();
+    expect(mockRedemptions[0]?.qrTokenUsed).toBe("MANUAL");
+
+    const call = mockAuditLog.mock.calls[0];
+    if (!call) throw new Error("Expected audit log to be called");
+    const auditArgs = call[1];
+    if (!isRecord(auditArgs) || !isRecord(auditArgs.afterState)) {
+      throw new Error("Expected auditArgs.afterState to be a Record");
+    }
+    expect(auditArgs.afterState.redemption_method).toBe("manual");
+  });
+
+  it("throws ConflictError QR_INVALIDATED when manual code does not match voucher ID prefix", async () => {
+    mockVouchers = [makeVoucher()];
+
+    await expect(
+      voucherRedeemService({
+        voucherId: VOUCHER_UUID,
+        token: "deadbeef",
+        ipAddress: "127.0.0.1",
+        actorId: ACTOR_UUID,
+      }),
+    ).rejects.toThrow(new ConflictError("QR_INVALIDATED", "VOUCHER UANG JALAN TIDAK DITEMUKAN"));
+  });
+
+  it("enforces rate limit on manual voucher redemption per cashier", async () => {
+    redisMock.incr.mockResolvedValue(11);
+    redisMock.ttl.mockResolvedValue(30);
+    mockVouchers = [makeVoucher()];
+
+    await expect(
+      voucherRedeemService({
+        voucherId: VOUCHER_UUID,
+        token: "f47ac10b",
+        ipAddress: "127.0.0.1",
+        actorId: ACTOR_UUID,
+      }),
+    ).rejects.toThrow(RateLimitedError);
+  });
+
+  it("fails open when Redis is unreachable during manual redemption", async () => {
+    redisMock.incr.mockRejectedValue(new Error("Redis connection refused"));
+    mockVouchers = [makeVoucher()];
+
+    const res = await voucherRedeemService({
+      voucherId: VOUCHER_UUID,
+      token: "f47ac10b",
+      ipAddress: "127.0.0.1",
+      actorId: ACTOR_UUID,
+    });
+    expect(res.status).toBe("redeemed");
   });
 
   it("throws NotFoundError VOUCHER UANG JALAN TIDAK DITEMUKAN when voucher id is not found", async () => {

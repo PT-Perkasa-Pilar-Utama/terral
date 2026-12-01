@@ -1,8 +1,12 @@
 import { z } from "@/lib/zod";
 import { materialSchema } from "../master-data.schema";
 
+export const MATERIALS_SEARCH_COLUMNS = ["code", "name", "category"] as const;
+export type MaterialSearchColumn = (typeof MATERIALS_SEARCH_COLUMNS)[number];
+
 export const materialsListQuerySchema = z.object({
   q: z.string().optional().default(""),
+  searchColumns: z.array(z.enum(["code", "name", "category"])).optional(),
   is_active: z
     .string()
     .optional()
@@ -26,6 +30,8 @@ export const materialsListQuerySchema = z.object({
       const parsed = parseInt(val, 10);
       return isNaN(parsed) || parsed < 1 ? 20 : parsed;
     }),
+  sortBy: z.enum(["code", "name"]).optional(),
+  sortOrder: z.enum(["asc", "desc"]).optional(),
 });
 
 export type MaterialsListQuery = z.infer<typeof materialsListQuerySchema>;

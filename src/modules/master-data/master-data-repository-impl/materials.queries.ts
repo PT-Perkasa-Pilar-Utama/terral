@@ -1,8 +1,11 @@
 import { db } from "@/db/client";
 import { materials, categories } from "@/db/schema";
 import type { MaterialRow } from "@/db/schema";
-import { eq, and, or, ilike, count, getTableColumns } from "drizzle-orm";
+import { eq, and, or, ilike, count, desc, asc, getTableColumns } from "drizzle-orm";
 import type { QueryClient, Tx } from "../master-data.repository";
+import { buildScopedTokenSearch } from "@/lib/search-columns";
+import type { MaterialSearchColumn } from "../materials-list/materials-list.schema";
+import { MATERIALS_SEARCH_COLUMNS } from "../materials-list/materials-list.schema";
 
 // Read rows expose the category *name* (joined from categories) so HTTP
 // responses keep returning `category` while the table stores category_id.
@@ -15,23 +18,29 @@ const materialColumnsWithCategory = { ...getTableColumns(materials), category: c
 export async function findMaterials(
   params: {
     q: string;
+    searchColumns?: MaterialSearchColumn[] | undefined;
     isActive: boolean;
     limit: number;
     offset: number;
+    sortBy?: "code" | "name" | undefined;
+    sortOrder?: "asc" | "desc" | undefined;
   },
   tx?: QueryClient,
 ): Promise<{ rows: MaterialWithCategory[]; total: number }> {
   const client = tx ?? db;
   const conditions = [eq(materials.isActive, params.isActive)];
 
-  if (params.q) {
-    const orCond = or(
-      ilike(materials.code, `%${params.q}%`),
-      ilike(materials.name, `%${params.q}%`),
-      ilike(categories.name, `%${params.q}%`),
-    );
-    if (orCond) conditions.push(orCond);
-  }
+  const tokenCond = buildScopedTokenSearch(
+    params.q,
+    {
+      code: (t) => ilike(materials.code, `%${t}%`),
+      name: (t) => ilike(materials.name, `%${t}%`),
+      category: (t) => ilike(categories.name, `%${t}%`),
+    },
+    MATERIALS_SEARCH_COLUMNS,
+    params.searchColumns,
+  );
+  if (tokenCond) conditions.push(tokenCond);
 
   const [totalRow] = await client
     .select({ count: count() })
@@ -39,12 +48,22 @@ export async function findMaterials(
     .innerJoin(categories, eq(materials.categoryId, categories.id))
     .where(and(...conditions));
 
+  const sortOrder = params.sortOrder ?? "asc";
+  let primarySort;
+  if (params.sortBy === "name") {
+    primarySort = sortOrder === "desc" ? desc(materials.name) : asc(materials.name);
+  } else if (params.sortBy === "code") {
+    primarySort = sortOrder === "desc" ? desc(materials.code) : asc(materials.code);
+  } else {
+    primarySort = asc(materials.code);
+  }
+
   const rows = await client
     .select(materialColumnsWithCategory)
     .from(materials)
     .innerJoin(categories, eq(materials.categoryId, categories.id))
     .where(and(...conditions))
-    .orderBy(materials.code)
+    .orderBy(primarySort, asc(materials.code))
     .limit(params.limit)
     .offset(params.offset);
 
@@ -68,6 +87,9 @@ export async function findMaterialById(
   return row;
 }
 
+/**
+ * Find material by Code.
+ */
 export async function findMaterialByCode(
   code: string,
   tx?: QueryClient,
@@ -150,7 +172,7 @@ export async function insertMaterial(
     code: string;
     name: string;
     categoryId: string;
-    defaultUnit: "ton" | "m3" | "RIT";
+    defaultUnit: "ton" | "m3" | "RIT" | "";
   },
   tx: Tx,
 ): Promise<MaterialRow> {
@@ -180,7 +202,7 @@ export async function updateMaterial(
     code?: string;
     name?: string;
     categoryId?: string;
-    defaultUnit?: "ton" | "m3" | "RIT";
+    defaultUnit?: "ton" | "m3" | "RIT" | "";
   },
   tx: Tx,
 ): Promise<MaterialRow> {
@@ -199,14 +221,18 @@ export async function updateMaterial(
   return row;
 }
 
-export async function deleteMaterial(id: string, tx: Tx): Promise<MaterialRow> {
+export async function deleteMaterial(
+  id: string,
+  tx: Tx,
+  customSuffix?: string,
+): Promise<MaterialRow> {
   const [current] = await tx
     .select({ code: materials.code })
     .from(materials)
     .where(eq(materials.id, id))
     .limit(1);
 
-  const suffix = `_d_${Date.now().toString(36)}`;
+  const suffix = customSuffix ?? `_d_${Date.now().toString(36)}_${id.slice(0, 4)}`;
   const updatedCode = current
     ? current.code.slice(0, 20 - suffix.length) + suffix
     : `del_${id.slice(0, 10)}`;

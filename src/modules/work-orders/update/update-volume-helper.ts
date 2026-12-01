@@ -3,7 +3,6 @@ import { updateWorkOrderVolume } from "../work-orders.repository";
 import { calculateVolumeConversion } from "../process/volume-conversion";
 
 export type VolumePayload = {
-  completion_date: string;
   volume_unit: "ton" | "m3";
   density_tons: number;
   density_m3: number;
@@ -12,7 +11,6 @@ export type VolumePayload = {
 };
 
 export type CurrentVolume = {
-  completionDate: string | null;
   volumeUnit: string | null;
   densityTons: string | null;
   densityM3: string | null;
@@ -31,7 +29,6 @@ export async function handleVolumeUpdate(
 ): Promise<void> {
   if (
     !curVol ||
-    curVol.completionDate !== newVol.completion_date ||
     curVol.volumeUnit !== newVol.volume_unit ||
     Number(curVol.densityTons) !== newVol.density_tons ||
     Number(curVol.densityM3) !== newVol.density_m3 ||
@@ -40,7 +37,6 @@ export async function handleVolumeUpdate(
   ) {
     beforeState.volume = curVol
       ? {
-          completion_date: curVol.completionDate,
           volume_unit: curVol.volumeUnit,
           density_tons: Number(curVol.densityTons),
           density_m3: Number(curVol.densityM3),
@@ -60,7 +56,6 @@ export async function handleVolumeUpdate(
     await updateWorkOrderVolume(
       workOrderId,
       {
-        completionDate: newVol.completion_date,
         volumeUnit: newVol.volume_unit,
         densityTons: newVol.density_tons.toString(),
         densityM3: newVol.density_m3.toString(),

@@ -3,7 +3,6 @@ import { successEnvelope } from "@/lib/api-envelope";
 
 export const processWorkOrderRequestSchema = z.object({
   volume: z.object({
-    completion_date: z.string().date(),
     volume_unit: z.enum(["ton", "m3"]),
     density_tons: z.number().positive(),
     density_m3: z.number().positive(),

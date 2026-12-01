@@ -8,6 +8,7 @@ import {
 } from "@/lib/errors";
 import { mockState, resetMockState, mockAuditLog, mockRedisDel } from "./update-test.mocks";
 import { BASE_WORK_ORDER } from "./update-test-mocks/fixtures";
+import { EDITABLE_FIELDS } from "./update.matrix";
 
 // Import service after mock definitions
 const { updateService } = await import("./update.service");
@@ -25,7 +26,7 @@ describe("updateService validations and execution", () => {
         workOrderId: "non-existent-uuid",
         payload: { order_date: "2026-01-11" },
         actorId: "actor-1",
-        actorRole: "fieldman_1",
+        actorRole: "super_admin",
         ipAddress: "127.0.0.1",
       }),
     ).rejects.toThrow(new NotFoundError("SPK tidak ditemukan"));
@@ -131,6 +132,7 @@ describe("updateService validations and execution", () => {
       expect(result.id).toBe("wo-uuid");
       expect(mockState.updateFieldsCalled?.orderDate).toBe("2026-01-12");
       expect(mockState.updateFieldsCalled?.deliveryNoteNumber).toBe("2600099");
+      expect(mockState.updateFieldsCalled?.orderDateSetAt).toBeInstanceOf(Date);
     });
 
     it("rejects Fieldman 1 trying to edit Section I fields when status is done", async () => {
@@ -163,6 +165,113 @@ describe("updateService validations and execution", () => {
       ).rejects.toThrow(
         new DomainError("FORBIDDEN", "Anda tidak memiliki akses untuk tindakan ini", 403),
       );
+    });
+
+    it("rejects Fieldman 1 trying to edit order_date in ongoing status", async () => {
+      mockState.mockWorkOrder = { ...BASE_WORK_ORDER, status: "ongoing" };
+
+      await expect(
+        updateService({
+          workOrderId: "wo-uuid",
+          payload: { order_date: "2026-01-11" },
+          actorId: "actor-1",
+          actorRole: "fieldman_1",
+          ipAddress: "127.0.0.1",
+        }),
+      ).rejects.toThrow(
+        new DomainError("FORBIDDEN", "Anda tidak memiliki akses untuk tindakan ini", 403),
+      );
+    });
+
+    it("rejects Fieldman 1 trying to edit has_travel_allowance in ongoing status", async () => {
+      mockState.mockWorkOrder = { ...BASE_WORK_ORDER, status: "ongoing" };
+
+      await expect(
+        updateService({
+          workOrderId: "wo-uuid",
+          payload: { has_travel_allowance: false },
+          actorId: "actor-1",
+          actorRole: "fieldman_1",
+          ipAddress: "127.0.0.1",
+        }),
+      ).rejects.toThrow(
+        new DomainError("FORBIDDEN", "Anda tidak memiliki akses untuk tindakan ini", 403),
+      );
+    });
+
+    it("rejects Fieldman 2 trying to edit order_date in ready_to_process status", async () => {
+      mockState.mockWorkOrder = { ...BASE_WORK_ORDER, status: "ready_to_process" };
+
+      await expect(
+        updateService({
+          workOrderId: "wo-uuid",
+          payload: { order_date: "2026-01-11" },
+          actorId: "actor-1",
+          actorRole: "fieldman_2",
+          ipAddress: "127.0.0.1",
+        }),
+      ).rejects.toThrow(
+        new DomainError("FORBIDDEN", "Anda tidak memiliki akses untuk tindakan ini", 403),
+      );
+    });
+
+    it("allows Fieldman 2 to set delivery_order_number in ready_to_process status when DO is empty/null", async () => {
+      mockState.mockWorkOrder = {
+        ...BASE_WORK_ORDER,
+        status: "ready_to_process",
+        deliveryOrderNumber: null,
+      };
+
+      const result = await updateService({
+        workOrderId: "wo-uuid",
+        payload: { delivery_order_number: "DO-NEW-999" },
+        actorId: "actor-1",
+        actorRole: "fieldman_2",
+        ipAddress: "127.0.0.1",
+      });
+
+      expect(result.id).toBe("wo-uuid");
+      expect(mockState.updateFieldsCalled?.deliveryOrderNumber).toBe("DO-NEW-999");
+    });
+
+    it("rejects Fieldman 2 setting delivery_order_number in ready_to_process status when DO is already populated", async () => {
+      mockState.mockWorkOrder = {
+        ...BASE_WORK_ORDER,
+        status: "ready_to_process",
+        deliveryOrderNumber: "260006",
+      };
+
+      await expect(
+        updateService({
+          workOrderId: "wo-uuid",
+          payload: { delivery_order_number: "DO-CHANGE-999" },
+          actorId: "actor-1",
+          actorRole: "fieldman_2",
+          ipAddress: "127.0.0.1",
+        }),
+      ).rejects.toThrow(
+        new DomainError("FORBIDDEN", "Anda tidak memiliki akses untuk tindakan ini", 403),
+      );
+    });
+
+    it("verifies that granting dynamic DO permission does NOT mutate static EDITABLE_FIELDS across calls", async () => {
+      expect(EDITABLE_FIELDS.ready_to_process.fieldman_2.has("delivery_order_number")).toBe(false);
+
+      mockState.mockWorkOrder = {
+        ...BASE_WORK_ORDER,
+        status: "ready_to_process",
+        deliveryOrderNumber: null,
+      };
+
+      await updateService({
+        workOrderId: "wo-uuid",
+        payload: { delivery_order_number: "DO-TEST-123" },
+        actorId: "actor-1",
+        actorRole: "fieldman_2",
+        ipAddress: "127.0.0.1",
+      });
+
+      expect(EDITABLE_FIELDS.ready_to_process.fieldman_2.has("delivery_order_number")).toBe(false);
     });
   });
 
@@ -478,6 +587,45 @@ describe("updateService validations and execution", () => {
       );
     });
 
+    const disallowedAllowancePayload = {
+      order_date: undefined,
+      additional_travel_allowance_amount: 200000,
+    };
+
+    it("rejects editing additional_travel_allowance_amount across all roles and statuses at service layer", async () => {
+      const roles: ("fieldman_1" | "fieldman_2" | "super_admin")[] = [
+        "fieldman_1",
+        "fieldman_2",
+        "super_admin",
+      ];
+      const statuses: ("ongoing" | "ready_to_process" | "done")[] = [
+        "ongoing",
+        "ready_to_process",
+        "done",
+      ];
+
+      for (const role of roles) {
+        for (const status of statuses) {
+          mockState.mockWorkOrder = {
+            ...BASE_WORK_ORDER,
+            status,
+          };
+
+          await expect(
+            updateService({
+              workOrderId: "wo-uuid",
+              payload: disallowedAllowancePayload,
+              actorId: "actor-1",
+              actorRole: role,
+              ipAddress: "127.0.0.1",
+            }),
+          ).rejects.toThrow(
+            new DomainError("FORBIDDEN", "Anda tidak memiliki akses untuk tindakan ini", 403),
+          );
+        }
+      }
+    });
+
     it("rejects Super Admin trying to edit additional_travel_allowance_amount on done status", async () => {
       mockState.mockWorkOrder = {
         ...BASE_WORK_ORDER,
@@ -495,7 +643,7 @@ describe("updateService validations and execution", () => {
       await expect(
         updateService({
           workOrderId: "wo-uuid",
-          payload: { additional_travel_allowance_amount: 200000 },
+          payload: disallowedAllowancePayload,
           actorId: "actor-1",
           actorRole: "super_admin",
           ipAddress: "127.0.0.1",
@@ -522,7 +670,7 @@ describe("updateService validations and execution", () => {
       await expect(
         updateService({
           workOrderId: "wo-uuid",
-          payload: { additional_travel_allowance_amount: 200000 },
+          payload: disallowedAllowancePayload,
           actorId: "actor-1",
           actorRole: "super_admin",
           ipAddress: "127.0.0.1",
@@ -576,7 +724,7 @@ describe("updateService validations and execution", () => {
         workOrderId: "wo-uuid",
         payload: { has_travel_allowance: false },
         actorId: "actor-1",
-        actorRole: "fieldman_1",
+        actorRole: "super_admin",
         ipAddress: "127.0.0.1",
       });
 
@@ -608,7 +756,6 @@ describe("updateService validations and execution", () => {
         ...BASE_WORK_ORDER,
         status: "done",
         volume: {
-          completionDate: "2026-01-11",
           volumeUnit: "ton",
           densityTons: "1.400",
           densityM3: "1.000",
@@ -625,7 +772,6 @@ describe("updateService validations and execution", () => {
         workOrderId: "wo-uuid",
         payload: {
           volume: {
-            completion_date: "2026-01-12",
             volume_unit: "ton",
             density_tons: 1.5,
             density_m3: 1,

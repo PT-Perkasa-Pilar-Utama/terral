@@ -6,7 +6,11 @@ import { ToastContext } from "@/components/toast";
 import { downloadBlob, validateExcelFile, formatImportValidationError } from "@/lib/excel-helpers";
 import type { Category, CategoryCreate } from "@/modules/master-data/master-data.schema";
 import { useMasterDataError } from "@/hooks/use-master-data-error";
-import { CATEGORY_TYPE_LABELS } from "@terral/shared";
+import { useBulkSelection } from "@/hooks/use-bulk-selection";
+import type { BulkSelection } from "@/hooks/use-bulk-selection";
+import { useNotifications } from "@/contexts/notification-context";
+import { notifyImportError } from "@/lib/notification-helpers";
+
 export type CategoriesPresenterReturn = {
   data: Category[];
   isLoading: boolean;
@@ -42,6 +46,7 @@ export type CategoriesPresenterReturn = {
   handleImport: (file: File) => Promise<void>;
   handleExport: () => Promise<void>;
 
+  bulk: BulkSelection;
   refetch: () => void;
 };
 
@@ -49,6 +54,7 @@ export function useCategoriesPresenter(): CategoriesPresenterReturn {
   const [data, setData] = useState<Category[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [totalCount, setTotalCount] = useState(0);
+  const { addNotification } = useNotifications();
 
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
@@ -75,24 +81,14 @@ export function useCategoriesPresenter(): CategoriesPresenterReturn {
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  // Fetch list
+  // Fetch list (delegates per-word search to backend GET /master-data/categories?q=...)
   const fetchList = useCallback(async () => {
     setIsLoading(true);
-    const result = await categoriesApi.list();
+    const trimmedQuery = debouncedQuery.trim();
+    const result = await categoriesApi.list(trimmedQuery ? { q: trimmedQuery } : undefined);
 
     if (result.ok) {
-      let filteredData = result.data.data;
-
-      if (debouncedQuery) {
-        const queryLower = debouncedQuery.toLowerCase();
-        filteredData = filteredData.filter(
-          (c) =>
-            c.name.toLowerCase().includes(queryLower) ||
-            (CATEGORY_TYPE_LABELS[c.type] &&
-              CATEGORY_TYPE_LABELS[c.type].toLowerCase().includes(queryLower)),
-        );
-      }
-
+      const filteredData = result.data.data;
       const total = filteredData.length;
       const startIndex = (page - 1) * limit;
       const paginatedData = filteredData.slice(startIndex, startIndex + limit);
@@ -108,6 +104,16 @@ export function useCategoriesPresenter(): CategoriesPresenterReturn {
   useEffect(() => {
     fetchList();
   }, [fetchList]);
+
+  const bulk = useBulkSelection({
+    rows: data,
+    page,
+    setPage,
+    resetKey: `${page}|${limit}|${debouncedQuery}`,
+    bulkDelete: categoriesApi.bulkDelete,
+    refetch: fetchList,
+    itemLabel: "kategori",
+  });
 
   const handleError = useMasterDataError();
 
@@ -199,6 +205,7 @@ export function useCategoriesPresenter(): CategoriesPresenterReturn {
       if (result.error.code === "VALIDATION_ERROR") {
         toast?.error(`File gagal tersimpan. ${result.error.message}`, 10000);
       } else if (result.error.code === "INVALID_IMPORT_DATA") {
+        notifyImportError(addNotification, "Kategori", result.error.details);
         const message = formatImportValidationError(result.error.details, {
           name: "Nama Kategori",
           type: "Jenis Kategori",
@@ -253,6 +260,7 @@ export function useCategoriesPresenter(): CategoriesPresenterReturn {
     handleDownloadTemplate,
     handleImport,
     handleExport,
+    bulk,
     refetch: fetchList,
   };
 }

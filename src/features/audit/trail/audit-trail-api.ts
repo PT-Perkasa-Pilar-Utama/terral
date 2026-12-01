@@ -1,13 +1,11 @@
 import { apiFetchText, apiFetchBlob } from "@/lib/api-client";
 import type { ApiResult } from "@/lib/api-client";
-import type { AuditFilters, AuditLog, RecordOptionItem } from "./audit-trail.model";
+import type { AuditFilters, AuditLog, AuditMeta, RecordOptionItem } from "./audit-trail.model";
 
 export type GetAuditLogsParams = AuditFilters & {
   page: number;
   limit: number;
 };
-
-export type AuditMeta = { page: number; limit: number; total: number };
 
 export type GetAuditLogsResponse = {
   data: AuditLog[];

@@ -9,7 +9,7 @@ export type ReportFilterGridProps = {
 
 export function ReportFilterGrid({ children, className = "" }: ReportFilterGridProps): JSX.Element {
   return (
-    <div className={`w-full my-2.5 sm:my-3 ${className}`}>
+    <div className={`w-full mb-4 ${className}`}>
       <div className="w-full border-y border-gray-200 divide-y divide-gray-200 bg-white">
         {children}
       </div>

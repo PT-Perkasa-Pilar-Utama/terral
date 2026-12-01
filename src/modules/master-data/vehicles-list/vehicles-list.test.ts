@@ -1,5 +1,11 @@
 /* eslint-disable unicorn/no-thenable */
 import { describe, it, expect, beforeEach, mock } from "bun:test";
+import type { SQL } from "drizzle-orm";
+import { PgDialect } from "drizzle-orm/pg-core";
+import { NextRequest } from "next/server";
+
+const pgDialect = new PgDialect();
+const capturedWhereClauses: Array<SQL | undefined> = [];
 
 // ── Drizzle Mock Chain Builder ──────────────────────────────────────────
 function createDrizzleMock(resolveValue: unknown) {
@@ -7,7 +13,10 @@ function createDrizzleMock(resolveValue: unknown) {
     from: () => chain,
     innerJoin: () => chain,
     leftJoin: () => chain,
-    where: () => chain,
+    where: (cond?: SQL) => {
+      capturedWhereClauses.push(cond);
+      return chain;
+    },
     orderBy: () => chain,
     limit: () => chain,
     offset: () => chain,
@@ -28,6 +37,9 @@ const mockSelect = mock((arg?: unknown) => {
   return createDrizzleMock(mockRowsValue);
 });
 
+const mockGetCached = mock((_key: string) => Promise.resolve(null));
+const mockSetCached = mock((_key: string, _val: unknown, _ttl?: number) => Promise.resolve());
+
 mock.module("@/db/client", () => ({
   db: {
     select: mockSelect,
@@ -35,18 +47,23 @@ mock.module("@/db/client", () => ({
 }));
 
 mock.module("@/lib/cache", () => ({
-  getCached: mock(() => Promise.resolve(null)),
-  setCached: mock(() => Promise.resolve()),
+  getCached: mockGetCached,
+  setCached: mockSetCached,
   invalidateCacheNamespace: mock(() => Promise.resolve()),
   invalidateCascadeCache: mock(() => Promise.resolve()),
 }));
 
-// Load the service AFTER mocking
+// Load modules AFTER mocking
 const { vehiclesListService } = await import("./vehicles-list.service");
+const { vehiclesListHandler } = await import("./vehicles-list.handler");
+const { vehiclesListQuerySchema } = await import("./vehicles-list.schema");
 
 describe("vehiclesListService", () => {
   beforeEach(() => {
     mockSelect.mockClear();
+    mockGetCached.mockClear();
+    mockSetCached.mockClear();
+    capturedWhereClauses.length = 0;
     mockCountValue = 1;
     mockRowsValue = [];
   });
@@ -102,5 +119,161 @@ describe("vehiclesListService", () => {
       limit: 20,
       total: 2,
     });
+  });
+
+  it("searches all default columns including canonical plate replace and volume when searchColumns is absent", async () => {
+    mockRowsValue = [MOCK_DB_ROW];
+
+    await vehiclesListService({
+      q: "b9898",
+      isActive: true,
+      page: 1,
+      limit: 20,
+    });
+
+    const whereCond = capturedWhereClauses[0];
+    expect(whereCond).toBeDefined();
+    if (!whereCond) throw new Error("Expected where condition");
+    const compiled = pgDialect.sqlToQuery(whereCond);
+    expect(compiled.sql).toContain("replace(\"vehicles\".\"plate_number\", ' ', '') ilike");
+    expect(compiled.sql).toContain('"categories"."name" ilike');
+    expect(compiled.sql).toContain('"suppliers"."name" ilike');
+    expect(compiled.sql).toContain('"vehicles"."volume"::text ilike');
+  });
+
+  it("restricts search strictly to selected columns and distinguishes cache keys", async () => {
+    mockRowsValue = [MOCK_DB_ROW];
+
+    await vehiclesListService({
+      q: "25.5",
+      searchColumns: ["volume"],
+      isActive: true,
+      page: 1,
+      limit: 20,
+    });
+
+    const whereCond = capturedWhereClauses[0];
+    expect(whereCond).toBeDefined();
+    if (!whereCond) throw new Error("Expected where condition");
+    const compiled = pgDialect.sqlToQuery(whereCond);
+    expect(compiled.sql).toContain('"vehicles"."volume"::text ilike');
+    expect(compiled.sql).not.toContain('replace("vehicles"."plate_number"');
+    expect(compiled.sql).not.toContain('"categories"."name" ilike');
+    expect(compiled.sql).not.toContain('"suppliers"."name" ilike');
+    expect(mockGetCached).toHaveBeenCalledWith("mdcache:vehicles:25.5:true:1:20:false::::volume");
+  });
+
+  it("searches the dimension columns and vehicle type by default", async () => {
+    mockRowsValue = [MOCK_DB_ROW];
+
+    await vehiclesListService({
+      q: "170",
+      isActive: true,
+      page: 1,
+      limit: 20,
+    });
+
+    const whereCond = capturedWhereClauses[0];
+    expect(whereCond).toBeDefined();
+    if (!whereCond) throw new Error("Expected where condition");
+    const compiled = pgDialect.sqlToQuery(whereCond);
+    expect(compiled.sql).toContain('"vehicles"."length"::text ilike');
+    expect(compiled.sql).toContain('"vehicles"."width"::text ilike');
+    expect(compiled.sql).toContain('"vehicles"."height"::text ilike');
+    expect(compiled.sql).toContain('"vehicles"."vehicle_type" ilike');
+  });
+
+  it("narrows the search to the selected dimension columns only", async () => {
+    mockRowsValue = [MOCK_DB_ROW];
+
+    await vehiclesListService({
+      q: "640",
+      searchColumns: ["length", "width", "height"],
+      isActive: true,
+      page: 1,
+      limit: 20,
+    });
+
+    const whereCond = capturedWhereClauses[0];
+    expect(whereCond).toBeDefined();
+    if (!whereCond) throw new Error("Expected where condition");
+    const compiled = pgDialect.sqlToQuery(whereCond);
+    expect(compiled.sql).toContain('"vehicles"."length"::text ilike');
+    expect(compiled.sql).toContain('"vehicles"."width"::text ilike');
+    expect(compiled.sql).toContain('"vehicles"."height"::text ilike');
+    expect(compiled.sql).not.toContain('"vehicles"."vehicle_type" ilike');
+    expect(compiled.sql).not.toContain('"vehicles"."volume"::text ilike');
+    expect(compiled.sql).not.toContain('"categories"."name" ilike');
+  });
+
+  it("searches vehicle type alone and keeps the cache key canonical", async () => {
+    mockRowsValue = [MOCK_DB_ROW];
+
+    await vehiclesListService({
+      q: "internal",
+      searchColumns: ["vehicle_type", "length"],
+      isActive: true,
+      page: 1,
+      limit: 20,
+    });
+
+    const whereCond = capturedWhereClauses[0];
+    expect(whereCond).toBeDefined();
+    if (!whereCond) throw new Error("Expected where condition");
+    const compiled = pgDialect.sqlToQuery(whereCond);
+    expect(compiled.sql).toContain('"vehicles"."vehicle_type" ilike');
+    expect(compiled.sql).toContain('"vehicles"."length"::text ilike');
+    expect(compiled.sql).not.toContain('"vehicles"."width"::text ilike');
+    expect(mockGetCached).toHaveBeenCalledWith(
+      "mdcache:vehicles:internal:true:1:20:false::::length,vehicle_type",
+    );
+  });
+
+  it("validates searchColumns whitelist in schema and rejects unknown keys", () => {
+    const valid = vehiclesListQuerySchema.safeParse({
+      searchColumns: ["plate_number", "supplier"],
+    });
+    expect(valid.success).toBe(true);
+    if (valid.success) {
+      expect(valid.data.searchColumns).toEqual(["plate_number", "supplier"]);
+    }
+
+    const invalid = vehiclesListQuerySchema.safeParse({
+      searchColumns: ["plate_number", "capacity"],
+    });
+    expect(invalid.success).toBe(false);
+
+    const dimensions = vehiclesListQuerySchema.safeParse({
+      searchColumns: ["length", "width", "height", "vehicle_type"],
+    });
+    expect(dimensions.success).toBe(true);
+  });
+
+  it("handles repeated and comma-separated searchColumns in handler and returns 400 on unknown column", async () => {
+    mockRowsValue = [MOCK_DB_ROW];
+
+    const validReq = new NextRequest(
+      "http://localhost/api/v1/master-data/vehicles?q=dtt&searchColumns=category&searchColumns=plate_number",
+    );
+    const validRes = await vehiclesListHandler(validReq);
+    expect(validRes.status).toBe(200);
+    expect(mockGetCached).toHaveBeenCalledWith(
+      "mdcache:vehicles:dtt:true:1:20:false::::category,plate_number",
+    );
+
+    const commaReq = new NextRequest(
+      "http://localhost/api/v1/master-data/vehicles?q=dtt&searchColumns=plate_number,supplier",
+    );
+    const commaRes = await vehiclesListHandler(commaReq);
+    expect(commaRes.status).toBe(200);
+    expect(mockGetCached).toHaveBeenCalledWith(
+      "mdcache:vehicles:dtt:true:1:20:false::::plate_number,supplier",
+    );
+
+    const invalidReq = new NextRequest(
+      "http://localhost/api/v1/master-data/vehicles?q=dtt&searchColumns=bad_col",
+    );
+    const invalidRes = await vehiclesListHandler(invalidReq);
+    expect(invalidRes.status).toBe(400);
   });
 });

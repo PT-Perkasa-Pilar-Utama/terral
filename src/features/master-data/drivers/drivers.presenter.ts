@@ -6,6 +6,12 @@ import { ToastContext } from "@/components/toast";
 import { downloadBlob, validateExcelFile, formatImportValidationError } from "@/lib/excel-helpers";
 import type { Driver, DriverCreate } from "@/modules/master-data/master-data.schema";
 import { useMasterDataError } from "@/hooks/use-master-data-error";
+import { useBulkSelection } from "@/hooks/use-bulk-selection";
+import type { BulkSelection } from "@/hooks/use-bulk-selection";
+import { useTableSort } from "@/hooks/use-table-sort";
+import type { TableSort } from "@/hooks/use-table-sort";
+import { useNotifications } from "@/contexts/notification-context";
+import { notifyImportError } from "@/lib/notification-helpers";
 
 export type DriversPresenterReturn = {
   data: Driver[];
@@ -42,6 +48,8 @@ export type DriversPresenterReturn = {
   handleImport: (file: File) => Promise<void>;
   handleExport: () => Promise<void>;
 
+  bulk: BulkSelection;
+  sort: TableSort;
   refetch: () => void;
 };
 
@@ -49,12 +57,15 @@ export function useDriversPresenter(): DriversPresenterReturn {
   const [data, setData] = useState<Driver[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [totalCount, setTotalCount] = useState(0);
+  const { addNotification } = useNotifications();
 
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
+  const resetPage = useCallback(() => setPage(1), []);
+  const sort = useTableSort(resetPage);
 
   const [modalMode, setModalMode] = useState<"create" | "edit" | null>(null);
   const [editingDriver, setEditingDriver] = useState<Driver | null>(null);
@@ -78,7 +89,13 @@ export function useDriversPresenter(): DriversPresenterReturn {
   // Fetch list
   const fetchList = useCallback(async () => {
     setIsLoading(true);
-    const result = await driversApi.getDriversRaw(page, limit, debouncedQuery);
+    const result = await driversApi.getDriversRaw(
+      page,
+      limit,
+      debouncedQuery,
+      sort.sortColumn ?? undefined,
+      sort.sortDirection,
+    );
 
     if (result.ok) {
       setData(result.data.items);
@@ -87,11 +104,21 @@ export function useDriversPresenter(): DriversPresenterReturn {
       toast?.error(result.error?.message || "Gagal memuat daftar sopir");
     }
     setIsLoading(false);
-  }, [page, limit, debouncedQuery, toast]);
+  }, [page, limit, debouncedQuery, sort.sortColumn, sort.sortDirection, toast]);
 
   useEffect(() => {
     fetchList();
   }, [fetchList]);
+
+  const bulk = useBulkSelection({
+    rows: data,
+    page,
+    setPage,
+    resetKey: `${page}|${limit}|${debouncedQuery}|${sort.sortColumn}|${sort.sortDirection}`,
+    bulkDelete: driversApi.bulkDelete,
+    refetch: fetchList,
+    itemLabel: "sopir",
+  });
 
   const handleError = useMasterDataError();
 
@@ -185,6 +212,7 @@ export function useDriversPresenter(): DriversPresenterReturn {
       if (result.error.code === "VALIDATION_ERROR") {
         toast?.error(`File gagal tersimpan. ${result.error.message}`, 10000);
       } else if (result.error.code === "INVALID_IMPORT_DATA") {
+        notifyImportError(addNotification, "Sopir", result.error.details);
         const message = formatImportValidationError(result.error.details, {
           code: "Kode ID Sopir",
           name: "Nama Sopir",
@@ -239,6 +267,8 @@ export function useDriversPresenter(): DriversPresenterReturn {
     handleDownloadTemplate,
     handleImport,
     handleExport,
+    bulk,
+    sort,
     refetch: fetchList,
   };
 }
