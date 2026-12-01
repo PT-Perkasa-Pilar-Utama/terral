@@ -1,6 +1,14 @@
 import { test, expect } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { AUTH_FILES } from "../helpers/roles";
-import { filterTrigger, filterPopover, closeFilter } from "../helpers/reporting";
+import {
+  filterTrigger,
+  filterPopover,
+  closeFilter,
+  datePopover,
+  pickRange,
+} from "../helpers/reporting";
+import { jakartaToday, shiftDays, toIso } from "../helpers/sale-haulage-report";
 
 /**
  * E2E test verifying US-30 / AC-R28.06 (Rekapitulasi Uang Jalan Cascading Filter):
@@ -13,6 +21,21 @@ import { filterTrigger, filterPopover, closeFilter } from "../helpers/reporting"
  */
 const FILTER_OPTIONS_PATH = "/reporting/travel-allowance/filter-options";
 const OPTIONS_TIMEOUT_MS = 70_000;
+const PAGE_LOAD_TIMEOUT_MS = 45_000;
+const SEED_WINDOW_DAYS = 61;
+
+/** Opens the report and widens the default YYYY-MM-01..today range to the 62-day QA seed window. */
+async function openTravelAllowance(page: Page): Promise<void> {
+  await page.goto("/reporting/travel-allowance");
+  await expect(page.getByText("REKAPITULASI UANG JALAN")).toBeVisible({
+    timeout: PAGE_LOAD_TIMEOUT_MS,
+  });
+
+  const today = jakartaToday();
+  const rangeStart = toIso(shiftDays(today, -SEED_WINDOW_DAYS));
+  await pickRange(page, rangeStart, toIso(today));
+  await expect(datePopover(page)).toBeHidden();
+}
 
 test.describe("Rekapitulasi Uang Jalan — Cascading Filter Verification", () => {
   test.use({ storageState: AUTH_FILES.superAdmin });
@@ -21,9 +44,8 @@ test.describe("Rekapitulasi Uang Jalan — Cascading Filter Verification", () =>
   test("AC-R28.06 — Lokasi Tujuan terfilter oleh Lokasi Asal, Jenis Kendaraan dan Lokasi Asal saling mempersempit", async ({
     page,
   }) => {
-    // 1. Navigate to /reporting/travel-allowance
-    await page.goto("/reporting/travel-allowance");
-    await expect(page.getByText("REKAPITULASI UANG JALAN")).toBeVisible({ timeout: 45_000 });
+    // 1. Navigate to /reporting/travel-allowance and widen to the QA seed window
+    await openTravelAllowance(page);
 
     // Initial check: every filter is selectable while its parents are "Semua"
     const driverTrigger = filterTrigger(page, "nama-sopir");
@@ -144,8 +166,7 @@ test.describe("Rekapitulasi Uang Jalan — Cascading Filter Verification", () =>
   test("AC-R28.06 — Nama Sopir tidak terfilter oleh Lokasi Asal yang dipilih lebih dulu, Jenis Kendaraan terfilter oleh Lokasi Asal", async ({
     page,
   }) => {
-    await page.goto("/reporting/travel-allowance");
-    await expect(page.getByText("REKAPITULASI UANG JALAN")).toBeVisible({ timeout: 45_000 });
+    await openTravelAllowance(page);
 
     const driverTrigger = filterTrigger(page, "nama-sopir");
     const vehicleTrigger = filterTrigger(page, "jenis-kendaraan");
@@ -164,9 +185,9 @@ test.describe("Rekapitulasi Uang Jalan — Cascading Filter Verification", () =>
     const originReqUrl = new URL((await originOptionsPromise).url());
     expect(originReqUrl.searchParams.has("driver_id")).toBe(false);
 
-    // Picking every listed option collapses to "Semua", so the list needs more than one option.
+    // Picking every listed option collapses to "Semua", so at least two options must exist.
     const originOptions = filterPopover(page, "lokasi-asal").getByTestId("filter-option");
-    await expect.poll(() => originOptions.count()).toBeGreaterThan(1);
+    await expect(originOptions.nth(1)).toBeVisible();
     await originOptions.first().click();
     await closeFilter(page, "lokasi-asal");
 
