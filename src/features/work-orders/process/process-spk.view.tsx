@@ -107,9 +107,18 @@ export function ProcessSpkView({ workOrderId }: ProcessSpkViewProps): JSX.Elemen
 
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
 
+  // Only Fieldman 2 processes a Ready SPK. Anyone else who gets here (a typed URL, an old link)
+  // goes back to the list instead of seeing Section II and III they cannot submit.
+  const isNotAllowedToProcess =
+    !isLoading && !!workOrder && mode === "process" && !!userRole && userRole !== "fieldman_2";
+
+  useEffect(() => {
+    if (isNotAllowedToProcess) router.replace(getWorkOrderBackRoute(workOrder?.status));
+  }, [isNotAllowedToProcess, router, workOrder?.status]);
+
   const parentTitle = workOrder ? getSpkDisplayNumber(workOrder) : workOrderId;
 
-  if (isLoading) {
+  if (isLoading || isNotAllowedToProcess) {
     return (
       <PageContainer>
         <PageHeader parentTitle={parentTitle} title="PROSES SPK" />
