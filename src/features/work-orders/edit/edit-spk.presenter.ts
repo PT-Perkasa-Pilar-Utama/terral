@@ -236,7 +236,8 @@ export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn
       clearDraft(labelsDraftKey);
       toast.success("Perubahan SPK berhasil dikirim");
 
-      if (status === "ready_to_process") {
+      // Only Fieldman 2 continues to the process page; Super Admin edits Section I and goes back.
+      if (status === "ready_to_process" && userRole === "fieldman_2") {
         router.push(`/work-orders/${workOrderId}/process`);
       } else {
         const backRoute = getWorkOrderBackRoute(status);
@@ -258,6 +259,7 @@ export function useEditSpkPresenter(workOrderId: string): EditSpkPresenterReturn
     toast,
     router,
     status,
+    userRole,
   ]);
 
   const handleBack = useCallback(() => {
