@@ -63,8 +63,8 @@ export function EditRightColumn({
           render={({ field }) => (
             <Select
               layout="horizontal"
-              label="Jenis Kendaraan"
-              placeholder="Pilih jenis kendaraan..."
+              label="Kategori Kendaraan"
+              placeholder="Pilih kategori kendaraan..."
               mandatory
               disabled={!editingFields.has("vehicle_type")}
               {...field}
@@ -105,7 +105,9 @@ export function EditRightColumn({
                 value={field.value ?? ""}
                 initialLabel={draftLabels.vehicle_id}
                 disabled={!editingFields.has("vehicle_id") || !vehicleType}
-                disabledTooltip={!vehicleType ? "Pilih jenis kendaraan terlebih dahulu" : undefined}
+                disabledTooltip={
+                  !vehicleType ? "Pilih kategori kendaraan terlebih dahulu" : undefined
+                }
                 onChange={(id, row) => {
                   field.onChange(id || undefined);
                   updateLabelAction(

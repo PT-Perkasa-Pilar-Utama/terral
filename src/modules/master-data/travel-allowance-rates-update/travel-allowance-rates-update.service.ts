@@ -75,9 +75,7 @@ export async function travelAllowanceRatesUpdateService(
     if (payload.vehicle_category !== undefined) {
       const category = await findCategoryByTypeAndNameOrId("vehicle", payload.vehicle_category, tx);
       if (!category || !category.id) {
-        throw new ValidationError(
-          `Kategori kendaraan "${payload.vehicle_category}" tidak ditemukan`,
-        );
+        throw new ValidationError(`Jenis kendaraan "${payload.vehicle_category}" tidak ditemukan`);
       }
       patch.vehicleCategoryId = category.id;
       vehicleCategoryName = category.name;
@@ -111,7 +109,7 @@ export async function travelAllowanceRatesUpdateService(
       if (existing && existing.id !== id) {
         throw new ConflictError(
           "DUPLICATE_TRAVEL_ALLOWANCE_RULE",
-          "Aturan tarif uang jalan aktif untuk rute dan kategori kendaraan ini sudah terdaftar",
+          "Aturan tarif uang jalan aktif untuk rute dan jenis kendaraan ini sudah terdaftar",
         );
       }
     }

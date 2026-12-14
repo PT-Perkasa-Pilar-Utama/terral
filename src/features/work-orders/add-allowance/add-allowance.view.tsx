@@ -128,7 +128,7 @@ export default function AddAllowanceView({ spkId }: { spkId: string }): JSX.Elem
 
             {/* Kanan */}
             <div>
-              <ReadOnlyDropdown label="Jenis Kendaraan" value={vehicleTypeLabel} />
+              <ReadOnlyDropdown label="Kategori Kendaraan" value={vehicleTypeLabel} />
               <ReadOnlyDropdown label="Nopol Kendaraan" value={spkData.vehicle.plate_number} />
               <ReadOnlyDropdown label="Nama Sopir" value={spkData.driver.name} />
               <ReadOnlyInput label="No. Surat Jalan" value={spkData.delivery_note_number} />

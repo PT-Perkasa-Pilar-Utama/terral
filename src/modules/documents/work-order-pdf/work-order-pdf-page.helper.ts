@@ -166,7 +166,7 @@ export function drawSpkCopyPage(params: DrawSpkCopyPageParams): void {
   ];
 
   const rightRows: Array<[string, string]> = [
-    ["Jenis Kendaraan", formattedVehicleType],
+    ["Kategori Kendaraan", formattedVehicleType],
     ["Nopol Kendaraan", detail.vehicle.plateNumber],
     ["Nama Sopir", detail.driver.name],
     ["No. Surat Jalan", detail.deliveryNoteNumber],

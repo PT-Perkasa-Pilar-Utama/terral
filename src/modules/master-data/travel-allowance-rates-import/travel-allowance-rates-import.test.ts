@@ -98,12 +98,12 @@ describe("travelAllowanceRatesImportService", () => {
     mockFindLocationResult = { id: "loc-1", name: "Cianjur", isActive: true };
     mockFindCategoryResult = { id: "cat-1", name: "Tronton", type: "vehicle", isActive: true };
 
-    const headers = ["Nama Asal", "Nama Tujuan", "Kategori Kendaraan", "Nominal Uang Jalan"];
+    const headers = ["Nama Asal", "Nama Tujuan", "Jenis Kendaraan", "Nominal Uang Jalan"];
     const data = [
       {
         "Nama Asal": "Cianjur",
         "Nama Tujuan": "Ciawi",
-        "Kategori Kendaraan": "Tronton",
+        "Jenis Kendaraan": "Tronton",
         "Nominal Uang Jalan": "150000",
       },
     ];
@@ -132,12 +132,12 @@ describe("travelAllowanceRatesImportService", () => {
   });
 
   it("throws InvalidImportDataError when origin equals destination", async () => {
-    const headers = ["Nama Asal", "Nama Tujuan", "Kategori Kendaraan", "Nominal Uang Jalan"];
+    const headers = ["Nama Asal", "Nama Tujuan", "Jenis Kendaraan", "Nominal Uang Jalan"];
     const data = [
       {
         "Nama Asal": "Ciawi",
         "Nama Tujuan": "Ciawi",
-        "Kategori Kendaraan": "Tronton",
+        "Jenis Kendaraan": "Tronton",
         "Nominal Uang Jalan": "150000",
       },
     ];
@@ -153,12 +153,12 @@ describe("travelAllowanceRatesImportService", () => {
 
   it("throws InvalidImportDataError when locations are not found", async () => {
     mockFindLocationResult = null; // locations not found
-    const headers = ["Nama Asal", "Nama Tujuan", "Kategori Kendaraan", "Nominal Uang Jalan"];
+    const headers = ["Nama Asal", "Nama Tujuan", "Jenis Kendaraan", "Nominal Uang Jalan"];
     const data = [
       {
         "Nama Asal": "Cianjur",
         "Nama Tujuan": "Ciawi",
-        "Kategori Kendaraan": "Tronton",
+        "Jenis Kendaraan": "Tronton",
         "Nominal Uang Jalan": "150000",
       },
     ];
@@ -182,12 +182,12 @@ describe("travelAllowanceRatesImportService", () => {
       vehicleCategoryId: "cat-1",
     };
 
-    const headers = ["Nama Asal", "Nama Tujuan", "Kategori Kendaraan", "Nominal Uang Jalan"];
+    const headers = ["Nama Asal", "Nama Tujuan", "Jenis Kendaraan", "Nominal Uang Jalan"];
     const data = [
       {
         "Nama Asal": "Cianjur",
         "Nama Tujuan": "Ciawi",
-        "Kategori Kendaraan": "Tronton",
+        "Jenis Kendaraan": "Tronton",
         "Nominal Uang Jalan": "150000",
       },
     ];

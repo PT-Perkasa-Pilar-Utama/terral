@@ -237,7 +237,7 @@ export function useVehiclesPresenter(): VehiclesPresenterReturn {
         const message = formatImportValidationError(result.error.details, {
           plate_number: "Nomor Plat",
           vehicle_type: "Tipe Kendaraan",
-          vehicle_category: "Kategori Kendaraan",
+          vehicle_category: "Jenis Kendaraan",
         });
         toast?.error(message, 10000);
       } else if (

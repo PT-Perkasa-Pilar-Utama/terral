@@ -240,7 +240,7 @@ export type TravelAllowanceRate = z.infer<typeof travelAllowanceRateSchema>;
 export const travelAllowanceRateCreateSchema = z.object({
   origin_location_id: z.string().uuid(),
   destination_location_id: z.string().uuid(),
-  vehicle_category: z.string().min(1, "Kategori kendaraan wajib diisi"),
+  vehicle_category: z.string().min(1, "Jenis kendaraan wajib diisi"),
   amount: z.number().int().nonnegative(),
   currency: z.string().default("IDR"),
 });
