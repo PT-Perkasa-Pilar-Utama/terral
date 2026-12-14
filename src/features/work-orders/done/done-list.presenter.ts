@@ -45,7 +45,7 @@ export function useDoneListPresenter(): DoneListPresenterReturn {
 
   const resetPage = useCallback(() => setPage(1), []);
   const sort = useTableSort(resetPage);
-  const orderDate = useDateRangeFilter(resetPage, true);
+  const orderDate = useDateRangeFilter(resetPage);
   const submittedDate = useDateRangeFilter(resetPage);
   const completedDate = useDateRangeFilter(resetPage);
 
