@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BriefcaseBusiness, ShieldCheck, Ticket } from "lucide-react";
@@ -22,13 +23,23 @@ export default function Sidebar({
 }: SidebarProps): React.JSX.Element {
   const pathname = usePathname();
   const { user } = useAuth();
-  const { activeStatus } = useWorkOrderSidebar();
+  const { activeStatus, registerCountsRefresh, refetchActiveList, syncActiveList } =
+    useWorkOrderSidebar();
 
   const isSuperAdmin = user?.role === "super_admin";
   const isCashier = user?.role === "cashier";
 
   // Cashier has no access to work-order endpoints, so never request counts for it.
-  const counts = useSummaryCounts(!isCashier && Boolean(user), pathname);
+  const { counts, refresh: refreshCounts } = useSummaryCounts(
+    !isCashier && Boolean(user),
+    pathname,
+    syncActiveList,
+  );
+
+  useEffect(
+    () => registerCountsRefresh(() => void refreshCounts()),
+    [registerCountsRefresh, refreshCounts],
+  );
 
   const isWorkOrderActive = pathname.startsWith("/work-orders");
 
@@ -47,6 +58,13 @@ export default function Sidebar({
         onCloseAction?.();
       }
     }
+  };
+
+  // Clicking the active route does not change pathname, so nothing re-fetches on its own.
+  const handleWorkOrderLinkClick = (href: string): void => {
+    if (pathname !== href) return;
+    void refreshCounts();
+    refetchActiveList();
   };
 
   return (
@@ -141,6 +159,7 @@ export default function Sidebar({
                   />
                   <Link
                     href={href}
+                    onClick={() => handleWorkOrderLinkClick(href)}
                     className={`inline-flex items-center gap-2 whitespace-nowrap ${
                       active ? "text-primary font-bold" : "text-slate-500 hover:text-slate-900"
                     }`}

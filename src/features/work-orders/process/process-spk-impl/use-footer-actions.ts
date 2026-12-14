@@ -1,6 +1,7 @@
 import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
+import { useWorkOrderSidebar } from "@/contexts/work-order-sidebar-context";
 import { saveDraft, clearDraft } from "@/lib/local-draft";
 import { processSpkApi } from "../process-spk.api";
 import type { WorkOrderDetail } from "@/modules/work-orders/work-orders.schema";
@@ -44,6 +45,7 @@ export function useFooterActions({
 }: UseFooterActionsProps): FooterActionsReturn {
   const router = useRouter();
   const { toast } = useToast();
+  const { refreshCounts } = useWorkOrderSidebar();
 
   const [isSimpanDone, setIsSimpanDone] = useState(false);
   const [isSimpanLoading, setIsSimpanLoading] = useState(false);
@@ -130,6 +132,7 @@ export function useFooterActions({
       toast.success(
         mode === "edit_done" ? "Perubahan SPK berhasil dikirim" : "SPK berhasil diproses",
       );
+      if (mode === "process") refreshCounts();
       router.push("/work-orders/done");
     } else {
       toast.error(result.error.message);
@@ -144,6 +147,7 @@ export function useFooterActions({
     toast,
     router,
     mode,
+    refreshCounts,
   ]);
 
   return {
