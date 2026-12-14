@@ -37,11 +37,11 @@ export async function travelAllowanceRatesExportService(
       .where(eq(travelAllowanceRates.isActive, true))
       .orderBy(originLocations.name, destinationLocations.name);
 
-    const headers = ["Nama Asal", "Nama Tujuan", "Kategori Kendaraan", "Nominal Uang Jalan"];
+    const headers = ["Nama Asal", "Nama Tujuan", "Jenis Kendaraan", "Nominal Uang Jalan"];
     const rows = list.map((item) => ({
       "Nama Asal": item.origin_name ? stripDeletedSuffix(item.origin_name) : "",
       "Nama Tujuan": item.destination_name ? stripDeletedSuffix(item.destination_name) : "",
-      "Kategori Kendaraan": stripDeletedSuffix(item.vehicle_category),
+      "Jenis Kendaraan": stripDeletedSuffix(item.vehicle_category),
       "Nominal Uang Jalan": Math.round(parseFloat(item.amount)),
     }));
 

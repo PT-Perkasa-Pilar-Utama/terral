@@ -37,8 +37,8 @@ export function RightColumn({
     <div className="space-y-5">
       <Select
         layout="horizontal"
-        label="Jenis Kendaraan"
-        placeholder="Pilih jenis kendaraan..."
+        label="Kategori Kendaraan"
+        placeholder="Pilih kategori kendaraan..."
         mandatory={true}
         defaultValue=""
         {...form.register("vehicle_type")}
@@ -69,7 +69,7 @@ export function RightColumn({
               value={field.value ?? ""}
               initialLabel={draftLabels.vehicle_id}
               disabled={!vehicleType}
-              disabledTooltip="Pilih jenis kendaraan terlebih dahulu"
+              disabledTooltip="Pilih kategori kendaraan terlebih dahulu"
               onChange={(id, row) => {
                 field.onChange(id || undefined);
                 const label = row && typeof row.plate_number === "string" ? row.plate_number : null;

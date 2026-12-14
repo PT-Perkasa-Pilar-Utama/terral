@@ -52,7 +52,7 @@ export async function travelAllowanceRatesImportService(
     const originName = typeof raw["Nama Asal"] === "string" ? raw["Nama Asal"].trim() : "";
     const destinationName = typeof raw["Nama Tujuan"] === "string" ? raw["Nama Tujuan"].trim() : "";
     const vehicleCategory =
-      typeof raw["Kategori Kendaraan"] === "string" ? raw["Kategori Kendaraan"].trim() : "";
+      typeof raw["Jenis Kendaraan"] === "string" ? raw["Jenis Kendaraan"].trim() : "";
     const rawAmount =
       typeof raw["Nominal Uang Jalan"] === "string" ? raw["Nominal Uang Jalan"].trim() : "";
 
@@ -189,7 +189,7 @@ export async function travelAllowanceRatesImportService(
             row: row.rowNumber,
             key: row.vehicleCategory,
             field: "vehicle_category",
-            message: `Kategori Kendaraan "${row.vehicleCategory}" tidak ditemukan`,
+            message: `Jenis Kendaraan "${row.vehicleCategory}" tidak ditemukan`,
           });
           continue;
         }
@@ -213,7 +213,7 @@ export async function travelAllowanceRatesImportService(
           key: `${row.originName} -> ${row.destinationName} (${row.vehicleCategory})`,
           field: "tripleKey",
           message:
-            "Aturan tarif uang jalan aktif untuk rute dan kategori kendaraan ini sudah terdaftar",
+            "Aturan tarif uang jalan aktif untuk rute dan jenis kendaraan ini sudah terdaftar",
         });
         continue;
       }

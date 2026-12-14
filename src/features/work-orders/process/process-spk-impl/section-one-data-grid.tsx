@@ -40,7 +40,7 @@ function buildGridColumns(wo: WorkOrderDetail): [GridCell[], GridCell[], GridCel
   const column2: GridCell[] = [
     { label: "Lokasi Asal", value: wo.origin_location.name },
     { label: "Lokasi Tujuan", value: wo.destination_location.name },
-    { label: "Jenis Kendaraan", value: formatVehicleType(wo.vehicle_type) },
+    { label: "Kategori Kendaraan", value: formatVehicleType(wo.vehicle_type) },
     { label: "Nopol Kendaraan", value: wo.vehicle.plate_number },
     { label: "Nama Sopir", value: wo.driver.name },
   ];
