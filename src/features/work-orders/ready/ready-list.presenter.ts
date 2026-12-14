@@ -45,7 +45,7 @@ export function useReadyListPresenter(): ReadyListPresenterReturn {
   const resetPage = useCallback(() => setPage(1), []);
   const sort = useTableSort(resetPage);
   const columnSearch = useColumnSearch(WORK_ORDER_SEARCH_COLUMNS, resetPage);
-  const orderDate = useDateRangeFilter(resetPage, true);
+  const orderDate = useDateRangeFilter(resetPage);
   const submittedDate = useDateRangeFilter(resetPage);
 
   const { user } = useAuth();
