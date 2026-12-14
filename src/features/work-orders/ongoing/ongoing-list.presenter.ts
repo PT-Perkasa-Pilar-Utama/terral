@@ -10,6 +10,7 @@ import { useColumnSearch } from "@/hooks/use-column-search";
 import type { ColumnSearch } from "@/hooks/use-column-search";
 import { WORK_ORDER_SEARCH_COLUMNS } from "@/features/work-orders/components/search-columns";
 import { useToast } from "@/hooks/use-toast";
+import { useWorkOrderSidebar } from "@/contexts/work-order-sidebar-context";
 
 export type OngoingListPresenterReturn = {
   data: WorkOrderListItem[];
@@ -50,6 +51,7 @@ export function useOngoingListPresenter(): OngoingListPresenterReturn {
 
   const { user } = useAuth();
   const { toast } = useToast();
+  const { registerActiveList } = useWorkOrderSidebar();
   const toastRef = useRef(toast);
   toastRef.current = toast;
 
@@ -105,6 +107,8 @@ export function useOngoingListPresenter(): OngoingListPresenterReturn {
   useEffect(() => {
     fetchList();
   }, [fetchList]);
+
+  useEffect(() => registerActiveList(fetchList, true), [registerActiveList, fetchList]);
 
   return {
     data,

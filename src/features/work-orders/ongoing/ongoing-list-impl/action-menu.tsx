@@ -6,6 +6,7 @@ import { Edit2, Printer, FileText, CheckSquare, Banknote } from "lucide-react";
 import { ongoingListApi } from "../ongoing-list.api";
 import type { WorkOrderListItem } from "@/modules/work-orders/work-orders.schema";
 import { useToast } from "@/hooks/use-toast";
+import { useWorkOrderSidebar } from "@/contexts/work-order-sidebar-context";
 import TableActionMenu, {
   TableActionLink,
   TableActionButton,
@@ -31,6 +32,7 @@ export default function ActionMenu({
 
   const actionMenuRef = useRef<TableActionMenuRef>(null);
   const { toast } = useToast();
+  const { refreshCounts } = useWorkOrderSidebar();
 
   const hasTravelAllowance = item.travel_allowance_amount > 0;
   const hasAdditionalAllowance = item.additional_travel_allowance_amount > 0;
@@ -52,6 +54,7 @@ export default function ActionMenu({
       actionMenuRef.current?.closeMenu();
       toast.success("SPK berhasil diselesaikan");
       onRefetchAction();
+      refreshCounts();
     } else {
       toast.error(res.error.message || "Gagal menyelesaikan SPK");
     }
