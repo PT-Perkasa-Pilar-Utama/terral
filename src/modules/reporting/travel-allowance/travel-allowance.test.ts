@@ -30,7 +30,7 @@ mock.module("@/db/client", () => ({
 
 const { travelAllowanceService } = await import("./travel-allowance.service");
 const { travelAllowanceHandler } = await import("./travel-allowance.handler");
-const { buildTravelAllowanceConditions } =
+const { buildTravelAllowanceConditions, redeemedPrimaryTravelAllowanceAmount } =
   await import("../reporting-repository-impl/travel-allowance.queries");
 const { validateDateWindow, getTodayInJakarta } = await import("../reporting-date");
 
@@ -124,6 +124,59 @@ describe("Reporting: Travel Allowance", () => {
       expect(res.visible_columns).toEqual([...ALL_TRAVEL_ALLOWANCE_COLUMNS]);
     });
 
+    it("returns zero for invalidated, unredeemed, missing, and additional-only primary vouchers", async () => {
+      const today = getTodayInJakarta();
+      mockRows = [
+        {
+          id: "redeemed-primary",
+          orderDate: today,
+          deliveryNoteNumber: "SJ-PRIMARY",
+          travelAllowanceAmount: "500000.00",
+        },
+        {
+          id: "invalidated-primary",
+          orderDate: today,
+          deliveryNoteNumber: "SJ-INVALIDATED",
+          travelAllowanceAmount: "0",
+        },
+        {
+          id: "unredeemed-primary",
+          orderDate: today,
+          deliveryNoteNumber: "SJ-UNREDEEMED",
+          travelAllowanceAmount: "0",
+        },
+        {
+          id: "no-primary",
+          orderDate: today,
+          deliveryNoteNumber: "SJ-NONE",
+          travelAllowanceAmount: "0",
+        },
+        {
+          id: "redeemed-additional-only",
+          orderDate: today,
+          deliveryNoteNumber: "SJ-ADDITIONAL",
+          travelAllowanceAmount: "0",
+        },
+      ];
+      mockAggs = { totalCount: 5, sumTravelAllowance: "500000.00" };
+
+      const response = await travelAllowanceService({
+        date_from: today,
+        date_to: today,
+        ...baseInput,
+      });
+
+      expect(response.data.map((row) => row.uang_jalan)).toEqual([
+        "500000.00",
+        "0.00",
+        "0.00",
+        "0.00",
+        "0.00",
+      ]);
+      expect(response.meta.total).toBe(5);
+      expect(response.totals.uang_jalan).toBe("500000.00");
+    });
+
     it("calculates sequential row number correctly on page 2", async () => {
       const today = getTodayInJakarta();
       mockRows = [
@@ -179,6 +232,24 @@ describe("Reporting: Travel Allowance", () => {
       expect(compiled.params).toContain(true);
       expect(compiled.params).toContain("2026-10-01");
       expect(compiled.params).toContain("2026-10-10");
+    });
+
+    it("selects the latest redeemed primary voucher amount without dropping its SPK", () => {
+      const compiled = pgDialect.sqlToQuery(redeemedPrimaryTravelAllowanceAmount());
+
+      expect(compiled.sql).toContain('"vouchers"."work_order_id" = "work_orders"."id"');
+      expect(compiled.sql).toContain('"vouchers"."redeemed_at" desc');
+      expect(compiled.sql).toContain("limit 1");
+      expect(compiled.params).toContain("primary");
+      expect(compiled.params).toContain("redeemed");
+    });
+
+    it("returns zero when no redeemed primary voucher exists", () => {
+      const compiled = pgDialect.sqlToQuery(redeemedPrimaryTravelAllowanceAmount());
+
+      expect(compiled.sql).toContain("coalesce(");
+      expect(compiled.sql).toContain("\n    0\n");
+      expect(compiled.params).not.toContain("additional");
     });
 
     it("applies filters independently with or without a driver or origin", () => {
