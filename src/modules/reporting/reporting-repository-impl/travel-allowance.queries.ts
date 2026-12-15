@@ -1,5 +1,5 @@
 import { db } from "@/db/client";
-import { workOrders, drivers, vehicles, categories, materials } from "@/db/schema";
+import { workOrders, drivers, vehicles, categories, materials, vouchers } from "@/db/schema";
 import { eq, and, gte, lte, inArray, sql } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import { REPORT_PAGE_SIZE } from "../reporting.schema";
@@ -27,6 +27,21 @@ export type TravelAllowanceAggregates = {
 };
 
 export type TravelAllowanceFilters = Omit<TravelAllowanceQueryInput, "page">;
+
+export function redeemedPrimaryTravelAllowanceAmount(): SQL<string> {
+  return sql<string>`coalesce(
+    (
+      select ${vouchers.amount}
+      from ${vouchers}
+      where ${vouchers.workOrderId} = ${workOrders.id}
+        and ${vouchers.type} = ${"primary"}
+        and ${vouchers.status} = ${"redeemed"}
+      order by ${vouchers.redeemedAt} desc
+      limit 1
+    ),
+    0
+  )`;
+}
 
 export function buildTravelAllowanceConditions(params: TravelAllowanceFilters): SQL | undefined {
   const cascaded = travelAllowanceCascade(params);
@@ -63,7 +78,7 @@ function selectTravelAllowanceRows(client: QueryClient, whereConditions: SQL | u
       materialName: materials.name,
       originName: originLocation.name,
       destinationName: destinationLocation.name,
-      travelAllowanceAmount: workOrders.travelAllowanceAmount,
+      travelAllowanceAmount: redeemedPrimaryTravelAllowanceAmount(),
     })
     .from(workOrders)
     .innerJoin(drivers, eq(workOrders.driverId, drivers.id))
@@ -104,7 +119,7 @@ export async function countAndSumTravelAllowance(
   const [agg] = await client
     .select({
       totalCount: sql<number>`count(*)::int`,
-      sumTravelAllowance: sql<string>`coalesce(sum(${workOrders.travelAllowanceAmount}), 0)::text`,
+      sumTravelAllowance: sql<string>`coalesce(sum(${redeemedPrimaryTravelAllowanceAmount()}), 0)::text`,
     })
     .from(workOrders)
     .innerJoin(drivers, eq(workOrders.driverId, drivers.id))

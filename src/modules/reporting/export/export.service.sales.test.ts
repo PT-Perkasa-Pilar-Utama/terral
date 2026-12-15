@@ -113,6 +113,43 @@ describe("reportingExportService: sales reports", () => {
     expect(ws.getCell("A9").value).toBe("Nama Material");
   });
 
+  it("exports zero for SPKs without a redeemed primary voucher", async () => {
+    dbState.reportRows = [
+      {
+        id: "redeemed-primary",
+        orderDate: "2026-10-12",
+        deliveryNoteNumber: "SJ-PRIMARY",
+        plateNumber: "B 7777 ABC",
+        driverName: "SOPIR BUDI",
+        vehicleCategoryName: "DT TRONTON",
+        originName: "PABRIK",
+        destinationName: "PROYEK",
+        materialName: "PASIR",
+        travelAllowanceAmount: "500000.00",
+      },
+      {
+        id: "redeemed-additional-only",
+        orderDate: "2026-10-13",
+        deliveryNoteNumber: "SJ-ADDITIONAL",
+        plateNumber: "B 7778 ABC",
+        driverName: "SOPIR ANI",
+        vehicleCategoryName: "DT TRONTON",
+        originName: "PABRIK",
+        destinationName: "PROYEK",
+        materialName: "PASIR",
+        travelAllowanceAmount: "0",
+      },
+    ];
+
+    const result = await reportingExportService({ ...BASE_INPUT, report: "travel-allowance" });
+    const ws = await loadFirstSheet(result.buffer);
+
+    expect(result.row_count).toBe(2);
+    expect(ws.getCell("J15").value).toBe(500000);
+    expect(ws.getCell("J16").value).toBe(0);
+    expect(ws.getCell("J18").value).toEqual({ formula: "SUM(J15:J16)", result: 500000 });
+  });
+
   it("exports travel-allowance with the UANG JALAN total", async () => {
     dbState.reportRows = [
       {
