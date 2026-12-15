@@ -46,7 +46,7 @@ export async function parseAndValidateVehicles(
         row: rowNum,
         key: rawPlate || `Baris ${rowNum}`,
         field: "vehicle_type",
-        message: "Tipe kendaraan harus 'internal' or 'external'",
+        message: "Kategori kendaraan harus 'internal' atau 'external'",
       });
       continue;
     }

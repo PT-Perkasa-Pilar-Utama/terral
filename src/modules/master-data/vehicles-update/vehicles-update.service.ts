@@ -63,9 +63,7 @@ export async function vehiclesUpdateService(input: VehiclesUpdateServiceInput): 
     if (payload.vehicle_category !== undefined) {
       const category = await findCategoryByTypeAndNameOrId("vehicle", payload.vehicle_category, tx);
       if (!category || !category.id) {
-        throw new ValidationError(
-          `Kategori kendaraan "${payload.vehicle_category}" tidak ditemukan`,
-        );
+        throw new ValidationError(`Jenis kendaraan "${payload.vehicle_category}" tidak ditemukan`);
       }
       patch.vehicleCategoryId = category.id;
       categoryName = category.name;

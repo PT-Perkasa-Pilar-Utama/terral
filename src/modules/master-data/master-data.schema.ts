@@ -147,8 +147,8 @@ export const vehicleCreateSchema = z.object({
       }
       return cleanPlate;
     }),
-  vehicle_type: z.enum(["internal", "external"], { error: "Tipe kendaraan wajib dipilih" }),
-  vehicle_category: z.string().min(1, "Kategori kendaraan wajib diisi"),
+  vehicle_type: z.enum(["internal", "external"], { error: "Kategori kendaraan wajib dipilih" }),
+  vehicle_category: z.string().min(1, "Jenis kendaraan wajib diisi"),
   length_cm: z.number().int().positive().nullable().optional(),
   width_cm: z.number().int().positive().nullable().optional(),
   height_cm: z.number().int().positive().nullable().optional(),

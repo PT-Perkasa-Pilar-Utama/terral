@@ -19,7 +19,7 @@ tags:
 - tapOn: "Ketik lokasi tujuan..."
 - tapOn: "CIAW"
 
-- tapOn: "Pilih jenis kendaraan..."
+- tapOn: "Pilih kategori kendaraan..."
 - tapOn: "Internal"
 
 - tapOn: "Ketik no. polisi kendaraan..."

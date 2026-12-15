@@ -329,6 +329,8 @@ Then File gagal di-upload
 
 ### AC-21.01 — Mengakses menu Daftar Uang Jalan
 
+> Note (#391): Internal / External is now labeled "Kategori Kendaraan"; the vehicle category (Tronton, Fuso, ...) is labeled "Jenis Kendaraan".
+
 ```gherkin
 Given Saya seorang Super Admin
   And saya sudah login sebagai Super Admin
@@ -346,6 +348,8 @@ Then Halaman "Data Uang Jalan" ditampilkan dengan isi:
 
 ### AC-21.02 — Melihat modal Tambah Uang Jalan
 
+> Note (#391): Internal / External is now labeled "Kategori Kendaraan"; the vehicle category (Tronton, Fuso, ...) is labeled "Jenis Kendaraan".
+
 ```gherkin
 Given Saya seorang Super Admin
   And saya berada di halaman "Daftar Uang Jalan"
@@ -358,6 +362,8 @@ Then Modal "Tambah Uang Jalan" ditampilkan dengan form berisi:
 ```
 
 ### AC-21.03 — Menambahkan aturan uang jalan baru
+
+> Note (#391): Internal / External is now labeled "Kategori Kendaraan"; the vehicle category (Tronton, Fuso, ...) is labeled "Jenis Kendaraan".
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -374,6 +380,8 @@ Then Modal tertutup
 
 ### AC-21.04 — Data tersimpan dengan huruf kapital
 
+> Note (#391): Internal / External is now labeled "Kategori Kendaraan"; the vehicle category (Tronton, Fuso, ...) is labeled "Jenis Kendaraan".
+
 ```gherkin
 Given Saya seorang Super Admin
   And sistem sudah menampilkan modal "Tambah Uang Jalan"
@@ -387,6 +395,8 @@ Then Data yang diinputkan akan tersimpan dengan huruf kapital
 ```
 
 ### AC-21.05 — Menambahkan aturan uang jalan baru dengan memasukkan lokasi asal, lokasi tujuan dan kategori kendaraan yang sama persis dengan yang sudah ditambahkan
+
+> Note (#391): Internal / External is now labeled "Kategori Kendaraan"; the vehicle category (Tronton, Fuso, ...) is labeled "Jenis Kendaraan".
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -458,6 +468,8 @@ Then File gagal di-upload
 
 ### AC-21.12 — Melihat modal Edit Uang Jalan
 
+> Note (#391): Internal / External is now labeled "Kategori Kendaraan"; the vehicle category (Tronton, Fuso, ...) is labeled "Jenis Kendaraan".
+
 ```gherkin
 Given Saya seorang Super Admin
   And saya berada di halaman "Daftar Uang Jalan"
@@ -478,6 +490,8 @@ Then Modal tertutup
 ```
 
 ### AC-21.14 — Melihat modal konfirmasi penghapusan uang jalan
+
+> Note (#391): Internal / External is now labeled "Kategori Kendaraan"; the vehicle category (Tronton, Fuso, ...) is labeled "Jenis Kendaraan".
 
 ```gherkin
 Given Saya seorang Super Admin
@@ -527,6 +541,8 @@ Then File gagal di-upload
 ```
 
 ### AC-21.19 — Menginputkan lokasi asal dan lokasi tujuan dengan nama lokasi yang sama
+
+> Note (#391): Internal / External is now labeled "Kategori Kendaraan"; the vehicle category (Tronton, Fuso, ...) is labeled "Jenis Kendaraan".
 
 ```gherkin
 Given Saya seorang Super Admin

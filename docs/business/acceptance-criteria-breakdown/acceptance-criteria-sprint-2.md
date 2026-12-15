@@ -95,6 +95,8 @@ Then Halaman "Edit SPK" terbuka dengan menampilkan semua data SPK yang telah ter
 
 ### AC-07.04 — Melihat field dari form SPK yang dapat diedit
 
+> Note (#391): Internal / External is now labeled "Kategori Kendaraan"; the vehicle category (Tronton, Fuso, ...) is labeled "Jenis Kendaraan".
+
 ```gherkin
 Given Saya seorang Fieldman 2
   And saya berada di halaman "Proses SPK" Section I
@@ -117,6 +119,8 @@ Then Field yang bisa diedit oleh saya:
 
 ### AC-07.05 — Mengaktifikan field yang akan diedit
 
+> Note (#391): Internal / External is now labeled "Kategori Kendaraan"; the vehicle category (Tronton, Fuso, ...) is labeled "Jenis Kendaraan".
+
 ```gherkin
 Given Saya seorang Fieldman 2
   And saya berada di halaman "Edit SPK"
@@ -129,6 +133,8 @@ Then Field dropdown "Jenis Kendaraan" menjadi aktif
 
 ### AC-07.06 — Tombol dengan icon pensil (edit) berubah menjadi tombol dengan icon checklist (simpan)
 
+> Note (#391): Internal / External is now labeled "Kategori Kendaraan"; the vehicle category (Tronton, Fuso, ...) is labeled "Jenis Kendaraan".
+
 ```gherkin
 Given Saya seorang Fieldman 2
   And saya berada di halaman "Edit SPK"
@@ -139,6 +145,8 @@ Then Tombol dengan icon pensil (edit) berubah menjadi tombol dengan icon checkli
 ```
 
 ### AC-07.07 — Menyimpan hasil pengeditan dari field yang saya edit
+
+> Note (#391): Internal / External is now labeled "Kategori Kendaraan"; the vehicle category (Tronton, Fuso, ...) is labeled "Jenis Kendaraan".
 
 ```gherkin
 Given Saya seorang Fieldman 2
@@ -418,6 +426,8 @@ Then SPK berpindah dari halaman "Surat Perintah Kerja (SPK)" berstatus Ready To 
 ```
 
 ### AC-09.15 — Nomor SPK ditambah prefix sesuai jenis order
+
+> Note (#391): Internal / External is now labeled "Kategori Kendaraan"; the vehicle category (Tronton, Fuso, ...) is labeled "Jenis Kendaraan".
 
 ```gherkin
 Given Saya seorang Fieldman 2

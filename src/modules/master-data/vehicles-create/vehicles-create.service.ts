@@ -31,7 +31,7 @@ export async function vehiclesCreateService(input: VehiclesCreateServiceInput): 
     // 2. Resolve vehicle category
     const category = await findCategoryByTypeAndNameOrId("vehicle", payload.vehicle_category, tx);
     if (!category || !category.id) {
-      throw new ValidationError(`Kategori kendaraan "${payload.vehicle_category}" tidak ditemukan`);
+      throw new ValidationError(`Jenis kendaraan "${payload.vehicle_category}" tidak ditemukan`);
     }
 
     // 3. Enforce supplier rules per vehicle type
