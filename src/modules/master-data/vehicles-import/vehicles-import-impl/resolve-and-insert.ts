@@ -83,7 +83,7 @@ export async function vehiclesImportService(
             row: row.rowNumber,
             key: row.plateNumber,
             field: "vehicle_category",
-            message: `Kategori kendaraan "${row.vehicleCategory}" tidak ditemukan`,
+            message: `Jenis kendaraan "${row.vehicleCategory}" tidak ditemukan`,
           });
           continue;
         }

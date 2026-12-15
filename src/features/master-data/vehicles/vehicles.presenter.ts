@@ -236,7 +236,7 @@ export function useVehiclesPresenter(): VehiclesPresenterReturn {
         notifyImportError(addNotification, "Kendaraan", result.error.details);
         const message = formatImportValidationError(result.error.details, {
           plate_number: "Nomor Plat",
-          vehicle_type: "Tipe Kendaraan",
+          vehicle_type: "Kategori Kendaraan",
           vehicle_category: "Jenis Kendaraan",
         });
         toast?.error(message, 10000);

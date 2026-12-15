@@ -30,6 +30,8 @@ Then Sistem mengarahkan ke halaman "Buat SPK (+)" yang berisi form dengan kolom:
   - Lokasi Tujuan
   - Nama Material, menjadi mandatory ketika Jenis Order "Trucking & Material"
   - Jenis Kendaraan, ("External", "Internal")
+
+> Note (#391): Internal / External is now labeled "Kategori Kendaraan"; the vehicle category (Tronton, Fuso, ...) is labeled "Jenis Kendaraan".
   - Nopol Kendaraan
   - Nama Sopir
   - No. Surat Jalan
