@@ -26,7 +26,7 @@ export type WorkOrderPrintRow = {
   hasTravelAllowance: boolean;
   travelAllowanceAmount: string;
   vehicleType: "internal" | "external";
-  customer: { id: string; inisial: string; name: string };
+  customer: { id: string; name: string };
   material: { id: string; code: string; name: string } | null;
   originLocation: { id: string; name: string };
   destinationLocation: { id: string; name: string };
@@ -65,7 +65,6 @@ export async function getWorkOrderPrintDetail(
       vehicleType: workOrders.vehicleType,
       customer: {
         id: customers.id,
-        inisial: customers.inisial,
         name: customers.name,
       },
       material: {
@@ -128,7 +127,6 @@ export async function getWorkOrderPrintDetail(
     vehicleType: vehicleTypeSchema.parse(row.vehicleType ?? "internal"),
     customer: {
       id: row.customer.id ?? "",
-      inisial: row.customer.inisial ?? "",
       name: row.customer.name ?? "",
     },
     material: row.material?.id
