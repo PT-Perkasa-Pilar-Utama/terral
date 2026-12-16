@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { readyListApi } from "./ready-list.api";
 import type { WorkOrderListItem } from "@/modules/work-orders/work-orders.schema";
 import { useToast } from "@/hooks/use-toast";
+import { useWorkOrderSidebar } from "@/contexts/work-order-sidebar-context";
 import { useAuth } from "@/hooks/use-auth";
 import { useTableSort } from "@/hooks/use-table-sort";
 import type { TableSort } from "@/hooks/use-table-sort";
@@ -45,11 +46,12 @@ export function useReadyListPresenter(): ReadyListPresenterReturn {
   const resetPage = useCallback(() => setPage(1), []);
   const sort = useTableSort(resetPage);
   const columnSearch = useColumnSearch(WORK_ORDER_SEARCH_COLUMNS, resetPage);
-  const orderDate = useDateRangeFilter(resetPage, true);
+  const orderDate = useDateRangeFilter(resetPage);
   const submittedDate = useDateRangeFilter(resetPage);
 
   const { user } = useAuth();
   const { toast } = useToast();
+  const { registerActiveList } = useWorkOrderSidebar();
   const toastRef = useRef(toast);
   toastRef.current = toast;
 
@@ -99,6 +101,8 @@ export function useReadyListPresenter(): ReadyListPresenterReturn {
   useEffect(() => {
     fetchList();
   }, [fetchList]);
+
+  useEffect(() => registerActiveList(fetchList, true), [registerActiveList, fetchList]);
 
   return {
     data,

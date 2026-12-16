@@ -83,7 +83,6 @@ const MOCK_DB_ROW: WorkOrderPrintRow = {
   travelAllowanceAmount: "500000.00",
   customer: {
     id: "customer-uuid",
-    inisial: "PBI",
     name: "PT Pembangunan Berkah Indonesia",
   },
   material: {
@@ -152,6 +151,8 @@ describe("workOrderPrintService", () => {
     expect(html).toContain("SURAT PERINTAH KERJA");
     expect(html).toContain("260110-0017");
     expect(html).not.toContain("TM.INT");
+    expect(html).toContain('Pelanggan</td><td class="value">PT Pembangunan Berkah Indonesia</td>');
+    expect(html).not.toContain("PT Pembangunan Berkah Indonesia - PBI");
     expect(html).toContain("Dicetak oleh: Fieldman A (fieldman_a)");
 
     // Contains copy badges

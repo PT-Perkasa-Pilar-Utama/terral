@@ -1,6 +1,7 @@
 import { describe, it, expect, mock, beforeEach } from "bun:test";
 import { NextRequest } from "next/server";
 import { PgDialect } from "drizzle-orm/pg-core";
+import type { SQL } from "drizzle-orm";
 import { ValidationError } from "@/lib/errors";
 import { ALL_TRAVEL_ALLOWANCE_COLUMNS } from "./travel-allowance.schema";
 import { computeTravelAllowanceVisibleColumns } from "./travel-allowance.service";
@@ -9,11 +10,13 @@ const pgDialect = new PgDialect();
 let mockRows: Array<Record<string, unknown>> = [];
 const defaultAggs = { totalCount: 0, sumTravelAllowance: "0" };
 let mockAggs = { ...defaultAggs };
+let selections: Array<Record<string, SQL>> = [];
 
 mock.module("@/db/client", () => ({
   db: {
-    select: (fields: unknown) => {
-      const isAgg = fields && typeof fields === "object" && "totalCount" in fields;
+    select: (fields: Record<string, SQL>) => {
+      selections.push(fields);
+      const isAgg = "totalCount" in fields;
       const q = {
         from: () => q,
         innerJoin: () => q,
@@ -38,6 +41,7 @@ describe("Reporting: Travel Allowance", () => {
   beforeEach(() => {
     mockRows = [];
     mockAggs = { ...defaultAggs };
+    selections = [];
   });
 
   describe("Date Window Validation", () => {
@@ -179,6 +183,25 @@ describe("Reporting: Travel Allowance", () => {
       expect(compiled.params).toContain(true);
       expect(compiled.params).toContain("2026-10-01");
       expect(compiled.params).toContain("2026-10-10");
+    });
+
+    it("builds both the rows and the total from the latest redeemed primary voucher", async () => {
+      const today = getTodayInJakarta();
+
+      await travelAllowanceService({ date_from: today, date_to: today, page: 1 });
+
+      const amounts = selections.flatMap((fields) =>
+        [fields.travelAllowanceAmount, fields.sumTravelAllowance].filter((field) => !!field),
+      );
+      expect(amounts).toHaveLength(2);
+      for (const amount of amounts) {
+        const compiled = pgDialect.sqlToQuery(amount);
+        expect(compiled.sql).toContain('"vouchers"."work_order_id" = "work_orders"."id"');
+        expect(compiled.sql).toContain('"vouchers"."redeemed_at" desc');
+        expect(compiled.sql).toContain("limit 1");
+        expect(compiled.sql).toContain("coalesce(");
+        expect(compiled.params).toEqual(["primary", "redeemed"]);
+      }
     });
 
     it("applies filters independently with or without a driver or origin", () => {

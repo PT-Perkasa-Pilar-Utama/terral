@@ -9,6 +9,7 @@ import { saveDraft, readDraft, clearDraft } from "@/lib/local-draft";
 import { mapApiErrorToFormErrors } from "@/lib/api-errors";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
+import { useWorkOrderSidebar } from "@/contexts/work-order-sidebar-context";
 import { createWorkOrderRequestSchema } from "@/modules/work-orders/create/create.schema";
 import type { CreateWorkOrderRequest } from "@/modules/work-orders/create/create.schema";
 import {
@@ -46,6 +47,7 @@ export function useCreateWorkOrderPresenter(): {
   const { user } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
+  const { refreshCounts } = useWorkOrderSidebar();
 
   const draftKey = `terral:draft:work-orders:create:${user?.id}`;
   const labelsDraftKey = `terral:draft:work-orders:create-labels:${user?.id}`;
@@ -218,6 +220,7 @@ export function useCreateWorkOrderPresenter(): {
         orderDate: result.data.order_date,
         primaryVoucherId: result.data.primary_voucher_id || null,
       });
+      refreshCounts();
 
       clearDraft(draftKey);
       clearDraft(labelsDraftKey);

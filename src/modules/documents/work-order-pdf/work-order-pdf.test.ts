@@ -2,6 +2,7 @@
 import { describe, it, expect, beforeEach, mock } from "bun:test";
 import { PDFDocument } from "pdf-lib";
 import { NextRequest } from "next/server";
+import { readFirstPageText } from "./work-order-pdf-content.test-helper";
 import { NotFoundError } from "@/lib/errors";
 import type { WorkOrderPrintRow } from "../documents.repository";
 import { redisMock, resetRedisMock } from "@/test-utils/redis-mock";
@@ -85,7 +86,6 @@ const MOCK_DB_ROW: WorkOrderPrintRow = {
   travelAllowanceAmount: "500000.00",
   customer: {
     id: "customer-uuid",
-    inisial: "PBI",
     name: "PT Pembangunan Berkah Indonesia",
   },
   material: {
@@ -138,6 +138,16 @@ describe("workOrderPdfService", () => {
     expect(loaded.getTitle()).toBe("SPK - 260110-0017");
     const firstPageSize = loaded.getPage(0).getSize();
     expect(firstPageSize.width).toBeLessThan(firstPageSize.height);
+  });
+
+  it("renders only the customer name in the Pelanggan row", async () => {
+    mockDetailRow = { ...MOCK_DB_ROW, hasTravelAllowance: false };
+
+    const result = await workOrderPdfService("work-order-uuid-1", "http://localhost:3000");
+    const text = readFirstPageText(await PDFDocument.load(result.bytes));
+
+    expect(text).toContain("PT Pembangunan Berkah Indonesia");
+    expect(text).not.toContain("PBI");
   });
 
   it("appends A5 Landscape voucher page on first print when hasTravelAllowance is true", async () => {

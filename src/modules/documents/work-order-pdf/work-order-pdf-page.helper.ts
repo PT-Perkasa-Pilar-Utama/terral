@@ -154,7 +154,7 @@ export function drawSpkCopyPage(params: DrawSpkCopyPageParams): void {
   const formattedOrderType =
     detail.orderType === "trucking_material" ? "Trucking & Material" : "Trucking Only";
   const formattedVehicleType = detail.vehicleType === "internal" ? "Internal" : "Eksternal";
-  const customerLabel = `${detail.customer.name} - ${detail.customer.inisial}`;
+  const customerLabel = detail.customer.name;
 
   const leftRows: Array<[string, string]> = [
     ["Tanggal SPK", formattedOrderDate],
@@ -166,7 +166,7 @@ export function drawSpkCopyPage(params: DrawSpkCopyPageParams): void {
   ];
 
   const rightRows: Array<[string, string]> = [
-    ["Jenis Kendaraan", formattedVehicleType],
+    ["Kategori Kendaraan", formattedVehicleType],
     ["Nopol Kendaraan", detail.vehicle.plateNumber],
     ["Nama Sopir", detail.driver.name],
     ["No. Surat Jalan", detail.deliveryNoteNumber],

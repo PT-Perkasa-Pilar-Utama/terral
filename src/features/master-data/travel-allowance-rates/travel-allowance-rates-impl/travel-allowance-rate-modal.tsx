@@ -174,10 +174,10 @@ export default function TravelAllowanceRateModal({
           control={control}
           render={({ field }) => (
             <Select
-              label="Kategori Kendaraan"
+              label="Jenis Kendaraan"
               mandatory
               options={vehicleCategories}
-              placeholder="Pilih Kategori Kendaraan"
+              placeholder="Pilih Jenis Kendaraan"
               value={field.value}
               onChange={(e) => field.onChange(e.target.value)}
               error={errors.vehicle_category?.message}

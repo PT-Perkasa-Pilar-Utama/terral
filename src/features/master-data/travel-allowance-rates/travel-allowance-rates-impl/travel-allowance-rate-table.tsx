@@ -47,7 +47,7 @@ export default function TravelAllowanceRateTable({
             </TableHead>
             <TableHead>Lokasi Asal</TableHead>
             <TableHead>Lokasi Tujuan</TableHead>
-            <TableHead>Kategori Kendaraan</TableHead>
+            <TableHead>Jenis Kendaraan</TableHead>
             <TableHead>Uang Jalan</TableHead>
             <TableHead className="w-[80px]">Action</TableHead>
           </TableRow>

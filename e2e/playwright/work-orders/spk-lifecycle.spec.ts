@@ -49,7 +49,7 @@ test.describe("Work Orders (SPK)", () => {
       // --- Vehicle type ---
       await page
         .locator(
-          'label:has-text("Jenis Kendaraan") ~ * select, label:has-text("Jenis Kendaraan") + * select',
+          'label:has-text("Kategori Kendaraan") ~ * select, label:has-text("Kategori Kendaraan") + * select',
         )
         .first()
         .selectOption("Internal");

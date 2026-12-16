@@ -47,7 +47,7 @@ describe("documents-repository-impl soft-delete normalization", () => {
         hasTravelAllowance: false,
         travelAllowanceAmount: "0.00",
         vehicleType: "internal",
-        customer: { id: "cust-1", inisial: "PBI", name: "PT PBI" },
+        customer: { id: "cust-1", name: "PT PBI" },
         material: { id: "mat-1", code: "SCR-B_d_1712345678", name: "Screening B" },
         originLocation: { id: "loc-1", name: "Ciamis_d_1712345678" },
         destinationLocation: { id: "loc-2", name: "Cianjur_d_1712345678" },

@@ -4,7 +4,7 @@ export const travelAllowanceRatesLookupQuerySchema = z
   .object({
     origin_location_id: z.string().uuid("ID lokasi asal harus berupa UUID"),
     destination_location_id: z.string().uuid("ID lokasi tujuan harus berupa UUID"),
-    vehicle_category_id: z.string().uuid("ID kategori kendaraan harus berupa UUID").optional(),
+    vehicle_category_id: z.string().uuid("ID jenis kendaraan harus berupa UUID").optional(),
     vehicle_id: z.string().uuid("ID kendaraan harus berupa UUID").optional(),
     plate_number: z.string().optional(),
   })

@@ -42,7 +42,7 @@ export async function workOrderPrintService(
     detail.orderType === "trucking_material" ? "Trucking & Material" : "Trucking Only";
   const formattedVehicleType = detail.vehicleType === "internal" ? "Internal" : "Eksternal";
 
-  const customerLabel = `${detail.customer.name} - ${detail.customer.inisial}`;
+  const customerLabel = detail.customer.name;
   const driverName = detail.driver.name;
   const vehiclePlate = detail.vehicle.plateNumber;
 
@@ -174,7 +174,7 @@ export async function workOrderPrintService(
           <div>
             <div class="section-title">Kendaraan, Driver &amp; Dokumen</div>
             <table class="detail-table">
-              <tr><td class="label">Jenis Kendaraan</td><td class="value">${formattedVehicleType}</td></tr>
+              <tr><td class="label">Kategori Kendaraan</td><td class="value">${formattedVehicleType}</td></tr>
               <tr><td class="label">Nopol Kendaraan</td><td class="value">${vehiclePlate}</td></tr>
               <tr><td class="label">Nama Sopir</td><td class="value">${driverName}</td></tr>
               <tr><td class="label">No. Surat Jalan</td><td class="value">${detail.deliveryNoteNumber}</td></tr>
