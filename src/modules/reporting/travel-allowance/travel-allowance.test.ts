@@ -1,6 +1,7 @@
 import { describe, it, expect, mock, beforeEach } from "bun:test";
 import { NextRequest } from "next/server";
 import { PgDialect } from "drizzle-orm/pg-core";
+import type { SQL } from "drizzle-orm";
 import { ValidationError } from "@/lib/errors";
 import { ALL_TRAVEL_ALLOWANCE_COLUMNS } from "./travel-allowance.schema";
 import { computeTravelAllowanceVisibleColumns } from "./travel-allowance.service";
@@ -9,11 +10,13 @@ const pgDialect = new PgDialect();
 let mockRows: Array<Record<string, unknown>> = [];
 const defaultAggs = { totalCount: 0, sumTravelAllowance: "0" };
 let mockAggs = { ...defaultAggs };
+let selections: Array<Record<string, SQL>> = [];
 
 mock.module("@/db/client", () => ({
   db: {
-    select: (fields: unknown) => {
-      const isAgg = fields && typeof fields === "object" && "totalCount" in fields;
+    select: (fields: Record<string, SQL>) => {
+      selections.push(fields);
+      const isAgg = "totalCount" in fields;
       const q = {
         from: () => q,
         innerJoin: () => q,
@@ -30,7 +33,7 @@ mock.module("@/db/client", () => ({
 
 const { travelAllowanceService } = await import("./travel-allowance.service");
 const { travelAllowanceHandler } = await import("./travel-allowance.handler");
-const { buildTravelAllowanceConditions, redeemedPrimaryTravelAllowanceAmount } =
+const { buildTravelAllowanceConditions } =
   await import("../reporting-repository-impl/travel-allowance.queries");
 const { validateDateWindow, getTodayInJakarta } = await import("../reporting-date");
 
@@ -38,6 +41,7 @@ describe("Reporting: Travel Allowance", () => {
   beforeEach(() => {
     mockRows = [];
     mockAggs = { ...defaultAggs };
+    selections = [];
   });
 
   describe("Date Window Validation", () => {
@@ -124,59 +128,6 @@ describe("Reporting: Travel Allowance", () => {
       expect(res.visible_columns).toEqual([...ALL_TRAVEL_ALLOWANCE_COLUMNS]);
     });
 
-    it("returns zero for invalidated, unredeemed, missing, and additional-only primary vouchers", async () => {
-      const today = getTodayInJakarta();
-      mockRows = [
-        {
-          id: "redeemed-primary",
-          orderDate: today,
-          deliveryNoteNumber: "SJ-PRIMARY",
-          travelAllowanceAmount: "500000.00",
-        },
-        {
-          id: "invalidated-primary",
-          orderDate: today,
-          deliveryNoteNumber: "SJ-INVALIDATED",
-          travelAllowanceAmount: "0",
-        },
-        {
-          id: "unredeemed-primary",
-          orderDate: today,
-          deliveryNoteNumber: "SJ-UNREDEEMED",
-          travelAllowanceAmount: "0",
-        },
-        {
-          id: "no-primary",
-          orderDate: today,
-          deliveryNoteNumber: "SJ-NONE",
-          travelAllowanceAmount: "0",
-        },
-        {
-          id: "redeemed-additional-only",
-          orderDate: today,
-          deliveryNoteNumber: "SJ-ADDITIONAL",
-          travelAllowanceAmount: "0",
-        },
-      ];
-      mockAggs = { totalCount: 5, sumTravelAllowance: "500000.00" };
-
-      const response = await travelAllowanceService({
-        date_from: today,
-        date_to: today,
-        ...baseInput,
-      });
-
-      expect(response.data.map((row) => row.uang_jalan)).toEqual([
-        "500000.00",
-        "0.00",
-        "0.00",
-        "0.00",
-        "0.00",
-      ]);
-      expect(response.meta.total).toBe(5);
-      expect(response.totals.uang_jalan).toBe("500000.00");
-    });
-
     it("calculates sequential row number correctly on page 2", async () => {
       const today = getTodayInJakarta();
       mockRows = [
@@ -234,22 +185,23 @@ describe("Reporting: Travel Allowance", () => {
       expect(compiled.params).toContain("2026-10-10");
     });
 
-    it("selects the latest redeemed primary voucher amount without dropping its SPK", () => {
-      const compiled = pgDialect.sqlToQuery(redeemedPrimaryTravelAllowanceAmount());
+    it("builds both the rows and the total from the latest redeemed primary voucher", async () => {
+      const today = getTodayInJakarta();
 
-      expect(compiled.sql).toContain('"vouchers"."work_order_id" = "work_orders"."id"');
-      expect(compiled.sql).toContain('"vouchers"."redeemed_at" desc');
-      expect(compiled.sql).toContain("limit 1");
-      expect(compiled.params).toContain("primary");
-      expect(compiled.params).toContain("redeemed");
-    });
+      await travelAllowanceService({ date_from: today, date_to: today, page: 1 });
 
-    it("returns zero when no redeemed primary voucher exists", () => {
-      const compiled = pgDialect.sqlToQuery(redeemedPrimaryTravelAllowanceAmount());
-
-      expect(compiled.sql).toContain("coalesce(");
-      expect(compiled.sql).toContain("\n    0\n");
-      expect(compiled.params).not.toContain("additional");
+      const amounts = selections.flatMap((fields) =>
+        [fields.travelAllowanceAmount, fields.sumTravelAllowance].filter((field) => !!field),
+      );
+      expect(amounts).toHaveLength(2);
+      for (const amount of amounts) {
+        const compiled = pgDialect.sqlToQuery(amount);
+        expect(compiled.sql).toContain('"vouchers"."work_order_id" = "work_orders"."id"');
+        expect(compiled.sql).toContain('"vouchers"."redeemed_at" desc');
+        expect(compiled.sql).toContain("limit 1");
+        expect(compiled.sql).toContain("coalesce(");
+        expect(compiled.params).toEqual(["primary", "redeemed"]);
+      }
     });
 
     it("applies filters independently with or without a driver or origin", () => {

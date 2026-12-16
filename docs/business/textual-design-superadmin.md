@@ -1146,6 +1146,8 @@ Same layout as Rekapitulasi Pembelian Jasa Angkut Kendaraan Eksternal, with thes
 - **Baris "Total":** sums **UANG JALAN** only.
 - **Real data:** the `"UANG JALAN"` value comes from the SPK's `travel_allowance_amount`, which exists today, so this report is not blocked by the next-phase finance module (unlike the four purchase/sale reports).
 
+> Note: superseded by issue #396. `"UANG JALAN"` is the redeemed UJ Dimuka (primary voucher) amount, or 0 if none was redeemed; UJ Tambahan is excluded.
+
 ---
 
 ## Aturan Umum Reporting
