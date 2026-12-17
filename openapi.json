@@ -10310,7 +10310,7 @@
     "/v1/documents/work-orders/{id}/pdf": {
       "get": {
         "operationId": "get-v1-documents-work-orders-{id}-pdf",
-        "summary": "SPK two-copy PDF download (and optional embedded voucher page)",
+        "summary": "SPK two-copy PDF download (standalone; voucher PDF is separate)",
         "description": "",
         "tags": [
           "documents"
