@@ -1,8 +1,6 @@
-import { getWorkOrderPrintDetail, findLatestVoucherForPrint } from "../documents.repository";
+import { getWorkOrderPrintDetail } from "../documents.repository";
 import { NotFoundError } from "@/lib/errors";
 import { escapeHtml } from "@/lib/html";
-import { redis } from "@/lib/redis";
-import QRCode from "qrcode";
 
 /**
  * Format Date to DD-MM-YYYY format
@@ -24,12 +22,12 @@ function formatRupiahVoucher(amount: number): string {
 }
 
 /**
- * Generates the A5 Portrait print-ready HTML for an SPK, and appends primary voucher in A5 Landscape if applicable.
- * Meets AC-26.01, AC-26.02, and AC-26.03.
+ * Generates the A5 Portrait print-ready HTML for an SPK (Copies 1 & 2).
+ * The SPK is standalone; the primary voucher print HTML is served separately.
+ * Meets AC-04.01, AC-04.04, and AC-26.03.
  */
 export async function workOrderPrintService(
   workOrderId: string,
-  baseUrl: string,
   printedBy?: { name: string; username: string },
 ): Promise<string> {
   const detail = await getWorkOrderPrintDetail(workOrderId);
@@ -56,84 +54,6 @@ export async function workOrderPrintService(
       : 0;
 
   const totalTravelAllowance = travelAllowance + additionalTravelAllowance;
-
-  // Render Page 3 (Voucher Uang Jalan) dynamically if travel allowance is enabled, exists, and not yet printed (reprinted)
-  let voucherHtml = "";
-  if (detail.hasTravelAllowance) {
-    let isSet = 0;
-    try {
-      isSet = await redis.setnx(`work-order:printed:${workOrderId}`, "1");
-    } catch {
-      // Redis unavailable: fail-safe by allowing print (treat as first print)
-      // TODO(CLEANUP): Clean up "work-order:printed:${workOrderId}" key when a work order is deleted.
-      isSet = 1;
-    }
-
-    if (isSet === 1) {
-      const latestVoucher = await findLatestVoucherForPrint(workOrderId, "primary");
-      if (latestVoucher) {
-        const safeDriverName = escapeHtml(driverName);
-        const safeVehiclePlate = escapeHtml(vehiclePlate);
-        const safeDestinationName = escapeHtml(detail.destinationLocation.name);
-        const formattedAmount = formatRupiahVoucher(Number(latestVoucher.amount));
-        const redirectUrl = `${baseUrl}/api/v1/documents/vouchers/${latestVoucher.id}/redeem?t=${latestVoucher.qrToken}`;
-        const printDateStr = formatDateDDMMYYYY(latestVoucher.issuedAt.toISOString());
-
-        const qrSvg = await QRCode.toString(redirectUrl, {
-          type: "svg",
-          margin: 1,
-          width: 130,
-        });
-
-        voucherHtml = `
-          <div class="voucher-page">
-            <div class="voucher-card">
-              <div class="voucher-title">VOUCHER UANG JALAN</div>
-              
-              <table class="details-table">
-                <tr>
-                  <td class="label">Nama Sopir</td>
-                  <td class="separator">:</td>
-                  <td class="value">${safeDriverName}</td>
-                </tr>
-                <tr>
-                  <td class="label">No. Kend.</td>
-                  <td class="separator">:</td>
-                  <td class="value">${safeVehiclePlate}</td>
-                </tr>
-                <tr>
-                  <td class="label">Tujuan</td>
-                  <td class="separator">:</td>
-                  <td class="value">${safeDestinationName}</td>
-                </tr>
-                <tr>
-                  <td class="label">Nilai</td>
-                  <td class="separator">:</td>
-                  <td class="value" style="color: #1a4bd6; font-size: 16px;">${formattedAmount}</td>
-                </tr>
-                <tr>
-                  <td class="label">Tanggal Cetak</td>
-                  <td class="separator">:</td>
-                  <td class="value">${printDateStr}</td>
-                </tr>
-              </table>
-
-              <div class="qr-container">
-                ${qrSvg}
-              </div>
-
-              <div style="margin-top: 8px;">
-                <div class="instruction-text">SCAN DAN KLIK "OK" UNTUK MENGGUNAKAN</div>
-                <div class="instruction-text" style="color: #64748b; font-weight: 600;">UANG DIBERIKAN SAAT KETERANGAN BERHASIL MUNCUL</div>
-              </div>
-
-              <div class="warning-text">JANGAN SAMPAI HILANG</div>
-            </div>
-          </div>
-        `;
-      }
-    }
-  }
 
   const spkNumber = detail.workOrderNumber;
   const printedByInfo = printedBy ? `${printedBy.name} (${printedBy.username})` : "-";
@@ -229,20 +149,6 @@ export async function workOrderPrintService(
       .travel-allowance-panel { background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px; margin-bottom: 16px; }
       .printed-by-info { margin-top: 20px; font-size: 10px; color: #64748b; text-align: left; font-style: italic; }
       .page-break { display: block; height: 1px; border: 0; border-top: 1px dashed #cbd5e1; margin: 40px 0; }
-      
-      /* Voucher Card Styles */
-      .voucher-page { display: flex; justify-content: center; align-items: center; margin: 10px 0; }
-      .voucher-card { box-sizing: border-box; width: 100%; max-width: 440px; background-color: #ffffff; border: 2px solid #cbd5e1; border-radius: 10px; padding: 14px; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -4px rgba(0, 0, 0, 0.05); text-align: center; }
-      .voucher-title { font-size: 16px; font-weight: 800; color: #1a4bd6; margin: 0 0 10px 0; letter-spacing: 0.05em; border-bottom: 2px dashed #e2e8f0; padding-bottom: 6px; }
-      .details-table { width: 100%; margin-bottom: 8px; border-collapse: collapse; }
-      .details-table td { padding: 3px 0; font-size: 12px; vertical-align: top; }
-      .details-table td.label { color: #64748b; text-align: left; width: 35%; font-weight: 500; }
-      .details-table td.separator { color: #64748b; text-align: center; width: 5%; }
-      .details-table td.value { color: #0f172a; text-align: left; font-weight: 700; width: 60%; }
-      .qr-container { display: inline-block; padding: 6px; border: 1px dashed #cbd5e1; border-radius: 6px; background-color: #f8fafc; margin: 8px 0; }
-      .qr-container svg { display: block; }
-      .instruction-text { font-size: 8.5px; font-weight: 700; color: #475569; text-transform: uppercase; margin: 1px 0; letter-spacing: 0.025em; line-height: 1.3; }
-      .warning-text { font-size: 12px; font-weight: 800; color: #1a4bd6; text-transform: uppercase; margin-top: 10px; letter-spacing: 0.05em; }
 
       @media print {
         @page {
@@ -253,21 +159,6 @@ export async function workOrderPrintService(
         .spk-copy { margin: 0; padding: 0; border-radius: 0; box-shadow: none; max-width: 100%; border: none; }
         .copy-badge { border: 1px solid #000000; background-color: #ffffff; color: #000000; }
         .page-break { page-break-after: always; break-after: page; margin: 0; height: 0; display: block; border: none; }
-        
-        .voucher-page {
-          page-break-before: always;
-          break-before: page;
-          page: landscape-page;
-          margin: 0;
-          padding: 0;
-          display: flex;
-          justify-content: center;
-        }
-        @page landscape-page {
-          size: A5 landscape;
-          margin: 10mm;
-        }
-        .voucher-card { border: 2px solid #000000; box-shadow: none; margin: 0 auto; max-width: 100%; page-break-inside: avoid; }
       }
     </style>
   </head>
@@ -275,7 +166,6 @@ export async function workOrderPrintService(
     ${renderCopy("SALINAN 1 - ARSIP OPERASIONAL KANTOR")}
     <hr class="page-break" />
     ${renderCopy("SALINAN 2 - ARSIP DRIVER / SOPIR")}
-    ${voucherHtml}
   </body>
 </html>`;
 }

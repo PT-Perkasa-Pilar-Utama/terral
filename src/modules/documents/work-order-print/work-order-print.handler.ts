@@ -5,7 +5,6 @@ import type { RouteContext } from "@/middleware/rbac";
 import type { AuthUser } from "@/middleware/auth";
 import { UnprocessableEntityError } from "@/lib/errors";
 import { jsonFromUnknown } from "@/lib/http";
-import { config } from "@/lib/config";
 
 /**
  * Handles the print-ready SPK document generation request.
@@ -32,7 +31,7 @@ export async function workOrderPrintHandler(
       printedBy = await findPrinterUserInfo(user.id);
     }
 
-    const html = await workOrderPrintService(workOrderId, config.APP_URL, printedBy);
+    const html = await workOrderPrintService(workOrderId, printedBy);
 
     return new Response(html, {
       status: 200,

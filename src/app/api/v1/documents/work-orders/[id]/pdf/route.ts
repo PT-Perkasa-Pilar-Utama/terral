@@ -2,7 +2,7 @@ import { withRbac } from "@/middleware/rbac";
 import { workOrderPdfHandler } from "@/modules/documents/work-order-pdf/work-order-pdf.handler";
 
 /**
- * SPK two-copy PDF download (and optional embedded voucher page)
+ * SPK two-copy PDF download (standalone; voucher PDF is separate)
  * @tag documents
  * @response WorkOrderPdfResponse
  * @auth bearer
