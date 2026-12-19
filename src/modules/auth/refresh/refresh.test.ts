@@ -26,7 +26,7 @@ const mockRedisSend = redisMock.send;
 const mockSelect = mock(() => ({
   from: mock(() => ({
     where: mock(() => ({
-      limit: mock(() => Promise.resolve([])),
+      limit: mock((): Promise<unknown[]> => Promise.resolve([])),
     })),
   })),
 }));

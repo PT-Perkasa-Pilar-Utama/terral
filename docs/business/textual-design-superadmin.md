@@ -830,9 +830,10 @@ _(Default sort: Ascending)_
 **Columns:** Kode ID Lokasi | Lokasi Asal dan Tujuan | Action
 
 **Example row:**
-| Kode ID Lokasi | Lokasi Asal dan Tujuan | Action |
-| --- | --- | --- |
-| ADMX-PL01 | PLANT ADHIMIX BEKASI TIMUR | `···` |
+
+| Kode ID Lokasi | Lokasi Asal dan Tujuan     | Action |
+| -------------- | -------------------------- | ------ |
+| ADMX-PL01      | PLANT ADHIMIX BEKASI TIMUR | `···`  |
 
 **Action dropdown (`···`):**
 
@@ -872,9 +873,10 @@ _(Default sort: Ascending)_
 **Columns:** Lokasi Asal | Lokasi Tujuan | Kategori Kendaraan | Uang Jalan | Action
 
 **Example row:**
-| Lokasi Asal | Lokasi Tujuan | Kategori Kendaraan | Uang Jalan | Action |
-| --- | --- | --- | --- | --- |
-| Q Bukit Mutiara Indonesia | Plant PBI Jatiasih | DTT GEARBOX | 700000 | `···` |
+
+| Lokasi Asal               | Lokasi Tujuan      | Kategori Kendaraan | Uang Jalan | Action |
+| ------------------------- | ------------------ | ------------------ | ---------- | ------ |
+| Q Bukit Mutiara Indonesia | Plant PBI Jatiasih | DTT GEARBOX        | 700000     | `···`  |
 
 **Action dropdown (`···`):**
 
@@ -908,9 +910,10 @@ _(Default sort: Ascending)_
 **Columns:** Kode ID Pemasok | Nama Pemasok | Kategori Pemasok | Inisial Pemasok | Action
 
 **Example row:**
-| Kode ID Pemasok | Nama Pemasok | Kategori Pemasok | Inisial Pemasok | Action |
-| --- | --- | --- | --- | --- |
-| SUPP0001 | PT TARABATUH MANUNGGAL | Perusahaan | TBM | `···` |
+
+| Kode ID Pemasok | Nama Pemasok           | Kategori Pemasok | Inisial Pemasok | Action |
+| --------------- | ---------------------- | ---------------- | --------------- | ------ |
+| SUPP0001        | PT TARABATUH MANUNGGAL | Perusahaan       | TBM             | `···`  |
 
 **Action dropdown (`···`):**
 
@@ -944,9 +947,10 @@ _(Default sort: Ascending)_
 **Columns:** Nopol Kendaraan | P (CM) | L (CM) | T (CM) | Volume (M3) | Kategori Kendaraan | Jenis Kendaraan | Nama Pemasok Kendaraan | Action
 
 **Example row:**
+
 | Nopol Kendaraan | P (CM) | L (CM) | T (CM) | Volume (M3) | Kategori Kendaraan | Jenis Kendaraan | Nama Pemasok Kendaraan | Action |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| B 9898 AKK | 640 | 235 | 170 | 25,56 | DTT BU | External | BPK Yudi Iskandar | `···` |
+| --------------- | ------ | ------ | ------ | ----------- | ------------------ | --------------- | ---------------------- | ------ |
+| B 9898 AKK      | 640    | 235    | 170    | 25,56       | DTT BU             | External        | BPK Yudi Iskandar      | `···`  |
 
 **Action dropdown (`···`):**
 
@@ -980,9 +984,10 @@ _(Default sort: Ascending)_
 **Columns:** Kode ID Sopir | Nama Sopir | Action
 
 **Example row:**
+
 | Kode ID Sopir | Nama Sopir | Action |
-| --- | --- | --- |
-| 9001 | Yusuf | `···` |
+| ------------- | ---------- | ------ |
+| 9001          | Yusuf      | `···`  |
 
 **Action dropdown (`···`):**
 
@@ -1016,9 +1021,10 @@ _(Default sort: Ascending)_
 **Columns:** Jenis Kategori | Nama Kategori | Action
 
 **Example row:**
+
 | Jenis Kategori | Nama Kategori | Action |
-| --- | --- | --- |
-| PEMASOK | PERORANGAN | `···` |
+| -------------- | ------------- | ------ |
+| PEMASOK        | PERORANGAN    | `···`  |
 
 **Action dropdown (`···`):**
 

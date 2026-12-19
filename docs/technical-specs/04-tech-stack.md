@@ -4,7 +4,7 @@
 
 | Component  | Technology               | Justification                                                                               |
 | ---------- | ------------------------ | ------------------------------------------------------------------------------------------- |
-| Runtime    | Bun 1.3+                 | Native TypeScript, built-in test runner, bundler, `Bun.SQL`, `Bun.s3`, `Bun.password`       |
+| Runtime    | Bun 1.5.0                | Native TypeScript, built-in test runner, bundler, `Bun.SQL`, `Bun.s3`, `Bun.password`       |
 | Language   | TypeScript (strict mode) | Type safety for the full stack; shared Zod schemas and inferred types via `packages/shared` |
 | Validation | Zod                      | Schema-first validation. `z.infer<>` keeps TS types in sync with runtime validation         |
 
@@ -52,9 +52,9 @@
 | ------------------ | ----------------------------------------------------------------------------------------------- |
 | Unit / Integration | Bun built-in test runner (`bun:test`). Backend tests required; frontend tests optional.         |
 | Test approach      | Arrange-Act-Assert. One `it` per error condition. Mock at the deepest dependency (`db/client`). |
-| Linting            | oxlint                                                                                          |
-| Formatting         | oxfmt                                                                                           |
-| Pre-commit         | husky + lint-staged running `oxfmt` and `oxlint` on staged files                                |
+| Linting            | bun lint                                                                                        |
+| Formatting         | bun fmt                                                                                         |
+| Pre-commit         | husky running `bun fmt` and `bun lint` on staged files                                          |
 | CI                 | GitHub Actions: lint, type check, test, build on every PR and on push to `main`, `test`, `dev`  |
 
 ## 4.6 Deployment
