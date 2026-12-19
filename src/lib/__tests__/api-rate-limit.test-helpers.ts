@@ -34,8 +34,8 @@ export function resetRedisState(): void {
     redisState.counters.set(key, count);
     return Promise.resolve(count);
   });
-  mockTtl.mockImplementation(
-    (_key: string): Promise<number> => Promise.resolve(RETRY_AFTER_SECONDS),
+  mockTtl.mockImplementation((_key: string): Promise<number> =>
+    Promise.resolve(RETRY_AFTER_SECONDS),
   );
 }
 
