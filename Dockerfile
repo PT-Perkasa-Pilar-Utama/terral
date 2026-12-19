@@ -10,7 +10,7 @@
 # the environment name (`dev`/`test`) or the semver release tag for prod.
 
 # ---------- Stage 1: deps + build -----------------------------------------
-FROM oven/bun:1.3-debian AS builder
+FROM oven/bun:1.5.0-debian AS builder
 WORKDIR /build
 
 # Install dependencies first so the docker layer cache reuses them when the
@@ -51,7 +51,7 @@ RUN bun build src/db/migrate.ts \
   --external bun
 
 # ---------- Stage 2: runtime ----------------------------------------------
-FROM oven/bun:1.3-slim AS runner
+FROM oven/bun:1.5.0-slim AS runner
 ENV NODE_ENV=production
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
