@@ -1,5 +1,4 @@
 {
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "oxc", "import", "promise", "react", "nextjs"],
   "categories": {
     "correctness": "error"
@@ -71,6 +70,12 @@
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "warn",
     "react/jsx-key": "error",
+
+    // React Compiler rules that `bun lint` adds to `correctness`. Off until the
+    // existing code is fixed.
+    "react/set-state-in-effect": "off",
+    "react/refs": "off",
+    "react/incompatible-library": "off",
 
     // unicorn — disable a few opinionated rules that fight Next.js conventions.
     "unicorn/no-null": "off",

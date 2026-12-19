@@ -425,9 +425,9 @@ All code identifiers are English. UI labels are Bahasa Indonesia in view files a
 
 ## 9. Code Formatting
 
-- Formatter: `oxfmt`.
-- Linter: `oxlint`.
-- Pre-commit hook (husky + lint-staged) runs both on staged files.
+- Formatter: `bun fmt`.
+- Linter: `bun lint`.
+- Pre-commit hook (husky) runs both on staged files.
 - Files 250 lines or more trigger a warning in CI. 300+ lines fail the build.
 
 ## 10. Localization and User-Facing Copy
