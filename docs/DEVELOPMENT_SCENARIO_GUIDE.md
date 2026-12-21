@@ -21,7 +21,7 @@ git clone git@github.com:PT-Perkasa-Pilar-Utama/terral.git
 cd terral
 bash scripts/setup-dev.sh    # installs, seeds, starts postgres + redis
 bun run dev                   # http://localhost:3000
-bun test
+bun run test
 ```
 
 Log in with `Admin1 / Admin123!`.
@@ -121,7 +121,7 @@ Leave `work-orders.route.ts` unchanged: it already exports `createWorkOrder` wra
 ### Verify and commit
 
 ```bash
-bun run type-check && bun test && bun run lint && bun run fmt && bun run build
+bun run type-check && bun run test && bun run lint && bun run fmt && bun run build
 git add src/modules/work-orders/ src/app/api/v1/work-orders/
 git commit -m "feat(work-orders): implement real create with uniqueness and voucher [BE-S1-08]"
 git push -u origin HEAD

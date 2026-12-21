@@ -90,7 +90,7 @@ Log in with `Admin1 / Admin123!`.
 ### Run the Tests
 
 ```bash
-bun test
+bun run test
 ```
 
 All tests must pass before any commit.
@@ -137,7 +137,7 @@ features/<feature>/<feature>.view.tsx
 - Branch per card: `git checkout -b feature/<task-id>-description` off `dev`.
 - Write the failing test first (backend).
 - Build in order: `request.schema -> schema -> repository -> service -> handler -> route`.
-- Run `bun run type-check && bun test && bun run lint && bun run fmt && bun run build`.
+- Run `bun run type-check && bun run test && bun run lint && bun run fmt && bun run build`.
 - Commit with Conventional Commits and the task id.
 - Open a PR against `dev`. Tech Lead is the sole reviewer.
 

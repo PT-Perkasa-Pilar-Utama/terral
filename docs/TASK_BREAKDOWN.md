@@ -296,7 +296,7 @@ Decisions: column sorting (US-R31) has no acceptance criteria and is **out of sc
 Applies to every BE and FE card:
 
 - Code follows [`CODING_STANDARD.md`](CODING_STANDARD.md).
-- `bun run type-check`, `bun test`, `bun run lint`, `bun run fmt`, `bun run build` all pass.
+- `bun run type-check`, `bun run test`, `bun run lint`, `bun run fmt`, `bun run build` all pass.
 - Linked AC scenarios verified locally.
 - PR merged into `dev` and feature verified on the Dev environment.
 - Tech Lead signs off.
