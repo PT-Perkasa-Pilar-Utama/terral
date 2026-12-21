@@ -83,7 +83,7 @@ Why: two branches that both generate produce the same sequence number (`0005_*.s
 8. **Final verification:**
 
    ```bash
-   bun run type-check && bun test && bun run lint && bun run fmt && bun run build
+   bun run type-check && bun run test && bun run lint && bun run fmt && bun run build
    ```
 
 9. **Open the PR.** Call out the new migration file in the description.

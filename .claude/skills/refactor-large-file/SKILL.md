@@ -109,7 +109,7 @@ src/features/work-orders/
 - [ ] Public export signatures are unchanged. Callers need no edits.
 - [ ] Imports inside `-impl/` are relative.
 - [ ] `types.ts` inside `-impl/` holds shared types when multiple submodules need them.
-- [ ] `bun run type-check && bun run lint && bun run fmt && bun test && bun run build` pass (or `bun run complete-check`).
+- [ ] `bun run type-check && bun run lint && bun run fmt && bun run test && bun run build` pass (or `bun run complete-check`).
 
 ## Anti-patterns
 
