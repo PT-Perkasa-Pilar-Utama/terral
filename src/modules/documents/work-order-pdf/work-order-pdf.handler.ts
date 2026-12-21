@@ -2,7 +2,6 @@ import type { NextRequest } from "next/server";
 import type { RouteContext } from "@/middleware/rbac";
 import { UnprocessableEntityError } from "@/lib/errors";
 import { jsonFromUnknown } from "@/lib/http";
-import { config } from "@/lib/config";
 import { findPrinterUserInfo } from "../documents.repository";
 import { workOrderPdfService } from "./work-order-pdf.service";
 
@@ -34,7 +33,7 @@ export async function workOrderPdfHandler(
     const userId = extractUserId(user);
     const printedBy = userId ? await findPrinterUserInfo(userId) : undefined;
 
-    const { bytes, filename } = await workOrderPdfService(workOrderId, config.APP_URL, printedBy);
+    const { bytes, filename } = await workOrderPdfService(workOrderId, printedBy);
 
     return new Response(new Uint8Array(bytes), {
       status: 200,

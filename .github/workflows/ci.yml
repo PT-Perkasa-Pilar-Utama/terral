@@ -26,7 +26,7 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          bun-version-file: .bun-version
 
       - name: Cache Bun install store
         uses: actions/cache@v4
@@ -101,7 +101,7 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          bun-version-file: .bun-version
 
       - name: Cache Bun install store
         uses: actions/cache@v4
@@ -142,7 +142,7 @@ jobs:
         run: bun run db:seed
 
       - name: Run unit & integration tests
-        run: bun test src --coverage && bun test packages --coverage
+        run: bun test --isolate src --coverage && bun test packages --coverage
 
       # Runs after the unit/integration tests on purpose: they share this database, and the
       # QA rows (SEED-RPT-*) would change counts those tests assert. The seed anchors its dates

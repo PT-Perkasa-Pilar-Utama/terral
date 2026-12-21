@@ -19,11 +19,11 @@ Run in order. Stop at the first failure.
 bun run type-check
 bun run lint
 bun run fmt
-bun test
+bun run test
 bun run build      # implicitly runs `openapi:generate` first
 ```
 
-Fix any new warnings you introduced (new `oxlint` findings, new `noUncheckedIndexedAccess` complaints).
+Fix any new warnings you introduced (new `bun lint` findings, new `noUncheckedIndexedAccess` complaints).
 
 If you touched any `src/app/api/v1/**/route.ts`, any `<endpoint>.schema.ts`, or any entity schema referenced from JSDoc, the build will have regenerated `public/openapi.json`. Inspect and **stage** the diff:
 
@@ -110,7 +110,7 @@ Mark as draft while CI runs. Convert to Ready only after CI is green.
 
 ## Final Checklist
 
-- [ ] `bun run type-check`, `bun run lint`, `bun run fmt`, `bun test`, `bun run build` all pass.
+- [ ] `bun run type-check`, `bun run lint`, `bun run fmt`, `bun run test`, `bun run build` all pass.
 - [ ] Self-review complete. `CODE_REVIEW_CHECKLIST.md` walked.
 - [ ] AC coverage verified.
 - [ ] Scaffold contract preserved (if applicable).

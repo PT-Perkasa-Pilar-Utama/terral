@@ -127,7 +127,7 @@ You are building or extending a page under `src/app/(app)/...` or `src/app/(auth
 - [ ] Icon-only buttons have `aria-label`.
 - [ ] Disabled buttons have a tooltip explaining why.
 - [ ] Top-level route wrapped in `<ErrorBoundary>`.
-- [ ] `bun run type-check && bun run lint && bun run fmt && bun test && bun run build` pass (or `bun run complete-check`).
+- [ ] `bun run type-check && bun run lint && bun run fmt && bun run test && bun run build` pass (or `bun run complete-check`).
 
 ## Textual Design Anchors
 

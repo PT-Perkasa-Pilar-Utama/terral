@@ -193,7 +193,7 @@ src/modules/<service>/
 - [ ] Tests mock `../../db/client` only. No `mock.module()` on service or repository.
 - [ ] Tests cover the happy path plus every error condition.
 - [ ] Public HTTP contract is unchanged, or the deviation is documented in the PR.
-- [ ] `bun run type-check && bun test && bun run lint && bun run fmt && bun run build` all pass.
+- [ ] `bun run type-check && bun run test && bun run lint && bun run fmt && bun run build` all pass.
 
 ## Error Code Reference
 

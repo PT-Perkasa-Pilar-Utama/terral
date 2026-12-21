@@ -63,7 +63,7 @@ function getUsernameFromWhere(cond: unknown): string | null {
 export const mockSelect = mock(() => ({
   from: mock(() => ({
     where: mock((cond: unknown) => ({
-      limit: mock(() => {
+      limit: mock((): Promise<unknown[]> => {
         const usernameParam = getUsernameFromWhere(cond);
         if (usernameParam !== null && usernameParam !== ACTIVE_USER.username) {
           return Promise.resolve([]);

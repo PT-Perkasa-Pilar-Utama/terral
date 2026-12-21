@@ -203,7 +203,7 @@ These strings are authored verbatim by the product owner. Use them exactly.
 - [ ] Attachments upload via multipart on file-select. No `File` instance ever passes through `saveDraft`.
 - [ ] `useAuth().logout` calls `clearAllDraftsFor(user.id)`.
 - [ ] Zod schema imported from the endpoint's `<endpoint>.schema.ts`, not redeclared. Cross-cutting enums imported from `@terral/shared`.
-- [ ] `bun run type-check && bun run lint && bun run fmt && bun test && bun run build` all pass (or `bun run complete-check`).
+- [ ] `bun run type-check && bun run lint && bun run fmt && bun run test && bun run build` all pass (or `bun run complete-check`).
 
 ## Anti-Patterns
 

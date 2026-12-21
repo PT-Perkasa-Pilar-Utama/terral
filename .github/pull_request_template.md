@@ -40,7 +40,7 @@
 ## Pre-PR Checklist
 
 - [ ] I have read and verified every applicable item in [`docs/CODE_REVIEW_CHECKLIST.md`](../blob/main/docs/CODE_REVIEW_CHECKLIST.md).
-- [ ] `bun run type-check`, `bun test`, `bun run lint`, `bun run fmt` all pass locally.
+- [ ] `bun run type-check`, `bun run test`, `bun run lint`, `bun run fmt` all pass locally.
 - [ ] Task card in [`docs/TASK_BREAKDOWN.md`](../blob/main/docs/TASK_BREAKDOWN.md) is in `In Review`.
 - [ ] No `.env`, `*.pem`, or other secret files committed.
 - [ ] Migration files (if any) were generated after rebasing on the target branch (see [`docs/CODING_STANDARD.md`](../blob/main/docs/CODING_STANDARD.md) §5.2.1).

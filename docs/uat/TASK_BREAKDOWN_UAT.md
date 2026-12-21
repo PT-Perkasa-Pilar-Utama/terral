@@ -108,6 +108,7 @@ Assumption: 1 Working Day = 8 Hours, Monday–Friday.
 4. **Relax the `default_unit` schema to accept blank** (`src/modules/master-data/master-data.schema.ts`): both `materialCreateSchema.default_unit` and the response `materialSchema.default_unit` are `z.enum(["ton", "m3", "RIT"])`. Add `""` as an allowed value (e.g. `z.enum(["ton", "m3", "RIT", ""])`) so a blank-unit material both passes Import validation **and** round-trips through the List and Export responses without crashing Zod. The DB column `default_unit varchar(10) NOT NULL` (`src/db/schema/master.ts`) is satisfied by `""`, so **no DB migration is needed**. Trade-off to note in the PR: `materialCreateSchema` is shared with the manual Create/Edit endpoint, so this also lets the API accept a blank unit there — acceptable for now (the FE form still requires a selection); the follow-up "unit picker" phase will re-tighten this.
 5. In `src/modules/master-data/materials-export/materials-export.service.ts`, remove `"Satuan Standar"` from the `headers` array and drop the `"Satuan Standar": m.defaultUnit` cell from the row mapping, matching the Template/Import changes.
 6. In `src/modules/master-data/materials-import/materials-import.test.ts`, update the spreadsheet fixtures to omit the `"Satuan Standar"` column and assert imported rows get a blank `default_unit`. Remove the old auto-derive (Trucking→RIT / else→ton) assertions. Check `materials-template`/`materials-export` tests for any assertion on the `"Satuan Standar"` column and update them too.
+
 </details>
 
 <details>
@@ -155,7 +156,7 @@ Assumption: 1 Working Day = 8 Hours, Monday–Friday.
 
 1. Create `tokenizeSearch(query)` in `src/lib/utils.ts` — split on spaces, discard empty, lowercase. Cap token count (e.g. ≤10) and pass tokens as bind params, never string-interpolate into `sql`. **If tokenization yields zero tokens (whitespace-only `q`), skip the search predicate entirely — never emit an empty `and()`/`or()`.**
 2. Scope: all **8** `findXxx` queries in `master-data-repository-impl/*.queries.ts` — including `findCategories` in `categories.queries.ts` (add optional `q` on `categoriesListQuerySchema`/`categoriesListHandler`/`categoriesListService` and replace the client-side `.includes()` filter in `categories.api.ts`/`categories.presenter.ts` so Manajemen Kategori uses server-side tokenized search; note `findLocations` was moved to `locations.queries.ts`), `work-order-list.queries.ts` (findWorkOrders + countWorkOrders), `master-data.repository.ts` (findAvailableVehicles/Drivers), `voucher-redemptions.queries.ts`, plus `audit.repository.ts` WO-search (or explicitly leave it legacy). **Convert ONLY predicates using the `%...%` wildcard pattern** — every wildcard-less `ilike(col, value)` is a uniqueness/exact/bulk-import lookup and must stay untouched. Tokenization must **layer on top of**, not replace, the existing normalizations: the `V-` prefix strip in `voucher-redemptions.queries.ts` and the role-normalization predicate in `users.queries.ts` (which normalizes both the `role` column and the query — `replace(replace(role,'_',''),' ','')`). **Apply each explicitly per-token:** (a) for voucher search, strip `V-` from the raw `q` **before** tokenizing (the prefix is only meaningful on the leading token — don't strip it from every token); (b) for `users.queries.ts` role search, run the same `replace(replace(...))` normalization on **each** token and OR it into that token's clause, so a role match survives tokenization. **Tokenize both halves of every list/count pair, or the paginated `total` desyncs from the returned rows:** `work-order-list.queries.ts` has two separate functions with duplicated search blocks (`findWorkOrders` and `countWorkOrders`), and `voucher-redemptions.queries.ts` has two duplicated search blocks (`findGlobalVoucherRedemptions` list query and `countAndSumGlobalVoucherRedemptions` count/summary query) — edit both identically in each. The master-data `findXxx` queries (such as `findCustomers` in `customers.queries.ts`) reuse a single shared `conditions` array for count + list, so one edit covers both there.
-3. Plate number special case. **Canonical predicate (pin this exact string — DB-CR-01 byte-matches it):** `replace(plate_number, ' ', '')` — all lowercase, no `lower()`/`upper()` wrapper. Tokens are already lowercased by `tokenizeSearch`, and `ILIKE` over a `gin_trgm_ops` index is case-insensitive, so no case-wrap is needed or wanted; adding one would force DB-CR-01's expression index to match it or be ignored by the planner. Emit it as `ilike(sql\`replace(${vehicles.plateNumber}, ' ', '')\`, `%${token}%`)`. DB-CR-01 must index the **same expression** character-for-character — a raw-column GIN index won't be used; trigram indexes also don't help tokens shorter than 3 chars. The plate predicate is currently a raw-column `ilike` (no REPLACE) in `findVehicles` (`vehicles.queries.ts`) and `findAvailableVehicles` (`master-data.repository.ts`) — this is a genuine addition.
+3. Plate number special case. **Canonical predicate (pin this exact string — DB-CR-01 byte-matches it):** `replace(plate_number, ' ', '')` — all lowercase, no `lower()`/`upper()` wrapper. Tokens are already lowercased by `tokenizeSearch`, and `ILIKE` over a `gin_trgm_ops` index is case-insensitive, so no case-wrap is needed or wanted; adding one would force DB-CR-01's expression index to match it or be ignored by the planner. Emit it as ``ilike(sql`replace(${vehicles.plateNumber}, ' ', '')`, `%${token}%`)``. DB-CR-01 must index the **same expression** character-for-character — a raw-column GIN index won't be used; trigram indexes also don't help tokens shorter than 3 chars. The plate predicate is currently a raw-column `ilike` (no REPLACE) in `findVehicles` (`vehicles.queries.ts`) and `findAvailableVehicles` (`master-data.repository.ts`) — this is a genuine addition.
 4. Done tab: (A) search box stays limited to the 4 `work_orders` columns — unchanged. (B) The Done relation dropdown is now **Customer-only** (client dropped No. Polisi / Sopir). `customer_id` **already exists** in `FindWorkOrdersParams` and `list.schema.ts`, so **no new param is needed and this step is now a no-op**. Do **NOT** add `vehicle_id`/`driver_id` — that scope was removed. The Ongoing/Ready all-column tokenized search (search across joined customer/vehicle/driver/destination-location columns) is a separate net-new concern owned by **BE-CR-23**.
 5. GIN index migration in **DB-CR-01** — this card and DB-CR-01 **must ship in the same release** (the `REPLACE` predicate and its expression index are each dead weight without the other; plate/Done-tab search seq-scans 500K–1M rows without the index).
 6. **300-line law:** `master-data.repository.ts` currently exceeds the 300-line limit — adding tokenization there breaches the hard gate. Split it as part of this card (`refactor-large-file`, e.g. move the `findLocations`/`findAvailable*` search bodies into impl submodules). Budget this in the estimate. (`travel-allowance-rates.queries.ts` is near the 250 proactive-split threshold but has headroom.)
@@ -242,6 +243,7 @@ Assumption: 1 Working Day = 8 Hours, Monday–Friday.
    - **Coordinate with BE-CR-13:** `audit.repository.ts` is ~282 lines and BE-CR-13 plans a `refactor-large-file` split of it. Sequence these audit edits after/with that split (or extract to `audit.queries.ts`) so the file stays under the 300-line limit. Don't add `any` / `as` / `!`.
 6. **Merge ordering:** `work-order-list.queries.ts`, `work-order.queries.ts`, `voucher-redemptions.queries.ts`, and `audit.repository.ts` are also edited by BE-CR-01, BE-CR-12, BE-CR-13, BE-CR-16, and BE-CR-17 — rebase and land BE-CR-06's wraps relative to those (especially the BE-CR-12 driver gate above); the monolithic batch release makes runtime atomic but merge/type coupling is not.
 7. Update unit tests in affected modules (`src/lib/__tests__/utils.test.ts`, `work-orders`, `documents`, `audit`) to verify that joined master data fields containing `_d_...` suffixes are returned clean without mutating `null` / `undefined` values.
+
 </details>
 
 <details>
@@ -280,6 +282,7 @@ Assumption: 1 Working Day = 8 Hours, Monday–Friday.
 4. In `src/modules/work-orders/create/` test suites (`create.handler.test.ts`, `create.validation.test.ts`, `create.service.test.ts`), update the local `VALID_INPUT` fixtures (each hardcodes `order_date: "2026-01-10"`) to use dynamic `todayJakarta()` and add unit tests verifying rejection of past and future dates. (The static `MOCK_REQUEST` in `create.schema.ts` stays as-is — it is an OpenAPI example, never parsed.)
 5. **`update.test.ts` regression tests for fieldman `order_date` → 403 are owned by BE-CR-09** — do not duplicate them here.
 6. **Ship in one PR with BE-CR-09**, which owns all `update.matrix.ts` and `update.test.ts` edits. This card owns the date-lock (create-only wrapper schema + `todayJakarta()` helper) only.
+
 </details>
 
 <details>
@@ -305,6 +308,7 @@ Assumption: 1 Working Day = 8 Hours, Monday–Friday.
    - Add test: `fieldman_2` setting `delivery_order_number` in Ready to Process throws `DomainError("FORBIDDEN", 403)` when DO is already populated.
    - Add test: verify that granting dynamic DO permission does NOT mutate static `EDITABLE_FIELDS` across subsequent calls.
 6. **This card is the sole owner of all `update.matrix.ts` and `update.test.ts` edits.** Its matrix change (remove `order_date` from `ongoing.fieldman_1` **and** `ready_to_process.fieldman_2`, plus `has_travel_allowance` from `ongoing.fieldman_1`) is a superset of BE-CR-08's, and its regression tests cover the fieldman `order_date` → 403 cases BE-CR-08 also called for. **Ship BE-CR-08 and BE-CR-09 in one PR** so `order_date` is removed once and the tests aren't duplicated; BE-CR-08 contributes only the date-lock (create-only wrapper schema + `todayJakarta()` helper).
+
 </details>
 
 <details>
@@ -434,6 +438,7 @@ Assumption: 1 Working Day = 8 Hours, Monday–Friday.
      - **Per-status enforcement:** Ongoing allows `{work_order_number, order_date}`; Ready adds `submitted_at`; Done allows `{work_order_number, order_date, submitted_at, completed_at}`. A `sort` value outside the current status's allowed set falls back to `workOrders.createdAt`.
      - Add stable tie-breaker: `.orderBy(primarySort, desc(workOrders.createdAt), asc(workOrders.id))`.
 5. Update unit tests in `src/modules/work-orders/list/list.test.ts` and the 6 Master Data `*-list.test.ts` suites to verify whitelisted sorting, `NULLS LAST`, cache keys, per-status SPK enforcement, and that non-whitelisted columns fall back to the default sort.
+
 </details>
 
 <details>
@@ -535,6 +540,7 @@ Assumption: 1 Working Day = 8 Hours, Monday–Friday.
 6. In `src/modules/documents/voucher-redeem/voucher-redeem.service.ts`, record `redemption_method: "qr" | "manual"` in the audit log `afterState` payload.
 7. Add Redis-backed rate limiting on manual redemption attempts (e.g. max 10 attempts per minute per cashier) to defend against brute-force code guessing. **Reuse the existing `enforceRateLimit` helper in `src/lib/rate-limit.ts`** (built on a `RateLimitCounter` with `incr`/`expire`, already fail-open on Redis outage, already used by the reporting and audit export handlers) — do not hand-roll a new limiter. Define a policy (e.g. max 10 attempts/minute per cashier) and call it on both the manual redeem and manual lookup paths. The limiter MUST **fail-open** (allow the attempt) when Redis is unreachable, consistent with the project's fail-silent cache invariant — never block a cashier's redemption on a Redis outage.
 8. Update test assertions in `src/modules/documents/voucher-redemptions/list.test.ts` and `src/modules/work-orders/detail/detail.service.test.ts` to match `"VCH-..."` and add unit tests for manual code redemption, collision defense, and audit logging.
+
 </details>
 
 <details>
@@ -708,7 +714,7 @@ Assumption: 1 Working Day = 8 Hours, Monday–Friday.
 **Task:**
 
 1. In `src/modules/work-orders/list/list.schema.ts`, add optional `submitted_from`, `submitted_to`, `completed_from`, `completed_to` (same `YYYY-MM-DD` regex as `order_date_from/to`).
-2. In `work-order-list.queries.ts`, extend `FindWorkOrdersParams` and **both** `findWorkOrders` + `countWorkOrders` condition blocks with `gte`/`lte` on `workOrders.submittedAt` and `workOrders.completedAt`. **Do not reuse the `order_date` raw-string pattern** — `order_date` is a `date` column so a plain `YYYY-MM-DD` string compares correctly, but `submitted_at`/`completed_at` are `timestamptz`, and a raw string `lte` bound coerces to `00:00:00` and excludes the entire day. Wrap each bound as a `Date` with day boundaries matching the existing timestamptz filter in `documents-repository-impl/voucher-redemptions.queries.ts`: `gte(col, new Date(\`${from}T00:00:00.000Z\`))` and `lte(col, new Date(\`${to}T23:59:59.999Z\`))` (UTC day boundary — this is the codebase convention, not WIB). AND-combine with the existing filters. Edit both halves of the list/count pair or the paginated total desyncs.
+2. In `work-order-list.queries.ts`, extend `FindWorkOrdersParams` and **both** `findWorkOrders` + `countWorkOrders` condition blocks with `gte`/`lte` on `workOrders.submittedAt` and `workOrders.completedAt`. **Do not reuse the `order_date` raw-string pattern** — `order_date` is a `date` column so a plain `YYYY-MM-DD` string compares correctly, but `submitted_at`/`completed_at` are `timestamptz`, and a raw string `lte` bound coerces to `00:00:00` and excludes the entire day. Wrap each bound as a `Date` with day boundaries matching the existing timestamptz filter in `documents-repository-impl/voucher-redemptions.queries.ts`: ``gte(col, new Date(`${from}T00:00:00.000Z`))`` and ``lte(col, new Date(`${to}T23:59:59.999Z`))`` (UTC day boundary — this is the codebase convention, not WIB). AND-combine with the existing filters. Edit both halves of the list/count pair or the paginated total desyncs.
 3. No per-status server enforcement required (the FE surfaces the relevant filters per tab — FE-CR-25); the params are harmless if sent on any status.
 4. Update `list.test.ts` for the new ranges. Note `list.test.ts` mocks `@/db/client` and tests `listService`, so it can only assert the params are forwarded — the `gte`/`lte` day-boundary SQL is not exercised by a real-DB test (there is no dedicated test for `work-order-list.queries.ts`).
 
@@ -890,6 +896,7 @@ Assumption: 1 Working Day = 8 Hours, Monday–Friday.
    - `ongoing-list-impl/list-table.tsx`, `ready-impl/list-table.tsx`, `done-list-impl/list-table.tsx`.
 6. Leave small tables untouched (default `isSticky=false`): `voucher-redemption/components/history-section.tsx`, `detail-spk-impl/redemption-history-modal.tsx`, and `src/features/audit/trail/audit-trail.view.tsx`.
 7. **Merge Coordination:** Note that `FE-CR-16` (Master Data bulk delete checkboxes), `FE-CR-17` (SPK list column restructure), and `FE-CR-18` (Table sorting) also edit these exact table header files, and `FE-CR-02` already touches `work-order-filter-bar.tsx`. Sequence this card early in `dev` or coordinate PR merges to avoid JSX merge conflicts.
+
 </details>
 
 <details>
@@ -966,6 +973,7 @@ Assumption: 1 Working Day = 8 Hours, Monday–Friday.
    - Audit Log labels (`audit/list/list.constants.ts`)
    - SPK Print template (`work-order-print.service.ts` in backend)
 4. Set the `<Input>` component in Create SPK to `readOnly={true}` with styling (`bg-gray-100 cursor-not-allowed text-gray-600 pointer-events-none`) to prevent calendar popup activation while keeping the field registered in React Hook Form.
+
 </details>
 
 <details>
@@ -1012,6 +1020,7 @@ Assumption: 1 Working Day = 8 Hours, Monday–Friday.
 2. Verify that on reloading a `ready_to_process` SPK with uploaded Section III files, mandatory and optional attachment cards immediately display their uploaded filenames and state.
 3. No backend changes needed.
 4. **Coordination Note:** `FE-CR-14` also edits `fetchDetail` in this same file (removing `completion_date` from the `volumeForm.form.reset(...)` block inside the `done` branch); both cards are FE1 and land on `dev`, so coordinate the merge.
+
 </details>
 
 <details>
@@ -1030,6 +1039,7 @@ Assumption: 1 Working Day = 8 Hours, Monday–Friday.
 3. In `src/features/work-orders/ongoing/ongoing-list.view.tsx` and `src/features/work-orders/ready/ready-list.view.tsx`: rely on the default `"Cari data SPK..."` (or pass it explicitly).
 4. In `src/features/work-orders/done/done-list.view.tsx`: pass `placeholder="Cari No. SPK, DO, atau Surat Jalan..."` to `<FilterBar>`.
 5. **Coordination Note:** `FE-CR-06` (Date Label Rename to "Tanggal SPK") and `FE-CR-22` (Done Tab Dropdown Filters) also modify `work-order-filter-bar.tsx`; coordinate merges on `dev`.
+
 </details>
 
 <details>
@@ -1062,6 +1072,7 @@ Assumption: 1 Working Day = 8 Hours, Monday–Friday.
    - Leave `fetchAuditLogs(filters, page, limit)` and its `useEffect` deps as-is (no sort threading). `exportAuditLogs(state.filters)` is unaffected — it never received sort.
 3. In `audit-trail.view.tsx`, replace **all** `<TableSortHead>` with plain `<TableHead>` (import from `@/components/table`) and remove each `onSort={...}` handler — for **every** column: Record ID/label, User, Field Changed, Old Value, New Value, and Timeline (6 headers today). Remove the `onSort` prop from the view's signature.
 4. No `audit-trail-api.ts` changes — do **not** add `sortBy`/`sortOrder` to `GetAuditLogsParams` or `getAuditLogs`. No enum mapping, no BE dependency (BE-CR-14 is cancelled).
+
 </details>
 
 <details>
@@ -1076,6 +1087,7 @@ Assumption: 1 Working Day = 8 Hours, Monday–Friday.
 3. **DO Number for fieldman_2**: In `src/features/work-orders/edit/edit-spk.presenter.ts`, the `editableFields = useMemo(() => getEditableFields(userRole, status), [userRole, status])` returns the module-singleton Set (`getEditableFields` in `field-permissions.ts` returns the constant Set by reference) — so clone via `new Set(...)` before adding, or you corrupt the singleton for every subsequent render. If `userRole === "fieldman_2" && status === "ready_to_process" && (!workOrder?.delivery_order_number || workOrder.delivery_order_number.trim() === "")`, add `"delivery_order_number"` to the **cloned** Set. Field is snake_case and `string | null` (`work-orders.schema.ts`), so the guard short-circuits safely on null. Add `workOrder?.delivery_order_number` to the `useMemo` dependency array (to recompute when SPK detail finishes loading and satisfy the `react/exhaustive-deps` lint rule). If already filled, leave it locked. Do not modify the static matrix object in `field-permissions.ts` (matching backend BE-CR-09 which grants dynamically per request).
 4. In `src/features/work-orders/edit/edit-spk-impl/edit-right-column.tsx`, inside the `<EditableField>` block for `has_travel_allowance`, update `lockedReason` from `"Hanya Super Admin dan Fieldman 1 yang dapat mengedit Uang Jalan Dimuka"` to `"Hanya Super Admin yang dapat mengedit Uang Jalan Dimuka"`. **Merge coordination:** `FE-CR-08` (Read-Only UJ Tambahan) also edits `edit-right-column.tsx` (the `additional_travel_allowance` conditional wrapper); coordinate merges on `dev` to avoid a conflict.
 5. **Deployment Dependency — ship ATOMICALLY (same release) with BE-CR-09.** The change is bidirectionally breaking: if **FE ships first**, fieldman_2 submitting DO Number gets a 403 (backend hasn't added the dynamic grant yet); if **BE ships first**, the live FE still lets fieldman_1 edit `order_date`/`has_travel_allowance`, and `computePatch` includes them → 403 on submit. "Deploy AFTER" is therefore NOT safe — only a together/same-release deploy avoids both windows. Coordinate with **BE-CR-08**.
+
 </details>
 
 <details>
@@ -1143,6 +1155,7 @@ Assumption: 1 Working Day = 8 Hours, Monday–Friday.
 4. Add `bulkDelete(ids: string[])` to all 8 Master Data API files calling the corresponding **BE-CR-15** endpoint.
 5. In the 8 Master Data views, render `<FloatingActionBar>` when `selectedIds.length > 0`. Clicking "Hapus" opens `<DeleteConfirmModal>` with dynamic item count copy (e.g. `Hapus {N} Pelanggan`). On confirmation, call the bulk delete API, show a success toast via `ToastContext` (`toast?.success`), reset selection, and refetch by calling the presenter's already-exposed `refetch`/`fetchList` (manual fetch pattern — there is no react-query/SWR to invalidate). **Page guard:** if the batch empties the current page (e.g. deleting every row on the last page), a bare `fetchList` lands on an out-of-range page rendering empty. When `selectedIds.length === current page rows` and `page > 1`, reset `page` (to `1`, or `page - 1`) alongside the selection reset so the refetch shows populated data.
 6. Specifically `src/features/master-data/users/users.view.tsx` and `users-table.tsx`: do not add selection checkboxes or bulk delete actions.
+
 </details>
 
 <details>
@@ -1175,6 +1188,7 @@ Assumption: 1 Working Day = 8 Hours, Monday–Friday.
    - Remove "Jenis Order", "Nama Material", and "Tanggal Dibuat" columns. **Note (verified):** the "Nama Material" removal is layout-only — **BE-CR-12** does **not** drop `material` from `workOrderListItemSchema` (it removes only `order_type` and `completion_date`), so deleting the `item.material?.name` cell has no backend dependency and needs no schema change. Do not wait on or add a BE card for it. By contrast, the `item.order_type` and `item.completion_date` reads removed here **are** coupled to BE-CR-12's schema removal (see step 5 GUARD).
    - Update `<TableLoading>` and `<TableEmpty>` props from `colSpan={11}` to `colSpan={10}`.
 5. **GUARD:** You MUST ship this card in the **same PR** as **BE-CR-12**. BE-CR-12 removes `order_type` from the shared `workOrderListItemSchema`, so the frontend must stop reading `item.order_type` at the same time to prevent a TypeScript build failure.
+
 </details>
 
 <details>
@@ -1204,6 +1218,7 @@ Assumption: 1 Working Day = 8 Hours, Monday–Friday.
 5. **Merge collision:** all three `list-table.tsx` files are also edited by BE-CR-11, FE-CR-17, and FE-CR-21 (see coordination notes for those cards). Sequence FE-CR-18 after FE-CR-17 and settle the shared No. SPK cell before merging to `dev`.
 6. Sort state is not persisted — resets to default on page refresh (local `useState` only).
 7. **Contract note:** the SPK API clients forward `sort`/`order`, honored once **BE-CR-13** lands the enum whitelist + per-status enforcement. Shipped before BE-CR-13 the params are silently ignored (sort no-ops, no crash); the batch release lands them together.
+
 </details>
 
 <details>
@@ -1278,6 +1293,7 @@ Assumption: 1 Working Day = 8 Hours, Monday–Friday.
    - Render plain text `{item.work_order_number}` for `userRole === "cashier"` (or unauthenticated roles).
    - **403 prerequisite — VERIFIED, no action needed:** `GET /api/v1/work-orders/:id/route.ts` is `withRbac(["fieldman_1", "fieldman_2", "super_admin"], detailHandler)`, so Fieldman 1 is authorized on the detail route and Cashier is not. Fieldman 1 already reaches `/work-orders/:id/detail` via the Ready-tab "Detail SPK" link (`ready-impl/action-menu.tsx`). Enabling the Ongoing link for Fieldman 1 is safe; Cashier must stay plain text.
 3. **Coordination Note:** `FE-CR-19` modifies `ready-impl/action-menu.tsx`; `BE-CR-11`, `FE-CR-17`, and `FE-CR-18` modify `ongoing-list-impl/list-table.tsx`. Coordinate merges on `dev`.
+
 </details>
 
 <details>
@@ -1303,6 +1319,7 @@ Assumption: 1 Working Day = 8 Hours, Monday–Friday.
 4. In `src/features/work-orders/done/done-list.view.tsx`:
    - Pass `showCustomerFilter={true}`, `selectedCustomerId`, and `onSelectedCustomerChange` from the presenter to `<FilterBar>`.
 5. **Coordination Note:** `FE-CR-02` (First-Keystroke / "use client" fix), `FE-CR-06` (Date Label Rename), and `FE-CR-10` (Search Placeholder Fixes) also modify `work-order-filter-bar.tsx`; coordinate merges on `dev`. **Soft dependency on BE-CR-04:** `customer_id` already exists in `list.schema.ts` + `FindWorkOrdersParams` and works end-to-end today, so this card is not blocked by BE-CR-04. **Impl note:** `doneListApi.getDone` takes **positional** args `(page, limit, query, dateFrom, dateTo)` — append `customerId` **after** `dateTo`, do not insert it mid-list. **AutocompleteField hazard confirmed:** it has a `useEffect(..., [value])` that clears active typing when `value === ""` — pass `value={selectedCustomerId}` (type `string | null`), never `?? ""`.
+
 </details>
 
 <details>

@@ -17,7 +17,7 @@ You have completed a task, all verifications have passed, and you need to commit
 
    ```bash
    bun run type-check
-   bun test
+   bun run test
    bun run lint
    bun run fmt
    ```
