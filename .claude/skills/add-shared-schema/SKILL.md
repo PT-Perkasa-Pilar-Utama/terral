@@ -96,7 +96,7 @@ One value per file. The file exports both the Zod schema and the inferred type. 
 - [ ] Re-exported from `packages/shared/src/index.ts`.
 - [ ] Consumers use `import { fooSchema, type Foo } from "@terral/shared";`.
 - [ ] `bun run type-check` passes across the workspace.
-- [ ] `bun test` passes.
+- [ ] `bun run test` passes.
 
 ## Naming
 

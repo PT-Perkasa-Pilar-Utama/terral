@@ -1,6 +1,6 @@
 # AI Agent Instructions: Terral
 
-> **CRITICAL:** These rules are non-negotiable. Context compaction does not exempt you. Re-read this file if context was truncated. Run `bun run type-check && bun run lint && bun run fmt && bun test && bun run build` (or `bun run complete-check`) before marking any task complete.
+> **CRITICAL:** These rules are non-negotiable. Context compaction does not exempt you. Re-read this file if context was truncated. Run `bun run type-check && bun run lint && bun run fmt && bun run test && bun run build` (or `bun run complete-check`) before marking any task complete.
 
 > **Source of truth:** `docs/business/` (product, user stories, acceptance criteria). `docs/technical-specs/_index.md` (architecture, data model). `docs/api-specs/_index.md` (endpoints). `docs/TASK_BREAKDOWN.md` (pre-assigned sprint cards). `docs/CODING_STANDARD.md` (rules). `docs/GLOSSARY.md` (Bahasa Indonesia to English terms).
 
@@ -149,7 +149,7 @@ Run before marking any task complete:
 bun run type-check
 bun run lint
 bun run fmt
-bun test
+bun run test
 bun run build
 ```
 
@@ -299,7 +299,7 @@ bun run db:seed
 bun run db:studio
 
 bun run type-check
-bun test
+bun run test
 bun run lint
 bun run fmt
 bun run build

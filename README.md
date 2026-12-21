@@ -147,7 +147,7 @@ git checkout -b feature/BE-S1-08-create-work-order-endpoint
 Backend cards swap a Sprint-0 Tech Lead scaffold for real logic; the public HTTP contract in [docs/api-specs/](docs/api-specs/) stays stable. Frontend cards wire pages and forms against the scaffold from day one.
 
 ```bash
-bun test --watch    # iterate
+bun test --isolate --watch    # iterate
 ```
 
 Tests live next to the code in `<endpoint>.test.ts`. Mock only at `src/db/client.ts`; never mock services or repositories.
@@ -213,7 +213,7 @@ bun run dev                       # UI + /api/v1 at localhost:3000
 
 # Quality gates (must all pass before PR)
 bun run type-check
-bun test
+bun run test
 bun run lint
 bun run fmt
 bun run build

@@ -19,7 +19,7 @@ Run in order. Stop at the first failure.
 bun run type-check
 bun run lint
 bun run fmt
-bun test
+bun run test
 bun run build      # implicitly runs `openapi:generate` first
 ```
 
@@ -110,7 +110,7 @@ Mark as draft while CI runs. Convert to Ready only after CI is green.
 
 ## Final Checklist
 
-- [ ] `bun run type-check`, `bun run lint`, `bun run fmt`, `bun test`, `bun run build` all pass.
+- [ ] `bun run type-check`, `bun run lint`, `bun run fmt`, `bun run test`, `bun run build` all pass.
 - [ ] Self-review complete. `CODE_REVIEW_CHECKLIST.md` walked.
 - [ ] AC coverage verified.
 - [ ] Scaffold contract preserved (if applicable).

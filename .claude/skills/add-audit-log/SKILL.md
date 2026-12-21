@@ -182,7 +182,7 @@ These are the only permitted `action` values. Adding a new one requires updating
 - [ ] `user_id` is `null` only for the public `redeem_voucher` action; every other action carries the actor.
 - [ ] The test mocks `auditService.log` and asserts `action`, `beforeState`, and `afterState`.
 - [ ] No `UPDATE` or `DELETE` against `audit_logs` anywhere in the codebase. Append-only.
-- [ ] `bun run type-check && bun run lint && bun run fmt && bun test && bun run build` all pass (or `bun run complete-check`).
+- [ ] `bun run type-check && bun run lint && bun run fmt && bun run test && bun run build` all pass (or `bun run complete-check`).
 
 ## Anti-Patterns
 
