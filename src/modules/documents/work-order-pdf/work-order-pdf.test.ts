@@ -2,7 +2,11 @@
 import { describe, it, expect, beforeEach, mock } from "bun:test";
 import { PageSizes, PDFDocument } from "pdf-lib";
 import { NextRequest } from "next/server";
-import { readFirstPageText } from "./work-order-pdf-content.test-helper";
+import {
+  readFirstPageText,
+  readPageText,
+  readPageTextPositions,
+} from "./work-order-pdf-content.test-helper";
 import { NotFoundError } from "@/lib/errors";
 import type { WorkOrderPrintRow } from "../documents.repository";
 
@@ -113,6 +117,70 @@ describe("workOrderPdfService", () => {
 
     const loaded = await PDFDocument.load(result.bytes);
     expect(loaded.getPageCount()).toBe(2);
+  });
+
+  it("keeps long valid work order details and both copy footers within the printable page", async () => {
+    const longName =
+      "PT BANGUNAN MAJU BERSAMA INDONESIA CABANG KALIMANTAN SELATAN UTARA TIMUR BARAT TENGAH";
+    mockDetailRow = {
+      ...MOCK_DB_ROW,
+      customer: { ...MOCK_DB_ROW.customer, name: longName },
+      material: { id: "material-uuid", code: "SCR-B", name: longName },
+      originLocation: { ...MOCK_DB_ROW.originLocation, name: longName },
+      destinationLocation: { ...MOCK_DB_ROW.destinationLocation, name: longName },
+    };
+
+    const result = await workOrderPdfService("work-order-uuid-1", {
+      name: "Fieldman A",
+      username: "fieldman_a",
+    });
+    const pdf = await PDFDocument.load(result.bytes);
+    const pageTexts = pdf.getPages().map((_, index) => readPageText(pdf, index));
+    for (let index = 0; index < pdf.getPageCount(); index += 1) {
+      const positions = readPageTextPositions(pdf, index);
+      expect(positions.length).toBeGreaterThan(0);
+      expect(Math.min(...positions)).toBeGreaterThanOrEqual(38);
+      expect(Math.max(...positions)).toBeLessThan(pdf.getPage(index).getHeight() - 20);
+    }
+    expect(pageTexts.join(" ").match(/Dicetak oleh/g)).toHaveLength(2);
+    expect(pageTexts.join(" ").match(/Total Uang Jalan/g)).toHaveLength(2);
+  });
+
+  it("preserves maximum-length names and long unbroken values across continuation pages", async () => {
+    const longName = `${"PELANGGAN ".repeat(24)}AKHIR`;
+    const unbrokenMaterial = "X".repeat(255);
+    mockDetailRow = {
+      ...MOCK_DB_ROW,
+      customer: { ...MOCK_DB_ROW.customer, name: longName },
+      material: { id: "material-uuid", code: "SCR-B", name: unbrokenMaterial },
+      originLocation: { ...MOCK_DB_ROW.originLocation, name: longName },
+      destinationLocation: { ...MOCK_DB_ROW.destinationLocation, name: longName },
+    };
+
+    const result = await workOrderPdfService("work-order-uuid-1", {
+      name: "N".repeat(255),
+      username: "U".repeat(78),
+    });
+    const pdf = await PDFDocument.load(result.bytes);
+    const pages = pdf.getPages().map((_, index) => readPageText(pdf, index));
+    const secondCopy = pages.findIndex((text) => text.includes("SALINAN 2 - ARSIP DRIVER"));
+    expect(secondCopy).toBeGreaterThan(0);
+    const office = pages.slice(0, secondCopy).join(" ");
+    const driver = pages.slice(secondCopy).join(" ");
+    for (const copy of [office, driver]) {
+      expect(copy.match(/AKHIR/g)).toHaveLength(3);
+      expect(copy.match(/X/g)).toHaveLength(255);
+      expect(copy.match(/Dicetak oleh/g)).toHaveLength(1);
+      expect(copy.match(/Total Uang Jalan/g)).toHaveLength(1);
+    }
+    for (let index = 0; index < pdf.getPageCount(); index += 1) {
+      const positions = readPageTextPositions(pdf, index);
+      const [height, width] = PageSizes.A5;
+      expect(pdf.getPage(index).getSize()).toEqual({ width, height });
+      expect(positions.length).toBeGreaterThan(0);
+      expect(Math.min(...positions)).toBeGreaterThanOrEqual(38);
+      expect(Math.max(...positions)).toBeLessThan(pdf.getPage(index).getHeight() - 20);
+    }
   });
 
   it("throws NotFoundError when work order does not exist", async () => {

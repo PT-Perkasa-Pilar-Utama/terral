@@ -972,5 +972,5 @@ Then Tab baru dengan Print Preview ditampilkan dengan isi dokumen dari SPK yang 
   - Section Rincian Uang Jalan : hanya terdapat Total Uang Jalan
   And terdapat informasi nama dan username Fieldman1 yang mencetak SPK
   And tidak ada kolom tanda tangan
-  And SPK ditampilkan pada kertas A5 landscape dengan lebar 210 mm dan tinggi 148 mm
+  And SPK memiliki ukuran dalam kertas A5 dengan layout potrait
 ```

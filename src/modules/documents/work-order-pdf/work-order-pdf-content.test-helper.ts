@@ -26,8 +26,8 @@ function readGlyphMap(pdf: PDFDocument, font: PDFDict): GlyphMap {
   return new Map(mappings);
 }
 
-function readFontMaps(pdf: PDFDocument): Map<string, GlyphMap> {
-  const resources = pdf.getPage(0).node.Resources();
+function readFontMaps(pdf: PDFDocument, pageIndex: number): Map<string, GlyphMap> {
+  const resources = pdf.getPage(pageIndex).node.Resources();
   if (!resources) return new Map();
 
   const fontDictionaryRef = resources.get(PDFName.of("Font"));
@@ -52,11 +52,11 @@ function decodeGlyphs(glyphs: string, glyphMap: GlyphMap): string {
  * Extracts searchable text from the first generated PDF page so document-content
  * assertions remain tied to the actual PDF bytes rather than renderer internals.
  */
-export function readFirstPageText(pdf: PDFDocument): string {
-  const contents = pdf.getPage(0).node.Contents();
+export function readPageText(pdf: PDFDocument, pageIndex: number): string {
+  const contents = pdf.getPage(pageIndex).node.Contents();
   if (!(contents instanceof PDFArray)) return "";
 
-  const fontMaps = readFontMaps(pdf);
+  const fontMaps = readFontMaps(pdf, pageIndex);
   let currentFont: GlyphMap = new Map();
   let text = "";
 
@@ -76,4 +76,21 @@ export function readFirstPageText(pdf: PDFDocument): string {
   }
 
   return text;
+}
+
+export function readFirstPageText(pdf: PDFDocument): string {
+  return readPageText(pdf, 0);
+}
+
+export function readPageTextPositions(pdf: PDFDocument, pageIndex: number): number[] {
+  const contents = pdf.getPage(pageIndex).node.Contents();
+  if (!(contents instanceof PDFArray)) return [];
+  const positions: number[] = [];
+  for (let index = 0; index < contents.size(); index += 1) {
+    const stream = pdf.context.lookup(contents.get(index), PDFStream);
+    for (const match of decodeCompressedStream(stream).matchAll(/1 0 0 1 [-\d.]+ ([-\d.]+) Tm/g)) {
+      if (match[1] !== undefined) positions.push(Number(match[1]));
+    }
+  }
+  return positions;
 }

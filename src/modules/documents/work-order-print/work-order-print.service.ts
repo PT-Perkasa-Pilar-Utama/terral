@@ -136,14 +136,14 @@ export async function workOrderPrintService(
       .doc-title { text-align: right; }
       .doc-title h2 { font-size: 14px; font-weight: 700; margin: 0; color: #1a4bd6; letter-spacing: 0.025em; }
       .doc-title p { font-size: 12px; font-weight: 600; font-family: ui-monospace, monospace; margin: 2px 0 0 0; color: #0f172a; }
-      .grid-container { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 16px; }
+      .grid-container { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; margin-bottom: 16px; }
       .section-title { font-size: 10px; font-weight: 700; color: #1a4bd6; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; margin-bottom: 8px; }
-      .detail-table { width: 100%; border-collapse: collapse; }
-      .detail-table td { padding: 4px 0; font-size: 12px; vertical-align: top; }
+      .detail-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+      .detail-table td { padding: 4px 0; font-size: 12px; vertical-align: top; overflow-wrap: anywhere; }
       .detail-table td.label { color: #64748b; width: 45%; }
       .detail-table td.value { color: #0f172a; font-weight: 600; }
       .travel-allowance-panel { background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px; margin-bottom: 16px; }
-      .printed-by-info { margin-top: 20px; font-size: 10px; color: #64748b; text-align: left; font-style: italic; }
+      .printed-by-info { margin-top: 20px; font-size: 10px; color: #64748b; text-align: left; font-style: italic; overflow-wrap: anywhere; }
       .page-break { display: block; height: 1px; border: 0; border-top: 1px dashed #cbd5e1; margin: 40px 0; }
 
       @media print {

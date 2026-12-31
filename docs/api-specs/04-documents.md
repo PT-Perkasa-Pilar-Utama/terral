@@ -10,6 +10,9 @@ Response 200: `text/html` containing the SPK print layout required by AC-04.01, 
 
 **Print format (AC-26.03) — A5 Landscape (210 × 148 mm):**
 
+> UAT note: The original Sprint 3 AC specifies portrait. The requested print
+> correction uses A5 landscape (210 × 148 mm) for the operational printer.
+
 | Field            | Notes                                        |
 | ---------------- | -------------------------------------------- |
 | Nama Perusahaan  | PT Bangun Djaja Sentosa (static)             |
