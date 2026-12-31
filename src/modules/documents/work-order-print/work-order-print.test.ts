@@ -91,7 +91,7 @@ describe("workOrderPrintService", () => {
     mockUserRow = null;
   });
 
-  it("returns full dynamic A5 Portrait HTML on happy path (no travel allowance)", async () => {
+  it("returns full dynamic A5 landscape HTML on happy path (no travel allowance)", async () => {
     mockDetailRow = {
       ...MOCK_DB_ROW,
       hasTravelAllowance: false,
@@ -104,6 +104,7 @@ describe("workOrderPrintService", () => {
 
     expect(html).toContain("<!DOCTYPE html>");
     expect(html).toContain("<html");
+    expect(html).toContain("size: A5 landscape;");
     expect(html).toContain("PT BANGUN DJAJA SENTOSA");
     expect(html).toContain("SURAT PERINTAH KERJA");
     expect(html).toContain("260110-0017");
@@ -184,6 +185,7 @@ describe("workOrderPrintHandler HTTP integration", () => {
     const text = await response.text();
     expect(text).toContain("<!DOCTYPE html>");
     expect(text).toContain("PT BANGUN DJAJA SENTOSA");
+    expect(text).not.toContain("Logistics &amp; Transportation Services");
     expect(text).toContain("Dicetak oleh: Test User (test_user)");
   });
 

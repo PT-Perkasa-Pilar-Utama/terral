@@ -10,13 +10,13 @@ import {
 } from "../pdf/pdf-drawing.helper";
 import type { DocumentFonts } from "../pdf/pdf-fonts.helper";
 import {
-  A5_PORTRAIT_SIZE,
+  A5_LANDSCAPE_SIZE,
   formatPdfDateDDMMYYYY,
   formatPdfRupiah,
   sanitizePdfText,
 } from "../pdf/pdf-format.helper";
 
-const PAGE_MARGIN = 28; // ~10mm matching `@page { size: A5 portrait; margin: 10mm; }`
+const PAGE_MARGIN = 28; // ~10mm matching the HTML print margin
 const COLUMN_GAP = 16;
 
 export type DrawSpkCopyPageParams = {
@@ -29,12 +29,12 @@ export type DrawSpkCopyPageParams = {
 };
 
 /**
- * Appends one A5 Portrait SPK copy page visually matching `work-order-print.service.ts` `@media print`,
+ * Appends one A5 landscape SPK copy page visually matching `work-order-print.service.ts` `@media print`,
  * using raw `detail.workOrderNumber` (BE-CR-11 invariant).
  */
 export function drawSpkCopyPage(params: DrawSpkCopyPageParams): void {
   const { pdfDoc, fonts, detail, totalTravelAllowance } = params;
-  const page = pdfDoc.addPage(A5_PORTRAIT_SIZE);
+  const page = pdfDoc.addPage(A5_LANDSCAPE_SIZE);
   const { width, height } = page.getSize();
   const contentWidth = width - PAGE_MARGIN * 2;
   const rightEdgeX = width - PAGE_MARGIN;
@@ -75,16 +75,6 @@ export function drawSpkCopyPage(params: DrawSpkCopyPageParams): void {
     color: PDF_COLORS.darkSlate,
     letterSpacing: 13.5 * 0.025,
   });
-  drawTrackedText(page, {
-    text: "LOGISTICS & TRANSPORTATION SERVICES",
-    x: PAGE_MARGIN,
-    y: cursorY - 12,
-    size: 7.2,
-    font: fonts.regular,
-    color: PDF_COLORS.mutedSlate,
-    letterSpacing: 7.2 * 0.05,
-  });
-
   drawRightAlignedTrackedText(page, {
     text: "SURAT PERINTAH KERJA",
     rightX: rightEdgeX,

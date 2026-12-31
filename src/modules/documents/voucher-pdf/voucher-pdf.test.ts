@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, mock } from "bun:test";
-import { PDFDocument } from "pdf-lib";
+import { PageSizes, PDFDocument } from "pdf-lib";
 import { NextRequest } from "next/server";
 import { NotFoundError } from "@/lib/errors";
 import { mockState, mockSelect } from "../voucher-print/voucher-print.test-helpers";
@@ -74,8 +74,8 @@ describe("voucherPdfService", () => {
 
     const loaded = await PDFDocument.load(result.bytes);
     expect(loaded.getPageCount()).toBe(1);
-    const size = loaded.getPage(0).getSize();
-    expect(size.width).toBeGreaterThan(size.height);
+    const [height, width] = PageSizes.A5;
+    expect(loaded.getPage(0).getSize()).toEqual({ width, height });
   });
 
   it("supports additional voucher and resolves latest reprinted voucher row", async () => {

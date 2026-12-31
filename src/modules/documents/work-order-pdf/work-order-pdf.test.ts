@@ -1,6 +1,6 @@
 /* eslint-disable unicorn/no-thenable */
 import { describe, it, expect, beforeEach, mock } from "bun:test";
-import { PDFDocument } from "pdf-lib";
+import { PageSizes, PDFDocument } from "pdf-lib";
 import { NextRequest } from "next/server";
 import { readFirstPageText } from "./work-order-pdf-content.test-helper";
 import { NotFoundError } from "@/lib/errors";
@@ -74,7 +74,7 @@ describe("workOrderPdfService", () => {
     mockUserRow = null;
   });
 
-  it("generates 2-page A5 Portrait PDF using raw workOrderNumber when no travel allowance", async () => {
+  it("generates 2-page A5 landscape PDF using raw workOrderNumber when no travel allowance", async () => {
     mockDetailRow = { ...MOCK_DB_ROW, hasTravelAllowance: false };
 
     const result = await workOrderPdfService("work-order-uuid-1", {
@@ -88,15 +88,19 @@ describe("workOrderPdfService", () => {
     const loaded = await PDFDocument.load(result.bytes);
     expect(loaded.getPageCount()).toBe(2);
     expect(loaded.getTitle()).toBe("SPK - 260110-0017");
-    const firstPageSize = loaded.getPage(0).getSize();
-    expect(firstPageSize.width).toBeLessThan(firstPageSize.height);
+    const [height, width] = PageSizes.A5;
+    for (const page of loaded.getPages()) {
+      expect(page.getSize()).toEqual({ width, height });
+    }
   });
 
-  it("renders only the customer name in the Pelanggan row", async () => {
+  it("renders the SPK header without the placeholder and the customer name without initials", async () => {
     mockDetailRow = { ...MOCK_DB_ROW, hasTravelAllowance: false };
 
     const result = await workOrderPdfService("work-order-uuid-1");
     const text = readFirstPageText(await PDFDocument.load(result.bytes));
+    expect(text).toContain("PT BANGUN DJAJA SENTOSA");
+    expect(text).not.toContain("LOGISTICS & TRANSPORTATION SERVICES");
 
     expect(text).toContain("PT Pembangunan Berkah Indonesia");
     expect(text).not.toContain("PBI");
@@ -109,10 +113,6 @@ describe("workOrderPdfService", () => {
 
     const loaded = await PDFDocument.load(result.bytes);
     expect(loaded.getPageCount()).toBe(2);
-    for (const page of loaded.getPages()) {
-      const size = page.getSize();
-      expect(size.width).toBeLessThan(size.height);
-    }
   });
 
   it("throws NotFoundError when work order does not exist", async () => {

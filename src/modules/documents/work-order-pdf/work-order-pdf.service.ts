@@ -11,7 +11,7 @@ export type GeneratedPdfResult = {
 };
 
 /**
- * Generates A5 Portrait PDF bytes for an SPK (Copies 1 & 2).
+ * Generates A5 landscape PDF bytes for an SPK (Copies 1 & 2).
  * The SPK is a standalone file; the primary voucher PDF is served separately.
  * Strictly uses raw detail.workOrderNumber (BE-CR-11).
  */

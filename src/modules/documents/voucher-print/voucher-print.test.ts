@@ -48,6 +48,7 @@ describe("voucherPrintService", () => {
 
     expect(html).toContain("<!DOCTYPE html>");
     expect(html).toContain("<html");
+    expect(html).toContain("size: A5 landscape;");
     expect(html).toContain("VOUCHER UANG JALAN");
     expect(html).toContain("Yusuf");
     expect(html).toContain("B 9898 AKK");

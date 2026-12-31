@@ -8,7 +8,7 @@ Return the print-ready HTML for an SPK. Used by the `/print/work-orders/[id]` pa
 
 Response 200: `text/html` containing the SPK print layout required by AC-04.01, AC-04.04, and AC-26.03.
 
-**Print format (AC-26.03) — A5 Portrait:**
+**Print format (AC-26.03) — A5 Landscape (210 × 148 mm):**
 
 | Field            | Notes                                        |
 | ---------------- | -------------------------------------------- |

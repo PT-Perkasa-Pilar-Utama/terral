@@ -22,7 +22,7 @@ function formatRupiahVoucher(amount: number): string {
 }
 
 /**
- * Generates the A5 Portrait print-ready HTML for an SPK (Copies 1 & 2).
+ * Generates the A5 landscape print-ready HTML for an SPK (Copies 1 & 2).
  * The SPK is standalone; the primary voucher print HTML is served separately.
  * Meets AC-04.01, AC-04.04, and AC-26.03.
  */
@@ -65,10 +65,7 @@ export async function workOrderPrintService(
         
         <!-- Header -->
         <div class="header">
-          <div class="company-info">
-            <h1>PT BANGUN DJAJA SENTOSA</h1>
-            <p>Logistics &amp; Transportation Services</p>
-          </div>
+          <h1>PT BANGUN DJAJA SENTOSA</h1>
           <div class="doc-title">
             <h2>SURAT PERINTAH KERJA</h2>
             <p>No. SPK: ${spkNumber}</p>
@@ -134,9 +131,8 @@ export async function workOrderPrintService(
       body { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; margin: 0; padding: 0; background-color: #f1f5f9; color: #1e293b; }
       .spk-copy { box-sizing: border-box; width: 100%; max-width: 600px; margin: 20px auto; padding: 30px; background-color: #ffffff; border-radius: 8px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); position: relative; }
       .copy-badge { display: inline-block; background-color: #f1f5f9; border: 1px solid #cbd5e1; color: #475569; font-size: 10px; font-weight: 700; padding: 4px 8px; border-radius: 4px; text-transform: uppercase; margin-bottom: 12px; }
-      .header { border-bottom: 2px solid #1a4bd6; padding-bottom: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
-      .company-info h1 { font-size: 18px; font-weight: 800; letter-spacing: 0.025em; margin: 0; color: #0f172a; }
-      .company-info p { font-size: 10px; color: #64748b; margin: 2px 0 0 0; text-transform: uppercase; letter-spacing: 0.05em; }
+      .header { border-bottom: 2px solid #1a4bd6; padding-bottom: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: flex-start; }
+      .header h1 { font-size: 18px; font-weight: 800; letter-spacing: 0.025em; margin: 0; color: #0f172a; }
       .doc-title { text-align: right; }
       .doc-title h2 { font-size: 14px; font-weight: 700; margin: 0; color: #1a4bd6; letter-spacing: 0.025em; }
       .doc-title p { font-size: 12px; font-weight: 600; font-family: ui-monospace, monospace; margin: 2px 0 0 0; color: #0f172a; }
@@ -152,7 +148,7 @@ export async function workOrderPrintService(
 
       @media print {
         @page {
-          size: A5 portrait;
+          size: A5 landscape;
           margin: 10mm;
         }
         body { background-color: #ffffff; color: #000000; padding: 0; margin: 0; }
