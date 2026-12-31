@@ -1,6 +1,5 @@
 import { PageSizes } from "pdf-lib";
 
-export const A5_PORTRAIT_SIZE: [number, number] = [PageSizes.A5[0], PageSizes.A5[1]];
 export const A5_LANDSCAPE_SIZE: [number, number] = [PageSizes.A5[1], PageSizes.A5[0]];
 
 /**
